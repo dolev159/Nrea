@@ -395,3 +395,17 @@
   8,645,798 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 22:44 UTC ? cycle 31 (branch feat/protection-cycle31)
+- Baseline: main `30ff971` (cycle 30 merge; CI green).
+- Added automated policy schema/loader drift unit test in nrea-core (field names, required,
+  additionalProperties, bounds, metadata_prefix const, suffix control/ECMA pattern).
+- Security review round 29 (`docs/security-review-round29.md`): no High/Medium; R29-1..R29-2 Low
+  fixed: explicit null policy sections rejected via deserialize_present + object check; partial
+  sections merge missing fields from declared profile defaults (core + CLI tests for hardened
+  signature requirement and audit partial protect); docs index round 29; link check 430/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 31 committed at `62be49e`; evidence refreshed at 22:50 UTC (132 sessions, 32,815,906 in /
+  8,701,469 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
