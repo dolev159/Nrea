@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 1519,
-    "tokens_in": 7504669,
-    "tokens_out": 1540287,
+    "assistant_messages": 1558,
+    "tokens_in": 7570847,
+    "tokens_out": 1569384,
     "files_changed": 0
   },
   {
@@ -1609,6 +1609,19 @@
     "assistant_messages": 36,
     "tokens_in": 165889,
     "tokens_out": 63160,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f378498ffe5L3wcet4HMn1wX",
+    "created_utc": "2026-12-16 21:35",
+    "title": "Security review round 22",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 171519,
+    "tokens_out": 45850,
     "files_changed": 0
   }
 ]

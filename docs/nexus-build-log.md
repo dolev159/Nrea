@@ -311,6 +311,17 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-16 - Protection R&D cycle 24 (branch feat/protection-cycle24)
+- Extended incremental baselines to `nrea ai scan --baseline <REPORT.json>`: filters findings by
+  stable id, recomputes AI summary counts and recommendations via shared
+  `nrea-benchmark::ai_scan_summary`/`ai_scan_recommendations`, keeps task-derived logic-marker
+  counts, filters `--html` dashboard scans with the same baseline, and records the suppressed
+  count in limitations; integration test covers suppression, recomputation and new-finding gate.
+- Security review round 22 (`docs/security-review-round22.md`): no High/Medium; R22-1..R22-3 Low
+  fixed (baseline annotates all capability details mentioning findings; docs-link checker reports
+  `cannot stat file`/`cannot stat target` on OSError with 7 tests; docs/testing CI mapping and
+  checklist corrected; docs index round 22).
+
 ### 2026-12-16 - Protection R&D cycle 23 (branch feat/protection-cycle23)
 - CI workflow integration: `.github/workflows/ci.yml` `schemas-and-secrets` now runs
   `scripts/check-docs-links.py` and `scripts/test_check_docs_links.py`; `rust` adds an

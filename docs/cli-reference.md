@@ -177,10 +177,18 @@ id emitted by archive/external adapters). Each baseline occurrence suppresses
 at most one current finding with the same id; findings absent from the baseline
 remain in the report and gate the exit code as usual. The JSON/SARIF/HTML
 outputs contain only the remaining (new) findings, the summary is recomputed
-from them, assets are preserved, and the `exposure-scan` capability detail is
-updated to show the remaining finding count and the number suppressed by the
-baseline; a completeness note records how many findings were suppressed and
-the baseline report's basename (never an absolute path).
+from them, assets are preserved, and capability details that report finding
+counts are updated or annotated to show the remaining and suppressed counts
+(including `exposure-scan`, `native-binary-metadata`, and external adapter
+capabilities); a completeness note records how many findings were suppressed
+and the baseline report's basename (never an absolute path).
+
+The same `--baseline <REPORT.json>` option is accepted by `nrea ai scan`. It
+suppresses matching findings in the AI Shield report, recomputes the summary
+counts and policy recommendations, and records the suppressed count in
+`limitations`; the logic-marker totals/exposed fields from the tasks file are
+left unchanged because marker evaluation is independent of findings. With
+`--html`, the dashboard scan is filtered with the same baseline.
 
 The baseline file must be valid JSON matching the current scan report schema
 (`schema_version` `1.0`), is read with the same bounded JSON loader (64 MiB),

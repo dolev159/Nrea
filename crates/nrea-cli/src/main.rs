@@ -398,6 +398,9 @@ enum AiCommands {
         profile: Option<String>,
         #[arg(long)]
         policy: Option<PathBuf>,
+        /// Previous nrea scan JSON report; findings with the same stable id are suppressed
+        #[arg(long)]
+        baseline: Option<PathBuf>,
         #[arg(long)]
         tasks: Option<PathBuf>,
         #[arg(long)]
@@ -529,6 +532,17 @@ fn load_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
     serde_json::from_str(&text).map_err(|e| format!("parse {}: {e}", path.display()))
 }
 
+fn load_baseline_report(path: &Path) -> Result<ScanReport, String> {
+    let baseline: ScanReport = load_json(path)?;
+    if baseline.schema_version != REPORT_SCHEMA_VERSION {
+        return Err(format!(
+            "baseline report schema_version '{}' is not supported (expected {REPORT_SCHEMA_VERSION})",
+            baseline.schema_version
+        ));
+    }
+    Ok(baseline)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn cmd_scan(
     dir: &Path,
@@ -544,13 +558,7 @@ fn cmd_scan(
     let policy = resolve_policy(profile, policy_path, config)?;
     let mut report = scan_directory(dir, &policy)?;
     if let Some(path) = baseline_path {
-        let baseline: ScanReport = load_json(path)?;
-        if baseline.schema_version != REPORT_SCHEMA_VERSION {
-            return Err(format!(
-                "baseline report schema_version '{}' is not supported (expected {REPORT_SCHEMA_VERSION})",
-                baseline.schema_version
-            ));
-        }
+        let baseline = load_baseline_report(path)?;
         let suppressed = baseline::apply_baseline(&mut report, &baseline);
         let label = path_label(path);
         report.completeness.notes.push(format!(
@@ -1706,6 +1714,7 @@ fn cmd_ai_scan(
     dir: &Path,
     profile: Option<&str>,
     policy_path: &Option<PathBuf>,
+    baseline_path: &Option<PathBuf>,
     tasks: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
@@ -1713,25 +1722,52 @@ fn cmd_ai_scan(
     config: Option<&Config>,
 ) -> Result<u8, String> {
     let policy = resolve_policy(profile, policy_path, config)?;
+    let baseline = match baseline_path {
+        Some(path) => Some((load_baseline_report(path)?, path_label(path))),
+        None => None,
+    };
     let tasks_path = tasks.clone().unwrap_or_else(|| default_tasks_path(dir));
     let tp = if tasks_path.is_file() {
         Some(tasks_path.as_path())
     } else {
         None
     };
-    let shield = ai_scan(dir, &policy, tp)?;
+    let mut shield = ai_scan(dir, &policy, tp)?;
+    if let Some((baseline_report, label)) = &baseline {
+        let suppressed = baseline::filter_findings(&mut shield.findings, baseline_report);
+        let marker_total = shield.summary["logic_markers_total"].as_u64().unwrap_or(0) as usize;
+        let marker_exposed = shield.summary["logic_markers_exposed"]
+            .as_u64()
+            .unwrap_or(0) as usize;
+        shield.summary =
+            nrea_benchmark::ai_scan_summary(&shield.findings, marker_total, marker_exposed);
+        shield.recommendations = nrea_benchmark::ai_scan_recommendations(&shield.findings, &policy);
+        shield.limitations.push(format!(
+            "Suppressed {suppressed} finding(s) matching baseline report '{label}' (matched by finding id)."
+        ));
+        println!(
+            "baseline '{label}': suppressed {suppressed} previously reported finding(s), {} new finding(s) remain",
+            shield.findings.len()
+        );
+    }
     if let Some(p) = json_out {
         write_json(p, &shield)?;
     }
     if let Some(p) = html_out {
-        let scan = scan_directory(dir, &policy)?;
+        let mut scan = scan_directory(dir, &policy)?;
+        if let Some((baseline_report, label)) = &baseline {
+            let suppressed = baseline::apply_baseline(&mut scan, baseline_report);
+            scan.completeness.notes.push(format!(
+                "Suppressed {suppressed} finding(s) matching baseline report '{label}' (matched by finding id)."
+            ));
+        }
         let ai_val = serde_json::to_value(&shield).map_err(|e| e.to_string())?;
         let extras = DashboardExtras {
             ai_benchmark: Some(&ai_val),
             ..DashboardExtras::default()
         };
         let html = render_dashboard(
-            &format!("NREA AI Shield scan — {}", shield.root_label),
+            &format!("NREA AI Shield scan � {}", shield.root_label),
             &scan,
             &extras,
         );
@@ -2138,6 +2174,7 @@ fn run(cli: Cli) -> Result<u8, String> {
                 dir,
                 profile,
                 policy,
+                baseline,
                 tasks,
                 json,
                 html,
@@ -2146,6 +2183,7 @@ fn run(cli: Cli) -> Result<u8, String> {
                 &dir,
                 profile.as_deref(),
                 &policy,
+                &baseline,
                 &tasks,
                 &json,
                 &html,

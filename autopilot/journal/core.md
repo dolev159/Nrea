@@ -286,3 +286,19 @@
   8,211,750 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:37 UTC ? cycle 24 (branch feat/protection-cycle24)
+- Baseline: main `c33dc69` (cycle 23 merge; CI green).
+- Extended incremental baselines to `nrea ai scan --baseline`: shared `ai_scan_summary`/
+  `ai_scan_recommendations` helpers in nrea-benchmark; CLI filters findings, recomputes summary and
+  recommendations, keeps task-derived logic markers, filters HTML scan, adds limitations note;
+  integration test covers suppression/recompute/new-finding gate.
+- Security review round 22 (`docs/security-review-round22.md`): no High/Medium; R22-1..R22-3 Low
+  fixed: baseline annotates every capability detail mentioning findings (exposure/native/gitleaks);
+  docs-link checker reports cannot stat file/target on OSError (7 tests with OSError mocks);
+  docs/testing CI mapping/checklist corrected; docs index round 22; link check 420/22/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 24 committed at `0c38039`; evidence refreshed at 21:41 UTC (125 sessions, 31,535,588 in /
+  8,286,697 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).

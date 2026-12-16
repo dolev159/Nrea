@@ -207,3 +207,96 @@ fn baseline_rejects_unsupported_schema_and_missing_file() {
     assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
     assert!(stderr(&out).contains("read"), "{}", stderr(&out));
 }
+#[test]
+fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
+    let t = TempDir::new("ai-flow");
+    let rel = t.path.join("release");
+    make_release(&rel);
+    let baseline = t.path.join("baseline.json");
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--json",
+        baseline.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+
+    let ai_report = t.path.join("ai-current.json");
+    let ai_html = t.path.join("ai-current.html");
+    let out = run(&[
+        "ai",
+        "scan",
+        rel.to_str().unwrap(),
+        "--baseline",
+        baseline.to_str().unwrap(),
+        "--json",
+        ai_report.to_str().unwrap(),
+        "--html",
+        ai_html.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    assert!(stdout(&out).contains("suppressed 3 previously reported finding(s)"));
+    let report = load_json(&ai_report);
+    assert_eq!(report["findings"].as_array().unwrap().len(), 0);
+    assert_eq!(report["summary"]["findings_total"], 0);
+    assert_eq!(report["summary"]["high"], 0);
+    assert_eq!(report["summary"]["medium"], 0);
+    assert_eq!(report["summary"]["shipped_source_files"], 0);
+    assert_eq!(report["summary"]["internal_docs"], 0);
+    let recommendations = report["recommendations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(
+        recommendations.contains("No AI-oriented exposure matched the policy"),
+        "{recommendations}"
+    );
+    let limitations = report["limitations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(
+        limitations.contains(
+            "Suppressed 3 finding(s) matching baseline report 'baseline.json' (matched by finding id)."
+        ),
+        "{limitations}"
+    );
+    let html_text = fs::read_to_string(&ai_html).unwrap();
+    assert!(
+        !html_text.contains("NREA-SRC-001"),
+        "known finding leaked into AI HTML"
+    );
+    assert!(
+        html_text.contains("with 0 findings (3 suppressed by baseline)"),
+        "AI HTML capability detail did not reflect baseline suppression"
+    );
+
+    write_file(
+        &rel.join("src/extra.c"),
+        "int unlocked(void){ return 1; }\n",
+    );
+    let ai_report2 = t.path.join("ai-new.json");
+    let out = run(&[
+        "ai",
+        "scan",
+        rel.to_str().unwrap(),
+        "--baseline",
+        baseline.to_str().unwrap(),
+        "--json",
+        ai_report2.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    let fresh = load_json(&ai_report2);
+    assert_eq!(fresh["summary"]["findings_total"], 1);
+    assert_eq!(fresh["summary"]["high"], 1);
+    assert_eq!(fresh["summary"]["shipped_source_files"], 1);
+    let findings = fresh["findings"].as_array().unwrap();
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0]["path"], "src/extra.c");
+}

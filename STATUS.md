@@ -55,6 +55,10 @@
 - Post-release cycle 23 development branch: CI workflow runs docs link checker + unit tests and
   incremental `--baseline` smoke test; security review round 21 fixes (baseline capability detail
   reflects remaining/suppressed counts; Unicode-safe HTML anchor scanning, 6 checker tests).
+- Post-release cycle 24 development branch: `nrea ai scan --baseline` support (summary and
+  recommendations recomputed, logic markers task-derived, HTML scan filtered) with integration
+  test; security review round 22 fixes (all finding-count capability details annotated after
+  baseline; docs-link checker fail-closed stat errors with 7 tests; testing-doc CI mapping).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
