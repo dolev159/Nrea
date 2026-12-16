@@ -302,3 +302,19 @@
   8,286,697 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:44 UTC ? cycle 25 (branch feat/protection-cycle25)
+- Baseline: main `26a4444` (cycle 24 merge; CI green).
+- Refreshed `docs/roadmap.md` to current verified state (removed stale v0.2.0/v0.3.0 and
+  working-tree Android/Python notes; added baselines, CI checks, current adapters/verifiers,
+  16/44/405 suite, 23 review rounds, v0.8.0 release status and current gaps).
+- Security review round 23 (`docs/security-review-round23.md`): no High/Medium; R23-1..R23-3 Low
+  fixed: AI HTML title em dash restored (no U+FFFD, test assertion); marker-aware AI
+  recommendation when findings suppressed but markers exposed (task-based integration test);
+  docs-link checker Path.stat/stat.S_ISREG fail-closed for missing/stat-error files and targets
+  (Path.stat mocks, 7 tests); docs index round 23; link check 421/22/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 25 committed at `9b61fca`; evidence refreshed at 21:49 UTC (126 sessions, 31,750,709 in /
+  8,354,440 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).

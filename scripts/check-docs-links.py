@@ -14,6 +14,7 @@ Exit code 0 when all local links/anchors resolve, 1 otherwise.
 from __future__ import annotations
 
 import re
+import stat
 import sys
 import unicodedata
 from pathlib import Path
@@ -184,7 +185,9 @@ def anchors_for(path: Path, cache: dict[Path, set[str]]) -> set[str]:
         return cache[path]
     anchors: set[str] = set()
     try:
-        is_markdown_file = path.suffix.lower() == ".md" and path.is_file()
+        is_markdown_file = path.suffix.lower() == ".md" and stat.S_ISREG(
+            path.stat().st_mode
+        )
     except OSError:
         is_markdown_file = False
     if is_markdown_file:
@@ -254,11 +257,11 @@ def check_files(files: list[Path], root: Path) -> dict[str, object]:
         except (OSError, RuntimeError, ValueError):
             label = path
         try:
-            is_file = path.is_file()
-        except OSError:
+            file_mode = path.stat().st_mode
+        except (OSError, ValueError):
             broken.append(f"{label}: cannot stat file")
             continue
-        if not is_file:
+        if not stat.S_ISREG(file_mode):
             continue
         files_checked += 1
         try:
@@ -296,32 +299,28 @@ def check_files(files: list[Path], root: Path) -> dict[str, object]:
                         broken.append(f"{label}:{number}: target escapes repository root {target}")
                         continue
                     try:
-                        exists = resolved.exists()
-                    except (OSError, ValueError):
-                        exists = False
-                    if not exists:
+                        target_mode = resolved.stat().st_mode
+                    except (FileNotFoundError, NotADirectoryError):
                         broken.append(f"{label}:{number}: missing target {target}")
+                        continue
+                    except (OSError, ValueError):
+                        broken.append(f"{label}:{number}: cannot stat target {target}")
                         continue
                     local_links += 1
                 else:
                     resolved = path
+                    target_mode = file_mode
                     local_links += 1
-                if anchor:
-                    try:
-                        resolved_is_file = resolved.is_file()
-                    except OSError:
-                        broken.append(f"{label}:{number}: cannot stat target {target}")
-                        continue
-                    if resolved_is_file and resolved.suffix.lower() == ".md":
-                        anchors_checked += 1
-                        if anchor not in anchors_for(resolved, cache):
-                            try:
-                                target_label = resolved.relative_to(root)
-                            except ValueError:
-                                target_label = resolved
-                            broken.append(
-                                f"{label}:{number}: missing anchor #{anchor} in {target_label}"
-                            )
+                if anchor and stat.S_ISREG(target_mode) and resolved.suffix.lower() == ".md":
+                    anchors_checked += 1
+                    if anchor not in anchors_for(resolved, cache):
+                        try:
+                            target_label = resolved.relative_to(root)
+                        except ValueError:
+                            target_label = resolved
+                        broken.append(
+                            f"{label}:{number}: missing anchor #{anchor} in {target_label}"
+                        )
     return {
         "files_checked": files_checked,
         "local_links": local_links,

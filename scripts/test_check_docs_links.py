@@ -149,16 +149,33 @@ class CheckDocsLinksTests(unittest.TestCase):
             b = docs / "b.md"
             a.write_text("# A\n", encoding="utf-8")
             b.write_text("# B\n", encoding="utf-8")
-            real_is_file = Path.is_file
+            real_stat = Path.stat
 
             def deny_a(self):
                 if self.name == "a.md":
-                    raise OSError("denied")
-                return real_is_file(self)
+                    raise PermissionError("denied")
+                return real_stat(self)
 
-            with mock.patch.object(Path, "is_file", deny_a):
+            with mock.patch.object(Path, "stat", deny_a):
                 result = CDL.check_files([a, b], root)
             self.assertEqual(result["files_checked"], 1)
+            self.assertEqual(len(result["broken"]), 1)
+            self.assertIn("cannot stat file", result["broken"][0])
+
+            missing = docs / "missing.md"
+            result = CDL.check_files([a, missing], root)
+            self.assertEqual(result["files_checked"], 1)
+            self.assertEqual(len(result["broken"]), 1)
+            self.assertIn("cannot stat file", result["broken"][0])
+
+            def enoent_a(self):
+                if self.name == "a.md":
+                    raise FileNotFoundError("gone")
+                return real_stat(self)
+
+            with mock.patch.object(Path, "stat", enoent_a):
+                result = CDL.check_files([a], root)
+            self.assertEqual(result["files_checked"], 0)
             self.assertEqual(len(result["broken"]), 1)
             self.assertIn("cannot stat file", result["broken"][0])
 
@@ -169,7 +186,7 @@ class CheckDocsLinksTests(unittest.TestCase):
 
             index = docs / "index.md"
             index.write_text("[link](a.md#a)\n", encoding="utf-8")
-            with mock.patch.object(Path, "is_file", deny_a):
+            with mock.patch.object(Path, "stat", deny_a):
                 result = CDL.check_files([index], root)
             self.assertEqual(len(result["broken"]), 1)
             self.assertIn("cannot stat target a.md#a", result["broken"][0])

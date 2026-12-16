@@ -70,6 +70,7 @@ nrea doctor
 nrea scan ./release --profile standard --html exposure.html --sarif exposure.sarif
 # Optional CI adoption: suppress findings from a previous scan report
 nrea scan ./release --baseline baseline.json --json current.json
+nrea ai scan ./release --baseline baseline.json --json ai-current.json
 nrea protect ./release --output ./protected --dry-run
 nrea protect ./release --output ./protected --profile standard
 nrea verify ./protected

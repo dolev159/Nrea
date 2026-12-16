@@ -346,8 +346,13 @@ pub fn ai_scan_summary(
     })
 }
 
-/// Build policy-aware recommendations from a finding list.
-pub fn ai_scan_recommendations(findings: &[Finding], policy: &Policy) -> Vec<String> {
+/// Build policy-aware recommendations from a finding list and task marker counts.
+pub fn ai_scan_recommendations(
+    findings: &[Finding],
+    policy: &Policy,
+    marker_exposed: usize,
+    marker_total: usize,
+) -> Vec<String> {
     let count_rule = |rule: &str| findings.iter().filter(|f| f.rule_id == rule).count();
     let mut recommendations: Vec<String> = Vec::new();
     if count_rule("NREA-SRC-001") > 0 {
@@ -373,7 +378,13 @@ pub fn ai_scan_recommendations(findings: &[Finding], policy: &Policy) -> Vec<Str
         recommendations.push(policy.architecture.recommendation.clone());
     }
     if recommendations.is_empty() {
-        recommendations.push("No AI-oriented exposure matched the policy. Re-run after each release build and keep a signed manifest for integrity.".into());
+        if marker_exposed > 0 {
+            recommendations.push(format!(
+                "No policy finding matched, but {marker_exposed}/{marker_total} logic marker(s) remain exposed in the artifact; review runtime logic and move authoritative decisions server-side."
+            ));
+        } else {
+            recommendations.push("No AI-oriented exposure matched the policy. Re-run after each release build and keep a signed manifest for integrity.".into());
+        }
     }
     recommendations
 }
@@ -399,7 +410,8 @@ pub fn ai_scan(
         }
     }
     let summary = ai_scan_summary(&scan.findings, marker_total, marker_exposed);
-    let recommendations = ai_scan_recommendations(&scan.findings, policy);
+    let recommendations =
+        ai_scan_recommendations(&scan.findings, policy, marker_exposed, marker_total);
     Ok(AiShieldScan {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: nrea_core::model::ToolInfo {

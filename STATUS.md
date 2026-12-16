@@ -59,6 +59,9 @@
   recommendations recomputed, logic markers task-derived, HTML scan filtered) with integration
   test; security review round 22 fixes (all finding-count capability details annotated after
   baseline; docs-link checker fail-closed stat errors with 7 tests; testing-doc CI mapping).
+- Post-release cycle 25 development branch: `docs/roadmap.md` refreshed to current verified
+  state; security review round 23 fixes (AI HTML title em dash, marker-aware recommendation after
+  baseline suppression, docs-link checker Path.stat fail-closed with 7 tests).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
