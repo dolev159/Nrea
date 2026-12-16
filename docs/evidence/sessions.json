@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 1146,
-    "tokens_in": 5986027,
-    "tokens_out": 1154934,
+    "assistant_messages": 1204,
+    "tokens_in": 6642168,
+    "tokens_out": 1214356,
     "files_changed": 0
   },
   {
@@ -1453,6 +1453,45 @@
     "assistant_messages": 15,
     "tokens_in": 193420,
     "tokens_out": 11391,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f7ef97cffeEUUkKL2Uyc3u24",
+    "created_utc": "2026-12-16 20:17",
+    "title": "Parallel scanning implementation",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 49,
+    "tokens_in": 510795,
+    "tokens_out": 58782,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f7ef97bffeanIG0eOMP1VCk1",
+    "created_utc": "2026-12-16 20:17",
+    "title": "Real Unity AssetBundle validation",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 24,
+    "tokens_in": 110997,
+    "tokens_out": 28674,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f7ef97bffdvQNQPWkZDr9S53",
+    "created_utc": "2026-12-16 20:17",
+    "title": "Security review round 13",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 18,
+    "tokens_in": 175736,
+    "tokens_out": 47451,
     "files_changed": 0
   }
 ]

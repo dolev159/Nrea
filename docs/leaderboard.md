@@ -191,10 +191,14 @@ and [dashboard](../benchmarks/results/regression-benchmarks-dashboard.html).
 ### Large synthetic tree performance — MEASURED
 
 Deterministic 64 MiB / 873-file synthetic tree (single Windows machine, 3 sequential runs,
-`nrea 0.7.0`): `nrea scan` median **2,714.582 ms** (86 findings, exit 1 expected), staged
-`nrea protect` median **4,859.616 ms** (86 → 0 findings, manifest), `nrea verify` median
-**83.987 ms** (788/788 verified); sampled peak memory 10,712 / 11,872 / 7,088 KiB. Synthetic
-placeholders only, noisy single-machine wall-clock, memory sampled every 5 ms. Evidence:
+`nrea 0.8.0` release binary with bounded parallel per-file scanning, max 8 workers; walk/hash
+and external adapters sequential): `nrea scan` median **1,778.275 ms** (86 findings, exit 1
+expected), staged `nrea protect` median **3,520.289 ms** (86 → 0 findings, manifest), `nrea
+verify` median **69.287 ms** (788/788 verified); sampled peak memory 11,212 / 12,436 / 8,716
+KiB. A fresh pre-change same-machine sequential run measured scan median 2,249.202 ms
+(−20.9% post-change; protect 4,072.125 → 3,520.289 ms, −13.6%; verify change is noise). Synthetic
+placeholders only, noisy single-machine wall-clock (repeat runs varied up to ~4.4 s under load),
+memory sampled every 5 ms. Evidence:
 [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/) and
 [large-build benchmark](large-build-benchmark.md).
 
@@ -245,8 +249,8 @@ Generated buildathon evidence under [`docs/evidence/`](evidence/):
 
 | Evidence | Measured record | Link |
 | --- | --- | --- |
-| OpenCode sessions | Generated 2026-12-16 20:16 UTC by `python tools/evidence.py`; **112** sessions, all **112** ran only on `nexus-fireworks/*`; **27,015,659** input tokens and **7,213,431** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
-| Coding-agent commits | **65 of 70** commits carry a `Coding-Agent:` trailer. | [COMMITS.md](evidence/COMMITS.md) |
+| OpenCode sessions | Generated 2026-12-16 20:28 UTC by `python tools/evidence.py`; **115** sessions, all **115** ran only on `nexus-fireworks/*`; **28,469,328** input tokens and **7,407,760** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
+| Coding-agent commits | **68 of 73** commits carry a `Coding-Agent:` trailer. | [COMMITS.md](evidence/COMMITS.md) |
 | AI disclosure | OpenCode 1.19.6 + Fireworks Nexus Auto (`nexus-fireworks/auto`), track Indie; setup/scaffolding used Claude Code and was not routed through Nexus. | [AI-DISCLOSURE.md](AI-DISCLOSURE.md) |
 | Raw benchmark and dashboard files | Committed per-fixture raw JSON/reports and 30 rendered HTML dashboards. | [`benchmarks/raw/`](../benchmarks/raw/), [`benchmarks/results/`](../benchmarks/results/) |
 
