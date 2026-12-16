@@ -6,6 +6,15 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 28 (development branch)
+- Policy files now reject unknown fields fail-closed at the top level and in `limits`, `scan`,
+  `protect`, `assets`, `architecture`, and `verification` (serde `deny_unknown_fields`), matching
+  config strictness; `schemas/policy.schema.json` tightened with full nested properties and
+  `additionalProperties: false`; core unit test + CLI integration test; CLI reference documents
+  the validation.
+- Security review round 26 (`docs/security-review-round26.md`): no new Low/Medium/High/Critical
+  findings; R25-1 and docs-link hardening verified fixed; docs index round 26.
+
 ### Added — protection cycle 27 (development branch)
 - Docs-link checker now fails closed when a listed documentation path is not a regular file
   (`not a regular file`), closing the non-regular listed-file residual; regression test added

@@ -60,7 +60,7 @@ is marked Supported. Last updated 2026-12-16 UTC.
 - [x] Clean-PATH standalone verification on Windows 11 and WSL2 Ubuntu 24.04; Linux CI test suite.
 - [x] Regression benchmark suite: 16 scenarios / 44 variants / 405 measured functional runs
       (43 measured variants + 1 NOT MEASURED), with raw evidence and dashboard.
-- [x] Twenty-five internal security review rounds with regression tests and documented residual
+- [x] Twenty-six internal security review rounds with regression tests and documented residual
       risks; honest competitor comparison (`docs/competitor-comparison.md`, 42 external sources
       accessed 2026-12-16).
 

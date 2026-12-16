@@ -157,6 +157,13 @@ location, or `--no-config` alone to disable auto-discovery (`--config` and
 `--no-config` cannot be combined), and protect `nrea.config.json`/policy files
 as base-branch files. CLI flags always override config values.
 
+Policy files (`nrea.policy.json` or `--policy <FILE>`) are validated fail-closed
+as well: `schema_version` must be `1.0`, limits must be in range,
+`protect.metadata_prefix` and `protect.private_dir_suffix` are restricted, and
+unknown fields at the top level or inside `limits`, `scan`, `protect`, `assets`,
+`architecture`, or `verification` are rejected instead of silently ignored. The
+policy JSON Schema is [`schemas/policy.schema.json`](../schemas/policy.schema.json).
+
 ```text
 nrea --config ./configs/nrea.config.json scan dist/
 nrea scan dist/ --config ./configs/nrea.config.json --profile hardened --fail-on medium

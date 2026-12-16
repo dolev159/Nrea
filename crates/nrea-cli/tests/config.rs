@@ -475,3 +475,22 @@ fn invalid_or_oversized_config_fails_closed() {
     assert_eq!(out.status.code(), Some(2));
     assert!(stderr(&out).contains("read config"), "{}", stderr(&out));
 }
+#[test]
+fn policy_with_unknown_field_fails_closed() {
+    let t = TempDir::new("unknown-policy");
+    let rel = t.path.join("release");
+    make_release(&rel);
+    let policy = t.path.join("bad-policy.json");
+    let p = Policy::for_profile(Profile::Standard);
+    let mut v = serde_json::to_value(&p).unwrap();
+    v["scan"]["typo_field"] = serde_json::json!(true);
+    fs::write(&policy, serde_json::to_string(&v).unwrap()).unwrap();
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("unknown field"), "{}", stderr(&out));
+}

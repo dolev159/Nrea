@@ -103,7 +103,7 @@ impl FromStr for Preset {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct Limits {
     pub max_depth: usize,
     pub max_files: usize,
@@ -123,7 +123,7 @@ impl Default for Limits {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct ScanRules {
     pub deny_source_extensions: Vec<String>,
     pub deny_source_globs: Vec<String>,
@@ -217,7 +217,7 @@ impl Default for ScanRules {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct ProtectRules {
     pub archive_debug_symbols: bool,
     pub archive_source_maps: bool,
@@ -253,7 +253,7 @@ impl Default for ProtectRules {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct AssetPolicy {
     pub sensitive_globs: Vec<String>,
     pub internal_globs: Vec<String>,
@@ -291,14 +291,14 @@ impl Default for AssetPolicy {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct ArchitecturePolicy {
     pub keywords: Vec<String>,
     pub recommendation: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct VerificationPolicy {
     pub fail_on: Severity,
     pub require_signature: bool,
@@ -314,7 +314,7 @@ impl Default for VerificationPolicy {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(default, deny_unknown_fields)]
 pub struct Policy {
     pub schema_version: String,
     pub name: String,
@@ -546,6 +546,29 @@ mod tests {
             assert_eq!(preset.base_profile(), p.profile);
         }
         assert!("nope".parse::<Preset>().is_err());
+    }
+
+    #[test]
+    fn rejects_unknown_fields_fail_closed() {
+        let p = Policy::for_profile(Profile::Standard);
+        let mut top = serde_json::to_value(&p).unwrap();
+        top["unknown_top_level"] = serde_json::json!(true);
+        assert!(serde_json::from_value::<Policy>(top).is_err());
+        for key in [
+            "limits",
+            "scan",
+            "protect",
+            "assets",
+            "architecture",
+            "verification",
+        ] {
+            let mut value = serde_json::to_value(&p).unwrap();
+            value[key]["unexpected_field"] = serde_json::json!(1);
+            assert!(
+                serde_json::from_value::<Policy>(value).is_err(),
+                "unknown field in {key} should be rejected"
+            );
+        }
     }
 
     #[test]

@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 28 (branch feat/protection-cycle28)
+- Policy files reject unknown fields fail-closed at top level and nested `limits`/`scan`/
+  `protect`/`assets`/`architecture`/`verification` sections via serde `deny_unknown_fields`;
+  `schemas/policy.schema.json` now lists full nested properties with `additionalProperties: false`;
+  core unit test + CLI integration test (exit 2); CLI reference documents validation.
+- Security review round 26 (`docs/security-review-round26.md`): no new Low/Medium/High/Critical
+  findings; R25-1 and docs-link non-regular hardening verified fixed; docs index round 26.
+
 ### 2026-12-16 - Protection R&D cycle 27 (branch feat/protection-cycle27)
 - Docs-link checker fails closed on non-regular listed documentation paths (`not a regular file`)
   with a regression test; FAQ adds incremental-baseline adoption guidance and trusted-baseline

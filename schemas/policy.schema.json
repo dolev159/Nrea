@@ -2,8 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dolev159/Nrea/schemas/policy.schema.json",
   "title": "NREA Policy",
-  "description": "Versioned NREA policy file (nrea.policy.json, schema_version 1.0).",
+  "description": "Versioned NREA policy file (nrea.policy.json, schema_version 1.0). Unknown fields are rejected fail-closed by the CLI loader.",
   "type": "object",
+  "additionalProperties": false,
   "required": ["schema_version", "name", "profile"],
   "properties": {
     "schema_version": { "const": "1.0" },
@@ -11,6 +12,7 @@
     "profile": { "enum": ["audit", "standard", "hardened", "custom"] },
     "limits": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "max_depth": { "type": "integer", "minimum": 1, "maximum": 256 },
         "max_files": { "type": "integer", "minimum": 1, "maximum": 1000000 },
@@ -18,9 +20,28 @@
         "max_file_read_bytes": { "type": "integer", "minimum": 1 }
       }
     },
-    "scan": { "type": "object" },
+    "scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deny_source_extensions": { "type": "array", "items": { "type": "string" } },
+        "deny_source_globs": { "type": "array", "items": { "type": "string" } },
+        "debug_symbol_extensions": { "type": "array", "items": { "type": "string" } },
+        "debug_symbol_globs": { "type": "array", "items": { "type": "string" } },
+        "source_map_extensions": { "type": "array", "items": { "type": "string" } },
+        "dev_config_globs": { "type": "array", "items": { "type": "string" } },
+        "internal_doc_globs": { "type": "array", "items": { "type": "string" } },
+        "sensitive_metadata_globs": { "type": "array", "items": { "type": "string" } },
+        "excluded_dirs": { "type": "array", "items": { "type": "string" } },
+        "architecture_keywords": { "type": "array", "items": { "type": "string" } },
+        "secret_scan": { "type": "boolean" },
+        "check_manifest": { "type": "boolean" },
+        "ignore_globs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "protect": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "archive_debug_symbols": { "type": "boolean" },
         "archive_source_maps": { "type": "boolean" },
@@ -36,10 +57,26 @@
         "private_dir_suffix": { "type": "string" }
       }
     },
-    "assets": { "type": "object" },
-    "architecture": { "type": "object" },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sensitive_globs": { "type": "array", "items": { "type": "string" } },
+        "internal_globs": { "type": "array", "items": { "type": "string" } },
+        "public_globs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "recommendation": { "type": "string" }
+      }
+    },
     "verification": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "fail_on": { "enum": ["critical", "high", "medium", "low", "info"] },
         "require_signature": { "type": "boolean" }
