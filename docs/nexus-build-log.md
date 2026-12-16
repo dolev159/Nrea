@@ -311,6 +311,16 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-16 - Protection R&D cycle 23 (branch feat/protection-cycle23)
+- CI workflow integration: `.github/workflows/ci.yml` `schemas-and-secrets` now runs
+  `scripts/check-docs-links.py` and `scripts/test_check_docs_links.py`; `rust` adds an
+  incremental baseline smoke test (`--baseline` suppresses all known findings on
+  `fixtures/generic-release`); docs/testing CI mapping updated.
+- Security review round 21 (`docs/security-review-round21.md`): no High/Medium; R21-1..R21-2 Low
+  fixed (baseline updates `exposure-scan` capability detail to remaining/suppressed counts with
+  unit + integration JSON/HTML assertions; Unicode-safe HTML anchor scanning without whole-line
+  lowercasing, 6 checker tests; docs index round 21).
+
 ### 2026-12-16 - Protection R&D cycle 22 (branch feat/protection-cycle22)
 - Added incremental scan baselines: `nrea scan --baseline <REPORT.json>` matches findings by
   stable id (one baseline occurrence per suppressed finding), recomputes summary, records

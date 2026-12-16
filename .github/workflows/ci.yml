@@ -28,6 +28,15 @@ jobs:
           ./target/release/nrea doctor
           ./target/release/nrea scan fixtures/generic-release --json /tmp/scan.json || test $? -eq 1
           python3 -c "import json; r=json.load(open('/tmp/scan.json')); assert r['schema_version']=='1.0'; assert r['findings']"
+      - name: Incremental baseline smoke test
+        run: |
+          set +e
+          ./target/release/nrea scan fixtures/generic-release --json /tmp/baseline.json
+          baseline_status=$?
+          set -e
+          test "$baseline_status" -eq 1
+          ./target/release/nrea scan fixtures/generic-release --baseline /tmp/baseline.json --json /tmp/current.json
+          python3 -c "import json; r=json.load(open('/tmp/current.json')); assert r['summary']['total']==0; assert any('Suppressed' in n for n in r['completeness']['notes'])"
   schemas-and-secrets:
     runs-on: ubuntu-latest
     steps:
@@ -37,6 +46,10 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
+      - name: Docs link check
+        run: |
+          python scripts/check-docs-links.py
+          python scripts/test_check_docs_links.py
       - name: Secret scan
         run: python tools/secret_scan.py --all
       - name: Install jsonschema

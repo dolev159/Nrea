@@ -6,6 +6,18 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 23 (development branch)
+- CI workflow integration: `.github/workflows/ci.yml` now runs the docs link checker and its unit
+  tests in `schemas-and-secrets`, and an incremental baseline smoke test in `rust`
+  (`nrea scan --baseline` suppresses all known findings on `fixtures/generic-release`); docs/testing
+  CI mapping updated.
+- Hardened `scripts/check-docs-links.py` against unreadable in-root files (`is_file`/`read_text`/
+  `open` OSError guards report a clean broken-link failure instead of a traceback).
+- Security review round 21 (`docs/security-review-round21.md`) remediation: R21-1 baseline
+  suppression now updates the `exposure-scan` capability detail to remaining/suppressed counts
+  (unit + integration JSON/HTML assertions); R21-2 HTML anchor scanning avoids whole-line
+  lowercasing so Unicode length changes cannot shift indices (6 checker tests); docs index round 21.
+
 ### Added — protection cycle 22 (development branch)
 - Incremental scan baselines: `nrea scan --baseline <REPORT.json>` suppresses findings whose stable
   id appears in a previous scan report, recomputes the summary, records the suppressed count and

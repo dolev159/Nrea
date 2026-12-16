@@ -272,8 +272,8 @@ part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
 | Workflow | Job / step | Local equivalent |
 |---|---|---|
 | `.github/workflows/ci.yml` | `rust`: Format, Clippy, Tests, Build release | `verify-all.ps1` steps 1-4 (`verify-all.sh` core steps) |
-| `.github/workflows/ci.yml` | `rust`: CLI smoke test (`nrea --version`, `nrea doctor`, `nrea scan fixtures/generic-release`) | not in the harness; run the release binary directly |
-| `.github/workflows/ci.yml` | `schemas-and-secrets`: Secret scan, Install jsonschema, Validate committed raw reports | `verify-all.ps1` steps 5-6 (`python tools/secret_scan.py --all`, `python scripts/validate-schemas.py`) |
+| `.github/workflows/ci.yml` | `rust`: CLI smoke test (`nrea --version`, `nrea doctor`, `nrea scan fixtures/generic-release`) and incremental baseline smoke test (`--baseline` suppresses known findings) | not in the harness; run the release binary directly |
+| `.github/workflows/ci.yml` | `schemas-and-secrets`: Docs link check + checker unit tests, Secret scan, Install jsonschema, Validate committed raw reports | `verify-all.ps1` steps 5-7 (`python scripts/check-docs-links.py`, `python scripts/test_check_docs_links.py`, `python tools/secret_scan.py --all`, `python scripts/validate-schemas.py`) |
 | `.github/workflows/secret-scan.yml` | `scan`: `python3 tools/secret_scan.py --all` on push/PR | secret scan step |
 | `.github/workflows/dogfood.yml` | Builds release binary and runs scan/protect/verify/compare/benchmark/report on `fixtures/generic-release` and `fixtures/javascript-demo` (Node 20) | not in the harness; related fixture tests are in step 8 |
 | `.github/workflows/release.yml` | `preflight`: requires a completed green `ci.yml` run for the tagged commit before `build`/`publish` | release qualification checklist below |

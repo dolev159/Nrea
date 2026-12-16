@@ -239,3 +239,7 @@ push, merge or source edit was performed by this reviewer; the only file written
 - **R20-2 fixed:** `docs/testing.md` now lists `scripts/test_check_docs_links.py` and
   `scripts/test_java_reconstruct_prep.py` among the skipped-if-missing optional tests,
   matching both verify-all harnesses. `docs/index.md` links this round-20 review.
+- **Residual CI note (cycle 23):** `.github/workflows/ci.yml` now runs
+  `scripts/check-docs-links.py` and `scripts/test_check_docs_links.py` in the
+  `schemas-and-secrets` job (and a baseline smoke test in `rust`), closing the earlier residual
+  that the checker was only wired into the local verify-all harnesses.

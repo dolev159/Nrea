@@ -81,15 +81,14 @@ def extract_html_href_targets(line: str) -> list[str]:
 
 def extract_html_anchor_ids(line: str) -> list[str]:
     ids: list[str] = []
-    lower = line.lower()
     i = 0
     n = len(line)
     while i < n:
-        start = lower.find("<a", i)
+        start = line.find("<", i)
         if start == -1:
             break
         after = start + 2
-        if after < n and line[after].isspace():
+        if after < n and line[start + 1] in ("a", "A") and line[after].isspace():
             end = line.find(">", after)
             if end == -1:
                 break
@@ -98,7 +97,7 @@ def extract_html_anchor_ids(line: str) -> list[str]:
                 ids.append(match.group(1))
             i = end + 1
         else:
-            i = after
+            i = start + 1
     return ids
 
 
@@ -184,9 +183,16 @@ def anchors_for(path: Path, cache: dict[Path, set[str]]) -> set[str]:
     if path in cache:
         return cache[path]
     anchors: set[str] = set()
-    if path.suffix.lower() == ".md" and path.is_file():
-        with path.open("r", encoding="utf-8", errors="replace") as handle:
-            text = handle.read(MAX_ANCHOR_FILE_BYTES)
+    try:
+        is_markdown_file = path.suffix.lower() == ".md" and path.is_file()
+    except OSError:
+        is_markdown_file = False
+    if is_markdown_file:
+        try:
+            with path.open("r", encoding="utf-8", errors="replace") as handle:
+                text = handle.read(MAX_ANCHOR_FILE_BYTES)
+        except OSError:
+            text = ""
         in_fence = False
         counts: dict[str, int] = {}
         for line in text.splitlines():
@@ -243,14 +249,22 @@ def check_files(files: list[Path], root: Path) -> dict[str, object]:
     files_checked = 0
     for raw_path in files:
         path = Path(raw_path)
-        if not path.is_file():
+        try:
+            is_file = path.is_file()
+        except OSError:
+            is_file = False
+        if not is_file:
             continue
         files_checked += 1
         try:
             label = path.resolve().relative_to(root)
         except (OSError, RuntimeError, ValueError):
             label = path
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            broken.append(f"{label}: cannot read file")
+            continue
         for number, line in strip_code(lines):
             targets = extract_markdown_targets(line)
             targets.extend(extract_html_href_targets(line))
@@ -291,7 +305,11 @@ def check_files(files: list[Path], root: Path) -> dict[str, object]:
                 else:
                     resolved = path
                     local_links += 1
-                if anchor and resolved.is_file() and resolved.suffix.lower() == ".md":
+                try:
+                    resolved_is_file = resolved.is_file()
+                except OSError:
+                    resolved_is_file = False
+                if anchor and resolved_is_file and resolved.suffix.lower() == ".md":
                     anchors_checked += 1
                     if anchor not in anchors_for(resolved, cache):
                         try:
