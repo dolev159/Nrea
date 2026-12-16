@@ -8,6 +8,8 @@
 #   - Unreal IoStore adapter scans (unencrypted fixture vs encrypted/corrupt controls)
 #   - Tauri v2 adapter scans (cycle-10: insecure vs hardened synthetic fixture trees)
 #   - Unity IL2CPP metadata adapter scans (cycle-10: clean, leaky and corrupt-magic controls)
+#   - Web Shield release-bundle adapter scans (cycle-13: fixture release, clean control, single bundle)
+#   - Secure Architecture adapter scans (cycle-13: insecure vs secure synthetic source trees)
 #   - Asset Vault streaming encrypt/decrypt/keyring/rotate wall-clock timings + SHA checks
 #   - AI statistics summarizer runtime, counts, Clopper-Pearson CIs and determinism
 # No paid LLM calls, no network services.
@@ -65,6 +67,7 @@ if ($Runs -lt 1 -or $Runs -gt 50) {
 $allScenarioNames = @(
     'js-small', 'js-large', 'wasm', 'dotnet', 'native-audit', 'python',
     'electron-fuses', 'android-dex', 'unreal-iostore', 'tauri-v2', 'unity-il2cpp',
+    'web-shield', 'secure-architecture',
     'asset-vault', 'ai-statistics'
 )
 $selected = @($allScenarioNames)
@@ -1004,11 +1007,67 @@ function Invoke-Il2CppFixtureSelfTest {
     }
 }
 
+function Invoke-ScriptFixtureSelfTest {
+    param(
+        [string]$RawDir,
+        [string]$FixtureName,
+        [int]$ExpectedPass,
+        [string]$TestRelPath,
+        [string]$EnsureEnvBuilderRel = '',
+        [string]$EvidenceName = 'fixture-test.txt'
+    )
+    # Runs a standalone fixture self-test script (not node:test) from a temp copy of
+    # fixtures/<FixtureName>. All copied fixture files are text-only and LF-normalized
+    # so byte/content assertions match the deterministic builders on Windows autocrlf
+    # worktrees without modifying repository fixtures.
+    $tmpRoot = Join-Path $script:WorkDir ("fixture-selftest-" + $FixtureName)
+    $destFixtures = Join-Path $tmpRoot 'fixtures'
+    New-Item -ItemType Directory -Force -Path $destFixtures | Out-Null
+    Copy-Item -LiteralPath (Join-Path $script:Root ("fixtures\" + $FixtureName)) -Destination (Join-Path $destFixtures $FixtureName) -Recurse -Force
+    if ($EnsureEnvBuilderRel) {
+        $envPath = Join-Path (Join-Path $destFixtures $FixtureName) 'release\.env'
+        if (-not (Test-Path -LiteralPath $envPath)) {
+            $envParent = Split-Path -Parent $envPath
+            if ($envParent) { New-Item -ItemType Directory -Force -Path $envParent | Out-Null }
+            [void](Invoke-Capture -FilePath 'node' -Arguments @($EnsureEnvBuilderRel) -WorkingDirectory $tmpRoot)
+        }
+    }
+    foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $destFixtures $FixtureName) -Recurse -File -Force)) {
+        $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
+        $out = New-Object System.Collections.Generic.List[byte]
+        for ($bi = 0; $bi -lt $bytes.Length; $bi++) {
+            if ($bytes[$bi] -eq 13 -and ($bi + 1) -lt $bytes.Length -and $bytes[$bi + 1] -eq 10) { continue }
+            $out.Add($bytes[$bi])
+        }
+        [System.IO.File]::WriteAllBytes($file.FullName, $out.ToArray())
+    }
+    $res = Invoke-Capture -FilePath 'node' -Arguments @($TestRelPath) -WorkingDirectory $tmpRoot
+    $text = $res.Output
+    if ($text.Length -gt 0 -and -not $text.EndsWith("`n")) { $text += "`n" }
+    Write-Utf8NoBom -Path (Join-Path $RawDir $EvidenceName) -Text (Scrub-Text $text)
+    $passed = $null
+    $total = $null
+    if ($res.Output -match 'self-test: (\d+)/(\d+) checks passed') {
+        $passed = [int]$Matches[1]
+        $total = [int]$Matches[2]
+    }
+    $ok = ($res.ExitCode -eq 0 -and $null -ne $passed -and $passed -eq $ExpectedPass -and $total -eq $ExpectedPass)
+    return [ordered]@{
+        command = "node $TestRelPath"
+        execution = 'temp copy of fixture with LF-normalized text fixture files'
+        exit_code = [int]$res.ExitCode
+        passed_tests = $passed
+        expected_tests = $ExpectedPass
+        passed = [bool]$ok
+        evidence = $EvidenceName
+    }
+}
+
 function Ensure-ControlScript {
     $path = Join-Path $script:WorkDir 'make-controls.mjs'
     if (-not (Test-Path -LiteralPath $path)) {
         $content = @'
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -1035,6 +1094,34 @@ if (mode === 'android-clean') {
   writeFileSync(outPath.replace(/\.utoc$/, '.ucas'), ucas);
 } else if (mode === 'unreal-corrupt') {
   writeFileSync(outPath, Buffer.alloc(32, 0));
+} else if (mode === 'web-clean') {
+  const assetsDir = path.join(outPath, 'assets');
+  mkdirSync(assetsDir, { recursive: true });
+  const indexHtml = [
+    '<!doctype html>',
+    '<html lang="en"><head><meta charset="utf-8">',
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' https://cdn.example.invalid">',
+    '<script src="https://cdn.example.invalid/lib.js" integrity="sha384-abc123" crossorigin="anonymous"></script>',
+    '</head><body>',
+    '<script src="assets/app.clean.js"></script>',
+    '</body></html>',
+    ''
+  ].join('\n');
+  const cleanBundle = [
+    'async function loadQuote(seats) {',
+    '  const response = await fetch("/api/quote?seats=" + encodeURIComponent(seats));',
+    '  return response.json();',
+    '}',
+    'function renderQuote(quote) {',
+    '  const priceCents = quote.priceCents;',
+    '  const entitlement = quote.entitlement;',
+    '  const licenseKey = quote.licenseKey;',
+    '  return { priceCents, entitlement, licenseKey };',
+    '}',
+    ''
+  ].join('\n');
+  writeFileSync(path.join(outPath, 'index.html'), indexHtml, 'utf8');
+  writeFileSync(path.join(assetsDir, 'app.clean.js'), cleanBundle, 'utf8');
 } else {
   throw new Error('unknown control mode: ' + mode);
 }
@@ -2199,6 +2286,143 @@ try {
                 }
             }
 
+            'web-shield' {
+                $scenarioObj.kind = 'adapter-scan'
+                $scenarioObj.fixture = 'fixtures/web-demo/release'
+                $scenarioObj.reference_variant = 'fixture-release'
+                $scenarioObj.expected_checks = 6
+                $webDir = Join-Path $script:Root 'fixtures\web-demo'
+                $webReleaseSrc = Join-Path $webDir 'release'
+                $webBundleSrc = Join-Path $webReleaseSrc 'assets\app.3f9a2c7b.js'
+                $webBuilder = Join-Path $webDir 'build-fixture.mjs'
+                $webTest = Join-Path $webDir 'fixture-self-test.mjs'
+                $webAdapter = Join-Path $script:Root 'integrations\web\scan-web.mjs'
+                if (-not (Test-Path -LiteralPath $webReleaseSrc) -or -not (Test-Path -LiteralPath $webBundleSrc) -or -not (Test-Path -LiteralPath $webBuilder) -or -not (Test-Path -LiteralPath $webTest) -or -not (Test-Path -LiteralPath $webAdapter)) {
+                    $skipReason = 'fixtures/web-demo release/builder/self-test or integrations/web/scan-web.mjs missing'
+                } elseif (-not $hasNode) {
+                    $skipReason = 'node not found on PATH'
+                } else {
+                    $script:UsedTools.node = $true
+                    $scenarioObj.notes = @('Synthetic first-party web release fixture (13 files including the gitignored generated .env placeholder) scanned by the experimental Web Shield release-bundle adapter; the clean control release is generated in temp (strict CSP meta, SRI+crossorigin external script, clean API-delegating bundle) and the single-bundle variant scans the fixture minified bundle alone. Adapter scans are bounded in-memory text inspection only; findings/exit codes are deterministic, timings are single-machine samples.')
+                    # Stage a temp copy of the fixture tree so the gitignored .env placeholder can be
+                    # generated in temp when absent without touching repository fixtures.
+                    $webFixtureTmp = Join-Path $script:WorkDir 'web-fixture-source'
+                    $webFixtureCopy = Join-Path $webFixtureTmp 'fixtures\web-demo'
+                    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $webFixtureCopy) | Out-Null
+                    Copy-Item -LiteralPath $webDir -Destination $webFixtureCopy -Recurse -Force
+                    $envInCopy = Join-Path $webFixtureCopy 'release\.env'
+                    if (-not (Test-Path -LiteralPath $envInCopy)) {
+                        [void](Invoke-Capture -FilePath 'node' -Arguments @('fixtures/web-demo/build-fixture.mjs') -WorkingDirectory $webFixtureTmp)
+                    }
+                    $fixtureStage = Join-Path $script:WorkDir 'web-release-fixture'
+                    Copy-Item -LiteralPath (Join-Path $webFixtureCopy 'release') -Destination $fixtureStage -Recurse -Force
+                    $cleanStage = Join-Path $script:WorkDir 'web-release-clean'
+                    $singleStage = Join-Path $script:WorkDir 'web-release-single'
+                    New-Item -ItemType Directory -Force -Path $singleStage | Out-Null
+                    Copy-Item -LiteralPath (Join-Path $webFixtureCopy 'release\assets\app.3f9a2c7b.js') -Destination (Join-Path $singleStage 'app.3f9a2c7b.js') -Force
+                    $ft = Invoke-ScriptFixtureSelfTest -RawDir $rawDir -FixtureName 'web-demo' -ExpectedPass 12 -TestRelPath 'fixtures/web-demo/fixture-self-test.mjs' -EnsureEnvBuilderRel 'fixtures/web-demo/build-fixture.mjs'
+                    $scenarioObj.fixture_self_test = $ft
+                    [void]$commands.Add('node fixtures/web-demo/fixture-self-test.mjs  # run in temp copy with LF-normalized text fixtures')
+                    if (-not $ft.passed) { [void]$scenarioFailures.Add("fixture self-test failed: exit=$($ft.exit_code) pass=$($ft.passed_tests)/$($ft.expected_tests)") }
+                    $fixtureRules = [ordered]@{
+                        'NREA-WEB-001' = 1; 'NREA-WEB-002' = 2; 'NREA-WEB-003' = 2; 'NREA-WEB-004' = 3
+                        'NREA-WEB-005' = 1; 'NREA-WEB-006' = 1; 'NREA-WEB-007' = 1; 'NREA-WEB-008' = 1
+                        'NREA-WEB-009' = 1; 'NREA-WEB-010' = 1; 'NREA-WEB-011' = 1; 'NREA-WEB-012' = 1
+                        'NREA-WEB-013' = 1; 'NREA-WEB-014' = 1; 'NREA-WEB-015' = 1; 'NREA-WEB-ARCH-001' = 2
+                    }
+                    [void]$commands.Add('node integrations/web/scan-web.mjs <WORK>/web-release-fixture --json adapter-fixture-release.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/web-release-fixture --command `"node integrations/web/scan-web.mjs <WORK>/web-release-fixture --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-fixture-release.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'fixture-release'; Role = 'baseline'
+                        TargetPath = $fixtureStage; ArtifactDir = $fixtureStage
+                        AdapterScript = 'integrations/web/scan-web.mjs'; AdapterLabel = 'web-shield'
+                        DisplayCommand = 'node integrations/web/scan-web.mjs <artifact> --fail-on none'
+                        ExpectedGateExit = 1; ExpectedFindingsTotal = 21; ExpectedByRule = $fixtureRules; Runs = $Runs
+                    }
+                    $controlScript = Ensure-ControlScript
+                    $cleanRes = Invoke-Capture -FilePath 'node' -Arguments @($controlScript, 'web-clean', 'fixtures/web-demo/build-fixture.mjs', $cleanStage) -WorkingDirectory $script:Root
+                    [void]$commands.Add('node <WORK>/make-controls.mjs web-clean fixtures/web-demo/build-fixture.mjs <WORK>/web-release-clean')
+                    if ($cleanRes.ExitCode -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $cleanStage 'index.html'))) {
+                        $msg = 'synthetic clean web control generation failed: node <WORK>/make-controls.mjs web-clean exited with code ' + $cleanRes.ExitCode
+                        [void]$scenarioFailures.Add($msg)
+                        Add-FailedVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Name 'clean-control' -Role 'clean-control' -Message $msg -Adapter 'web-shield' -ExpectedChecks 6
+                    } else {
+                        [void]$commands.Add('node integrations/web/scan-web.mjs <WORK>/web-release-clean --json adapter-clean-control.json --fail-on high')
+                        [void]$commands.Add("nrea benchmark <WORK>/web-release-clean --command `"node integrations/web/scan-web.mjs <WORK>/web-release-clean --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-clean-control.json")
+                        Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                            RawDir = $rawDir; Name = 'clean-control'; Role = 'clean-control'
+                            TargetPath = $cleanStage; ArtifactDir = $cleanStage
+                            AdapterScript = 'integrations/web/scan-web.mjs'; AdapterLabel = 'web-shield'
+                            DisplayCommand = 'node integrations/web/scan-web.mjs <artifact> --fail-on none'
+                            ExpectedGateExit = 0; ExpectedFindingsTotal = 0; ExpectedByRule = @{}; Runs = $Runs
+                        }
+                    }
+                    $singleRules = [ordered]@{
+                        'NREA-WEB-002' = 1; 'NREA-WEB-012' = 1; 'NREA-WEB-013' = 1; 'NREA-WEB-ARCH-001' = 1
+                    }
+                    [void]$commands.Add('node integrations/web/scan-web.mjs <WORK>/web-release-single/app.3f9a2c7b.js --json adapter-single-bundle.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/web-release-single --command `"node integrations/web/scan-web.mjs <WORK>/web-release-single/app.3f9a2c7b.js --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-single-bundle.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'single-bundle'; Role = 'single-bundle'
+                        TargetPath = (Join-Path $singleStage 'app.3f9a2c7b.js'); ArtifactDir = $singleStage
+                        AdapterScript = 'integrations/web/scan-web.mjs'; AdapterLabel = 'web-shield'
+                        DisplayCommand = 'node integrations/web/scan-web.mjs <artifact>/app.3f9a2c7b.js --fail-on none'
+                        ExpectedGateExit = 0; ExpectedFindingsTotal = 4; ExpectedByRule = $singleRules; Runs = $Runs
+                    }
+                }
+            }
+
+            'secure-architecture' {
+                $scenarioObj.kind = 'adapter-scan'
+                $scenarioObj.fixture = 'fixtures/architecture-demo'
+                $scenarioObj.reference_variant = 'insecure'
+                $scenarioObj.expected_checks = 6
+                $archDir = Join-Path $script:Root 'fixtures\architecture-demo'
+                $insecureSrc = Join-Path $archDir 'insecure'
+                $secureSrc = Join-Path $archDir 'secure'
+                $archAdapter = Join-Path $script:Root 'integrations\architecture\scan-architecture.mjs'
+                $archTest = Join-Path $archDir 'fixture-self-test.mjs'
+                if (-not (Test-Path -LiteralPath $insecureSrc) -or -not (Test-Path -LiteralPath $secureSrc) -or -not (Test-Path -LiteralPath $archAdapter) -or -not (Test-Path -LiteralPath $archTest)) {
+                    $skipReason = 'fixtures/architecture-demo insecure/secure trees, self-test or integrations/architecture/scan-architecture.mjs missing'
+                } elseif (-not $hasNode) {
+                    $skipReason = 'node not found on PATH'
+                } else {
+                    $script:UsedTools.node = $true
+                    $scenarioObj.notes = @('Synthetic Secure Architecture fixture trees (insecure client pricing/licensing/feature-gating/placeholder-secret sources vs secure thin client + server authority source); static heuristic inspection only, no code execution, not semantic proof. Findings/exit codes are deterministic, timings are single-machine samples.')
+                    $insecureStage = Join-Path $script:WorkDir 'architecture-insecure'
+                    $secureStage = Join-Path $script:WorkDir 'architecture-secure'
+                    New-Item -ItemType Directory -Force -Path $insecureStage, $secureStage | Out-Null
+                    Copy-Item -Path (Join-Path $insecureSrc '*') -Destination $insecureStage -Recurse -Force
+                    Copy-Item -Path (Join-Path $secureSrc '*') -Destination $secureStage -Recurse -Force
+                    $ft = Invoke-ScriptFixtureSelfTest -RawDir $rawDir -FixtureName 'architecture-demo' -ExpectedPass 9 -TestRelPath 'fixtures/architecture-demo/fixture-self-test.mjs'
+                    $scenarioObj.fixture_self_test = $ft
+                    [void]$commands.Add('node fixtures/architecture-demo/fixture-self-test.mjs  # run in temp copy with LF-normalized text fixtures')
+                    if (-not $ft.passed) { [void]$scenarioFailures.Add("fixture self-test failed: exit=$($ft.exit_code) pass=$($ft.passed_tests)/$($ft.expected_tests)") }
+                    $insecureRules = [ordered]@{
+                        'NREA-ARCHA-001' = 1; 'NREA-ARCHA-002' = 1; 'NREA-ARCHA-003' = 1; 'NREA-ARCHA-004' = 1
+                    }
+                    [void]$commands.Add('node integrations/architecture/scan-architecture.mjs <WORK>/architecture-insecure --json adapter-insecure.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/architecture-insecure --command `"node integrations/architecture/scan-architecture.mjs <WORK>/architecture-insecure --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-insecure.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'insecure'; Role = 'baseline'
+                        TargetPath = $insecureStage; ArtifactDir = $insecureStage
+                        AdapterScript = 'integrations/architecture/scan-architecture.mjs'; AdapterLabel = 'secure-architecture'
+                        DisplayCommand = 'node integrations/architecture/scan-architecture.mjs <artifact> --fail-on none'
+                        ExpectedGateExit = 1; ExpectedFindingsTotal = 4; ExpectedByRule = $insecureRules; Runs = $Runs
+                    }
+                    $secureRules = [ordered]@{ 'NREA-ARCHA-006' = 1 }
+                    [void]$commands.Add('node integrations/architecture/scan-architecture.mjs <WORK>/architecture-secure --json adapter-secure.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/architecture-secure --command `"node integrations/architecture/scan-architecture.mjs <WORK>/architecture-secure --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-secure.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'secure'; Role = 'secure-fixture'
+                        TargetPath = $secureStage; ArtifactDir = $secureStage
+                        AdapterScript = 'integrations/architecture/scan-architecture.mjs'; AdapterLabel = 'secure-architecture'
+                        DisplayCommand = 'node integrations/architecture/scan-architecture.mjs <artifact> --fail-on none'
+                        ExpectedGateExit = 0; ExpectedFindingsTotal = 1; ExpectedByRule = $secureRules; Runs = $Runs
+                    }
+                }
+            }
+
             'asset-vault' {
                 $scenarioObj.kind = 'asset-crypto'
                 $scenarioObj.fixture = 'synthetic 3145851-byte asset + throwaway keys generated in temp'
@@ -2823,6 +3047,8 @@ try {
     if ($script:AdapterVersions.Contains('unreal-pak')) { $toolchains.unreal_pak_adapter = [string]$script:AdapterVersions['unreal-pak'] }
     if ($script:AdapterVersions.Contains('tauri-v2')) { $toolchains.tauri_v2_adapter = [string]$script:AdapterVersions['tauri-v2'] }
     if ($script:AdapterVersions.Contains('unity-il2cpp')) { $toolchains.unity_il2cpp_adapter = [string]$script:AdapterVersions['unity-il2cpp'] }
+    if ($script:AdapterVersions.Contains('web-shield')) { $toolchains.web_shield_adapter = [string]$script:AdapterVersions['web-shield'] }
+    if ($script:AdapterVersions.Contains('secure-architecture')) { $toolchains.secure_architecture_adapter = [string]$script:AdapterVersions['secure-architecture'] }
     if ($script:UsedTools.ai_summarizer) { $toolchains.ai_summarizer = 'summarize-ai-runs schema 1.0' }
     if ($script:UsedTools.asset_vault) { $toolchains.asset_vault = 'nrea assets streaming AES-256-GCM (keyring + rotate)' }
     $toolchains.powershell = $PSVersionTable.PSVersion.ToString()
@@ -2892,6 +3118,7 @@ try {
             'The python protected tree has no runnable entry point because nrea protect removes .py source files (including app.py); its functional/runtime/memory result is NOT MEASURED rather than a pass.',
             'electron-fuses, android-dex, unreal-iostore, tauri-v2 and unity-il2cpp scan synthetic first-party fixture artifacts/controls with the experimental optional Node adapters; adapter gate exit codes and findings counts are asserted as functional checks and timings use nrea benchmark (wall-clock + 5 ms working-set sampling).',
             'tauri-v2 scans synthetic insecure/hardened Tauri v2 source/release trees; unity-il2cpp scans synthetic clean/leaky IL2CPP metadata trees plus a temp-generated corrupt-magic metadata control that must fail closed (NREA-IL2CPP-004). These are metadata/static heuristic adapter scans only, not real Tauri or Unity runtime/IL2CPP builds.',
+            'web-shield scans the synthetic web release fixture (plus a temp-generated clean control release and the fixture minified single bundle); secure-architecture scans the synthetic insecure/secure source trees. Both are experimental static heuristic Node adapters; adapter gate exits, findings totals and rule counts are asserted on both gate and benchmark reports.',
             'asset-vault encrypt/decrypt/keyring/rotate timings are wall-clock Stopwatch measurements around each nrea assets subprocess (memory NOT MEASURED); throwaway keys live only in the removed temp work directory and raw evidence contains only public key_id values, SHA-256 digests and sizes.',
             'ai-statistics runs the deterministic scripts/summarize-ai-runs.py on existing local raw JSON only (no provider/network calls); output hashes are compared across timed runs (min 2, default -Runs capped at 10); timing is wall-clock Stopwatch, memory NOT MEASURED.',
             'asset-vault is capped at 5 runs per operation and ai-statistics at 10 timed runs (minimum 2); other scenarios use -Runs (see run_overrides).',
@@ -3079,7 +3306,7 @@ try {
         }
     }
     if ($detailRowCount -gt 0) {
-        [void]$sb.AppendLine('<h3 style="margin-top:16px;">Adapter / cycle-8 / cycle-10 scenario details (adapter gates/findings, asset-vault SHA/keyring/rotation, AI statistics CIs/determinism)</h3>')
+        [void]$sb.AppendLine('<h3 style="margin-top:16px;">Adapter / cycle-8 / cycle-10 / cycle-13 scenario details (adapter gates/findings, asset-vault SHA/keyring/rotation, AI statistics CIs/determinism)</h3>')
         [void]$sb.AppendLine('<table style="border-collapse:collapse;width:100%;font-size:12px;"><thead><tr><th style="text-align:left;border:1px solid #cbd5e1;padding:4px 6px;">Scenario</th><th style="text-align:left;border:1px solid #cbd5e1;padding:4px 6px;">Variant</th><th style="text-align:left;border:1px solid #cbd5e1;padding:4px 6px;">Details (MEASURED unless labelled)</th></tr></thead><tbody>')
         foreach ($rowHtml in $detailRows) { [void]$sb.AppendLine($rowHtml) }
         [void]$sb.AppendLine('</tbody></table>')
@@ -3104,7 +3331,7 @@ try {
     # -----------------------------------------------------------------------
     Write-Host ''
     Write-Host ("== regression benchmark summary (runs per variant: {0}; asset-vault: {1}; ai-statistics: {2}) ==" -f $Runs, $script:AssetRuns, $script:AiRuns)
-    $fmt = "{0,-15} {1,-22} {2,-5} {3,-22} {4,-13} {5,-11} {6,-13} {7,-14} {8,-9} {9,-9} {10,-6}"
+    $fmt = "{0,-19} {1,-22} {2,-5} {3,-22} {4,-13} {5,-11} {6,-13} {7,-14} {8,-9} {9,-9} {10,-6}"
     Write-Host ($fmt -f 'SCENARIO', 'VARIANT', 'STATE', 'FUNCTIONAL_CHECKS', 'RUNS', 'MEDIAN_MS', 'MIN/MAX_MS', 'PEAK_MEM_KIB', 'BYTES', 'FINDINGS', 'VERIFY')
     foreach ($sc in $scenarioResults) {
         if (@($sc.variants).Count -eq 0) {

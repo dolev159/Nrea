@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:30:56Z",
+  "generated_utc": "2026-12-16T19:49:18Z",
   "source_label": "win",
   "output_label": "native-protected-baseline-win",
   "profile": "standard",

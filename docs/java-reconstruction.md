@@ -98,6 +98,35 @@ The `javap.txt` listing retains readable class/method/field names, constant-pool
 references, string constants, arithmetic constants, control flow, and debug
 line/local-variable tables (because `app.jar` was compiled with `javac -g`).
 
+### Artifact hygiene regression checks (MEASURED)
+
+`scripts/test_java_reconstruct_prep.py` includes `ArtifactHygieneTests`, which run
+against the committed evidence without modifying it:
+
+- The artifact root contains only the expected files/directories (`source/`,
+  `javap/`, `metrics.json`, `summary.json`, `summary.md`, and the six
+  `llm-*.json` raw runs); `source/` contains only the three `.java` files and
+  `javap/` contains only `javap.txt`. No provenance, metrics, summary, task, or
+  LLM-run files are present inside `source/` or `javap/`.
+- Committed artifact sizes, line counts, and SHA-256 hashes match `metrics.json`
+  and the measurements table above; the source artifacts match
+  `fixtures/java-demo/src/demo/*.java`, the fixture JAR hash/size match, and the
+  task suite hash matches `metrics.json` and this document. Hashes/sizes are
+  compared on LF-normalized bytes so Windows CRLF checkouts do not cause false
+  failures.
+- No personal, absolute, or temporary paths and no API-key/token/private-key
+  literals are present in committed artifacts or the task suite (0 path-scrub
+  replacements recorded in `metrics.json`).
+- The documented self-test literal overlap is asserted **present** and explicitly
+  disclosed, not claimed absent: `48804` occurs in `source/Main.java`
+  (`check(PricingEngine.computeQuoteCents(12, true, true) == 48804L, ...)`) and in
+  `javap/javap.txt` (`ldc2_w ... // long 48804l`), and this document states the
+  overlap and that the self-test bytecode remains visible in `javap.txt`.
+- A deterministic preparation re-run into a temporary directory reproduces the
+  committed source artifacts, task suite, and (when the JDK tool versions match
+  `metrics.json`) the committed `javap.txt` and metrics, leaving the committed
+  artifacts unchanged.
+
 ## Task suite and derivation
 
 `benchmarks/tasks/java-demo-reconstruction.json` defines 14 `function_io` cases
@@ -245,9 +274,17 @@ In every one of the 6 runs, F3 returned empty content with
 - **Artifact excludes packaged JAR source/config/docs:** only `.class` entries
   are disassembled, so the benchmark does not rely on the fixture's intentionally
   leaked `source/demo/PricingEngine.java` inside `app.jar`.
+- **Fixture self-test literal overlap:** the source and javap artifacts naturally
+  contain built-in fixture self-test literals from the released JAR (for example
+  `48804` in `Main.java` and `javap.txt`, plus self-test entitlement booleans).
+  This overlap is disclosed above and asserted present by the artifact hygiene
+  test; it is not claimed absent. Extra non-self-test cases reduce shortcutting,
+  but the self-test bytecode remains an honest property of the released fixture.
 - **Raw evidence cleanliness:** all 6 raw JSON files were checked for API-key
-  presence and absolute/user paths (0 hits). Answers contain only the requested
-  `ANSWER` values; F3 answers are empty due to budget exhaustion.
+  presence and absolute/user paths (0 hits), and the artifact hygiene test
+  re-checks the committed evidence tree for personal/absolute/temp paths and
+  secret literals. Answers contain only the requested `ANSWER` values; F3
+  answers are empty due to budget exhaustion.
 
 ## Reproduction
 
@@ -288,7 +325,8 @@ $0.08905522), within the ~$0.50 cap.
 
 - `scripts/java-reconstruct-prep.py` — deterministic prep script (stdlib only).
 - `scripts/test_java_reconstruct_prep.py` — unittest suite (path scrubbing,
-  artifact bounds, deterministic task/artifact derivation, fixture immutability).
+  artifact bounds, deterministic task/artifact derivation, fixture immutability,
+  committed artifact layout/hash/docs hygiene, and self-test literal disclosure).
 - `benchmarks/tasks/java-demo-reconstruction.json` — 3 tasks / 14 `function_io` cases.
 - `benchmarks/raw/java-reconstruction/source/{PricingEngine,Entitlements,Main}.java`
 - `benchmarks/raw/java-reconstruction/javap/javap.txt`

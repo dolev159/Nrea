@@ -4,8 +4,8 @@
     "asset_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
     "expected_chunks":  4,
     "aad":  "assets/asset.dat:v1",
-    "old_key_id":  "3025ddc4971f3daa",
-    "new_key_id":  "509091175ae8575f",
+    "old_key_id":  "62dfa1316833a659",
+    "new_key_id":  "9828f742406a9faf",
     "key_ids_differ":  true,
     "keyring_entries":  2,
     "keygen_exit_codes":  [
@@ -46,7 +46,7 @@
                                 "expected_exit_code":  1,
                                 "output_exists":  false,
                                 "passed":  true,
-                                "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u00273025ddc4971f3daa\u0027 does not match supplied key key_id \u0027509091175ae8575f\u0027 (wrong key or tampered header)"
+                                "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u002762dfa1316833a659\u0027 does not match supplied key key_id \u00279828f742406a9faf\u0027 (wrong key or tampered header)"
                             },
                             {
                                 "name":  "keyring_missing_key",
@@ -54,7 +54,7 @@
                                 "expected_exit_code":  1,
                                 "output_exists":  false,
                                 "passed":  true,
-                                "output":  "nrea: error: authentication failed: no key in keyring matches stream header key_id \u00273025ddc4971f3daa\u0027"
+                                "output":  "nrea: error: authentication failed: no key in keyring matches stream header key_id \u002762dfa1316833a659\u0027"
                             },
                             {
                                 "name":  "wrong_aad_decrypt",
@@ -70,7 +70,7 @@
                                 "expected_exit_code":  1,
                                 "output_exists":  false,
                                 "passed":  true,
-                                "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u0027509091175ae8575f\u0027 does not match supplied key key_id \u00273025ddc4971f3daa\u0027 (wrong key or tampered header)"
+                                "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u00279828f742406a9faf\u0027 does not match supplied key key_id \u002762dfa1316833a659\u0027 (wrong key or tampered header)"
                             },
                             {
                                 "name":  "tampered_ciphertext",

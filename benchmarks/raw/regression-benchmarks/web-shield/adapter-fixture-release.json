@@ -1,0 +1,388 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-web-release-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T19:49:39Z",
+  "experimental": true,
+  "root_label": "web-release-fixture",
+  "target_kind": "release-directory",
+  "limits": {
+    "maxDirFiles": 5000,
+    "maxSearchDepth": 8,
+    "maxTextFiles": 500,
+    "maxTextBytes": 524288,
+    "maxTotalTextBytes": 4194304
+  },
+  "files": {
+    "files_found": 13,
+    "files_scanned": 13,
+    "files_truncated": false,
+    "js_files_found": 4,
+    "js_files_scanned": 4,
+    "js_bytes_scanned": 2112,
+    "source_maps_found": 1,
+    "source_maps_inspected": 1,
+    "html_files_scanned": 1,
+    "bundles_minified": 1,
+    "bundles_readable": 3,
+    "text": {
+      "files_scanned": 12,
+      "bytes_scanned": 4115,
+      "skipped_size_limit": 0,
+      "skipped_file_budget": 0,
+      "skipped_byte_budget": 0,
+      "skipped_read_error": 0,
+      "skipped_binary": 0
+    }
+  },
+  "bundles": [
+    {
+      "path": "assets/app.3f9a2c7b.js",
+      "bytes": 751,
+      "sha256": "0d2afe115372a98024582425a2e5108cccf11f9b01ef8cf6b6b29fb8bc0d8e3d",
+      "status": "inspected",
+      "error": null,
+      "classification": "minified",
+      "lines": 2,
+      "max_line_length": 709,
+      "whitespace_ratio": 0.0226,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
+      "source_mapping_url_types": [
+        "local"
+      ],
+      "dynamic_code_calls": 2,
+      "debugger_statements": 1,
+      "todo_comments": 0
+    },
+    {
+      "path": "assets/app.7c1d9e42.js",
+      "bytes": 856,
+      "sha256": "61e28a22e6b0e09e35e40faca2cd5a297aa90979367768c5630f5abe1adeaa3b",
+      "status": "inspected",
+      "error": null,
+      "classification": "readable",
+      "lines": 21,
+      "max_line_length": 86,
+      "whitespace_ratio": 0.139,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
+      "source_mapping_url_types": [
+        "remote"
+      ],
+      "dynamic_code_calls": 0,
+      "debugger_statements": 0,
+      "todo_comments": 1
+    },
+    {
+      "path": "assets/vendor.development.js",
+      "bytes": 375,
+      "sha256": "19347931f58d6e920fb377312d78bfeeedea794fbe29e20e83f89a9b2c0115f6",
+      "status": "inspected",
+      "error": null,
+      "classification": "readable",
+      "lines": 7,
+      "max_line_length": 82,
+      "whitespace_ratio": 0.1093,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
+      "source_mapping_url_types": [],
+      "dynamic_code_calls": 0,
+      "debugger_statements": 0,
+      "todo_comments": 0
+    },
+    {
+      "path": "sw.js",
+      "bytes": 130,
+      "sha256": "7c90b4fd82c6d284207b0a467b825142d813b98d8b95132f219d1f81f4bd114d",
+      "status": "inspected",
+      "error": null,
+      "classification": "readable",
+      "lines": 4,
+      "max_line_length": 73,
+      "whitespace_ratio": 0.1615,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
+      "source_mapping_url_types": [],
+      "dynamic_code_calls": 0,
+      "debugger_statements": 0,
+      "todo_comments": 0
+    }
+  ],
+  "source_maps": [
+    {
+      "path": "assets/app.3f9a2c7b.js.map",
+      "bytes": 544,
+      "sha256": "f750e947b5e6ae279a535340ffda3dd95364aaed5b303cceb1e1e160ba74503b",
+      "inspected": true,
+      "parsed": true,
+      "is_source_map": true,
+      "sources": 2,
+      "sources_content_entries": 2,
+      "sources_content_bytes": 321,
+      "error": null
+    }
+  ],
+  "html": [
+    {
+      "path": "index.html",
+      "bytes": 495,
+      "sha256": "c4d804dff8b1307fcfb0d8626f5d6708957e42e216d0a138c640254eb36cf063",
+      "script_tags": 4,
+      "external_scripts": 1,
+      "external_without_integrity": 1,
+      "external_scripts_missing_crossorigin": 0,
+      "inline_scripts": 1,
+      "link_tags": 0,
+      "external_links": 0,
+      "external_links_without_integrity": 0,
+      "external_links_missing_crossorigin": 0,
+      "csp_meta_present": false,
+      "csp_meta_weak": false
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-WEB-004:.env",
+      "rule_id": "NREA-WEB-004",
+      "title": "Environment/configuration file (.env) shipped",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": ".env",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Entry matches .env policy (136-byte file). Environment files, dev configs and VCS metadata can leak endpoints, flags, ignore rules or credentials.",
+      "remediation": "Remove .env, dev/test configs and .git* files from the web release directory; ship only production runtime configuration with no secrets."
+    },
+    {
+      "id": "NREA-WEB-008:.env",
+      "rule_id": "NREA-WEB-008",
+      "title": "Possible private key or credential pattern embedded in shipped web file",
+      "severity": "high",
+      "category": "secret-exposure",
+      "path": ".env",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Embedded credential pattern matched in extracted text (value redacted): secret-like assignment.",
+      "remediation": "Remove the key/credential from the web release, rotate it immediately, and move authoritative logic and secrets to a server you control. Public web bundles are readable by every visitor."
+    },
+    {
+      "id": "NREA-WEB-015:.env",
+      "rule_id": "NREA-WEB-015",
+      "title": "Synthetic placeholder marker observed in shipped web file",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": ".env",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded text extraction on the NREA synthetic web fixture."
+    },
+    {
+      "id": "NREA-WEB-004:.gitignore",
+      "rule_id": "NREA-WEB-004",
+      "title": "VCS metadata file (.git*) shipped",
+      "severity": "medium",
+      "category": "config-exposure",
+      "path": ".gitignore",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Entry matches .git* metadata policy (20-byte file). Environment files, dev configs and VCS metadata can leak endpoints, flags, ignore rules or credentials.",
+      "remediation": "Remove .env, dev/test configs and .git* files from the web release directory; ship only production runtime configuration with no secrets."
+    },
+    {
+      "id": "NREA-WEB-002:assets/app.3f9a2c7b.js",
+      "rule_id": "NREA-WEB-002",
+      "title": "Source map reference comment in shipped code",
+      "severity": "medium",
+      "category": "source-map-reference",
+      "path": "assets/app.3f9a2c7b.js",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "sourceMappingURL comment present (type: local; URL not echoed). Local, remote and inline map references expose build/debug paths and encourage source retrieval.",
+      "remediation": "Remove sourceMappingURL comments from production bundles and configure the bundler not to emit them; upload maps privately to error monitoring instead."
+    },
+    {
+      "id": "NREA-WEB-012:assets/app.3f9a2c7b.js",
+      "rule_id": "NREA-WEB-012",
+      "title": "Dynamic code evaluation construct present (eval / new Function) (advisory)",
+      "severity": "info",
+      "category": "dynamic-code-advisory",
+      "path": "assets/app.3f9a2c7b.js",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "2 occurrence(s) matching eval( or new Function( found (static heuristic; code was not executed).",
+      "remediation": "Avoid eval()/new Function() in production bundles where possible, and use a strict Content-Security-Policy that disallows unsafe-eval."
+    },
+    {
+      "id": "NREA-WEB-013:assets/app.3f9a2c7b.js",
+      "rule_id": "NREA-WEB-013",
+      "title": "debugger statement present in shipped JavaScript",
+      "severity": "low",
+      "category": "debug-artifact-exposure",
+      "path": "assets/app.3f9a2c7b.js",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "1 debugger statement(s) matched in the bundle.",
+      "remediation": "Strip debugger statements in the production build/minification pipeline."
+    },
+    {
+      "id": "NREA-WEB-ARCH-001:assets/app.3f9a2c7b.js",
+      "rule_id": "NREA-WEB-ARCH-001",
+      "title": "Possible client-side pricing, entitlement or license logic (advisory)",
+      "severity": "low",
+      "category": "architecture-advisory",
+      "path": "assets/app.3f9a2c7b.js",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Client-side JavaScript matches static architecture heuristic signal(s): pricing-calculation, entitlement-decision, license-decision, plan-tier-comparison, seat-limit-decision. Heuristic pattern match, not semantic proof; source snippets and values were not copied into this report.",
+      "remediation": "Move authoritative pricing, discount, entitlement, seat and license decisions to a server you control; treat client checks as UX hints and tamper evidence only, not as trust."
+    },
+    {
+      "id": "NREA-WEB-001:assets/app.3f9a2c7b.js.map",
+      "rule_id": "NREA-WEB-001",
+      "title": "Source map exposes embedded original source (sourcesContent)",
+      "severity": "high",
+      "category": "source-map-exposure",
+      "path": "assets/app.3f9a2c7b.js.map",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Source map embeds sourcesContent: 2 embedded source entries (321 bytes) across 2 source reference(s) (544-byte map). Source content was not copied into this report.",
+      "remediation": "Do not ship .map files in the web release directory; upload source maps privately to access-controlled error monitoring (or keep them internal for debugging)."
+    },
+    {
+      "id": "NREA-WEB-002:assets/app.7c1d9e42.js",
+      "rule_id": "NREA-WEB-002",
+      "title": "Source map reference comment in shipped code",
+      "severity": "medium",
+      "category": "source-map-reference",
+      "path": "assets/app.7c1d9e42.js",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "sourceMappingURL comment present (type: remote; URL not echoed). Local, remote and inline map references expose build/debug paths and encourage source retrieval.",
+      "remediation": "Remove sourceMappingURL comments from production bundles and configure the bundler not to emit them; upload maps privately to error monitoring instead."
+    },
+    {
+      "id": "NREA-WEB-014:assets/app.7c1d9e42.js",
+      "rule_id": "NREA-WEB-014",
+      "title": "Internal TODO/FIXME-style comment present in shipped JavaScript",
+      "severity": "low",
+      "category": "comment-exposure",
+      "path": "assets/app.7c1d9e42.js",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "1 comment(s) matching internal note markers (TODO/FIXME/HACK/XXX/INTERNAL) found; comment text was not copied into this report.",
+      "remediation": "Strip comments in the production build/minification pipeline and keep internal notes in the private repository."
+    },
+    {
+      "id": "NREA-WEB-ARCH-001:assets/app.7c1d9e42.js",
+      "rule_id": "NREA-WEB-ARCH-001",
+      "title": "Possible client-side pricing, entitlement or license logic (advisory)",
+      "severity": "low",
+      "category": "architecture-advisory",
+      "path": "assets/app.7c1d9e42.js",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Client-side JavaScript matches static architecture heuristic signal(s): pricing-calculation, plan-tier-comparison, seat-limit-decision. Heuristic pattern match, not semantic proof; source snippets and values were not copied into this report.",
+      "remediation": "Move authoritative pricing, discount, entitlement, seat and license decisions to a server you control; treat client checks as UX hints and tamper evidence only, not as trust."
+    },
+    {
+      "id": "NREA-WEB-007:assets/vendor.development.js",
+      "rule_id": "NREA-WEB-007",
+      "title": "Development build or HMR markers shipped",
+      "severity": "medium",
+      "category": "development-build-exposure",
+      "path": "assets/vendor.development.js",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Development build/HMR marker(s) observed: development bundle filename, webpack-dev-server marker, webpack HMR client marker, React development build marker, Vue development build marker (375-byte file). Development builds and HMR clients expose warnings, internals and debugging hooks.",
+      "remediation": "Build the production bundle with development mode and HMR/dev-server clients disabled; verify the release index and vendor bundles contain production builds only."
+    },
+    {
+      "id": "NREA-WEB-004:config/dev.json",
+      "rule_id": "NREA-WEB-004",
+      "title": "Development configuration shipped",
+      "severity": "medium",
+      "category": "config-exposure",
+      "path": "config/dev.json",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Entry matches development configuration policy (86-byte file). Environment files, dev configs and VCS metadata can leak endpoints, flags, ignore rules or credentials.",
+      "remediation": "Remove .env, dev/test configs and .git* files from the web release directory; ship only production runtime configuration with no secrets."
+    },
+    {
+      "id": "NREA-WEB-005:docs/internal-notes.md",
+      "rule_id": "NREA-WEB-005",
+      "title": "Internal documentation or README shipped in release",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "docs/internal-notes.md",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "Internal notes/documentation/README present (202-byte file); design notes and READMEs reveal business rules and architecture to human and AI analysts.",
+      "remediation": "Keep internal notes and README files in the private repository and exclude them from the web release directory."
+    },
+    {
+      "id": "NREA-WEB-009:index.html",
+      "rule_id": "NREA-WEB-009",
+      "title": "External script referenced without Subresource Integrity (advisory)",
+      "severity": "low",
+      "category": "html-integrity-advisory",
+      "path": "index.html",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "1 external script tag(s) reference remote scripts without a non-empty integrity attribute (1 external script tag(s) total).",
+      "remediation": "Add Subresource Integrity (integrity + crossorigin) to third-party script tags, pin versions, or self-host reviewed assets; SRI protects only pinned external resources."
+    },
+    {
+      "id": "NREA-WEB-010:index.html",
+      "rule_id": "NREA-WEB-010",
+      "title": "Content-Security-Policy meta tag not found in HTML (advisory)",
+      "severity": "low",
+      "category": "html-csp-advisory",
+      "path": "index.html",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "HTML document has no Content-Security-Policy meta tag (advisory static check; HTTP response headers were not inspected).",
+      "remediation": "Serve a restrictive Content-Security-Policy header (preferred) or meta tag, and add companion security headers (HSTS, X-Content-Type-Options: nosniff, Referrer-Policy, frame-ancestors via CSP header); avoid inline scripts or use nonces/hashes and validate the policy in a real browser."
+    },
+    {
+      "id": "NREA-WEB-011:index.html",
+      "rule_id": "NREA-WEB-011",
+      "title": "Inline script block present in HTML (advisory)",
+      "severity": "info",
+      "category": "html-inline-script-advisory",
+      "path": "index.html",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "1 inline script block(s) present in the HTML document (advisory; script content not copied into this report).",
+      "remediation": "Prefer external scripts or authorize inline scripts with CSP nonces/hashes; inline scripts complicate CSP and can hide bundled logic in HTML."
+    },
+    {
+      "id": "NREA-WEB-003:src/pricing.test.ts",
+      "rule_id": "NREA-WEB-003",
+      "title": "Web source file shipped in release",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "src/pricing.test.ts",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "File matches shipped web-source policy (165-byte file). Shipped TypeScript/JSX/component/style sources reveal implementation details and business rules.",
+      "remediation": "Exclude .ts/.tsx/.jsx/.vue/.svelte/.scss/.less sources from the web release directory; ship compiled/minified browser assets only and keep sources in the private repository."
+    },
+    {
+      "id": "NREA-WEB-006:src/pricing.test.ts",
+      "rule_id": "NREA-WEB-006",
+      "title": "Test or spec file shipped in release",
+      "severity": "medium",
+      "category": "test-exposure",
+      "path": "src/pricing.test.ts",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "File matches shipped-test policy (tests/spec path or *.test.*/*.spec.* name, 165-byte file). Tests reveal expected behavior and fixtures.",
+      "remediation": "Exclude tests, specs, mocks and test configuration from the web release directory."
+    },
+    {
+      "id": "NREA-WEB-003:src/pricing.ts",
+      "rule_id": "NREA-WEB-003",
+      "title": "Web source file shipped in release",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "src/pricing.ts",
+      "origin": "nrea-web-release-adapter",
+      "evidence": "File matches shipped web-source policy (306-byte file). Shipped TypeScript/JSX/component/style sources reveal implementation details and business rules.",
+      "remediation": "Exclude .ts/.tsx/.jsx/.vue/.svelte/.scss/.less sources from the web release directory; ship compiled/minified browser assets only and keep sources in the private repository."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 5,
+    "medium": 7,
+    "low": 6,
+    "info": 3,
+    "total": 21
+  },
+  "notes": []
+}

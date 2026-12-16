@@ -27,7 +27,9 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import re
+import stat
 import sys
 import time
 from pathlib import Path
@@ -37,6 +39,7 @@ MAX_READ_BYTES = 4_000_000
 MAX_MANIFEST_BYTES = 4_000_000
 MAX_TASKS_BYTES = 2_000_000
 MAX_ARTIFACT_FILES = 500
+MAX_ARTIFACT_ENTRIES = 100_000
 MAX_ARTIFACT_FILE_BYTES = 50_000_000
 MAX_ARTIFACT_TOTAL_BYTES = 200_000_000
 MAX_LABEL_CHARS = 200
@@ -180,17 +183,32 @@ def _tool_label(tool_metadata):
     return None
 
 
+def _is_link_like(path):
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return True
+    if stat.S_ISLNK(st.st_mode):
+        return True
+    attrs = getattr(st, "st_file_attributes", 0)
+    reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+    return bool(attrs & reparse)
+
+
 def collect_artifacts_metadata(
     root,
     max_files=MAX_ARTIFACT_FILES,
     max_file_bytes=MAX_ARTIFACT_FILE_BYTES,
     max_total_bytes=MAX_ARTIFACT_TOTAL_BYTES,
+    max_entries=MAX_ARTIFACT_ENTRIES,
 ):
     """Hash and describe a local directory of precomputed artifacts.
 
     Never executes files. Paths are relative POSIX strings only. Files are
-    hashed streaming; oversized files or runs beyond the byte/file limits are
-    recorded as skipped/truncated rather than failing the evaluation.
+    hashed streaming; oversized files or runs beyond the byte/file/entry
+    limits are recorded as skipped/truncated rather than failing the
+    evaluation. Symlinks and directory junctions/reparse points are never
+    followed and traversal stops at the entry cap before descending further.
     """
     root = Path(root)
     if not root.is_dir():
@@ -199,38 +217,75 @@ def collect_artifacts_metadata(
     total_bytes = 0
     total_hashed = 0
     truncated = False
-    for entry in sorted(root.rglob("*")):
-        if entry.is_symlink() or not entry.is_file():
-            continue
-        if len(files) >= max_files:
-            truncated = True
+    visited = 0
+    stop = False
+    for dirpath, dirnames, filenames in os.walk(root, topdown=True, followlinks=False):
+        if stop:
             break
-        rel = entry.relative_to(root).as_posix()
-        size = entry.stat().st_size
-        total_bytes += size
-        digest = None
-        skipped_reason = None
-        if size > max_file_bytes:
-            skipped_reason = "file_too_large"
-        elif total_hashed + size > max_total_bytes:
-            skipped_reason = "total_byte_limit"
-        else:
-            hasher = hashlib.sha256()
-            with entry.open("rb") as handle:
-                while True:
-                    chunk = handle.read(HASH_CHUNK_BYTES)
-                    if not chunk:
-                        break
-                    hasher.update(chunk)
-            digest = hasher.hexdigest()
-            total_hashed += size
-        row = {"path": rel, "bytes": size, "sha256": digest}
-        if skipped_reason:
-            row["skipped_reason"] = skipped_reason
-        files.append(row)
+        kept_dirs = []
+        for dirname in sorted(dirnames):
+            visited += 1
+            if visited > max_entries:
+                truncated = True
+                stop = True
+                break
+            full_dir = os.path.join(dirpath, dirname)
+            if _is_link_like(full_dir):
+                continue
+            kept_dirs.append(dirname)
+        dirnames[:] = kept_dirs
+        if stop:
+            break
+        for filename in sorted(filenames):
+            visited += 1
+            if visited > max_entries:
+                truncated = True
+                stop = True
+                break
+            full = os.path.join(dirpath, filename)
+            if _is_link_like(full):
+                continue
+            try:
+                st = os.lstat(full)
+            except OSError:
+                continue
+            if not stat.S_ISREG(st.st_mode):
+                continue
+            if len(files) >= max_files:
+                truncated = True
+                stop = True
+                break
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+            size = st.st_size
+            total_bytes += size
+            digest = None
+            skipped_reason = None
+            if size > max_file_bytes:
+                skipped_reason = "file_too_large"
+            elif total_hashed + size > max_total_bytes:
+                skipped_reason = "total_byte_limit"
+            else:
+                hasher = hashlib.sha256()
+                try:
+                    with open(full, "rb") as handle:
+                        while True:
+                            chunk = handle.read(HASH_CHUNK_BYTES)
+                            if not chunk:
+                                break
+                            hasher.update(chunk)
+                except OSError:
+                    skipped_reason = "read_error"
+                else:
+                    digest = hasher.hexdigest()
+                    total_hashed += size
+            row = {"path": rel, "bytes": size, "sha256": digest}
+            if skipped_reason:
+                row["skipped_reason"] = skipped_reason
+            files.append(row)
+    files.sort(key=lambda item: item["path"])
     aggregate_lines = [
         f"{row['path']}\0{row['bytes']}\0{row['sha256']}\n"
-        for row in sorted(files, key=lambda item: item["path"])
+        for row in files
         if row["sha256"] is not None
     ]
     return {
@@ -243,6 +298,7 @@ def collect_artifacts_metadata(
         "truncated": truncated,
         "limits": {
             "max_files": max_files,
+            "max_entries": max_entries,
             "max_file_bytes": max_file_bytes,
             "max_total_bytes": max_total_bytes,
         },

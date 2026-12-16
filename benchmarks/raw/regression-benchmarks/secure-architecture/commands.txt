@@ -1,0 +1,5 @@
+node fixtures/architecture-demo/fixture-self-test.mjs  # run in temp copy with LF-normalized text fixtures
+node integrations/architecture/scan-architecture.mjs <WORK>/architecture-insecure --json adapter-insecure.json --fail-on high
+nrea benchmark <WORK>/architecture-insecure --command "node integrations/architecture/scan-architecture.mjs <WORK>/architecture-insecure --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-insecure.json
+node integrations/architecture/scan-architecture.mjs <WORK>/architecture-secure --json adapter-secure.json --fail-on high
+nrea benchmark <WORK>/architecture-secure --command "node integrations/architecture/scan-architecture.mjs <WORK>/architecture-secure --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-secure.json

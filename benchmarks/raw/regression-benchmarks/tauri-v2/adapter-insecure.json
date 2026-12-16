@@ -4,7 +4,7 @@
     "name": "nrea-tauri-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T19:31:06Z",
+  "generated_utc": "2026-12-16T19:49:34Z",
   "experimental": true,
   "root_label": "tauri-insecure",
   "target_kind": "tauri-project",
@@ -13,6 +13,8 @@
     "maxFiles": 5000,
     "maxSearchDepth": 8,
     "maxConfigBytes": 262144,
+    "maxConfigs": 64,
+    "maxTotalConfigBytes": 1048576,
     "maxCapabilities": 64,
     "maxTextFiles": 300,
     "maxTextBytes": 524288,
@@ -24,6 +26,10 @@
   "bytes_audited": 5988,
   "configs_found": 2,
   "configs_parsed": 2,
+  "configs_truncated": false,
+  "configs_skipped_limit": 0,
+  "configs_skipped_byte_budget": 0,
+  "config_bytes_parsed": 1199,
   "capabilities_found": 1,
   "capabilities_parsed": 1,
   "text": {

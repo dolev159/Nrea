@@ -4,7 +4,7 @@
     "name": "nrea-unity-il2cpp-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T19:31:11Z",
+  "generated_utc": "2026-12-16T19:49:38Z",
   "experimental": true,
   "root_label": "corrupt-magic.dat",
   "target_kind": "metadata-file",
@@ -14,6 +14,7 @@
     "maxEntriesVisited": 50000,
     "maxMetadataBytes": 536870912,
     "maxStringTableBytes": 4194304,
+    "maxStrings": 100000,
     "maxStringLiteralTableBytes": 4194304,
     "maxStringLiteralDataBytes": 4194304,
     "maxStringLiterals": 100000,

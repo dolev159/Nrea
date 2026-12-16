@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:30:47Z",
+  "generated_utc": "2026-12-16T19:48:49Z",
   "source_label": "release",
   "output_label": "js-small-obfuscated",
   "adapter": "js-obfuscator",

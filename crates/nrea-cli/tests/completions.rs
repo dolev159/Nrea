@@ -50,9 +50,11 @@ const NESTED_SUBCOMMANDS: [&str; 10] = [
     "report",
 ];
 
-const LONG_FLAGS: [&str; 45] = [
+const LONG_FLAGS: [&str; 47] = [
     "--dir",
     "--profile",
+    "--preset",
+    "--list-presets",
     "--generate-keys",
     "--force",
     "--json",

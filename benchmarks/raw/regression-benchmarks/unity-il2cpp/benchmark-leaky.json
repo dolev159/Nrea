@@ -4,11 +4,11 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:31:11Z",
+  "generated_utc": "2026-12-16T19:49:38Z",
   "artifact_label": "unity-il2cpp-leaky",
   "artifact_files": 8,
-  "artifact_bytes": 1588,
-  "artifact_sha256": "723d64cd8f03fff0a07b95cb4fb157b789069e9b050c067ce88f093f45ac0567",
+  "artifact_bytes": 1580,
+  "artifact_sha256": "9bc5a772bc26cfa6095ed9a369597e84f15eff5e871219d54e37cbd5acf6af6d",
   "functional": {
     "command": "node scan-il2cpp.mjs unity-il2cpp-leaky --json bench-report-leaky.json --fail-on none",
     "runs": 10,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
-      107,
-      83,
-      90,
-      89,
-      83,
-      81,
+      72,
+      73,
+      72,
       70,
-      80,
-      82,
-      82
+      71,
+      83,
+      89,
+      86,
+      71,
+      72
     ],
     "min_ms": 70,
-    "median_ms": 83,
-    "max_ms": 107,
+    "median_ms": 72,
+    "max_ms": 89,
     "measurement": "MEASURED"
   },
   "startup_ms": 70.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 55080,
+  "memory_peak_kb": 55832,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

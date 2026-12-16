@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:31:03Z",
+  "generated_utc": "2026-12-16T19:49:31Z",
   "artifact_label": "android-control",
   "artifact_files": 1,
   "artifact_bytes": 823,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
-      99,
-      93,
-      111,
-      91,
-      94,
-      90,
+      71,
+      81,
+      81,
+      77,
       79,
-      89,
-      98,
-      95
+      81,
+      84,
+      80,
+      77,
+      81
     ],
-    "min_ms": 79,
-    "median_ms": 94,
-    "max_ms": 111,
+    "min_ms": 71,
+    "median_ms": 81,
+    "max_ms": 84,
     "measurement": "MEASURED"
   },
-  "startup_ms": 79.0,
+  "startup_ms": 71.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 55056,
+  "memory_peak_kb": 53892,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

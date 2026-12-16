@@ -1,8 +1,8 @@
-✔ builder is deterministic for all supported metadata versions (2.3607ms)
-✔ committed fixture files match the deterministic builder (1.8225ms)
-✔ clean fixture metadata parses with expected counts and sanitized samples (3.2589ms)
-✔ leaky fixture metadata uses version 31 and layout contains exposure placeholders (0.8903ms)
-✔ emit-case variants are deterministic and structurally distinct (0.4181ms)
+✔ builder is deterministic for all supported metadata versions (2.2539ms)
+✔ committed fixture files match the deterministic builder (1.6272ms)
+✔ clean fixture metadata parses with expected counts and sanitized samples (3.3896ms)
+✔ leaky fixture metadata uses version 31 and layout contains exposure placeholders (0.953ms)
+✔ emit-case variants are deterministic and structurally distinct (0.432ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 89.8057
+ℹ duration_ms 79.0916

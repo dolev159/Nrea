@@ -1,11 +1,11 @@
-✔ committed APK exists, lists expected entries and every CRC-32 is valid (3.8202ms)
-✔ committed archive entry names are clean relative paths (1.1637ms)
-✔ committed binary AndroidManifest.xml parses as AXML (1.4153ms)
-✔ synthetic DEX buffers have valid header, magic, checksum and signature (4.2846ms)
-✔ debug DEX metadata is found and stripped DEX metadata is clean (1.1866ms)
-✔ archive bytes contain no local absolute paths (0.4179ms)
-✔ rebuilding apk-src reproduces the committed archive bytes (5.5417ms)
-✔ fixture release directory produces the expected adapter findings (19.3478ms)
+✔ committed APK exists, lists expected entries and every CRC-32 is valid (4.1613ms)
+✔ committed archive entry names are clean relative paths (1.0509ms)
+✔ committed binary AndroidManifest.xml parses as AXML (1.3912ms)
+✔ synthetic DEX buffers have valid header, magic, checksum and signature (3.4497ms)
+✔ debug DEX metadata is found and stripped DEX metadata is clean (1.0647ms)
+✔ archive bytes contain no local absolute paths (0.3682ms)
+✔ rebuilding apk-src reproduces the committed archive bytes (5.2928ms)
+✔ fixture release directory produces the expected adapter findings (17.054ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -13,4 +13,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 110.0436
+ℹ duration_ms 102.8975

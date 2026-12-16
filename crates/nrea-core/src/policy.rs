@@ -41,6 +41,67 @@ impl FromStr for Profile {
     }
 }
 
+/// Named starter policy presets for `nrea init --preset`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Preset {
+    Game,
+    App,
+    Agent,
+    Strict,
+}
+
+impl Preset {
+    pub const ALL: [Preset; 4] = [Preset::Game, Preset::App, Preset::Agent, Preset::Strict];
+
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Preset::Game => "game",
+            Preset::App => "app",
+            Preset::Agent => "agent",
+            Preset::Strict => "strict",
+        }
+    }
+
+    pub fn base_profile(&self) -> Profile {
+        match self {
+            Preset::Game | Preset::App | Preset::Agent => Profile::Standard,
+            Preset::Strict => Profile::Hardened,
+        }
+    }
+
+    pub fn summary(&self) -> &'static str {
+        match self {
+            Preset::Game => {
+                "standard profile + game container assets (.pck/.utoc/.ucas) classified internal + vendored Unity MonoBleedingEdge ignored"
+            }
+            Preset::App => {
+                "standard profile: archive/remove sources, maps, symbols, dev configs, internal docs, sensitive assets; unsigned manifest; fail on high"
+            }
+            Preset::Agent => {
+                "standard profile with a stricter medium-severity gate (fail_on medium); unsigned manifest, no signature required"
+            }
+            Preset::Strict => {
+                "hardened profile: signed manifest and signature required for verify, fail on medium, prohibits .pdb/.map/src; pass --sign-key and --public-key"
+            }
+        }
+    }
+}
+
+impl FromStr for Preset {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "game" => Ok(Preset::Game),
+            "app" => Ok(Preset::App),
+            "agent" => Ok(Preset::Agent),
+            "strict" => Ok(Preset::Strict),
+            other => Err(format!(
+                "unknown preset '{other}' (expected game, app, agent, strict)"
+            )),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Limits {
@@ -317,6 +378,27 @@ impl Policy {
         p
     }
 
+    pub fn for_preset(preset: Preset) -> Self {
+        let mut p = Policy::for_profile(preset.base_profile());
+        p.name = format!("nrea-{}", preset.as_str());
+        match preset {
+            Preset::Game => {
+                for glob in ["**/*.pck", "**/*.utoc", "**/*.ucas"] {
+                    if !p.assets.internal_globs.iter().any(|g| g == glob) {
+                        p.assets.internal_globs.push(glob.into());
+                    }
+                }
+                p.scan.ignore_globs.push("**/MonoBleedingEdge/**".into());
+            }
+            Preset::App => {}
+            Preset::Agent => {
+                p.verification.fail_on = Severity::Medium;
+            }
+            Preset::Strict => {}
+        }
+        p
+    }
+
     pub fn load(path: &Path) -> NreaResult<Self> {
         use std::io::Read;
         const MAX_POLICY_BYTES: u64 = 1024 * 1024;
@@ -405,6 +487,65 @@ mod tests {
         assert!(!standard.protect.sign_manifest);
         assert!(hardened.protect.sign_manifest);
         assert!(hardened.verification.require_signature);
+    }
+
+    #[test]
+    fn presets_have_documented_defaults_and_validate() {
+        let game = Policy::for_preset(Preset::Game);
+        assert_eq!(game.profile, Profile::Standard);
+        assert_eq!(game.name, "nrea-game");
+        assert!(game.assets.internal_globs.iter().any(|g| g == "**/*.pck"));
+        assert!(game.assets.internal_globs.iter().any(|g| g == "**/*.utoc"));
+        assert!(game.assets.internal_globs.iter().any(|g| g == "**/*.ucas"));
+        assert!(game
+            .scan
+            .ignore_globs
+            .iter()
+            .any(|g| g == "**/MonoBleedingEdge/**"));
+        assert_eq!(game.verification.fail_on, Severity::High);
+        assert!(!game.protect.sign_manifest);
+        assert!(!game.verification.require_signature);
+
+        let app = Policy::for_preset(Preset::App);
+        let standard = Policy::for_profile(Profile::Standard);
+        assert_eq!(app.profile, Profile::Standard);
+        assert_eq!(app.name, "nrea-app");
+        assert_eq!(app.verification.fail_on, Severity::High);
+        assert!(!app.protect.sign_manifest);
+        assert!(!app.verification.require_signature);
+        assert_eq!(app.scan.ignore_globs, standard.scan.ignore_globs);
+        assert_eq!(app.assets.internal_globs, standard.assets.internal_globs);
+
+        let agent = Policy::for_preset(Preset::Agent);
+        assert_eq!(agent.profile, Profile::Standard);
+        assert_eq!(agent.name, "nrea-agent");
+        assert_eq!(agent.verification.fail_on, Severity::Medium);
+        assert!(!agent.protect.sign_manifest);
+        assert!(!agent.verification.require_signature);
+
+        let strict = Policy::for_preset(Preset::Strict);
+        let hardened = Policy::for_profile(Profile::Hardened);
+        assert_eq!(strict.profile, Profile::Hardened);
+        assert_eq!(strict.name, "nrea-strict");
+        assert!(strict.protect.sign_manifest);
+        assert!(strict.verification.require_signature);
+        assert_eq!(strict.verification.fail_on, Severity::Medium);
+        assert_eq!(
+            strict.protect.remove_prohibited_globs,
+            hardened.protect.remove_prohibited_globs
+        );
+
+        for preset in Preset::ALL {
+            let p = Policy::for_preset(preset);
+            p.validate()
+                .unwrap_or_else(|e| panic!("preset {} invalid: {e}", preset.as_str()));
+            let text = p.to_pretty_json();
+            let parsed: Policy = serde_json::from_str(&text).unwrap();
+            parsed.validate().unwrap();
+            assert_eq!(preset.as_str().parse::<Preset>().unwrap(), preset);
+            assert_eq!(preset.base_profile(), p.profile);
+        }
+        assert!("nope".parse::<Preset>().is_err());
     }
 
     #[test]
