@@ -52,10 +52,14 @@ jobs:
           path: dist
       - name: Collect assets
         run: find dist -type f -maxdepth 2 -exec cp {} . \;
-      - name: Create GitHub release
+      - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" nrea-* \
-            --title "NREA ${GITHUB_REF_NAME}" \
-            --notes "See CHANGELOG.md and RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions; local build evidence is in docs/release-candidate.md."
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "NREA $TAG" \
+              --notes "See CHANGELOG.md and RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions; local build evidence is in docs/release-candidate.md."
+          fi
+          gh release upload "$TAG" nrea-* --clobber
