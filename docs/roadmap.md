@@ -12,7 +12,9 @@ is marked Supported. Last updated 2026-12-16 UTC.
 - [x] Incremental scan baselines: `nrea scan --baseline <REPORT.json>` and
       `nrea ai scan --baseline <REPORT.json>` suppress known findings by stable id, recompute
       summaries/recommendations, annotate finding-count capability details, and gate only on new
-      findings; wired through the GitHub Action, pre-commit scripts, and CI smoke test.
+      findings. `nrea scan --baseline` is wired through the GitHub Action, pre-commit scripts, and
+      CI smoke test; `nrea ai scan --baseline` is available via the CLI and covered by the cycle-26
+      CI smoke test.
 - [x] Staged protection (`nrea protect`): dry-run zero writes, copy, remove, private archive,
       action log, deterministic SHA-256 manifest, Ed25519 signing, trusted-key verification,
       tamper detection; original artifacts unchanged.
@@ -58,7 +60,7 @@ is marked Supported. Last updated 2026-12-16 UTC.
 - [x] Clean-PATH standalone verification on Windows 11 and WSL2 Ubuntu 24.04; Linux CI test suite.
 - [x] Regression benchmark suite: 16 scenarios / 44 variants / 405 measured functional runs
       (43 measured variants + 1 NOT MEASURED), with raw evidence and dashboard.
-- [x] Twenty-three internal security review rounds with regression tests and documented residual
+- [x] Twenty-four internal security review rounds with regression tests and documented residual
       risks; honest competitor comparison (`docs/competitor-comparison.md`, 42 external sources
       accessed 2026-12-16).
 
@@ -67,7 +69,7 @@ is marked Supported. Last updated 2026-12-16 UTC.
 1. **Submission deliverables (owner actions, NOT DONE):** record the human-narrated demo video (no
    AI voiceover), capture the redacted Nexus dashboard screenshot, refresh evidence with
    `python tools/evidence.py`, and submit on HackerSquad before 2026-12-21 07:59 UTC. The latest
-   verified published release is v0.8.0; post-release development cycles 13-24 are untagged and no
+   verified published release is v0.8.0; post-release development cycles 13 onward are untagged and no
    new release is published without owner authorization.
 2. **Keep documentation aligned with evidence:** fix stale claims/counts when found and keep
    `docs/SUBMISSION.md`, `docs/SUBMISSION-CHECKLIST.md`, `docs/leaderboard.md`, and

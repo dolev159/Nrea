@@ -36,23 +36,71 @@ pub fn filter_findings(findings: &mut Vec<Finding>, baseline: &ScanReport) -> us
 /// suppressed findings.
 pub fn apply_baseline(report: &mut ScanReport, baseline: &ScanReport) -> usize {
     let pre_total = report.findings.len();
+    let pre_native = report
+        .findings
+        .iter()
+        .filter(|f| f.rule_id.starts_with("NREA-NATIVE-"))
+        .count();
+    let pre_gitleaks = report
+        .findings
+        .iter()
+        .filter(|f| f.rule_id == "NREA-EXT-GITLEAKS" || f.origin == "external:gitleaks")
+        .count();
     let suppressed = filter_findings(&mut report.findings, baseline);
+    let post_total = report.findings.len();
+    let post_native = report
+        .findings
+        .iter()
+        .filter(|f| f.rule_id.starts_with("NREA-NATIVE-"))
+        .count();
+    let post_gitleaks = report
+        .findings
+        .iter()
+        .filter(|f| f.rule_id == "NREA-EXT-GITLEAKS" || f.origin == "external:gitleaks")
+        .count();
     report.summary = SeverityCounts::from_findings(&report.findings);
     if suppressed > 0 {
-        let post_total = report.findings.len();
         for capability in &mut report.capabilities {
+            let mut updated = false;
             if capability.id == "exposure-scan" {
                 let old = format!("with {pre_total} findings.");
                 let new =
                     format!("with {post_total} findings ({suppressed} suppressed by baseline).");
                 if capability.detail.contains(&old) {
                     capability.detail = capability.detail.replacen(&old, &new, 1);
-                } else {
-                    capability.detail.push_str(&format!(
-                        " Baseline suppressed {suppressed} finding(s); {post_total} remain."
-                    ));
+                    updated = true;
                 }
-            } else if capability.detail.to_ascii_lowercase().contains("finding") {
+            } else if capability.id == "native-binary-metadata" && pre_native > post_native {
+                let diff = pre_native - post_native;
+                let old = format!("with {pre_native} native metadata finding(s)");
+                let new = format!(
+                    "with {post_native} native metadata finding(s) ({diff} suppressed by baseline)"
+                );
+                if capability.detail.contains(&old) {
+                    capability.detail = capability.detail.replacen(&old, &new, 1);
+                    updated = true;
+                }
+            } else if capability.id == "external-gitleaks" && pre_gitleaks > post_gitleaks {
+                let diff = pre_gitleaks - post_gitleaks;
+                let old_reported = format!("{pre_gitleaks} finding(s) reported");
+                let new_reported =
+                    format!("{post_gitleaks} finding(s) reported ({diff} suppressed by baseline)");
+                let old_contained = format!("report contained {pre_gitleaks} finding(s)");
+                let new_contained = format!(
+                    "report contained {post_gitleaks} finding(s) ({diff} suppressed by baseline)"
+                );
+                if capability.detail.contains(&old_reported) {
+                    capability.detail = capability.detail.replacen(&old_reported, &new_reported, 1);
+                    updated = true;
+                } else if capability.detail.contains(&old_contained) {
+                    capability.detail =
+                        capability
+                            .detail
+                            .replacen(&old_contained, &new_contained, 1);
+                    updated = true;
+                }
+            }
+            if !updated && capability.detail.to_ascii_lowercase().contains("finding") {
                 capability.detail.push_str(&format!(
                     " Baseline suppressed {suppressed} finding(s); {post_total} total findings remain."
                 ));
@@ -171,6 +219,48 @@ mod tests {
                 .ends_with("Baseline suppressed 2 finding(s); 1 total findings remain."),
             "{}",
             current.capabilities[2].detail
+        );
+    }
+
+    #[test]
+    fn precise_native_and_gitleaks_capability_counts_are_updated() {
+        let mut current = report_with(&[
+            ("NREA-NATIVE-001:a.exe", Severity::High),
+            ("NREA-EXT-GITLEAKS:b.txt:1:rule", Severity::High),
+            ("NREA-SRC-001:c.cs", Severity::High),
+        ]);
+        current
+            .capabilities
+            .push(nrea_core::model::CapabilityStatus {
+                id: "native-binary-metadata".into(),
+                name: "Native binary metadata".into(),
+                status: "supported".into(),
+                detail: "Inspected 1 native binary/binaries (1 PE; 0 could not be inspected) with 1 native metadata finding(s). Headers only.".into(),
+            });
+        current
+            .capabilities
+            .push(nrea_core::model::CapabilityStatus {
+                id: "external-gitleaks".into(),
+                name: "gitleaks".into(),
+                status: "supported".into(),
+                detail: "Executed (gitleaks): 1 finding(s) reported (exit code 1 = leaks found)."
+                    .into(),
+            });
+        let baseline = report_with(&[
+            ("NREA-NATIVE-001:a.exe", Severity::High),
+            ("NREA-EXT-GITLEAKS:b.txt:1:rule", Severity::High),
+        ]);
+        let suppressed = apply_baseline(&mut current, &baseline);
+        assert_eq!(suppressed, 2);
+        assert_eq!(current.findings.len(), 1);
+        assert_eq!(current.summary.total, 1);
+        assert_eq!(
+            current.capabilities[0].detail,
+            "Inspected 1 native binary/binaries (1 PE; 0 could not be inspected) with 0 native metadata finding(s) (1 suppressed by baseline). Headers only."
+        );
+        assert_eq!(
+            current.capabilities[1].detail,
+            "Executed (gitleaks): 0 finding(s) reported (1 suppressed by baseline) (exit code 1 = leaks found)."
         );
     }
 

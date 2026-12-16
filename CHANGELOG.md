@@ -6,10 +6,21 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 26 (development branch)
+- Refined baseline capability details: `native-binary-metadata` and `external-gitleaks` embedded
+  finding counts are replaced with post-baseline counts plus suppression counts (global note
+  fallback remains for other finding-count capabilities); unit test covers precise replacements.
+- CI incremental baseline smoke test now also runs `nrea ai scan --baseline` with tasks on
+  `fixtures/generic-release` and asserts 0 findings, 8/8 exposed logic markers, and the
+  marker-aware recommendation; docs/testing CI mapping and test-layout list updated.
+- Security review round 24 (`docs/security-review-round24.md`) remediation: R24-1 documentation
+  accuracy fixed (review-round counts, untagged cycle range, and scan-vs-AI baseline wiring in
+  roadmap/changelog/build-log); docs index round 24.
+
 ### Added — protection cycle 25 (development branch)
 - Refreshed `docs/roadmap.md` to match current verified state: incremental baselines (scan + AI
   scan), CI docs/baseline checks, current adapters/verifiers, regression suite 16/44/405,
-  twenty-two security review rounds, current v0.8.0 release status, and updated research gaps
+  twenty-three security review rounds, current v0.8.0 release status, and updated research gaps
   (removed stale v0.2.0/v0.3.0 and working-tree-only Android/Python notes).
 - Security review round 23 (`docs/security-review-round23.md`) remediation: R23-1 restored AI
   Shield HTML title em dash (no U+FFFD, test assertion); R23-2 marker-aware recommendation when

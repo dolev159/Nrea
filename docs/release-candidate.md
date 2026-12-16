@@ -41,6 +41,8 @@
   Cycle 24 (also untagged) extends incremental baselines to `nrea ai scan --baseline` and adds
   security review round 22 fixes.
   Cycle 25 (also untagged) refreshes the public roadmap and adds security review round 23 fixes.
+  Cycle 26 (also untagged) refines baseline capability counts, adds an AI baseline CI smoke and
+  security review round 24 fixes.
 
 ## Build and local verification
 
