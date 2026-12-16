@@ -47,6 +47,11 @@
   `scripts/test_check_docs_links.py` 4 unit tests integrated into both verify-all harnesses
   (43 steps: 42 pass, 1 opt-in e2e skip); security review round 19 fixes (linear link/HTML/slug
   scanners, trust-doc clarification, doc/count drift).
+- Post-release cycle 22 development branch: `nrea scan --baseline <REPORT.json>` incremental
+  baselines (stable-id suppression, summary recompute, completeness note, fail-closed schema/file
+  checks; 3 unit + 2 integration tests), wired through GitHub Action, pre-commit scripts,
+  completions and docs; security review round 20 fixes (case-insensitive/multi-attribute HTML
+  anchors, linear unclosed-bracket slug strip, testing-doc optional-test prose).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

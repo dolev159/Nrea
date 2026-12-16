@@ -30,7 +30,9 @@ class CheckDocsLinksTests(unittest.TestCase):
             docs = root / "docs"
             docs.mkdir()
             (docs / "target.md").write_text(
-                "# Target Heading\n\n<a id=\"explicit\"></a>\n\n## Duplicate\n\n## Duplicate\n",
+                "# Target Heading\n\n<a id=\"explicit\"></a>\n\n"
+                "<A id=\"upper\"></A>\n\n<a id=\"first\" name=\"second\"></a>\n\n"
+                "## Duplicate\n\n## Duplicate\n",
                 encoding="utf-8",
             )
             (docs / "index.md").write_text(
@@ -39,6 +41,9 @@ class CheckDocsLinksTests(unittest.TestCase):
                         "# Index",
                         "[target](target.md#target-heading)",
                         "[explicit](target.md#explicit)",
+                        "[upper](target.md#upper)",
+                        "[first](target.md#first)",
+                        "[second](target.md#second)",
                         "[dup](target.md#duplicate-1)",
                         "[self](#index)",
                         "![image](target.md)",
@@ -57,8 +62,8 @@ class CheckDocsLinksTests(unittest.TestCase):
             )
             self.assertEqual(result["files_checked"], 2)
             self.assertEqual(result["broken"], [])
-            self.assertGreaterEqual(result["local_links"], 5)
-            self.assertGreaterEqual(result["anchors_checked"], 4)
+            self.assertGreaterEqual(result["local_links"], 8)
+            self.assertGreaterEqual(result["anchors_checked"], 7)
 
     def test_missing_escape_unc_and_nul_targets_are_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -101,6 +106,19 @@ class CheckDocsLinksTests(unittest.TestCase):
         hostile = "[" * 50000 + "`" + "x" * 50000
         self.assertIsInstance(CDL.strip_inline_code(hostile), str)
         self.assertEqual(CDL.slugify("a" * 100000), "a" * CDL.MAX_SLUG_INPUT)
+
+    def test_linear_scanners_on_hostile_lines_and_anchor_variants(self):
+        self.assertEqual(CDL.extract_markdown_targets("[" * 200000), [])
+        self.assertEqual(CDL.extract_markdown_targets("[a]" * 50000), [])
+        self.assertEqual(CDL.extract_html_href_targets('href="a"' * 20000), ["a"] * 20000)
+        self.assertEqual(CDL.extract_html_anchor_ids("<a " * 8000), [])
+        self.assertEqual(CDL.extract_html_anchor_ids("<a" * 100000), [])
+        self.assertEqual(
+            CDL.extract_html_anchor_ids('<A ID="Upper" name="Legacy"></A>'),
+            ["Upper", "Legacy"],
+        )
+        self.assertEqual(CDL.strip_markdown_links("[" * 100000), "[" * 100000)
+        self.assertEqual(CDL.slugify("[" * 100000), "")
 
     def test_missing_anchor_for_external_md_is_not_read(self):
         with tempfile.TemporaryDirectory() as tmp:

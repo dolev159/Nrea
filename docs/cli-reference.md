@@ -162,6 +162,38 @@ nrea --config ./configs/nrea.config.json scan dist/
 nrea scan dist/ --config ./configs/nrea.config.json --profile hardened --fail-on medium
 ```
 
+## Incremental scan baselines (`nrea scan --baseline`)
+
+For CI adoption on an existing release, `nrea scan` accepts an optional
+`--baseline <REPORT.json>` pointing at a previous `nrea scan --json` report:
+
+```text
+nrea scan dist/ --json baseline.json
+nrea scan dist/ --baseline baseline.json --json current.json --fail-on high
+```
+
+Findings are matched by their stable `id` (`<rule-id>:<path>`, or the richer
+id emitted by archive/external adapters). Each baseline occurrence suppresses
+at most one current finding with the same id; findings absent from the baseline
+remain in the report and gate the exit code as usual. The JSON/SARIF/HTML
+outputs contain only the remaining (new) findings, the summary is recomputed
+from them, assets and capability metadata are preserved, and a completeness
+note records how many findings were suppressed and the baseline report's
+basename (never an absolute path).
+
+The baseline file must be valid JSON matching the current scan report schema
+(`schema_version` `1.0`), is read with the same bounded JSON loader (64 MiB),
+and an unsupported schema or missing file exits `2` without writing outputs.
+A baseline only suppresses findings that were already present in that report;
+it does not change scan rules or protection behavior. Matching is by finding
+id (rule + path, or an adapter-specific id), so a changed value that still
+triggers the same rule in the same file remains suppressed until the baseline
+is refreshed. Treat a committed baseline like config/policy files: it is
+trusted input that can hide known findings, so in CI keep it on a trusted
+branch or pass an explicit path you control and refresh it after reviewing
+artifact changes. The optional GitHub Action `baseline` input and pre-commit
+`--baseline`/`NREA_PRECOMMIT_BASELINE` option forward this flag.
+
 ## Examples
 
 ```text

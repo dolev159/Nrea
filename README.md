@@ -68,6 +68,8 @@ cargo build --release -p nrea-cli
 ```bash
 nrea doctor
 nrea scan ./release --profile standard --html exposure.html --sarif exposure.sarif
+# Optional CI adoption: suppress findings from a previous scan report
+nrea scan ./release --baseline baseline.json --json current.json
 nrea protect ./release --output ./protected --dry-run
 nrea protect ./release --output ./protected --profile standard
 nrea verify ./protected

@@ -82,8 +82,10 @@ fails still exits non-zero.
 | Human benchmark harness | `python benchmarks/human/test_human_harness.py` |
 | Human benchmark self-test | `python scripts/human-benchmark.py --self-test` |
 
-`scripts/test_summarize_ai_runs.py` and `scripts/test_offline_eval.py` are skipped if not present. The other files are mandatory
-(`FAIL` if missing); their tests use the Python standard library only and make no network calls.
+`scripts/test_summarize_ai_runs.py`, `scripts/test_offline_eval.py`,
+`scripts/test_check_docs_links.py` and `scripts/test_java_reconstruct_prep.py` are
+skipped if not present. The other files are mandatory (`FAIL` if missing); their
+tests use the Python standard library only and make no network calls.
 `scripts/test_java_reconstruct_prep.py` also runs committed-evidence artifact hygiene
 regressions (expected artifact files only, no provenance/metrics inside `source/` or
 `javap/`, sizes/hashes matching `metrics.json` and `docs/java-reconstruction.md`, no

@@ -254,3 +254,20 @@
   8,036,293 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:22 UTC ? cycle 22 (branch feat/protection-cycle22)
+- Baseline: main `7d08224` (cycle 21 merge; CI green).
+- Added incremental scan baselines: `nrea scan --baseline <REPORT.json>` matches stable finding ids
+  (one baseline occurrence per suppressed finding), recomputes summary, adds completeness note with
+  suppressed count + basename, gates only new findings across JSON/SARIF/HTML, fail-closed on
+  unsupported schema/missing file; 3 unit + 2 integration tests; wired through GitHub Action
+  `baseline` input, pre-commit `--baseline`/`NREA_PRECOMMIT_BASELINE`, completions and docs.
+- Security review round 20 (`docs/security-review-round20.md`): no High/Medium; R20-1..R20-2 Low
+  fixed: case-insensitive `<A>`/multi-attribute anchor scanning, early exit for unclosed Markdown
+  brackets (hostile-line scanner tests added, 5 tests pass), docs/testing optional-test prose
+  matches both harnesses, docs/index round 20; link check 418 local links/22 anchors/0 broken.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 22 committed at `ef8bd6c`; evidence refreshed at 21:27 UTC (123 sessions, 31,074,997 in /
+  8,126,364 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).

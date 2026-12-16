@@ -57,7 +57,7 @@ accepts a directory).
 The hook is read-only: it calls only:
 
 ```sh
-nrea scan "<path>" --profile "<profile>" --fail-on "<fail-on>"
+nrea scan "<path>" --profile "<profile>" --fail-on "<fail-on>" [--baseline "<report.json>"]
 ```
 
 It does not pass `--json`, `--sarif`, or `--html`, and never invokes `protect` or
@@ -94,6 +94,7 @@ Options can be passed as hook `args` or through environment variables:
 | `--path <dir>` | `NREA_PRECOMMIT_PATH` | `.` | Directory to scan. |
 | `--profile <name>` | `NREA_PRECOMMIT_PROFILE` | `standard` | Policy profile: `audit`, `standard`, `hardened`, or `custom` (custom requires a policy file through the CLI; the hook uses profiles only). |
 | `--fail-on <level>` | `NREA_PRECOMMIT_FAIL_ON` | `high` | Lowest severity that fails: `info`, `low`, `medium`, `high`, `critical`. |
+| `--baseline <file>` | `NREA_PRECOMMIT_BASELINE` | (empty) | Optional previous `nrea scan` JSON report; only new findings gate the commit. Treat as trusted input. |
 | `--nrea <binary>` | `NREA_BIN` | `nrea` | Path/name of the `nrea` binary. |
 
 Exit behavior:
@@ -137,10 +138,12 @@ in the local validation environment, so the hook was not exercised through the
 |---|---|---|
 | `sarif` | `false` | Set to `"true"` to pass `--sarif <sarif-output>` to `nrea scan` and upload the result with `github/codeql-action/upload-sarif`. |
 | `sarif-output` | `nrea-report.sarif` | SARIF report path used when `sarif` is `"true"`. |
+| `baseline` | (empty) | Optional previous `nrea scan` JSON report passed as `--baseline`; findings with the same stable id are suppressed and only new findings gate the job. |
 
-When `sarif: "true"`, the scan step passes `--sarif`; the CLI writes SARIF 2.1.0 before
-evaluating `--fail-on`, so the SARIF upload step (`if: always() && inputs.sarif == 'true'`)
-still runs when the policy gate fails with exit `1`. If the scan exits `2` before writing
+When `sarif: "true"`, the scan step passes `--sarif`; when `baseline` is non-empty it
+also passes `--baseline`. The CLI writes SARIF 2.1.0 before evaluating `--fail-on`, so
+the SARIF upload step (`if: always() && inputs.sarif == 'true'`) still runs when the
+policy gate fails with exit `1`. If the scan exits `2` before writing
 the file, the upload step will fail on the missing SARIF file.
 
 ### Permissions and least privilege

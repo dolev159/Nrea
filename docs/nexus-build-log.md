@@ -311,6 +311,17 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-16 - Protection R&D cycle 22 (branch feat/protection-cycle22)
+- Added incremental scan baselines: `nrea scan --baseline <REPORT.json>` matches findings by
+  stable id (one baseline occurrence per suppressed finding), recomputes summary, records
+  suppressed count and basename in completeness notes, gates only on new findings for
+  JSON/SARIF/HTML, and fails closed on unsupported schema/missing file; 3 unit + 2 integration
+  tests; wired through GitHub Action `baseline` input, pre-commit `--baseline`/
+  `NREA_PRECOMMIT_BASELINE`, completions and docs.
+- Security review round 20 (`docs/security-review-round20.md`): no High/Medium; R20-1..R20-2 Low
+  fixed (case-insensitive `<A>`/multi-attribute anchor scanning, early exit for unclosed Markdown
+  brackets, hostile-line scanner tests; optional-test prose in docs/testing; docs index round 20).
+
 ### 2026-12-16 - Protection R&D cycle 21 (branch feat/protection-cycle21)
 - `scripts/check-docs-links.py` refactored to expose `check_files(files, root)`; added
   `scripts/test_check_docs_links.py` (4 stdlib unittest tests: valid links/anchors/code skipping,

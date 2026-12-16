@@ -13,6 +13,10 @@ inputs:
     description: "Path of the JSON report to write and upload."
     required: false
     default: "nrea-report.json"
+  baseline:
+    description: "Optional previous nrea scan JSON report; findings with the same stable id are suppressed so only new findings gate the job."
+    required: false
+    default: ""
   fail-on-severity:
     description: "Lowest severity that fails the job: info, low, medium, high, or critical."
     required: false
@@ -60,22 +64,29 @@ runs:
         NREA_SCAN_PATH: ${{ inputs.path }}
         NREA_PROFILE: ${{ inputs.profile }}
         NREA_OUTPUT: ${{ inputs.output }}
+        NREA_BASELINE: ${{ inputs.baseline }}
         NREA_FAIL_ON_SEVERITY: ${{ inputs.fail-on-severity }}
         NREA_SARIF: ${{ inputs.sarif }}
         NREA_SARIF_OUTPUT: ${{ inputs.sarif-output }}
       run: |
         set -euo pipefail
         mkdir -p "$(dirname "$NREA_OUTPUT")"
+        baseline_args=()
+        if [ -n "$NREA_BASELINE" ]; then
+          baseline_args=(--baseline "$NREA_BASELINE")
+        fi
         if [ "$NREA_SARIF" = "true" ]; then
           mkdir -p "$(dirname "$NREA_SARIF_OUTPUT")"
           nrea scan "$NREA_SCAN_PATH" \
             --profile "$NREA_PROFILE" \
+            "${baseline_args[@]}" \
             --json "$NREA_OUTPUT" \
             --sarif "$NREA_SARIF_OUTPUT" \
             --fail-on "$NREA_FAIL_ON_SEVERITY"
         else
           nrea scan "$NREA_SCAN_PATH" \
             --profile "$NREA_PROFILE" \
+            "${baseline_args[@]}" \
             --json "$NREA_OUTPUT" \
             --fail-on "$NREA_FAIL_ON_SEVERITY"
         fi

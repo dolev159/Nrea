@@ -81,10 +81,11 @@ def extract_html_href_targets(line: str) -> list[str]:
 
 def extract_html_anchor_ids(line: str) -> list[str]:
     ids: list[str] = []
+    lower = line.lower()
     i = 0
     n = len(line)
     while i < n:
-        start = line.find("<a", i)
+        start = lower.find("<a", i)
         if start == -1:
             break
         after = start + 2
@@ -93,8 +94,7 @@ def extract_html_anchor_ids(line: str) -> list[str]:
             if end == -1:
                 break
             tag = line[after:end]
-            match = HTML_ATTR_RE.search(tag)
-            if match:
+            for match in HTML_ATTR_RE.finditer(tag):
                 ids.append(match.group(1))
             i = end + 1
         else:
@@ -114,7 +114,10 @@ def strip_markdown_links(text: str) -> str:
             open_idx = i + 1
         if open_idx != -1:
             close_idx = text.find("]", open_idx + 1)
-            if close_idx != -1 and close_idx + 1 < n and text[close_idx + 1] == "(":
+            if close_idx == -1:
+                out.append(text[i:])
+                break
+            if close_idx + 1 < n and text[close_idx + 1] == "(":
                 end_idx = text.find(")", close_idx + 2)
                 if end_idx != -1:
                     out.append(text[open_idx + 1 : close_idx])
@@ -122,10 +125,9 @@ def strip_markdown_links(text: str) -> str:
                     continue
                 out.append(text[i:])
                 break
-            if close_idx != -1:
-                out.append(text[i:open_idx] + text[open_idx:close_idx])
-                i = close_idx + 1
-                continue
+            out.append(text[i:open_idx] + text[open_idx:close_idx])
+            i = close_idx + 1
+            continue
         out.append(text[i])
         i += 1
     return "".join(out)

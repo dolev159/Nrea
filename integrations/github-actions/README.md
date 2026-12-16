@@ -9,6 +9,7 @@
 | `path` | `.` | Release directory to scan. |
 | `profile` | `standard` | Nrea policy profile: `audit`, `standard`, or `hardened`. |
 | `output` | `nrea-report.json` | Path of the JSON report to write and upload. |
+| `baseline` | (empty) | Optional previous `nrea scan` JSON report; findings with the same stable id are suppressed so only new findings gate the job. Treat as trusted input. |
 | `fail-on-severity` | `high` | Lowest severity that fails the job: `info`, `low`, `medium`, `high`, or `critical`. |
 | `sarif` | `false` | Set to `"true"` to also write a SARIF report and upload it with `github/codeql-action/upload-sarif`. Requires the caller to grant `security-events: write`. |
 | `sarif-output` | `nrea-report.sarif` | Path of the SARIF report to write and upload when `sarif` is `"true"`. |
@@ -24,7 +25,8 @@ Existing inputs and the JSON artifact (`nrea-report-<job id>`) are unchanged.
    nrea scan "<path>" --profile "<profile>" --json "<output>" --fail-on "<fail-on-severity>"
    ```
 
-   When `sarif: "true"` it also passes `--sarif "<sarif-output>"`. The step fails when `nrea` exits non-zero (exit `1` = policy gate failed, exit `2` = usage or IO error).
+   When `sarif: "true"` it also passes `--sarif "<sarif-output>"`; when
+   `baseline` is non-empty it also passes `--baseline "<baseline>"`. The step fails when `nrea` exits non-zero (exit `1` = policy gate failed, exit `2` = usage or IO error).
 3. **Upload Nrea report** — uploads the JSON report with `actions/upload-artifact@v4` (artifact `nrea-report-<job id>`, `if: always()`, `if-no-files-found: warn`).
 4. **Upload Nrea SARIF report** (only when `sarif: "true"`) — runs `github/codeql-action/upload-sarif@v3` with `if: always()`, so SARIF is uploaded even when the scan step failed the policy gate after writing the report. The SARIF report is emitted by the CLI (`nrea scan --sarif`).
 

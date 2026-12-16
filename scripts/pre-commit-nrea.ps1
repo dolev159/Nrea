@@ -9,6 +9,7 @@ param(
     [string]$Path = $(if ($env:NREA_PRECOMMIT_PATH) { $env:NREA_PRECOMMIT_PATH } else { "." }),
     [string]$Profile = $(if ($env:NREA_PRECOMMIT_PROFILE) { $env:NREA_PRECOMMIT_PROFILE } else { "standard" }),
     [string]$FailOn = $(if ($env:NREA_PRECOMMIT_FAIL_ON) { $env:NREA_PRECOMMIT_FAIL_ON } else { "high" }),
+    [string]$Baseline = $(if ($env:NREA_PRECOMMIT_BASELINE) { $env:NREA_PRECOMMIT_BASELINE } else { "" }),
     [string]$Nrea = $(if ($env:NREA_BIN) { $env:NREA_BIN } else { "nrea" })
 )
 
@@ -25,7 +26,11 @@ if (-not (Test-Path -LiteralPath $Path -PathType Container)) {
     exit 2
 }
 
-& $Nrea scan $Path --profile $Profile --fail-on $FailOn
+$scanArgs = @("scan", $Path, "--profile", $Profile, "--fail-on", $FailOn)
+if ($Baseline -ne "") {
+    $scanArgs += @("--baseline", $Baseline)
+}
+& $Nrea @scanArgs
 $status = $LASTEXITCODE
 
 if ($status -eq 0) {
