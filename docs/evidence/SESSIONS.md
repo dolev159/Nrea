@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 15:48 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 16:01 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **43**, of which **43** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 6,663,201 in, 2,195,982 out.
+- Sessions: **49**, of which **49** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 8,356,085 in, 2,713,239 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 402 | 1,045,269 | 527,436 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 502 | 1,203,263 | 591,584 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -52,3 +52,9 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 15:39 | `ses_d807e1e9dffeTjGwRE7tcs8EkC` | JAR scanner hardening and tests | nexus-fireworks/auto | 40 | 253,721 | 44,371 | 0 |
 | 2026-12-16 15:39 | `ses_d807e1e9effeku4TB3dFLbcd5S` | Security review round 5 | nexus-fireworks/auto | 59 | 385,474 | 79,639 | 0 |
 | 2026-12-16 15:39 | `ses_d807e1e9affe5pFJcxi8J4I2uq` | Extra tests for electron/server/prep | nexus-fireworks/auto | 17 | 109,929 | 36,786 | 0 |
+| 2026-12-16 15:49 | `ses_d80743b33ffewEKzHeYsHmFSNE` | Unreal release auditing adapter | nexus-fireworks/auto | 32 | 179,527 | 93,685 | 0 |
+| 2026-12-16 15:49 | `ses_d80743b34ffe5JsRT87joQuysq` | Godot PCK release auditing | nexus-fireworks/auto | 58 | 239,660 | 94,331 | 0 |
+| 2026-12-16 15:49 | `ses_d80743b30ffdVEMWv3OAGw8iqV` | Server isolation hardening | nexus-fireworks/auto | 35 | 193,124 | 87,473 | 0 |
+| 2026-12-16 15:49 | `ses_d80743b15ffeSSTdK0vklE166z` | Honest competitor comparison | nexus-fireworks/auto | 22 | 417,615 | 40,161 | 0 |
+| 2026-12-16 15:49 | `ses_d80743b16ffezt8YoV2lppIi4y` | LLM budget reconstruction research | nexus-fireworks/auto | 33 | 211,372 | 48,872 | 0 |
+| 2026-12-16 15:49 | `ses_d80743b11ffeQAp3zzJRtXqOi5` | Security review round 6 | nexus-fireworks/auto | 56 | 293,592 | 88,587 | 0 |

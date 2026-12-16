@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 402,
-    "tokens_in": 1045269,
-    "tokens_out": 527436,
+    "assistant_messages": 502,
+    "tokens_in": 1203263,
+    "tokens_out": 591584,
     "files_changed": 0
   },
   {
@@ -556,6 +556,84 @@
     "assistant_messages": 17,
     "tokens_in": 109929,
     "tokens_out": 36786,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80743b33ffewEKzHeYsHmFSNE",
+    "created_utc": "2026-12-16 15:49",
+    "title": "Unreal release auditing adapter",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 32,
+    "tokens_in": 179527,
+    "tokens_out": 93685,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80743b34ffe5JsRT87joQuysq",
+    "created_utc": "2026-12-16 15:49",
+    "title": "Godot PCK release auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 58,
+    "tokens_in": 239660,
+    "tokens_out": 94331,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80743b30ffdVEMWv3OAGw8iqV",
+    "created_utc": "2026-12-16 15:49",
+    "title": "Server isolation hardening",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 35,
+    "tokens_in": 193124,
+    "tokens_out": 87473,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80743b15ffeSSTdK0vklE166z",
+    "created_utc": "2026-12-16 15:49",
+    "title": "Honest competitor comparison",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 22,
+    "tokens_in": 417615,
+    "tokens_out": 40161,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80743b16ffezt8YoV2lppIi4y",
+    "created_utc": "2026-12-16 15:49",
+    "title": "LLM budget reconstruction research",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 33,
+    "tokens_in": 211372,
+    "tokens_out": 48872,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80743b11ffeQAp3zzJRtXqOi5",
+    "created_utc": "2026-12-16 15:49",
+    "title": "Security review round 6",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 56,
+    "tokens_in": 293592,
+    "tokens_out": 88587,
     "files_changed": 0
   }
 ]

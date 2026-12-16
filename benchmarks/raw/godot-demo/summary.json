@@ -2,7 +2,7 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "First-party synthetic Godot PCK fixture; no Godot runtime was used; PCK contents are reported, not rewritten.",
-    "generated_utc":  "2026-12-16T15:57:44Z",
+    "generated_utc":  "2026-12-16T16:00:51Z",
     "fixture":  {
                     "path":  "fixtures/godot-demo/release/game.pck",
                     "format_version":  2,

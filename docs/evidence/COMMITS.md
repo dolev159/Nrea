@@ -1,10 +1,17 @@
 # Commits made with the coding agent
 
-17 of 22 commits carry a `Coding-Agent:` trailer.
+24 of 29 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `50de329` | 2026-12-16 | docs: add LLM reasoning-budget research and integrate measured results | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2492789` | 2026-12-16 | feat: add Godot PCK auditing and fix security review round 6 findings | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `157d1cc` | 2026-12-16 | feat: add Unreal pak auditing, stronger server-isolation demo and competitor comparison | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0ea158e` | 2026-12-16 | merge: README hero branding (PR #1) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c68fe4e` | 2026-12-16 | merge: executable protection R&D cycle 4 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ca80079` | 2026-12-16 | docs: update evidence and Nexus log for cycle 4 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f190fc3` | 2026-12-16 | feat: add Java/WASM hardening evidence, asset encryption, hardened JAR scanner and round-5 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8a133dd` | 2026-12-16 | docs: redesign README with NREA hero branding | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ac9dc7f` | 2026-12-16 | feat: add Java/JAR auditing, Electron ASAR adapter, signed asset metadata, Unity IL2CPP verification and round-4 security fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `81d3481` | 2026-12-16 | feat: .NET AOT/decompile benchmarks, strong JS profiles, server isolation demo, security review round 3 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `be39afe` | 2026-12-16 | fix: reject symlinks in ensure_within and add harden security regression tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
