@@ -237,3 +237,20 @@
   7,952,695 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:14 UTC — cycle 21 (branch feat/protection-cycle21)
+- Baseline: main `280b0a5` (cycle 20 merge; CI green).
+- Refactored `scripts/check-docs-links.py` with testable `check_files(files, root)`; added
+  `scripts/test_check_docs_links.py` (4 tests: valid links/anchors/code skipping,
+  missing/escape/UNC/NUL targets, slug + linear hostile line, external-anchor no-read); wired
+  into verify-all.ps1/verify-all.sh (43 steps: 42 pass, 1 skip); docs/testing updated.
+- Security review round 19 (`docs/security-review-round19.md`): no High/Medium; R19-1..R19-3 Low
+  fixed: linear scanners for Markdown targets/HTML href/HTML anchors/slug link stripping
+  (hostile 8000x `<a ` line ~0.000 s, 4 tests pass); trust docs clarify --no-config cannot be
+  combined with --config; TASKS T26/T33/T50 counts, unsourced 17.64 s removed, anchor bound
+  wording clarified, docs/index round 19; link check 417 local links/22 anchors/0 broken.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 21 committed at `537f05f`; evidence refreshed at 21:19 UTC (122 sessions, 30,754,903 in /
+  8,036,293 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
