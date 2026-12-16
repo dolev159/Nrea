@@ -2,21 +2,21 @@
 
 ## Current status (verified live)
 
-- **Latest verified published release: v0.5.0.**
-  https://github.com/dolev159/Nrea/releases/tag/v0.5.0 — tag commit `da58ca3` (workspace version
-  `0.5.0`, cycle 8); `ci` run 49873379916 and `secret-scan` 49873379924 green; release workflow
-  run 49873825180 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish).
-  Assets: three binaries + `.sha256`, verified with `scripts/verify-release.ps1` (Windows smoke
-  `nrea 0.5.0`); hashes in `docs/release-verification.md`.
-- **Previous verified releases:** v0.4.0 (`856ecdd`, run 49871298506), v0.3.0 (`ce950a2`,
-  run 49841739667), v0.2.0 (`0ea158e`), v0.1.0 (`d9c475c`).
+- **Latest verified published release: v0.6.0.**
+  https://github.com/dolev159/Nrea/releases/tag/v0.6.0 — tag commit `3448081` (workspace version
+  `0.6.0`, cycle 9); `ci` run 49877182568, `secret-scan` 49877182620 and `dogfood` 49877182817
+  green; release workflow run 49877182599 succeeded (attempt 4; preflight green-CI gate,
+  Windows/Linux/macOS builds, publish). Assets: three binaries + `.sha256`, verified with
+  `scripts/verify-release.ps1` (Windows smoke `nrea 0.6.0`); hashes in
+  `docs/release-verification.md`.
+- **Previous verified releases:** v0.5.0 (`da58ca3`, run 49873825180), v0.4.0 (`856ecdd`,
+  run 49871298506), v0.3.0 (`ce950a2`, run 49841739667), v0.2.0 (`0ea158e`), v0.1.0 (`d9c475c`).
 - **Previous releases:** **v0.2.0** (`0ea158e`, release workflow run 49838076975) and **v0.1.0**
   (`d9c475c`, release workflow run 49819283575), each with the same three binaries + checksums.
-- **Development branch after v0.5.0:** `feat/protection-cycle9` (cycle 8 merged at `8e6d882`:
-  Electron fuses, Android DEX, Unreal IoStore, Asset Vault keyring/rotation, native exports, AI
-  statistics). Cycle 9 in progress (Unity AssetBundle auditing, Java reconstruction benchmark,
-  planner cycle-8 integration, app-side Java/Python verifiers, regression expansion, security
-  review round 8); not yet tagged.
+- **Development state after v0.6.0:** cycle 10 merged to `main` at `7c4ec86` (Tauri v2 and Unity
+  IL2CPP metadata auditing, .NET verifier canonicalization, higher-budget Java sweep, CI
+  supply-chain hardening, security review round 9 fixes); `ci` 49882148300, `secret-scan`
+  49882148243 and `dogfood` 49882148104 green; untagged until its own release verification.
 
 ## Build and local verification
 
@@ -55,7 +55,7 @@ Every GitHub release provides x86_64 assets:
 
 Download URL pattern:
 `https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>` (use the verified tag, e.g.
-`v0.5.0`).
+`v0.6.0`).
 
 1. Download the binary and its `.sha256` from the GitHub release page (or `scripts/install.ps1` /
    `scripts/install.sh`, which verify the checksum before installing).
@@ -72,7 +72,7 @@ Download URL pattern:
    ./nrea --version
    ./nrea doctor
    ```
-   Expected for v0.5.0: `nrea 0.5.0`; `doctor` reports the platform and external tool status
+   Expected for v0.6.0: `nrea 0.6.0`; `doctor` reports the platform and external tool status
    (missing tools as UNKNOWN/SKIPPED).
 4. Quick smoke scan (from a checkout with `fixtures/generic-release`, or any release directory):
    ```sh
@@ -135,16 +135,16 @@ Status labels match `docs/support-matrix.md`:
 - **Provenance:** local signed in-toto/SLSA-style JSON with Ed25519; no transparency-log service
   or Cosign interoperability yet.
 - **Security assurance:** self-review + tests across rounds 1–6; not an external third-party audit.
-  Residual risks are documented in `docs/security-review-round6.md`.
+  Residual risks are documented in `docs/security-review-round9.md` (and earlier rounds).
 - **Peak memory:** MEASURED via `sysinfo` sampling when a command is provided; NOT MEASURED for
   non-executable fixtures such as `generic-release`.
 - **Install scripts default tag:** `scripts/install.ps1` and `scripts/install.sh` default to
-  `v0.5.0` (current release); pass `-Version` / `--version` explicitly to install another tag.
+  `v0.6.0` (current release); pass `-Version` / `--version` explicitly to install another tag.
 
 ## Gate status
 
 `RELEASE-GATES.md` records G01–G27 PASS with evidence for the release line (scope notes above)
 and executable-protection gates G1–G10. Do not mark any gate PASS for a new tag without evidence
-on that exact commit. v0.5.0 is verified live (green CI on `da58ca3`, release workflow 49873825180
-green, assets + checksums verified); cycle 9 changes remain untagged until their own verification
-and release gates pass.
+on that exact commit. v0.6.0 is verified live (green CI on `3448081`, release workflow 49877182599
+green, assets + checksums verified); cycle 10 changes on `7c4ec86` remain untagged until their own
+verification and release gates pass.
