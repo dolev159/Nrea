@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 23:28 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 23:46 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **134**, of which **134** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 33,879,235 in, 8,840,277 out.
+- Sessions: **135**, of which **135** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 37,481,551 in, 8,886,515 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1833 | 8,577,880 | 1,734,884 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1876 | 11,798,777 | 1,753,024 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -143,3 +143,4 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 22:41 | `ses_d7efb34c6ffefGdxQyQOAvsz3I` | Security review round 29 | nexus-fireworks/auto | 28 | 118,663 | 41,120 | 0 |
 | 2026-12-16 22:53 | `ses_d7ef0bdcaffegTtCrM05EM94HZ` | Security review round 30 | nexus-fireworks/auto | 28 | 143,825 | 38,626 | 0 |
 | 2026-12-16 23:04 | `ses_d7ee63eceffeUdsaiZDkntn4ob` | Security review round 31 | nexus-fireworks/auto | 32 | 188,702 | 57,139 | 0 |
+| 2026-12-16 23:32 | `ses_d7ecd291bffeLm86an0fCaMTD1` | Security review round 32 | nexus-fireworks/auto | 34 | 381,419 | 28,098 | 0 |
