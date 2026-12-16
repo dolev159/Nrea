@@ -1,9 +1,13 @@
 # Commits made with the coding agent
 
-32 of 37 commits carry a `Coding-Agent:` trailer.
+36 of 41 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `857e89a` | 2026-12-16 | feat: add Electron fuses, Android DEX, Unreal IoStore, asset key rotation, native exports and AI statistics | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `856ecdd` | 2026-12-16 | chore: release v0.4.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `854923f` | 2026-12-16 | merge: protection R&D cycle 7 (Mach-O, planner, architecture analyzer, regression suite, multi-model research, security round 7 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `eb2a874` | 2026-12-16 | docs: refresh cycle 7 evidence and Nexus log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8f91365` | 2026-12-16 | feat: add Mach-O auditing, policy planner, architecture analyzer, regression suite and cycle 7 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `18a1b5b` | 2026-12-16 | merge: protection R&D cycle 6 (native PE/ELF, iOS/Android/Python/Web auditing, chunked asset encryption, AI failure classification) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7ecd302` | 2026-12-16 | docs: format native test and refresh cycle 6 evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
