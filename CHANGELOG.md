@@ -3,7 +3,7 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [0.7.0] — unreleased (cycle 10 development branch)
+## [0.7.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 10
 - Tauri v2 release auditing (Experimental): bounded config/capabilities/frontend scanner

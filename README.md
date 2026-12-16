@@ -48,10 +48,10 @@ You might have removed your source repository from the download. But what about 
 
 ## ⚡ Quick start
 
-**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.6.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
+**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.7.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
 
 > [!NOTE]
-> Release v0.6.0 includes executable hardening (`nrea harden`), Java/JAR, Electron/ASAR + fuses, Unreal `.pak` + IoStore, Unity AssetBundles (UnityFS), Godot PCK, Android APK + DEX, iOS IPA, Python, Web Shield and native PE/ELF/Mach-O + exports auditing, `nrea plan`, chunked AES-256-GCM asset encryption with keyring/rotation, signed asset metadata, app-side JS/Java/Python/.NET verifiers, Unity IL2CPP verification, the expanded server-isolation demo, statistical AI Shield reporting, Java/WASM/.NET/JS reconstruction benchmarks and the honest limitations described below.
+> Release v0.7.0 includes executable hardening (`nrea harden`), Java/JAR, Electron/ASAR + fuses, Tauri v2, Unreal `.pak` + IoStore, Unity AssetBundles (UnityFS) + IL2CPP metadata, Godot PCK, Android APK + DEX, iOS IPA, Python, Web Shield and native PE/ELF/Mach-O + exports auditing, `nrea plan`, chunked AES-256-GCM asset encryption with keyring/rotation, signed asset metadata, app-side JS/Java/Python/.NET verifiers, Unity IL2CPP verification, the expanded server-isolation demo, statistical AI Shield reporting, Java/WASM/.NET/JS reconstruction benchmarks and the honest limitations described below.
 
 Or build from source with Rust (1.80+; tested with 1.100):
 

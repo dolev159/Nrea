@@ -1,11 +1,11 @@
 # Installs the NREA CLI on Windows with SHA-256 verification.
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1
-#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Version v0.6.0 -InstallDir "$env:LOCALAPPDATA\Nrea\bin" -Force
+#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Version v0.7.0 -InstallDir "$env:LOCALAPPDATA\Nrea\bin" -Force
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -LocalBinary .\target\release\nrea.exe
 [CmdletBinding()]
 param(
-    [string]$Version = "v0.6.0",
+    [string]$Version = "v0.7.0",
     [string]$InstallDir = "",
     [switch]$Force,
     [string]$LocalBinary = "",
@@ -85,7 +85,7 @@ if ($LocalBinary) {
         Fail "-Version must not be empty."
     }
     if ($Version -notmatch '^[0-9A-Za-z._-]+$') {
-        Fail "Invalid -Version '$Version'. Use a release tag such as v0.6.0."
+        Fail "Invalid -Version '$Version'. Use a release tag such as v0.7.0."
     }
     if ($Version -match '^[vV]') {
         $Version = "v" + $Version.Substring(1)
