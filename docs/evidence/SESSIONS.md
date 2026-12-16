@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 18:49 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 19:15 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **84**, of which **84** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 18,322,672 in, 5,597,866 out.
+- Sessions: **90**, of which **90** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 19,918,467 in, 6,104,464 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 758 | 3,069,941 | 816,225 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 882 | 3,499,681 | 919,685 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -93,3 +93,9 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 18:34 | `ses_d7fdd9bbaffe5ZvFBYNah5Fh0v` | App-side manifest verifiers SDK | nexus-fireworks/auto | 50 | 242,968 | 120,938 | 0 |
 | 2026-12-16 18:34 | `ses_d7fdd9bbaffdXimm9FElzH4dXg` | Regression suite expansion | nexus-fireworks/auto | 68 | 389,000 | 153,154 | 0 |
 | 2026-12-16 18:34 | `ses_d7fdd9bb9ffeFUAn8u3lc2jbfF` | Java reconstruction benchmark | nexus-fireworks/auto | 32 | 111,993 | 37,716 | 0 |
+| 2026-12-16 18:50 | `ses_d7fce7fbcffeONO7QwkBfsFS1q` | Security review round 9 | nexus-fireworks/auto | 60 | 453,855 | 95,752 | 0 |
+| 2026-12-16 18:50 | `ses_d7fce7fbcffdX0gLKtaZIk0AHb` | Fix .NET verifier canonicalization | nexus-fireworks/auto | 35 | 180,904 | 79,051 | 0 |
+| 2026-12-16 18:50 | `ses_d7fce7fbbffdl1TjZLBTUR5QvG` | CI workflow supply-chain hardening | nexus-fireworks/auto | 13 | 43,626 | 14,133 | 0 |
+| 2026-12-16 18:50 | `ses_d7fce7fb3ffe3hp46uIJmcCCJZ` | AI higher-budget research sweep | nexus-fireworks/auto | 11 | 87,954 | 21,971 | 0 |
+| 2026-12-16 18:50 | `ses_d7fce7fb2ffeCsgLtDCm81BNjp` | Unity IL2CPP metadata auditing | nexus-fireworks/auto | 34 | 215,123 | 100,828 | 0 |
+| 2026-12-16 18:50 | `ses_d7fce7fb3ffdENad1q9PMkx4kb` | Tauri release auditing | nexus-fireworks/auto | 36 | 184,593 | 91,403 | 0 |

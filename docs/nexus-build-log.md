@@ -173,6 +173,18 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   javap 2/3 tasks, F3 budget-exhausted on both, total cost $0.17060089); official Buildathon rules
   and submission guide integrated into checklist and demo script.
 
+### 2026-12-16 - Protection R&D cycle 10 (branch feat/protection-cycle10)
+- Tauri v2 release auditing (16 adapter + 6 fixture tests; insecure fixture 35 findings vs hardened 0),
+  Unity IL2CPP metadata auditing (20 adapter + 5 fixture tests; clean 3 info vs exposed 5 findings),
+  higher-budget Java sweep (18/18 tasks, 84/84 cases, $0.23624984), .NET verifier canonicalization
+  (demo 6 + self-test 15 tests), and SHA-pinned GitHub Actions supply-chain hardening.
+- Security review round 9 remediation: planner `NREA-UNITYFS-001..005` mappings, JS verifier
+  bounds/symlink fail-closed behavior, Java artifact disclosure correction, summarizer finite
+  aggregate costs with strict JSON, native self-tests in both verify-all harnesses, UnityFS
+  discovery candidate cap.
+- `verify-all.ps1`: 40 steps, 39 passed, 0 failed, 1 opt-in e2e skip; schema checked=111 failed=0;
+  secret scan clean; commit `30d4296` on `feat/protection-cycle10`.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).
