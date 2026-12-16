@@ -12,7 +12,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 
 ## What the scripts verify
 
-1. **Release metadata** - fetches the release for the requested tag (default `v0.6.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
+1. **Release metadata** - fetches the release for the requested tag (default `v0.7.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
 2. **Asset set** - requires all six expected assets to be present with nonzero metadata size:
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`
@@ -48,19 +48,19 @@ The script prints a summary table (asset, bytes, SHA-256 status, smoke status), 
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1
-powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.6.0
+powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.7.0
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -WorkDir "$env:TEMP\nrea-release-check"
 ```
 
-Parameters: `-Version` (default `v0.6.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
+Parameters: `-Version` (default `v0.7.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
 
 ### Linux / macOS / WSL (bash)
 
 ```bash
 bash scripts/verify-release.sh
-bash scripts/verify-release.sh --version v0.6.0
+bash scripts/verify-release.sh --version v0.7.0
 bash scripts/verify-release.sh --skip-smoke
 bash scripts/verify-release.sh --keep-downloads
 bash scripts/verify-release.sh --work-dir /tmp/nrea-release-check
@@ -74,22 +74,22 @@ Syntax check without running: `bash -n scripts/verify-release.sh`.
 
 **MEASURED 2026-12-16 UTC** on the Windows host (Windows PowerShell 5.1 script run against the live release, and the bash script run under Linux/WSL on the same host).
 
-Verified release: **v0.6.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.6.0`), tag commit `3448081`, not draft, exactly 6 assets, no extra assets. Release workflow run 49877182599 succeeded (attempt 4; preflight green-CI gate, Windows/Linux/macOS builds, publish); CI run 49877182568 and secret-scan 49877182620 were green for the tagged commit.
+Verified release: **v0.7.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.7.0`), tag commit `3c465f9`, not draft, exactly 6 assets, no extra assets. Release workflow run 49883501720 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish); CI run 49883124285 and secret-scan 49883124111 were green for the tagged commit.
 
 | Asset | Bytes | SHA-256 (computed = `.sha256` file) | Smoke |
 | --- | ---: | --- | --- |
-| `nrea-windows-x86_64.exe` | 5,847,040 | `1a2e1635b7d293d971698f96d78688fc5a71b8b0544f04aea39e67fc10f367a7` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
+| `nrea-windows-x86_64.exe` | 5,852,672 | `b30e50ff17be488ae64e4a46ed31f30e1729f5490ad8c328751592149c44b0b0` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
 | `nrea-windows-x86_64.exe.sha256` | 91 | checksum file, format checked | - |
-| `nrea-linux-x86_64` | 7,443,680 | `63e5bd077d0dd5b9f2252d7fe8c2ce33deb625d97f860e3e3003945eb420360d` | not executed in this run (Git Bash/MINGW host); checksum only |
+| `nrea-linux-x86_64` | 7,447,456 | `4313ed44c2c6bbac780241dc9ffe0d5b833a99a13061f1d1f5bee7bd317793f8` | not executed in this run (Git Bash/MINGW host); checksum only |
 | `nrea-linux-x86_64.sha256` | 84 | checksum file, format checked | - |
-| `nrea-macos-x86_64` | 5,990,128 | `bc0af17d121ba6e7d1296d9f5acfb2f78f88d3561d2cec2f15f25a68b22e7b9a` | not executable on this host; checksum only |
+| `nrea-macos-x86_64` | 5,990,960 | `f692bc033eeab0b16caf468fa43af94554fd9bed4156947e55fbcc585c68a229` | not executable on this host; checksum only |
 | `nrea-macos-x86_64.sha256` | 84 | checksum file, format checked | - |
 
-Smoke details measured for v0.6.0:
+Smoke details measured for v0.7.0:
 
-- Windows binary: `--version` printed `nrea 0.6.0`; `doctor --json` reported `tool nrea 0.6.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
+- Windows binary: `--version` printed `nrea 0.7.0`; `doctor --json` reported `tool nrea 0.7.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
 - Both scripts refuse to execute a downloaded binary unless its SHA-256/size verification succeeded (security review round 7 fix).
-- Previous verified releases: v0.5.0 (run 49873825180; Windows 5,805,568 `f9f31cbc...5911`, Linux 7,400,000 `77a8fc5b...ed68`, macOS 5,954,496 `ed0c946b...5c14`), v0.4.0 (run 49871298506; Windows 5,703,680 `8d25371b...0a48`, Linux 7,297,960 `2fc6e18e...2852`, macOS 5,862,736 `6bd000b7...0443`), v0.3.0 (run 49841739667).
+- Previous verified releases: v0.6.0 (run 49877182599; Windows 5,847,040 `1a2e1635...67a7`, Linux 7,443,680 `63e5bd07...360d`, macOS 5,990,128 `bc0af17d...e7b9a`), v0.5.0 (run 49873825180; Windows 5,805,568 `f9f31cbc...5911`, Linux 7,400,000 `77a8fc5b...ed68`, macOS 5,954,496 `ed0c946b...5c14`), v0.4.0 (run 49871298506; Windows 5,703,680 `8d25371b...0a48`, Linux 7,297,960 `2fc6e18e...2852`, macOS 5,862,736 `6bd000b7...0443`), v0.3.0 (run 49841739667).
 
 ## Limitations
 
