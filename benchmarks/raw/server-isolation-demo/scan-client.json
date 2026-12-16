@@ -4,14 +4,14 @@
     "name": "nrea",
     "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T15:12:52Z",
+  "generated_utc": "2026-12-16T15:54:42Z",
   "root_label": "client",
   "profile": "standard",
   "policy_name": "nrea-standard",
   "policy_schema_version": "1.0",
   "files_scanned": 1,
   "directories_scanned": 1,
-  "total_bytes": 4507,
+  "total_bytes": 5184,
   "findings": [
     {
       "id": "NREA-INT-001:.",
@@ -37,8 +37,8 @@
     {
       "path": "client.mjs",
       "sensitivity": "unknown",
-      "size": 4507,
-      "sha256": "aad8441298bedc514fde54f0f8d4f92b1b211b7e7d73443d7cf9f0573e39bb5d",
+      "size": 5184,
+      "sha256": "09ec166ca477698868331881082dd9ea604d3456465ea789bee210b0166dc080",
       "reason": "no asset classification rule matched"
     }
   ],
@@ -47,13 +47,19 @@
       "id": "exposure-scan",
       "name": "Built-in IP exposure scanner",
       "status": "supported",
-      "detail": "Scanned 1 files (4507 bytes) with 1 findings."
+      "detail": "Scanned 1 files (5184 bytes) with 1 findings."
     },
     {
       "id": "asset-inventory",
       "name": "Asset inventory and classification",
       "status": "supported",
       "detail": "Classified 1 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "No .jar/.war archives present; entry-level Java archive inspection did not run for this release."
     },
     {
       "id": "binary-rewriting",
@@ -101,6 +107,7 @@
     "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
     "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
     "Keep secrets and authoritative business decisions on a server you control.",
-    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean."
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8."
   ]
 }

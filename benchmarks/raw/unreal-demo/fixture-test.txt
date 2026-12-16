@@ -1,0 +1,14 @@
+﻿Γ£פ committed Game-Windows.pak exists and lists the expected synthetic entries (12.4488ms)
+Γ£פ committed archive entry names are clean relative paths (2.5501ms)
+Γ£פ archive bytes contain no local absolute paths (0.8889ms)
+Γ£פ rebuilding pak-src reproduces the committed archive bytes (13.3955ms)
+Γ£פ fixture release tree produces the expected adapter findings (50.6403ms)
+Γה╣ tests 5
+Γה╣ suites 0
+Γה╣ pass 5
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 279.9318
+

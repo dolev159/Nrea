@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.4",
+  "Category": "",
+  "Description": "Synthetic NREA fixture project descriptor (not a real Unreal project).",
+  "Modules": [
+    {
+      "Name": "Game",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

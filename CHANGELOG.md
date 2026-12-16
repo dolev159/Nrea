@@ -3,7 +3,7 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [0.2.0] — unreleased branch `feat/executable-protection` (not merged/published pending owner authorization)
+## [0.2.0] — 2026-12-16 (released)
 
 ### Added — executable protection (round 4)
 - Java hardened build evidence (`javac -g:none`): JAR −12.0%, debug-attribute finding cleared,

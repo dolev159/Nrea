@@ -7,6 +7,7 @@
 
 const DEFAULT_BASE_URL = process.env.NREA_DEMO_URL || "http://127.0.0.1:8787";
 const BOOLEAN_FLAGS = new Set(["annual"]);
+const COMMANDS = new Set(["quote", "check", "features"]);
 
 class UsageError extends Error {}
 
@@ -15,8 +16,9 @@ class ServerUnreachableError extends Error {}
 function usage() {
   return [
     "Usage:",
-    "  node client.mjs quote --base <url> --seats <n> --tier <tier> [--annual] [--loyalty-months <n>]",
+    "  node client.mjs quote --base <url> --seats <n> --tier <tier> [--annual] [--loyalty-months <n>] [--token <token>]",
     "  node client.mjs check --base <url> --token <token> --feature <feature>",
+    "  node client.mjs features --base <url> --token <token>",
   ].join("\n");
 }
 
@@ -25,7 +27,7 @@ function parseArgs(argv) {
   if (!command || command === "--help" || command === "help") {
     return { command: "help", flags: {} };
   }
-  if (command !== "quote" && command !== "check") {
+  if (!COMMANDS.has(command)) {
     throw new UsageError(`unknown command: ${command}`);
   }
   const flags = {};
@@ -50,6 +52,12 @@ function parseArgs(argv) {
 }
 
 function buildPayload(command, flags) {
+  if (command === "features") {
+    if (flags.token === undefined) {
+      throw new UsageError("--token is required");
+    }
+    return null;
+  }
   if (command === "quote") {
     if (flags.seats === undefined) {
       throw new UsageError("--seats is required");
@@ -57,12 +65,16 @@ function buildPayload(command, flags) {
     if (flags.tier === undefined) {
       throw new UsageError("--tier is required");
     }
-    return {
+    const payload = {
       seats: Number(flags.seats),
       tier: flags.tier,
       annual: flags.annual === true,
       loyaltyMonths: flags["loyalty-months"] === undefined ? 0 : Number(flags["loyalty-months"]),
     };
+    if (flags.token !== undefined) {
+      payload.licenseToken = flags.token;
+    }
+    return payload;
   }
   if (flags.token === undefined) {
     throw new UsageError("--token is required");
@@ -105,8 +117,13 @@ async function discoverEndpoints(baseUrl) {
     throw new UsageError(`health check returned HTTP ${health.status}`);
   }
   const endpoints = health.body && health.body.endpoints;
-  if (!endpoints || typeof endpoints.quote !== "string" || typeof endpoints.access !== "string") {
-    throw new UsageError("server did not advertise quote/access endpoints");
+  if (
+    !endpoints ||
+    typeof endpoints.quote !== "string" ||
+    typeof endpoints.access !== "string" ||
+    typeof endpoints.features !== "string"
+  ) {
+    throw new UsageError("server did not advertise quote/access/features endpoints");
   }
   return endpoints;
 }
@@ -120,12 +137,20 @@ async function main() {
   const baseUrl = flags.base || DEFAULT_BASE_URL;
   const payload = buildPayload(command, flags);
   const endpoints = await discoverEndpoints(baseUrl);
-  const endpointPath = command === "quote" ? endpoints.quote : endpoints.access;
-  const result = await requestJson(new URL(endpointPath, baseUrl), {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  let result;
+  if (command === "features") {
+    result = await requestJson(new URL(endpoints.features, baseUrl), {
+      method: "GET",
+      headers: { authorization: `Bearer ${flags.token}` },
+    });
+  } else {
+    const endpointPath = command === "quote" ? endpoints.quote : endpoints.access;
+    result = await requestJson(new URL(endpointPath, baseUrl), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  }
   console.log(JSON.stringify(result.body, null, 2));
   return result.ok ? 0 : 2;
 }

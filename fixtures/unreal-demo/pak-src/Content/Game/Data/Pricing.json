@@ -1,0 +1,8 @@
+{
+  "demo": true,
+  "note": "Synthetic runtime pricing table for the NREA Unreal fixture; not real game data.",
+  "tiers": [
+    { "id": "starter", "seats": 5, "monthlyUsd": 29 },
+    { "id": "studio", "seats": 25, "monthlyUsd": 99 }
+  ]
+}

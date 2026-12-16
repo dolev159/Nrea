@@ -48,10 +48,10 @@ You might have removed your source repository from the download. But what about 
 
 ## ⚡ Quick start
 
-**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.1.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
+**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.2.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
 
 > [!NOTE]
-> Executable hardening (`nrea harden`), Java/JAR and Electron/ASAR auditing, signed asset metadata and Unity IL2CPP verification were verified on the **0.2.0 development branch**. Build from source below to use them until the next tagged release is published.
+> Release v0.2.0 includes executable hardening (`nrea harden`), Java/JAR and Electron/ASAR auditing, AES-256-GCM asset encryption, signed asset metadata, Unity IL2CPP verification and the measured AI reconstruction benchmarks described below.
 
 Or build from source with Rust (1.80+; tested with 1.100):
 
@@ -129,7 +129,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 
 ## 📊 Measured, not marketed
 
-**Published first-party synthetic fixture results — 16 December 2026, nrea 0.2.0 development branch.** Raw evidence lives in [`benchmarks/raw/`](benchmarks/raw/) and dashboards in [`benchmarks/results/`](benchmarks/results/).
+**Published first-party synthetic fixture results — 16 December 2026, nrea 0.2.0.** Raw evidence lives in [`benchmarks/raw/`](benchmarks/raw/) and dashboards in [`benchmarks/results/`](benchmarks/results/).
 
 ### Release exposure and compatibility
 
@@ -183,6 +183,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **Release exposure scanner** | Source, source maps, debug symbols, dev configs, internal files, metadata, secrets patterns and sensitive asset inventory. Optional Gitleaks adapter. |
 | **Java / JAR auditing** | Bounded JAR/WAR inspection: shipped `.java` sources inside archives, class debug attributes (`SourceFile`/`LineNumberTable`), dev configs and docs. No JAR rewriting; recommends `-g:none` / R8. |
 | **Electron / ASAR auditing (experimental)** | Optional adapter for real ASAR archives: source maps, shipped source, dev configs, internal docs, marker/secret patterns, bounded size/entry/text limits. |
+| **Unreal Engine auditing (experimental)** | Directory + bounded `.pak` auditing (layouts 8A/8B/9/10/11): debug symbols, shipped C++ source, intermediate/saved artifacts, internal docs, marker patterns; fail-closed corrupt/encrypted/frozen/unknown archives; no pak decryption or rewriting. |
 | **Reversible staging** | Private archive for selected symbols/maps/assets, explicit action log and unchanged original output. |
 | **Executable-code hardening (`nrea harden`)** | JavaScript Terser/javascript-obfuscator and .NET Obfuscar adapters in a staged copy; private mapping archive; manifest + optional signature; missing tools fail explicitly. |
 | **Integrity + signatures** | Deterministic SHA-256 manifest, optional Ed25519 signing, trusted-key verification and tamper detection. |
@@ -206,11 +207,12 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | Unity | **Verified** on Unity 6000.7.0f1 Mono hardened build and Unity 6000.6.11f1 Mono + IL2CPP builds; IL2CPP module absent on 6000.7.0f1; other versions/settings not established |
 | JavaScript / TypeScript | **Supported** — audit fixture, Terser/javascript-obfuscator hardening adapters, Node Ed25519 manifest verifier |
 | Java / JAR | **Supported** — bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting |
-| Electron / ASAR | **Experimental** — adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
-| Native binaries | **Experimental** — metadata/compiler-hardening evidence (gcc flags/strip) and presence auditing; no binary rewriting |
+| Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
+| Unreal Engine | **Experimental** - directory + synthetic pak v8 fixture verified; not tested with real Unreal editor/runtime output; IoStore out of scope |
+| Native binaries | **Experimental** - metadata/compiler-hardening evidence (gcc flags/strip) and presence auditing; no binary rewriting |
 | Asset protection | **Supported** — asset inventory/classification, private archiving, signed asset distribution metadata |
 | macOS | **Build published; runtime validation experimental** |
-| Unreal, Godot, Android, iOS, Kotlin, Swift and other platforms | **Planned / not yet verified** |
+| Godot, Android, iOS, Kotlin, Swift and other platforms | **Planned / not yet verified** |
 
 [Read the full, test-linked support matrix](docs/support-matrix.md).
 

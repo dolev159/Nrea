@@ -304,13 +304,25 @@ the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protec
   correctly flags/archives/removes; do not ship it. Raw `benchmarks/raw/unity-demo-il2cpp/`, docs
   `docs/unity-il2cpp.md`.
 
+### Unreal Engine adapter (Experimental, MEASURED on synthetic fixture)
+
+`integrations/unreal/scan-unreal.mjs` (Node stdlib, 15 adapter tests + 5 fixture tests) on
+`fixtures/unreal-demo` (real synthetic Unreal pak v8, 3,042 bytes, 8 entries, deterministic rebuild):
+directory + pak scan 19 findings (high 9, medium 5, info 5; 11 loose files + 1 archive), single-pak
+scan 7 findings (high 3, medium 2, info 2); core `nrea scan` on fixture tree 5 findings (high 2,
+medium 2, low 1). Pak layouts 8A/8B/9/10/11 supported; frozen v9, legacy, encrypted/corrupt/truncated
+fail closed; compressed/encrypted entries reported uninspected. Raw `benchmarks/raw/unreal-demo/`,
+docs `docs/unreal-auditing.md`. Honest: not tested against real Unreal editor/runtime output; IoStore
+(`.utoc`/`.ucas`) and pak signing out of scope; no pak decryption or rewriting.
+
 ### Server-side isolation reference demo (MEASURED)
 
-`fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 14/14 tests including
-signed Ed25519 license tokens, quote/entitlement endpoints, 400/401/404/405/413/415/429 handling,
-rate limiting, and static check that client source contains no pricing/entitlement logic. NREA scan:
-thin client 0 architecture findings; insecure embedded-logic example 1 architecture finding.
-Details: `docs/server-isolation.md`.
+`fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 28/28 tests including
+signed Ed25519 license tokens with `jti`/revocation, clock-skew/expiry handling, server-computed
+feature entitlements and per-license quota, quote/entitlement endpoints, 400/401/403/404/405/413/
+415/429 handling, rate limiting, and static check that client source contains no pricing/entitlement
+logic. NREA scan: thin client 0 architecture findings; insecure embedded-logic example 1
+architecture finding. Details: `docs/server-isolation.md`.
 
 ## Not measured (honest gaps)
 
