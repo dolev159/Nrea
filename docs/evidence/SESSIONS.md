@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 19:44 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 19:58 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **105**, of which **105** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 23,211,672 in, 6,767,484 out.
+- Sessions: **109**, of which **109** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 24,352,012 in, 7,006,945 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1027 | 3,917,967 | 1,047,377 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1094 | 4,067,072 | 1,108,996 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -114,3 +114,7 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 19:39 | `ses_d7fa28380ffe6XRW8Welf01Dc5` | Submission write-up | nexus-fireworks/auto | 9 | 153,219 | 19,041 | 0 |
 | 2026-12-16 19:39 | `ses_d7fa2837fffel3Wkt6zfYS3vza` | AI Shield offline evaluation mode | nexus-fireworks/auto | 14 | 193,966 | 32,848 | 0 |
 | 2026-12-16 19:39 | `ses_d7fa2837effeyMEWVvfypsgx3R` | Large-build performance benchmark | nexus-fireworks/auto | 28 | 271,426 | 52,673 | 0 |
+| 2026-12-16 19:47 | `ses_d7f9acc87ffe9avDa0Gl6d9q9k` | Regression Web/Architecture expansion | nexus-fireworks/auto | 35 | 290,154 | 53,744 | 0 |
+| 2026-12-16 19:47 | `ses_d7f9acc86ffeAAFsA4zap9VZlg` | Java artifact hygiene test | nexus-fireworks/auto | 20 | 150,530 | 18,603 | 0 |
+| 2026-12-16 19:47 | `ses_d7f9acc8cffde6jp3uaA14AhBH` | Security review round 11 | nexus-fireworks/auto | 71 | 439,993 | 84,391 | 0 |
+| 2026-12-16 19:47 | `ses_d7f9acc87ffdU2DbXtvLnT2zBd` | CLI policy presets | nexus-fireworks/auto | 18 | 110,558 | 21,104 | 0 |

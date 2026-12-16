@@ -63,5 +63,8 @@
   steps: 40 pass, 1 skip); SDK matrix PASS at 19:55:01Z (dotnet self-test 20 pass/1 skip).
 - v0.8.0 verified live (tag 31ec4b2, release workflow 49888689753, Windows smoke nrea 0.8.0) and
   release-state docs updated.
-- Next: commit cycle 13 + v0.8.0 docs, merge to main and push, refresh evidence/NEXUS-LOG/SUBMISSION
-  counts, verify CI green.
+- Cycle 13 committed at `50f7226`; v0.8.0 release docs committed at `db1dd4b`; evidence refreshed
+  at 19:58 UTC (109 sessions, 24,352,012 in / 7,006,945 out, 62/67 tagged commits); NEXUS-LOG,
+  SUBMISSION and leaderboard counts updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (real-toolchain validation, parallel scanning, config file, docs/site polish).
