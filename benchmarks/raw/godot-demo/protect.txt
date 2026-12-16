@@ -1,0 +1,3 @@
+protected 'release' -> 'protected': copied 1 files (1880 bytes), removed 3, archived 0, manifest written: true, signed: false
+findings: 11 -> 7 (critical 0, high 4, medium 3, low 0, info 0)
+policy gate: 4 finding(s) at or above 'high' remain in staged output

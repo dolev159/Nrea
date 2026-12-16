@@ -52,7 +52,7 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G5 | Independent security audits; no known critical defects | PASS (rounds 1–5) | `docs/security-review.md`, `docs/security-review-round2.md`, `docs/security-review-round3.md`, `docs/security-review-round4.md`, `docs/security-review-round5.md`; High findings fixed with regression tests (`truncated_verify_walk_fails_closed`, relative boundary tests); round-5 Medium/Low findings remediated |
 | G6 | All mandatory tests pass on exact candidate | PASS | `cargo test --workspace` Windows + WSL Linux; 93 tests (incl. harden 3, security_extra 16, fuzz_like 5, report_llm 5, provenance 4); clippy/fmt clean |
 | G7 | Professional CLI, integrations, reports, installation | PASS | `nrea harden` CLI + reports; Unity/.NET/JS/native integrations; installers; dashboards |
-| G8 | Honest competitor comparison and support matrix | PASS | `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
+| G8 | Honest competitor comparison and support matrix | PASS | `docs/competitor-comparison.md`, `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
 | G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
 | G10 | Submission-ready candidate before deadline | PASS | v0.2.0 merged to `main` at `0ea158e` (PR #1 README branding merged); CI green on `0ea158e`; release v0.2.0 published at https://github.com/dolev159/Nrea/releases/tag/v0.2.0 with Windows/Linux/macOS binaries + SHA-256 checksums |
 

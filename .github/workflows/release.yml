@@ -4,9 +4,36 @@ on:
     tags:
       - 'v*'
 permissions:
-  contents: write
+  contents: read
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require green CI for the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 12); do
+            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --workflow ci.yml --status completed --json conclusion --jq '.[].conclusion' || true)
+            if echo "$runs" | grep -qx success; then
+              echo "CI is green for $GITHUB_SHA"
+              exit 0
+            fi
+            if echo "$runs" | grep -Eq 'failure|cancelled|timed_out|action_required'; then
+              echo "CI failed for $GITHUB_SHA; refusing to publish release"
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "CI has not completed green for $GITHUB_SHA; refusing to publish release"
+          exit 1
   build:
+    needs: preflight
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -43,8 +70,10 @@ jobs:
             ${{ matrix.artifact }}
             ${{ matrix.artifact }}.sha256
   publish:
-    needs: build
+    needs: [preflight, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

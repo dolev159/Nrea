@@ -15,13 +15,13 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | Asset inventory & sensitivity classification | Supported | Scanner test checks `NREA-ASSET-001`; `assets` array in scan reports |
 | Sensitive asset private archiving | Supported | `protect_verify_roundtrip...` (private-design.dat archived outside output); generic fixture raw |
 | Secure architecture advisory | Experimental | Keyword-based policy heuristic (`NREA-ARCH-001`); not semantic analysis |
-| JSON/SARIF/HTML reports + escaping | Supported | `scan_detects_exposures_and_report_contract`, `html_output_escapes_dynamic_content`, nrea-report 3 unit tests; `scripts/validate-schemas.py` (checked=11 failed=0) |
+| JSON/SARIF/HTML reports + escaping | Supported | `scan_detects_exposures_and_report_contract`, `html_output_escapes_dynamic_content`, nrea-report tests; `scripts/validate-schemas.py` (checked=50 failed=0) |
 | Policy ignore globs with suppression notes | Supported | `policy_ignore_globs_suppresses_findings_with_note`; Unity policy suppresses vendored Mono false positives |
 | Bounded traversal, symlink/junction safety | Supported | `bounded_walk_truncates_and_symlinks_are_not_followed`, `security_extra` nested junction test; `fsutil::walk` refuses roots |
 | Process timeout / bounded external run | Supported | `nrea-scan::tools::tests::timeout_kills_long_process`, `short_process_succeeds` |
 | Malformed input handling | Supported | `malformed_inputs_fail_cleanly`, `security_extra` edge-case tests |
 | Windows release artifacts (file-level) | Supported | End-to-end verified on Windows 11 with Rust 1.100; no PE rewriting |
-| Linux workflows (WSL2 Ubuntu 24.04) | Supported | Full `cargo test --workspace` on Linux (49 tests); `bash scripts/linux-e2e.sh` standalone clean-PATH pipeline; `docs/release-candidate-linux.md` |
+| Linux workflows (WSL2 Ubuntu 24.04) | Supported | Full `cargo test --workspace` on Linux (current suite, see CI); `bash scripts/linux-e2e.sh` standalone clean-PATH pipeline; `docs/release-candidate-linux.md` |
 | macOS workflows | Experimental | Cross-platform Rust code; not verified on a macOS machine |
 | .NET release auditing | Supported | Real .NET 10 publish (`fixtures/dotnet-demo/artifacts/release`); scan/protect/verify/self-test in `benchmarks/raw/dotnet-demo/` |
 | .NET MSBuild integration | Supported | `integrations/dotnet/Nrea.targets`; opt-in targets `NreaScan`/`NreaVerify`; documented; no binary rewriting |
@@ -38,6 +38,7 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | Signed asset distribution metadata (`nrea assets`) | Supported | `crates/nrea-assets`, `schemas/assets.schema.json`, 11 unit + 10 CLI tests, `fixtures/asset-demo`, `benchmarks/raw/asset-demo/`, `docs/asset-protection.md`; Ed25519 signature over canonical asset manifest, tamper/missing/unexpected detection |
 | Unity IL2CPP build hardening | Supported on Unity 6000.6.11f1 (module absent on 6000.7.0f1; verified real build) | `scripts/unity-il2cpp-e2e.ps1`, `benchmarks/raw/unity-demo-il2cpp/`, `docs/unity-il2cpp.md`; IL2CPP Release + High stripping, self-test 5/5 both, shipping size −29.54%, benchmark 5/5 both; backup folder with generated C++/PDB must not ship |
 | Unity Editor package + build hook | Supported (verified Unity 6000.7.0f1 batchmode, Windows Standalone 64, Mono2x) | Real build via `scripts/unity-e2e.ps1`; hook metadata + post-build scan; player self-test 5/5 before/after protection; tamper detected; `benchmarks/raw/unity-demo/`, `benchmarks/results/unity-demo-dashboard.html`. GUI window compiled but not clicked interactively; other Unity versions untested |
+| Godot PCK release auditing | Supported for auditing (synthetic PCK v2 fixture; not tested with real Godot editor/export output) | Built-in bounded `crates/nrea-scan/src/godot.rs` parser (format v1/v2, zip-free): shipped `.gd`/`.cs` scripts, debug/dev configs, internal docs, redacted secret markers; fail-closed corrupt/empty/oversized/duplicate/unsupported -> `complete=false`; 42 `nrea-scan` unit tests + 5 `godot_audit` integration tests; `fixtures/godot-demo`, `scripts/godot-e2e.ps1`, `benchmarks/raw/godot-demo/`, `docs/godot-auditing.md`; no PCK decryption or rewriting |
 | Unreal Engine release auditing | Experimental (synthetic pak v8 fixture; not tested with real Unreal editor/runtime) | `integrations/unreal/scan-unreal.mjs` (Node stdlib, 15 tests), `fixtures/unreal-demo` (real synthetic pak v8, 5 fixture tests), `scripts/unreal-e2e.ps1`, `benchmarks/raw/unreal-demo/`, `docs/unreal-auditing.md`; directory exposures + bounded pak layouts 8A/8B/9/10/11, fail-closed corrupt/encrypted/frozen/unknown; no pak decryption, IoStore `.utoc`/`.ucas`, or binary/Blueprint rewriting |
 | Android / iOS / Swift / Kotlin / Java | Planned | Source-extension rules may flag shipped sources, but no platform adapter or acceptance test => no support claim |
 | Python distributions / Godot | Planned | No adapter |
@@ -60,7 +61,7 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | Harden security regression tests | Supported | `crates/nrea-cli/tests/harden_security.rs` (8 tests: boundaries, dry-run, signed harden, failure cleanup, multiple targets, verify limits, path leak, real Terser conditional) |
 | Human software-understanding benchmark | Harness ready, NOT MEASURED | `scripts/human-benchmark.py`, `benchmarks/human/` (11 tests, self-test), `docs/human-benchmark.md`; no participant sessions recorded |
 | Functional compatibility + wall-clock timing | Supported | `benchmark` command; dotnet/js/Unity 5/5 passed; raw per-run ms in JSON |
-| Peak memory overhead measurement | NOT MEASURED | No portable sampler; reported honestly as `NOT MEASURED` |
+| Peak memory overhead measurement | Supported (MEASURED where command provided) | `nrea benchmark` samples peak working-set/RSS via `sysinfo` 0.40.5 (5 ms sampling) during functional runs and labels results `MEASURED`; without a command or sampler it is reported honestly as `NOT MEASURED` |
 
 ## Explicitly unsupported defensive boundaries
 

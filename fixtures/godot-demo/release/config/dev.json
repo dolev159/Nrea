@@ -1,0 +1,5 @@
+{
+  "debug": true,
+  "log_level": "verbose",
+  "mock_endpoint": "https://dev.invalid.local"
+}

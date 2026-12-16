@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:57:44Z",
+  "root_label": "protected",
+  "profile": "standard",
+  "policy_name": "nrea-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 3,
+  "directories_scanned": 1,
+  "total_bytes": 5108,
+  "findings": [
+    {
+      "id": "NREA-PCK-002:game.pck!config/application-dev.cfg",
+      "rule_id": "NREA-PCK-002",
+      "title": "Development configuration shipped inside Godot PCK",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "game.pck!config/application-dev.cfg",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration entry 'config/application-dev.cfg' is present inside the PCK (89 bytes stored). Exported games use project.binary; dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Exclude project.godot, export_presets.cfg, application-dev.*, .env*, and other development configuration from the exported PCK. Exported games use project.binary; ship only production configuration without secrets."
+    },
+    {
+      "id": "NREA-PCK-004:game.pck!config/application-dev.cfg#NREA-SEC-004",
+      "rule_id": "NREA-PCK-004",
+      "title": "Possible secret or marker pattern embedded in Godot PCK entry",
+      "severity": "high",
+      "category": "secret-exposure",
+      "path": "game.pck!config/application-dev.cfg",
+      "origin": "builtin-scanner",
+      "evidence": "Secret pattern (NREA-SEC-004) matched in PCK entry content: [redacted 44 chars]",
+      "remediation": "Do not ship credentials or secret-like values inside PCK contents. Move secrets server-side, load them at runtime from an authenticated service, and rotate any exposed credential. NREA does not rewrite PCK files."
+    },
+    {
+      "id": "NREA-PCK-002:game.pck!project.godot",
+      "rule_id": "NREA-PCK-002",
+      "title": "Development configuration shipped inside Godot PCK",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "game.pck!project.godot",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration entry 'project.godot' is present inside the PCK (103 bytes stored). Exported games use project.binary; dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Exclude project.godot, export_presets.cfg, application-dev.*, .env*, and other development configuration from the exported PCK. Exported games use project.binary; ship only production configuration without secrets."
+    },
+    {
+      "id": "NREA-PCK-001:game.pck!scripts/PricingEngine.gd",
+      "rule_id": "NREA-PCK-001",
+      "title": "Godot source script shipped inside PCK archive",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "game.pck!scripts/PricingEngine.gd",
+      "origin": "builtin-scanner",
+      "evidence": "PCK entry 'scripts/PricingEngine.gd' matches shipped-source rules (258 bytes stored); plaintext script source inside a release PCK can be read directly.",
+      "remediation": "Exclude plaintext source scripts (.gd, .cs, and other source extensions) from the exported PCK. Review Godot export filters and script export mode; keep source in the private repository and authoritative logic server-side."
+    },
+    {
+      "id": "NREA-PCK-002:game.pck!debug/game.pdb",
+      "rule_id": "NREA-PCK-002",
+      "title": "Debug symbol or source map shipped inside Godot PCK",
+      "severity": "medium",
+      "category": "debug-symbol-exposure",
+      "path": "game.pck!debug/game.pdb",
+      "origin": "builtin-scanner",
+      "evidence": "Debug symbol or source map entry 'debug/game.pdb' is present inside the PCK (63 bytes stored); symbols and maps ease function and variable reconstruction.",
+      "remediation": "Exclude .pdb/.debug/.sym/.dbg and JSON source map entries from the exported PCK; keep symbol and mapping files in a private symbol store outside the public artifact."
+    },
+    {
+      "id": "NREA-PCK-002:game.pck!debug/source.map",
+      "rule_id": "NREA-PCK-002",
+      "title": "Debug symbol or source map shipped inside Godot PCK",
+      "severity": "medium",
+      "category": "debug-symbol-exposure",
+      "path": "game.pck!debug/source.map",
+      "origin": "builtin-scanner",
+      "evidence": "Debug symbol or source map entry 'debug/source.map' is present inside the PCK (88 bytes stored); symbols and maps ease function and variable reconstruction.",
+      "remediation": "Exclude .pdb/.debug/.sym/.dbg and JSON source map entries from the exported PCK; keep symbol and mapping files in a private symbol store outside the public artifact."
+    },
+    {
+      "id": "NREA-PCK-003:game.pck!docs/design-notes.md",
+      "rule_id": "NREA-PCK-003",
+      "title": "Internal documentation shipped inside Godot PCK",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "game.pck!docs/design-notes.md",
+      "origin": "builtin-scanner",
+      "evidence": "Internal document entry 'docs/design-notes.md' is present inside the PCK (200 bytes stored); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Exclude internal design and developer notes from the exported PCK; keep them in the private repository and review Godot export filters."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 4,
+    "medium": 3,
+    "low": 0,
+    "info": 0,
+    "total": 7
+  },
+  "assets": [
+    {
+      "path": "game.pck",
+      "sensitivity": "unknown",
+      "size": 1880,
+      "sha256": "71c0c1c4bd71f66291311f77bb89b4633793fb6de49dd6632d5de864985dc329",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 3 files (5108 bytes) with 7 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 1 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "No .jar/.war archives present; entry-level Java archive inspection did not run for this release."
+    },
+    {
+      "id": "godot-pck-auditing",
+      "name": "Godot PCK archive auditing",
+      "status": "supported",
+      "detail": "Audited 1 Godot PCK archive(s) (10 entries; 0 archive(s) could not be opened). PCK contents are reported, not rewritten."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+    "Godot PCK (.pck) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4096 byte entry paths, 4 MiB per entry, 32 MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files."
+  ]
+}

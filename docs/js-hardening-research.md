@@ -3,7 +3,9 @@
 Date: 2026-12-16 (UTC). Status: research experiment on branch `feat/executable-protection`.
 Tools: `javascript-obfuscator` 5.12.0, `terser` 5.51.4, Node v24.14.1, `nrea` 0.2.0 release CLI.
 Fixture: `fixtures/js-protect-demo/release` (synthetic `app.js`, 2,093 bytes, 3 release files /
-2,581 bytes total; 11-check `fixtures/js-protect-demo/test.js`). No paid LLM calls were made.
+2,581 bytes total; 11-check `fixtures/js-protect-demo/test.js`). Strong2 was later measured with
+Nexus Auto functional reconstruction (3 runs: 2/3, 3/3, 2/3; total reported cost $0.1517147; raw
+`benchmarks/raw/js-protect-demo/llm-reconstruct-strong2*.json`).
 All numbers below are **MEASURED** from the raw files under
 `benchmarks/raw/js-hardening-research/` (see `sizes.json` and per-variant JSON files).
 
@@ -116,10 +118,11 @@ Raw per-run timings: `benchmarks/raw/js-hardening-research/benchmark-<variant>.j
   manual/automated reverse-engineering cost, but they do not make behavior unobservable: the code
   must still decrypt strings and execute in the same runtime, and a determined analyst or model
   can trace or emulate it.
-- These stronger variants were **not** run through the LLM reconstruction benchmark here (that
-  would require paid API calls and owner approval). Whether they reduce Nexus Auto's success rate
-  is UNMEASURED. If measured later, use the same task suite, prompt, budget, and `--confirm-spend`
-  flow documented in `docs/ai-shield-reconstruction.md`.
+- Strong2 was run through the Nexus Auto functional-reconstruction benchmark under the
+  owner-authorized allowance: **2/3, 3/3, 2/3** tasks passed across 3 independent runs at a
+  16,384-token budget (failures were reasoning-budget exhaustion/timeouts). This is a
+  cost-raising result, not a protection guarantee; strong1/strong3/strong4 remain unmeasured
+  with the LLM harness.
 - The fixture is a 2 KB synthetic module; results do not predict size/runtime/memory on real
   applications (which may also break under aggressive `transformObjectKeys`,
   `stringArrayCallsTransform`, or `controlFlowFlattening` and need their own functional tests).

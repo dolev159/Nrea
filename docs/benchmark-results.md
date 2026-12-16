@@ -304,6 +304,20 @@ the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protec
   correctly flags/archives/removes; do not ship it. Raw `benchmarks/raw/unity-demo-il2cpp/`, docs
   `docs/unity-il2cpp.md`.
 
+### Godot PCK auditing (MEASURED on synthetic fixture)
+
+Built-in bounded PCK parser (`crates/nrea-scan/src/godot.rs`, format v1/v2) on `fixtures/godot-demo`:
+`game.pck` 1,880 bytes, format v2 (engine 4.3.0), 10 entries (4 runtime + 6 intentional exposures),
+deterministic rebuild SHA-256 `71c0c1c4...5dc329`, fixture self-test 15/15 checks. Baseline scan 11
+findings (6 high, 4 medium, 1 low: 3 loose + 7 PCK + 1 advisory), `complete=true`; PCK findings
+`NREA-PCK-001` (shipped scripts) ×1, `NREA-PCK-002` (dev config/debug) ×4, `NREA-PCK-003` (internal
+docs) ×1, `NREA-PCK-004` (secret marker, redacted) ×1. `nrea protect` removes 3 loose exposures and
+copies `game.pck` byte-for-byte; protected scan 7 PCK-only findings, `nrea verify` OK (1/1). Corrupt
+PCK fails closed (`complete=false`, clear note). 42 `nrea-scan` unit tests + 5 `godot_audit`
+integration tests. Raw `benchmarks/raw/godot-demo/`, docs `docs/godot-auditing.md`. Honest: not
+tested with real Godot editor/export output; no PCK decryption/rewriting; `NREA-SEC-004` JSON-quoted
+key syntax gap noted in docs.
+
 ### Unreal Engine adapter (Experimental, MEASURED on synthetic fixture)
 
 `integrations/unreal/scan-unreal.mjs` (Node stdlib, 15 adapter tests + 5 fixture tests) on

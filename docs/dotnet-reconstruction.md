@@ -17,7 +17,9 @@ LLM using a decompiler, not a measurement of raw-byte-only reverse engineering.
 The plaintext-metadata scan (`scripts/analyze-dotnet-metadata.py`) remains the
 separate raw-byte exposure metric.
 
-No paid LLM calls were made while preparing this evidence.
+Preparing the decompiled evidence made no paid LLM calls. The later Nexus Auto evaluation was
+run through the owner-authorized Fireworks allowance (6 raw run files, 3 runs per variant, total
+reported cost $0.054832); see "LLM functional-reconstruction results" below.
 
 ## Tools and versions
 
@@ -114,18 +116,26 @@ python scripts/dotnet-reconstruct-prep.py --emit-only --work-dir <WORK>
 `obfuscated-private/Mapping.txt` archive; do not commit it. `--emit-only` accepts
 `--protected-dir` / `--obfuscated-dir` as explicit alternatives.
 
-### Later LLM evaluation (not run here)
+### LLM functional-reconstruction results (MEASURED, Nexus Auto)
 
-The main harness scores `function_io` tasks against an analysis directory. A
-paid run requires an API key, explicit owner approval, and `--confirm-spend`:
+Nexus Auto (`--provider fireworks --model auto`, temperature 0, max tokens 16384, owner-authorized
+allowance) was run 3 times against each decompiled analysis directory with the 2-task / 11-case
+suite: protected **2/2 in all 3 runs** ($0.006663 total) and Obfuscar-obfuscated **2/2 in all 3
+runs** ($0.048170 total). Raw evidence:
+`benchmarks/raw/dotnet-reconstruction/llm-{protected,obfuscated}*.json` (6 files). Honest finding:
+Obfuscar renaming/string hiding did not prevent decompiler-assisted functional reconstruction of
+this synthetic fixture.
+
+Reproduction commands (each spends API credits; requires `--confirm-spend` and
+`FIREWORKS_API_KEY` in the environment, never commit keys):
 
 ```powershell
-python scripts/run-ai-benchmark.py --provider fireworks --model <model-id> `
+python scripts/run-ai-benchmark.py --provider fireworks --model auto `
   --release benchmarks/raw/dotnet-reconstruction/protected `
   --tasks benchmarks/tasks/dotnet-demo-reconstruction.json `
   --out benchmarks/raw/dotnet-reconstruction/llm-protected.json --confirm-spend
 
-python scripts/run-ai-benchmark.py --provider fireworks --model <model-id> `
+python scripts/run-ai-benchmark.py --provider fireworks --model auto `
   --release benchmarks/raw/dotnet-reconstruction/obfuscated `
   --tasks benchmarks/tasks/dotnet-demo-reconstruction.json `
   --out benchmarks/raw/dotnet-reconstruction/llm-obfuscated.json --confirm-spend
@@ -189,20 +199,22 @@ with `--work-dir` to re-emit a specific obfuscated build.
 
 ## Task values and derivation
 
-`benchmarks/tasks/dotnet-demo-reconstruction.json` defines 15 `function_io`
-cases across three tasks:
+`benchmarks/tasks/dotnet-demo-reconstruction.json` defines 11 `function_io`
+cases across two scored tasks (F1: 5 quote cases; F2: 6 entitlement cases):
 
 - **F1** `PricingEngine.ComputeQuote(seats, plan, annual, loyalty)` — exact
   `Quote` record as compact JSON with keys `SubtotalCents`, `DiscountRateBps`,
   `DiscountCents`, `TotalCents`.
 - **F2** `Entitlements.Has(plan, feature)` — exact boolean (`true`/`false`).
-- **F3** `Entitlements.Fingerprint(plan, seats)` — exact 8-character lowercase
-  hex string.
+
+`Entitlements.Fingerprint(plan, seats)` (F3 below) is covered by the fixture's built-in self-test
+and CLI output but intentionally omitted from the scored LLM task suite because long arithmetic
+can exhaust a model's reasoning budget even on readable code.
 
 All expected values were derived by running the real `nrea protect`-output
 `Nrea.Demo.exe` CLI (flags from `fixtures/dotnet-demo/Program.cs`:
 `--plan <starter|pro|enterprise> --seats <n> [--annual] [--loyalty]`), and the
-same 15 cases were also verified against the Obfuscar-obfuscated executable;
+same 11 scored cases were also verified against the Obfuscar-obfuscated executable;
 both executables produced identical values for every case.
 
 ### F1 — `PricingEngine.ComputeQuote`
@@ -268,14 +280,15 @@ were included to reduce shortcutting from self-test literals.
   bit-reproducible. `--emit-only` exists to re-emit a fixed build.
 - **Scrubbed output**: decompiler output is checked for personal/absolute paths
   before writing; the current outputs needed 0 replacements and contain none.
-- **No paid calls in this preparation**: the LLM harness was not invoked; running
-  it requires explicit approval, an API key, and `--confirm-spend`.
+- **Measured LLM runs**: the decompiled-variant reconstruction runs above were executed with
+  Nexus Auto under the owner-authorized allowance (costs recorded in raw JSON); they are not a
+  claim that obfuscation or decompilation can guarantee secrecy.
 
 ## Files
 
 - `scripts/dotnet-reconstruct-prep.py` — deterministic prep script (stdlib only).
 - `tools/dotnet-decompile/README.md` — local ILSpy CLI install/usage notes.
-- `benchmarks/tasks/dotnet-demo-reconstruction.json` — 15 `function_io` cases.
+- `benchmarks/tasks/dotnet-demo-reconstruction.json` — 11 `function_io` cases (2 tasks).
 - `benchmarks/raw/dotnet-reconstruction/protected/{Decompiled.cs,README.md,metadata.json}`
 - `benchmarks/raw/dotnet-reconstruction/obfuscated/{Decompiled.cs,README.md,metadata.json}`
 - `benchmarks/raw/dotnet-reconstruction/metrics.json` — measured metrics.

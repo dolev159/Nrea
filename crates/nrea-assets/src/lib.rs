@@ -11,7 +11,7 @@ use aes_gcm::Aes256Gcm;
 use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
 use nrea_core::fsutil::{
     format_utc, is_link_or_reparse, path_label, sha256_bytes, sha256_file, validate_rel, walk,
-    write_atomic, write_atomic_private, WalkOptions,
+    write_atomic, WalkOptions,
 };
 use nrea_core::glob::any_glob;
 use nrea_core::model::SignatureEnvelope;
@@ -690,23 +690,51 @@ pub fn generate_asset_key() -> [u8; ASSET_KEY_BYTES] {
 
 /// Write a symmetric asset encryption key as a JSON key file.
 ///
-/// The key file is written atomically with private permissions (0600 on Unix)
-/// and an existing path is never overwritten. The key is never logged.
+/// The key file is created exclusively with `create_new` (O_EXCL semantics)
+/// and private permissions (0600 on Unix), so an existing path is never
+/// overwritten even under a local race. The key is never logged.
 pub fn save_asset_key(path: &Path, key: &[u8; ASSET_KEY_BYTES]) -> Result<(), String> {
-    if fs::symlink_metadata(path).is_ok() {
-        return Err(format!(
-            "refusing to overwrite existing key file: {}",
-            path.display()
-        ));
-    }
     let body = serde_json::json!({
         "schema_version": ASSET_KEY_SCHEMA_VERSION,
         "algorithm": ASSET_ENCRYPTION_ALGORITHM,
         "key": hex::encode(key),
         "warning": "Symmetric asset encryption key (AES-256-GCM). Keep it secret, keep it server-side or offline, and never commit or ship it."
     });
-    let text = serde_json::to_string_pretty(&body).map_err(|e| e.to_string())?;
-    write_atomic_private(path, format!("{text}\n").as_bytes())
+    let text = format!(
+        "{}\n",
+        serde_json::to_string_pretty(&body).map_err(|e| e.to_string())?
+    );
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+        }
+    }
+    let mut opts = fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut file = match opts.open(path) {
+        Ok(file) => file,
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            return Err(format!(
+                "refusing to overwrite existing key file: {}",
+                path.display()
+            ));
+        }
+        Err(e) => return Err(format!("create key file {}: {e}", path.display())),
+    };
+    if let Err(e) = file
+        .write_all(text.as_bytes())
+        .and_then(|_| file.sync_all())
+    {
+        drop(file);
+        let _ = fs::remove_file(path);
+        return Err(format!("write key file {}: {e}", path.display()));
+    }
+    Ok(())
 }
 
 /// Load a 256-bit symmetric asset encryption key from a JSON key file.
@@ -1421,6 +1449,14 @@ mod tests {
             (
                 "missing.key",
                 r#"{"schema_version":"1.0","algorithm":"aes-256-gcm"}"#,
+            ),
+            (
+                "no-version.key",
+                r#"{"algorithm":"aes-256-gcm","key":"0000000000000000000000000000000000000000000000000000000000000000"}"#,
+            ),
+            (
+                "wrong-version.key",
+                r#"{"schema_version":"2.0","algorithm":"aes-256-gcm","key":"0000000000000000000000000000000000000000000000000000000000000000"}"#,
             ),
         ];
         for (name, body) in cases {

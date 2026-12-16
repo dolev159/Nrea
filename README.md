@@ -184,6 +184,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **Java / JAR auditing** | Bounded JAR/WAR inspection: shipped `.java` sources inside archives, class debug attributes (`SourceFile`/`LineNumberTable`), dev configs and docs. No JAR rewriting; recommends `-g:none` / R8. |
 | **Electron / ASAR auditing (experimental)** | Optional adapter for real ASAR archives: source maps, shipped source, dev configs, internal docs, marker/secret patterns, bounded size/entry/text limits. |
 | **Unreal Engine auditing (experimental)** | Directory + bounded `.pak` auditing (layouts 8A/8B/9/10/11): debug symbols, shipped C++ source, intermediate/saved artifacts, internal docs, marker patterns; fail-closed corrupt/encrypted/frozen/unknown archives; no pak decryption or rewriting. |
+| **Godot PCK auditing** | Built-in bounded `.pck` parsing (format v1/v2): shipped `.gd`/`.cs` scripts, debug/dev configs, internal docs, secret markers (redacted); fail-closed corrupt/empty/oversized/duplicate/unsupported; no PCK decryption or rewriting. |
 | **Reversible staging** | Private archive for selected symbols/maps/assets, explicit action log and unchanged original output. |
 | **Executable-code hardening (`nrea harden`)** | JavaScript Terser/javascript-obfuscator and .NET Obfuscar adapters in a staged copy; private mapping archive; manifest + optional signature; missing tools fail explicitly. |
 | **Integrity + signatures** | Deterministic SHA-256 manifest, optional Ed25519 signing, trusted-key verification and tamper detection. |
@@ -209,10 +210,11 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | Java / JAR | **Supported** — bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting |
 | Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
 | Unreal Engine | **Experimental** - directory + synthetic pak v8 fixture verified; not tested with real Unreal editor/runtime output; IoStore out of scope |
+| Godot PCK | **Supported (auditing)** - bounded PCK format v1/v2 parsing verified on synthetic fixture; no PCK encryption/rewriting; not tested with real Godot editor/export output |
 | Native binaries | **Experimental** - metadata/compiler-hardening evidence (gcc flags/strip) and presence auditing; no binary rewriting |
 | Asset protection | **Supported** — asset inventory/classification, private archiving, signed asset distribution metadata |
 | macOS | **Build published; runtime validation experimental** |
-| Godot, Android, iOS, Kotlin, Swift and other platforms | **Planned / not yet verified** |
+| Android, iOS, Kotlin, Swift and other platforms | **Planned / not yet verified** |
 
 [Read the full, test-linked support matrix](docs/support-matrix.md).
 
@@ -302,6 +304,6 @@ Created for the **Fireworks Ultra-fast Buildathon 2026** using OpenCode and Fire
 
 **NREA — Protect. Verify. Prove.**
 
-[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Full technical documentation](docs/architecture.md)
+[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Full technical documentation](docs/architecture.md) · [Competitor comparison](docs/competitor-comparison.md)
 
 </div>
