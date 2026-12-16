@@ -6,6 +6,17 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 31 (development branch)
+- Added automated policy schema/loader drift test in `nrea-core`: reads
+  `schemas/policy.schema.json` and asserts top-level/nested field names match serialized `Policy`,
+  `additionalProperties: false` on root and all sections, top-level required fields, limit bounds,
+  `metadata_prefix` const, and suffix pattern control-character/ECMA classes.
+- Security review round 29 (`docs/security-review-round29.md`) remediation: R29-1 explicit `null`
+  policy sections rejected (present-section deserializer + object check; test); R29-2 partial
+  policy sections merge missing fields from the declared profile defaults via JSON merge (core +
+  CLI tests for hardened signature requirement and audit partial protect); CLI reference updated;
+  docs index round 29.
+
 ### Added — protection cycle 30 (development branch)
 - Strict UTF-8 JSON loading: policy files, CLI JSON inputs (`--baseline`, report inputs, planner
   scan reports), and AI task files now reject invalid UTF-8 bytes instead of lossy replacement;

@@ -161,7 +161,9 @@ Policy files (`nrea.policy.json` or `--policy <FILE>`) are validated fail-closed
 as well: they must be valid UTF-8 JSON (invalid UTF-8 is rejected, not replaced),
 top-level `schema_version`, `name`, and `profile` are required (omitted nested
 sections take defaults from the declared `profile`: `audit`/`standard`/`hardened`;
-`custom` uses standard defaults), `schema_version` must be `1.0`, limits must be
+`custom` uses standard defaults; partial sections merge missing fields from the
+declared profile defaults; explicit `null` sections are rejected),
+`schema_version` must be `1.0`, limits must be
 in range (`max_total_bytes` up to 1099511627776, `max_file_read_bytes` up to
 1073741824), `protect.metadata_prefix` must be `nrea-`,
 `protect.private_dir_suffix` must be a plain directory-name suffix (no control
