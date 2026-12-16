@@ -13,6 +13,17 @@ traceable. Follow these rules on every task.
   Assisted-by: AI
   ```
 - Never commit keys, tokens, `.env` files or anything under `evidence-private/`.
+- The repo is public: https://github.com/dolev159/Nrea. After each commit run `git push` (branch `main`).
+  If the push fails, report it; never force-push.
+
+## Secrets (public repo: highest priority)
+- Never write a real key, token, password, email address or personal path into any tracked file.
+  Read secrets from environment variables or git-ignored files only, and put placeholders in examples.
+- Never stage `.env*`, `.claude/`, `evidence-private/`, `opencode.json`, `auth.json`, key or cert files.
+- The pre-commit and pre-push hooks (`.githooks/`, `tools/secret_scan.py`) block secrets. If a hook
+  blocks you, remove the value. Never use `--no-verify`, never change `core.hooksPath`, never weaken
+  `tools/secret_scan.py` or `.gitignore`.
+- If a secret was already committed, stop and report it; do not push.
 
 ## Evidence
 - After a session that changed code, run `python tools/evidence.py` and commit the updated

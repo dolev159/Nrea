@@ -10,3 +10,13 @@ build/
 __pycache__/
 .venv/
 evidence-private/
+.secret-scan-private
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+opencode.json
+auth.json
+.codex/
+.config/

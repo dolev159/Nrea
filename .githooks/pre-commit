@@ -1,0 +1,3 @@
+#!/bin/sh
+# Public repo: block secrets and private files before they are committed.
+exec python tools/secret_scan.py --staged
