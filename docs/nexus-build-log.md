@@ -216,7 +216,7 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   performance benchmark (`scripts/large-build-benchmark.ps1`, 64 MiB/873-file synthetic tree:
   scan 2,714.582 ms, protect 4,859.616 ms, verify 83.987 ms; `docs/large-build-benchmark.md`).
 - `verify-all.ps1`: 41 steps, 40 passed, 0 failed, 1 opt-in e2e skip; schema checked=112 failed=0;
-  secret scan clean.
+  secret scan clean; commit `7c574f8` on `feat/protection-cycle12`.
 
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.

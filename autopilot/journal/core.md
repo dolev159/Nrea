@@ -46,5 +46,7 @@
   protect 4,859.616 ms, verify 83.987 ms; memory 10,712/11,872/7,088 KiB).
 - Full `verify-all.ps1` PASS (41 steps: 40 pass, 1 skip); schema checked=112 failed=0; secret scan
   clean.
-- Next: commit cycle 12, refresh evidence/NEXUS-LOG/SUBMISSION counts, merge to main and push;
-  verify CI green.
+- Cycle 12 committed at `7c574f8`; evidence refreshed at 19:44 UTC (105 sessions, 23,211,672 in /
+  6,767,484 out, 56/61 tagged commits); SUBMISSION/leaderboard counts updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; then continue backlog
+  (security review round 11, config/policy presets, real-toolchain validation, parallel scanning).

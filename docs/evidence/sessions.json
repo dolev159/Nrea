@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 1000,
-    "tokens_in": 3860485,
-    "tokens_out": 1024353,
+    "assistant_messages": 1027,
+    "tokens_in": 3917967,
+    "tokens_out": 1047377,
     "files_changed": 0
   },
   {
@@ -1284,6 +1284,84 @@
     "assistant_messages": 23,
     "tokens_in": 159058,
     "tokens_out": 55513,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa2838dffdWXuqTuynZjXFsq",
+    "created_utc": "2026-12-16 19:39",
+    "title": "CLI completions and polish",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 9,
+    "tokens_in": 102203,
+    "tokens_out": 26538,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa2838bffdnBAwW8nGOglUJo",
+    "created_utc": "2026-12-16 19:39",
+    "title": "Docker pre-commit SARIF action",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 20,
+    "tokens_in": 235497,
+    "tokens_out": 30871,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa28384ffd8JRnuVp3AfdAVs",
+    "created_utc": "2026-12-16 19:39",
+    "title": "Docs index FAQ leaderboard",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 374212,
+    "tokens_out": 43478,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa28380ffe6XRW8Welf01Dc5",
+    "created_utc": "2026-12-16 19:39",
+    "title": "Submission write-up",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 9,
+    "tokens_in": 153219,
+    "tokens_out": 19041,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa2837fffel3Wkt6zfYS3vza",
+    "created_utc": "2026-12-16 19:39",
+    "title": "AI Shield offline evaluation mode",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 14,
+    "tokens_in": 193966,
+    "tokens_out": 32848,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa2837effeyMEWVvfypsgx3R",
+    "created_utc": "2026-12-16 19:39",
+    "title": "Large-build performance benchmark",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 28,
+    "tokens_in": 271426,
+    "tokens_out": 52673,
     "files_changed": 0
   }
 ]
