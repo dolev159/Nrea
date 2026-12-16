@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 513,
-    "tokens_in": 1215145,
-    "tokens_out": 598348,
+    "assistant_messages": 576,
+    "tokens_in": 1653502,
+    "tokens_out": 656456,
     "files_changed": 0
   },
   {
@@ -634,6 +634,149 @@
     "assistant_messages": 56,
     "tokens_in": 293592,
     "tokens_out": 88587,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80679771ffeyygTkoWlIFdxUC",
+    "created_utc": "2026-12-16 16:03",
+    "title": "Android APK release auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 163245,
+    "tokens_out": 90393,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80679770ffeZJfX6Xvtt8LiX0",
+    "created_utc": "2026-12-16 16:03",
+    "title": "Python release auditing adapter",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 33,
+    "tokens_in": 238386,
+    "tokens_out": 99249,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80679769ffeQFrVAcpGeBiZ2w",
+    "created_utc": "2026-12-16 16:03",
+    "title": "Native binary metadata auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 78,
+    "tokens_in": 326953,
+    "tokens_out": 148174,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8067975dffeFa6X51nsGCIWxS",
+    "created_utc": "2026-12-16 16:03",
+    "title": "Submission and release docs",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 116168,
+    "tokens_out": 27759,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8067975cffehvECxT3DTkMB7Y",
+    "created_utc": "2026-12-16 16:03",
+    "title": "Chunked asset encryption streaming",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 70,
+    "tokens_in": 265490,
+    "tokens_out": 113865,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8067975effeKAnDCbz63ItlrF",
+    "created_utc": "2026-12-16 16:03",
+    "title": "AI Shield failure classification",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 22,
+    "tokens_in": 95921,
+    "tokens_out": 50750,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8062fe0affeGbiN3fTjhB2k3X",
+    "created_utc": "2026-12-16 16:08",
+    "title": "Protection literature review",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 360823,
+    "tokens_out": 47763,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8062fe0effeFTkqdnvwQklUkr",
+    "created_utc": "2026-12-16 16:08",
+    "title": "iOS IPA release auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 184957,
+    "tokens_out": 99800,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8062fe0cffejwLzEiXQ5Hj0T7",
+    "created_utc": "2026-12-16 16:08",
+    "title": "Web Shield bundle auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 34,
+    "tokens_in": 225126,
+    "tokens_out": 110885,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8062fe07ffeukHbSWN1vGuk80",
+    "created_utc": "2026-12-16 16:08",
+    "title": "QA verification harness",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 25,
+    "tokens_in": 95544,
+    "tokens_out": 57673,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8060b9c9ffejT8pNe76rq1j72",
+    "created_utc": "2026-12-16 16:11",
+    "title": "Release verification smoke script",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 22,
+    "tokens_in": 54440,
+    "tokens_out": 32240,
     "files_changed": 0
   }
 ]

@@ -1629,7 +1629,8 @@ mod tests {
 
     #[test]
     fn debug_path_sanitization_redacts_directories() {
-        let (base, dirs) = sanitize_debug_path(concat!("C:\\", "Users", "\\alice\\private\\app.pdb"));
+        let (base, dirs) =
+            sanitize_debug_path(concat!("C:\\", "Users", "\\alice\\private\\app.pdb"));
         assert_eq!(base, "app.pdb");
         assert!(dirs);
         assert!(!base.contains("alice") && !base.contains("Users"));

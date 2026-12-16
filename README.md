@@ -94,7 +94,7 @@ nrea harden ./protected --output ./hardened-dotnet --adapter dotnet-obfuscar --t
 powershell -ExecutionPolicy Bypass -File scripts/demo.ps1
 ```
 
-Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Hardening benchmarks: `scripts/run-harden-benchmarks.ps1`. Unity: `scripts/unity-e2e.ps1` and `scripts/unity-il2cpp-e2e.ps1`.
+Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Hardening benchmarks: `scripts/run-harden-benchmarks.ps1`. Unity: `scripts/unity-e2e.ps1` and `scripts/unity-il2cpp-e2e.ps1`. Contributors can run all mandatory gates with `powershell -ExecutionPolicy Bypass -File scripts/verify-all.ps1` (or `bash scripts/verify-all.sh`) and verify published release assets with `scripts/verify-release.ps1` — see [testing](docs/testing.md).
 
 ## 🦂 NREA AI Shield
 

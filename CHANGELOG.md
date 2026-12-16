@@ -18,6 +18,9 @@ SemVer once 1.0 ships.
   on synthetic bundle; `integrations/web/`, `fixtures/web-demo/`, `docs/web-auditing.md`.
 - Research literature review (`docs/research/software-protection-literature.md`, 63 verified sources)
   with 9 concrete engineering opportunities and honest 99%-challenge measurement methodology.
+- QA and release verification tooling: `scripts/verify-all.ps1`/`verify-all.sh` (one-command gates),
+  `scripts/verify-release.ps1`/`verify-release.sh` (download + SHA-256 + smoke-test published
+  assets), `docs/testing.md`, `docs/release-verification.md`.
 - Android APK auditing (Experimental): bounded ZIP + binary AXML manifest inspection, 20 adapter +
   6 fixture tests, 15 findings on synthetic fixture, fail-closed limits; `integrations/android/`,
   `fixtures/android-demo/`, `docs/android-auditing.md`.
