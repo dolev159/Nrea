@@ -424,3 +424,18 @@
   8,761,347 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 23:22 UTC ? cycle 33 (branch feat/protection-cycle33)
+- Baseline: main `b8f0769` (cycle 32 merge; CI green).
+- Hardened manifest/signature/provenance/Ed25519 key JSON loaders with strict UTF-8 and
+  duplicate-key rejection via nrea_core::json::parse_unique_json.
+- Security review round 31 (`docs/security-review-round31.md`): no High/Medium; R31-1..R31-3 Low
+  fixed: reject_link_components checks all existing config/policy path components + opened-handle
+  metadata re-check (parent junction integration test); nrea plan uses parse_unique_json with
+  duplicate-key test; config pre-open regular-file/metadata checks + error propagation; docs index
+  round 31; link check 432/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 33 committed at `0c26b6e`; evidence refreshed at 23:28 UTC (134 sessions, 33,879,235 in /
+  8,840,277 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
