@@ -311,6 +311,15 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 30 (branch feat/protection-cycle30)
+- Strict UTF-8 JSON loading: policy files, CLI JSON inputs and AI task files reject invalid UTF-8
+  bytes instead of lossy replacement; core unit + CLI integration tests for invalid-UTF-8 policy
+  and baseline; CLI reference notes UTF-8 requirement.
+- Security review round 28 (`docs/security-review-round28.md`): no High/Medium; R28-1..R28-2 Low
+  fixed (suffix pattern C0/C1/DEL controls + `[\s\S]` ECMA parity, fractional-number docs;
+  omitted policy sections inherit declared profile defaults with core + CLI tests; docs index
+  round 28).
+
 ### 2026-12-17 - Protection R&D cycle 29 (branch feat/protection-cycle29)
 - Added CLI integration test combining policy `scan.ignore_globs` with `--baseline` on the native
   audit fixture (embedded count corrected, stale pre-ignore count absent) and unit test for the

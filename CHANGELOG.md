@@ -6,6 +6,17 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 30 (development branch)
+- Strict UTF-8 JSON loading: policy files, CLI JSON inputs (`--baseline`, report inputs, planner
+  scan reports), and AI task files now reject invalid UTF-8 bytes instead of lossy replacement;
+  policy core unit test + CLI integration tests for invalid-UTF-8 policy and baseline; CLI
+  reference notes UTF-8 requirement.
+- Security review round 28 (`docs/security-review-round28.md`) remediation: R28-1 suffix schema
+  pattern covers C0/C1/DEL controls and avoids ECMA line-separator mismatch (`[\s\S]`), with
+  parity docs for integer/fractional JSON numbers; R28-2 omitted policy sections now inherit the
+  declared `profile` defaults (`audit`/`standard`/`hardened`) instead of always standard, with
+  core + CLI tests; docs index round 28.
+
 ### Added — protection cycle 29 (development branch)
 - Added CLI integration test combining policy `scan.ignore_globs` with `--baseline` on the native
   audit fixture, asserting the embedded native capability count is corrected to

@@ -77,6 +77,10 @@
   native capability counts and unit test for gitleaks contained-count branch; security review
   round 27 fixes (schema/loader parity for policy top-level required fields, limit ceilings,
   prefix/suffix constraints; loader tests; CLI reference; docs index round 27).
+- Post-release cycle 30 development branch: strict UTF-8 rejection for policy files, CLI JSON
+  loaders and AI task files; security review round 28 fixes (R28-1 suffix/control/line-separator
+  schema parity + fractional-number docs; R28-2 omitted policy sections use declared profile
+  defaults with core + CLI tests; docs index round 28).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

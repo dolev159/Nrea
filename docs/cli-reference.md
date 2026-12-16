@@ -158,15 +158,21 @@ location, or `--no-config` alone to disable auto-discovery (`--config` and
 as base-branch files. CLI flags always override config values.
 
 Policy files (`nrea.policy.json` or `--policy <FILE>`) are validated fail-closed
-as well: top-level `schema_version`, `name`, and `profile` are required (nested
-sections may be omitted and default to standard values), `schema_version` must be
-`1.0`, limits must be in range (`max_total_bytes` up to 1099511627776,
-`max_file_read_bytes` up to 1073741824), `protect.metadata_prefix` must be
-`nrea-`, `protect.private_dir_suffix` must be a plain directory-name suffix, and
-unknown fields at the top level or inside `limits`, `scan`, `protect`, `assets`,
-`architecture`, or `verification` are rejected instead of silently ignored. The
-policy JSON Schema is [`schemas/policy.schema.json`](../schemas/policy.schema.json)
-and mirrors these loader constraints.
+as well: they must be valid UTF-8 JSON (invalid UTF-8 is rejected, not replaced),
+top-level `schema_version`, `name`, and `profile` are required (omitted nested
+sections take defaults from the declared `profile`: `audit`/`standard`/`hardened`;
+`custom` uses standard defaults), `schema_version` must be `1.0`, limits must be
+in range (`max_total_bytes` up to 1099511627776, `max_file_read_bytes` up to
+1073741824), `protect.metadata_prefix` must be `nrea-`,
+`protect.private_dir_suffix` must be a plain directory-name suffix (no control
+characters, separators, `..`, Windows-invalid characters, or trailing dot/space),
+and unknown fields at the top level or inside `limits`, `scan`, `protect`,
+`assets`, `architecture`, or `verification` are rejected instead of silently
+ignored. The policy JSON Schema is
+[`schemas/policy.schema.json`](../schemas/policy.schema.json) and mirrors these
+loader constraints for field names, ranges, and suffix restrictions; JSON Schema
+cannot distinguish integer literals from zero-fraction floats, so the CLI loader
+additionally rejects fractional numbers for integer fields.
 
 ```text
 nrea --config ./configs/nrea.config.json scan dist/
@@ -204,7 +210,7 @@ findings are suppressed but logic markers remain exposed, the recommendation
 states the remaining marker exposure instead of claiming no exposure matched.
 With `--html`, the dashboard scan is filtered with the same baseline.
 
-The baseline file must be valid JSON matching the current scan report schema
+The baseline file must be valid UTF-8 JSON matching the current scan report schema
 (`schema_version` `1.0`), is read with the same bounded JSON loader (64 MiB),
 and an unsupported schema or missing file exits `2` without writing outputs.
 A baseline only suppresses findings that were already present in that report;

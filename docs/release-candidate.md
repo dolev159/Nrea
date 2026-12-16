@@ -49,6 +49,8 @@
   policy schema and security review round 26 (no findings).
   Cycle 29 (also untagged) adds ignore-globs/baseline integration coverage, gitleaks contained
   branch unit coverage and security review round 27 fixes.
+  Cycle 30 (also untagged) adds strict UTF-8 JSON loading for policy/CLI/AI task inputs and
+  security review round 28 fixes.
 
 ## Build and local verification
 
