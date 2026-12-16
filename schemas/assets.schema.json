@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/assets.schema.json",
+  "title": "NREA Asset Distribution Manifest",
+  "description": "Deterministic signed asset distribution metadata (schema_version 1.0). The signature envelope shape is documented in docs/asset-protection.md and in $defs.signatureEnvelope.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "artifact_label",
+    "generated_utc",
+    "algorithm",
+    "asset_count",
+    "total_bytes",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "artifact_label": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/\\\\\\x00-\\x1f]+$"
+    },
+    "generated_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "algorithm": { "const": "sha256" },
+    "asset_count": { "type": "integer", "minimum": 0 },
+    "total_bytes": { "type": "integer", "minimum": 0 },
+    "assets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/assetEntry" }
+    }
+  },
+  "$defs": {
+    "assetEntry": {
+      "type": "object",
+      "required": ["path", "size", "sha256", "sensitivity", "distribution", "reason"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\.\\\\.)(?!.*\\\\)(?!.*:)[^\\x00-\\x1f]+$"
+        },
+        "size": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "sensitivity": {
+          "enum": ["public", "internal", "sensitive", "proprietary", "unknown"]
+        },
+        "distribution": {
+          "enum": ["public", "authenticated", "private"]
+        },
+        "reason": { "type": "string" }
+      }
+    },
+    "signatureEnvelope": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "algorithm",
+        "public_key",
+        "manifest_sha256",
+        "signature"
+      ],
+      "properties": {
+        "schema_version": { "const": "1.0" },
+        "algorithm": { "const": "ed25519" },
+        "public_key": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "signature": { "type": "string", "pattern": "^[0-9a-f]{128}$" }
+      }
+    }
+  }
+}

@@ -74,6 +74,27 @@ sessions remain NOT MEASURED.
 - **Low:** harden honors `write_manifest=false`, rejects targets in excluded dirs, dry-run wording
   clarified; 97+ tests passing (new `harden_security.rs` 8 tests, descendant pipe test).
 
+## Round 4 review — fixes applied (see `docs/security-review-round4.md`)
+
+- `strip_root_prefix` now normalizes/rejects `..` segments from external tool output.
+- JS wrapper profile validation uses `Object.hasOwn` (blocks `__proto__`/`constructor`), sanitizes
+  error text; strong profiles remain opt-in.
+- Electron/ASAR adapter: archive-size cap (`maxArchiveBytes` 64 MiB), entry-stat cap, sanitized entry
+  labels; e2e captures stderr without PowerShell ErrorRecord paths and rejects any drive-letter path
+  in evidence; raw evidence regenerated clean.
+- Server-isolation demo: strict `application/json` media type, claim type/TTL bounds, rate-limiter
+  key cap; 11/11 tests.
+- Asset CLI: signing key loaded before writing manifest, stale signature removed on unsigned
+  regeneration, schema tightened; signed manifest canonical semantics documented.
+- Dotnet reconstruction prep: stderr/metadata/metrics scrubbed and checked for generic absolute paths.
+- Unity IL2CPP evidence: install paths scrubbed to `<install-path>`, hygiene rejects drive paths.
+- Benchmark sanitizer handles root-relative/drive-relative tokens; `run_timed` kills/waits on
+  `try_wait` error.
+- Residual low items documented: dry-run may execute external scanner adapters/`--version` probes
+  (wording clarified); descendant processes are detached not killed; pre-existing repo path mentions
+  inside historical raw LLM answers (model quoted PDB SourceLink) are evidence-preserving and contain
+  no usernames/secrets.
+
 ## Residual risks and limitations (documented, not hidden)
 
 - Client-side verification is tamper evidence, not an unbypassable boundary; an attacker controlling

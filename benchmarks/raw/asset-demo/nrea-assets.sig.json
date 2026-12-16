@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "ed25519",
+  "public_key": "065e9981821896e5d4e3a54d7afd1c2b6cf1c6446dd1d59457ba8fec9f23cd69",
+  "manifest_sha256": "87ff838584edd26702220042acfc65d88e0702b550926f2131d8e366fbbdcfdb",
+  "signature": "7d0617bdd4b9115922c281c84fe1c9d60214c3c657ec7d36e081995ba5687ee38dc874accda24f0481e56c7d6087f5b5def81ba7838f464ec079c4d5bc2fc205"
+}

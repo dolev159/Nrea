@@ -211,9 +211,14 @@ def scrub_personal_paths(text: str, repo_root: Path, home: Path, work_dir: Path)
     return text, total
 
 
-def assert_no_personal_paths(text: str, label: str, repo_root: Path, home: Path) -> None:
+def assert_no_personal_paths(
+    text: str, label: str, repo_root: Path, home: Path, work_dir: Path | None = None
+) -> None:
     lower = text.lower()
-    for path in (repo_root, home):
+    paths = [repo_root, home]
+    if work_dir is not None:
+        paths.append(work_dir)
+    for path in paths:
         for variant in path_variants(path):
             if variant.lower() in lower:
                 raise PrepError(f"personal/absolute path remained in {label}")
@@ -221,6 +226,10 @@ def assert_no_personal_paths(text: str, label: str, repo_root: Path, home: Path)
         raise PrepError(f"Windows user-profile path remained in {label}")
     if POSIX_USER_PATH_RE.search(text):
         raise PrepError(f"POSIX user-profile path remained in {label}")
+    if re.search(r"(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]", text) or re.search(
+        r"(?<![A-Za-z0-9_])/(?:home|Users|root|tmp|mnt)/", text
+    ):
+        raise PrepError(f"generic absolute path remained in {label}")
 
 
 def token_count(text: str, token: str) -> int:
@@ -445,6 +454,10 @@ def build_variant(
     assembly_sha = sha256_bytes(assembly_bytes)
 
     raw_text, decompile_info = decompile_assembly(ilspy, assembly)
+    if isinstance(decompile_info.get("stderr"), str):
+        decompile_info["stderr"], _ = scrub_personal_paths(
+            decompile_info["stderr"], repo_root, home, work_dir
+        )
     scrubbed_text, scrub_count = scrub_personal_paths(raw_text, repo_root, home, work_dir)
     decompiled_bytes = scrubbed_text.encode("utf-8")
     decompiled_sha = sha256_bytes(decompiled_bytes)
@@ -499,8 +512,18 @@ def build_variant(
         "README.md": readme,
         "metadata.json": json.dumps(metadata, indent=2, sort_keys=True) + "\n",
     }
+    for filename in list(files):
+        files[filename], extra_scrubs = scrub_personal_paths(
+            files[filename], repo_root, home, work_dir
+        )
+        if filename == "metadata.json":
+            metadata["path_scrub_replacements"] = (
+                int(metadata.get("path_scrub_replacements", 0)) + extra_scrubs
+            )
+            files[filename] = json.dumps(metadata, indent=2, sort_keys=True) + "\n"
+    metrics["decompilation"] = decompile_info
     for filename, content in files.items():
-        assert_no_personal_paths(content, f"{variant}/{filename}", repo_root, home)
+        assert_no_personal_paths(content, f"{variant}/{filename}", repo_root, home, work_dir)
 
     variant_out = out_dir / variant
     variant_out.mkdir(parents=True, exist_ok=True)
@@ -709,7 +732,8 @@ def main() -> int:
             ],
         }
         metrics_text = json.dumps(metrics, indent=2, sort_keys=True) + "\n"
-        assert_no_personal_paths(metrics_text, "metrics.json", repo_root, home)
+        metrics_text, _ = scrub_personal_paths(metrics_text, repo_root, home, work_dir)
+        assert_no_personal_paths(metrics_text, "metrics.json", repo_root, home, work_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "metrics.json").write_text(metrics_text, encoding="utf-8", newline="\n")
 

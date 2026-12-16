@@ -1,0 +1,6 @@
+NREA-ASSET-DEMO-LEVEL1
+format=internal-runtime-asset
+level=1
+sections=4
+note=Synthetic internal asset data for the NREA asset distribution demo.
+payload=00112233445566778899aabbccddeeff

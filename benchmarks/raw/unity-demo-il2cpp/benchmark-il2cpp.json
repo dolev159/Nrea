@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:32:57Z",
+  "artifact_label": "Windows64-Il2Cpp",
+  "artifact_files": 233,
+  "artifact_bytes": 237578871,
+  "artifact_sha256": "a4ab966ebe0c5564da914b146890bbc3f86dfe6f8a6721d98d186627c9f401c1",
+  "functional": {
+    "command": "NreaUnityDemo.exe -batchmode -nographics --self-test",
+    "runs": 5,
+    "passed": 5,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      3050,
+      2255,
+      2332,
+      2267,
+      2423
+    ],
+    "min_ms": 2255,
+    "median_ms": 2332,
+    "max_ms": 3050,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 2255.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 78860,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

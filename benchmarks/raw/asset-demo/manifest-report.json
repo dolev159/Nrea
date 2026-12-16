@@ -1,0 +1,17 @@
+{
+  "artifact_label": "asset-demo",
+  "asset_count": 5,
+  "authenticated_assets": 2,
+  "generated_utc": "2026-12-16T15:25:49Z",
+  "manifest_sha256": "87ff838584edd26702220042acfc65d88e0702b550926f2131d8e366fbbdcfdb",
+  "private_assets": 1,
+  "public_assets": 2,
+  "schema_version": "1.0",
+  "signature_present": false,
+  "signed": false,
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "total_bytes": 2566
+}

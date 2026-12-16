@@ -111,11 +111,14 @@ function createLicenseAuthority({ keyFile } = {}) {
     if (typeof tier !== "string" || !TIERS.includes(tier)) {
       throw new Error(`invalid tier: ${String(tier)}`);
     }
-    if (!Number.isInteger(seats) || seats < 1) {
+    if (typeof sub !== "string" || sub.length === 0 || sub.length > 128 || /[\x00-\x1f\x7f]/.test(sub)) {
+      throw new Error("sub must be a non-empty printable string up to 128 chars");
+    }
+    if (!Number.isInteger(seats) || seats < 1 || seats > 100000) {
       throw new Error("seats must be a positive integer");
     }
-    if (!Number.isFinite(ttlSeconds)) {
-      throw new Error("ttlSeconds must be a finite number");
+    if (!Number.isFinite(ttlSeconds) || ttlSeconds < -86400 || ttlSeconds > 86400) {
+      throw new Error("ttlSeconds must be between -86400 and 86400");
     }
     const iat = Math.floor(Date.now() / 1000);
     const claims = { v: 1, sub, tier, seats, iat, exp: iat + Math.floor(ttlSeconds) };
@@ -154,8 +157,17 @@ function createLicenseAuthority({ keyFile } = {}) {
       !claims ||
       typeof claims !== "object" ||
       Array.isArray(claims) ||
+      claims.v !== 1 ||
+      typeof claims.sub !== "string" ||
+      claims.sub.length === 0 ||
       typeof claims.tier !== "string" ||
-      typeof claims.exp !== "number"
+      !TIERS.includes(claims.tier) ||
+      !Number.isInteger(claims.seats) ||
+      claims.seats < 1 ||
+      !Number.isInteger(claims.iat) ||
+      !Number.isInteger(claims.exp) ||
+      claims.exp - claims.iat > 86400 ||
+      claims.exp - claims.iat < -86400
     ) {
       return { valid: false, reason: "malformed_claims" };
     }
@@ -194,6 +206,11 @@ function createRateLimiter({ maxRequests, windowMs }) {
           if (timestamps.length === 0 || timestamps[timestamps.length - 1] <= cutoff) {
             hits.delete(hitKey);
           }
+        }
+        // Hard cap on tracked keys to bound memory under address-spoofing floods.
+        if (hits.size > 5000) {
+          const oldest = hits.keys().next().value;
+          if (oldest !== undefined) hits.delete(oldest);
         }
       }
       return { allowed: true };
@@ -237,8 +254,8 @@ function sendJson(res, status, payload, extraHeaders = {}) {
 
 function readJsonBody(req, maxBytes) {
   return new Promise((resolve, reject) => {
-    const contentType = String(req.headers["content-type"] ?? "").toLowerCase();
-    if (!contentType.startsWith("application/json")) {
+    const mediaType = String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+    if (mediaType !== "application/json") {
       req.resume();
       reject(new HttpError(415, "unsupported_media_type", "Content-Type must be application/json"));
       return;

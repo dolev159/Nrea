@@ -100,6 +100,16 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   8 new harden security tests + descendant pipe test; clippy/fmt/tests green.
 - All on development branch; no merge/push/release without owner authorization.
 
+### 2026-12-16 — Protection R&D cycle 3 (branch feat/executable-protection)
+- Added Java/JAR auditing, Electron/ASAR adapter (Experimental), signed asset distribution metadata.
+- Verified Unity IL2CPP on 6000.6.11f1 (real Release build; 6000.7 lacks module): self-test 5/5 both,
+  shipping size −29.54%, benchmark 5/5 both.
+- Larger JS fixture LLM reconstruction (3 runs): baseline/Terser 4/4 all runs; obfuscated 1/4 all
+  runs; strong2 0/4 all runs — mostly reasoning-budget exhaustion at 16k tokens; honest analysis-cost
+  finding, not a guarantee.
+- Security review round 4 fixes + regenerated clean Electron/IL2CPP evidence; tests/schemas green.
+- Next: README branding upgrade on dedicated branch and PR (no merge/release without owner approval).
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

@@ -1,0 +1,8 @@
+{
+  "name": "nrea-js-protect-demo-large",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic first-party JS license/pricing release for NREA executable-protection benchmarks.",
+  "main": "app.js",
+  "license": "MIT"
+}

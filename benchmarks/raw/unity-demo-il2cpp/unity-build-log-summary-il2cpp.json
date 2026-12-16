@@ -1,0 +1,36 @@
+{
+    "schema":  "nrea.unity.il2cpp.buildlog.v1",
+    "evidenceName":  "unity-demo-il2cpp",
+    "label":  "il2cpp",
+    "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
+    "unityExeVersionDir":  "6000.6.11f1",
+    "unityExitCode":  0,
+    "wallClockSeconds":  108.069,
+    "outputLabel":  "Builds/Windows64-Il2Cpp/NreaUnityDemo.exe",
+    "buildFolderLabel":  "Builds/Windows64-Il2Cpp",
+    "buildResultOk":  true,
+    "buildResultLines":  [
+                             "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237578871 time=00:01:40.6537176 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                         ],
+    "compileErrorCount":  0,
+    "compileErrors":  [
+
+                      ],
+    "compileWarningCount":  0,
+    "compileWarnings":  [
+
+                        ],
+    "nreaLogLines":  [
+                         "[NREA Shield] Build metadata written to \u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\nrea-build-metadata.json",
+                         "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237578871 time=00:01:40.6537176 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe",
+                         "[NreaDemo] Hardened build metadata written to \u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\nrea-hardened-build-metadata.json"
+                     ],
+    "removedBuiltInModules":  [
+                                  "com.unity.modules.localizationruntime",
+                                  "com.unity.modules.smartstrings",
+                                  "com.unity.modules.spritemask"
+                              ],
+    "builtFromTempCopy":  true,
+    "hookScanOnBuild":  false,
+    "measurement":  "MEASURED"
+}

@@ -10,3 +10,5 @@ nrea-core = { path = "../nrea-core" }
 serde.workspace = true
 serde_json.workspace = true
 regex.workspace = true
+# JAR/WAR inspection. MIT licensed; deflate-only, no encryption/compression writers needed at runtime.
+zip = { version = "9.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }

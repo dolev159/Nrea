@@ -5,6 +5,22 @@ SemVer once 1.0 ships.
 
 ## [0.2.0] — unreleased branch `feat/executable-protection` (not merged/published pending owner authorization)
 
+### Added — executable protection (round 3)
+- Java/JAR auditing (`crates/nrea-scan/src/jar.rs`, zip 9.5.1 MIT): shipped `.java` inside JARs,
+  class debug attributes, dev configs/docs; `fixtures/java-demo`, `java_audit.rs`, `docs/java-auditing.md`.
+- Electron/ASAR adapter (Experimental): `integrations/electron/scan-asar.mjs` (@electron/asar 4.3.4 MIT),
+  `fixtures/electron-demo` real ASAR, 9 adapter tests, `scripts/electron-e2e.ps1`, `docs/electron-auditing.md`.
+- Signed asset distribution metadata: `crates/nrea-assets`, `nrea assets manifest/verify`, schema,
+  11 tests, `fixtures/asset-demo`, `docs/asset-protection.md`.
+- Unity IL2CPP verification on Unity 6000.6.11f1 (6000.7.0f1 lacks module): real Release IL2CPP build,
+  self-test 5/5 both, shipping size −29.54%, benchmark 5/5 both; `scripts/unity-il2cpp-e2e.ps1`,
+  `docs/unity-il2cpp.md`.
+- Larger JS reconstruction fixture + 3-run Nexus Auto benchmark (`fixtures/js-protect-demo-large`,
+  `benchmarks/tasks/js-protect-demo-large.json`, `docs/js-large-benchmark.md`).
+- Security review round 4 fixes (strip_root_prefix traversal, JS `__proto__` profile guard,
+  Electron evidence/bounds, server-isolation strict media type/claims/limiter, asset CLI key order/
+  stale signature/schema, dotnet prep scrubbing, IL2CPP evidence scrub, benchmark sanitizer).
+
 ### Added — executable protection (round 2)
 - .NET deployment hardening evidence: single-file FDD, trimmed self-contained, Native AOT (verified
   with MSVC Build Tools): AOT 1.04 MB / 35 ms / 5.4 MB peak vs baseline 190 KB / 65 ms / 16.4 MB;

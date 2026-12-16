@@ -1,0 +1,15 @@
+[package]
+name = "nrea-assets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Signed asset distribution metadata and verification for NREA."
+
+[dependencies]
+nrea-core = { path = "../nrea-core" }
+nrea-integrity = { path = "../nrea-integrity" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+ed25519-dalek.workspace = true

@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-electron-asar-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T15:35:22Z",
+  "experimental": true,
+  "root_label": "electron-demo",
+  "target_kind": "release-directory",
+  "asar_module": {
+    "name": "@electron/asar",
+    "version": "4.3.4",
+    "license": "MIT",
+    "resolution": "tools/electron-asar"
+  },
+  "limits": {
+    "maxArchives": 16,
+    "maxSearchDepth": 4,
+    "maxEntries": 20000,
+    "maxTextFiles": 200,
+    "maxTextBytes": 262144,
+    "maxTotalTextBytes": 2097152,
+    "maxArchiveBytes": 67108864
+  },
+  "archives_found": 1,
+  "archives_scanned": 1,
+  "archives_truncated": false,
+  "archives": [
+    {
+      "path": "resources/app.asar",
+      "bytes": 7048,
+      "sha256": "d3018371a4874f49871d14c335cbd7a1be51a11eaaf96d0c0cafd2765a604e2f",
+      "entries_total": 9,
+      "entries_scanned": 9,
+      "entries_truncated": false,
+      "text": {
+        "files_scanned": 9,
+        "bytes_scanned": 4692,
+        "skipped_size_limit": 0,
+        "skipped_file_budget": 0,
+        "skipped_byte_budget": 0,
+        "skipped_read_error": 0
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-ASAR-001:resources/app.asar!app.js.map",
+      "rule_id": "NREA-ASAR-001",
+      "title": "Source map exposing embedded original source inside ASAR archive",
+      "severity": "high",
+      "category": "source-map-exposure",
+      "path": "resources/app.asar!app.js.map",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Source map references original sources; sourcesContent entries: 1.",
+      "remediation": "Do not ship source maps inside app.asar. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service."
+    },
+    {
+      "id": "NREA-ASAR-003:resources/app.asar!config/dev.json",
+      "rule_id": "NREA-ASAR-003",
+      "title": "Development configuration shipped inside ASAR archive",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "resources/app.asar!config/dev.json",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Development configuration entry present (263-byte file inside ASAR). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Remove development configuration and .env files before packing app.asar; ship only production configuration with no secrets."
+    },
+    {
+      "id": "NREA-ASAR-006:resources/app.asar!config/dev.json",
+      "rule_id": "NREA-ASAR-006",
+      "title": "Synthetic placeholder marker observed in ASAR text entry",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": "resources/app.asar!config/dev.json",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded text extraction on the NREA synthetic fixture."
+    },
+    {
+      "id": "NREA-ASAR-003:resources/app.asar!config/local.env",
+      "rule_id": "NREA-ASAR-003",
+      "title": "Development configuration shipped inside ASAR archive",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "resources/app.asar!config/local.env",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Development configuration entry present (227-byte file inside ASAR). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Remove development configuration and .env files before packing app.asar; ship only production configuration with no secrets."
+    },
+    {
+      "id": "NREA-ASAR-006:resources/app.asar!config/local.env",
+      "rule_id": "NREA-ASAR-006",
+      "title": "Synthetic placeholder marker observed in ASAR text entry",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": "resources/app.asar!config/local.env",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded text extraction on the NREA synthetic fixture."
+    },
+    {
+      "id": "NREA-ASAR-004:resources/app.asar!docs/dev-notes.md",
+      "rule_id": "NREA-ASAR-004",
+      "title": "Internal developer notes shipped inside ASAR archive",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "resources/app.asar!docs/dev-notes.md",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Internal developer notes present (406-byte file inside ASAR); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Keep internal notes in the private repository and exclude them from app.asar."
+    },
+    {
+      "id": "NREA-ASAR-006:resources/app.asar!docs/dev-notes.md",
+      "rule_id": "NREA-ASAR-006",
+      "title": "Synthetic placeholder marker observed in ASAR text entry",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": "resources/app.asar!docs/dev-notes.md",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded text extraction on the NREA synthetic fixture."
+    },
+    {
+      "id": "NREA-ASAR-002:resources/app.asar!src/legacy/LicenseValidator.java",
+      "rule_id": "NREA-ASAR-002",
+      "title": "Source code file shipped inside ASAR archive",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "resources/app.asar!src/legacy/LicenseValidator.java",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Entry matches shipped-source policy (403-byte file inside ASAR).",
+      "remediation": "Remove source files before packing app.asar; ship only the compiled/minified runtime code needed at runtime. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-ASAR-002:resources/app.asar!src/pricing.js",
+      "rule_id": "NREA-ASAR-002",
+      "title": "Source code file shipped inside ASAR archive",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "resources/app.asar!src/pricing.js",
+      "origin": "nrea-electron-asar-adapter",
+      "evidence": "Entry matches shipped-source policy (951-byte file inside ASAR).",
+      "remediation": "Remove source files before packing app.asar; ship only the compiled/minified runtime code needed at runtime. Keep sources in the private repository."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 5,
+    "medium": 1,
+    "low": 0,
+    "info": 3,
+    "total": 9
+  },
+  "notes": []
+}

@@ -1,0 +1,78 @@
+﻿{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "Synthetic Electron-style ASAR fixture; adapter is experimental; no real Electron app or runtime was tested.",
+    "generated_utc":  "2026-12-16T15:35:24Z",
+    "fixture_archive":  {
+                            "path":  "fixtures/electron-demo/resources/app.asar",
+                            "bytes":  7048,
+                            "sha256":  "d3018371a4874f49871d14c335cbd7a1be51a11eaaf96d0c0cafd2765a604e2f",
+                            "rebuild_idempotent":  true
+                        },
+    "adapter":  {
+                    "tool":  "nrea-electron-asar-adapter",
+                    "version":  "0.1.0",
+                    "experimental":  true,
+                    "asar_module":  {
+                                        "name":  "@electron/asar",
+                                        "version":  "4.3.4",
+                                        "license":  "MIT",
+                                        "resolution":  "tools/electron-asar"
+                                    },
+                    "archives_found":  1,
+                    "archives_scanned":  1,
+                    "entries_scanned":  9,
+                    "text_files_scanned":  9,
+                    "text_bytes_scanned":  4692,
+                    "findings_total":  9,
+                    "summary":  {
+                                    "critical":  0,
+                                    "high":  5,
+                                    "medium":  1,
+                                    "low":  0,
+                                    "info":  3,
+                                    "total":  9
+                                },
+                    "findings_by_rule":  {
+                                             "NREA-ASAR-001":  1,
+                                             "NREA-ASAR-003":  2,
+                                             "NREA-ASAR-006":  3,
+                                             "NREA-ASAR-004":  1,
+                                             "NREA-ASAR-002":  2
+                                         },
+                    "gate":  {
+                                 "fail_on":  "high",
+                                 "exit_code":  1
+                             }
+                },
+    "core_scan_extracted":  {
+                                "tool":  "nrea",
+                                "version":  "0.2.0",
+                                "profile":  "standard",
+                                "root_label":  "electron-demo-extracted",
+                                "files_scanned":  9,
+                                "total_bytes":  4692,
+                                "findings_total":  10,
+                                "summary":  {
+                                                "critical":  0,
+                                                "high":  5,
+                                                "medium":  1,
+                                                "low":  4,
+                                                "info":  0,
+                                                "total":  10
+                                            },
+                                "findings_by_rule":  {
+                                                         "NREA-MAP-001":  1,
+                                                         "NREA-CFG-001":  2,
+                                                         "NREA-SRC-001":  2,
+                                                         "NREA-DOC-001":  1,
+                                                         "NREA-INT-001":  1,
+                                                         "NREA-ARCH-001":  3
+                                                     },
+                                "exit_code":  1
+                            },
+    "extraction":  {
+                       "method":  "tools/electron-asar/asar-cli.mjs extract",
+                       "temp_tree":  "removed after run"
+                   }
+}

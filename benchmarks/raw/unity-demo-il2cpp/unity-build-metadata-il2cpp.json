@@ -1,0 +1,16 @@
+{
+  "schema": "nrea.unity.build.v1",
+  "generatedAtUtc": "2026-12-16T15:31:23.6530062Z",
+  "nreaPackageVersion": "0.1.0",
+  "unityVersion": "6000.6.11f1",
+  "targetPlatform": "StandaloneWindows64",
+  "buildOptions": [],
+  "development": false,
+  "scriptingBackend": "IL2CPP",
+  "outputPath": "Builds/Windows64-Il2Cpp/NreaUnityDemo.exe",
+  "buildFolder": "Builds/Windows64-Il2Cpp",
+  "totalSizeBytes": 237578871,
+  "totalTimeSeconds": 0,
+  "totalErrors": 0,
+  "totalWarnings": 0
+}

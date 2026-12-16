@@ -80,7 +80,7 @@ const strong2Options = {
   seed: 20261216
 };
 
-const profiles = {
+const profiles = Object.freeze({
   strong1: { options: strong1Options, preMinify: false },
   strong2: { options: strong2Options, preMinify: false },
   strong3: { options: { ...strong2Options, seed: 20261217 }, preMinify: true },
@@ -93,18 +93,19 @@ const profiles = {
     },
     preMinify: false
   }
-};
+});
 
 const profileName = process.env.NREA_JS_OBFUSCATOR_PROFILE || '';
 let profile = null;
 if (profileName !== '') {
-  profile = profiles[profileName];
-  if (!profile) {
+  if (!Object.hasOwn(profiles, profileName)) {
+    const safeName = profileName.replace(/[^\x20-\x7e]/g, '?').slice(0, 40);
     console.error(
-      `unknown NREA_JS_OBFUSCATOR_PROFILE '${profileName}' (expected strong1|strong2|strong3|strong4)`
+      `unknown NREA_JS_OBFUSCATOR_PROFILE '${safeName}' (expected strong1|strong2|strong3|strong4)`
     );
     process.exit(2);
   }
+  profile = profiles[profileName];
 }
 
 let code = readFileSync(input, 'utf8');

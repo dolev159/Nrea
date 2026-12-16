@@ -65,6 +65,37 @@ namespace Nrea.DemoEditor
             WriteHardenedMetadata(report, output, il2cppModuleInstalled);
         }
 
+        /// <summary>
+        /// Explicit IL2CPP hardened build entry point. Fails honestly (exit code 2)
+        /// when the Windows Standalone IL2CPP player variation is not installed.
+        /// </summary>
+        public static void BuildWindows64Il2Cpp()
+        {
+            string output = ResolveOutput(
+                "NREA_UNITY_OUTPUT",
+                Path.Combine("Builds", "Windows64-Il2Cpp", "NreaUnityDemo.exe"));
+
+            NamedBuildTarget namedTarget = NamedBuildTarget.Standalone;
+            if (!IsIl2CppModuleInstalled())
+            {
+                string message =
+                    "BuildWindows64Il2Cpp requested but no *il2cpp* variation was found under " +
+                    "PlaybackEngines/windowsstandalonesupport/Variations for Unity " + Application.unityVersion + ".";
+                Debug.LogError("[NreaDemo] " + message);
+                EditorApplication.Exit(2);
+                throw new Exception(message);
+            }
+
+            // Documented Unity player build hardening settings for IL2CPP.
+            PlayerSettings.SetScriptingBackend(namedTarget, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetIl2CppCompilerConfiguration(namedTarget, Il2CppCompilerConfiguration.Release);
+            PlayerSettings.SetManagedStrippingLevel(namedTarget, ManagedStrippingLevel.High);
+            PlayerSettings.stripEngineCode = true;
+
+            BuildReport report = BuildPlayer(output);
+            WriteHardenedMetadata(report, output, true);
+        }
+
         private static string ResolveOutput(string envName, string defaultRelative)
         {
             string output = Environment.GetEnvironmentVariable(envName);

@@ -1,0 +1,1654 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:32:43Z",
+  "source_label": "Windows64-Il2Cpp",
+  "output_label": "il2cpp-protected",
+  "profile": "standard",
+  "dry_run": false,
+  "actions": [
+    {
+      "id": "archive:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb",
+      "kind": "archive",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "il2cpp-protected-private/NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 77950976 bytes outside public output]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__1.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__1.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__2.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__2.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__3.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__3.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__4.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__4.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__5.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__5.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__6.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__6.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__10.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__10.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__11.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__11.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__12.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__12.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__13.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__13.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__14.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__14.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__15.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__15.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__16.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__16.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__17.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__17.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__18.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__18.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__19.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__19.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__2.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__2.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__20.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__20.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__3.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__3.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__4.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__4.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__5.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__5.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__6.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__6.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__7.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__7.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__8.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__8.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__9.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__9.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCFieldValuesTable.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCFieldValuesTable.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCTypeValuesTable.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCTypeValuesTable.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateFieldValues.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateFieldValues.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateTypeValues.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateTypeValues.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCodeRegistration.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCodeRegistration.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericAdjustorThunkTable.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericAdjustorThunkTable.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericClassTable.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericClassTable.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericInstDefinitions.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericInstDefinitions.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericMethodPointerTable.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericMethodPointerTable.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInteropDataTable.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInteropDataTable.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInvokerTable.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInvokerTable.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataRegistration.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataRegistration.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataUsage.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataUsage.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppReversePInvokeWrapperTable.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppReversePInvokeWrapperTable.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppTypeDefinitions.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppTypeDefinitions.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppUnresolvedIndirectCallStubs.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppUnresolvedIndirectCallStubs.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__1.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__1.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__2.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__2.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__1.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__1.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__2.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__2.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__1.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__1.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__2.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__2.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib_CodeGen.c",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib_CodeGen.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__1.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__1.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__10.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__10.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__11.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__11.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__2.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__2.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__3.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__3.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__4.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__4.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__5.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__5.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__6.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__6.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__7.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__7.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__8.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__8.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__9.cpp",
+      "kind": "remove",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__9.cpp",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "write_manifest:nrea-manifest.json",
+      "kind": "write_manifest",
+      "path": "nrea-manifest.json",
+      "status": "applied",
+      "purpose": "Write deterministic SHA-256 manifest for the staged release",
+      "reversible": true,
+      "destination": "nrea-manifest.json",
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [73 files]"
+    }
+  ],
+  "files_copied": 73,
+  "files_removed": 159,
+  "files_archived": 1,
+  "bytes_copied": 70989089,
+  "before_findings": {
+    "critical": 0,
+    "high": 160,
+    "medium": 1,
+    "low": 1,
+    "info": 0,
+    "total": 162
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "manifest_written": true,
+  "manifest_signed": false,
+  "private_archive_dir": "il2cpp-protected-private",
+  "rollback": "Original artifact is unchanged. To roll back, discard the staged output and re-run protect from the original artifact.",
+  "notes": [
+    "Original source artifact is never modified; rollback is simply re-running from the original artifact.",
+    "Archived files are written outside the public output directory.",
+    "Existing NREA metadata file 'nrea-build-metadata.json' was not copied; it is regenerated.",
+    "Existing NREA metadata file 'nrea-hardened-build-metadata.json' was not copied; it is regenerated."
+  ]
+}

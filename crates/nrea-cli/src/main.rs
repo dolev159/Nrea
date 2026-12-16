@@ -1,8 +1,15 @@
 use clap::{Parser, Subcommand};
+use nrea_assets::{
+    build_asset_manifest, canonical_asset_manifest_bytes, sign_asset_manifest,
+    verify_asset_manifest, write_asset_manifest_to, write_asset_signature_to, ASSET_MANIFEST_FILE,
+    ASSET_SIGNATURE_FILE,
+};
 use nrea_benchmark::{
     ai_benchmark, ai_scan, benchmark_artifact, compare_directories, split_command,
 };
-use nrea_core::fsutil::{path_label, sha256_file, utc_now, walk, write_atomic, WalkOptions};
+use nrea_core::fsutil::{
+    path_label, sha256_bytes, sha256_file, utc_now, walk, write_atomic, WalkOptions,
+};
 use nrea_core::model::{
     BenchmarkResult, CompareReport, DoctorReport, ProtectReport, ScanReport, Severity, ToolCheck,
     ToolInfo, VerificationReport,
@@ -135,6 +142,11 @@ enum Commands {
         #[arg(long)]
         json: Option<PathBuf>,
     },
+    /// Build and verify signed asset distribution manifests
+    Assets {
+        #[command(subcommand)]
+        command: AssetsCommands,
+    },
     /// Create and sign an in-toto Statement v1 / SLSA-style provenance attestation for a prepared release
     Attest {
         /// Prepared release directory containing nrea-manifest.json
@@ -234,6 +246,38 @@ enum Commands {
     Ai {
         #[command(subcommand)]
         command: AiCommands,
+    },
+}
+
+#[derive(Subcommand)]
+enum AssetsCommands {
+    /// Build a deterministic asset distribution manifest (optionally signed)
+    Manifest {
+        dir: PathBuf,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        /// Output manifest path (default: <dir>/nrea-assets.json)
+        #[arg(long)]
+        output: Option<PathBuf>,
+        /// Ed25519 private signing key JSON; writes nrea-assets.sig.json next to the manifest
+        #[arg(long)]
+        sign_key: Option<PathBuf>,
+        /// Write a JSON summary report of the generated manifest
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Verify an asset manifest, its asset hashes/coverage, and optional signature
+    Verify {
+        dir: PathBuf,
+        /// Trusted Ed25519 public key (64-char hex or JSON/hex file)
+        #[arg(long)]
+        public_key: Option<String>,
+        #[arg(long, default_value_t = false)]
+        require_signature: bool,
+        #[arg(long)]
+        json: Option<PathBuf>,
     },
 }
 
@@ -598,6 +642,154 @@ fn cmd_attest(
         envelope.public_key
     );
     Ok(EXIT_OK)
+}
+
+fn cmd_assets_manifest(
+    dir: &Path,
+    profile: &str,
+    policy_path: &Option<PathBuf>,
+    output: &Option<PathBuf>,
+    sign_key: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path)?;
+    // Validate/load signing key before writing any manifest side effects.
+    let signing_key = match sign_key {
+        Some(key_path) => {
+            if !key_path.is_file() {
+                return Err(format!("signing key not found: {}", key_path.display()));
+            }
+            Some(load_signing_key(key_path)?)
+        }
+        None => None,
+    };
+    let manifest = build_asset_manifest(dir, &policy, &policy.protect.metadata_prefix)?;
+    let manifest_path = output
+        .clone()
+        .unwrap_or_else(|| dir.join(ASSET_MANIFEST_FILE));
+    let sig_dir = manifest_path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let sig_path = sig_dir.join(ASSET_SIGNATURE_FILE);
+    write_asset_manifest_to(&manifest_path, &manifest)?;
+    let signed = if let Some(key) = signing_key {
+        let envelope = sign_asset_manifest(&manifest, &key)?;
+        write_asset_signature_to(&sig_path, &envelope)?;
+        true
+    } else {
+        // Remove a stale signature when regenerating an unsigned manifest.
+        if sig_path.exists() {
+            fs::remove_file(&sig_path)
+                .map_err(|e| format!("remove stale signature {}: {e}", sig_path.display()))?;
+        }
+        false
+    };
+    let mut public_assets = 0usize;
+    let mut authenticated_assets = 0usize;
+    let mut private_assets = 0usize;
+    for asset in &manifest.assets {
+        match asset.distribution.as_str() {
+            "public" => public_assets += 1,
+            "authenticated" => authenticated_assets += 1,
+            "private" => private_assets += 1,
+            _ => {}
+        }
+    }
+    if let Some(p) = json_out {
+        let canonical = canonical_asset_manifest_bytes(&manifest)?;
+        let manifest_sha256 = sha256_bytes(&canonical);
+        let report = json!({
+            "schema_version": "1.0",
+            "tool": { "name": TOOL_NAME, "version": TOOL_VERSION },
+            "artifact_label": &manifest.artifact_label,
+            "generated_utc": &manifest.generated_utc,
+            "asset_count": manifest.asset_count,
+            "total_bytes": manifest.total_bytes,
+            "public_assets": public_assets,
+            "authenticated_assets": authenticated_assets,
+            "private_assets": private_assets,
+            "manifest_sha256": manifest_sha256,
+            "signed": signed,
+            "signature_present": signed,
+        });
+        write_json(p, &report)?;
+    }
+    println!(
+        "asset manifest '{}': {} assets ({} bytes) -> {} (public: {}, authenticated: {}, private: {})",
+        manifest.artifact_label,
+        manifest.asset_count,
+        manifest.total_bytes,
+        manifest_path.display(),
+        public_assets,
+        authenticated_assets,
+        private_assets
+    );
+    if signed {
+        println!("signature: signed -> {}", sig_path.display());
+    } else {
+        println!("signature: unsigned (pass --sign-key to sign)");
+    }
+    Ok(EXIT_OK)
+}
+
+fn cmd_assets_verify(
+    dir: &Path,
+    public_key: &Option<String>,
+    require_signature: bool,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let mut key_error: Option<String> = None;
+    let trusted = match public_key {
+        Some(spec) => match load_public_key(spec) {
+            Ok(key) => Some(key),
+            Err(e) => {
+                key_error = Some(e);
+                None
+            }
+        },
+        None => None,
+    };
+    let mut report = verify_asset_manifest(dir, trusted.as_ref(), require_signature)?;
+    if let Some(e) = key_error {
+        report.valid = false;
+        report.signature_trusted = Some(false);
+        report
+            .notes
+            .retain(|n| !n.contains("no trusted --public-key was supplied"));
+        report.issues.push(format!(
+            "[signature_invalid] {ASSET_SIGNATURE_FILE}: cannot load trusted public key: {e}"
+        ));
+    }
+    if let Some(p) = json_out {
+        write_json(p, &report)?;
+    }
+    println!(
+        "assets verify '{}': {} (assets {}: public {}, authenticated {}, private {}; signature: {}, trusted: {})",
+        path_label(dir),
+        if report.valid { "OK" } else { "FAILED" },
+        report.asset_count,
+        report.public_assets,
+        report.authenticated_assets,
+        report.private_assets,
+        match report.signature_ok {
+            Some(true) => "valid",
+            Some(false) => "INVALID",
+            None => "none",
+        },
+        match report.signature_trusted {
+            Some(true) => "yes",
+            Some(false) => "no",
+            None => "unknown",
+        }
+    );
+    for n in &report.notes {
+        println!("  note: {n}");
+    }
+    for i in &report.issues {
+        eprintln!("  {i}");
+    }
+    Ok(if report.valid { EXIT_OK } else { EXIT_GATE })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1337,6 +1529,22 @@ fn run(cli: Cli) -> Result<u8, String> {
             &sign_key,
             &json,
         ),
+        Commands::Assets { command } => match command {
+            AssetsCommands::Manifest {
+                dir,
+                profile,
+                policy,
+                output,
+                sign_key,
+                json,
+            } => cmd_assets_manifest(&dir, &profile, &policy, &output, &sign_key, &json),
+            AssetsCommands::Verify {
+                dir,
+                public_key,
+                require_signature,
+                json,
+            } => cmd_assets_verify(&dir, &public_key, require_signature, &json),
+        },
         Commands::Attest {
             dir,
             sign_key,

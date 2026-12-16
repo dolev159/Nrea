@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NREA Unity IL2CPP hardening - Mono baseline vs IL2CPP hardened</title>
+<style>
+:root{--bg:#070b16;--panel:#111a2e;--panel2:#162139;--line:#253250;--text:#e9eef9;--muted:#95a3bf;--accent:#5b8cff;--ok:#3ddc97;--warn:#ffd166;--changed:#ff8a4c;--radius:14px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 520px at 12% -12%,rgba(91,140,255,.16),transparent 62%),var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:34px 28px 24px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(20,32,66,.75),rgba(7,11,22,.2) 65%)}
+.wrap{max-width:1280px;margin:0 auto}main{padding:8px 28px 56px}.eyebrow{margin:0 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:0 0 10px;font-size:clamp(24px,4vw,34px);line-height:1.15}.sub{margin:0;color:var(--muted)}h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:3px solid var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0}
+.card{background:linear-gradient(180deg,var(--panel),rgba(17,26,46,.72));border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.card .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.card .v{font-size:20px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:10px 0 18px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--panel2);color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border-bottom:0}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12px}code{color:#cfe0ff;overflow-wrap:anywhere}
+pre{background:#0a1020;border:1px solid var(--line);border-radius:10px;padding:13px 15px;overflow-x:auto;white-space:pre-wrap}
+.badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}.badge.changed{background:rgba(255,138,76,.18);color:var(--changed);border:1px solid rgba(255,138,76,.45)}.badge.same{background:rgba(61,220,151,.14);color:var(--ok);border:1px solid rgba(61,220,151,.35)}
+ul{color:var(--muted);padding-left:22px}li{margin:5px 0}.note{color:var(--muted);font-size:12.5px}footer{border-top:1px solid var(--line);padding:18px 28px;color:var(--muted);font-size:12px}
+</style></head>
+<body>
+<header><div class="wrap"><p class="eyebrow">NREA / Unity IL2CPP build hardening</p><h1>Unity 6000.6.11f1 Mono baseline vs IL2CPP hardened player</h1><p class="sub">Status: VERIFIED. Measured end-to-end on StandaloneWindows64. Generated 2026-12-16T15:27:09Z. All numbers are MEASURED from the real Unity builds and NREA runs.</p></div></header>
+<main class="wrap">
+<div class="cards">
+<div class="card"><div class="k">Unity version</div><div class="v">6000.6.11f1</div></div>
+<div class="card"><div class="k">Scripting backend</div><div class="v">IL2CPP</div></div>
+<div class="card"><div class="k">IL2CPP compiler config</div><div class="v">Release</div></div>
+<div class="card"><div class="k">Managed stripping</div><div class="v">High</div></div>
+<div class="card"><div class="k">Strip engine code</div><div class="v">True</div></div>
+<div class="card"><div class="k">IL2CPP as-built bytes</div><div class="v">237,578,871 B (226.57 MiB)</div></div>
+<div class="card"><div class="k">IL2CPP without backup folder</div><div class="v">67,841,903 B (64.70 MiB)</div></div>
+<div class="card"><div class="k">Mono baseline bytes</div><div class="v">96,289,672 B (91.83 MiB)</div></div>
+<div class="card"><div class="k">Self-test</div><div class="v">PASS both</div></div>
+</div>
+
+<section><h2>Feasibility: Windows IL2CPP module per installed editor</h2>
+<table><thead><tr><th>Editor version dir</th><th>Module status</th><th>IL2CPP variation dirs</th><th>il2cpp.exe / libil2cpp / win64 player</th></tr></thead><tbody>
+<tr><td><code>6000.7.0f1</code></td><td><span class="badge changed">IL2CPP missing</span></td><td>(none)</td><td>True / True / False</td></tr>
+<tr><td><code>6000.6.11f1</code></td><td><span class="badge same">IL2CPP available</span></td><td>il2cpp, win_arm64_player_development_il2cpp, win_arm64_player_nondevelopment_il2cpp, win32_player_development_il2cpp, win32_player_nondevelopment_il2cpp, win64_player_development_il2cpp, win64_player_nondevelopment_il2cpp</td><td>True / True / True</td></tr>
+</tbody></table>
+<p class="note">Selected editor: <code>6000.6.11f1</code>. Windows Standalone IL2CPP module already present in Unity 6000.6.11f1; no Hub install or license change was needed. C++ toolchain: MSVC 14.44.35207 and Windows SDK 10.0.26100.0.</p></section>
+
+<section><h2>Build hardening settings (read back after build)</h2>
+<table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>
+<tr><td>Target platform / NamedBuildTarget</td><td>StandaloneWindows64 / Standalone</td></tr>
+<tr><td>Scripting backend</td><td>IL2CPP</td></tr>
+<tr><td>IL2CPP module detected</td><td>True &mdash; IL2CPP player variation detected; scripting backend set to IL2CPP with Release compiler configuration.</td></tr>
+<tr><td>IL2CPP compiler configuration</td><td>Release</td></tr>
+<tr><td>Managed stripping level</td><td>High (requested High)</td></tr>
+<tr><td>stripEngineCode</td><td>True (requested True)</td></tr>
+<tr><td>Build options</td><td>None; Development=False</td></tr>
+<tr><td>Build result / errors / warnings</td><td>Succeeded; errors=0, warnings=0</td></tr>
+<tr><td>IL2CPP as-built runtime files / bytes</td><td>233 files / 237,578,871 B (226.57 MiB)</td></tr>
+<tr><td>IL2CPP backup folder (generated C++/PDB)</td><td>211 files / 169,736,968 B (161.87 MiB) &mdash; not required at runtime</td></tr>
+</tbody></table></section>
+
+<section><h2>Build results and artifact comparison</h2>
+<table><thead><tr><th>Metric</th><th>Baseline (Mono2x)</th><th>IL2CPP hardened</th><th>Delta</th></tr></thead><tbody>
+<tr><td>Unity batchmode exit / compile errors / compile warnings</td><td>0 / 0 / 0</td><td>0 / 0 / 0</td><td>&mdash;</td></tr>
+<tr><td>Build wall-clock seconds (includes first import for baseline)</td><td>29.899</td><td>108.069</td><td>&mdash;</td></tr>
+<tr><td>Runtime files as built (excluding root nrea-* metadata)</td><td>153</td><td>233</td><td>80</td></tr>
+<tr><td>Runtime bytes as built</td><td>96,289,672 B (91.83 MiB)</td><td>237,578,871 B (226.57 MiB)</td><td>141,289,199 B (134.74 MiB)</td></tr>
+<tr><td>IL2CPP excluding backup folder (shippable runtime estimate)</td><td>96,289,672 B (91.83 MiB) (153 files)</td><td>67,841,903 B (64.70 MiB) (22 files)</td><td>-28,447,769 B (-27.13 MiB)</td></tr>
+<tr><td>Composite artifact SHA-256</td><td><code>ed4aec0e97aa8f076f0706be693e5f547fb82afc0dd89b656f835ffaa691ee0e</code></td><td><code>a4ab966ebe0c5564da914b146890bbc3f86dfe6f8a6721d98d186627c9f401c1</code></td><td>&mdash;</td></tr>
+<tr><td>Changed / added / removed files</td><td colspan="3">4 changed, 215 added, 135 removed</td></tr>
+</tbody></table>
+<p class="note">IL2CPP as-built bytes include Unity's generated <code>NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/</code> backup folder (generated C++ sources and PDB). NREA operates on the build folder as Unity emits it; the "excluding backup folder" row is a measured subtraction of that folder to estimate shippable runtime size.</p></section>
+
+<section><h2>Player self-test</h2>
+<table><thead><tr><th>Build</th><th>Exit code</th><th>Marker</th><th>Passed</th></tr></thead><tbody>
+<tr><td>baseline (Mono2x)</td><td>0</td><td><code>NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199</code></td><td>True</td></tr>
+<tr><td>IL2CPP hardened</td><td>0</td><td><code>NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199</code></td><td>True</td></tr>
+<tr><td colspan="4">Markers equal: <strong>True</strong></td></tr>
+</tbody></table></section>
+
+<section><h2>Benchmark: 5 functional runs with memory sampling</h2>
+<table><thead><tr><th>Build</th><th>Functional</th><th>Min</th><th>Median</th><th>Max</th><th>Startup</th><th>Peak working set</th><th>Raw run ms</th></tr></thead><tbody>
+<tr><td>baseline (Mono2x)</td><td>5/5 (failed 0)</td><td>2463 ms</td><td>2862 ms</td><td>15969 ms</td><td>2463.0 ms</td><td>104212 KiB (101.77 MiB)</td><td>3280, 2463, 2548, 2862, 15969</td></tr>
+<tr><td>IL2CPP hardened</td><td>5/5 (failed 0)</td><td>2255 ms</td><td>2332 ms</td><td>3050 ms</td><td>2255.0 ms</td><td>78860 KiB (77.01 MiB)</td><td>3050, 2255, 2332, 2267, 2423</td></tr>
+</tbody></table>
+<p class="note">Memory is the peak working set sampled every 5 ms during the functional runs by NREA. Timings vary with machine load; raw per-run values are included.</p></section>
+
+<section><h2>Scan, protect and verify</h2>
+<table><thead><tr><th>Build</th><th>Original scan findings</th><th>Protect (standard)</th><th>Verify protected</th><th>Protected scan findings</th></tr></thead><tbody>
+<tr><td>baseline (Mono2x)</td><td>1 (C:0 H:0 M:0 L:1 I:0)<br><span class="note">NREA-INT-001 x1</span></td><td>153 files / 96,289,672 B (91.83 MiB); removed 0, archived 0; findings 1 &rarr; 0</td><td>True (153/153 verified, modified 0)</td><td>0</td></tr>
+<tr><td>IL2CPP hardened</td><td>162 (C:0 H:160 M:1 L:1 I:0)<br><span class="note">NREA-DBG-001 x1, NREA-EXT-GITLEAKS x1, NREA-INT-001 x1, NREA-SRC-001 x159</span></td><td>73 files / 70,989,089 B (67.70 MiB); removed 159, archived 1; findings 162 &rarr; 0</td><td>True (73/73 verified, modified 0)</td><td>0</td></tr>
+</tbody></table>
+<p class="note">On the as-built IL2CPP folder, NREA scan flags the generated C++ sources and PDB inside the Unity backup folder (NREA-SRC-001 / NREA-DBG-001) plus the missing integrity manifest (NREA-INT-001). <code>nrea protect</code> removes the generated sources and archives the PDB, and the protected copy verifies cleanly.</p></section>
+
+<section><h2>Key files</h2>
+<table><thead><tr><th>Path</th><th>Baseline size</th><th>IL2CPP size</th><th>Baseline SHA-256</th><th>IL2CPP SHA-256</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>NreaUnityDemo.exe</code></td><td>667,136 B</td><td>667,136 B</td><td><code>0a90d9e8c6dc62034d2663b86d1ac8c91f4407ddf5b121e9a730fc1bb9a53ee0</code></td><td><code>4723121063b3f48ad0b3c15300ac5fb172bc0908fc5e315bfa24612df7f91256</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>UnityPlayer.dll</code></td><td>39,114,664 B (37.30 MiB)</td><td>39,084,464 B (37.27 MiB)</td><td><code>e5bb0a616dedd29013698ab1d0a8662883eb075e39161503f00953ccf16e75df</code></td><td><code>80c2be07a05479c76319a9ec267303abe7fd77a491ae454a5c559184566a7928</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>UnityCrashHandler64.exe</code></td><td>1,774,504 B (1.69 MiB)</td><td>1,774,512 B (1.69 MiB)</td><td><code>a3423e79790b085bb5c3a8fe73ab029686c57b03ab118ffd4d93eb4cabb58bfa</code></td><td><code>6707d0fe76eeaa9840ff1ee0b0df19fb9abc0b6fae67759707a8d7d22ec524bb</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>GameAssembly.dll</code></td><td>absent</td><td>7,340,544 B (7.00 MiB)</td><td><code>n/a</code></td><td><code>e11791e8db247ef304c14561d4b1b28dcaf4b6fd6d92777d97169d0b5c1c9ec0</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/Assembly-CSharp.dll</code></td><td>4,608 B</td><td>absent</td><td><code>742f178d4b301eeedde5dee72d1b39e439ca35eec403f9a98b9157d27f3c504f</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat</code></td><td>absent</td><td>2,168,570 B (2.07 MiB)</td><td><code>n/a</code></td><td><code>158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/globalgamemanagers</code></td><td>22,756 B</td><td>22,756 B</td><td><code>b2e52b0d53cfa93d08b882198c2a4fd082e642335057f0fc595f8395dd98845c</code></td><td><code>b2e52b0d53cfa93d08b882198c2a4fd082e642335057f0fc595f8395dd98845c</code></td><td><span class="badge same">same</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/globalgamemanagers.assets</code></td><td>1,952 B</td><td>1,952 B</td><td><code>97a30d9d36f850fdf7b92c0ed5cbd676e559bf2d943856e532bfd8925ad3a251</code></td><td><code>97a30d9d36f850fdf7b92c0ed5cbd676e559bf2d943856e532bfd8925ad3a251</code></td><td><span class="badge same">same</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/boot.config</code></td><td>182 B</td><td>182 B</td><td><code>43e3865306d3f7b925829a4a352a6f830e42d95dfb280b21c45128d1ef360165</code></td><td><code>aa4d40f9b37eebf1d5e1c9d5c2d6dbca1cef168b9457dd6a4a12c77c6f9dc7c6</code></td><td><span class="badge changed">changed</span></td></tr>
+</tbody></table></section>
+
+<section><h2>Changed runtime artifact files (first 25)</h2>
+<table><thead><tr><th>Path</th><th>Baseline bytes</th><th>IL2CPP bytes</th><th>Delta bytes</th><th>SHA-256 (prefix)</th></tr></thead><tbody>
+<tr><td><code>NreaUnityDemo.exe</code></td><td>667136</td><td>667136</td><td>0</td><td><code>0a90d9e8c6dc6203</code> &rarr; <code>4723121063b3f48a</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/boot.config</code></td><td>182</td><td>182</td><td>0</td><td><code>43e3865306d3f7b9</code> &rarr; <code>aa4d40f9b37eebf1</code></td></tr>
+<tr><td><code>UnityCrashHandler64.exe</code></td><td>1774504</td><td>1774512</td><td>8</td><td><code>a3423e79790b085b</code> &rarr; <code>6707d0fe76eeaa98</code></td></tr>
+<tr><td><code>UnityPlayer.dll</code></td><td>39114664</td><td>39084464</td><td>-30200</td><td><code>e5bb0a616dedd290</code> &rarr; <code>80c2be07a05479c7</code></td></tr>
+</tbody></table></section>
+
+<section><h2>Honest limitations</h2>
+<ul>
+<li>Editor version: Unity <code>6000.6.11f1</code> was used because it is the installed editor with a complete Windows IL2CPP module; Unity <code>6000.7.0f1</code> on this machine has only Mono player variations. The Mono baseline was rebuilt with the same selected editor for a like-for-like comparison.</li>
+<li>IL2CPP is ahead-of-time native code generation plus managed stripping, not obfuscation or tamper-proofing. Business logic can still be reverse engineered from native code; authoritative decisions belong on a server.</li>
+<li>The as-built IL2CPP folder includes Unity's generated C++/PDB backup folder (<code>*_BackUpThisFolder_ButDontShipItWithYourGame</code>), which is not required at runtime and is removed/archived by <code>nrea protect</code>. Compare the "excluding backup folder" row for shippable size.</li>
+<li>Build wall-clock times are not a clean comparison: the baseline build was the first Unity invocation in the temporary project copy and included import.</li>
+<li>Single run and sampled memory: functional timing and peak working-set numbers come from one 5-run benchmark; memory is sampled every 5 ms and timing varies with machine load.</li>
+<li>NREA <code>protect</code> writes a deterministic integrity manifest and removes/archives policy findings; it is separate from Unity build-level hardening.</li>
+</ul></section>
+
+<section><h2>Reproduce</h2>
+<pre>powershell -ExecutionPolicy Bypass -File scripts/unity-il2cpp-e2e.ps1</pre>
+<p class="note">Raw evidence: <code>benchmarks/raw/unity-demo-il2cpp/</code>. Dashboard: <code>benchmarks/results/unity-demo-il2cpp-dashboard.html</code>. Documentation: <code>docs/unity-il2cpp.md</code>.</p></section>
+</main>
+<footer>NREA - Protect. Verify. Prove. Measurement labels: MEASURED. Generated from real Unity batchmode IL2CPP/Mono builds and NREA CLI runs.</footer>
+</body></html>

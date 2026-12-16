@@ -52,14 +52,11 @@ pub fn split_command(input: &str) -> Vec<String> {
 
 fn looks_like_path_token(s: &str) -> bool {
     let s = s.trim();
-    if s.starts_with('/') || s.starts_with("\\\\") || s.contains(":\\") || s.contains(":/") {
+    if s.starts_with('/') || s.starts_with('\\') || s.contains(":\\") || s.contains(":/") {
         return true;
     }
     let bytes = s.as_bytes();
-    bytes.len() >= 3
-        && bytes[0].is_ascii_alphabetic()
-        && bytes[1] == b':'
-        && (bytes[2] == b'\\' || bytes[2] == b'/')
+    bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':'
 }
 
 fn basename_any(s: &str) -> String {
@@ -290,7 +287,11 @@ fn run_timed(command: &[String], timeout: Duration) -> Result<RunOutcome, String
                 }
                 std::thread::sleep(MEMORY_SAMPLE_INTERVAL);
             }
-            Err(e) => return Err(format!("wait failed: {e}")),
+            Err(e) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("wait failed: {e}"));
+            }
         }
     }
 }

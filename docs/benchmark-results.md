@@ -238,6 +238,47 @@ Obfuscar hid identifiers/strings but a model with decompiled output still recons
 outputs; decompilation-assisted analysis is a proxy, and server-side isolation remains the real
 boundary. Details: `docs/dotnet-reconstruction.md`.
 
+### Larger JavaScript fixture functional reconstruction (MEASURED, Nexus Auto)
+
+`fixtures/js-protect-demo-large` (readable `app.js` 7,834 bytes, 23 self-test checks, 4 tasks/16 cases,
+max_tokens 16384, 3 runs per variant; raw `benchmarks/raw/js-protect-demo-large/llm-reconstruct-*.json`):
+
+| Variant | app.js bytes | Self-test | Run 1 | Run 2 | Run 3 | Notes |
+|---|---:|---|---|---|---|---|
+| baseline | 7,834 | 23/23 | 4/4 | 4/4 | 4/4 | all tasks computed |
+| js-terser | 3,469 | 23/23 | 4/4 | 4/4 | 4/4 | all tasks computed |
+| js-obfuscator (default) | 20,014 | 23/23 | 1/4 | 1/4 | 1/4 | mostly `empty_content_reasoning_budget_exhausted`; some wrong/UNKNOWN answers; F4 passed runs 1–2, F3 passed run 3 |
+| strong2 profile | 50,850 | 23/23 | 0/4 | 0/4 | 0/4 | mostly reasoning-budget exhaustion and one read timeout |
+
+Honest interpretation: on the larger fixture, default/strong obfuscation **did** reduce completed correct
+answers at the fixed 16k-token budget — failures were dominated by reasoning-budget exhaustion and
+incomplete answers, not by proven semantic impossibility, and a larger budget was not tested. Baseline
+and Terser were fully reconstructed in every run. This measures increased analysis cost under a fixed
+budget; it is not a guarantee that obfuscated logic cannot be reconstructed. Server-side isolation
+remains the real boundary.
+
+### Java/JAR, Electron/ASAR, signed asset metadata, Unity IL2CPP (MEASURED)
+
+- **Java/JAR auditing:** `fixtures/java-demo` real `javac -g` JAR; scan 9 findings (4 high, 3 medium,
+  2 low) including `NREA-JAR-001` shipped `.java` inside JAR, `NREA-JAR-002` class debug attributes on
+  3/3 classes, `NREA-JAR-003/004`; functional self-test 17/17; protect removes non-runtime files while
+  JAR debug findings remain (honest — NREA does not rewrite JARs; recommend `javac -g:none` / R8).
+  Raw: `benchmarks/raw/java-demo/`, docs `docs/java-auditing.md`.
+- **Electron/ASAR adapter (Experimental):** synthetic real ASAR 7,048 bytes; adapter 9 findings
+  (high 5, medium 1, info 3); core scan of extracted tree 10 findings; adapter tests 9/9; fixture
+  tests 4/4; raw `benchmarks/raw/electron-demo/`, docs `docs/electron-auditing.md`.
+- **Signed asset distribution metadata:** `nrea assets manifest/verify`; fixture 5 assets (public 2,
+  authenticated 2, private 1); signed verify OK with trusted key; raw `benchmarks/raw/asset-demo/`,
+  docs `docs/asset-protection.md`.
+- **Unity IL2CPP (verified on Unity 6000.6.11f1):** IL2CPP module present on 6000.6.11f1 (absent on
+  6000.7.0f1); real IL2CPP Release build succeeded (0 errors/warnings), player self-test 5/5 with
+  identical marker, `Assembly-CSharp.dll` absent, `GameAssembly.dll` 7,340,544 bytes +
+  `global-metadata.dat` 2,168,570 bytes; shipping files (excluding backup folder) 67,841,903 bytes
+  (−29.54% vs Mono baseline 96,289,672); benchmark 5/5 both (median 2862 → 2332 ms; peak memory
+  104,212 → 78,860 KiB). Generated backup folder contains 159 C++ files and a 77.9 MB PDB that NREA
+  correctly flags/archives/removes; do not ship it. Raw `benchmarks/raw/unity-demo-il2cpp/`, docs
+  `docs/unity-il2cpp.md`.
+
 ### Server-side isolation reference demo (MEASURED)
 
 `fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 11/11 tests including

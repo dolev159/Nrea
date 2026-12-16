@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "file": "renderer.js",
+  "sourceRoot": "",
+  "sources": [
+    "src/pricing.js"
+  ],
+  "sourcesContent": [
+    "\"use strict\";\n\n// Synthetic pricing/license rules for the NREA Electron/ASAR demo fixture.\n// These rules are intentionally client-side so the demo can show why\n// entitlement logic belongs on a trusted server.\n\nconst MEMBER_DISCOUNT_RATE = 0.15;\n\nconst LICENSE_TIERS = Object.freeze({\n  free: { seats: 1, monthlyUsd: 0 },\n  pro: { seats: 5, monthlyUsd: 29 },\n  team: { seats: 25, monthlyUsd: 99 }\n});\n\nfunction calculateTotal(subtotalUsd, isMember) {\n  const subtotal = Math.max(0, Math.round(Number(subtotalUsd) || 0));\n  const discount = isMember ? Math.round(subtotal * MEMBER_DISCOUNT_RATE) : 0;\n  return { subtotal, discount, total: subtotal - discount };\n}\n\nfunction isValidLicenseKey(key) {\n  // Synthetic check only: real license validation must happen server-side.\n  return typeof key === \"string\" && /^DEMO-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key);\n}\n\nmodule.exports = { MEMBER_DISCOUNT_RATE, LICENSE_TIERS, calculateTotal, isValidLicenseKey };\n"
+  ],
+  "names": [],
+  "mappings": "AAAA"
+}

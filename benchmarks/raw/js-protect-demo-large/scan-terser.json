@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:21:59Z",
+  "root_label": "js-large-terser",
+  "profile": "standard",
+  "policy_name": "nrea-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 5,
+  "directories_scanned": 1,
+  "total_bytes": 6281,
+  "findings": [
+    {
+      "id": "NREA-ARCH-001:app.js",
+      "rule_id": "NREA-ARCH-001",
+      "title": "Possible client-side security or entitlement logic",
+      "severity": "low",
+      "category": "architecture-advisory",
+      "path": "app.js",
+      "origin": "builtin-scanner",
+      "evidence": "Policy keyword 'entitlement' found in file content; review whether this decision belongs on a trusted server.",
+      "remediation": "Move sensitive business decisions (licensing, entitlements, currency, authoritative state) to a server you control. Client-side checks can be inspected and modified; treat client integrity as tamper evidence, not proof of trust."
+    },
+    {
+      "id": "NREA-ARCH-001:index.html",
+      "rule_id": "NREA-ARCH-001",
+      "title": "Possible client-side security or entitlement logic",
+      "severity": "low",
+      "category": "architecture-advisory",
+      "path": "index.html",
+      "origin": "builtin-scanner",
+      "evidence": "Policy keyword 'entitlement' found in file content; review whether this decision belongs on a trusted server.",
+      "remediation": "Move sensitive business decisions (licensing, entitlements, currency, authoritative state) to a server you control. Client-side checks can be inspected and modified; treat client integrity as tamper evidence, not proof of trust."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 2,
+    "info": 0,
+    "total": 2
+  },
+  "assets": [
+    {
+      "path": "app.js",
+      "sensitivity": "unknown",
+      "size": 3469,
+      "sha256": "66e6176b1ef8983092279286c04ebc9a952abacbcdf0f173bdb499f287ee0ce5",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "index.html",
+      "sensitivity": "public",
+      "size": 308,
+      "sha256": "cc21aea952a7308b239868e940d2a75bed8b019f55fb5d5c0bd19397d5cef09d",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "package.json",
+      "sensitivity": "unknown",
+      "size": 236,
+      "sha256": "562b085a3fbc80302ba860c8e3803d0db28555ae9d20464810eda0976cde734c",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 5 files (6281 bytes) with 2 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 3 files using policy asset rules."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean."
+  ]
+}

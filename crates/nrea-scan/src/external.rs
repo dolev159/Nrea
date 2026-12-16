@@ -573,12 +573,20 @@ fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
             bases.push(canon);
         }
     }
+    let safe_rel = |rel: String| -> Option<String> {
+        let cleaned = normalize_relative_path(&rel);
+        if cleaned.is_empty() || cleaned == "unknown" || is_absolute_like(&cleaned) {
+            None
+        } else {
+            Some(cleaned)
+        }
+    };
     if let Ok(canon_file) = raw_path.canonicalize() {
         for base in &bases {
             if let Ok(stripped) = canon_file.strip_prefix(base) {
                 let rel = normalize_slashes(&stripped.to_string_lossy());
-                if !rel.is_empty() && !is_absolute_like(&rel) {
-                    return Some(rel);
+                if let Some(safe) = safe_rel(rel) {
+                    return Some(safe);
                 }
             }
         }
@@ -586,8 +594,8 @@ fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
     for base in &bases {
         if let Ok(stripped) = raw_path.strip_prefix(base) {
             let rel = normalize_slashes(&stripped.to_string_lossy());
-            if !rel.is_empty() && !is_absolute_like(&rel) {
-                return Some(rel);
+            if let Some(safe) = safe_rel(rel) {
+                return Some(safe);
             }
         }
     }
@@ -600,8 +608,8 @@ fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
             if let Some(prefix) = raw_norm.get(..base_trim.len()) {
                 if prefix.eq_ignore_ascii_case(base_trim) {
                     let rest = raw_norm[base_trim.len()..].trim_start_matches('/');
-                    if !rest.is_empty() {
-                        return Some(rest.to_string());
+                    if let Some(safe) = safe_rel(rest.to_string()) {
+                        return Some(safe);
                     }
                 }
             }
