@@ -513,6 +513,9 @@ class OfflineEvaluationTests(unittest.TestCase):
             )
             self.assertFalse(meta["truncated"])
             self.assertEqual(meta["limits"]["max_entries"], EVALUATOR.MAX_ARTIFACT_ENTRIES)
+            self.assertEqual(meta["listing_errors"], 0)
+            with self.assertRaises(ValueError):
+                EVALUATOR.collect_artifacts_metadata(link)
             bounded = EVALUATOR.collect_artifacts_metadata(root, max_entries=1)
             self.assertTrue(bounded["truncated"])
             self.assertEqual(bounded["file_count"], 0)

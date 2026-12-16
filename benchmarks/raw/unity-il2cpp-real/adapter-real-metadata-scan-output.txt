@@ -1,0 +1,8 @@
+unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 0 layout(s), 1 finding(s) [critical=0 high=1 medium=0 low=0 info=0]
+  metadata global-metadata.dat: error: unsupported metadata version 108 (supported: 27, 29, 31)
+  - [high] NREA-IL2CPP-004 global-metadata.dat: IL2CPP global-metadata.dat could not be audited
+  note: metadata could not be audited: global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))
+  note: single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected
+report: benchmarks/raw/unity-il2cpp-real/adapter-real-metadata-scan.json
+unity-il2cpp-adapter: 1 finding(s) at or above severity "high"
+

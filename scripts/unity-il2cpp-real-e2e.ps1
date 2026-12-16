@@ -1,0 +1,504 @@
+# Real Unity IL2CPP build validation for the metadata auditing adapter.
+#
+# Builds fixtures/unity-demo with a real Unity editor that has a complete Windows
+# Standalone IL2CPP module (Release compiler, High managed stripping,
+# stripEngineCode, non-development), in a temporary copy so tracked project
+# settings and fixtures/unity-demo/Builds are never modified. Then runs
+# integrations/unity/scan-il2cpp.mjs against the produced real build directory
+# and against the single real global-metadata.dat, writes path-scrubbed raw
+# evidence to benchmarks/raw/unity-il2cpp-real/ and removes the temporary build
+# unless NREA_UNITY_KEEP_TEMP=1.
+#
+# The adapter is metadata/layout-only: it never disassembles, decompiles,
+# decrypts, rewrites or executes the player.
+#
+# Usage (from repo root):
+#   powershell -ExecutionPolicy Bypass -File scripts/unity-il2cpp-real-e2e.ps1
+# Optional environment variables:
+#   $env:NREA_UNITY_PATH = full path to Unity.exe to use (must have IL2CPP module)
+#   $env:NREA_UNITY_KEEP_TEMP = "1" keeps the temporary project/build/log folder
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location $root
+
+$evidenceName = "unity-il2cpp-real"
+$rawDir = Join-Path $root "benchmarks\raw\$evidenceName"
+New-Item -ItemType Directory -Force -Path $rawDir | Out-Null
+$tempRoot = $null
+$tempProject = $null
+
+function Write-Utf8NoBom {
+    param([string]$Path, [string]$Text)
+    $dir = Split-Path -Parent $Path
+    if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+    [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Get-Scrubbed {
+    param([string]$Text)
+    if ($null -eq $Text) { return $Text }
+    $out = $Text
+    if ($tempProject) {
+        $out = $out.Replace($tempProject, "<project>")
+        $out = $out.Replace(($tempProject -replace '\\', '/'), "<project>")
+    }
+    if ($tempRoot) {
+        $out = $out.Replace($tempRoot, "<temp>")
+        $out = $out.Replace(($tempRoot -replace '\\', '/'), "<temp>")
+    }
+    $out = [regex]::Replace($out, '(?i)C:[\\/]+Users[\\/]+[^"''\s,;<>]+', '<user-home>')
+    $out = [regex]::Replace($out, '(?i)[A-Z]:[\\/]+Program Files(?: \(x86\))?[\\/]+[^"''\s,;<>]+', '<install-path>')
+    $out = [regex]::Replace($out, '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/][^"''\r\n,;<>]*', '<abs-path>')
+    return $out
+}
+
+function Invoke-Capture {
+    param(
+        [string]$FilePath,
+        [string[]]$Arguments,
+        [string]$OutFile,
+        [int[]]$AllowedExitCodes = @(0)
+    )
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $FilePath
+    $psi.Arguments = (($Arguments | ForEach-Object {
+        if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ }
+    }) -join ' ')
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.CreateNoWindow = $true
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $stdoutText = $proc.StandardOutput.ReadToEnd()
+    $stderrText = $proc.StandardError.ReadToEnd()
+    $proc.WaitForExit()
+    $code = $proc.ExitCode
+    $output = (($stdoutText + $stderrText) -split "`r?`n") | Where-Object { $_ -ne "" }
+    if ($OutFile) {
+        Write-Utf8NoBom -Path $OutFile -Text ((Get-Scrubbed -Text ([string]($output | Out-String))) + "`n")
+    }
+    $output | ForEach-Object { Write-Host "$_" }
+    if ($AllowedExitCodes -notcontains $code) {
+        throw "$FilePath $($Arguments -join ' ') failed with exit code $code"
+    }
+    return $code
+}
+
+function Get-EditorInfo {
+    param([string]$UnityExe)
+    $editorDir = Split-Path $UnityExe -Parent
+    $editorRoot = Split-Path $editorDir -Parent
+    $versionDir = Split-Path $editorRoot -Leaf
+    $dataDir = Join-Path $editorDir "Data"
+    $variationsDir = Join-Path $dataDir "PlaybackEngines\windowsstandalonesupport\Variations"
+    $checks = [ordered]@{
+        il2cppManagedVariation = (Test-Path -LiteralPath (Join-Path $variationsDir "il2cpp"))
+        win64NonDevelopmentIl2cppPlayer = (Test-Path -LiteralPath (Join-Path $variationsDir "win64_player_nondevelopment_il2cpp"))
+        il2cppCompilerExe = (Test-Path -LiteralPath (Join-Path $dataDir "il2cpp\build\deploy\il2cpp.exe"))
+        unityLinkerExe = (Test-Path -LiteralPath (Join-Path $dataDir "il2cpp\build\deploy\UnityLinker.exe"))
+        il2cppLib = (Test-Path -LiteralPath (Join-Path $dataDir "il2cpp\libil2cpp"))
+    }
+    $complete = $true
+    foreach ($k in $checks.Keys) { if (-not $checks[$k]) { $complete = $false } }
+    return [ordered]@{
+        version = $versionDir
+        unityExe = $UnityExe
+        checks = $checks
+        moduleComplete = $complete
+    }
+}
+
+function Get-ToolchainInfo {
+    $result = [ordered]@{
+        vswherePresent = $false
+        msvcToolsets = @()
+        clExeFound = $false
+        linkExeFound = $false
+        windowsSdkVersions = @()
+        cppToolchainReady = $false
+    }
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path -LiteralPath $vswhere) {
+        $result.vswherePresent = $true
+        $paths = @(& $vswhere -all -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath 2>$null | Where-Object { $_ -and $_.Trim().Length -gt 0 })
+        $toolsets = @()
+        foreach ($vsPath in $paths) {
+            $msvcRoot = Join-Path $vsPath.Trim() "VC\Tools\MSVC"
+            if (Test-Path -LiteralPath $msvcRoot) {
+                foreach ($t in @(Get-ChildItem -LiteralPath $msvcRoot -Directory)) {
+                    $toolsets += $t.Name
+                    if (Test-Path -LiteralPath (Join-Path $t.FullName "bin\Hostx64\x64\cl.exe")) { $result.clExeFound = $true }
+                    if (Test-Path -LiteralPath (Join-Path $t.FullName "bin\Hostx64\x64\link.exe")) { $result.linkExeFound = $true }
+                }
+            }
+        }
+        $result.msvcToolsets = @($toolsets | Sort-Object -Unique)
+    }
+    $sdkLib = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\Lib"
+    if (Test-Path -LiteralPath $sdkLib) {
+        $result.windowsSdkVersions = @(Get-ChildItem -LiteralPath $sdkLib -Directory | Select-Object -ExpandProperty Name | Sort-Object)
+    }
+    $result.cppToolchainReady = ($result.vswherePresent -and $result.clExeFound -and $result.linkExeFound -and ($result.windowsSdkVersions.Count -gt 0))
+    return $result
+}
+
+function Get-RuleCounts {
+    param($Report)
+    $counts = [ordered]@{}
+    foreach ($finding in @($Report.findings)) {
+        if (-not $counts.Contains($finding.rule_id)) { $counts[$finding.rule_id] = 0 }
+        $counts[$finding.rule_id] = [int]$counts[$finding.rule_id] + 1
+    }
+    return $counts
+}
+
+# ---------------------------------------------------------------------------
+# 1. Feasibility: real Windows Standalone IL2CPP editor + C++ toolchain
+# ---------------------------------------------------------------------------
+$candidates = @()
+if ($env:NREA_UNITY_PATH -and (Test-Path -LiteralPath $env:NREA_UNITY_PATH)) {
+    $candidates += (Resolve-Path -LiteralPath $env:NREA_UNITY_PATH).Path
+} else {
+    $editorRootDir = "C:\Program Files\Unity\Hub\Editor"
+    if (Test-Path -LiteralPath $editorRootDir) {
+        foreach ($d in @(Get-ChildItem -LiteralPath $editorRootDir -Directory)) {
+            $exe = Join-Path $d.FullName "Editor\Unity.exe"
+            if (Test-Path -LiteralPath $exe) { $candidates += $exe }
+        }
+    }
+    $candidates = @($candidates | Sort-Object -Descending -Unique)
+}
+$editors = @()
+foreach ($exe in $candidates) { $editors += Get-EditorInfo -UnityExe $exe }
+$selected = $null
+foreach ($ed in $editors) { if ($ed.moduleComplete) { $selected = $ed; break } }
+$toolchain = Get-ToolchainInfo
+
+$generatedUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+if ($null -eq $selected) {
+    throw "No installed Unity editor has a complete Windows Standalone IL2CPP module (checked: $(@($editors | ForEach-Object { $_.version + ' complete=' + $_.moduleComplete }) -join '; '))."
+}
+if (-not $toolchain.cppToolchainReady) {
+    throw "Unity $($selected.version) has the IL2CPP module but no MSVC cl.exe/link.exe + Windows SDK was detected."
+}
+$unity = $selected.unityExe
+$unityVersion = $selected.version
+Write-Host "== Unity IL2CPP editor: $unityVersion; MSVC $($toolchain.msvcToolsets -join ', '); Windows SDK $($toolchain.windowsSdkVersions -join ', ') =="
+
+# ---------------------------------------------------------------------------
+# 2. Build the fixture's real IL2CPP Release player in a temporary copy
+# ---------------------------------------------------------------------------
+$fixture = Join-Path $root "fixtures\unity-demo"
+$tempBase = [System.IO.Path]::GetTempPath()
+$tempRoot = Join-Path $tempBase ("nrea-il2cpp-real-" + [guid]::NewGuid().ToString("N").Substring(0, 12))
+$tempProject = Join-Path $tempRoot "project"
+$logDir = Join-Path $tempRoot "logs"
+New-Item -ItemType Directory -Force -Path $tempProject, $logDir | Out-Null
+
+$summaryPath = Join-Path $rawDir "summary.json"
+try {
+    foreach ($item in @("Assets", "Packages", "ProjectSettings", "nrea.policy.json", ".gitignore")) {
+        $src = Join-Path $fixture $item
+        if (Test-Path -LiteralPath $src) { Copy-Item -Recurse -Force -LiteralPath $src -Destination (Join-Path $tempProject $item) }
+    }
+
+    $packagePath = ((Join-Path $root "integrations\unity") -replace '\\', '/')
+    $manifestPath = Join-Path $tempProject "Packages\manifest.json"
+    $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
+    $manifest.dependencies.'com.nrea.shield' = "file:$packagePath"
+    $builtInDir = Join-Path (Split-Path (Split-Path $unity -Parent) -Parent) "Editor\Data\Resources\PackageManager\BuiltInPackages"
+    $removedModules = @()
+    if (Test-Path -LiteralPath $builtInDir) {
+        $available = @(Get-ChildItem -Directory -LiteralPath $builtInDir | Select-Object -ExpandProperty Name)
+        foreach ($dep in @($manifest.dependencies.PSObject.Properties | ForEach-Object { $_.Name })) {
+            if ($dep -like "com.unity.modules.*" -and ($available -notcontains $dep)) {
+                $manifest.dependencies.PSObject.Properties.Remove($dep)
+                $removedModules += $dep
+            }
+        }
+    }
+    Write-Utf8NoBom -Path $manifestPath -Text ($manifest | ConvertTo-Json -Depth 10)
+    $lockPath = Join-Path $tempProject "Packages\packages-lock.json"
+    if (Test-Path -LiteralPath $lockPath) { Remove-Item -Force -LiteralPath $lockPath }
+    Write-Utf8NoBom -Path (Join-Path $tempProject "ProjectSettings\ProjectVersion.txt") -Text ("m_EditorVersion: $unityVersion`n")
+
+    $outDir = Join-Path $tempProject "Builds\Windows64-Il2Cpp"
+    $outExe = Join-Path $outDir "NreaUnityDemo.exe"
+    $buildLog = Join-Path $logDir "unity-build-il2cpp.log"
+    $method = "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp"
+    Write-Host "== Unity batchmode IL2CPP Release build =="
+    $env:NREA_UNITY_OUTPUT = $outExe
+    $env:NREA_UNITY_SCAN_ON_BUILD = "0"
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    & $unity -batchmode -nographics -quit -projectPath $tempProject -executeMethod $method -logFile $buildLog | Out-Null
+    $unityExit = $LASTEXITCODE
+    $sw.Stop()
+    $wallSeconds = [Math]::Round($sw.Elapsed.TotalSeconds, 3)
+
+    $logLines = @()
+    if (Test-Path -LiteralPath $buildLog) { $logLines = @(Get-Content -LiteralPath $buildLog) }
+    $resultLines = @($logLines | Select-String -Pattern "\[NreaDemo\] Build result:" | ForEach-Object { Get-Scrubbed -Text $_.Line.Trim() })
+    $compileErrors = @($logLines | Select-String -Pattern "error CS\d+" | ForEach-Object { Get-Scrubbed -Text $_.Line.Trim() } | Select-Object -Unique)
+    $compileWarnings = @($logLines | Select-String -Pattern "warning CS\d+" | ForEach-Object { Get-Scrubbed -Text $_.Line.Trim() } | Select-Object -Unique)
+    $resultOk = ($resultLines.Count -gt 0) -and (($resultLines -join "`n") -match 'Build result: Succeeded')
+    if ($unityExit -ne 0 -or -not (Test-Path -LiteralPath $outExe) -or -not $resultOk -or $compileErrors.Count -gt 0) {
+        $excerpt = @($logLines | Select-String -Pattern "error CS|error:|Exception|An error occurred|Build failed|Aborting batchmode|License|il2cpp" |
+            Select-Object -First 60 | ForEach-Object { Get-Scrubbed -Text $_.Line.Trim() })
+        foreach ($line in $excerpt) { Write-Host "  $line" }
+        throw "Unity IL2CPP build failed (exit=$unityExit, resultOk=$resultOk, compileErrors=$($compileErrors.Count))"
+    }
+
+    $hookMetaSource = Join-Path $outDir "nrea-build-metadata.json"
+    $hardMetaSource = Join-Path $outDir "nrea-hardened-build-metadata.json"
+    if (-not (Test-Path -LiteralPath $hardMetaSource)) { throw "BuildWindows64Il2Cpp did not write nrea-hardened-build-metadata.json" }
+    $hardMetaRaw = Get-Content -Raw -LiteralPath $hardMetaSource
+    $hardMetaScrubbed = [regex]::Replace($hardMetaRaw, '"outputPath":\s*"(?:[^"\\]|\\.)*"', '"outputPath": "Builds/Windows64-Il2Cpp/NreaUnityDemo.exe"')
+    $hardMetaScrubbed = [regex]::Replace($hardMetaScrubbed, '"buildFolder":\s*"(?:[^"\\]|\\.)*"', '"buildFolder": "Builds/Windows64-Il2Cpp"')
+    $hardMetaScrubbed = Get-Scrubbed -Text $hardMetaScrubbed
+    Write-Utf8NoBom -Path (Join-Path $rawDir "hardening-metadata.json") -Text ($hardMetaScrubbed.TrimEnd() + "`n")
+    $hardMeta = $hardMetaScrubbed | ConvertFrom-Json
+
+    if ($hardMeta.scriptingBackend -ne "IL2CPP") { throw "scriptingBackend=$($hardMeta.scriptingBackend), expected IL2CPP" }
+    if (-not $hardMeta.il2cppModuleDetected) { throw "il2cppModuleDetected=false" }
+    if ($hardMeta.il2cppCompilerConfiguration -ne "Release") { throw "il2cppCompilerConfiguration=$($hardMeta.il2cppCompilerConfiguration), expected Release" }
+    if ($hardMeta.managedStrippingLevel -ne "High") { throw "managedStrippingLevel=$($hardMeta.managedStrippingLevel), expected High" }
+    if (-not $hardMeta.stripEngineCode) { throw "stripEngineCode=false" }
+    if ($hardMeta.development) { throw "development=true, expected release build" }
+    if (-not (Test-Path -LiteralPath $hookMetaSource)) { throw "nrea-build-metadata.json missing from build output" }
+
+    $metadataRel = "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat"
+    $metadataAbs = Join-Path $outDir ($metadataRel -replace '/', '\')
+    if (-not (Test-Path -LiteralPath $metadataAbs)) {
+        $found = @(Get-ChildItem -LiteralPath $outDir -Recurse -File -Filter "global-metadata.dat")
+        if ($found.Count -eq 0) { throw "global-metadata.dat not found under build output" }
+        $metadataAbs = $found[0].FullName
+        $metadataRel = $found[0].FullName.Substring($outDir.Length).TrimStart('\', '/') -replace '\\', '/'
+    }
+    $metadataInfo = Get-Item -LiteralPath $metadataAbs
+    $metadataSha = (Get-FileHash -LiteralPath $metadataAbs -Algorithm SHA256).Hash.ToLowerInvariant()
+
+    $buildSummary = [ordered]@{
+        schema = "nrea.unity.il2cpp.real.buildlog.v1"
+        evidenceName = $evidenceName
+        measurement = "MEASURED"
+        generatedUtc = $generatedUtc
+        buildMethod = $method
+        unityVersion = $unityVersion
+        unityExitCode = $unityExit
+        wallClockSeconds = $wallSeconds
+        buildResultOk = $resultOk
+        buildResultLines = @($resultLines)
+        compileErrorCount = $compileErrors.Count
+        compileErrors = @($compileErrors)
+        compileWarningCount = $compileWarnings.Count
+        compileWarnings = @($compileWarnings)
+        outputLabel = "Builds/Windows64-Il2Cpp/NreaUnityDemo.exe"
+        buildFolderLabel = "Builds/Windows64-Il2Cpp"
+        removedBuiltInModules = @($removedModules)
+        builtFromTempCopy = $true
+        hookScanOnBuild = $false
+        metadataRelativePath = $metadataRel
+        metadataBytes = [int64]$metadataInfo.Length
+        metadataSha256 = $metadataSha
+    }
+    Write-Utf8NoBom -Path (Join-Path $rawDir "build-summary.json") -Text (($buildSummary | ConvertTo-Json -Depth 8) + "`n")
+    Write-Host "  build exit=$unityExit wall=$wallSeconds s; metadata=$metadataRel ($($metadataInfo.Length) bytes)"
+
+    # -----------------------------------------------------------------------
+    # 3. Run the metadata adapter on the real build directory + single file
+    # -----------------------------------------------------------------------
+    Write-Host "== adapter scan: real IL2CPP build directory =="
+    $dirJsonRel = "benchmarks/raw/$evidenceName/adapter-real-build-scan.json"
+    $dirJson = Join-Path $rawDir "adapter-real-build-scan.json"
+    $dirExit = Invoke-Capture -FilePath "node" -Arguments @(
+        "integrations/unity/scan-il2cpp.mjs",
+        $outDir,
+        "--json", $dirJsonRel,
+        "--fail-on", "high"
+    ) -OutFile (Join-Path $rawDir "adapter-real-build-scan-output.txt") -AllowedExitCodes @(0, 1)
+
+    Write-Host "== adapter scan: real global-metadata.dat (single file) =="
+    $singleJsonRel = "benchmarks/raw/$evidenceName/adapter-real-metadata-scan.json"
+    $singleJson = Join-Path $rawDir "adapter-real-metadata-scan.json"
+    $singleExit = Invoke-Capture -FilePath "node" -Arguments @(
+        "integrations/unity/scan-il2cpp.mjs",
+        $metadataAbs,
+        "--json", $singleJsonRel,
+        "--fail-on", "high"
+    ) -OutFile (Join-Path $rawDir "adapter-real-metadata-scan-output.txt") -AllowedExitCodes @(0, 1)
+
+    $dirReport = Get-Content -Raw -LiteralPath $dirJson | ConvertFrom-Json
+    $singleReport = Get-Content -Raw -LiteralPath $singleJson | ConvertFrom-Json
+    $dirMeta = @($dirReport.metadata)[0]
+    $dirLayout = @($dirReport.layouts)[0]
+    $singleMeta = @($singleReport.metadata)[0]
+
+    if ($dirReport.metadata_files_found -ne 1 -or $dirReport.metadata_files_scanned -ne 1) {
+        throw "expected 1 metadata file in real build dir, found=$($dirReport.metadata_files_found) scanned=$($dirReport.metadata_files_scanned)"
+    }
+    if ($dirMeta.sha256 -ne $metadataSha) { throw "adapter metadata sha256 mismatch" }
+    if ($singleMeta.metadata_version -ne $dirMeta.metadata_version) { throw "single metadata scan version mismatch" }
+    if ($singleMeta.sha256 -ne $metadataSha) { throw "single metadata scan sha256 mismatch" }
+    if (-not $dirLayout.has_game_assembly -or -not $dirLayout.has_unity_player) {
+        throw "real IL2CPP layout did not detect GameAssembly.dll/UnityPlayer.dll"
+    }
+    $metadataAudited = [bool]($dirMeta.complete -and $dirMeta.supported_version)
+    if (-not $metadataAudited) {
+        $has004 = [bool](@($dirReport.findings | Where-Object { $_.rule_id -eq "NREA-IL2CPP-004" -and $_.severity -eq "high" }).Count -gt 0)
+        if (-not $has004) {
+            throw "metadata was not audited but adapter did not report high NREA-IL2CPP-004 (error=$($dirMeta.error))"
+        }
+        if ((-not $dirMeta.supported_version) -and ($dirMeta.metadata_version -eq 108) -and (@($dirMeta.limited_reasons) -contains "unsupported-version")) {
+            Write-Host "  honest result: real metadata version 108 is outside the adapter's supported subset (27, 29, 31); fail-closed NREA-IL2CPP-004, no metadata counts/samples parsed"
+        }
+    }
+    $summaryStatus = if ($metadataAudited) { "real-build-validated" } else { "real-build-validated-metadata-fail-closed" }
+    $summaryAuditResult = if ($metadataAudited) { "audited" } else { "fail-closed-" + (@($dirMeta.limited_reasons) -join "-") }
+    $summaryNote = if ($metadataAudited) {
+        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy; adapter parsed bounded metadata/layout only (no disassembly, decompilation, decryption, rewriting or runtime execution of the player)."
+    } else {
+        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version), outside the adapter's supported subset (27, 29, 31), so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
+    }
+
+    $summary = [ordered]@{
+        schema_version = "1.0"
+        label = "MEASURED"
+        evidenceName = $evidenceName
+        status = $summaryStatus
+        metadata_audited = $metadataAudited
+        metadata_audit_result = $summaryAuditResult
+        generated_utc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+        note = $summaryNote
+        feasibility = [ordered]@{
+            unityVersion = $unityVersion
+            moduleComplete = $true
+            cppToolchainReady = $toolchain.cppToolchainReady
+            msvcToolsets = @($toolchain.msvcToolsets)
+            windowsSdkVersions = @($toolchain.windowsSdkVersions)
+        }
+        build = $buildSummary
+        hardening = [ordered]@{
+            unityVersion = $hardMeta.unityVersion
+            targetPlatform = $hardMeta.targetPlatform
+            buildResult = $hardMeta.buildResult
+            buildOptions = @($hardMeta.buildOptions)
+            development = $hardMeta.development
+            scriptingBackend = $hardMeta.scriptingBackend
+            il2cppModuleDetected = $hardMeta.il2cppModuleDetected
+            il2cppCompilerConfiguration = $hardMeta.il2cppCompilerConfiguration
+            managedStrippingLevel = $hardMeta.managedStrippingLevel
+            stripEngineCode = $hardMeta.stripEngineCode
+            summaryTotalSizeBytes = $hardMeta.summaryTotalSizeBytes
+            runtimeFiles = $hardMeta.runtimeFiles
+            runtimeBytes = $hardMeta.runtimeBytes
+        }
+        metadata = [ordered]@{
+            path = $metadataRel
+            bytes = $dirMeta.bytes
+            sha256 = $dirMeta.sha256
+            magic_hex = $dirMeta.magic_hex
+            metadata_version = $dirMeta.metadata_version
+            supported_version = $dirMeta.supported_version
+            complete = $dirMeta.complete
+            header_valid = $dirMeta.header_valid
+            header_size = $dirMeta.header_size
+            limited_reasons = @($dirMeta.limited_reasons)
+            error = $dirMeta.error
+            string_count = $dirMeta.string_count
+            string_table_bytes = $dirMeta.string_table_bytes
+            string_literal_count = $dirMeta.string_literal_count
+            string_literal_total_bytes = $dirMeta.string_literal_total_bytes
+            string_literal_data_bytes = $dirMeta.string_literal_data_bytes
+            image_count = $dirMeta.image_count
+            image_type_count_total = $dirMeta.image_type_count_total
+            image_names_sample = @($dirMeta.image_names_sample)
+            identifier_sample = @($dirMeta.identifier_sample)
+            string_literal_sample = @($dirMeta.string_literal_sample)
+            string_literal_sample_redacted = $dirMeta.string_literal_sample_redacted
+            string_literal_sample_truncated = $dirMeta.string_literal_sample_truncated
+        }
+        adapter_real_build_scan = [ordered]@{
+            tool = $dirReport.tool.name
+            version = $dirReport.tool.version
+            target_kind = $dirReport.target_kind
+            root_label = $dirReport.root_label
+            metadata_files_found = $dirReport.metadata_files_found
+            metadata_files_scanned = $dirReport.metadata_files_scanned
+            layout = [ordered]@{
+                path = $dirLayout.path
+                complete = $dirLayout.complete
+                entries_visited = $dirLayout.entries_visited
+                native_binaries = @($dirLayout.native_binaries)
+                has_game_assembly = $dirLayout.has_game_assembly
+                has_unity_player = $dirLayout.has_unity_player
+                managed_dll_count = $dirLayout.managed_dll_count
+                debug_symbol_count = $dirLayout.debug_symbol_count
+                debug_symbol_sample = @($dirLayout.debug_symbol_sample)
+                backup_folders = @($dirLayout.backup_folders)
+                il2cpp_output_dirs = @($dirLayout.il2cpp_output_dirs)
+                source_file_count = $dirLayout.source_file_count
+                source_exposure = $dirLayout.source_exposure
+                il2cpp_resources_present = $dirLayout.il2cpp_resources_present
+                il2cpp_resources_dir = $dirLayout.il2cpp_resources_dir
+                il2cpp_resources_file_count = $dirLayout.il2cpp_resources_file_count
+                il2cpp_resources_bytes = $dirLayout.il2cpp_resources_bytes
+            }
+            findings_total = $dirReport.summary.total
+            summary = $dirReport.summary
+            findings_by_rule = (Get-RuleCounts $dirReport)
+            gate = [ordered]@{ fail_on = "high"; exit_code = $dirExit }
+            notes = @($dirReport.notes)
+        }
+        adapter_real_metadata_scan = [ordered]@{
+            target_kind = $singleReport.target_kind
+            root_label = $singleReport.root_label
+            metadata_path = $singleMeta.path
+            metadata_version = $singleMeta.metadata_version
+            layouts_count = @($singleReport.layouts).Count
+            layout_not_inspected_note = [bool](@($singleReport.notes | Where-Object { $_ -match 'release layout .* not inspected' }).Count -gt 0)
+            findings_total = $singleReport.summary.total
+            summary = $singleReport.summary
+            findings_by_rule = (Get-RuleCounts $singleReport)
+            gate = [ordered]@{ fail_on = "high"; exit_code = $singleExit }
+            notes = @($singleReport.notes)
+        }
+        temp_cleanup = "temporary project/build folder under the system temp directory is removed before exit unless NREA_UNITY_KEEP_TEMP=1"
+    }
+    Write-Utf8NoBom -Path $summaryPath -Text (($summary | ConvertTo-Json -Depth 12) + "`n")
+
+    Write-Host "adapter real build scan: $($dirReport.summary.total) finding(s) (high $($dirReport.summary.high), medium $($dirReport.summary.medium), low $($dirReport.summary.low), info $($dirReport.summary.info)), exit $dirExit"
+    Write-Host "adapter real metadata scan: $($singleReport.summary.total) finding(s), exit $singleExit"
+} finally {
+    if ($env:NREA_UNITY_KEEP_TEMP -eq "1") {
+        Write-Host "== keeping temporary folder: $tempRoot =="
+    } elseif ($tempRoot -and (Test-Path -LiteralPath $tempRoot)) {
+        Remove-Item -LiteralPath $tempRoot -Recurse -Force
+        Write-Host "== removed temporary project/build folder =="
+    }
+}
+
+# ---------------------------------------------------------------------------
+# 4. Evidence path hygiene (no absolute/user/temp/repo paths)
+# ---------------------------------------------------------------------------
+$userPathPattern = '(?i)C:[\\/]+Users[\\/]+(?!Public\b)[A-Za-z0-9._-]+[\\/]'
+$anyDrivePath = '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]'
+$evidenceFiles = @(Get-ChildItem -LiteralPath $rawDir -File | Sort-Object Name)
+$badFiles = @()
+foreach ($file in $evidenceFiles) {
+    $content = Get-Content -Raw -LiteralPath $file.FullName
+    if ($content -match $userPathPattern) { $badFiles += "$($file.Name) (user path)" }
+    if ($content -match $anyDrivePath) { $badFiles += "$($file.Name) (drive path)" }
+    if ($tempRoot -and $content.Contains($tempRoot)) { $badFiles += "$($file.Name) (temp path)" }
+    if ($content.Contains($root)) { $badFiles += "$($file.Name) (repo path)" }
+    if ($content -match 'nrea-il2cpp-real-[0-9a-f]{8,}') { $badFiles += "$($file.Name) (temp folder name)" }
+    if ([regex]::Matches($content, [regex]::Escape("<TEMP>")).Count -gt 20) { $badFiles += "$($file.Name) (garbled temp scrub)" }
+}
+if ($badFiles.Count -gt 0) {
+    throw "evidence contains local absolute/temp/repo paths: $($badFiles -join ', ')"
+}
+$leftoverTemp = @(Get-ChildItem -Path $tempBase -Directory -Filter "nrea-il2cpp-real-*" -ErrorAction SilentlyContinue)
+if ($env:NREA_UNITY_KEEP_TEMP -ne "1" -and $leftoverTemp.Count -gt 0) {
+    throw "real IL2CPP e2e left temp directories behind: $($leftoverTemp.Name -join ', ')"
+}
+Write-Host "no absolute/temp/repo/user paths in evidence ($($evidenceFiles.Count) files)"
+Write-Host "== unity il2cpp real build adapter e2e done =="

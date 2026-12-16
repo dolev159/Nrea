@@ -14,10 +14,15 @@
 - **Previous releases:** **v0.2.0** (`0ea158e`, release workflow run 49838076975) and **v0.1.0**
   (`d9c475c`, release workflow run 49819283575), each with the same three binaries + checksums.
 - **Cycles 11-12 released in v0.8.0:** Web Shield SRI/CSP/crossorigin/large-bundle advisories,
-  Android DEX Kotlin metadata marker, planner Tauri/IL2CPP integration, regression expansion to 15
-  scenarios, security review round 10 fixes, CLI shell completions, Docker/pre-commit/SARIF
-  packaging, docs/SUBMISSION write-up, offline/tool-assisted evaluation mode and large-build
-  benchmark; merged to `main` at `918e40e` (release bump `31ec4b2`).
+  Android DEX Kotlin metadata marker, planner Tauri/IL2CPP integration, regression expansion to 13
+  scenarios/36 variants/325 runs, security review round 10 fixes, CLI shell completions,
+  Docker/pre-commit/SARIF packaging, docs/SUBMISSION write-up, offline/tool-assisted evaluation
+  mode and large-build benchmark; merged to `main` at `918e40e` (release bump `31ec4b2`).
+  Post-release cycle 13 development branch expands the regression suite to 15 scenarios/41
+  variants/375 runs (Web Shield + Secure Architecture), adds CLI init presets, Java artifact
+  hygiene, security review round 11 fixes, real Unity IL2CPP fail-closed validation and an
+  offline-eval demo; untagged. Cycle 14 (also untagged) adds security review round 12 fixes,
+  the real Unity IL2CPP adapter validation evidence and the synthetic offline-eval demo evidence.
 
 ## Build and local verification
 

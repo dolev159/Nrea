@@ -1,10 +1,10 @@
 {
     "schema_version":  "1.0",
-    "generated_utc":  "2026-12-16T19:55:01Z",
+    "generated_utc":  "2026-12-16T20:16:06Z",
     "overall":  "PASS",
     "platform":  "Microsoft Windows NT 10.0.19045.0",
     "toolchains":  {
-                       "nrea":  "nrea 0.7.0",
+                       "nrea":  "nrea 0.8.0",
                        "java":  "openjdk version \"21.0.10\" 2026-01-20 LTS",
                        "javac":  "javac 21.0.10",
                        "python":  "Python 3.12.10",
@@ -19,7 +19,7 @@
                        "exit_code":  0,
                        "passed":  18,
                        "failed":  0,
-                       "duration_seconds":  3.25,
+                       "duration_seconds":  3.33,
                        "log_file":  "javascript.log"
                    },
                    {
@@ -28,16 +28,16 @@
                        "exit_code":  0,
                        "passed":  6,
                        "failed":  0,
-                       "duration_seconds":  4.29,
+                       "duration_seconds":  4.24,
                        "log_file":  "dotnet.log"
                    },
                    {
                        "name":  "dotnet-selftest",
                        "status":  "PASS",
                        "exit_code":  0,
-                       "passed":  20,
+                       "passed":  21,
                        "failed":  0,
-                       "duration_seconds":  13.37,
+                       "duration_seconds":  15.02,
                        "log_file":  "dotnet-selftest.log"
                    },
                    {
@@ -46,7 +46,7 @@
                        "exit_code":  0,
                        "passed":  19,
                        "failed":  0,
-                       "duration_seconds":  4.19,
+                       "duration_seconds":  4.17,
                        "log_file":  "java.log"
                    },
                    {
@@ -55,7 +55,7 @@
                        "exit_code":  0,
                        "passed":  16,
                        "failed":  0,
-                       "duration_seconds":  2.06,
+                       "duration_seconds":  2,
                        "log_file":  "python.log"
                    }
                ],

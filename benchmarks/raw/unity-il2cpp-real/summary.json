@@ -1,0 +1,190 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "evidenceName":  "unity-il2cpp-real",
+    "status":  "real-build-validated-metadata-fail-closed",
+    "metadata_audited":  false,
+    "metadata_audit_result":  "fail-closed-unsupported-version",
+    "generated_utc":  "2026-12-16T20:10:29Z",
+    "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108, outside the adapter\u0027s supported subset (27, 29, 31), so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
+    "feasibility":  {
+                        "unityVersion":  "6000.6.11f1",
+                        "moduleComplete":  true,
+                        "cppToolchainReady":  true,
+                        "msvcToolsets":  [
+                                             "14.44.35207"
+                                         ],
+                        "windowsSdkVersions":  [
+                                                   "10.0.26100.0"
+                                               ]
+                    },
+    "build":  {
+                  "schema":  "nrea.unity.il2cpp.real.buildlog.v1",
+                  "evidenceName":  "unity-il2cpp-real",
+                  "measurement":  "MEASURED",
+                  "generatedUtc":  "2026-12-16T20:09:34Z",
+                  "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
+                  "unityVersion":  "6000.6.11f1",
+                  "unityExitCode":  0,
+                  "wallClockSeconds":  54.037,
+                  "buildResultOk":  true,
+                  "buildResultLines":  [
+                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:00:43.0451896 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                                       ],
+                  "compileErrorCount":  0,
+                  "compileErrors":  [
+
+                                    ],
+                  "compileWarningCount":  0,
+                  "compileWarnings":  [
+
+                                      ],
+                  "outputLabel":  "Builds/Windows64-Il2Cpp/NreaUnityDemo.exe",
+                  "buildFolderLabel":  "Builds/Windows64-Il2Cpp",
+                  "removedBuiltInModules":  [
+                                                "com.unity.modules.localizationruntime",
+                                                "com.unity.modules.smartstrings",
+                                                "com.unity.modules.spritemask"
+                                            ],
+                  "builtFromTempCopy":  true,
+                  "hookScanOnBuild":  false,
+                  "metadataRelativePath":  "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
+                  "metadataBytes":  2168570,
+                  "metadataSha256":  "158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e"
+              },
+    "hardening":  {
+                      "unityVersion":  "6000.6.11f1",
+                      "targetPlatform":  "StandaloneWindows64",
+                      "buildResult":  "Succeeded",
+                      "buildOptions":  [
+
+                                       ],
+                      "development":  false,
+                      "scriptingBackend":  "IL2CPP",
+                      "il2cppModuleDetected":  true,
+                      "il2cppCompilerConfiguration":  "Release",
+                      "managedStrippingLevel":  "High",
+                      "stripEngineCode":  true,
+                      "summaryTotalSizeBytes":  237554295,
+                      "runtimeFiles":  233,
+                      "runtimeBytes":  237554295
+                  },
+    "metadata":  {
+                     "path":  "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
+                     "bytes":  2168570,
+                     "sha256":  "158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e",
+                     "magic_hex":  "0xfab11baf",
+                     "metadata_version":  108,
+                     "supported_version":  false,
+                     "complete":  false,
+                     "header_valid":  false,
+                     "header_size":  null,
+                     "limited_reasons":  [
+                                             "unsupported-version"
+                                         ],
+                     "error":  "unsupported metadata version 108 (supported: 27, 29, 31)",
+                     "string_count":  null,
+                     "string_table_bytes":  null,
+                     "string_literal_count":  null,
+                     "string_literal_total_bytes":  null,
+                     "string_literal_data_bytes":  null,
+                     "image_count":  null,
+                     "image_type_count_total":  null,
+                     "image_names_sample":  [
+
+                                            ],
+                     "identifier_sample":  [
+
+                                           ],
+                     "string_literal_sample":  [
+
+                                               ],
+                     "string_literal_sample_redacted":  0,
+                     "string_literal_sample_truncated":  0
+                 },
+    "adapter_real_build_scan":  {
+                                    "tool":  "nrea-unity-il2cpp-adapter",
+                                    "version":  "0.1.0",
+                                    "target_kind":  "release-directory",
+                                    "root_label":  "Windows64-Il2Cpp",
+                                    "metadata_files_found":  1,
+                                    "metadata_files_scanned":  1,
+                                    "layout":  {
+                                                   "path":  "Windows64-Il2Cpp",
+                                                   "complete":  true,
+                                                   "entries_visited":  244,
+                                                   "native_binaries":  [
+                                                                           "GameAssembly.dll",
+                                                                           "UnityPlayer.dll"
+                                                                       ],
+                                                   "has_game_assembly":  true,
+                                                   "has_unity_player":  true,
+                                                   "managed_dll_count":  0,
+                                                   "debug_symbol_count":  1,
+                                                   "debug_symbol_sample":  [
+                                                                               "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb"
+                                                                           ],
+                                                   "backup_folders":  [
+                                                                          "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame"
+                                                                      ],
+                                                   "il2cpp_output_dirs":  [
+                                                                              "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput"
+                                                                          ],
+                                                   "source_file_count":  159,
+                                                   "source_exposure":  true,
+                                                   "il2cpp_resources_present":  true,
+                                                   "il2cpp_resources_dir":  "NreaUnityDemo_Data/il2cpp_data/Resources",
+                                                   "il2cpp_resources_file_count":  1,
+                                                   "il2cpp_resources_bytes":  337563
+                                               },
+                                    "findings_total":  2,
+                                    "summary":  {
+                                                    "critical":  0,
+                                                    "high":  2,
+                                                    "medium":  0,
+                                                    "low":  0,
+                                                    "info":  0,
+                                                    "total":  2
+                                                },
+                                    "findings_by_rule":  {
+                                                             "NREA-IL2CPP-004":  1,
+                                                             "NREA-IL2CPP-005":  1
+                                                         },
+                                    "gate":  {
+                                                 "fail_on":  "high",
+                                                 "exit_code":  1
+                                             },
+                                    "notes":  [
+                                                  "metadata could not be audited: NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))"
+                                              ]
+                                },
+    "adapter_real_metadata_scan":  {
+                                       "target_kind":  "metadata-file",
+                                       "root_label":  "global-metadata.dat",
+                                       "metadata_path":  "global-metadata.dat",
+                                       "metadata_version":  108,
+                                       "layouts_count":  0,
+                                       "layout_not_inspected_note":  true,
+                                       "findings_total":  1,
+                                       "summary":  {
+                                                       "critical":  0,
+                                                       "high":  1,
+                                                       "medium":  0,
+                                                       "low":  0,
+                                                       "info":  0,
+                                                       "total":  1
+                                                   },
+                                       "findings_by_rule":  {
+                                                                "NREA-IL2CPP-004":  1
+                                                            },
+                                       "gate":  {
+                                                    "fail_on":  "high",
+                                                    "exit_code":  1
+                                                },
+                                       "notes":  [
+                                                     "metadata could not be audited: global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))",
+                                                     "single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected"
+                                                 ]
+                                   },
+    "temp_cleanup":  "temporary project/build folder under the system temp directory is removed before exit unless NREA_UNITY_KEEP_TEMP=1"
+}

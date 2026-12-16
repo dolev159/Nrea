@@ -958,8 +958,11 @@ namespace Nrea.Verifier
             {
                 entries = dir.GetFileSystemInfos();
             }
-            catch
+            catch (Exception ex)
             {
+                state.Truncated = true;
+                state.TruncationDetail =
+                    "cannot enumerate directory " + (relPrefix.Length == 0 ? "." : relPrefix) + ": " + ex.Message;
                 return;
             }
             Array.Sort(entries, (a, b) => string.CompareOrdinal(a.Name, b.Name));

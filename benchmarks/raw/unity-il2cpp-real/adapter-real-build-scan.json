@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-unity-il2cpp-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T20:10:28Z",
+  "experimental": true,
+  "root_label": "Windows64-Il2Cpp",
+  "target_kind": "release-directory",
+  "limits": {
+    "maxMetadataFiles": 8,
+    "maxSearchDepth": 8,
+    "maxEntriesVisited": 50000,
+    "maxMetadataBytes": 536870912,
+    "maxStringTableBytes": 4194304,
+    "maxStrings": 100000,
+    "maxStringLiteralTableBytes": 4194304,
+    "maxStringLiteralDataBytes": 4194304,
+    "maxStringLiterals": 100000,
+    "maxImages": 4096,
+    "maxReportedPaths": 16,
+    "maxIdentifierSamples": 8,
+    "maxLiteralSamples": 5,
+    "maxSampleLength": 80,
+    "maxLiteralReadBytes": 256
+  },
+  "metadata_files_found": 1,
+  "metadata_files_scanned": 1,
+  "metadata_files_truncated": false,
+  "layouts": [
+    {
+      "path": "Windows64-Il2Cpp",
+      "inspected": true,
+      "complete": true,
+      "truncated": false,
+      "truncation_reasons": [],
+      "entries_visited": 244,
+      "depth_limit_reached": false,
+      "native_binaries": [
+        "GameAssembly.dll",
+        "UnityPlayer.dll"
+      ],
+      "has_game_assembly": true,
+      "has_unity_player": true,
+      "has_unity_framework": false,
+      "managed_dirs": [],
+      "managed_dll_count": 0,
+      "managed_dll_sample": [],
+      "debug_symbol_count": 1,
+      "debug_symbol_sample": [
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb"
+      ],
+      "debug_symbol_dir_count": 0,
+      "debug_symbol_dir_sample": [],
+      "backup_folders": [
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame"
+      ],
+      "il2cpp_output_dirs": [
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput"
+      ],
+      "source_file_count": 159,
+      "source_file_sample": [
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated_CodeGen.c",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp_CodeGen.c",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__1.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__2.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__3.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__4.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__5.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__6.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__10.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__11.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__12.cpp",
+        "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__13.cpp"
+      ],
+      "source_exposure": true,
+      "il2cpp_resources_present": true,
+      "il2cpp_resources_dir": "NreaUnityDemo_Data/il2cpp_data/Resources",
+      "il2cpp_resources_file_count": 1,
+      "il2cpp_resources_bytes": 337563,
+      "error": null
+    }
+  ],
+  "metadata": [
+    {
+      "path": "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 2168570,
+      "sha256": "158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e",
+      "magic_hex": "0xfab11baf",
+      "metadata_version": 108,
+      "supported_version": false,
+      "header_size": null,
+      "header_valid": false,
+      "complete": false,
+      "limited_reasons": [
+        "unsupported-version"
+      ],
+      "string_count": null,
+      "string_table_bytes": null,
+      "string_literal_count": null,
+      "string_literal_total_bytes": null,
+      "string_literal_data_bytes": null,
+      "image_count": null,
+      "image_type_count_total": null,
+      "image_names_sample": [],
+      "identifier_sample": [],
+      "string_literal_sample": [],
+      "string_literal_sample_redacted": 0,
+      "string_literal_sample_truncated": 0,
+      "sections": null,
+      "error": "unsupported metadata version 108 (supported: 27, 29, 31)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-IL2CPP-004:NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "rule_id": "NREA-IL2CPP-004",
+      "title": "IL2CPP global-metadata.dat could not be audited",
+      "severity": "high",
+      "category": "audit-coverage",
+      "path": "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "origin": "nrea-unity-il2cpp-adapter",
+      "evidence": "Metadata was not audited (fail-closed): unsupported metadata version 108 (supported: 27, 29, 31). No metadata or exposure claim is made for this file.",
+      "remediation": "Audit an intact, unmodified Unity IL2CPP global-metadata.dat for a supported metadata version (27, 29 or 31) within the configured --max-* bounds. Unsupported, corrupt, truncated, oversized or third-party modified/encrypted metadata is reported as uninspected, not clean; no decryption is attempted."
+    },
+    {
+      "id": "NREA-IL2CPP-005:Windows64-Il2Cpp",
+      "rule_id": "NREA-IL2CPP-005",
+      "title": "Debug symbols or generated IL2CPP sources shipped in release layout",
+      "severity": "high",
+      "category": "debug-source-exposure",
+      "path": "Windows64-Il2Cpp",
+      "origin": "nrea-unity-il2cpp-adapter",
+      "evidence": "Release layout contains 1 debug symbol file(s) (NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb); Unity IL2CPP backup folder(s) present (NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame); il2cppOutput folder(s) present (NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput); 159 generated source file(s) (NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated_CodeGen.c, NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated.cpp, NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp_CodeGen.c, NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp.cpp, NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__1.cpp, NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__2.cpp, ...). These artifacts can expose managed method/type names, generated C++ logic and file paths; source files are reported with high severity and symbol files alone with medium severity.",
+      "remediation": "Remove Unity's *_BackUpThisFolder_ButDontShipItWithYourGame folder, generated il2cppOutput C/C++ sources and .pdb/.debug/.dSYM symbols from shipped release directories. Rebuild with release settings and strip symbols; do not ship debug symbols or generated sources."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 2
+  },
+  "notes": [
+    "metadata could not be audited: NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))"
+  ]
+}

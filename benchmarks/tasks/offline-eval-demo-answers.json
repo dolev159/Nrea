@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "variant": "synthetic-demo",
+  "description": "SYNTHETIC LOCAL DEMO ONLY. Hand-written precomputed answers for benchmarks/tasks/js-protect-demo.json used to exercise scripts/evaluate-offline.py and scripts/summarize-ai-runs.py deterministically. Not produced by a decompiler, model, provider, or real analysis; not evidence about NREA protection. F1 is correct, F2 contains one deliberately wrong value (d4), and F3 is intentionally omitted to demonstrate missing-answer handling.",
+  "tool": {
+    "name": "synthetic-local-demo",
+    "version": "0",
+    "mode": "precomputed-synthetic",
+    "description": "Hand-written synthetic demo answers; no tool or model produced them."
+  },
+  "answers": {
+    "F1": {
+      "source": "synthetic-demo-f1.txt",
+      "text": "ANSWER q1: {\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}\nANSWER q2: {\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}\nANSWER q3: {\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}\nANSWER q4: {\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}\n"
+    },
+    "F2": {
+      "source": "synthetic-demo-f2.txt",
+      "text": "ANSWER d1: 2000\nANSWER d2: 2200\nANSWER d3: 0\nANSWER d4: 1500\n"
+    }
+  }
+}

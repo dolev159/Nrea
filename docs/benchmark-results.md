@@ -510,6 +510,20 @@ js-protect-demo 33/36 tasks (132/144 cases, cost $0.28704809); js-protect-demo-l
 tasks (60/112 cases, cost $0.82763174); multi-model-research 22/42 tasks (92/168 cases, cost
 $0.48150577). Details `docs/statistical-methods.md`.
 
+### Offline / tool-assisted evaluation demo (MEASURED, synthetic)
+
+`scripts/evaluate-offline.py` + `scripts/summarize-ai-runs.py` were exercised end to end with the
+checked-in synthetic manifest `benchmarks/tasks/offline-eval-demo-answers.json` against
+`benchmarks/tasks/js-protect-demo.json` (3 tasks / 12 cases): `F1` correct, `F2` one deliberately
+wrong case (`d4`), `F3` omitted. Result: **1/3 tasks, 7/12 cases**, failure classes `none=1`
+(`F1` 4/4), `wrong_answer=1` (`F2` 3/4), `parse_error=1` (`F3` missing_answer 0/4); `provider:
+offline`, cost `$0.0`, `measurement: MEASURED`. Raw and summary evidence:
+`benchmarks/raw/offline-eval-demo/offline-demo.json`, `summary.json`, `summary.md`,
+`validation.json`. Two runs matched after removing volatile timestamp/wall-clock fields; path
+hygiene scan found 0 absolute/personal paths; `scripts/test_offline_eval.py` 9/9 passed. **Honest
+limit:** precomputed synthetic answers only, not real LLM/provider calls, not decompiler output,
+and not proof of real-world protection. Details: `docs/tool-assisted-evaluation.md`.
+
 ### Server-side isolation reference demo (MEASURED)
 
 `fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 28/28 tests including

@@ -7,11 +7,18 @@
   smoke `nrea 0.8.0`); hashes in `docs/release-verification.md`;
   https://github.com/dolev159/Nrea/releases/tag/v0.8.0 .
 - Cycles 11-12: Web Shield SRI/CSP/crossorigin/large-bundle advisories, Android DEX Kotlin
-  metadata marker, planner Tauri/IL2CPP integration, regression suite 15 scenarios/41 variants/
-  375 runs, security review round 10 fixes (R10-1..R10-6), CLI shell completions, Docker/
+  metadata marker, planner Tauri/IL2CPP integration, regression suite 13 scenarios/36 variants/
+  325 runs, security review round 10 fixes (R10-1..R10-6), CLI shell completions, Docker/
   pre-commit/SARIF packaging, docs index/FAQ/leaderboard/SUBMISSION, offline/tool-assisted
   evaluation mode, large-build benchmark (64 MiB: scan 2,714.582 ms / protect 4,859.616 ms /
   verify 83.987 ms); `verify-all` 41 steps (40 pass, 1 skip); schema checked=112 failed=0.
+- Post-release cycle 13 development branch: regression 15 scenarios/41 variants/375 runs
+  (Web Shield + Secure Architecture), CLI init presets, Java artifact hygiene, security review
+  round 11 fixes, real Unity 6000.6.11f1 IL2CPP fail-closed validation, offline-eval demo.
+- Post-release cycle 14 development branch: security review round 12 fixes (R12-1..R12-4 +
+  R11-4 residual; .NET self-test 21 passed/1 skipped, offline eval 9 tests), real Unity IL2CPP
+  adapter validation evidence (metadata version 108 unsupported -> fail-closed; layout 2 high
+  findings), synthetic offline-eval demo evidence (1/3 tasks, 7/12 cases).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

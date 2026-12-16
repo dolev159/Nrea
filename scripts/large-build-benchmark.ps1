@@ -240,6 +240,9 @@ function Get-MemoryProbeResult {
     $passed = $null
     $failed = $null
     $cmdLabel = $null
+    if ($null -eq $b.functional) {
+        throw "nrea benchmark memory probe JSON has no functional object: $Path"
+    }
     if ($null -ne $b.functional) {
         $memKb = $b.memory_peak_kb
         $memLabel = $b.memory_measurement
