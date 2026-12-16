@@ -364,3 +364,18 @@
   8,521,852 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 22:18 UTC ? cycle 29 (branch feat/protection-cycle29)
+- Baseline: main `710c762` (cycle 28 merge; CI green).
+- Added CLI integration test combining policy scan.ignore_globs with --baseline on native audit
+  fixture (embedded count corrected to 0 native metadata finding(s) (3 suppressed by baseline),
+  no stale pre-ignore count); added unit test for gitleaks exit-code-0 contained branch.
+- Security review round 27 (`docs/security-review-round27.md`): no High/Medium; R27-1 Low fixed
+  (policy schema/loader parity: top-level schema_version/name/profile required, nested defaults;
+  limit ceilings, metadata_prefix const nrea-, private_dir_suffix pattern; loader tests; CLI
+  reference; docs index round 27; link check 428/23/0).
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 29 committed at `802e127`; evidence refreshed at 22:23 UTC (130 sessions, 32,446,356 in /
+  8,574,212 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
