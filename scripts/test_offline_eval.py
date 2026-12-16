@@ -539,22 +539,28 @@ class OfflineEvaluationTests(unittest.TestCase):
                     self.skipTest("icacls deny setup unavailable")
 
                 def restore():
-                    subprocess.run(
+                    result = subprocess.run(
                         ["icacls", str(locked), "/remove:d", "*S-1-1-0"],
                         capture_output=True,
                         text=True,
                     )
+                    if result.returncode != 0:
+                        raise RuntimeError(
+                            "icacls restore failed with exit code "
+                            f"{result.returncode}: {result.stderr.strip()}"
+                        )
 
             else:
                 if hasattr(os, "geteuid") and os.geteuid() == 0:
                     self.skipTest("root can list mode-000 directories")
+                original_mode = locked.stat().st_mode & 0o777
                 try:
                     locked.chmod(0)
                 except OSError:
                     self.skipTest("chmod 000 setup unavailable")
 
                 def restore():
-                    locked.chmod(0o700)
+                    locked.chmod(original_mode)
 
             try:
                 meta = EVALUATOR.collect_artifacts_metadata(root)
@@ -562,6 +568,25 @@ class OfflineEvaluationTests(unittest.TestCase):
                 if restore is not None:
                     restore()
             self.assertGreaterEqual(meta["listing_errors"], 1)
+            self.assertTrue(meta["truncated"])
+            self.assertEqual([row["path"] for row in meta["files"]], ["ok.txt"])
+
+    def test_artifact_metadata_entry_errors_are_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "artifacts"
+            root.mkdir()
+            (root / "ok.txt").write_text("ok", encoding="utf-8")
+            (root / "bad.txt").write_text("bad", encoding="utf-8")
+            original = EVALUATOR._is_link_like
+
+            def fake(path):
+                if str(path).endswith("bad.txt"):
+                    raise OSError("simulated stat failure")
+                return original(path)
+
+            with mock.patch.object(EVALUATOR, "_is_link_like", side_effect=fake):
+                meta = EVALUATOR.collect_artifacts_metadata(root)
+            self.assertGreaterEqual(meta["entry_errors"], 1)
             self.assertTrue(meta["truncated"])
             self.assertEqual([row["path"] for row in meta["files"]], ["ok.txt"])
 

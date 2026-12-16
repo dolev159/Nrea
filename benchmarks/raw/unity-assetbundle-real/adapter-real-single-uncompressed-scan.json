@@ -4,7 +4,7 @@
     "name": "nrea-unity-assetbundle-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T20:24:40Z",
+  "generated_utc": "2026-12-16T20:35:44Z",
   "experimental": true,
   "root_label": "nrea-demo-uncompressed.bundle",
   "target_kind": "assetbundle-file",

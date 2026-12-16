@@ -12,6 +12,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -134,6 +135,7 @@ namespace NreaVerifierSelfTest
                 ("oversized manifest and signature are rejected before parsing", TestOversizedManifestAndSignature),
                 ("linked/reparse directories and entries are skipped and linked roots are rejected", TestLinkedDirectorySkipped),
                 ("symlinked manifest, signature and artifact files are not followed", TestSymlinkedFilesNotFollowed),
+                ("issue detail path redaction covers drive/UNC/POSIX paths", TestSafeExceptionMessageRedactsPaths),
                 ("unreadable unexpected file fails closed", TestUnreadableUnexpectedFileFailsClosed),
                 ("unreadable subdirectory fails closed", TestUnreadableSubdirectoryFailsClosed),
                 ("bounded walk rejects excessive depth and file counts", TestBoundedWalk),
@@ -654,6 +656,43 @@ namespace NreaVerifierSelfTest
                     result.Issues.Any(i => i.Kind == "unexpected" && i.Path == "locked-extra.bin"),
                     "expected unexpected issue for locked-extra.bin: " + FirstIssue(result));
             }
+        }
+
+        private static void TestSafeExceptionMessageRedactsPaths()
+        {
+            var method = typeof(NreaVerifier).GetMethod(
+                "SafeExceptionMessage",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Check(method != null, "SafeExceptionMessage helper must exist");
+            string Redact(string message)
+            {
+                try
+                {
+                    return (string)method!.Invoke(null, new object[] { new IOException(message) })!;
+                }
+                catch (TargetInvocationException ex) when (ex.InnerException != null)
+                {
+                    throw ex.InnerException;
+                }
+            }
+            Check(
+                Redact("access to /root/secret failed") == "access to <path> failed",
+                "POSIX /root path must be redacted: " + Redact("access to /root/secret failed"));
+            Check(
+                Redact("access to /srv/data/secret failed") == "access to <path> failed",
+                "POSIX /srv path must be redacted: " + Redact("access to /srv/data/secret failed"));
+            Check(
+                Redact("access to /home/user/secret failed") == "access to <path> failed",
+                "POSIX /home path must be redacted: " + Redact("access to /home/user/secret failed"));
+            Check(
+                Redact(@"C:\work\secret") == "<path>",
+                "Windows drive path must be redacted");
+            Check(
+                Redact(@"\\server\share\file") == "<path>",
+                "UNC path must be redacted");
+            Check(
+                Redact("manifest exceeds size limit (16 bytes)") == "manifest exceeds size limit (16 bytes)",
+                "controlled non-path messages must be preserved");
         }
 
         private static void TestUnreadableSubdirectoryFailsClosed()

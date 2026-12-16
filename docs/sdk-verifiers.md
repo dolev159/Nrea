@@ -264,13 +264,13 @@ evidence is in `benchmarks/raw/sdk-verifiers/` (`summary.json`, `summary.txt`,
 per-suite logs, including `dotnet-selftest.log`); `summary.json` records
 `generated_utc` recorded in `benchmarks/raw/sdk-verifiers/summary.json`, overall `PASS`
 (including the R10-2 .NET bounds/symlink self-test updates, R11-1 locked/unexpected-file
-regression and R12-1 unreadable-subdirectory fail-closed regression).
+regression, R12-1 unreadable-subdirectory fail-closed regression and R14-5 path-redaction test).
 
 | Suite | Result | Count |
 | --- | --- | --- |
 | JavaScript (`node --test integrations/javascript/verify-manifest.test.mjs`) | PASS | 18 passed, 0 failed, 1 skipped (file symlink EPERM on Windows) |
 | .NET demo (`integrations/dotnet/NreaVerifierDemo/test-demo.ps1`) | PASS | 6 passed, 0 failed |
-| .NET self-test (`integrations/dotnet/NreaVerifierSelfTest`) | PASS | 21 passed, 0 failed, 1 skipped (file symlink privilege unavailable on Windows; directory-junction reparse, locked-unexpected-file and unreadable-subdirectory tests passed) |
+| .NET self-test (`integrations/dotnet/NreaVerifierSelfTest`) | PASS | 22 passed, 0 failed, 1 skipped (file symlink privilege unavailable on Windows; directory-junction reparse, locked-unexpected-file, unreadable-subdirectory and issue-detail path-redaction tests passed) |
 | Java (`NreaVerifierSelfTest`) | PASS | 19 passed, 0 failed |
 | Python (`unittest`, 16 tests) | PASS | 16 passed, 0 failed |
 | Cross-language CLI matrix (JS/Java/Python on shared signed fixture) | PASS | 3/3: valid exit 0 + trusted true; tampered exit 1 + ok false |

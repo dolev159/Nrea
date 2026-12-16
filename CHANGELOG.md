@@ -16,6 +16,25 @@ SemVer once 1.0 ships.
   rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
 - Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
 
+### Added — protection cycle 16 (development branch)
+- Optional project CLI config `nrea.config.json` or global `--config <PATH>`:
+  `schema_version` (`1.0`), `profile` (`audit|standard|hardened`), `policy` (relative to the
+  config file directory), and `fail_on`; explicit CLI flags always override config values.
+  Auto-discovered from the current directory when present; validated fail-closed (regular
+  UTF-8 file <= 64 KiB, unknown fields rejected, valid profile/severity, non-empty policy
+  path); applies to `scan`, `plan`, `protect`, `harden`, `assets manifest`, `attest`,
+  `verify`, `compare`, `benchmark`, `sbom`, and `ai scan`/`ai benchmark`/`ai compare`.
+  Schema `schemas/config.schema.json`; 4 unit + 4 integration tests; documented in
+  `docs/cli-reference.md`.
+- Security review round 14 (`docs/security-review-round14.md`) remediation: R14-1 doc/raw
+  numeric alignment (AssetBundle wall clock/hashes, offline demo 294 bytes/aggregate hash),
+  R14-2 remaining leaderboard/index/benchmark-results/test-count doc drift fixed, R14-3
+  AssetBundle real e2e dynamic status/notes + exit/header/finding assertions + async pipe drain +
+  hygiene-failure cleanup, R14-4 parallel scan uses fallible scoped thread spawn with sequential
+  fallback, R14-5 .NET issue-detail POSIX path redaction broadened + self-test (22 passed /
+  1 skipped), R14-6 offline unlistable-dir test restore checks + simulated entry-error test
+  (offline eval 11 tests).
+
 ### Added — protection cycle 15 (development branch)
 - Bounded deterministic parallel per-file scanning in `nrea-scan` (`std::thread::scope` pool,
   default `min(available_parallelism, 8, files)`, max 8 workers, index-addressed deterministic

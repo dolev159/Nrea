@@ -114,7 +114,8 @@ OpenCode with Fireworks Nexus Auto (see §3 and [`docs/AI-DISCLOSURE.md`](AI-DIS
   evidence; native PE/ELF metadata auditing (MSVC/GCC fixture binaries) and synthetic Mach-O
   thin/fat fixtures; Godot PCK auditing (synthetic PCK v2 fixture); signed asset metadata and
   encryption; GitHub composite action; CycloneDX SBOM; optional Gitleaks adapter (live-tested
-  8.30.1).
+  8.30.1); optional project CLI config (`nrea.config.json` / `--config`, schema
+  `schemas/config.schema.json`).
 - **Experimental adapters (mostly synthetic fixtures only, not tested on real toolchain/editor
   output):** Electron/ASAR + fuse-state auditing, Unreal `.pak` + IoStore `.utoc`/`.ucas`, Tauri v2
   config/capabilities/frontend auditing, Android APK + DEX metadata, iOS IPA, Python `.py`/`.pyc`,

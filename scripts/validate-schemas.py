@@ -28,6 +28,7 @@ def main():
     manifest_schema = load(SCHEMAS / "manifest.schema.json")
     policy_schema = load(SCHEMAS / "policy.schema.json")
     plan_schema = load(SCHEMAS / "plan.schema.json")
+    config_schema = load(SCHEMAS / "config.schema.json")
 
     targets = []
     if len(sys.argv) > 1:
@@ -57,6 +58,8 @@ def main():
             schema = policy_schema
         elif name == "plan.json" or (name.startswith("plan-") and name.endswith(".json")):
             schema = plan_schema
+        elif name == "nrea.config.json":
+            schema = config_schema
         if schema is None:
             continue
         try:

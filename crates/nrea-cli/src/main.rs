@@ -35,6 +35,9 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 mod completions;
+mod config;
+
+use config::Config;
 
 const EXIT_OK: u8 = 0;
 const EXIT_GATE: u8 = 1;
@@ -48,6 +51,9 @@ const EXIT_ERROR: u8 = 2;
     long_about = "NREA audits release artifacts for intellectual-property exposure, stages reversible release hardening, writes and signs deterministic integrity manifests, verifies artifacts, and measures reconstruction resistance on first-party synthetic fixtures.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error."
 )]
 struct Cli {
+    /// Optional JSON config file (default: ./nrea.config.json if present)
+    #[arg(long, global = true, value_name = "PATH")]
+    config: Option<PathBuf>,
     #[command(subcommand)]
     command: Commands,
 }
@@ -90,8 +96,8 @@ enum Commands {
     /// Scan a release directory for intellectual-property exposure
     Scan {
         dir: PathBuf,
-        #[arg(long, default_value = "standard")]
-        profile: String,
+        #[arg(long)]
+        profile: Option<String>,
         #[arg(long)]
         policy: Option<PathBuf>,
         #[arg(long)]
@@ -108,8 +114,8 @@ enum Commands {
         /// Scan report JSON (from `nrea scan` or a platform adapter)
         scan_report: PathBuf,
         /// Planning policy profile: audit | standard | hardened | custom
-        #[arg(long, default_value = "standard")]
-        policy: String,
+        #[arg(long)]
+        policy: Option<String>,
         /// Platform hint: auto | js | electron | tauri | dotnet | unity | unreal | godot | android | ios | python | web | java | native | generic
         #[arg(long, default_value = "auto")]
         platform: String,
@@ -125,8 +131,8 @@ enum Commands {
         output: PathBuf,
         #[arg(long, default_value_t = false)]
         dry_run: bool,
-        #[arg(long, default_value = "standard")]
-        profile: String,
+        #[arg(long)]
+        profile: Option<String>,
         #[arg(long)]
         policy: Option<PathBuf>,
         #[arg(long)]
@@ -153,8 +159,8 @@ enum Commands {
         targets: Vec<String>,
         #[arg(long, default_value_t = false)]
         dry_run: bool,
-        #[arg(long, default_value = "standard")]
-        profile: String,
+        #[arg(long)]
+        profile: Option<String>,
         #[arg(long)]
         policy: Option<PathBuf>,
         /// Directory containing the adapter tool/wrapper scripts (or env NREA_JS_HARDENING_DIR / NREA_OBFUSCAR)
@@ -180,8 +186,8 @@ enum Commands {
         /// Path to the Ed25519 private signing key JSON
         #[arg(long)]
         sign_key: PathBuf,
-        #[arg(long, default_value = "standard")]
-        profile: String,
+        #[arg(long)]
+        profile: Option<String>,
         #[arg(long)]
         policy: Option<PathBuf>,
         /// Write a copy of the signed provenance envelope JSON to this path
@@ -286,8 +292,8 @@ enum AssetsCommands {
     /// Build a deterministic asset distribution manifest (optionally signed)
     Manifest {
         dir: PathBuf,
-        #[arg(long, default_value = "standard")]
-        profile: String,
+        #[arg(long)]
+        profile: Option<String>,
         #[arg(long)]
         policy: Option<PathBuf>,
         /// Output manifest path (default: <dir>/nrea-assets.json)
@@ -381,8 +387,8 @@ enum AiCommands {
     /// AI-oriented IP exposure assessment for a release directory
     Scan {
         dir: PathBuf,
-        #[arg(long, default_value = "standard")]
-        profile: String,
+        #[arg(long)]
+        profile: Option<String>,
         #[arg(long)]
         policy: Option<PathBuf>,
         #[arg(long)]
@@ -432,21 +438,41 @@ enum AiCommands {
     },
 }
 
-fn resolve_policy(profile: &str, policy_path: &Option<PathBuf>) -> Result<Policy, String> {
-    match policy_path {
-        Some(p) => Policy::load(p),
-        None => {
-            let prof: Profile = profile.parse()?;
-            Ok(Policy::for_profile(prof))
+fn resolve_policy(
+    profile: Option<&str>,
+    policy_path: &Option<PathBuf>,
+    config: Option<&Config>,
+) -> Result<Policy, String> {
+    if let Some(p) = policy_path {
+        return Policy::load(p);
+    }
+    if let Some(cfg) = config {
+        if let Some(p) = cfg.policy_path() {
+            return Policy::load(&p);
         }
     }
+    let profile_name = profile
+        .map(str::to_owned)
+        .or_else(|| config.and_then(|c| c.profile_name().map(str::to_owned)))
+        .unwrap_or_else(|| "standard".to_string());
+    let prof: Profile = profile_name.parse()?;
+    Ok(Policy::for_profile(prof))
 }
 
-fn parse_severity_arg(s: &Option<String>, default: Severity) -> Result<Severity, String> {
-    match s {
-        Some(v) => v.parse::<Severity>(),
-        None => Ok(default),
+fn effective_fail_on(
+    cli_value: &Option<String>,
+    config: Option<&Config>,
+    default: Severity,
+) -> Result<Severity, String> {
+    if let Some(v) = cli_value {
+        return v.parse::<Severity>();
     }
+    if let Some(cfg) = config {
+        if let Some(v) = cfg.fail_on_name() {
+            return v.parse::<Severity>();
+        }
+    }
+    Ok(default)
 }
 
 fn write_json<T: serde::Serialize>(path: &Path, value: &T) -> Result<(), String> {
@@ -481,16 +507,18 @@ fn load_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
     serde_json::from_str(&text).map_err(|e| format!("parse {}: {e}", path.display()))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn cmd_scan(
     dir: &Path,
-    profile: &str,
+    profile: Option<&str>,
     policy_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     sarif_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
     fail_on: &Option<String>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(profile, policy_path)?;
+    let policy = resolve_policy(profile, policy_path, config)?;
     let report = scan_directory(dir, &policy)?;
     if let Some(p) = json_out {
         write_json(p, &report)?;
@@ -522,7 +550,7 @@ fn cmd_scan(
     if !report.completeness.complete {
         println!("WARNING: scan was incomplete; see completeness in the JSON report.");
     }
-    let threshold = parse_severity_arg(fail_on, policy.verification.fail_on)?;
+    let threshold = effective_fail_on(fail_on, config, policy.verification.fail_on)?;
     let failing = report.findings_at_or_above(threshold);
     if failing > 0 {
         eprintln!("policy gate: {failing} finding(s) at or above '{threshold}'");
@@ -534,10 +562,11 @@ fn cmd_scan(
 
 fn cmd_plan(
     scan_report: &Path,
-    policy: &str,
+    policy: Option<&str>,
     platform: &str,
     json_out: &Option<PathBuf>,
     markdown_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
     let file = fs::File::open(scan_report)
         .map_err(|e| format!("read scan report {}: {e}", scan_report.display()))?;
@@ -552,7 +581,11 @@ fn cmd_plan(
         ));
     }
     let text = String::from_utf8_lossy(&bytes);
-    let opts = PlanOptions::new(policy, platform);
+    let policy_profile = policy
+        .map(str::to_owned)
+        .or_else(|| config.and_then(|c| c.profile_name().map(str::to_owned)))
+        .unwrap_or_else(|| "standard".to_string());
+    let opts = PlanOptions::new(&policy_profile, platform);
     let plan = plan_from_json_str(&text, &opts)?;
     if let Some(p) = json_out {
         write_json(p, &plan)?;
@@ -590,15 +623,16 @@ fn cmd_protect(
     dir: &Path,
     output: &Path,
     dry_run: bool,
-    profile: &str,
+    profile: Option<&str>,
     policy_path: &Option<PathBuf>,
     private_dir: &Option<PathBuf>,
     sign_key: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
     sarif_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(profile, policy_path)?;
+    let policy = resolve_policy(profile, policy_path, config)?;
     let opts = ProtectOptions {
         output: output.to_path_buf(),
         private_dir: private_dir.clone(),
@@ -687,14 +721,15 @@ fn cmd_harden(
     adapter: &str,
     targets: &[String],
     dry_run: bool,
-    profile: &str,
+    profile: Option<&str>,
     policy_path: &Option<PathBuf>,
     tool_dir: &Option<PathBuf>,
     mapping_dir: &Option<PathBuf>,
     sign_key: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(profile, policy_path)?;
+    let policy = resolve_policy(profile, policy_path, config)?;
     let opts = HardenOptions {
         output: output.to_path_buf(),
         adapter: adapter.to_string(),
@@ -751,11 +786,12 @@ fn cmd_harden(
 fn cmd_attest(
     dir: &Path,
     sign_key: &Path,
-    profile: &str,
+    profile: Option<&str>,
     policy_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(profile, policy_path)?;
+    let policy = resolve_policy(profile, policy_path, config)?;
     if !sign_key.is_file() {
         return Err(format!("signing key not found: {}", sign_key.display()));
     }
@@ -794,13 +830,14 @@ fn cmd_attest(
 
 fn cmd_assets_manifest(
     dir: &Path,
-    profile: &str,
+    profile: Option<&str>,
     policy_path: &Option<PathBuf>,
     output: &Option<PathBuf>,
     sign_key: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(profile, policy_path)?;
+    let policy = resolve_policy(profile, policy_path, config)?;
     // Validate/load signing key before writing any manifest side effects.
     let signing_key = match sign_key {
         Some(key_path) => {
@@ -1092,11 +1129,9 @@ fn cmd_verify(
     json_out: &Option<PathBuf>,
     provenance: bool,
     provenance_json: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = match policy_path {
-        Some(p) => Policy::load(p)?,
-        None => Policy::for_profile(Profile::Standard),
-    };
+    let policy = resolve_policy(None, policy_path, config)?;
     let opts = WalkOptions {
         max_depth: policy.limits.max_depth,
         max_files: policy.limits.max_files,
@@ -1172,11 +1207,9 @@ fn cmd_compare(
     policy_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = match policy_path {
-        Some(p) => Policy::load(p)?,
-        None => Policy::for_profile(Profile::Standard),
-    };
+    let policy = resolve_policy(None, policy_path, config)?;
     let report = compare_directories(left, right, &policy)?;
     if let Some(p) = json_out {
         write_json(p, &report)?;
@@ -1221,11 +1254,9 @@ fn cmd_benchmark(
     policy_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = match policy_path {
-        Some(p) => Policy::load(p)?,
-        None => Policy::for_profile(Profile::Standard),
-    };
+    let policy = resolve_policy(None, policy_path, config)?;
     let cmd_vec = command.as_ref().map(|c| split_command(c));
     let result: BenchmarkResult = benchmark_artifact(dir, cmd_vec.as_deref(), runs, &policy)?;
     if let Some(p) = json_out {
@@ -1270,11 +1301,9 @@ fn cmd_sbom(
     dir: &Path,
     output: &Option<PathBuf>,
     policy_path: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = match policy_path {
-        Some(p) => Policy::load(p)?,
-        None => Policy::for_profile(Profile::Standard),
-    };
+    let policy = resolve_policy(None, policy_path, config)?;
     let opts = WalkOptions {
         max_depth: policy.limits.max_depth,
         max_files: policy.limits.max_files,
@@ -1631,16 +1660,18 @@ fn default_tasks_path(dir: &Path) -> PathBuf {
     PathBuf::from("benchmarks/tasks").join(format!("{name}.json"))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn cmd_ai_scan(
     dir: &Path,
-    profile: &str,
+    profile: Option<&str>,
     policy_path: &Option<PathBuf>,
     tasks: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
     fail_on: &Option<String>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(profile, policy_path)?;
+    let policy = resolve_policy(profile, policy_path, config)?;
     let tasks_path = tasks.clone().unwrap_or_else(|| default_tasks_path(dir));
     let tp = if tasks_path.is_file() {
         Some(tasks_path.as_path())
@@ -1675,7 +1706,7 @@ fn cmd_ai_scan(
     for r in &shield.recommendations {
         println!("  recommendation: {r}");
     }
-    let threshold = parse_severity_arg(fail_on, policy.verification.fail_on)?;
+    let threshold = effective_fail_on(fail_on, config, policy.verification.fail_on)?;
     let failing = shield
         .findings
         .iter()
@@ -1696,11 +1727,9 @@ fn cmd_ai_benchmark(
     policy_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = match policy_path {
-        Some(p) => Policy::load(p)?,
-        None => Policy::for_profile(Profile::Standard),
-    };
+    let policy = resolve_policy(None, policy_path, config)?;
     let tasks_path = tasks
         .clone()
         .unwrap_or_else(|| default_tasks_path(baseline));
@@ -1799,8 +1828,41 @@ fn cmd_ai_report(input: &Path, scan_path: &Option<PathBuf>, output: &Path) -> Re
     Ok(EXIT_OK)
 }
 
+fn command_uses_config(command: &Commands) -> bool {
+    matches!(
+        command,
+        Commands::Scan { .. }
+            | Commands::Plan { .. }
+            | Commands::Protect { .. }
+            | Commands::Harden { .. }
+            | Commands::Attest { .. }
+            | Commands::Verify { .. }
+            | Commands::Compare { .. }
+            | Commands::Benchmark { .. }
+            | Commands::Sbom { .. }
+            | Commands::Assets {
+                command: AssetsCommands::Manifest { .. }
+            }
+            | Commands::Ai {
+                command: AiCommands::Scan { .. }
+                    | AiCommands::Benchmark { .. }
+                    | AiCommands::Compare { .. }
+            }
+    )
+}
+
 fn run(cli: Cli) -> Result<u8, String> {
-    match cli.command {
+    let Cli {
+        config: config_path,
+        command,
+    } = cli;
+    let config = if command_uses_config(&command) {
+        Config::load(config_path.as_deref())?
+    } else {
+        None
+    };
+    let config_ref = config.as_ref();
+    match command {
         Commands::Init {
             dir,
             profile,
@@ -1825,14 +1887,30 @@ fn run(cli: Cli) -> Result<u8, String> {
             sarif,
             html,
             fail_on,
-        } => cmd_scan(&dir, &profile, &policy, &json, &sarif, &html, &fail_on),
+        } => cmd_scan(
+            &dir,
+            profile.as_deref(),
+            &policy,
+            &json,
+            &sarif,
+            &html,
+            &fail_on,
+            config_ref,
+        ),
         Commands::Plan {
             scan_report,
             policy,
             platform,
             json,
             markdown,
-        } => cmd_plan(&scan_report, &policy, &platform, &json, &markdown),
+        } => cmd_plan(
+            &scan_report,
+            policy.as_deref(),
+            &platform,
+            &json,
+            &markdown,
+            config_ref,
+        ),
         Commands::Protect {
             dir,
             output,
@@ -1848,13 +1926,14 @@ fn run(cli: Cli) -> Result<u8, String> {
             &dir,
             &output,
             dry_run,
-            &profile,
+            profile.as_deref(),
             &policy,
             &private_dir,
             &sign_key,
             &json,
             &html,
             &sarif,
+            config_ref,
         ),
         Commands::Harden {
             dir,
@@ -1874,12 +1953,13 @@ fn run(cli: Cli) -> Result<u8, String> {
             &adapter,
             &targets,
             dry_run,
-            &profile,
+            profile.as_deref(),
             &policy,
             &tool_dir,
             &mapping_dir,
             &sign_key,
             &json,
+            config_ref,
         ),
         Commands::Assets { command } => match command {
             AssetsCommands::Manifest {
@@ -1889,7 +1969,15 @@ fn run(cli: Cli) -> Result<u8, String> {
                 output,
                 sign_key,
                 json,
-            } => cmd_assets_manifest(&dir, &profile, &policy, &output, &sign_key, &json),
+            } => cmd_assets_manifest(
+                &dir,
+                profile.as_deref(),
+                &policy,
+                &output,
+                &sign_key,
+                &json,
+                config_ref,
+            ),
             AssetsCommands::Verify {
                 dir,
                 public_key,
@@ -1927,7 +2015,14 @@ fn run(cli: Cli) -> Result<u8, String> {
             profile,
             policy,
             json,
-        } => cmd_attest(&dir, &sign_key, &profile, &policy, &json),
+        } => cmd_attest(
+            &dir,
+            &sign_key,
+            profile.as_deref(),
+            &policy,
+            &json,
+            config_ref,
+        ),
         Commands::Verify {
             dir,
             public_key,
@@ -1944,6 +2039,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             &json,
             provenance,
             &provenance_json,
+            config_ref,
         ),
         Commands::Compare {
             left,
@@ -1951,7 +2047,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             policy,
             json,
             html,
-        } => cmd_compare(&left, &right, &policy, &json, &html),
+        } => cmd_compare(&left, &right, &policy, &json, &html, config_ref),
         Commands::Benchmark {
             dir,
             command,
@@ -1959,12 +2055,12 @@ fn run(cli: Cli) -> Result<u8, String> {
             policy,
             json,
             html,
-        } => cmd_benchmark(&dir, &command, runs, &policy, &json, &html),
+        } => cmd_benchmark(&dir, &command, runs, &policy, &json, &html, config_ref),
         Commands::Sbom {
             dir,
             output,
             policy,
-        } => cmd_sbom(&dir, &output, &policy),
+        } => cmd_sbom(&dir, &output, &policy, config_ref),
         Commands::Report {
             input,
             format,
@@ -1999,7 +2095,16 @@ fn run(cli: Cli) -> Result<u8, String> {
                 json,
                 html,
                 fail_on,
-            } => cmd_ai_scan(&dir, &profile, &policy, &tasks, &json, &html, &fail_on),
+            } => cmd_ai_scan(
+                &dir,
+                profile.as_deref(),
+                &policy,
+                &tasks,
+                &json,
+                &html,
+                &fail_on,
+                config_ref,
+            ),
             AiCommands::Benchmark {
                 dir,
                 protected,
@@ -2007,7 +2112,7 @@ fn run(cli: Cli) -> Result<u8, String> {
                 policy,
                 json,
                 html,
-            } => cmd_ai_benchmark(&dir, &protected, &tasks, &policy, &json, &html),
+            } => cmd_ai_benchmark(&dir, &protected, &tasks, &policy, &json, &html, config_ref),
             AiCommands::Compare {
                 baseline,
                 protected,
@@ -2015,7 +2120,15 @@ fn run(cli: Cli) -> Result<u8, String> {
                 policy,
                 json,
                 html,
-            } => cmd_ai_benchmark(&baseline, &Some(protected), &tasks, &policy, &json, &html),
+            } => cmd_ai_benchmark(
+                &baseline,
+                &Some(protected),
+                &tasks,
+                &policy,
+                &json,
+                &html,
+                config_ref,
+            ),
             AiCommands::Report {
                 input,
                 scan,

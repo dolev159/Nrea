@@ -4,8 +4,8 @@
     "evidenceName":  "unity-assetbundle-real",
     "status":  "real-build-validated-header-facts-only-partial",
     "uncompressed_metadata_complete":  false,
-    "generated_utc":  "2026-12-16T20:24:40Z",
-    "note":  "Real Unity 6000.6.11f1 BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). Even the UncompressedAssetBundle variant was reported partial/uninspected by the experimental adapter (limited reasons: blocks-info-compressed, encryption-status-unknown). All three real bundles declare UnityFS format 8, header unity_version \u00275.x.x\u0027, header unity_revision \u00276000.6.11f1\u0027, flags_raw 579 (0x243) and blocks-info compression lz4hc (code 3); the adapter therefore reports every real bundle as partial/uninspected (NREA-UNITYFS-002 info) with header facts only. No block count, node count, node paths or data-block metadata was parsed for any real bundle, and no decompression, decryption, extraction, rewriting or serialized asset parsing was performed.",
+    "generated_utc":  "2026-12-16T20:35:44Z",
+    "note":  "Real Unity 6000.6.11f1 BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). All three real bundles declare UnityFS format 8, header unity_version \u00275.x.x\u0027, header unity_revision \u00276000.6.11f1\u0027, flags_raw 579 (0x243) and blocks-info compression lz4hc (code 3). The adapter reports every real bundle as partial/uninspected (findings: NREA-UNITYFS-002=3; exit 0 at --fail-on high) with header facts only. No block count, node count, node paths or data-block metadata was parsed for any real bundle (nrea-demo-default.bundle: complete=False, limited_reasons=[blocks-info-compressed, encryption-status-unknown], block_count=, node_count=; nrea-demo-lz4.bundle: complete=False, limited_reasons=[blocks-info-compressed, encryption-status-unknown], block_count=, node_count=; nrea-demo-uncompressed.bundle: complete=False, limited_reasons=[blocks-info-compressed, encryption-status-unknown], block_count=, node_count=), and no decompression, decryption, extraction, rewriting or serialized asset parsing was performed.",
     "feasibility":  {
                         "unityVersion":  "6000.6.11f1",
                         "editorFound":  true
@@ -30,11 +30,11 @@
                   "schema":  "nrea.unity.assetbundle.real.buildlog.v1",
                   "evidenceName":  "unity-assetbundle-real",
                   "measurement":  "MEASURED",
-                  "generatedUtc":  "2026-12-16T20:24:25Z",
+                  "generatedUtc":  "2026-12-16T20:35:30Z",
                   "buildMethod":  "Nrea.DemoEditor.NreaBundleBuild.BuildAll",
                   "unityVersion":  "6000.6.11f1",
                   "unityExitCode":  0,
-                  "wallClockSeconds":  14.268,
+                  "wallClockSeconds":  13.309,
                   "buildResultOk":  true,
                   "buildResultLines":  [
                                            "[NreaBundle] Build result: Succeeded variant=uncompressed bundle=nrea-demo-uncompressed.bundle options=UncompressedAssetBundle",

@@ -570,31 +570,36 @@ fn inspect_files(
         for _ in 0..workers {
             let next = &next;
             let slots = &slots;
-            scope.spawn(move || {
-                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loop {
-                    let index = next.fetch_add(1, Ordering::Relaxed);
-                    if index >= files.len() {
-                        break;
-                    }
-                    let inspection = inspect_file_safely(&files[index], shared);
-                    let mut guard = slots.lock().unwrap_or_else(|e| e.into_inner());
-                    guard[index] = Some(inspection);
-                }));
-            });
+            let spawn_result = std::thread::Builder::new()
+                .name("nrea-scan-worker".into())
+                .spawn_scoped(scope, move || {
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loop {
+                        let index = next.fetch_add(1, Ordering::Relaxed);
+                        if index >= files.len() {
+                            break;
+                        }
+                        let inspection = inspect_file_safely(&files[index], shared);
+                        let mut guard = slots.lock().unwrap_or_else(|e| e.into_inner());
+                        guard[index] = Some(inspection);
+                    }));
+                });
+            if spawn_result.is_err() {
+                // Thread creation can fail under resource pressure; keep the scan
+                // fail-safe by stopping further spawns and completing any unprocessed
+                // slots sequentially below.
+                break;
+            }
         }
     });
 
-    let slots = slots.into_inner().unwrap_or_else(|e| e.into_inner());
+    let mut slots = slots.into_inner().unwrap_or_else(|e| e.into_inner());
     let mut inspections = Vec::with_capacity(files.len());
-    for (index, slot) in slots.into_iter().enumerate() {
-        match slot {
-            Some(inspection) => inspections.push(inspection?),
-            None => {
-                return Err(format!(
-                    "internal error: missing inspection result for file index {index}"
-                ))
-            }
-        }
+    for (index, slot) in slots.iter_mut().enumerate() {
+        let inspection = match slot.take() {
+            Some(inspection) => inspection?,
+            None => inspect_file_safely(&files[index], shared)?,
+        };
+        inspections.push(inspection);
     }
     Ok(inspections)
 }
