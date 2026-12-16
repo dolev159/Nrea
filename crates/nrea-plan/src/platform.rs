@@ -6,6 +6,7 @@ use std::str::FromStr;
 pub enum Platform {
     Js,
     Electron,
+    Tauri,
     Dotnet,
     Unity,
     Unreal,
@@ -24,6 +25,7 @@ impl Platform {
         match self {
             Platform::Js => "js",
             Platform::Electron => "electron",
+            Platform::Tauri => "tauri",
             Platform::Dotnet => "dotnet",
             Platform::Unity => "unity",
             Platform::Unreal => "unreal",
@@ -39,7 +41,7 @@ impl Platform {
     }
 
     pub fn all_names() -> &'static str {
-        "auto, js, electron, dotnet, unity, unreal, godot, android, ios, python, web, java, native, generic"
+        "auto, js, electron, tauri, dotnet, unity, unreal, godot, android, ios, python, web, java, native, generic"
     }
 }
 
@@ -50,6 +52,7 @@ impl FromStr for Platform {
         match s.trim().to_ascii_lowercase().as_str() {
             "js" | "javascript" => Ok(Platform::Js),
             "electron" | "asar" => Ok(Platform::Electron),
+            "tauri" => Ok(Platform::Tauri),
             "dotnet" | ".net" => Ok(Platform::Dotnet),
             "unity" => Ok(Platform::Unity),
             "unreal" | "pak" | "iostore" => Ok(Platform::Unreal),
@@ -82,8 +85,10 @@ fn rule_platform(rule_id: &str) -> Option<Platform> {
     let rule = rule_id.to_ascii_uppercase();
     if rule.starts_with("NREA-PCK-") {
         Some(Platform::Godot)
-    } else if rule.starts_with("NREA-UNITYFS-") {
+    } else if rule.starts_with("NREA-UNITYFS-") || rule.starts_with("NREA-IL2CPP-") {
         Some(Platform::Unity)
+    } else if rule.starts_with("NREA-TAURI-") {
+        Some(Platform::Tauri)
     } else if rule.starts_with("NREA-JAR-") {
         Some(Platform::Java)
     } else if rule.starts_with("NREA-APK-") || rule.starts_with("NREA-DEX-") {
@@ -126,16 +131,31 @@ fn path_signals(path: &str) -> Vec<(u8, Platform, &'static str)> {
     if file.contains("fuse") || lower.contains("electron-fuse") || lower.contains("electron_fuse") {
         out.push((2, Platform::Electron, "marker:fuse"));
     }
+    let tauri_platform_config =
+        file.starts_with("tauri.") && (file.ends_with(".conf.json") || file.ends_with(".toml"));
+    if file == "tauri.conf.json"
+        || file == "tauri.conf.json5"
+        || file == "tauri.toml"
+        || tauri_platform_config
+    {
+        out.push((1, Platform::Tauri, "file:tauri.conf.json"));
+    }
+    if lower.contains("src-tauri/") {
+        out.push((1, Platform::Tauri, "marker:src-tauri"));
+    }
     if lower.contains("unityplayer")
         || lower.contains("_data/managed/")
         || lower.contains("assembly-csharp")
         || lower.contains("globalgamemanagers")
         || lower.contains("il2cpp_data/")
+        || file == "global-metadata.dat"
         || lower.contains("unityfs")
         || lower.ends_with(".unity")
     {
         let label = if lower.contains("unityfs") {
             "marker:unityfs"
+        } else if file == "global-metadata.dat" || lower.contains("il2cpp_data/") {
+            "marker:il2cpp"
         } else {
             "marker:unity"
         };
@@ -236,18 +256,19 @@ fn path_signals(path: &str) -> Vec<(u8, Platform, &'static str)> {
 fn platform_rank(p: Platform) -> u8 {
     match p {
         Platform::Electron => 0,
-        Platform::Unity => 1,
-        Platform::Dotnet => 2,
-        Platform::Unreal => 3,
-        Platform::Godot => 4,
-        Platform::Android => 5,
-        Platform::Ios => 6,
-        Platform::Java => 7,
-        Platform::Python => 8,
-        Platform::Js => 9,
-        Platform::Web => 10,
-        Platform::Native => 11,
-        Platform::Generic => 12,
+        Platform::Tauri => 1,
+        Platform::Unity => 2,
+        Platform::Dotnet => 3,
+        Platform::Unreal => 4,
+        Platform::Godot => 5,
+        Platform::Android => 6,
+        Platform::Ios => 7,
+        Platform::Java => 8,
+        Platform::Python => 9,
+        Platform::Js => 10,
+        Platform::Web => 11,
+        Platform::Native => 12,
+        Platform::Generic => 13,
     }
 }
 
@@ -280,6 +301,9 @@ pub fn detect_platform(
     let root_lower = root_label.to_ascii_lowercase();
     if root_lower.contains("electron") {
         votes.push((1, Platform::Electron, "root:electron".into()));
+    }
+    if root_lower.contains("tauri") {
+        votes.push((1, Platform::Tauri, "root:tauri".into()));
     }
     if root_lower.contains("unity") {
         votes.push((2, Platform::Unity, "root:unity".into()));

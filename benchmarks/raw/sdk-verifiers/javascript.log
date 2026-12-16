@@ -2,115 +2,115 @@ TAP version 13
 # Subtest: valid signed artifact verifies and is trusted with the right key
 ok 1 - valid signed artifact verifies and is trusted with the right key
   ---
-  duration_ms: 7.9847
+  duration_ms: 15.3638
   type: 'test'
   ...
 # Subtest: valid signature without trusted key is cryptographically ok but untrusted
 ok 2 - valid signature without trusted key is cryptographically ok but untrusted
   ---
-  duration_ms: 1.835
+  duration_ms: 2.4765
   type: 'test'
   ...
 # Subtest: modified file is detected
 ok 3 - modified file is detected
   ---
-  duration_ms: 5.4565
+  duration_ms: 9.1961
   type: 'test'
   ...
 # Subtest: missing file is detected
 ok 4 - missing file is detected
   ---
-  duration_ms: 3.4331
+  duration_ms: 6.8098
   type: 'test'
   ...
 # Subtest: unexpected file is detected, root nrea-* metadata is ignored
 ok 5 - unexpected file is detected, root nrea-* metadata is ignored
   ---
-  duration_ms: 3.6717
+  duration_ms: 7.9987
   type: 'test'
   ...
 # Subtest: wrong trusted key fails with signature_trusted false
 ok 6 - wrong trusted key fails with signature_trusted false
   ---
-  duration_ms: 1.2139
+  duration_ms: 2.3017
   type: 'test'
   ...
 # Subtest: tampered signature fails
 ok 7 - tampered signature fails
   ---
-  duration_ms: 3.7857
+  duration_ms: 7.23
   type: 'test'
   ...
 # Subtest: tampered canonical manifest fields fail signature verification
 ok 8 - tampered canonical manifest fields fail signature verification
   ---
-  duration_ms: 3.4794
+  duration_ms: 6.4565
   type: 'test'
   ...
 # Subtest: reformatted and reordered manifest verifies over canonical bytes
 ok 9 - reformatted and reordered manifest verifies over canonical bytes
   ---
-  duration_ms: 12.3627
+  duration_ms: 21.8698
   type: 'test'
   ...
 # Subtest: invalid manifest canonical fields are rejected
 ok 10 - invalid manifest canonical fields are rejected
   ---
-  duration_ms: 16.611
+  duration_ms: 33.1611
   type: 'test'
   ...
 # Subtest: malformed signature envelope fails closed
 ok 11 - malformed signature envelope fails closed
   ---
-  duration_ms: 6.6745
+  duration_ms: 14.6599
   type: 'test'
   ...
 # Subtest: canonicalManifestBytes matches nrea output including unicode paths
 ok 12 - canonicalManifestBytes matches nrea output including unicode paths
   ---
-  duration_ms: 1512.8309
+  duration_ms: 2010.7642
   type: 'test'
   ...
 # Subtest: unsigned artifact fails with --require-signature and passes without it
 ok 13 - unsigned artifact fails with --require-signature and passes without it
   ---
-  duration_ms: 5.2559
+  duration_ms: 5.7875
   type: 'test'
   ...
 # Subtest: manifest path traversal entries are rejected
 ok 14 - manifest path traversal entries are rejected
   ---
-  duration_ms: 3.1641
+  duration_ms: 3.6385
   type: 'test'
   ...
 # Subtest: oversized manifest and signature files are rejected before parsing
 ok 15 - oversized manifest and signature files are rejected before parsing
   ---
-  duration_ms: 14.2766
+  duration_ms: 17.2613
   type: 'test'
   ...
 # Subtest: bounded file hashing rejects files over the byte limit
 ok 16 - bounded file hashing rejects files over the byte limit
   ---
-  duration_ms: 0.9553
+  duration_ms: 1.1226
   type: 'test'
   ...
 # Subtest: linked directories are skipped by the artifact walk
 ok 17 - linked directories are skipped by the artifact walk
   ---
-  duration_ms: 4.3129
+  duration_ms: 5.0649
   type: 'test'
   ...
 # Subtest: symlinked manifest, signature and artifact files are not followed
 ok 18 - symlinked manifest, signature and artifact files are not followed # SKIP file symlink creation unavailable: EPERM
   ---
-  duration_ms: 8.0509
+  duration_ms: 11.3563
   type: 'test'
   ...
 # Subtest: CLI exit codes and JSON output
 ok 19 - CLI exit codes and JSON output
   ---
-  duration_ms: 171.8351
+  duration_ms: 193.9677
   type: 'test'
   ...
 1..19
@@ -121,5 +121,5 @@ ok 19 - CLI exit codes and JSON output
 # cancelled 0
 # skipped 1
 # todo 0
-# duration_ms 3417.7712
+# duration_ms 4413.6732
 

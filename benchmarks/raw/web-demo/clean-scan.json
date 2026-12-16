@@ -4,7 +4,7 @@
     "name": "nrea-web-release-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T16:11:48Z",
+  "generated_utc": "2026-12-16T19:29:55Z",
   "experimental": true,
   "root_label": "clean-release",
   "target_kind": "release-directory",
@@ -21,7 +21,7 @@
     "files_truncated": false,
     "js_files_found": 1,
     "js_files_scanned": 1,
-    "js_bytes_scanned": 292,
+    "js_bytes_scanned": 300,
     "source_maps_found": 0,
     "source_maps_inspected": 0,
     "html_files_scanned": 1,
@@ -29,7 +29,7 @@
     "bundles_readable": 1,
     "text": {
       "files_scanned": 2,
-      "bytes_scanned": 672,
+      "bytes_scanned": 690,
       "skipped_size_limit": 0,
       "skipped_file_budget": 0,
       "skipped_byte_budget": 0,
@@ -40,14 +40,16 @@
   "bundles": [
     {
       "path": "assets/app.clean.js",
-      "bytes": 292,
-      "sha256": "c4f7730a4eb496f5469f8ccd1ac82b2de86a4165ad8443c07608ca2f8a1de31d",
+      "bytes": 300,
+      "sha256": "be25e1eaf086bc63ac4777759e2cf02f4fc24eae2e5bebfed15c527507ff7644",
       "status": "inspected",
       "error": null,
       "classification": "readable",
       "lines": 9,
       "max_line_length": 80,
-      "whitespace_ratio": 0.137,
+      "whitespace_ratio": 0.16,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
       "source_mapping_url_types": [],
       "dynamic_code_calls": 0,
       "debugger_statements": 0,
@@ -58,13 +60,19 @@
   "html": [
     {
       "path": "index.html",
-      "bytes": 380,
-      "sha256": "ed48aa4995e473aadcb5f6d97e1cf196f506a0a3773eae0dab7caead6a1a8ac4",
+      "bytes": 390,
+      "sha256": "7eadfba38e00d7ec00fc6c976a60c07285b546340180c198623c93b8e1f933ce",
       "script_tags": 2,
       "external_scripts": 1,
       "external_without_integrity": 0,
+      "external_scripts_missing_crossorigin": 0,
       "inline_scripts": 0,
-      "csp_meta_present": true
+      "link_tags": 0,
+      "external_links": 0,
+      "external_links_without_integrity": 0,
+      "external_links_missing_crossorigin": 0,
+      "csp_meta_present": true,
+      "csp_meta_weak": false
     }
   ],
   "findings": [],

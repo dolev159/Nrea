@@ -1,0 +1,33 @@
+# Core lane journal
+
+## 2026-12-16 19:35 UTC — cycle 11 (branch feat/protection-cycle11)
+- Baseline: main `a5d4ed8` (v0.7.0 verified live; release workflow 49883501720).
+- Plan: integrate 6 parallel workstreams: (1) security review round 10 of v0.7.0 (read-only doc),
+  (2) Web Shield SRI/CSP/crossorigin/bundle-size advisories + tests, (3) planner Tauri/IL2CPP
+  mappings + platform detection + tests/schema, (4) regression benchmark scenarios for Tauri v2 and
+  Unity IL2CPP, (5) Android DEX Kotlin metadata advisory + tests/docs, (6) local research doc.
+- Notes: headless run must not use web search/fetch tools; regression partial run must not delete
+  tracked raw evidence; verify full suite after integration; no release bump for this batch.
+- Progress: Web Shield done (18 adapter tests, `NREA-WEB-017..020`, e2e raw refreshed);
+  Android DEX Kotlin marker done (16 DEX + 20 APK + 8 fixture = 44 tests, 19 fixture findings,
+  `NREA-DEX-005`, e2e raw refreshed, e2e summary low-count fixed); planner Tauri/IL2CPP done
+  (Platform::Tauri, 21 unit + 9 CLI tests, schema `tauri`); the Firecrawl research draft was moved
+  out of the repo to the approved temp folder because this headless run forbids web tools.
+- Regression: partial run deleted tracked raw evidence and unity-il2cpp self-test failed in temp
+  copy; follow-up sent to restore/regenerate full suite with non-destructive partial runs.
+- Security review round 10 done: no High/Medium/Critical code defect; R10-1..R10-6 Low findings.
+  R10-3 fixed in planner (Tauri/IL2CPP mappings, secret category, clippy explicit-auto-deref);
+  R10-1/R10-5 fixed (IL2CPP `--max-strings` 100,000 cap, fixture LF `.gitattributes`, 21 adapter +
+  5 fixture tests pass); R10-4 fixed (Tauri `--max-configs` 64, `--max-total-config-bytes` 1 MiB
+  fail-closed, 17 adapter + 6 fixture tests pass); R10-6 stale counts corrected. R10-2 (.NET verifier
+  bounds/symlink) still in progress.
+- Regression follow-up done: full suite 13 scenarios / 36 variants / 325 functional runs passed
+  (35 measured variants + 1 python/protected NOT MEASURED); partial `-Scenario` runs non-destructive;
+  raw evidence restored/regenerated; `docs/regression-benchmarks.md` updated.
+- Web/Android/Tauri/IL2CPP e2e raw evidence refreshed; cargo test workspace + clippy + schema 111/0 pass.
+- .NET verifier R10-2 fixed (bounds/symlink/reparse; self-test 19 pass/1 skip; demo 6 pass); SDK
+  verifier matrix PASS at 19:35:37Z; docs updated. Security review round 10 remediation appendix
+  written. Full `verify-all.ps1` PASS (40 steps: 39 pass, 1 opt-in e2e skip); schema 111/0;
+  secret scan clean.
+- Next: commit cycle 11, run evidence.py + NEXUS-LOG row, commit evidence, merge to main and push;
+  verify CI green.

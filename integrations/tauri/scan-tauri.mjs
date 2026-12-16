@@ -37,6 +37,8 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxFiles: 5000,
   maxSearchDepth: 8,
   maxConfigBytes: 256 * 1024,
+  maxConfigs: 64,
+  maxTotalConfigBytes: 1024 * 1024,
   maxCapabilities: 64,
   maxTextFiles: 300,
   maxTextBytes: 512 * 1024,
@@ -117,7 +119,9 @@ Options:
   --fail-on <level>                info | low | medium | high | critical | none (default: ${DEFAULT_FAIL_ON})
   --max-files <n>                  Maximum files audited under target (default: ${DEFAULT_LIMITS.maxFiles})
   --max-search-depth <n>           Directory recursion depth (default: ${DEFAULT_LIMITS.maxSearchDepth})
-  --max-config-bytes <n>           Maximum Tauri config JSON bytes parsed (default: ${DEFAULT_LIMITS.maxConfigBytes})
+  --max-config-bytes <n>           Maximum Tauri config JSON bytes parsed per file (default: ${DEFAULT_LIMITS.maxConfigBytes})
+  --max-configs <n>                Maximum Tauri configuration files parsed (default: ${DEFAULT_LIMITS.maxConfigs})
+  --max-total-config-bytes <n>     Maximum Tauri config JSON bytes parsed per target (default: ${DEFAULT_LIMITS.maxTotalConfigBytes})
   --max-capabilities <n>           Maximum capability files parsed (default: ${DEFAULT_LIMITS.maxCapabilities})
   --max-text-files <n>             Maximum text files extracted in memory (default: ${DEFAULT_LIMITS.maxTextFiles})
   --max-text-bytes <n>             Maximum bytes extracted per text file (default: ${DEFAULT_LIMITS.maxTextBytes})
@@ -311,7 +315,7 @@ function mergeJsonPatch(target, patch) {
   return base;
 }
 
-function readBoundedJson(absPath, relPath, limits, findings, notes, configs, kind) {
+function readBoundedJson(absPath, relPath, limits, findings, notes, kind, budget = null) {
   let stat;
   try {
     stat = statSync(absPath);
@@ -329,7 +333,7 @@ function readBoundedJson(absPath, relPath, limits, findings, notes, configs, kin
       )
     );
     notes.push(`${kind} ${relPath} could not be read; fail-closed`);
-    return null;
+    return { value: null, bytes: 0, budgetExceeded: false, size: 0 };
   }
   if (stat.size > limits.maxConfigBytes) {
     const ruleId = kind === "config" ? "NREA-TAURI-016" : "NREA-TAURI-037";
@@ -345,7 +349,10 @@ function readBoundedJson(absPath, relPath, limits, findings, notes, configs, kin
       )
     );
     notes.push(`${kind} ${relPath} exceeds max-config-bytes (${stat.size} > ${limits.maxConfigBytes}); fail-closed`);
-    return null;
+    return { value: null, bytes: 0, budgetExceeded: false, size: stat.size };
+  }
+  if (budget && budget.used + stat.size > budget.limit) {
+    return { value: null, bytes: 0, budgetExceeded: true, size: stat.size };
   }
   let text;
   try {
@@ -364,7 +371,7 @@ function readBoundedJson(absPath, relPath, limits, findings, notes, configs, kin
       )
     );
     notes.push(`${kind} ${relPath} could not be read; fail-closed`);
-    return null;
+    return { value: null, bytes: 0, budgetExceeded: false, size: stat.size };
   }
   let value;
   try {
@@ -383,7 +390,7 @@ function readBoundedJson(absPath, relPath, limits, findings, notes, configs, kin
       )
     );
     notes.push(`${kind} ${relPath} is malformed JSON; fail-closed`);
-    return null;
+    return { value: null, bytes: 0, budgetExceeded: false, size: stat.size };
   }
   if (!isPlainObject(value)) {
     const ruleId = kind === "config" ? "NREA-TAURI-016" : "NREA-TAURI-037";
@@ -399,9 +406,9 @@ function readBoundedJson(absPath, relPath, limits, findings, notes, configs, kin
       )
     );
     notes.push(`${kind} ${relPath} root is not a JSON object; fail-closed`);
-    return null;
+    return { value: null, bytes: 0, budgetExceeded: false, size: stat.size };
   }
-  return value;
+  return { value, bytes: stat.size, budgetExceeded: false, size: stat.size };
 }
 
 function parseCsp(csp) {
@@ -1265,13 +1272,42 @@ export async function scanTauri(targetInput, options = {}) {
 
   // Parse configs (bounded, fail-closed). Base configs are analyzed first; platform
   // overlays are merged with their sibling base config (RFC 7396 JSON Merge Patch)
-  // and only overlay-introduced findings are reported.
+  // and only overlay-introduced findings are reported. Parsed config values are only
+  // retained for base configs that overlays may need, and config count/total bytes
+  // are capped so a hostile tree cannot force unbounded parsing/retention.
   let configsParsed = 0;
-  const parsedConfigValues = new Map();
+  let configBytesParsed = 0;
+  let configsTruncated = false;
+  let configsSkippedLimit = 0;
+  let configsSkippedByteBudget = 0;
+  const parsedBaseConfigValues = new Map();
+  const configBudget = { used: 0, limit: limits.maxTotalConfigBytes };
   const baseConfigFiles = configFiles.filter((file) => !PLATFORM_CONFIG_RE.test(basenameOf(file.rel)));
   const platformConfigFiles = configFiles.filter((file) => PLATFORM_CONFIG_RE.test(basenameOf(file.rel)));
   const orderedConfigFiles = [...baseConfigFiles, ...platformConfigFiles];
-  for (const file of orderedConfigFiles) {
+  for (let i = 0; i < orderedConfigFiles.length; i += 1) {
+    const file = orderedConfigFiles[i];
+    if (i >= limits.maxConfigs) {
+      const skipped = orderedConfigFiles.length - i;
+      configsTruncated = true;
+      configsSkippedLimit = skipped;
+      findings.push(
+        makeFinding(
+          "NREA-TAURI-016",
+          "high",
+          "Tauri configuration count limit reached; remaining configurations not inspected",
+          "configuration",
+          file.rel,
+          `parsed ${configsParsed} of ${configFiles.length} config file(s); ${skipped} not inspected due to --max-configs ${limits.maxConfigs} (fail-closed)`,
+          "Increase --max-configs for trusted projects or inspect the remaining configuration files manually; skipped configurations are not treated as clean."
+        )
+      );
+      notes.push(
+        `config limit reached: parsed ${configsParsed} of ${configFiles.length} configuration file(s); ` +
+          `${skipped} not inspected (--max-configs ${limits.maxConfigs}); fail-closed/incomplete`
+      );
+      break;
+    }
     const format = configFormat(file.rel);
     const isPlatformOverlay = PLATFORM_CONFIG_RE.test(basenameOf(file.rel));
     if (format !== "json") {
@@ -1290,13 +1326,37 @@ export async function scanTauri(targetInput, options = {}) {
       configs.push({ path: file.rel, format, parsed: false });
       continue;
     }
-    const value = readBoundedJson(file.absPath, file.rel, limits, findings, notes, configs, "config");
-    if (!value) {
+    const read = readBoundedJson(file.absPath, file.rel, limits, findings, notes, "config", configBudget);
+    if (read.budgetExceeded) {
+      const skipped = orderedConfigFiles.length - i;
+      configsTruncated = true;
+      configsSkippedByteBudget = skipped;
+      findings.push(
+        makeFinding(
+          "NREA-TAURI-016",
+          "high",
+          "Tauri configuration total byte limit reached; remaining configurations not inspected",
+          "configuration",
+          file.rel,
+          `successfully parsed ${configBytesParsed} config byte(s) of ${configFiles.length} config file(s); ${skipped} not inspected due to --max-total-config-bytes ${limits.maxTotalConfigBytes} (next=${read.size} bytes) (fail-closed)`,
+          "Increase --max-total-config-bytes for trusted projects or inspect the remaining configuration files manually; skipped configurations are not treated as clean."
+        )
+      );
+      notes.push(
+        `config total byte limit reached: parsed ${configBytesParsed} byte(s); ` +
+          `${skipped} configuration file(s) not inspected (--max-total-config-bytes ${limits.maxTotalConfigBytes}); fail-closed/incomplete`
+      );
+      break;
+    }
+    if (!read.value) {
       configs.push({ path: file.rel, format, parsed: false });
       continue;
     }
-    parsedConfigValues.set(file.rel, value);
+    configBytesParsed += read.bytes;
+    configBudget.used += read.bytes;
+    const value = read.value;
     if (!isPlatformOverlay) {
+      parsedBaseConfigValues.set(file.rel, value);
       const summary = analyzeConfig(value, file.rel, findings);
       configs.push(summary);
       configsParsed += 1;
@@ -1304,7 +1364,7 @@ export async function scanTauri(targetInput, options = {}) {
     }
     const dir = file.rel.includes("/") ? file.rel.slice(0, file.rel.lastIndexOf("/")) : "";
     const baseRel = dir ? `${dir}/tauri.conf.json` : "tauri.conf.json";
-    const baseValue = parsedConfigValues.get(baseRel);
+    const baseValue = parsedBaseConfigValues.get(baseRel);
     if (baseValue) {
       const merged = mergeJsonPatch(baseValue, value);
       const tempFindings = [];
@@ -1327,6 +1387,7 @@ export async function scanTauri(targetInput, options = {}) {
     }
     configsParsed += 1;
   }
+  parsedBaseConfigValues.clear();
 
   // Parse capability files (bounded, fail-closed).
   let capabilitiesParsed = 0;
@@ -1354,7 +1415,8 @@ export async function scanTauri(targetInput, options = {}) {
       capabilities.push({ path: file.rel, format, parsed: false });
       continue;
     }
-    const value = readBoundedJson(file.absPath, file.rel, limits, findings, notes, configs, "capability");
+    const read = readBoundedJson(file.absPath, file.rel, limits, findings, notes, "capability");
+    const value = read.value;
     if (!value) {
       capabilities.push({ path: file.rel, format, parsed: false });
       continue;
@@ -1493,6 +1555,10 @@ export async function scanTauri(targetInput, options = {}) {
     bytes_audited: bytesAudited,
     configs_found: configFiles.length,
     configs_parsed: configsParsed,
+    configs_truncated: configsTruncated,
+    configs_skipped_limit: configsSkippedLimit,
+    configs_skipped_byte_budget: configsSkippedByteBudget,
+    config_bytes_parsed: configBytesParsed,
     capabilities_found: capabilityFiles.length,
     capabilities_parsed: capabilitiesParsed,
     text: textStats,
@@ -1524,6 +1590,8 @@ function parseCliArgs(argv) {
     "--max-files": ["maxFiles", false],
     "--max-search-depth": ["maxSearchDepth", true],
     "--max-config-bytes": ["maxConfigBytes", false],
+    "--max-configs": ["maxConfigs", false],
+    "--max-total-config-bytes": ["maxTotalConfigBytes", false],
     "--max-capabilities": ["maxCapabilities", false],
     "--max-text-files": ["maxTextFiles", false],
     "--max-text-bytes": ["maxTextBytes", false],

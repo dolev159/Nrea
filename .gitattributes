@@ -1,4 +1,6 @@
 fixtures/web-demo/release/** text eol=lf
+fixtures/unity-demo/il2cpp/** text eol=lf
+fixtures/unity-demo/il2cpp/**/global-metadata.dat -text -eol
 fixtures/unreal-demo/release/Game/Content/Paks/*.ucas -text
 fixtures/unreal-demo/release/Game/Content/Paks/*.utoc -text
 fixtures/unreal-demo/release/Game/Content/Paks/*.pak -text

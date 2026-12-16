@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-tauri-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T19:31:07Z",
+  "experimental": true,
+  "root_label": "tauri-hardened",
+  "target_kind": "tauri-project",
+  "layout": "src-tauri",
+  "limits": {
+    "maxFiles": 5000,
+    "maxSearchDepth": 8,
+    "maxConfigBytes": 262144,
+    "maxCapabilities": 64,
+    "maxTextFiles": 300,
+    "maxTextBytes": 524288,
+    "maxTotalTextBytes": 4194304
+  },
+  "files_found": 5,
+  "files_audited": 5,
+  "files_truncated": false,
+  "bytes_audited": 2614,
+  "configs_found": 1,
+  "configs_parsed": 1,
+  "capabilities_found": 1,
+  "capabilities_parsed": 1,
+  "text": {
+    "files_scanned": 5,
+    "bytes_scanned": 2614,
+    "skipped_size_limit": 0,
+    "skipped_file_budget": 0,
+    "skipped_byte_budget": 0,
+    "skipped_binary": 0,
+    "skipped_read_error": 0
+  },
+  "configs": [
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "format": "json",
+      "parsed": true,
+      "product_name": "nrea-tauri-demo-hardened",
+      "identifier": "com.example.nrea.tauri-demo-hardened",
+      "with_global_tauri": false,
+      "csp_present": true,
+      "updater_configured": true,
+      "updater_has_pubkey": true,
+      "asset_protocol_enabled": true,
+      "capabilities_count": 1
+    }
+  ],
+  "capabilities": [
+    {
+      "path": "src-tauri/capabilities/main.json",
+      "format": "json",
+      "parsed": true,
+      "identifier": "main",
+      "permissions_count": 3,
+      "windows_count": 1,
+      "has_remote": false
+    }
+  ],
+  "findings": [],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "notes": [
+    "parsed 1 Tauri JSON configuration file(s)",
+    "parsed 1 Tauri capability file(s)",
+    "src-tauri project layout detected"
+  ]
+}

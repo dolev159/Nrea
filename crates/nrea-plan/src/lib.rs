@@ -1165,9 +1165,14 @@ fn compare_command() -> String {
 fn is_secret_finding(f: &InputFinding) -> bool {
     f.category == "secret-exposure"
         || f.category == "embedded-secret-material"
+        || f.category == "secret"
         || f.rule_id == "NREA-ARCHA-003"
         || f.rule_id.starts_with("NREA-SEC-")
         || f.rule_id == "NREA-EXT-GITLEAKS"
+        || matches!(
+            f.rule_id.as_str(),
+            "NREA-TAURI-047" | "NREA-TAURI-048" | "NREA-TAURI-049" | "NREA-TAURI-050"
+        )
 }
 
 fn is_code_exposure(f: &InputFinding) -> bool {
@@ -1378,6 +1383,12 @@ fn map_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
     }
     if rule.starts_with("NREA-ARCHA-") {
         return apply_audit_conversion(map_archa_finding(f, policy), policy);
+    }
+    if rule.starts_with("NREA-TAURI-") {
+        return apply_audit_conversion(map_tauri_finding(f, policy), policy);
+    }
+    if rule.starts_with("NREA-IL2CPP-") {
+        return apply_audit_conversion(map_il2cpp_finding(f, policy), policy);
     }
 
     let base = match cat {
@@ -2203,6 +2214,351 @@ fn map_archa_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction
     d
 }
 
+const TAURI_SCAN_COMMAND: &str =
+    "node integrations/tauri/scan-tauri.mjs <release-dir> --json <tauri-scan.json>";
+const IL2CPP_SCAN_COMMAND: &str =
+    "node integrations/unity/scan-il2cpp.mjs <release-dir> --json <il2cpp-scan.json>";
+
+fn map_tauri_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
+    let rule = f.rule_id.as_str();
+    let p = policy_bump(base_priority(f.severity), policy);
+    let mut d = match rule {
+        "NREA-TAURI-001" => DraftAction::new(
+            p,
+            "build-config",
+            "Disable withGlobalTauri and import only the Tauri API modules needed",
+            "app.withGlobalTauri=true exposes the Tauri API on window.__TAURI__. Set it to false and import only the specific @tauri-apps/api modules the frontend needs. NREA audits Tauri configuration statically and does not build the app or rewrite bundles.",
+        )
+        .snippet("\"app\": { \"withGlobalTauri\": false }")
+        .automated(false),
+        "NREA-TAURI-002" => DraftAction::new(
+            p,
+            "build-config",
+            "Configure a restrictive Content Security Policy in tauri.conf.json",
+            "app.security.csp is missing or invalid. Set a restrictive CSP (default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self') and avoid remote sources. NREA audits Tauri configuration statically and does not verify runtime enforcement.",
+        )
+        .snippet("\"app\": { \"security\": { \"csp\": \"default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'\" } }")
+        .automated(false),
+        "NREA-TAURI-003" => DraftAction::new(
+            p,
+            "build-config",
+            "Remove 'unsafe-eval' from the Tauri CSP",
+            "The configured CSP allows 'unsafe-eval'. Remove it, precompile templates, and avoid eval/new Function in frontend code. CSP hardening is build configuration, not a boundary against a modified client.",
+        )
+        .automated(false),
+        "NREA-TAURI-004" => DraftAction::new(
+            p,
+            "build-config",
+            "Remove 'unsafe-inline' from the Tauri CSP",
+            "The configured CSP allows 'unsafe-inline'. Remove it; Tauri injects hashes/nonces for bundled scripts and styles automatically.",
+        )
+        .automated(false),
+        "NREA-TAURI-005" => DraftAction::new(
+            p,
+            "build-config",
+            "Replace wildcard CSP sources with explicit trusted origins",
+            "The configured CSP contains wildcard sources. Replace wildcards with explicit trusted origins or 'self' and avoid loading remote scripts.",
+        )
+        .automated(false),
+        "NREA-TAURI-006" => DraftAction::new(
+            p,
+            "build-config",
+            "Keep Tauri CSP injection enabled (dangerousDisableAssetCspModification)",
+            "dangerousDisableAssetCspModification disables or partially excludes Tauri's compile-time CSP nonce/hash injection. Set it to false and remove directive exclusions so Tauri CSP hardening applies to all directives.",
+        )
+        .snippet("\"app\": { \"security\": { \"dangerousDisableAssetCspModification\": false } }")
+        .automated(false),
+        "NREA-TAURI-007" => DraftAction::new(
+            p,
+            "build-config",
+            "Disable or narrow the Tauri asset protocol scope",
+            "app.security.assetProtocol is enabled with a broad wildcard scope or disables literal leading-dot matching. Disable the asset protocol if unused, or narrow scope to app-specific directories such as $APPCACHE/<app>/**/* with deny rules and keep requireLiteralLeadingDot at its default.",
+        )
+        .snippet("\"assetProtocol\": { \"enable\": false }   // or narrow scope to app-specific directories with deny rules")
+        .automated(false),
+        "NREA-TAURI-008" => DraftAction::new(
+            p,
+            "build-config",
+            "Configure the updater public key and keep the private key out of the build",
+            "The Tauri updater is configured without a non-empty plugins.updater.pubkey. Generate updater keys with the Tauri CLI and set pubkey to the public key content (not a file path); keep the private key out of the repository and build output. NREA does not verify updater signatures.",
+        )
+        .snippet("\"plugins\": { \"updater\": { \"pubkey\": \"<updater-public-key>\", \"endpoints\": [\"https://<updater-host>/...\"] } }")
+        .automated(false),
+        "NREA-TAURI-009" => DraftAction::new(
+            p,
+            "build-config",
+            "Remove dangerousInsecureTransportProtocol from the Tauri updater",
+            "plugins.updater.dangerousInsecureTransportProtocol=true weakens updater transport. Remove it and serve updates only over HTTPS. NREA does not verify updater signatures.",
+        )
+        .automated(false),
+        "NREA-TAURI-010" => DraftAction::new(
+            p,
+            "build-config",
+            "Use HTTPS endpoints for the Tauri updater",
+            "One or more updater endpoints use plain http://. Use HTTPS endpoints for all updater URLs.",
+        )
+        .automated(false),
+        "NREA-TAURI-011" => DraftAction::new(
+            p,
+            "build-config",
+            "Remove the devtools Cargo feature from release builds",
+            "build.features includes the devtools feature, enabling the web inspector in release builds. Remove it from build.features and Cargo features for release builds.",
+        )
+        .automated(false),
+        "NREA-TAURI-012" => DraftAction::new(
+            p,
+            "build-config",
+            "Disable devtools on release windows",
+            "One or more app.windows entries set devtools=true (effective in release only with the devtools feature). Set devtools to false for release configurations.",
+        )
+        .automated(false),
+        "NREA-TAURI-013" => DraftAction::new(
+            p,
+            "build-config",
+            "Keep devUrl out of release configuration",
+            "build.devUrl is a development-only setting. Keep it in development configuration only; release builds should embed local assets via frontendDist.",
+        )
+        .automated(false),
+        "NREA-TAURI-014" => DraftAction::new(
+            p,
+            "build-config",
+            "Enable freezePrototype in the Tauri security configuration",
+            "app.security.freezePrototype is not true. Enable it to harden the frontend against prototype pollution after testing your frontend libraries.",
+        )
+        .snippet("\"app\": { \"security\": { \"freezePrototype\": true } }")
+        .automated(false),
+        "NREA-TAURI-015" => DraftAction::new(
+            p,
+            "build-config",
+            "Set a unique reverse-domain Tauri identifier",
+            "identifier is missing, invalid, or still the default com.tauri.dev. Set a unique reverse-domain identifier such as com.example.app (A-Z, a-z, 0-9, hyphen, period).",
+        )
+        .automated(false),
+        "NREA-TAURI-016" => DraftAction::new(
+            p,
+            "manual-review",
+            "Inspect the unreadable or malformed Tauri configuration (fail-closed)",
+            "The Tauri configuration could not be inspected (stat/read error, size above --max-config-bytes, malformed JSON, or non-object root); do not treat it as clean. Fix the file or inspect it manually, then re-run the read-only Tauri adapter.",
+        )
+        .automated(false),
+        "NREA-TAURI-017" => DraftAction::new(
+            p,
+            "manual-review",
+            "Inspect the JSON5/TOML Tauri configuration manually or convert to JSON",
+            "The Tauri adapter parses JSON configs only and reports JSON5/TOML configs as uninspected (fail-closed). Convert to tauri.conf.json for automated auditing or inspect the configuration manually against the Tauri v2 config reference.",
+        )
+        .automated(false),
+        "NREA-TAURI-018" => DraftAction::new(
+            p,
+            "build-config",
+            "Bundle local frontend assets instead of a remote frontendDist",
+            "build.frontendDist is a remote URL, so no local assets are embedded and remote content increases supply-chain and XSS exposure. Prefer bundling local frontend assets with a frontendDist path.",
+        )
+        .automated(false),
+        "NREA-TAURI-030" => DraftAction::new(
+            p,
+            "build-config",
+            "Remove shell execution permissions from Tauri capabilities",
+            "A Tauri capability grants shell execute/spawn permissions to the webview. Remove shell execute/spawn permissions and expose narrow Rust commands with explicit argument validation instead. NREA does not rewrite capability files.",
+        )
+        .automated(false),
+        "NREA-TAURI-031" => DraftAction::new(
+            p,
+            "build-config",
+            "Narrow filesystem permissions and scopes in Tauri capabilities",
+            "A Tauri capability grants filesystem permissions with broad wildcard scope paths. Narrow scopes to specific user-selected or app-owned paths; avoid **, **/*, $HOME/** and drive-wide scopes.",
+        )
+        .automated(false),
+        "NREA-TAURI-032" => DraftAction::new(
+            p,
+            "build-config",
+            "Avoid remote capability URLs in Tauri",
+            "A Tauri capability exposes IPC permissions to remote URLs (plain HTTP or wildcard hosts raise severity). Avoid remote capability URLs; if unavoidable, restrict to exact HTTPS origins with minimal permissions and never plain HTTP or wildcard hosts.",
+        )
+        .automated(false),
+        "NREA-TAURI-033" => DraftAction::new(
+            p,
+            "build-config",
+            "Replace core:default with specific Tauri core permissions",
+            "A Tauri capability includes the broad core:default permission set. Replace it with only the specific core permissions the window needs.",
+        )
+        .automated(false),
+        "NREA-TAURI-034" => DraftAction::new(
+            p,
+            "build-config",
+            "Replace plugin :default permissions with minimal allow-* permissions",
+            "A Tauri capability includes broad plugin default permission sets (fs/http/updater/process). Replace them with the minimal individual allow-* permissions and scopes.",
+        )
+        .automated(false),
+        "NREA-TAURI-035" => DraftAction::new(
+            p,
+            "build-config",
+            "Bind Tauri capabilities to named windows/webviews",
+            "A Tauri capability targets all windows/webviews with \"*\". Bind capabilities to named window/webview labels instead of a wildcard.",
+        )
+        .automated(false),
+        "NREA-TAURI-036" => DraftAction::new(
+            p,
+            "manual-review",
+            "Inspect the JSON5/TOML Tauri capability manually or convert to JSON",
+            "The Tauri adapter parses JSON capabilities only and reports JSON5/TOML capabilities as uninspected (fail-closed). Use a JSON capability file for automated auditing or inspect the TOML/JSON5 capability manually.",
+        )
+        .automated(false),
+        "NREA-TAURI-037" => DraftAction::new(
+            p,
+            "manual-review",
+            "Fix the malformed or incomplete Tauri capability (fail-closed)",
+            "A Tauri capability could not be inspected or is missing a permissions array; do not treat it as clean. Define an explicit permissions array, fix JSON syntax/readability, and re-run the read-only Tauri adapter.",
+        )
+        .automated(false),
+        "NREA-TAURI-040" => DraftAction::new(
+            p,
+            "remove",
+            "Exclude source maps from the Tauri release tree",
+            "A source map is shipped in the release tree. Disable production source map generation or exclude *.map files from frontendDist and bundle resources. NREA does not rewrite bundles or installers.",
+        )
+        .automated(false),
+        "NREA-TAURI-041" => DraftAction::new(
+            p,
+            "remove",
+            "Exclude shipped frontend source files from the Tauri release",
+            "Frontend source files (.ts/.tsx/.jsx/.vue/.svelte) are shipped in the release tree. Ship only transpiled/minified built assets and exclude sources from frontendDist and bundle resources.",
+        )
+        .automated(false),
+        "NREA-TAURI-042" => DraftAction::new(
+            p,
+            "remove",
+            "Remove development configs and .env files from the Tauri release",
+            "A development configuration or environment file is shipped in the release tree. Remove .env-like and dev config files from release trees and bundle resources; inject configuration at build time from CI secrets.",
+        )
+        .automated(false),
+        "NREA-TAURI-043" => DraftAction::new(
+            p,
+            "remove",
+            "Exclude internal documentation from the Tauri release",
+            "Internal notes or docs are shipped in the release tree. Exclude internal notes and docs from frontendDist and bundle resources.",
+        )
+        .automated(false),
+        "NREA-TAURI-044" => DraftAction::new(
+            p,
+            "remove",
+            "Do not ship Rust source files in the Tauri release",
+            "src-tauri Rust .rs sources are shipped in the release tree. Do not ship src-tauri sources in release artifacts; publish only compiled binaries and installer bundles.",
+        )
+        .automated(false),
+        "NREA-TAURI-045" => DraftAction::new(
+            p,
+            "remove",
+            "Exclude Cargo.toml/Cargo.lock from the Tauri release",
+            "A Cargo manifest or lockfile is shipped in the release tree. Exclude Cargo.toml/Cargo.lock and src-tauri from release artifacts.",
+        )
+        .automated(false),
+        "NREA-TAURI-046" => DraftAction::new(
+            p,
+            "strip-debug",
+            "Strip debug symbols and exclude symbol files from the Tauri release",
+            "Debug symbol files (.pdb/.debug/.dbg/.sym/.dSYM) are shipped in the release tree. Strip debug symbols and exclude symbol artifacts from release distributions. NREA does not rewrite binaries or bundles.",
+        )
+        .automated(false),
+        "NREA-TAURI-060" => DraftAction::new(
+            p,
+            "manual-review",
+            "Exclude synthetic fixture markers before a production Tauri release",
+            "This informational finding identifies a synthetic fixture placeholder marker (value redacted; not a credential). Exclude synthetic fixture files from production release artifacts.",
+        )
+        .automated(false),
+        _ => DraftAction::new(
+            p,
+            "manual-review",
+            &format!("Review Tauri finding for rule {rule}"),
+            format!(
+                "No specific Tauri action mapping exists for rule {rule}; inspect the Tauri adapter report and re-run the read-only adapter. NREA does not build Tauri apps, verify updater signatures, or rewrite bundles."
+            ),
+        )
+        .automated(false),
+    };
+    d.command = Some(TAURI_SCAN_COMMAND.into());
+    d.targets.insert(f.path.clone());
+    d.rule_ids.insert(rule.to_string());
+    d
+}
+
+fn map_il2cpp_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
+    let rule = f.rule_id.as_str();
+    let p = policy_bump(base_priority(f.severity), policy);
+    let mut d = match rule {
+        "NREA-IL2CPP-001" => DraftAction::new(
+            p,
+            "server-isolation",
+            "Treat IL2CPP global-metadata.dat as client-visible (plain metadata)",
+            "Unity IL2CPP global-metadata.dat is readable by design; this is not by itself a vulnerability or a protection claim. Treat it as client-visible and keep authoritative game logic, pricing/business rules, and secrets on a server you control. Metadata encryption/obfuscation tools exist but their client-side keys and decryption routines are extractable; do not rely on metadata secrecy as DRM. NREA parses metadata read-only and does not disassemble, decompile, decrypt, or rewrite the player.",
+        )
+        .automated(false),
+        "NREA-IL2CPP-002" => DraftAction::new(
+            p,
+            "manual-review",
+            "Review the IL2CPP metadata summary and client-visible names/literals",
+            "Informational IL2CPP metadata counts and sanitized samples show what client-visible names and literals the player ships. Only the header, string, string-literal, and image tables were parsed; no decompilation or full metadata parsing is performed.",
+        )
+        .automated(false),
+        "NREA-IL2CPP-003" => DraftAction::new(
+            p,
+            "server-isolation",
+            "Keep secrets and authoritative rules out of IL2CPP string literals",
+            "String literals are readable in global-metadata.dat and extractable from a shipped player. Do not ship secrets, credentials, internal URLs, or authoritative business rules in client string literals; move authoritative logic and secret material to a server you control. NREA does not disassemble, decompile, or rewrite the player.",
+        )
+        .automated(false),
+        "NREA-IL2CPP-004" => DraftAction::new(
+            p,
+            "manual-review",
+            "Re-audit the uninspected IL2CPP global-metadata.dat (fail-closed)",
+            "global-metadata.dat could not be audited (unsupported version, corrupt/truncated/oversized, bad magic, third-party modified/encrypted, or IO error); this is fail-closed and the file must not be treated as clean. Audit an intact Unity IL2CPP global-metadata.dat for a supported metadata version (27, 29, or 31) within the --max-* bounds; no decryption is attempted. NREA does not disassemble, decompile, or rewrite the player.",
+        )
+        .automated(false),
+        "NREA-IL2CPP-005" => DraftAction::new(
+            p,
+            "strip-debug",
+            "Remove IL2CPP debug symbols and generated sources from the release",
+            "The release layout contains debug symbols (.pdb/.debug/.dSYM) and/or generated IL2CPP sources (Unity's *_BackUpThisFolder_ButDontShipItWithYourGame backup folder or il2cppOutput C/C++ sources) that expose managed names, generated logic, and file paths. Remove the backup folder, generated sources, and symbol files; rebuild with release settings and strip symbols. NREA audits metadata read-only and does not rewrite binaries.",
+        )
+        .automated(false),
+        "NREA-IL2CPP-006" => DraftAction::new(
+            p,
+            "remove",
+            "Remove leftover managed assemblies from the IL2CPP release layout",
+            "Managed DLLs under a Managed folder are shipped alongside IL2CPP metadata or native binaries and are directly inspectable with .NET metadata readers. Verify the build uses a consistent IL2CPP player and remove leftover Managed/*.dll assemblies from the shipped release directory if the player does not need them; keep authoritative logic and secrets server-side.",
+        )
+        .automated(false),
+        "NREA-IL2CPP-007" => DraftAction::new(
+            p,
+            "manual-review",
+            "Verify the IL2CPP player layout and locate global-metadata.dat (fail-closed)",
+            "No global-metadata.dat was found within the search bounds, so IL2CPP metadata was not inspected; this is fail-closed and not a clean result. Point the adapter at a Unity IL2CPP release directory containing <Player>_Data/il2cpp_data/Metadata/global-metadata.dat (or at the metadata file itself), or verify the player uses the IL2CPP scripting backend. NREA does not disassemble or rewrite the player.",
+        )
+        .automated(false),
+        "NREA-IL2CPP-008" => DraftAction::new(
+            p,
+            "manual-review",
+            "Re-run the IL2CPP layout audit with higher bounds or a narrower target",
+            "IL2CPP release layout inspection was incomplete (fail-closed; bounds reached: --max-search-depth, --max-entries-visited, or --max-metadata-files); missing findings do not mean the layout is clean. Re-run the audit deliberately with higher bounds or narrow the target to one player directory.",
+        )
+        .automated(false),
+        _ => DraftAction::new(
+            p,
+            "manual-review",
+            &format!("Review IL2CPP finding for rule {rule}"),
+            format!(
+                "No specific IL2CPP action mapping exists for rule {rule}; inspect the IL2CPP adapter report and re-run the read-only metadata audit. NREA does not disassemble, decompile, decrypt, or rewrite the player."
+            ),
+        )
+        .automated(false),
+    };
+    d.command = Some(IL2CPP_SCAN_COMMAND.into());
+    d.targets.insert(f.path.clone());
+    d.rule_ids.insert(rule.to_string());
+    d
+}
+
 struct PlanContext<'a> {
     platform: Platform,
     policy: PlanPolicyProfile,
@@ -2285,6 +2641,8 @@ fn is_non_js_rule(rule_id: &str) -> bool {
         "NREA-IOS-",
         "NREA-JAR-",
         "NREA-PY-",
+        "NREA-TAURI-",
+        "NREA-IL2CPP-",
     ]
     .iter()
     .any(|prefix| rule_id.starts_with(prefix))
@@ -2516,7 +2874,104 @@ fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
             }
             drafts.push(build);
         }
+        Platform::Tauri => {
+            let mut scan_action = push_rules(
+                DraftAction::new(
+                    policy_bump(2, ctx.policy),
+                    "manual-review",
+                    "Scan the Tauri v2 release/config with the Tauri adapter after each build",
+                    "The Tauri adapter (experimental) inspects Tauri v2 configuration, capability files, and release-tree files read-only (NREA-TAURI-001..018, 030..037, 040..050, 060); checks are static heuristics only. NREA does not build or run the Tauri app, verify updater signatures, or rewrite bundles/installers. Re-run the adapter after every build.",
+                )
+                .command(TAURI_SCAN_COMMAND)
+                .reversible(true)
+                .automated(false),
+                rule_ids,
+            );
+            if ctx.finding_paths.is_empty() {
+                for r in rule_ids {
+                    scan_action.targets.insert(r.clone());
+                }
+            } else {
+                for t in ctx.finding_paths {
+                    scan_action.targets.insert(t.clone());
+                }
+            }
+            drafts.push(scan_action);
+
+            let mut build = push_rules(
+                DraftAction::new(
+                    policy_bump(
+                        if ctx.risk_level == "critical" || ctx.risk_level == "high" {
+                            1
+                        } else {
+                            2
+                        },
+                        ctx.policy,
+                    ),
+                    "build-config",
+                    "Harden Tauri v2 configuration, capabilities, and release contents",
+                    "Build release configuration with withGlobalTauri disabled, a restrictive app.security.csp (no unsafe-eval/unsafe-inline/wildcards), dangerousDisableAssetCspModification disabled, freezePrototype enabled, devtools/devUrl excluded, the asset protocol disabled or narrowly scoped, updater HTTPS endpoints with a configured public key, and minimal capability permissions/scopes bound to named windows. Exclude source maps, frontend/Rust sources, Cargo manifests, dev configs/.env, internal docs, debug symbols, and key material from release trees. Keep authoritative logic and secrets server-side; a key shipped to clients is not secrecy. NREA reports exposures only and does not rewrite Tauri bundles or verify updater signatures.",
+                )
+                .snippet(
+                    "// tauri.conf.json (release)\n\"app\": { \"withGlobalTauri\": false, \"security\": { \"csp\": \"default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'\", \"freezePrototype\": true, \"dangerousDisableAssetCspModification\": false, \"assetProtocol\": { \"enable\": false } } }\n// capabilities: minimal allow-* permissions with narrow scopes bound to named windows/webviews; no shell execute/spawn\n// updater: https:// endpoints + plugins.updater.pubkey set (private key kept out of the build)",
+                )
+                .reversible(true)
+                .automated(false),
+                rule_ids,
+            );
+            if ctx.finding_paths.is_empty() {
+                build.targets.insert("<tauri-release>".into());
+            } else {
+                for t in ctx.finding_paths {
+                    build.targets.insert(t.clone());
+                }
+            }
+            drafts.push(build);
+        }
         Platform::Unity => {
+            let il2cpp_rules: Vec<String> = rule_ids
+                .iter()
+                .filter(|r| r.starts_with("NREA-IL2CPP-"))
+                .cloned()
+                .collect();
+            if !il2cpp_rules.is_empty() {
+                let mut scan_action = push_rules(
+                    DraftAction::new(
+                        policy_bump(2, ctx.policy),
+                        "manual-review",
+                        "Re-scan the Unity IL2CPP release with the metadata adapter after each build",
+                        "The Unity IL2CPP adapter (experimental) parses global-metadata.dat versions 27/29/31 and the release layout metadata-only, read-only (NREA-IL2CPP-001..008). IL2CPP metadata is readable by design; no disassembly, decompilation, decryption, or rewriting is performed, and uninspected/unsupported metadata fails closed. Re-run the adapter after every build.",
+                    )
+                    .command(IL2CPP_SCAN_COMMAND)
+                    .reversible(true)
+                    .automated(false),
+                    &il2cpp_rules,
+                );
+                let il2cpp_targets: Vec<String> = ctx
+                    .finding_paths
+                    .iter()
+                    .filter(|p| {
+                        let lower = p.to_ascii_lowercase();
+                        lower.contains("global-metadata")
+                            || lower.contains("il2cpp")
+                            || lower.contains("backupthisfolder")
+                            || lower.ends_with(".pdb")
+                            || lower.ends_with(".dsym")
+                    })
+                    .cloned()
+                    .collect();
+                if il2cpp_targets.is_empty() {
+                    for r in &il2cpp_rules {
+                        scan_action.targets.insert(r.clone());
+                    }
+                } else {
+                    for t in il2cpp_targets {
+                        scan_action.targets.insert(t);
+                    }
+                }
+                drafts.push(scan_action);
+            }
+
             let p = policy_bump(
                 if ctx.risk_level == "critical" || ctx.risk_level == "high" {
                     1
@@ -2991,6 +3446,12 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
             "experimental",
             "ASAR adapter integrations/electron/scan-asar.mjs and fuse adapter integrations/electron/scan-fuses.mjs (NREA-EFUSE-001..014); tested on synthetic ASAR and fuse binaries, no Electron runtime validation, no ASAR/Electron binary rewriting, and no code-signature verification. Fuses are package-time flags, not encryption or signing.",
         ),
+        Platform::Tauri => (
+            "platform-auditing-tauri",
+            "Tauri v2 release auditing",
+            "experimental",
+            "Tauri adapter integrations/tauri/scan-tauri.mjs (NREA-TAURI-001..018, 030..037, 040..050, 060); static configuration/capability/frontend heuristics on synthetic fixtures only, read-only, no Tauri build/runtime validation, no updater-signature verification, and no bundle/installer rewriting.",
+        ),
         Platform::Dotnet => (
             "platform-auditing-dotnet",
             ".NET release auditing",
@@ -2999,9 +3460,9 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
         ),
         Platform::Unity => (
             "platform-auditing-unity",
-            "Unity release auditing and build hook",
+            "Unity release auditing, IL2CPP metadata adapter, and build hook",
             "supported",
-            "Unity Editor package and build hook verified; nrea scan audits build output; IL2CPP/stripping guidance only.",
+            "Unity Editor package and build hook verified; nrea scan audits build output; IL2CPP metadata adapter integrations/unity/scan-il2cpp.mjs (NREA-IL2CPP-001..008) is experimental, metadata-only, read-only (synthetic fixtures; no disassembly/decompilation/decryption/rewriting). IL2CPP/stripping build guidance only.",
         ),
         Platform::Unreal => (
             "platform-auditing-unreal",
@@ -3068,7 +3529,7 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
         id: "binary-and-archive-rewriting".into(),
         name: "Native binary, fuse, DEX, and archive rewriting".into(),
         status: "unsupported".into(),
-        detail: "NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain.".into(),
+        detail: "NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain. Tauri bundles/configs and Unity IL2CPP metadata/players are audited read-only and not rewritten.".into(),
     });
     caps.push(PlanCapability {
         id: "runtime-anti-tamper".into(),
@@ -3102,8 +3563,9 @@ fn build_limitations(
     let platform_note = match platform {
         Platform::Js => Some("Terser and javascript-obfuscator raise reconstruction effort only; small functions remain reconstructible and runtime behavior is observable."),
         Platform::Electron => Some("Electron ASAR/fuse auditing is experimental; fuses are package-time flags, not encryption or signing, and rely on OS-level code signing/notarization. NREA does not rewrite ASAR archives, Electron binaries, or fuse flags, verify code signatures, or inspect Electron/V8 bytecode."),
+        Platform::Tauri => Some("Tauri v2 auditing is experimental static configuration/capability/frontend heuristics (synthetic fixtures only); no Tauri build/runtime validation, no updater-signature verification, and no bundle/installer rewriting. A key or capability shipped to clients is not secrecy; keep authoritative logic and secrets server-side."),
         Platform::Dotnet => Some(".NET trimming and Native AOT are not obfuscation; Obfuscar is incompatible with single-file publish."),
-        Platform::Unity => Some("Unity IL2CPP requires the IL2CPP player module in the editor; managed stripping is not obfuscation."),
+        Platform::Unity => Some("Unity IL2CPP requires the IL2CPP player module in the editor; managed stripping is not obfuscation. IL2CPP metadata auditing is experimental, metadata-only, and read-only (global-metadata.dat versions 27/29/31); metadata is readable by design and encryption/obfuscation keys shipped to clients are extractable. NREA does not disassemble, decompile, decrypt, or rewrite the player."),
         Platform::Unreal => Some("Unreal pak/IoStore auditing is experimental and read-only; no pak/IoStore decryption, content extraction, or rewriting. Encrypted IoStore contents are not inspected, and a key shipped to clients is not secrecy."),
         Platform::Godot => Some("Godot PCK auditing is read-only; NREA does not decrypt or rewrite PCK files."),
         Platform::Android => Some("Android APK/DEX metadata auditing is experimental (synthetic fixture); no bytecode disassembly/decompilation, signing verification, or APK/DEX rewriting. DEX metadata removal requires an R8/ProGuard release rebuild."),
@@ -4696,5 +5158,606 @@ mod tests {
             })
             .unwrap();
         assert!(io.targets.contains(&"Game-Windows.utoc".to_string()));
+    }
+
+    #[test]
+    fn platform_detection_covers_cycle10_signals() {
+        type PlatformCase<'a> = (&'a str, Vec<&'a str>, Vec<(&'a str, &'a str)>, Platform);
+        let cases: Vec<PlatformCase> = vec![
+            (
+                "tauri-release",
+                vec!["src-tauri/tauri.conf.json", "frontend/index.html"],
+                vec![],
+                Platform::Tauri,
+            ),
+            ("release", vec!["tauri.conf.json"], vec![], Platform::Tauri),
+            ("release", vec!["tauri.conf.json5"], vec![], Platform::Tauri),
+            ("release", vec!["tauri.toml"], vec![], Platform::Tauri),
+            (
+                "release",
+                vec!["tauri.windows.conf.json"],
+                vec![],
+                Platform::Tauri,
+            ),
+            (
+                "release",
+                vec!["src-tauri/capabilities/default.json"],
+                vec![],
+                Platform::Tauri,
+            ),
+            (
+                "release",
+                vec!["package.json", "frontend/index.html"],
+                vec![("NREA-TAURI-001", "src-tauri/tauri.conf.json")],
+                Platform::Tauri,
+            ),
+            (
+                "tauri-release",
+                vec!["package.json", "frontend/index.html"],
+                vec![],
+                Platform::Tauri,
+            ),
+            (
+                "release",
+                vec!["global-metadata.dat"],
+                vec![],
+                Platform::Unity,
+            ),
+            (
+                "release",
+                vec!["NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat"],
+                vec![],
+                Platform::Unity,
+            ),
+            (
+                "release",
+                vec!["bundle.bin"],
+                vec![("NREA-IL2CPP-004", "global-metadata.dat")],
+                Platform::Unity,
+            ),
+        ];
+        for (root, assets, findings, expected) in cases {
+            let (detected, signals) = detect_platform(
+                root,
+                &findings
+                    .iter()
+                    .map(|(r, p)| (r.to_string(), p.to_string()))
+                    .collect::<Vec<_>>(),
+                &assets.iter().map(|s| s.to_string()).collect::<Vec<_>>(),
+            );
+            assert_eq!(
+                detected, expected,
+                "root={root} assets={assets:?} findings={findings:?}"
+            );
+            assert!(!signals.is_empty());
+        }
+        assert_eq!(parse_platform_hint("tauri").unwrap(), Some(Platform::Tauri));
+        assert_eq!(Platform::Tauri.as_str(), "tauri");
+        assert!(Platform::all_names().contains("tauri"));
+    }
+
+    #[test]
+    fn tauri_rules_map_to_truthful_advisory_actions() {
+        let rules: Vec<(&str, &str, &str, &str, &str)> = vec![
+            (
+                "NREA-TAURI-001",
+                "high",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-002",
+                "high",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-003",
+                "high",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-004",
+                "medium",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-005",
+                "medium",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-006",
+                "high",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-007",
+                "high",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-008",
+                "high",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-009",
+                "high",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-010",
+                "medium",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-011",
+                "medium",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-012",
+                "low",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-013",
+                "low",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-014",
+                "low",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-015",
+                "low",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-016",
+                "high",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "manual-review",
+            ),
+            (
+                "NREA-TAURI-017",
+                "medium",
+                "configuration",
+                "src-tauri/Tauri.toml",
+                "manual-review",
+            ),
+            (
+                "NREA-TAURI-018",
+                "low",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-030",
+                "high",
+                "capability",
+                "src-tauri/capabilities/default.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-031",
+                "high",
+                "capability",
+                "src-tauri/capabilities/default.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-032",
+                "high",
+                "capability",
+                "src-tauri/capabilities/default.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-033",
+                "low",
+                "capability",
+                "src-tauri/capabilities/default.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-034",
+                "medium",
+                "capability",
+                "src-tauri/capabilities/default.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-035",
+                "low",
+                "capability",
+                "src-tauri/capabilities/default.json",
+                "build-config",
+            ),
+            (
+                "NREA-TAURI-036",
+                "medium",
+                "capability",
+                "src-tauri/capabilities/main.toml",
+                "manual-review",
+            ),
+            (
+                "NREA-TAURI-037",
+                "high",
+                "capability",
+                "src-tauri/capabilities/default.json",
+                "manual-review",
+            ),
+            (
+                "NREA-TAURI-040",
+                "medium",
+                "exposure",
+                "frontend/assets/app.js.map",
+                "remove",
+            ),
+            (
+                "NREA-TAURI-041",
+                "high",
+                "exposure",
+                "frontend/assets/app.ts",
+                "remove",
+            ),
+            (
+                "NREA-TAURI-042",
+                "high",
+                "exposure",
+                "src-tauri/local.env",
+                "remove",
+            ),
+            (
+                "NREA-TAURI-043",
+                "medium",
+                "exposure",
+                "frontend/docs/dev-notes.md",
+                "remove",
+            ),
+            (
+                "NREA-TAURI-044",
+                "high",
+                "exposure",
+                "src-tauri/src/main.rs",
+                "remove",
+            ),
+            (
+                "NREA-TAURI-045",
+                "medium",
+                "exposure",
+                "src-tauri/Cargo.toml",
+                "remove",
+            ),
+            (
+                "NREA-TAURI-046",
+                "medium",
+                "exposure",
+                "frontend/debug/app.pdb",
+                "strip-debug",
+            ),
+            (
+                "NREA-TAURI-060",
+                "info",
+                "fixture",
+                "frontend/assets/app.js",
+                "manual-review",
+            ),
+        ];
+        for (rule, severity, category, path, expected_category) in rules {
+            let p = plan(
+                &report(vec![finding(rule, severity, category, path)], vec![path]),
+                "standard",
+                "auto",
+            );
+            assert_eq!(p.platform.selected, "tauri", "rule={rule}");
+            assert_eq!(p.platform.detected, "tauri", "rule={rule}");
+            assert!(is_non_js_rule(rule), "{rule} must not map to JS harden");
+            let actions = action_for(&p, rule);
+            let mapped = actions
+                .iter()
+                .find(|a| {
+                    a.category == expected_category
+                        && a.command
+                            .as_deref()
+                            .unwrap_or("")
+                            .contains("integrations/tauri/scan-tauri.mjs")
+                })
+                .unwrap_or_else(|| {
+                    panic!("missing {expected_category} Tauri action with scan command for {rule}")
+                });
+            assert!(!mapped.automated_by_nrea, "{rule} must stay advisory");
+            assert!(
+                actions.iter().all(
+                    |a| !a.rationale.contains("No automated NREA action mapping")
+                        && !a.rationale.contains("No specific Tauri action mapping")
+                ),
+                "{rule} fell through to a generic mapping"
+            );
+            assert!(
+                actions.iter().all(|a| !a.automated_by_nrea),
+                "{rule} has an automated action"
+            );
+            assert!(
+                actions.iter().all(|a| a
+                    .command
+                    .as_deref()
+                    .map(|c| c.contains("integrations/tauri/scan-tauri.mjs"))
+                    .unwrap_or(true)),
+                "{rule} has an action with a non-Tauri command"
+            );
+            assert!(p
+                .next_commands
+                .iter()
+                .any(|c| c.contains("integrations/tauri/scan-tauri.mjs")));
+            assert!(p
+                .limitations
+                .iter()
+                .any(|l| l.contains("Tauri v2 auditing")));
+            assert!(p
+                .capabilities
+                .iter()
+                .any(|c| c.id == "platform-auditing-tauri" && c.status == "experimental"));
+        }
+
+        // Tauri secret findings are P0 rotation/manual-review, never automated.
+        for rule in [
+            "NREA-TAURI-047",
+            "NREA-TAURI-048",
+            "NREA-TAURI-049",
+            "NREA-TAURI-050",
+        ] {
+            let p = plan(
+                &report(
+                    vec![finding(rule, "high", "secret", "src-tauri/local.env")],
+                    vec!["src-tauri/local.env"],
+                ),
+                "standard",
+                "auto",
+            );
+            assert_eq!(p.platform.selected, "tauri");
+            let actions = action_for(&p, rule);
+            let secret = actions
+                .iter()
+                .find(|a| a.category == "manual-review")
+                .unwrap_or_else(|| panic!("missing secret manual-review action for {rule}"));
+            assert_eq!(secret.priority, "P0");
+            assert!(!secret.automated_by_nrea);
+            assert!(actions
+                .iter()
+                .any(|a| a.category == "server-isolation" && !a.automated_by_nrea));
+            assert!(actions.iter().all(|a| !a.automated_by_nrea));
+        }
+
+        // Hardened raises advisory config guidance one level; audit lowers it one level.
+        let tauri_004 = report(
+            vec![finding(
+                "NREA-TAURI-004",
+                "medium",
+                "configuration",
+                "src-tauri/tauri.conf.json",
+            )],
+            vec!["src-tauri/tauri.conf.json"],
+        );
+        let standard = plan(&tauri_004, "standard", "auto");
+        let hardened = plan(&tauri_004, "hardened", "auto");
+        let audit = plan(&tauri_004, "audit", "auto");
+        let priority = |p: &ProtectionPlan| {
+            p.actions
+                .iter()
+                .find(|a| {
+                    a.category == "build-config" && a.rule_ids.iter().any(|r| r == "NREA-TAURI-004")
+                })
+                .unwrap()
+                .priority
+                .clone()
+        };
+        assert_eq!(priority(&standard), "P1");
+        assert_eq!(priority(&hardened), "P0");
+        assert_eq!(priority(&audit), "P2");
+    }
+
+    #[test]
+    fn il2cpp_rules_map_to_truthful_advisory_actions() {
+        let metadata_path = "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat";
+        let layout_path = "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame";
+        let rules: Vec<(&str, &str, &str, &str, &str)> = vec![
+            (
+                "NREA-IL2CPP-001",
+                "info",
+                "metadata-exposure",
+                metadata_path,
+                "server-isolation",
+            ),
+            (
+                "NREA-IL2CPP-002",
+                "info",
+                "metadata-summary",
+                metadata_path,
+                "manual-review",
+            ),
+            (
+                "NREA-IL2CPP-003",
+                "info",
+                "string-literal-exposure",
+                metadata_path,
+                "server-isolation",
+            ),
+            (
+                "NREA-IL2CPP-004",
+                "high",
+                "audit-coverage",
+                metadata_path,
+                "manual-review",
+            ),
+            (
+                "NREA-IL2CPP-005",
+                "high",
+                "debug-source-exposure",
+                layout_path,
+                "strip-debug",
+            ),
+            (
+                "NREA-IL2CPP-006",
+                "medium",
+                "mixed-scripting-layout",
+                layout_path,
+                "remove",
+            ),
+            (
+                "NREA-IL2CPP-007",
+                "low",
+                "audit-coverage",
+                layout_path,
+                "manual-review",
+            ),
+            (
+                "NREA-IL2CPP-008",
+                "medium",
+                "audit-coverage",
+                layout_path,
+                "manual-review",
+            ),
+        ];
+        let findings: Vec<Value> = rules
+            .iter()
+            .map(|(rule, sev, cat, path, _)| finding(rule, sev, cat, path))
+            .collect();
+        let p = plan(
+            &report(findings, vec![metadata_path, layout_path]),
+            "standard",
+            "auto",
+        );
+        assert_eq!(p.platform.selected, "unity");
+        assert_eq!(p.platform.detected, "unity");
+        for (rule, _severity, _category, _path, expected_category) in &rules {
+            assert!(is_non_js_rule(rule), "{rule} must not map to JS harden");
+            let actions = action_for(&p, rule);
+            let mapped = actions
+                .iter()
+                .find(|a| {
+                    a.category == *expected_category
+                        && a.command
+                            .as_deref()
+                            .unwrap_or("")
+                            .contains("integrations/unity/scan-il2cpp.mjs")
+                })
+                .unwrap_or_else(|| {
+                    panic!("missing {expected_category} IL2CPP action with scan command for {rule}")
+                });
+            assert!(!mapped.automated_by_nrea, "{rule} must stay advisory");
+            assert!(
+                actions.iter().all(
+                    |a| !a.rationale.contains("No automated NREA action mapping")
+                        && !a.rationale.contains("No specific IL2CPP action mapping")
+                ),
+                "{rule} fell through to a generic mapping"
+            );
+            assert!(
+                actions.iter().all(|a| !a.automated_by_nrea),
+                "{rule} has an automated action"
+            );
+        }
+        assert!(action_for(&p, "NREA-IL2CPP-001")
+            .iter()
+            .any(|a| a.rationale.contains("readable by design") && a.rationale.contains("server")));
+        assert!(action_for(&p, "NREA-IL2CPP-003")
+            .iter()
+            .any(|a| a.rationale.contains("string literals") && a.rationale.contains("server")));
+        for rule in ["NREA-IL2CPP-004", "NREA-IL2CPP-007", "NREA-IL2CPP-008"] {
+            assert!(
+                action_for(&p, rule)
+                    .iter()
+                    .any(|a| a.rationale.contains("fail-closed")),
+                "{rule} must mention fail-closed"
+            );
+        }
+        assert!(action_for(&p, "NREA-IL2CPP-005")
+            .iter()
+            .any(|a| a.rationale.contains("BackUpThisFolder")));
+        assert!(action_for(&p, "NREA-IL2CPP-006")
+            .iter()
+            .any(|a| a.rationale.contains("Managed")));
+        assert!(p
+            .next_commands
+            .iter()
+            .any(|c| c.contains("integrations/unity/scan-il2cpp.mjs")));
+        assert!(p.capabilities.iter().any(|c| {
+            c.id == "platform-auditing-unity" && c.detail.contains("scan-il2cpp.mjs")
+        }));
+        assert!(p
+            .limitations
+            .iter()
+            .any(|l| l.contains("IL2CPP metadata auditing") && l.contains("readable by design")));
+        assert!(p.actions.iter().any(|a| {
+            a.category == "manual-review"
+                && a.rule_ids.iter().any(|r| r == "NREA-IL2CPP-001")
+                && a.command
+                    .as_deref()
+                    .unwrap_or("")
+                    .contains("integrations/unity/scan-il2cpp.mjs")
+        }));
+
+        // Hardened raises advisory IL2CPP guidance one level; audit lowers it one level.
+        let il2cpp_008 = report(
+            vec![finding(
+                "NREA-IL2CPP-008",
+                "medium",
+                "audit-coverage",
+                layout_path,
+            )],
+            vec![layout_path],
+        );
+        let standard = plan(&il2cpp_008, "standard", "auto");
+        let hardened = plan(&il2cpp_008, "hardened", "auto");
+        let audit = plan(&il2cpp_008, "audit", "auto");
+        let priority = |p: &ProtectionPlan| {
+            p.actions
+                .iter()
+                .find(|a| {
+                    a.category == "manual-review"
+                        && a.rule_ids.iter().any(|r| r == "NREA-IL2CPP-008")
+                })
+                .unwrap()
+                .priority
+                .clone()
+        };
+        assert_eq!(priority(&standard), "P1");
+        assert_eq!(priority(&hardened), "P0");
+        assert_eq!(priority(&audit), "P2");
     }
 }

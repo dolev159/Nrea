@@ -256,8 +256,8 @@ $summary = [ordered]@{
 }
 $summaryPath = Join-Path $rawDir "summary.json"
 [System.IO.File]::WriteAllText($summaryPath, (($summary | ConvertTo-Json -Depth 8) + "`n"), (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "adapter release-dir findings: $($apkReport.summary.total) (high $($apkReport.summary.high), medium $($apkReport.summary.medium), info $($apkReport.summary.info))"
-Write-Host "adapter single-apk findings: $($singleReport.summary.total) (high $($singleReport.summary.high), medium $($singleReport.summary.medium), info $($singleReport.summary.info))"
+Write-Host "adapter release-dir findings: $($apkReport.summary.total) (high $($apkReport.summary.high), medium $($apkReport.summary.medium), low $($apkReport.summary.low), info $($apkReport.summary.info))"
+Write-Host "adapter single-apk findings: $($singleReport.summary.total) (high $($singleReport.summary.high), medium $($singleReport.summary.medium), low $($singleReport.summary.low), info $($singleReport.summary.info))"
 Write-Host "DEX metadata: $($dexRecord.files_scanned)/$($dexRecord.files_total) files parsed, multi_dex=$($dexRecord.multi_dex), debug_methods=$($dexRecord.methods_with_debug_info), source_file_classes=$($dexRecord.source_file_classes), absolute_path_count=$($dexRecord.absolute_path_count), parse_errors=$($dexRecord.parse_errors)"
 Write-Host "core findings on fixture dir: $($coreReport.summary.total) (high $($coreReport.summary.high), medium $($coreReport.summary.medium), low $($coreReport.summary.low))"
 

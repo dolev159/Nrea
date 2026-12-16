@@ -2,10 +2,10 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "First-party synthetic web release fixture; adapter is experimental; no real web application, network, paid service, or execution of scanned files was involved.",
-    "generated_utc":  "2026-12-16T16:11:49Z",
+    "generated_utc":  "2026-12-16T19:29:56Z",
     "toolchain":  {
                       "node":  "v24.14.1",
-                      "nrea":  "0.2.0"
+                      "nrea":  "0.7.0"
                   },
     "fixture":  {
                     "release_path":  "fixtures/web-demo/release",
@@ -68,8 +68,8 @@
                           },
     "adapter_tests":  {
                           "command":  "node --test integrations/web/scan-web.test.mjs",
-                          "total":  15,
-                          "passed":  15,
+                          "total":  18,
+                          "passed":  18,
                           "failed":  0,
                           "exit_code":  0
                       },
@@ -165,7 +165,7 @@
                            },
     "core_scan_release":  {
                               "tool":  "nrea",
-                              "version":  "0.2.0",
+                              "version":  "0.7.0",
                               "profile":  "standard",
                               "root_label":  "release",
                               "files_scanned":  13,

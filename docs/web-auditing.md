@@ -19,10 +19,16 @@ stray build output. Everything in that directory is readable by every visitor:
   reveal business rules, endpoints and expected behavior;
 - development builds and HMR/dev-server markers expose warnings, internals and debugging hooks;
 - keys or credential-like assignments in shipped text are directly readable by anyone;
-- HTML that loads third-party scripts without Subresource Integrity (SRI) or lacks a
-  Content-Security-Policy (CSP) is easier to tamper with or inject into (advisory checks only);
+- HTML that loads third-party scripts/stylesheets/preloads without Subresource Integrity (SRI),
+  omits `crossorigin` on SRI-tagged cross-origin tags, lacks a Content-Security-Policy (CSP) or
+  ships a weak CSP meta policy is easier to tamper with or inject into (advisory checks only;
+  HTTP security headers such as HSTS, `X-Content-Type-Options: nosniff` and `Referrer-Policy`
+  cannot be checked from static files and are reported as guidance);
 - `eval()`, `new Function()`, `debugger` statements and internal TODO/FIXME comments are useful
   reverse-engineering hints;
+- large bundles increase download/parse cost, and obfuscation adds size/runtime cost while
+  remaining friction rather than secrecy; the adapter reports size buckets and a heuristic
+  obfuscation-cost tier from the bundle bytes;
 - client-side pricing, discount, entitlement, seat or license decisions can be inspected and
   modified by the visitor. Authoritative decisions and secrets belong on a trusted server you
   control. Minification and obfuscation are not secrecy: bundled JavaScript remains readable and
@@ -86,13 +92,27 @@ inspection happens in memory within the limits below.
 - **HTML static advisories** (bounded tag scan, no browser/network/header inspection)
   - `NREA-WEB-009` (`low`): external `<script src="http(s)://…">` / protocol-relative tags without
     a non-empty `integrity` attribute. SRI presence is checked, not cryptographic validity.
+  - `NREA-WEB-017` (`low`): external `<link rel="stylesheet|preload|modulepreload" href="http(s)://…">`
+    / protocol-relative tags without a non-empty `integrity` attribute.
+  - `NREA-WEB-018` (`low`): cross-origin `<script>`/`<link>` tag with a non-empty `integrity`
+    attribute but no `crossorigin` attribute; cross-origin SRI is only enforced with CORS.
   - `NREA-WEB-010` (`low`): HTML document without a non-empty Content-Security-Policy `<meta>`
-    tag. HTTP response headers are not inspected.
+    tag. Evidence/remediation include static security-header guidance (serve CSP and companion
+    headers from the server/CDN; HTTP response headers are not inspected).
+  - `NREA-WEB-019` (`low`): CSP `<meta>` tag present but containing weak source tokens
+    (`'unsafe-inline'`, `'unsafe-eval'` or wildcard `*`). Static heuristic; policy content is not
+    echoed and HTTP response headers are not inspected.
   - `NREA-WEB-011` (`info`): inline `<script>` block(s) present in HTML (advisory).
 - **Bundled JavaScript classification and markers**
   - Bundle classification: `minified` when the longest line is at least 500 characters, otherwise
     `readable` (empty files are `empty`). Records bytes, SHA-256, line count, maximum line length,
-    whitespace ratio and marker counts.
+    whitespace ratio, marker counts, and derived `size_bucket` (`small` <100 KiB, `medium`
+    <256 KiB, `large` <1 MiB, `very-large` ≥1 MiB) plus a heuristic `obfuscation_cost_tier`
+    (`low`/`moderate`/`high`, derived from the same byte thresholds).
+  - `NREA-WEB-020` (`info`): shipped JavaScript bundle is at least 256 KiB (`large` or
+    `very-large` bucket); evidence reports bytes, KiB, size bucket, obfuscation-cost tier and line
+    shape; remediation suggests splitting/tree-shaking/compression and notes obfuscation is cost,
+    not secrecy.
   - `NREA-WEB-012` (`info`): `eval(` or `new Function(` occurrences (bounded static heuristic,
     never executed).
   - `NREA-WEB-013` (`low`): `debugger` statements.
@@ -130,13 +150,17 @@ inspection happens in memory within the limits below.
 | `NREA-WEB-007` | `medium` | Dev build filename or HMR/React/Vue dev marker content | Marker labels and size |
 | `NREA-WEB-008` | `critical` (PEM/AWS/Stripe) or `high` (Google/GitHub/assignment) | Credential pattern in bounded text | Pattern labels only; value redacted |
 | `NREA-WEB-009` | `low` | External script tag without non-empty `integrity` | Counts of external/no-integrity scripts |
-| `NREA-WEB-010` | `low` | HTML has no non-empty CSP `<meta>` tag | Advisory static check note |
+| `NREA-WEB-017` | `low` | External stylesheet/preload/modulepreload link tag without non-empty `integrity` | Counts of external/no-integrity links |
+| `NREA-WEB-018` | `low` | Cross-origin `integrity` tag without `crossorigin` | Script/link counts; CORS guidance |
+| `NREA-WEB-010` | `low` | HTML has no non-empty CSP `<meta>` tag | Advisory static check note + security-header guidance |
+| `NREA-WEB-019` | `low` | CSP `<meta>` contains `'unsafe-inline'`, `'unsafe-eval'` or wildcard `*` | Weak-token advisory; policy not echoed |
 | `NREA-WEB-011` | `info` | Inline `<script>` block(s) in HTML | Inline block count |
 | `NREA-WEB-012` | `info` | `eval(` / `new Function(` | Occurrence count |
 | `NREA-WEB-013` | `low` | `debugger` statement | Occurrence count |
 | `NREA-WEB-014` | `low` | TODO/FIXME/HACK/XXX/INTERNAL comment | Comment count; text not copied |
 | `NREA-WEB-015` | `info` | Synthetic placeholder `DEMO_ONLY_NOT_A_REAL_SECRET_####` | Fixture verification only |
 | `NREA-WEB-016` | `high` | JavaScript bundle could not be audited (binary/read error/single-target bounds) | Safe reason string; not claimed clean |
+| `NREA-WEB-020` | `info` | Large JavaScript bundle (≥256 KiB) | Bytes, KiB, size bucket, obfuscation-cost tier, line shape |
 | `NREA-WEB-ARCH-001` | `low` | Client-side pricing/entitlement/license heuristic signal | Signal labels only; heuristic disclaimer |
 
 ### CLI and report
@@ -158,8 +182,12 @@ is a NREA-style subset with `schema_version`, `tool`, `generated_utc`, `experime
 `root_label` (basename only), `target_kind` (`release-directory` or `js-bundle`), `limits`, `files`
 (file, JS bundle, source-map, HTML and text counters), `bundles` (per-JS metadata and marker
 counts), `source_maps` (per-map metadata and bounded `sourcesContent` counts/bytes), `html` (per-HTML
-tag/CSP/SRI counts), `findings` (`id`, `rule_id`, `title`, `severity`, `category`, `path`, `origin`,
-`evidence`, `remediation`), `summary`, and `notes`.
+script/link/CSP/SRI/crossorigin counts plus `csp_meta_weak`), `findings` (`id`, `rule_id`, `title`,
+`severity`, `category`, `path`, `origin`, `evidence`, `remediation`), `summary`, and `notes`.
+Bundle records additionally carry `size_bucket` and `obfuscation_cost_tier` derived from `bytes`;
+`html` records additionally carry `external_scripts_missing_crossorigin`, `link_tags`,
+`external_links`, `external_links_without_integrity`, `external_links_missing_crossorigin` and
+`csp_meta_weak`. No new top-level schema fields were added; `schema_version` remains `"1.0"`.
 
 Reported paths are relative to the target and sanitized: backslashes become `/`, drive prefixes
 are stripped, control characters become `?`, `.`/`..` segments are dropped and `:` becomes `_`.
@@ -201,7 +229,9 @@ Recommended CI flow for a web release:
 3. Remove source maps, shipped sources/dev config/docs/tests, `.env`/`.git*`, dev vendor bundles
    and internal comments from the release staging output; configure the bundler to emit production
    builds only and upload source maps privately to access-controlled error monitoring. Move
-   authoritative pricing/entitlement/license logic server-side and add CSP/SRI defenses.
+   authoritative pricing/entitlement/license logic server-side and add CSP/SRI/crossorigin and
+   companion security-header defenses (CSP, HSTS, `X-Content-Type-Options: nosniff`,
+   `Referrer-Policy`).
 
 Core and adapter findings are complementary: on the fixture, core `nrea scan` reports 12 findings
 (5 high, 7 low), while the adapter reports 21 findings (5 high, 7 medium, 6 low, 3 info). Core
@@ -246,12 +276,14 @@ involved; the adapter never executes scanned files. Raw evidence is under
 
 ### Adapter
 
-- Adapter tests: **15 passed, 0 failed** (`benchmarks/raw/web-demo/adapter-test.txt`), covering
-  classifiers/normalization, fixture findings, clean release, sourceMappingURL local/remote/data
-  detection, source-map `sourcesContent`/sections/redaction/bounds, dev markers, secret redaction,
-  architecture positive/negative cases, HTML SRI/CSP/inline checks, dynamic/debugger/TODO
-  heuristics, binary/oversized/skipped handling, text/directory/depth bounds, CLI exit codes and
-  flags, report path hygiene, limit validation and temp cleanup.
+- Adapter tests: **18 passed, 0 failed** (`benchmarks/raw/web-demo/adapter-test.txt`; e2e refreshed
+  after adding 3 tests for link SRI/crossorigin, weak CSP/header guidance and bundle-size /
+  obfuscation-cost reporting). Coverage includes classifiers/normalization,
+  fixture findings, clean release, sourceMappingURL local/remote/data detection, source-map
+  `sourcesContent`/sections/redaction/bounds, dev markers, secret redaction, architecture
+  positive/negative cases, HTML SRI/link/crossorigin/CSP/inline checks, dynamic/debugger/TODO
+  heuristics, bundle-size reporting, binary/oversized/skipped handling, text/directory/depth
+  bounds, CLI exit codes and flags, report path hygiene, limit validation and temp cleanup.
 - Adapter on `fixtures/web-demo/release`: **13 files**, **4 JS bundles** inspected (1 minified,
   3 readable; 2,112 JS bytes), **1/1 source map** inspected, **12 text files** scanned
   (4,115 text bytes), **21 findings** — critical 0, high 5, medium 7, low 6, info 3. Breakdown:
@@ -295,11 +327,17 @@ involved; the adapter never executes scanned files. Raw evidence is under
   only in client bundles can be inspected and bypassed. Treat `NREA-WEB-ARCH-001` as a prompt to
   move authoritative decisions and secrets to a server you control; client checks are UX hints or
   tamper evidence at best.
-- **CSP/SRI guidance is static and advisory.** The adapter checks HTML tags/meta only; it does not
-  fetch pages, inspect HTTP headers, validate SRI hashes, evaluate CSP, or detect scripts injected
-  at runtime. Serve a restrictive CSP header (preferred) or meta tag, avoid inline scripts or use
-  nonces/hashes, and add `integrity` + `crossorigin` to pinned third-party scripts (or self-host
-  reviewed assets). SRI protects only pinned external resources.
+- **CSP/SRI/security-header guidance is static and advisory.** The adapter checks HTML tags/meta
+  only; it does not fetch pages, inspect HTTP headers, validate SRI hashes, evaluate CSP, or
+  detect scripts injected at runtime. Serve a restrictive CSP header (preferred) or meta tag with
+  companion headers (HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`), avoid inline
+  scripts or use nonces/hashes, and add `integrity` + `crossorigin` to pinned third-party scripts
+  and stylesheet/preload/modulepreload links (or self-host reviewed assets). SRI protects only
+  pinned external resources, and cross-origin SRI requires CORS.
+- **Bundle size / obfuscation-cost tiers are heuristic.** `size_bucket` and
+  `obfuscation_cost_tier` are derived only from the measured byte count thresholds (100 KiB /
+  256 KiB / 1 MiB); no obfuscator was run and no runtime/parse cost was measured. A small bundle
+  is not automatically safe, and obfuscation is not secrecy.
 - **Secret patterns.** Credential detection is regex-based and bounded. Encoded, split,
   concatenated, minified-away or runtime-fetched secrets can be missed; test values can produce
   false positives. Matched values are never echoed, but a real secret found by the adapter should
@@ -308,8 +346,9 @@ involved; the adapter never executes scanned files. Raw evidence is under
 - **Path/HTML heuristics.** `README*`, `docs/`, `config/dev.*`, `.git*` and test rules can produce
   false positives (for example a public documentation folder shipped intentionally) and false
   negatives (renamed/embedded files, files above budgets, symlinks skipped, nested `.git`
-  directories skipped). HTML tag parsing is regex-based and bounded (500 script tags, 200 meta
-  tags) and does not handle malformed HTML like a browser.
+  directories skipped). HTML tag parsing is regex-based and bounded (500 script tags, 500 link
+  tags, 200 meta tags) and does not handle malformed HTML like a browser. Link SRI checks apply to
+  remote `stylesheet`, `preload` and `modulepreload` relations; other relations are ignored.
 - **Directory bounds are not fail-closed for skipped JS.** In directory mode, JS files skipped only
   by `maxTextBytes`/`maxTextFiles`/`maxTotalTextBytes` are recorded as `status: "skipped"` with
   counters and notes, not as a high finding; a single-bundle target skipped by bounds, binary JS
@@ -355,7 +394,7 @@ Raw evidence under `benchmarks/raw/web-demo/`:
 
 - `build-idempotence.txt` — deterministic `.env` rebuild and full release tree hash;
 - `fixture-self-test.txt` — 12/12 fixture checks;
-- `adapter-test.txt` — 15/15 `node:test` adapter tests;
+- `adapter-test.txt` - 18/18 `node:test` adapter tests;
 - `adapter-scan.json` / `adapter-scan-output.txt` — fixture release adapter report (21 findings);
 - `bundle-scan.json` / `adapter-bundle-scan-output.txt` — single minified bundle report (4 findings);
 - `clean-scan.json` / `clean-scan-output.txt` — clean temp control report (0 findings, exit 0);

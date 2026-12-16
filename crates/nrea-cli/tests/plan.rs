@@ -1066,3 +1066,215 @@ fn plan_unityfs_adapter_report_maps_all_rules() {
         .unwrap_or("")
         .contains("integrations/unity/scan-unityfs.mjs")));
 }
+
+#[test]
+fn plan_cycle10_tauri_and_il2cpp_reports_map_advisory_actions() {
+    let t = TempDir::new("cycle10");
+    let root = repo_root();
+
+    let tauri = r#"{
+  "schema_version": "1.0",
+  "tool": { "name": "nrea-tauri-adapter", "version": "test" },
+  "generated_utc": "2026-12-16T00:00:00Z",
+  "root_label": "tauri-release",
+  "findings": [
+    { "id": "NREA-TAURI-001:src-tauri/tauri.conf.json", "rule_id": "NREA-TAURI-001", "title": "Synthetic", "severity": "high", "category": "configuration", "path": "src-tauri/tauri.conf.json", "origin": "nrea-tauri-adapter", "evidence": "Synthetic", "remediation": "Disable withGlobalTauri" },
+    { "id": "NREA-TAURI-030:src-tauri/capabilities/default.json", "rule_id": "NREA-TAURI-030", "title": "Synthetic", "severity": "high", "category": "capability", "path": "src-tauri/capabilities/default.json", "origin": "nrea-tauri-adapter", "evidence": "Synthetic", "remediation": "Remove shell permissions" },
+    { "id": "NREA-TAURI-041:frontend/assets/app.ts", "rule_id": "NREA-TAURI-041", "title": "Synthetic", "severity": "high", "category": "exposure", "path": "frontend/assets/app.ts", "origin": "nrea-tauri-adapter", "evidence": "Synthetic", "remediation": "Exclude frontend sources" },
+    { "id": "NREA-TAURI-047:src-tauri/local.env", "rule_id": "NREA-TAURI-047", "title": "Synthetic", "severity": "critical", "category": "secret", "path": "src-tauri/local.env", "origin": "nrea-tauri-adapter", "evidence": "Synthetic placeholder (value redacted)", "remediation": "Remove and rotate" }
+  ],
+  "summary": { "critical": 1, "high": 3, "medium": 0, "low": 0, "info": 0, "total": 4 }
+}"#;
+    let (tauri_plan, tauri_md) = plan_report_deterministic(&t, &root, "tauri", tauri, "standard");
+    assert_eq!(tauri_plan["platform"]["selected"], "tauri");
+    assert_eq!(tauri_plan["platform"]["detected"], "tauri");
+    assert_eq!(tauri_plan["platform"]["source"], "auto");
+    let tauri_actions = tauri_plan["actions"].as_array().unwrap();
+    let has_action = |plan: &Value, rule: &str, category: &str, automated: bool| {
+        plan["actions"].as_array().unwrap().iter().any(|a| {
+            a["category"] == category
+                && a["automated_by_nrea"] == automated
+                && a["rule_ids"].as_array().unwrap().iter().any(|r| r == rule)
+        })
+    };
+    assert!(has_action(
+        &tauri_plan,
+        "NREA-TAURI-001",
+        "build-config",
+        false
+    ));
+    assert!(has_action(
+        &tauri_plan,
+        "NREA-TAURI-030",
+        "build-config",
+        false
+    ));
+    assert!(has_action(&tauri_plan, "NREA-TAURI-041", "remove", false));
+    assert!(has_action(
+        &tauri_plan,
+        "NREA-TAURI-047",
+        "manual-review",
+        false
+    ));
+    assert!(tauri_actions.iter().all(|a| {
+        if a["rule_ids"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r.as_str().unwrap_or("").starts_with("NREA-TAURI-"))
+        {
+            a["automated_by_nrea"] == false
+        } else {
+            true
+        }
+    }));
+    let tauri_cfg = tauri_actions
+        .iter()
+        .find(|a| {
+            a["category"] == "build-config"
+                && a["title"]
+                    .as_str()
+                    .unwrap_or("")
+                    .contains("withGlobalTauri")
+        })
+        .unwrap();
+    assert!(tauri_cfg["command"]
+        .as_str()
+        .unwrap_or("")
+        .contains("integrations/tauri/scan-tauri.mjs"));
+    let tauri_secret = tauri_actions
+        .iter()
+        .find(|a| {
+            a["category"] == "manual-review"
+                && a["priority"] == "P0"
+                && a["rule_ids"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|r| r == "NREA-TAURI-047")
+        })
+        .unwrap();
+    assert_eq!(tauri_secret["automated_by_nrea"], false);
+    assert!(tauri_plan["next_commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c
+            .as_str()
+            .unwrap_or_default()
+            .contains("integrations/tauri/scan-tauri.mjs")));
+    assert!(tauri_plan["limitations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|l| l.as_str().unwrap_or("").contains("Tauri v2 auditing")));
+    assert!(tauri_md.contains("Tauri"));
+
+    let il2cpp = r#"{
+  "schema_version": "1.0",
+  "tool": { "name": "nrea-unity-il2cpp-adapter", "version": "test" },
+  "generated_utc": "2026-12-16T00:00:00Z",
+  "root_label": "il2cpp-release",
+  "findings": [
+    { "id": "NREA-IL2CPP-001:Player_Data/il2cpp_data/Metadata/global-metadata.dat", "rule_id": "NREA-IL2CPP-001", "title": "Synthetic", "severity": "info", "category": "metadata-exposure", "path": "Player_Data/il2cpp_data/Metadata/global-metadata.dat", "origin": "nrea-unity-il2cpp-adapter", "evidence": "Synthetic", "remediation": "Keep authority server-side" },
+    { "id": "NREA-IL2CPP-004:Player_Data/il2cpp_data/Metadata/global-metadata.dat", "rule_id": "NREA-IL2CPP-004", "title": "Synthetic", "severity": "high", "category": "audit-coverage", "path": "Player_Data/il2cpp_data/Metadata/global-metadata.dat", "origin": "nrea-unity-il2cpp-adapter", "evidence": "Synthetic", "remediation": "Re-audit intact metadata" },
+    { "id": "NREA-IL2CPP-005:Player_BackUpThisFolder_ButDontShipItWithYourGame", "rule_id": "NREA-IL2CPP-005", "title": "Synthetic", "severity": "high", "category": "debug-source-exposure", "path": "Player_BackUpThisFolder_ButDontShipItWithYourGame", "origin": "nrea-unity-il2cpp-adapter", "evidence": "Synthetic", "remediation": "Remove backup folder" },
+    { "id": "NREA-IL2CPP-006:Player_Data/Managed", "rule_id": "NREA-IL2CPP-006", "title": "Synthetic", "severity": "medium", "category": "mixed-scripting-layout", "path": "Player_Data/Managed", "origin": "nrea-unity-il2cpp-adapter", "evidence": "Synthetic", "remediation": "Remove leftover managed assemblies" }
+  ],
+  "summary": { "critical": 0, "high": 2, "medium": 1, "low": 0, "info": 1, "total": 4 }
+}"#;
+    let (il2cpp_plan, _) = plan_report_deterministic(&t, &root, "il2cpp", il2cpp, "standard");
+    assert_eq!(il2cpp_plan["platform"]["selected"], "unity");
+    assert_eq!(il2cpp_plan["platform"]["detected"], "unity");
+    assert_eq!(il2cpp_plan["platform"]["source"], "auto");
+    assert!(has_action(
+        &il2cpp_plan,
+        "NREA-IL2CPP-001",
+        "server-isolation",
+        false
+    ));
+    assert!(has_action(
+        &il2cpp_plan,
+        "NREA-IL2CPP-004",
+        "manual-review",
+        false
+    ));
+    assert!(has_action(
+        &il2cpp_plan,
+        "NREA-IL2CPP-005",
+        "strip-debug",
+        false
+    ));
+    assert!(has_action(&il2cpp_plan, "NREA-IL2CPP-006", "remove", false));
+    let il2cpp_actions = il2cpp_plan["actions"].as_array().unwrap();
+    assert!(il2cpp_actions.iter().all(|a| {
+        if a["rule_ids"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r.as_str().unwrap_or("").starts_with("NREA-IL2CPP-"))
+        {
+            a["automated_by_nrea"] == false
+        } else {
+            true
+        }
+    }));
+    assert!(il2cpp_actions.iter().any(|a| {
+        a["category"] == "manual-review"
+            && a["rule_ids"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r == "NREA-IL2CPP-004")
+            && a["command"]
+                .as_str()
+                .unwrap_or("")
+                .contains("integrations/unity/scan-il2cpp.mjs")
+    }));
+    assert!(il2cpp_actions.iter().any(|a| {
+        a["category"] == "manual-review"
+            && a["title"].as_str().unwrap_or("").contains("IL2CPP")
+            && a["command"]
+                .as_str()
+                .unwrap_or("")
+                .contains("integrations/unity/scan-il2cpp.mjs")
+    }));
+    assert!(il2cpp_plan["next_commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c
+            .as_str()
+            .unwrap_or("")
+            .contains("integrations/unity/scan-il2cpp.mjs")));
+    assert!(il2cpp_plan["capabilities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c["detail"]
+            .as_str()
+            .unwrap_or("")
+            .contains("scan-il2cpp.mjs")));
+
+    // Explicit --platform tauri is accepted by the CLI.
+    let scan = t.path.join("tauri-scan.json");
+    write_file(&scan, tauri);
+    let out_json = t.path.join("tauri-explicit.json");
+    let out = run(&[
+        "plan",
+        scan.to_str().unwrap(),
+        "--platform",
+        "tauri",
+        "--json",
+        out_json.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let explicit = load_json(&out_json);
+    assert_eq!(explicit["platform"]["selected"], "tauri");
+    assert_eq!(explicit["platform"]["source"], "explicit");
+}

@@ -5,6 +5,12 @@
 //   * Every listed file exists, matches the recorded size and SHA-256, and no unexpected files
 //     are present (root-level "nrea-*" metadata files are ignored).
 //   * Path traversal / absolute paths in manifest entries are rejected.
+//   * Bounds and symlinks: manifest reads are limited to 16 MiB, signature reads to 1 MiB,
+//     the artifact walk to depth 32 / 20,000 files / 4 GiB total / 2 GiB per file, and
+//     recorded issues to 10,000. Files are hashed in bounded streaming chunks. Symlinks and
+//     reparse points are never followed: a linked/reparse root throws IOException, a linked/
+//     reparse manifest fails as manifest_invalid, a linked/reparse signature fails as
+//     signature_invalid, and linked files/directories encountered by the walk are skipped.
 //   * When nrea-manifest.sig.json is present, its manifest_sha256 and Ed25519 signature are
 //     checked against the canonical manifest bytes (matching nrea verify and the JS/Java/Python
 //     verifiers): serde_json pretty serialization of the Manifest struct with files sorted by
@@ -78,6 +84,14 @@ namespace Nrea.Verifier
 
         private const int MaxJsonDepth = 64;
         private const int MaxPathLength = 4096;
+        private const long MaxManifestBytes = 16L * 1024 * 1024;
+        private const long MaxSignatureBytes = 1024L * 1024;
+        private const int MaxWalkDepth = 32;
+        private const int MaxFiles = 20_000;
+        private const long MaxFileBytes = 2L * 1024 * 1024 * 1024;
+        private const long MaxTotalBytes = 4L * 1024 * 1024 * 1024;
+        private const int MaxIssues = 10_000;
+        private const int HashChunkBytes = 1024 * 1024;
 
         private static readonly UTF8Encoding Utf8NoBom =
             new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
@@ -99,6 +113,20 @@ namespace Nrea.Verifier
         private sealed class ParsedManifest
         {
             public byte[] CanonicalBytes = Array.Empty<byte>();
+        }
+
+        private sealed class WalkState
+        {
+            public readonly List<string> Files = new List<string>();
+            public bool Truncated;
+            public string? TruncationDetail;
+        }
+
+        private sealed class TotalBytesExceededException : Exception
+        {
+            public TotalBytesExceededException(string message) : base(message)
+            {
+            }
         }
 
         private sealed class Utf8ByteComparer : IComparer<string>
@@ -136,8 +164,25 @@ namespace Nrea.Verifier
         {
             if (string.IsNullOrWhiteSpace(artifactDir))
                 throw new ArgumentException("artifact directory is required", nameof(artifactDir));
-            var root = System.IO.Path.GetFullPath(artifactDir);
-            if (!Directory.Exists(root))
+            var root = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(artifactDir));
+            FileAttributes rootAttrs;
+            try
+            {
+                rootAttrs = File.GetAttributes(root);
+            }
+            catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException)
+            {
+                if (HasLinkTarget(root))
+                    throw new IOException("refusing to verify a symlink or reparse point root");
+                throw new DirectoryNotFoundException("artifact directory does not exist: " + artifactDir);
+            }
+            catch (Exception ex)
+            {
+                throw new IOException("cannot stat artifact directory: " + ex.Message, ex);
+            }
+            if ((rootAttrs & FileAttributes.ReparsePoint) != 0 || HasLinkTarget(root))
+                throw new IOException("refusing to verify a symlink or reparse point root");
+            if ((rootAttrs & FileAttributes.Directory) == 0 || !Directory.Exists(root))
                 throw new DirectoryNotFoundException("artifact directory does not exist: " + artifactDir);
 
             var result = new NreaVerificationResult();
@@ -155,20 +200,34 @@ namespace Nrea.Verifier
             }
 
             byte[]? manifestBytes = null;
-            if (!File.Exists(manifestPath))
+            bool manifestStatFailed = false;
+            bool manifestEntryExists = false;
+            try
             {
-                AddIssue(result, "manifest_invalid", ManifestFileName, "manifest file is missing");
+                manifestEntryExists = TryGetEntryExistsNoFollow(manifestPath, out _);
             }
-            else
+            catch (Exception ex)
             {
-                result.ManifestPresent = true;
-                try
+                manifestStatFailed = true;
+                AddIssue(result, "manifest_invalid", ManifestFileName, "cannot stat manifest: " + ex.Message);
+            }
+            if (!manifestStatFailed)
+            {
+                if (!manifestEntryExists)
                 {
-                    manifestBytes = File.ReadAllBytes(manifestPath);
+                    AddIssue(result, "manifest_invalid", ManifestFileName, "manifest file is missing");
                 }
-                catch (Exception ex)
+                else
                 {
-                    AddIssue(result, "manifest_invalid", ManifestFileName, "cannot read manifest: " + ex.Message);
+                    result.ManifestPresent = true;
+                    try
+                    {
+                        manifestBytes = ReadRegularBounded(manifestPath, MaxManifestBytes, "manifest");
+                    }
+                    catch (Exception ex)
+                    {
+                        AddIssue(result, "manifest_invalid", ManifestFileName, "cannot read manifest: " + ex.Message);
+                    }
                 }
             }
 
@@ -179,24 +238,38 @@ namespace Nrea.Verifier
                 parsed = ParseManifest(result, manifestBytes, expected);
             }
             byte[]? canonicalBytes = parsed?.CanonicalBytes;
+            bool walkTruncated = false;
 
             if (result.ManifestOk && parsed != null)
             {
                 result.FilesExpected = expected.Count;
                 var present = new Dictionary<string, KeyValuePair<long, string>>(StringComparer.Ordinal);
-                foreach (var rel in WalkFiles(root))
+                var walk = WalkFiles(root);
+                if (walk.Truncated)
+                {
+                    walkTruncated = true;
+                    AddIssue(result, "verification_incomplete", ".", walk.TruncationDetail ?? "artifact walk was truncated");
+                    result.Notes.Add("Verification walk was truncated by policy limits; result is INCOMPLETE (not verified).");
+                }
+                long totalBytes = 0;
+                foreach (var rel in walk.Files)
                 {
                     var abs = System.IO.Path.Combine(root, rel.Replace('/', System.IO.Path.DirectorySeparatorChar));
                     try
                     {
-                        var info = new FileInfo(abs);
-                        long size = info.Length;
-                        string hash;
-                        using (var stream = File.OpenRead(abs))
+                        var actual = HashFileBounded(abs, MaxFileBytes, MaxTotalBytes - totalBytes);
+                        totalBytes += actual.Size;
+                        present[rel] = new KeyValuePair<long, string>(actual.Size, actual.Sha256);
+                    }
+                    catch (TotalBytesExceededException ex)
+                    {
+                        walkTruncated = true;
+                        AddIssue(result, "verification_incomplete", rel, ex.Message);
+                        if (!result.Notes.Any(n => n.Contains("INCOMPLETE", StringComparison.Ordinal)))
                         {
-                            hash = ToHex(SHA256.HashData(stream));
+                            result.Notes.Add("Verification walk was truncated by policy limits; result is INCOMPLETE (not verified).");
                         }
-                        present[rel] = new KeyValuePair<long, string>(size, hash);
+                        break;
                     }
                     catch (Exception ex)
                     {
@@ -257,6 +330,7 @@ namespace Nrea.Verifier
             result.Ok =
                 result.ManifestPresent &&
                 result.ManifestOk &&
+                !walkTruncated &&
                 result.FilesMissing == 0 &&
                 result.FilesModified == 0 &&
                 result.FilesUnexpected == 0 &&
@@ -668,7 +742,19 @@ namespace Nrea.Verifier
                 AddIssue(result, "signature_invalid", SignatureFileName, trustedError);
             }
 
-            if (!File.Exists(sigPath))
+            bool sigExists;
+            try
+            {
+                sigExists = TryGetEntryExistsNoFollow(sigPath, out _);
+            }
+            catch (Exception ex)
+            {
+                result.SignatureVerified = false;
+                if (trustedHex != null) result.SignatureTrusted = false;
+                AddIssue(result, "signature_invalid", SignatureFileName, "cannot stat signature: " + ex.Message);
+                return;
+            }
+            if (!sigExists)
             {
                 if (trustedHex != null && trustedError == null)
                 {
@@ -695,10 +781,21 @@ namespace Nrea.Verifier
                 return;
             }
 
+            byte[] sigBytes;
+            try
+            {
+                sigBytes = ReadRegularBounded(sigPath, MaxSignatureBytes, "signature");
+            }
+            catch (Exception ex)
+            {
+                FailSignature(result, trustedHex, ex.Message);
+                return;
+            }
+
             JsonDocument doc;
             try
             {
-                doc = ParseJsonStrict(File.ReadAllBytes(sigPath));
+                doc = ParseJsonStrict(sigBytes);
             }
             catch (Exception ex)
             {
@@ -831,16 +928,18 @@ namespace Nrea.Verifier
                 : null;
         }
 
-        private static IEnumerable<string> WalkFiles(string root)
+        private static WalkState WalkFiles(string root)
         {
-            var files = new List<string>();
-            WalkDir(new DirectoryInfo(root), "", true, files);
-            files.Sort(StringComparer.Ordinal);
-            return files;
+            var state = new WalkState();
+            WalkDir(new DirectoryInfo(root), "", true, 0, state);
+            state.Files.Sort(StringComparer.Ordinal);
+            return state;
         }
 
-        private static void WalkDir(DirectoryInfo dir, string relPrefix, bool isRoot, List<string> files)
+        private static void WalkDir(DirectoryInfo dir, string relPrefix, bool isRoot, int depth, WalkState state)
         {
+            if (state.Truncated)
+                return;
             FileSystemInfo[] entries;
             try
             {
@@ -853,19 +952,195 @@ namespace Nrea.Verifier
             Array.Sort(entries, (a, b) => string.CompareOrdinal(a.Name, b.Name));
             foreach (var entry in entries)
             {
+                if (state.Truncated)
+                    return;
                 string rel = relPrefix.Length == 0 ? entry.Name : relPrefix + "/" + entry.Name;
+                if (IsReparseOrSymlink(entry))
+                    continue;
                 if (entry is DirectoryInfo sub)
                 {
                     if (isRoot && sub.Name == ".git") continue;
-                    if ((sub.Attributes & FileAttributes.ReparsePoint) != 0) continue;
-                    WalkDir(sub, rel, false, files);
+                    int nextDepth = depth + 1;
+                    if (nextDepth > MaxWalkDepth)
+                    {
+                        state.Truncated = true;
+                        state.TruncationDetail = "artifact walk exceeded max depth " + MaxWalkDepth;
+                        return;
+                    }
+                    WalkDir(sub, rel, false, nextDepth, state);
                 }
                 else if (entry is FileInfo)
                 {
                     if (IsMetadataFile(rel)) continue;
-                    files.Add(rel);
+                    if (state.Files.Count >= MaxFiles)
+                    {
+                        state.Truncated = true;
+                        state.TruncationDetail = "artifact walk exceeded max files " + MaxFiles;
+                        return;
+                    }
+                    state.Files.Add(rel);
                 }
             }
+        }
+
+        private static bool IsReparseOrSymlink(FileSystemInfo entry)
+        {
+            try
+            {
+                if ((entry.Attributes & FileAttributes.ReparsePoint) != 0)
+                    return true;
+            }
+            catch
+            {
+                return true;
+            }
+            try
+            {
+                if (entry.LinkTarget != null)
+                    return true;
+            }
+            catch
+            {
+                return true;
+            }
+            return false;
+        }
+
+        private static bool HasLinkTarget(string path)
+        {
+            try
+            {
+                if (new FileInfo(path).LinkTarget != null)
+                    return true;
+            }
+            catch
+            {
+                // not a link or cannot stat
+            }
+            try
+            {
+                if (new DirectoryInfo(path).LinkTarget != null)
+                    return true;
+            }
+            catch
+            {
+                // not a link or cannot stat
+            }
+            return false;
+        }
+
+        private static bool TryGetEntryExistsNoFollow(string path, out FileAttributes attributes)
+        {
+            try
+            {
+                attributes = File.GetAttributes(path);
+                return true;
+            }
+            catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException)
+            {
+                if (HasLinkTarget(path))
+                {
+                    attributes = FileAttributes.ReparsePoint;
+                    return true;
+                }
+                attributes = default;
+                return false;
+            }
+        }
+
+        private static byte[] ReadRegularBounded(string path, long maxBytes, string label)
+        {
+            if (!TryGetEntryExistsNoFollow(path, out var attrs))
+                throw new IOException(label + " is missing");
+            if ((attrs & FileAttributes.ReparsePoint) != 0 ||
+                (attrs & FileAttributes.Directory) != 0 ||
+                HasLinkTarget(path))
+            {
+                throw new IOException(label + " is not a regular file");
+            }
+            long length;
+            try
+            {
+                length = new FileInfo(path).Length;
+            }
+            catch (Exception ex)
+            {
+                throw new IOException("cannot stat " + label + ": " + ex.Message);
+            }
+            if (length > maxBytes)
+                throw new IOException(label + " exceeds size limit (" + maxBytes + " bytes)");
+
+            int capacity = (int)Math.Min(length, 64 * 1024);
+            using var buffer = new MemoryStream(capacity);
+            using var stream = new FileStream(
+                path,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read,
+                64 * 1024,
+                FileOptions.SequentialScan);
+            byte[] chunk = new byte[64 * 1024];
+            long total = 0;
+            while (true)
+            {
+                int n = stream.Read(chunk, 0, chunk.Length);
+                if (n <= 0)
+                    break;
+                total += n;
+                if (total > maxBytes)
+                    throw new IOException(label + " exceeds size limit (" + maxBytes + " bytes)");
+                buffer.Write(chunk, 0, n);
+            }
+            return buffer.ToArray();
+        }
+
+        private static (long Size, string Sha256) HashFileBounded(string path, long maxFileBytes, long remainingTotalBytes)
+        {
+            if (!TryGetEntryExistsNoFollow(path, out var attrs))
+                throw new IOException("file is missing");
+            if ((attrs & FileAttributes.ReparsePoint) != 0 ||
+                (attrs & FileAttributes.Directory) != 0 ||
+                HasLinkTarget(path))
+            {
+                throw new IOException("not a regular file");
+            }
+            long length;
+            try
+            {
+                length = new FileInfo(path).Length;
+            }
+            catch (Exception ex)
+            {
+                throw new IOException("cannot stat file: " + ex.Message);
+            }
+            if (length > maxFileBytes)
+                throw new IOException("file exceeds max file bytes " + maxFileBytes);
+            if (length > remainingTotalBytes)
+                throw new TotalBytesExceededException("artifact exceeds max total bytes " + MaxTotalBytes);
+
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            using var stream = new FileStream(
+                path,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read,
+                HashChunkBytes,
+                FileOptions.SequentialScan);
+            byte[] buffer = new byte[HashChunkBytes];
+            long counted = 0;
+            while (true)
+            {
+                int n = stream.Read(buffer, 0, buffer.Length);
+                if (n <= 0)
+                    break;
+                counted += n;
+                if (counted > maxFileBytes)
+                    throw new IOException("file exceeds max file bytes " + maxFileBytes);
+                if (counted > remainingTotalBytes)
+                    throw new TotalBytesExceededException("artifact exceeds max total bytes " + MaxTotalBytes);
+                hash.AppendData(buffer, 0, n);
+            }
+            return (counted, ToHex(hash.GetHashAndReset()));
         }
 
         public static bool IsMetadataFile(string relPath)
@@ -953,6 +1228,8 @@ namespace Nrea.Verifier
 
         private static void AddIssue(NreaVerificationResult result, string kind, string path, string detail)
         {
+            if (result.Issues.Count >= MaxIssues)
+                return;
             result.Issues.Add(new NreaIssue { Kind = kind, Path = path, Detail = detail });
         }
     }

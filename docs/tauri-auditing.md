@@ -70,10 +70,14 @@ dependencies). It accepts a release/source directory or a single config file and
 2. Detects Tauri config files (`tauri.conf.json`, `tauri.conf.json5`, `Tauri.toml`, platform-specific
    `tauri.{linux,windows,macos,android,ios}.conf.json` / `tauri.{platform}.toml`) and capability
    files under `capabilities/`.
-3. Parses JSON configs/capabilities bounded and fail-closed. Platform-specific JSON overlays are
-   merged with their sibling `tauri.conf.json` using RFC 7396 JSON Merge Patch and only
-   overlay-introduced findings are reported. JSON5 and TOML files are detected but not parsed: they
-   produce a medium `NREA-TAURI-017`/`NREA-TAURI-036` finding and a note (never silently clean).
+3. Parses JSON configs/capabilities bounded and fail-closed. Configuration parsing is capped by
+   config count (`--max-configs`) and aggregate parsed bytes (`--max-total-config-bytes`) as well as
+   per-file bytes (`--max-config-bytes`); skipped configurations produce a high fail-closed
+   `NREA-TAURI-016` finding, counters and a note (never silently clean), and only base config values
+   are retained for platform overlay merging. Platform-specific JSON overlays are merged with their
+   sibling `tauri.conf.json` using RFC 7396 JSON Merge Patch and only overlay-introduced findings are
+   reported. JSON5 and TOML files are detected but not parsed: they produce a medium
+   `NREA-TAURI-017`/`NREA-TAURI-036` finding and a note (never silently clean).
 4. Applies configuration, capability and shipped-exposure rules (table below).
 5. Extracts text-like files **in memory only** within limits and scans for credential/private-key
    patterns and the synthetic fixture marker. Matched values are redacted and never written to the
@@ -94,6 +98,8 @@ node integrations/tauri/scan-tauri.mjs <release-dir|config-file> [options]
   --max-files <n>                  default 5000
   --max-search-depth <n>           default 8
   --max-config-bytes <n>           default 262144 (256 KiB per config/capability JSON)
+  --max-configs <n>                default 64 (Tauri configuration files parsed)
+  --max-total-config-bytes <n>     default 1048576 (1 MiB aggregate config JSON parsed per target)
   --max-capabilities <n>           default 64
   --max-text-files <n>             default 300
   --max-text-bytes <n>             default 524288 (512 KiB per text file)
@@ -125,7 +131,7 @@ Configuration rules (path is the config file):
 | `NREA-TAURI-013` | low | `build.devUrl` present (advisory; host/scheme only reported, URL value not echoed) |
 | `NREA-TAURI-014` | low | `app.security.freezePrototype` is not `true` (prototype-pollution hardening disabled) |
 | `NREA-TAURI-015` | low | Identifier is default `com.tauri.dev` or missing/invalid reverse-domain format |
-| `NREA-TAURI-016` | high | Config JSON unreadable, malformed, non-object, or exceeds `--max-config-bytes` (fail-closed) |
+| `NREA-TAURI-016` | high | Config JSON unreadable, malformed, non-object, exceeds `--max-config-bytes`, or skipped because `--max-configs`/`--max-total-config-bytes` was reached (fail-closed) |
 | `NREA-TAURI-017` | medium | Config is JSON5/TOML (detected, not parsed by this adapter; fail-closed note) |
 | `NREA-TAURI-018` | low | `build.frontendDist` is a remote `http(s)://` URL (advisory; host/scheme only) |
 
@@ -166,9 +172,14 @@ causes a gate failure at the default threshold. Rule-number gaps are intentional
 
 - Files: at most `--max-files` (5000) files are audited; additional files are not inspected and a note
   records truncation. `.git`, `node_modules`, and symlinks are skipped with notes.
-- Config/capabilities: read fully only up to `--max-config-bytes` (256 KiB each), JSON only. Malformed,
-  unreadable, oversized, or non-object files produce high `NREA-TAURI-016`/`037` findings and notes;
-  they are never treated as clean. JSON5/TOML produce medium findings and notes.
+- Config/capabilities: read fully only up to `--max-config-bytes` (256 KiB each), JSON only.
+  Configuration parsing also stops at `--max-configs` (64 config files) and
+  `--max-total-config-bytes` (1 MiB of successfully parsed config JSON per target); skipped configs
+  are reported with a high fail-closed `NREA-TAURI-016` finding, `configs_truncated: true`,
+  `configs_skipped_limit`/`configs_skipped_byte_budget` counters, and a note. Only sibling base config
+  values needed for overlay merging are retained in memory during the scan. Malformed, unreadable,
+  oversized, or non-object files produce high `NREA-TAURI-016`/`037` findings and notes; they are
+  never treated as clean. JSON5/TOML produce medium findings and notes.
 - Text: at most `--max-text-files` (300) files, `--max-text-bytes` (512 KiB) per file, and
   `--max-total-text-bytes` (4 MiB) per target. Files exceeding size are skipped before reading; files
   with NUL bytes in the first 8 KiB are skipped as binary; read errors are counted. Skips are recorded
@@ -235,7 +246,7 @@ Core insecure findings by rule: `NREA-MAP-001` 1, `NREA-SRC-001` 2, `NREA-CFG-00
 core scanner covers generic shipped artifacts while the Tauri adapter adds Tauri config/capability
 checks and keys/capability analysis.
 
-Tests: fixture self-test `6/6` pass (`fixtures/tauri-demo/test-fixture.mjs`); adapter suite `16/16`
+Tests: fixture self-test `6/6` pass (`fixtures/tauri-demo/test-fixture.mjs`); adapter suite `17/17`
 pass (`integrations/tauri/scan-tauri.test.mjs`). Evidence hygiene verified no local drive/user/temp/
 repo absolute paths and no secret placeholder values in the 12 evidence files.
 
@@ -261,8 +272,9 @@ repo absolute paths and no secret placeholder values in the 12 evidence files.
   new/changed findings are reported; base-config findings remain reported even if an overlay would
   mitigate them on one platform. Overlays without a sibling base config are analyzed standalone.
 - **Single-file target.** Scanning a single config file does not scan sibling capability files.
-- **Bounds.** Files above limits are skipped and noted; a hostile or huge tree may be partially
-  inspected. Text scanning uses fixed patterns and can miss encoded/obfuscated secrets.
+- **Bounds.** Files, configs and text above limits are skipped and noted (config truncation is also a
+  high fail-closed finding); a hostile or huge tree may be partially inspected. Text scanning uses
+  fixed patterns and can miss encoded/obfuscated secrets.
 - **The Tauri WebView still exposes frontend code.** HTML/CSS/JavaScript shipped to the WebView is
   always readable and modifiable by users. Obfuscation/minification is not protection. Keep secrets,
   signing keys, and authoritative logic (pricing, licensing, entitlements) on a trusted server, and

@@ -2,13 +2,13 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.5.0"
+    "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T18:40:33Z",
+  "generated_utc": "2026-12-16T19:31:00Z",
   "artifact_label": "electron-hardened",
   "artifact_files": 1,
-  "artifact_bytes": 329,
-  "artifact_sha256": "e0415f9123801a722fce1982a16a6145e76a1ddcb6c5d896721c00dd0d9306cc",
+  "artifact_bytes": 322,
+  "artifact_sha256": "c518170392d15fdd5b2698fc6ec5827614281368f500c43bb653b6d0f7972c57",
   "functional": {
     "command": "node scan-fuses.mjs electron-hardened.exe --json bench-report-hardened.json --fail-on none",
     "runs": 10,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
-      114,
-      100,
-      185,
-      110,
-      161,
-      148,
-      154,
-      159,
-      134,
-      195
+      76,
+      75,
+      81,
+      81,
+      98,
+      106,
+      109,
+      147,
+      145,
+      113
     ],
-    "min_ms": 100,
-    "median_ms": 154,
-    "max_ms": 195,
+    "min_ms": 75,
+    "median_ms": 106,
+    "max_ms": 147,
     "measurement": "MEASURED"
   },
-  "startup_ms": 100.0,
+  "startup_ms": 75.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 54604,
+  "memory_peak_kb": 53668,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

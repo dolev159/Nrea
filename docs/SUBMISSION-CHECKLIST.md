@@ -139,7 +139,7 @@ Official submission materials required:
 
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
       voiceover is prohibited. Script: `docs/demo-video-script.md` (updated to reflect measured
-      Nexus Auto LLM runs, honest limits, v0.3.0 release and server-side authority).
+      Nexus Auto LLM runs, honest limits, v0.7.0 release and server-side authority).
 - [ ] **Final project overview / submission write-up** — NOT DONE in HackerSquad. Draft material
       exists in `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval
       required before posting anywhere).
@@ -149,11 +149,11 @@ Official submission materials required:
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
       final submission commit (the checked-in evidence was generated 2026-12-16 19:25 UTC and
       committed on `feat/protection-cycle10`/main).
-- [x] **v0.3.0 tag / release verification** — DONE: version bumped to `0.3.0` (`ce950a2`), CI green,
-      tag pushed, release workflow 49841739667 green, live assets + SHA-256 verified by
-      `scripts/verify-release.ps1`/`.sh` (Windows/Linux smoke `nrea 0.3.0`); documented in
-      `docs/release-candidate.md` and `docs/release-verification.md`. Cycle 6/7 changes remain
-      untagged on development branches pending a later release.
+- [x] **v0.7.0 tag / release verification** — DONE: version bumped to `0.7.0` (`3c465f9`), CI
+      green, tag pushed, release workflow 49883501720 green, live assets + SHA-256 verified by
+      `scripts/verify-release.ps1` (Windows smoke `nrea 0.7.0`); v0.6.0 also verified live at
+      `3448081` (workflow 49877182599); documented in `docs/release-candidate.md` and
+      `docs/release-verification.md`.
 - [ ] **HackerSquad submission** — NOT DONE. Submit before Mon Dec 21, 2026, 07:59 UTC with the
       public repo, demo video, track Indie, coding agent OpenCode + Nexus Auto, AI disclosure and
       private Nexus proof.

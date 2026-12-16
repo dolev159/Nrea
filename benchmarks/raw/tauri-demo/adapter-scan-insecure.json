@@ -4,7 +4,7 @@
     "name": "nrea-tauri-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T18:56:06Z",
+  "generated_utc": "2026-12-16T19:33:43Z",
   "experimental": true,
   "root_label": "insecure",
   "target_kind": "tauri-project",
@@ -13,6 +13,8 @@
     "maxFiles": 5000,
     "maxSearchDepth": 8,
     "maxConfigBytes": 262144,
+    "maxConfigs": 64,
+    "maxTotalConfigBytes": 1048576,
     "maxCapabilities": 64,
     "maxTextFiles": 300,
     "maxTextBytes": 524288,
@@ -21,14 +23,18 @@
   "files_found": 18,
   "files_audited": 18,
   "files_truncated": false,
-  "bytes_audited": 5808,
+  "bytes_audited": 5988,
   "configs_found": 2,
   "configs_parsed": 2,
+  "configs_truncated": false,
+  "configs_skipped_limit": 0,
+  "configs_skipped_byte_budget": 0,
+  "config_bytes_parsed": 1199,
   "capabilities_found": 1,
   "capabilities_parsed": 1,
   "text": {
     "files_scanned": 16,
-    "bytes_scanned": 5565,
+    "bytes_scanned": 5738,
     "skipped_size_limit": 0,
     "skipped_file_budget": 0,
     "skipped_byte_budget": 0,
@@ -96,7 +102,7 @@
       "category": "exposure",
       "path": "frontend/assets/app.ts",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=453 bytes; extension=.ts",
+      "evidence": "size=464 bytes; extension=.ts",
       "remediation": "Ship only transpiled/minified built assets; exclude .ts/.tsx/.jsx/.vue/.svelte sources from frontendDist and bundle resources."
     },
     {
@@ -107,7 +113,7 @@
       "category": "exposure",
       "path": "frontend/config/dev.json",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=209 bytes; dev/env-like file name",
+      "evidence": "size=215 bytes; dev/env-like file name",
       "remediation": "Remove .env-like and dev config files from release trees and bundle resources; inject configuration at runtime or build time from CI secrets."
     },
     {
@@ -129,7 +135,7 @@
       "category": "exposure",
       "path": "frontend/debug/app.pdb",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=84 bytes; debug symbol extension/path",
+      "evidence": "size=85 bytes; debug symbol extension/path",
       "remediation": "Strip debug symbols and exclude .pdb/.debug/.dSYM artifacts from release distributions."
     },
     {
@@ -140,7 +146,7 @@
       "category": "exposure",
       "path": "frontend/docs/dev-notes.md",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=261 bytes; internal doc path/name",
+      "evidence": "size=267 bytes; internal doc path/name",
       "remediation": "Exclude internal notes and docs from frontendDist and bundle resources."
     },
     {
@@ -151,7 +157,7 @@
       "category": "exposure",
       "path": "frontend/internal/roadmap-internal.md",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=116 bytes; internal doc path/name",
+      "evidence": "size=119 bytes; internal doc path/name",
       "remediation": "Exclude internal notes and docs from frontendDist and bundle resources."
     },
     {
@@ -228,7 +234,7 @@
       "category": "exposure",
       "path": "src-tauri/Cargo.lock",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=159 bytes; Cargo manifest/lockfile",
+      "evidence": "size=165 bytes; Cargo manifest/lockfile",
       "remediation": "Exclude Cargo.toml/Cargo.lock and src-tauri from release artifacts."
     },
     {
@@ -239,7 +245,7 @@
       "category": "exposure",
       "path": "src-tauri/Cargo.toml",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=373 bytes; Cargo manifest/lockfile",
+      "evidence": "size=386 bytes; Cargo manifest/lockfile",
       "remediation": "Exclude Cargo.toml/Cargo.lock and src-tauri from release artifacts."
     },
     {
@@ -261,7 +267,7 @@
       "category": "secret",
       "path": "src-tauri/keys/updater-signing-key.placeholder",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=405 bytes; key-like file name (content not echoed)",
+      "evidence": "size=412 bytes; key-like file name (content not echoed)",
       "remediation": "Remove key material from release trees and rotate affected keys; keep updater signing keys outside the repository and build output."
     },
     {
@@ -283,7 +289,7 @@
       "category": "exposure",
       "path": "src-tauri/local.env",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=246 bytes; dev/env-like file name",
+      "evidence": "size=251 bytes; dev/env-like file name",
       "remediation": "Remove .env-like and dev config files from release trees and bundle resources; inject configuration at runtime or build time from CI secrets."
     },
     {
@@ -316,7 +322,7 @@
       "category": "exposure",
       "path": "src-tauri/src/main.rs",
       "origin": "nrea-tauri-adapter",
-      "evidence": "size=356 bytes; Rust .rs source",
+      "evidence": "size=364 bytes; Rust .rs source",
       "remediation": "Do not ship src-tauri sources in release artifacts; publish only compiled binaries and installer bundles."
     },
     {

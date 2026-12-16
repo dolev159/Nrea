@@ -48,11 +48,26 @@ Fields and fixed order (Rust struct `Manifest`):
   segments, trailing dots/spaces and Windows reserved device names.
 - Root-level files whose name starts with `nrea-` are metadata and excluded
   from the file walk (`is_metadata_file`); a root `.git` directory is skipped.
-- Symlinks/reparse points are not followed (matching `nrea-core` `walk`): linked
-  directories/files are skipped by the walk, and symlinked `nrea-manifest.json` /
-  `nrea-manifest.sig.json` fail closed. The JS verifier bounds manifest (16 MiB),
-  signature (64 KiB), file count (100,000), per-file (2 GiB) and total (16 GiB)
-  sizes, hashes files in 1 MiB streaming chunks, and caps recorded issues (10,000).
+- Symlinks/reparse points are never followed. Linked/reparse files and
+  directories encountered by the walk are skipped (so a listed file replaced by
+  a link is reported missing). A symlinked/reparse `nrea-manifest.json` fails as
+  `manifest_invalid` in all four verifiers; a symlinked/reparse
+  `nrea-manifest.sig.json` fails closed as `signature_invalid` in Java, Python
+  and .NET, while the JS verifier treats a non-regular signature file as absent
+  (so `--require-signature` fails with `unsigned`; without it JS records an
+  integrity-only note). Java, Python and .NET reject a symlinked/reparse artifact
+  root with an IO error; JS resolves the root via `statSync`. Link checks happen
+  before opening/reading (Java also passes `NOFOLLOW_LINKS` to its open calls),
+  leaving a check-then-open TOCTOU window, most notably in JS, Python and .NET.
+- Bounds: JS limits the manifest to 16 MiB, signature to 64 KiB, walk to 100,000
+  files, 2 GiB per file and 16 GiB total, hashes files in 1 MiB streaming chunks,
+  caps recorded issues at 10,000 and has no walk-depth cap (an over-limit walk
+  becomes `manifest_invalid`). Java, Python and .NET limit the manifest to
+  16 MiB, signature to 1 MiB, walk depth to 32, files to 20,000, total bytes to
+  4 GiB and recorded issues to 10,000, and stream file hashing; .NET also
+  enforces a 2 GiB per-file bound and hashes in 1 MiB chunks. Exceeding the
+  walk/total bounds in Java, Python or .NET adds a `verification_incomplete`
+  issue and INCOMPLETE note and forces `ok = false`.
 
 ### Canonical bytes signed by NREA
 
@@ -234,25 +249,27 @@ a callback.
 `files_modified`, `files_unexpected`, `issues` (`kind`, `path`, `detail`) and
 `notes`. Issue kinds: `manifest_invalid`, `missing`, `modified`, `unexpected`,
 `signature_invalid`, `unsigned` (plus `verification_incomplete` when the bounded
-walk is truncated; `.NET` adds `signature_unverifiable`). Java/Python walk
-bounds: depth 32, 20,000 files, 4 GiB total; manifest read limit 16 MiB;
-signature read limit 1 MiB.
+walk/total is truncated; `.NET` adds `signature_unverifiable`). Java/Python/.NET
+bounds: manifest read limit 16 MiB, signature read limit 1 MiB, walk depth 32,
+20,000 files, 4 GiB total, 10,000 recorded issues; .NET also enforces 2 GiB per
+file. JS bounds differ as listed above.
 
 ## Measured test results (2026-12-16 UTC, MEASURED on Windows)
 
-Environment: Windows 10.0.19045 x64; `nrea 0.6.0` (`target/release/nrea.exe`);
+Environment: Windows 10.0.19045 x64; `nrea 0.7.0` (`target/release/nrea.exe`);
 OpenJDK/Temurin 21.0.10 (`javac 21.0.10`); Python 3.12.10; `cryptography`
 48.0.1; Node v24.14.1; .NET SDK 10.0.300. Every fixture and keypair was
 throwaway and created in a temporary directory, then removed. Raw sanitized
 evidence is in `benchmarks/raw/sdk-verifiers/` (`summary.json`, `summary.txt`,
 per-suite logs, including `dotnet-selftest.log`); `summary.json` records
-`generated_utc: 2026-12-16T19:12:08Z`, overall `PASS`.
+`generated_utc: 2026-12-16T19:35:37Z`, overall `PASS` (including the R10-2
+.NET bounds/symlink self-test updates).
 
 | Suite | Result | Count |
 | --- | --- | --- |
 | JavaScript (`node --test integrations/javascript/verify-manifest.test.mjs`) | PASS | 18 passed, 0 failed, 1 skipped (file symlink EPERM on Windows) |
 | .NET demo (`integrations/dotnet/NreaVerifierDemo/test-demo.ps1`) | PASS | 6 passed, 0 failed |
-| .NET self-test (`integrations/dotnet/NreaVerifierSelfTest`) | PASS | 15 passed, 0 failed |
+| .NET self-test (`integrations/dotnet/NreaVerifierSelfTest`) | PASS | 19 passed, 0 failed, 1 skipped (file symlink privilege unavailable on Windows; directory-junction reparse tests passed) |
 | Java (`NreaVerifierSelfTest`) | PASS | 19 passed, 0 failed |
 | Python (`unittest`, 16 tests) | PASS | 16 passed, 0 failed |
 | Cross-language CLI matrix (JS/Java/Python on shared signed fixture) | PASS | 3/3: valid exit 0 + trusted true; tampered exit 1 + ok false |
@@ -283,7 +300,11 @@ traversal/absolute/backslash/colon/reserved-name/trailing-dot-space entries
 rejected; modified/missing/unexpected files with root `nrea-*` metadata ignored;
 invalid manifest fields, duplicate keys, float counts, malformed JSON and
 unpaired surrogates rejected; unsigned artifact with/without
-`--require-signature`. Java and Python suites cover valid signed artifact
+`--require-signature`; oversized manifest/signature rejection; linked/reparse
+directories, manifest/signature/artifact entries and linked roots (with the
+file-symlink test skipping gracefully where Windows denies symlink privilege);
+bounded walk depth (32) and file count (20,000); and the 10,000-issue cap.
+Java and Python suites cover valid signed artifact
 including non-ASCII paths, canonical bytes equal written manifest, trusted key
 as hex and JSON file, untrusted-key note, modified/missing/unexpected files,
 ignored root `nrea-*` metadata, wrong key, tampered signature, reformatted
@@ -320,6 +341,13 @@ key material, no long hex strings).
 - **Strict paths.** JavaScript, .NET, Java and Python reject colons anywhere,
   trailing dots/spaces and Windows reserved names in manifest paths for
   cross-platform safety; manifests generated by NREA never contain such paths.
+- **Bounds and link checks are check-then-open.** JS, Python and .NET check file
+  type/size before opening/reading without an OS-level no-follow open flag (Java
+  additionally opens with `NOFOLLOW_LINKS`), so a concurrent path swap between
+  check and open remains a residual TOCTOU window. Symlink-creation tests skip
+  where the OS denies the privilege (for example Windows without symlink
+  privilege); directory-junction/reparse tests exercise the link-skipping and
+  rejection paths on those hosts.
 - **Unknown JSON fields** in the manifest or signature envelope are ignored by
   all four verifiers (matching serde_json's default for unknown fields);
   duplicate JSON keys are rejected by the strict parsers in JavaScript, .NET,

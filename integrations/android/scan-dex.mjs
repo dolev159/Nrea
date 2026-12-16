@@ -199,6 +199,21 @@ function parseStringData(buffer, offset, fileSize, maxStringBytes) {
   };
 }
 
+// Fixed, redacted labels for Kotlin metadata marker detection. Detection
+// piggybacks on the bounded string-table scan (no extra buffer pass, no
+// annotation payload decoding, no bytecode disassembly or decompilation).
+function kotlinMetadataLabels(text, isTypeDescriptor) {
+  const labels = [];
+  if (text === "kotlin.Metadata") labels.push("string:kotlin.Metadata");
+  if (text === "Lkotlin/Metadata;") {
+    labels.push("string:Lkotlin/Metadata;");
+    if (isTypeDescriptor) labels.push("type:Lkotlin/Metadata;");
+  } else if (text.includes("Lkotlin/Metadata;")) {
+    labels.push("string:Lkotlin/Metadata;");
+  }
+  return labels;
+}
+
 // Parse a DEX buffer in memory. Returns metadata-only records; throws
 // DexFormatError for malformed/unsupported/truncated DEX files.
 export function parseDexBuffer(buffer, options = {}) {
@@ -287,11 +302,16 @@ export function parseDexBuffer(buffer, options = {}) {
     }
     stringOffsets[i] = off;
   }
+  // Mark string_ids indexes that are referenced as type descriptors so the
+  // bounded string scan can tell type-table presence from string-table presence
+  // without reading any string twice or spending extra budget.
+  const typeDescriptorIndexes = new Uint8Array(stringIdsSize);
   for (let i = 0; i < typeIdsSize; i += 1) {
     const descriptorIdx = buffer.readUInt32LE(typeIdsOff + i * 4);
     if (descriptorIdx >= stringIdsSize) {
       throw new DexFormatError("type_id_item descriptor index is out of range");
     }
+    typeDescriptorIndexes[descriptorIdx] = 1;
   }
   for (let i = 0; i < protoIdsSize; i += 1) {
     const at = protoIdsOff + i * 12;
@@ -446,6 +466,11 @@ export function parseDexBuffer(buffer, options = {}) {
   let stringsSkippedOversized = 0;
   let totalStringBytes = 0;
   let kotlinMetadata = false;
+  let kotlinMetadataInStringTable = false;
+  let kotlinMetadataInTypeTable = false;
+  let kotlinMetadataMarkerCount = 0;
+  const kotlinMetadataMarkers = [];
+  const kotlinMetadataMarkerSet = new Set();
   let absolutePathCount = 0;
   const absolutePaths = [];
   const absolutePathSet = new Set();
@@ -490,8 +515,19 @@ export function parseDexBuffer(buffer, options = {}) {
       }
     }
 
-    if (text === "kotlin.Metadata" || text === "Lkotlin/Metadata;" || text.includes("Lkotlin/Metadata;")) {
+    const markerLabels = kotlinMetadataLabels(text, typeDescriptorIndexes[i] === 1);
+    if (markerLabels.length > 0) {
       kotlinMetadata = true;
+      kotlinMetadataInStringTable = true;
+      kotlinMetadataMarkerCount += 1;
+      if (markerLabels.includes("type:Lkotlin/Metadata;")) kotlinMetadataInTypeTable = true;
+      for (const label of markerLabels) {
+        if (kotlinMetadataMarkerSet.has(label)) continue;
+        kotlinMetadataMarkerSet.add(label);
+        if (kotlinMetadataMarkers.length < limits.maxDexReportedItems) {
+          kotlinMetadataMarkers.push(label);
+        }
+      }
     }
 
     for (const match of findAbsolutePaths(text)) {
@@ -538,6 +574,10 @@ export function parseDexBuffer(buffer, options = {}) {
     absolute_paths: absolutePaths,
     absolute_paths_truncated: absolutePathsTruncated,
     kotlin_metadata: kotlinMetadata,
+    kotlin_metadata_in_string_table: kotlinMetadataInStringTable,
+    kotlin_metadata_in_type_table: kotlinMetadataInTypeTable,
+    kotlin_metadata_marker_count: kotlinMetadataMarkerCount,
+    kotlin_metadata_markers: kotlinMetadataMarkers,
     limited_reasons: limitedReasons,
     complete: limitedReasons.length === 0
   };

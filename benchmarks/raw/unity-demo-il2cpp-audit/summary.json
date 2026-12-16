@@ -2,7 +2,7 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic Unity IL2CPP metadata/layout fixture; adapter is experimental; no real Unity Editor/runtime IL2CPP build, real GameAssembly binary, real debug symbol or real Unity asset was inspected by this adapter. Fixture metadata and placeholder files are first-party synthetic data.",
-    "generated_utc":  "2026-12-16T18:53:14Z",
+    "generated_utc":  "2026-12-16T19:33:46Z",
     "fixture_files":  [
                           {
                               "file":  "clean/Demo_Data/boot.config",
@@ -89,7 +89,7 @@
                               "file":  "fixtures/unity-demo/il2cpp/test-fixture.mjs"
                           },
     "adapter_tests":  {
-                          "passed":  20,
+                          "passed":  21,
                           "failed":  0,
                           "file":  "integrations/unity/scan-il2cpp.test.mjs"
                       },
@@ -386,7 +386,7 @@
                                   },
     "core_scan_fixture_dir":  {
                                   "tool":  "nrea",
-                                  "version":  "0.5.0",
+                                  "version":  "0.7.0",
                                   "profile":  "standard",
                                   "root_label":  "clean",
                                   "files_scanned":  5,

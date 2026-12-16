@@ -564,9 +564,15 @@ test("CLI exit codes, report writing and usage errors", async () => {
   const help = captureIo();
   assert.equal(await runCli(["--help"], help.io), 0);
   assert.match(help.out.stdout, /Usage: node scan-tauri\.mjs/);
+  assert.match(help.out.stdout, /--max-configs/);
+  assert.match(help.out.stdout, /--max-total-config-bytes/);
 
   const badLimit = captureIo();
   assert.equal(await runCli([HARDENED_FIXTURE, "--max-files", "0"], badLimit.io), 2);
+  const badConfigLimit = captureIo();
+  assert.equal(await runCli([HARDENED_FIXTURE, "--max-configs", "0"], badConfigLimit.io), 2);
+  const badTotalConfigLimit = captureIo();
+  assert.equal(await runCli([HARDENED_FIXTURE, "--max-total-config-bytes", "abc"], badTotalConfigLimit.io), 2);
   const badLimitText = captureIo();
   assert.equal(await runCli([HARDENED_FIXTURE, "--max-text-bytes", "abc"], badLimitText.io), 2);
   await assert.rejects(() => scanTauri(HARDENED_FIXTURE, { limits: { maxFiles: 0 } }), /invalid limit/);
@@ -623,6 +629,95 @@ test("single config file target and platform overlay merge", async () => {
   assert.equal(byRule(overlay, "NREA-TAURI-002").length, 1);
   assert.equal(byRule(overlay, "NREA-TAURI-002")[0].path, "src-tauri/tauri.linux.conf.json");
   assert.ok(overlay.notes.some((note) => /merged with/i.test(note)));
+});
+
+test("config count and aggregate byte limits bound parsing and fail closed honestly", async () => {
+  const manyDir = makeCaseDir();
+  const cleanConfig = `${JSON.stringify({
+    identifier: "com.example.many",
+    app: { security: { csp: "'self'", freezePrototype: true } }
+  })}\n`;
+  const manyFiles = {};
+  for (let i = 0; i < 70; i += 1) {
+    manyFiles[`src-tauri/pkg-${String(i).padStart(2, "0")}/tauri.conf.json`] = cleanConfig;
+  }
+  writeFiles(manyDir, manyFiles);
+  writeFileSync(
+    path.join(manyDir, "src-tauri", "pkg-10", "tauri.conf.json"),
+    `${JSON.stringify({ identifier: "com.example.skipped", app: { withGlobalTauri: true } })}\n`
+  );
+
+  const capped = await scanTauri(manyDir, { limits: { maxConfigs: 5 } });
+  assert.equal(capped.configs_found, 70);
+  assert.equal(capped.configs_parsed, 5);
+  assert.equal(capped.configs_truncated, true);
+  assert.equal(capped.configs_skipped_limit, 65);
+  assert.equal(capped.configs_skipped_byte_budget, 0);
+  assert.equal(capped.configs.length, 5);
+  assert.deepEqual(
+    capped.configs.map((entry) => entry.path),
+    [0, 1, 2, 3, 4].map((i) => `src-tauri/pkg-${String(i).padStart(2, "0")}/tauri.conf.json`)
+  );
+  assert.equal(byRule(capped, "NREA-TAURI-001").length, 0);
+  const limitFinding = byRule(capped, "NREA-TAURI-016")[0];
+  assert.equal(limitFinding.severity, "high");
+  assert.match(limitFinding.evidence, /--max-configs 5/);
+  assert.ok(capped.notes.some((note) => /config limit reached/i.test(note)));
+  const cappedAgain = await scanTauri(manyDir, { limits: { maxConfigs: 5 } });
+  assert.deepEqual(capped.configs, cappedAgain.configs);
+  assert.deepEqual(capped.findings, cappedAgain.findings);
+
+  const defaultCapped = await scanTauri(manyDir);
+  assert.equal(defaultCapped.configs_found, 70);
+  assert.equal(defaultCapped.configs_parsed, DEFAULT_LIMITS.maxConfigs);
+  assert.equal(defaultCapped.configs_truncated, true);
+  assert.equal(defaultCapped.configs_skipped_limit, 70 - DEFAULT_LIMITS.maxConfigs);
+  assert.equal(defaultCapped.configs.length, DEFAULT_LIMITS.maxConfigs);
+  assert.equal(byRule(defaultCapped, "NREA-TAURI-016")[0].severity, "high");
+
+  const byteDir = makeCaseDir();
+  const byteFiles = {};
+  for (let i = 0; i < 6; i += 1) {
+    byteFiles[`src-tauri/b-${i}/tauri.conf.json`] = `${JSON.stringify({
+      identifier: `com.example.bytes${i}`,
+      app: { security: { csp: "'self'", freezePrototype: true } },
+      padding: "x".repeat(200)
+    })}\n`;
+  }
+  writeFiles(byteDir, byteFiles);
+  const perConfigBytes = Buffer.byteLength(byteFiles["src-tauri/b-0/tauri.conf.json"]);
+  const totalLimit = perConfigBytes * 2 + 1;
+  const byteCapped = await scanTauri(byteDir, {
+    limits: { maxConfigBytes: 1024, maxTotalConfigBytes: totalLimit }
+  });
+  assert.equal(byteCapped.configs_found, 6);
+  assert.equal(byteCapped.configs_parsed, 2);
+  assert.equal(byteCapped.configs_truncated, true);
+  assert.equal(byteCapped.configs_skipped_byte_budget, 4);
+  assert.equal(byteCapped.config_bytes_parsed, perConfigBytes * 2);
+  assert.ok(byteCapped.config_bytes_parsed <= totalLimit);
+  assert.equal(byteCapped.configs.length, 2);
+  const byteFinding = byRule(byteCapped, "NREA-TAURI-016")[0];
+  assert.equal(byteFinding.severity, "high");
+  assert.match(byteFinding.evidence, /--max-total-config-bytes/);
+  assert.ok(byteCapped.notes.some((note) => /config total byte limit reached/i.test(note)));
+
+  const cliReportPath = path.join(TEMP_ROOT, "config-limit-report.json");
+  const cli = captureIo();
+  assert.equal(
+    await runCli(
+      [manyDir, "--json", cliReportPath, "--max-configs", "3", "--max-total-config-bytes", "100000", "--fail-on", "none"],
+      cli.io
+    ),
+    0
+  );
+  const cliReport = JSON.parse(readFileSync(cliReportPath, "utf8"));
+  assert.equal(cliReport.limits.maxConfigs, 3);
+  assert.equal(cliReport.limits.maxTotalConfigBytes, 100000);
+  assert.equal(cliReport.configs_parsed, 3);
+  assert.equal(cliReport.configs_truncated, true);
+  assert.equal(cliReport.configs_skipped_limit, 67);
+  assert.equal(byRule(cliReport, "NREA-TAURI-016")[0].severity, "high");
 });
 
 test("temporary directories created by tests are removed", () => {

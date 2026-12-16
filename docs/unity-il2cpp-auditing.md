@@ -2,7 +2,7 @@
 
 Status: **experimental, synthetic fixture only**. This adapter inspects `global-metadata.dat` and IL2CPP player layout with bounded, metadata-only parsing. **No real Unity IL2CPP build was inspected by this adapter in this task**; all measured results below come from the first-party synthetic fixture under `fixtures/unity-demo/il2cpp/`. The separate, real-build IL2CPP hardening evidence (Unity `6000.6.11f1`, Windows Standalone player, `nrea scan`/`protect`/`verify`/`benchmark`) is recorded in `docs/unity-il2cpp.md` and is not repeated or replaced here.
 
-Adapter: `integrations/unity/scan-il2cpp.mjs` (Node >= 22 stdlib, `nrea-unity-il2cpp-adapter` `0.1.0`). Fixtures: `fixtures/unity-demo/il2cpp/`. Tests: `integrations/unity/scan-il2cpp.test.mjs` (20 tests) and `fixtures/unity-demo/il2cpp/test-fixture.mjs` (5 tests). E2E: `scripts/unity-il2cpp-audit-e2e.ps1`. Evidence: `benchmarks/raw/unity-demo-il2cpp-audit/` and `benchmarks/results/unity-il2cpp-audit-dashboard.html`.
+Adapter: `integrations/unity/scan-il2cpp.mjs` (Node >= 22 stdlib, `nrea-unity-il2cpp-adapter` `0.1.0`). Fixtures: `fixtures/unity-demo/il2cpp/`. Tests: `integrations/unity/scan-il2cpp.test.mjs` (21 tests) and `fixtures/unity-demo/il2cpp/test-fixture.mjs` (5 tests). E2E: `scripts/unity-il2cpp-audit-e2e.ps1`. Evidence: `benchmarks/raw/unity-demo-il2cpp-audit/` and `benchmarks/results/unity-il2cpp-audit-dashboard.html`.
 
 ## What the adapter does
 
@@ -26,7 +26,7 @@ Format facts were derived from public source/format descriptions (see sources at
 - **Header validation:** magic, version, 256-byte header size, every offset/size pair in the header (non-negative size, non-empty section must not overlap the header, `offset + size` must be within file size), `stringLiteralOffset == 256` (generated metadata writes the first block directly after the header; public format descriptions use this to verify header size/sub-version), string-literal table size divisible by 8, image table size divisible by 40, image `token == 1` sanity check, image `nameIndex` pointing to a string-table entry start, string table NUL-terminated and valid UTF-8, string-literal `dataIndex + length` within string-literal data size.
 - **Parsed tables:** string table (NUL-terminated UTF-8; name indexes are byte offsets), string-literal table (`uint32 length`, `int32 dataIndex` entries), bounded string-literal data sample, and image definitions (40-byte entries: `nameIndex`, `assemblyIndex`, `typeStart`, `typeCount`, ..., `token`, `customAttributeStart/Count`). `image_type_count_total` is the declared sum of image `typeCount` values, not a count of parsed type definitions.
 - **Bounds-checked only (not parsed):** events, properties, methods, parameters, fields, generic parameters/constraints/containers, nested types, interfaces, vtable methods, interface offsets, type definitions, assemblies, field refs, referenced assemblies, version-specific attribute/runtime/exported-type tables and default-value data. Their header ranges are validated against file size; their contents are not read.
-- **Fail-closed:** missing magic, unsupported version, corrupt or truncated header/sections, negative sizes, failed integrity checks, or any section exceeding a configured bound produce `NREA-IL2CPP-004` (high) and `complete: false`. A missing magic could also mean third-party modified/encrypted metadata; the adapter does not decrypt and does not claim the metadata is clean or encrypted, only that it was not audited.
+- **Fail-closed:** missing magic, unsupported version, corrupt or truncated header/sections, negative sizes, failed integrity checks, or any section exceeding a configured bound (including the string-table entry count cap `--max-strings`) produce `NREA-IL2CPP-004` (high) and `complete: false`. A missing magic could also mean third-party modified/encrypted metadata; the adapter does not decrypt and does not claim the metadata is clean or encrypted, only that it was not audited.
 
 ### Limits and CLI
 
@@ -39,6 +39,7 @@ Defaults (all overridable with `--max-*` flags):
 | Directory entries visited per walk | 50000 | `--max-entries-visited` |
 | Metadata file size before hashing/opening | 512 MiB | `--max-metadata-bytes` |
 | String table bytes read | 4 MiB | `--max-string-table-bytes` |
+| String-table entries parsed | 100000 (maximum 1000000) | `--max-strings` |
 | String-literal table bytes read | 4 MiB | `--max-string-literal-table-bytes` |
 | String-literal data bytes declared/read | 4 MiB | `--max-string-literal-data-bytes` |
 | String-literal entries parsed | 100000 | `--max-string-literals` |
@@ -48,7 +49,7 @@ Defaults (all overridable with `--max-*` flags):
 | String-literal samples listed | 5 | `--max-literal-samples` |
 | Sample string length / literal read bytes | 80 / 256 | fixed caps |
 
-Files larger than `--max-metadata-bytes` are not opened or hashed (`sha256: null`). Exceeding a metadata section bound fails closed with `NREA-IL2CPP-004`; hitting a directory traversal/metadata-count bound fails closed with `NREA-IL2CPP-008` (medium). Symlinks are skipped. `.dSYM` bundles are recorded and not descended into.
+Files larger than `--max-metadata-bytes` are not opened or hashed (`sha256: null`). Exceeding a metadata section bound fails closed with `NREA-IL2CPP-004`; this includes the string-table entry cap: parsing stops at `--max-strings` entries, the table is reported as truncated/incomplete with `complete: false`, `limited_reasons: ["bounds-exceeded"]` and a high finding, so a compact all-NUL or very large string table cannot amplify memory/time beyond the cap. Hitting a directory traversal/metadata-count bound fails closed with `NREA-IL2CPP-008` (medium). Symlinks are skipped. `.dSYM` bundles are recorded and not descended into.
 
 CLI:
 
@@ -84,7 +85,7 @@ Reports never include raw absolute paths. Identifier samples come only from stri
 - Synthetic metadata strings include `DemoPricingEngine`, `DemoPricingEngine.ComputeQuote`, `DemoQuoteRequest`, `Assembly-CSharp.dll`; literals include safe demo text, a synthetic `/home/ci/build/DemoPricingEngine.cs` path and `demo-user@example.invalid` email to exercise redaction. No personal paths or real secrets.
 - `build-fixtures.mjs --emit-case <unsupported-version|corrupt-magic|truncated|bad-literal-range> <outfile>` creates deterministic fail-closed test cases in a temporary location.
 
-Fixture files are rebuilt idempotently (SHA-256 unchanged across two builds) and the `.gitignore` in that folder re-includes only the tiny synthetic `.pdb` placeholders (the parent Unity demo `.gitignore` ignores `*.pdb`).
+Fixture files are rebuilt idempotently (SHA-256 unchanged across two builds) and the `.gitignore` in that folder re-includes only the tiny synthetic `.pdb` placeholders (the parent Unity demo `.gitignore` ignores `*.pdb`). `.gitattributes` pins the fixture text files to LF (`fixtures/unity-demo/il2cpp/** text eol=lf`) so default Windows checkouts match the builder byte-for-byte, while `global-metadata.dat` remains binary (`-text -eol`).
 
 ## Measured fixture results (2026-12-16)
 
@@ -94,7 +95,7 @@ All numbers below are **MEASURED** from `scripts/unity-il2cpp-audit-e2e.ps1` on 
 |---|---|
 | Fixture files / bytes | 13 files / 2,669 bytes; rebuild idempotent for all 13 (SHA-256 unchanged) |
 | Fixture self-test | 5 passed, 0 failed |
-| Adapter tests (`scan-il2cpp.test.mjs`) | 20 passed, 0 failed |
+| Adapter tests (`scan-il2cpp.test.mjs`) | 21 passed, 0 failed (re-run after round-10 R10-5/R10-1 fixes) |
 | Clean fixture scan (`--fail-on high`) | 1/1 metadata file, 1 layout, 3 findings (0 high / 0 medium / 0 low / 3 info: `001`, `002`, `003`), exit `0`; metadata version 29, 8 strings, 5 string literals, 2 images, 3 declared types, 2 literal samples redacted; layout `clean` entries 9, `GameAssembly.dll`/`UnityPlayer.dll` present, 0 managed DLLs, 0 symbols, no source exposure, resources present |
 | Clean fixture scan (`--fail-on info`) | 3 info findings, exit `1` |
 | Leaky fixture scan (`--fail-on high`) | 1 metadata (version 31, 672 bytes), 1 layout (`leaky`, entries 15), 5 findings (1 high `005`, 1 medium `006`, 3 info), exit `1`; 2 debug symbol files, 1 backup folder, 1 `il2cppOutput` folder, 1 generated `.cpp`, 1 managed DLL |

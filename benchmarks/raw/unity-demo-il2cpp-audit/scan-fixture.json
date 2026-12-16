@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.5.0"
+    "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T18:53:14Z",
+  "generated_utc": "2026-12-16T19:33:46Z",
   "root_label": "clean",
   "profile": "standard",
   "policy_name": "nrea-standard",
@@ -122,8 +122,8 @@
     {
       "id": "external-osv-scanner",
       "name": "External tool: osv-scanner",
-      "status": "unknown",
-      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+      "status": "supported",
+      "detail": "Found on PATH (version osv-scanner version: 2.7.0); availability/version check only, full scan not run."
     },
     {
       "id": "external-trivy",

@@ -221,12 +221,12 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | JavaScript / TypeScript | **Supported** — audit fixture, Terser/javascript-obfuscator hardening adapters, Node Ed25519 manifest verifier |
 | Java / JAR | **Supported** — bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting |
 | Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
-| Unreal Engine | **Experimental** - directory + synthetic pak v8 fixture verified; not tested with real Unreal editor/runtime output; IoStore out of scope |
+| Unreal Engine | **Experimental** - directory + synthetic pak v8 and IoStore `.utoc`/`.ucas` metadata fixtures verified; no decryption or rewriting; not tested with real Unreal editor/runtime output |
 | Godot PCK | **Supported (auditing)** - bounded PCK format v1/v2 parsing verified on synthetic fixture; no PCK encryption/rewriting; not tested with real Godot editor/export output |
-| Android APK | **Experimental** - bounded ZIP + binary AXML manifest audit verified on synthetic fixture; no DEX/bytecode or signing verification; not tested on real Gradle/aapt2 output |
+| Android APK | **Experimental** - bounded ZIP + binary AXML manifest and `classes*.dex` metadata audit verified on synthetic fixture (debug/source/path metadata, multi-dex, Kotlin metadata marker advisory); no bytecode decompilation, signing-block analysis or rewriting; not tested on real Gradle/aapt2 output |
 | Python | **Experimental** - `.py`/`.pyc` release auditing verified on synthetic fixture; no bytecode decompilation; `.pyc` remains recoverable |
 | iOS IPA | **Experimental** - bounded ZIP + plist/provisioning audit verified on synthetic fixture; no Mach-O disassembly or signing verification; not tested on real Xcode output |
-| Web bundles | **Experimental** - production bundle/source-map/dev-marker/architecture audit verified on synthetic fixture; heuristic checks, no rewriting |
+| Web bundles | **Experimental** - production bundle/source-map/dev-marker/architecture plus HTML SRI/crossorigin/CSP/large-bundle advisories verified on synthetic fixture; heuristic checks, no rewriting |
 | Native binaries | **Supported (auditing)** - bounded PE/ELF/Mach-O metadata parser verified on real MSVC/GCC fixtures and synthetic Mach-O thin/fat fixtures; no macOS execution; no disassembly or binary rewriting |
 | Unity AssetBundles | **Experimental** - UnityFS header/compression/encryption metadata verified on synthetic bundles; compressed/encrypted blocks info reported partial; no decompression/decryption or serialized asset parsing |
 | Unity IL2CPP metadata | **Experimental** - bounded `global-metadata.dat` auditing verified on synthetic versions 27/29/31; no real IL2CPP build inspected by this adapter; no disassembly or decryption |

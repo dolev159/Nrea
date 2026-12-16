@@ -32,11 +32,12 @@
 //
 // Bounds: metadata files larger than --max-metadata-bytes (default 512 MiB) are
 // not hashed or opened. Only the 256-byte header, a bounded string table
-// (--max-string-table-bytes, default 4 MiB), a bounded string-literal table and
-// bounded string-literal data (4 MiB each) and a bounded image-definition table
-// (--max-images) are read. Other definition tables are bounds-checked from the
-// header but not parsed. Directory traversal is bounded by --max-search-depth
-// and --max-entries-visited. Exceeding a bound fails closed (NREA-IL2CPP-004 or
+// (--max-string-table-bytes, default 4 MiB; --max-strings entries, default
+// 100000), a bounded string-literal table and bounded string-literal data
+// (4 MiB each) and a bounded image-definition table (--max-images) are read.
+// Other definition tables are bounds-checked from the header but not parsed.
+// Directory traversal is bounded by --max-search-depth and
+// --max-entries-visited. Exceeding a bound fails closed (NREA-IL2CPP-004 or
 // NREA-IL2CPP-008).
 //
 // Privacy: reports contain relative, sanitized paths only. String-table samples
@@ -81,6 +82,7 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxEntriesVisited: 50000,
   maxMetadataBytes: 512 * 1024 * 1024,
   maxStringTableBytes: 4 * 1024 * 1024,
+  maxStrings: 100000,
   maxStringLiteralTableBytes: 4 * 1024 * 1024,
   maxStringLiteralDataBytes: 4 * 1024 * 1024,
   maxStringLiterals: 100000,
@@ -104,6 +106,7 @@ Options:
   --max-entries-visited <n>            Maximum directory entries visited per walk (default: ${DEFAULT_LIMITS.maxEntriesVisited})
   --max-metadata-bytes <n>             Maximum metadata file size in bytes before skipping (default: ${DEFAULT_LIMITS.maxMetadataBytes})
   --max-string-table-bytes <n>         Maximum metadata string table bytes read (default: ${DEFAULT_LIMITS.maxStringTableBytes})
+  --max-strings <n>                    Maximum metadata string-table entries parsed (default: ${DEFAULT_LIMITS.maxStrings})
   --max-string-literal-table-bytes <n> Maximum string-literal table bytes read (default: ${DEFAULT_LIMITS.maxStringLiteralTableBytes})
   --max-string-literal-data-bytes <n>  Maximum string-literal data bytes declared/read (default: ${DEFAULT_LIMITS.maxStringLiteralDataBytes})
   --max-string-literals <n>            Maximum string-literal entries parsed (default: ${DEFAULT_LIMITS.maxStringLiterals})
@@ -215,6 +218,7 @@ function validateLimits(limits) {
     "maxEntriesVisited",
     "maxMetadataBytes",
     "maxStringTableBytes",
+    "maxStrings",
     "maxStringLiteralTableBytes",
     "maxStringLiteralDataBytes",
     "maxStringLiterals",
@@ -240,6 +244,7 @@ function validateLimits(limits) {
   if (limits.maxLiteralSamples > 64) throw new Error("limit maxLiteralSamples must be at most 64");
   if (limits.maxSampleLength > 256) throw new Error("limit maxSampleLength must be at most 256");
   if (limits.maxLiteralReadBytes > 1024) throw new Error("limit maxLiteralReadBytes must be at most 1024");
+  if (limits.maxStrings > 1000000) throw new Error("limit maxStrings must be at most 1000000");
   const maxSection = 64 * 1024 * 1024;
   for (const key of ["maxStringTableBytes", "maxStringLiteralTableBytes", "maxStringLiteralDataBytes"]) {
     if (limits[key] > maxSection) throw new Error(`limit ${key} must be at most ${maxSection}`);
@@ -532,6 +537,12 @@ export function readIl2CppMetadata(filePath, options = {}) {
       }
       let pos = 0;
       while (pos < strBuf.length) {
+        if (stringCount >= limits.maxStrings) {
+          fail(
+            `string table entry count exceeds maxStrings ${limits.maxStrings}; string table parsing was truncated after ${stringCount} entries and remaining entries were not parsed`,
+            "bounds-exceeded"
+          );
+        }
         const nul = strBuf.indexOf(0, pos);
         if (nul < 0) fail("string table contains an unterminated string");
         const text = decodeUtf8Strict(
@@ -1382,6 +1393,7 @@ function parseCliArgs(argv) {
     "--max-entries-visited": ["maxEntriesVisited", false],
     "--max-metadata-bytes": ["maxMetadataBytes", false],
     "--max-string-table-bytes": ["maxStringTableBytes", false],
+    "--max-strings": ["maxStrings", false],
     "--max-string-literal-table-bytes": ["maxStringLiteralTableBytes", false],
     "--max-string-literal-data-bytes": ["maxStringLiteralDataBytes", false],
     "--max-string-literals": ["maxStringLiterals", false],

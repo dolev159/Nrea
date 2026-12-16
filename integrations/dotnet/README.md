@@ -97,6 +97,21 @@ build time without shelling out to the `nrea` CLI. It uses only
   rejected as `manifest_invalid`.
 - Every listed file exists, matches its recorded size and SHA-256, and no
   unexpected files are present. Root-level `nrea-*` metadata files are ignored.
+- Bounds and links: `nrea-manifest.json` reads are limited to 16 MiB and
+  `nrea-manifest.sig.json` reads to 1 MiB; the artifact walk is limited to depth
+  32, 20,000 files, 4 GiB total and 2 GiB per file; files are hashed in 1 MiB
+  streaming chunks; and recorded issues are capped at 10,000. Exceeding the
+  walk-depth, file-count or total-byte bound adds a `verification_incomplete`
+  issue and an INCOMPLETE note and forces `Ok = false`; a per-file overflow is
+  reported as an unreadable (`missing`) file. Symlinks/reparse points are never
+  followed: a symlinked/reparse artifact root throws `IOException`; a
+  symlinked/reparse manifest fails as `manifest_invalid`; a symlinked/reparse
+  signature fails closed as `signature_invalid` (`SignaturePresent = true`,
+  `SignatureVerified = false`, even when `requireSignature` is false); linked
+  files/directories encountered by the walk are skipped (so a listed file
+  replaced by a link is reported missing). Link checks run before opening/reading
+  (there is no OS-level no-follow open), so a concurrent path swap between check
+  and open remains a TOCTOU limitation.
 - When `nrea-manifest.sig.json` is present: the envelope is parsed strictly
   (duplicate keys/malformed JSON rejected, unknown fields ignored) and its
   `manifest_sha256` must match the **canonical manifest bytes** — the same
@@ -170,12 +185,13 @@ byte[] canonical = NreaVerifier.CanonicalManifestBytes(
 | `SignatureVerified` | `null` when not evaluated, otherwise callback result |
 | `SignatureTrusted` | `null` when no trusted key was supplied; `true` only when the signature was verified with the callback and the embedded key matches the trusted key; `false` on mismatch, invalid signature, or unavailable verification |
 | `FilesExpected`, `FilesVerified`, `FilesMissing`, `FilesModified`, `FilesUnexpected` | File counters |
-| `Issues` | List of `{ Kind, Path, Detail }` (`manifest_invalid`, `missing`, `modified`, `unexpected`, `signature_invalid`, `unsigned`, `signature_unverifiable`) |
-| `Notes` | Informational notes (for example, signature present but not verified) |
+| `Issues` | List of `{ Kind, Path, Detail }` (`manifest_invalid`, `missing`, `modified`, `unexpected`, `signature_invalid`, `unsigned`, `signature_unverifiable`, `verification_incomplete`; capped at 10,000) |
+| `Notes` | Informational notes (for example, signature present but not verified, or an INCOMPLETE walk) |
 
-IO/usage errors (missing artifact directory, empty path) throw
-`ArgumentException` / `DirectoryNotFoundException`; verification failures are
-reported in the result.
+IO/usage errors (missing artifact directory, empty path, symlinked/reparse-point
+artifact root) throw `ArgumentException` / `DirectoryNotFoundException` /
+`IOException`; verification failures (including oversized manifest/signature,
+reparse entries and walk truncation) are reported in the result.
 
 Example NSec callback (not referenced by this repo; add the package to your own
 app if you choose it):
@@ -215,12 +231,17 @@ unexpected file fails (exit `1`), and a trusted public key without an Ed25519
 callback fails closed with `signature_unverifiable` (exit `1`).
 
 `NreaVerifierSelfTest/` is a separate console self-test that links
-`../NreaVerifier.cs` and runs 15 end-to-end checks against real `nrea keygen` /
+`../NreaVerifier.cs` and runs 20 end-to-end checks against real `nrea keygen` /
 `nrea protect` output (including non-ASCII paths and UTF-8 byte sort order,
 canonical bytes matching written manifest bytes, reformatted manifests
 cross-checked with `nrea verify`, canonical field tampering, wrong key, tampered
 or malformed signature, path traversal/unsafe paths, modified/missing/unexpected
-files, invalid manifest fields and unsigned behavior):
+files, invalid manifest fields, unsigned behavior, oversized manifest/signature
+rejection, linked/reparse directories, manifest/signature/artifact entries and
+roots, bounded walk depth/file count and the 10,000-issue cap). The file-symlink
+check skips gracefully on hosts where symlink creation is not permitted (for
+example Windows without symlink privilege); reparse behavior is still exercised
+via directory junctions where available:
 
 ```powershell
 dotnet run --project integrations/dotnet/NreaVerifierSelfTest -c Release -- target/release/nrea.exe

@@ -58,7 +58,7 @@ const ADAPTER_CAPABILITIES = Object.freeze([
     name: "Android DEX metadata audit",
     status: "experimental",
     detail:
-      "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
+      "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, Kotlin metadata marker advisory, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
   }
 ]);
 
@@ -1107,6 +1107,10 @@ function dexFileRecord(entryLabel, bytes, result) {
     absolute_paths: result.absolute_paths,
     absolute_paths_truncated: result.absolute_paths_truncated,
     kotlin_metadata: result.kotlin_metadata,
+    kotlin_metadata_in_string_table: result.kotlin_metadata_in_string_table,
+    kotlin_metadata_in_type_table: result.kotlin_metadata_in_type_table,
+    kotlin_metadata_marker_count: result.kotlin_metadata_marker_count,
+    kotlin_metadata_markers: result.kotlin_metadata_markers,
     limited_reasons: result.limited_reasons,
     complete: result.complete
   };
@@ -1138,6 +1142,10 @@ function dexFailureRecord(entryLabel, bytes, error) {
     absolute_paths: [],
     absolute_paths_truncated: false,
     kotlin_metadata: false,
+    kotlin_metadata_in_string_table: false,
+    kotlin_metadata_in_type_table: false,
+    kotlin_metadata_marker_count: 0,
+    kotlin_metadata_markers: [],
     limited_reasons: [],
     complete: false
   };
@@ -1200,6 +1208,34 @@ function addDexParseFindings(findingPath, result, findings) {
         findingPath,
         `${result.absolute_path_count} DEX string-table entry(ies) match absolute source/build path patterns; redacted examples: ${examples}${result.absolute_paths_truncated ? " (list truncated)" : ""}. Full paths are never reported.`,
         "Keep build-machine paths out of release DEX strings (avoid embedding absolute source paths in constants or debug extensions, normalize build paths in CI, strip debug metadata with R8/ProGuard -g:none, and verify the release DEX)."
+      )
+    );
+  }
+
+  if (result.kotlin_metadata) {
+    const markerLabels =
+      Array.isArray(result.kotlin_metadata_markers) && result.kotlin_metadata_markers.length > 0
+        ? result.kotlin_metadata_markers.join(", ")
+        : "kotlin metadata marker";
+    const markerCount =
+      typeof result.kotlin_metadata_marker_count === "number"
+        ? result.kotlin_metadata_marker_count
+        : 1;
+    const typeNote = result.kotlin_metadata_in_type_table
+      ? "; the Lkotlin/Metadata; descriptor is referenced by type_ids (annotation type marker)"
+      : "";
+    const boundedNote = result.complete
+      ? ""
+      : " DEX scan was bounded/incomplete, so this reflects markers observed within the scanned bounds only.";
+    findings.push(
+      makeFinding(
+        "NREA-DEX-005",
+        "low",
+        "Kotlin metadata marker present in DEX (advisory)",
+        "kotlin-metadata-advisory",
+        findingPath,
+        `Kotlin metadata marker(s) observed in bounded DEX string/type metadata scan: ${markerLabels}${typeNote}; ${markerCount} matching string-table entr${markerCount === 1 ? "y" : "ies"} (classes=${result.class_count}, strings=${result.string_count}). Advisory metadata indicator only: no bytecode disassembly or decompilation was performed and no Kotlin metadata payload was decoded.${boundedNote}`,
+        "Kotlin metadata annotations are commonly retained in Kotlin apps; review whether R8/ProGuard should rewrite or strip kotlin.Metadata for release builds, and keep authoritative logic and secrets server-side. This advisory does not prove decompilability or a vulnerability by itself."
       )
     );
   }

@@ -1,0 +1,5 @@
+node --test fixtures/tauri-demo/test-fixture.mjs
+node integrations/tauri/scan-tauri.mjs <WORK>/tauri-insecure --json adapter-insecure.json --fail-on high
+nrea benchmark <WORK>/tauri-insecure --command "node integrations/tauri/scan-tauri.mjs <WORK>/tauri-insecure --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-insecure.json
+node integrations/tauri/scan-tauri.mjs <WORK>/tauri-hardened --json adapter-hardened.json --fail-on high
+nrea benchmark <WORK>/tauri-hardened --command "node integrations/tauri/scan-tauri.mjs <WORK>/tauri-hardened --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-hardened.json
