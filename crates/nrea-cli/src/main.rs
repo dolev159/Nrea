@@ -1741,7 +1741,12 @@ fn cmd_ai_scan(
             .unwrap_or(0) as usize;
         shield.summary =
             nrea_benchmark::ai_scan_summary(&shield.findings, marker_total, marker_exposed);
-        shield.recommendations = nrea_benchmark::ai_scan_recommendations(&shield.findings, &policy);
+        shield.recommendations = nrea_benchmark::ai_scan_recommendations(
+            &shield.findings,
+            &policy,
+            marker_exposed,
+            marker_total,
+        );
         shield.limitations.push(format!(
             "Suppressed {suppressed} finding(s) matching baseline report '{label}' (matched by finding id)."
         ));
@@ -1767,7 +1772,7 @@ fn cmd_ai_scan(
             ..DashboardExtras::default()
         };
         let html = render_dashboard(
-            &format!("NREA AI Shield scan � {}", shield.root_label),
+            &format!("NREA AI Shield scan \u{2014} {}", shield.root_label),
             &scan,
             &extras,
         );

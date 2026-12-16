@@ -311,6 +311,15 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-16 - Protection R&D cycle 25 (branch feat/protection-cycle25)
+- Refreshed `docs/roadmap.md` to current verified state: incremental baselines, CI docs/baseline
+  checks, adapters and verifiers, regression suite 16/44/405, 22 security review rounds, v0.8.0
+  release status, and current research gaps.
+- Security review round 23 (`docs/security-review-round23.md`): no High/Medium; R23-1..R23-3 Low
+  fixed (AI HTML title em dash without U+FFFD; marker-aware AI recommendation after baseline
+  suppression with task-based integration test; docs-link checker Path.stat/stat.S_ISREG
+  fail-closed with Path.stat ENOENT/EACCES mocks; docs index round 23).
+
 ### 2026-12-16 - Protection R&D cycle 24 (branch feat/protection-cycle24)
 - Extended incremental baselines to `nrea ai scan --baseline <REPORT.json>`: filters findings by
   stable id, recomputes AI summary counts and recommendations via shared

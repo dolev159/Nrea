@@ -221,6 +221,11 @@ fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
     ]);
     assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
 
+    let tasks = t.path.join("tasks.json");
+    write_file(
+        &tasks,
+        r#"{"schema_version":"1.0","name":"baseline-ai-suite","description":"test","tasks":[{"id":"T1","description":"marker","type":"marker","marker":"level_score"}]}"#,
+    );
     let ai_report = t.path.join("ai-current.json");
     let ai_html = t.path.join("ai-current.html");
     let out = run(&[
@@ -229,6 +234,8 @@ fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
         rel.to_str().unwrap(),
         "--baseline",
         baseline.to_str().unwrap(),
+        "--tasks",
+        tasks.to_str().unwrap(),
         "--json",
         ai_report.to_str().unwrap(),
         "--html",
@@ -243,6 +250,8 @@ fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
     assert_eq!(report["summary"]["medium"], 0);
     assert_eq!(report["summary"]["shipped_source_files"], 0);
     assert_eq!(report["summary"]["internal_docs"], 0);
+    assert_eq!(report["summary"]["logic_markers_total"], 1);
+    assert_eq!(report["summary"]["logic_markers_exposed"], 1);
     let recommendations = report["recommendations"]
         .as_array()
         .unwrap()
@@ -251,7 +260,11 @@ fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        recommendations.contains("No AI-oriented exposure matched the policy"),
+        recommendations.contains("1/1 logic marker(s) remain exposed"),
+        "{recommendations}"
+    );
+    assert!(
+        !recommendations.contains("No AI-oriented exposure matched the policy"),
         "{recommendations}"
     );
     let limitations = report["limitations"]
@@ -276,6 +289,14 @@ fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
         html_text.contains("with 0 findings (3 suppressed by baseline)"),
         "AI HTML capability detail did not reflect baseline suppression"
     );
+    assert!(
+        html_text.contains("NREA AI Shield scan \u{2014} release"),
+        "AI HTML title missing expected dash"
+    );
+    assert!(
+        !html_text.contains('\u{fffd}'),
+        "AI HTML title contains replacement character"
+    );
 
     write_file(
         &rel.join("src/extra.c"),
@@ -288,6 +309,8 @@ fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
         rel.to_str().unwrap(),
         "--baseline",
         baseline.to_str().unwrap(),
+        "--tasks",
+        tasks.to_str().unwrap(),
         "--json",
         ai_report2.to_str().unwrap(),
     ]);
@@ -296,6 +319,7 @@ fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
     assert_eq!(fresh["summary"]["findings_total"], 1);
     assert_eq!(fresh["summary"]["high"], 1);
     assert_eq!(fresh["summary"]["shipped_source_files"], 1);
+    assert_eq!(fresh["summary"]["logic_markers_exposed"], 1);
     let findings = fresh["findings"].as_array().unwrap();
     assert_eq!(findings.len(), 1);
     assert_eq!(findings[0]["path"], "src/extra.c");

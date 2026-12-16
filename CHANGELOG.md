@@ -6,6 +6,17 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 25 (development branch)
+- Refreshed `docs/roadmap.md` to match current verified state: incremental baselines (scan + AI
+  scan), CI docs/baseline checks, current adapters/verifiers, regression suite 16/44/405,
+  twenty-two security review rounds, current v0.8.0 release status, and updated research gaps
+  (removed stale v0.2.0/v0.3.0 and working-tree-only Android/Python notes).
+- Security review round 23 (`docs/security-review-round23.md`) remediation: R23-1 restored AI
+  Shield HTML title em dash (no U+FFFD, test assertion); R23-2 marker-aware recommendation when
+  findings are suppressed but logic markers remain exposed (task-based integration test);
+  R23-3 docs-link checker uses `Path.stat()`/`stat.S_ISREG` so missing/stat-error listed files and
+  anchor targets fail closed (7 tests with Path.stat mocks); docs index round 23.
+
 ### Added — protection cycle 24 (development branch)
 - `nrea ai scan --baseline <REPORT.json>` now supports incremental baselines too: findings are
   filtered by stable id, AI summary counts and policy recommendations are recomputed from the

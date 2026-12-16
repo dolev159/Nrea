@@ -187,8 +187,10 @@ The same `--baseline <REPORT.json>` option is accepted by `nrea ai scan`. It
 suppresses matching findings in the AI Shield report, recomputes the summary
 counts and policy recommendations, and records the suppressed count in
 `limitations`; the logic-marker totals/exposed fields from the tasks file are
-left unchanged because marker evaluation is independent of findings. With
-`--html`, the dashboard scan is filtered with the same baseline.
+left unchanged because marker evaluation is independent of findings. If all
+findings are suppressed but logic markers remain exposed, the recommendation
+states the remaining marker exposure instead of claiming no exposure matched.
+With `--html`, the dashboard scan is filtered with the same baseline.
 
 The baseline file must be valid JSON matching the current scan report schema
 (`schema_version` `1.0`), is read with the same bounded JSON loader (64 MiB),
