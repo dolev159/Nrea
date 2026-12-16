@@ -14,7 +14,7 @@
   verify 83.987 ms); `verify-all` 41 steps (40 pass, 1 skip); schema checked=112 failed=0.
 - Post-release cycle 13 development branch: regression 15 scenarios/41 variants/375 runs
   (Web Shield + Secure Architecture), CLI init presets, Java artifact hygiene, security review
-  round 11 fixes, real Unity 6000.6.11f1 IL2CPP fail-closed validation, offline-eval demo.
+  round 11 fixes.
 - Post-release cycle 14 development branch: security review round 12 fixes (R12-1..R12-4 +
   R11-4 residual; .NET self-test 21 passed/1 skipped, offline eval 9 tests), real Unity IL2CPP
   adapter validation evidence (metadata version 108 unsupported -> fail-closed; layout 2 high

@@ -663,7 +663,7 @@ namespace NreaVerifierSelfTest
             Directory.CreateDirectory(locked);
             string hidden = Path.Combine(locked, "hidden-extra.bin");
             File.WriteAllBytes(hidden, new byte[] { 4, 5, 6 });
-            bool restored = false;
+            string restoreFailure = "";
             try
             {
                 if (OperatingSystem.IsWindows())
@@ -681,16 +681,22 @@ namespace NreaVerifierSelfTest
                     }
                     catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException || ex is PlatformNotSupportedException)
                     {
-                        throw new SkipTestException("chmod 000 setup is unavailable: " + ex.Message);
+                        throw new SkipTestException("chmod 000 setup is unavailable: " + ex.GetType().Name);
                     }
                 }
 
                 var result = NreaVerifier.VerifyManifest(dir, _publicKeyHex, true, TestEd25519.Verify);
                 Check(!result.Ok, "unreadable subdirectory must fail verification");
+                var incomplete = result.Issues.FirstOrDefault(i => i.Kind == "verification_incomplete");
+                Check(incomplete != null, "expected verification_incomplete directory issue: " + FirstIssue(result));
                 Check(
-                    result.Issues.Any(i => i.Kind == "verification_incomplete" &&
-                        i.Detail.Contains("cannot enumerate directory", StringComparison.Ordinal)),
-                    "expected verification_incomplete directory issue: " + FirstIssue(result));
+                    incomplete!.Detail.Contains("cannot enumerate directory", StringComparison.Ordinal) &&
+                        incomplete.Detail.Contains("locked-dir", StringComparison.Ordinal),
+                    "expected verification_incomplete directory issue with relative path: " + incomplete.Detail);
+                Check(
+                    !incomplete.Detail.Contains(dir, StringComparison.OrdinalIgnoreCase) &&
+                        !incomplete.Detail.Contains(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase),
+                    "issue detail must not leak an absolute local path: " + incomplete.Detail);
                 Check(
                     result.Notes.Any(n => n.Contains("INCOMPLETE", StringComparison.Ordinal)),
                     "expected incomplete note for unreadable subdirectory");
@@ -699,7 +705,9 @@ namespace NreaVerifierSelfTest
             {
                 if (OperatingSystem.IsWindows())
                 {
-                    RunIcacls(locked, "/remove:d", "*S-1-1-0");
+                    int restoreExit = RunIcacls(locked, "/remove:d", "*S-1-1-0");
+                    if (restoreExit != 0)
+                        restoreFailure = "icacls restore failed with exit " + restoreExit.ToString(CultureInfo.InvariantCulture);
                 }
                 else
                 {
@@ -711,16 +719,15 @@ namespace NreaVerifierSelfTest
                                 UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
                         }
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        // best-effort restore for throwaway fixture
+                        restoreFailure = "chmod restore failed: " + ex.GetType().Name;
                     }
                 }
-                restored = true;
             }
 
-            if (!restored)
-                throw new Exception("failed to restore fixture permissions");
+            if (restoreFailure.Length != 0)
+                throw new Exception("failed to restore fixture permissions: " + restoreFailure);
             var restoredResult = NreaVerifier.VerifyManifest(dir, _publicKeyHex, true, TestEd25519.Verify);
             Check(!restoredResult.Ok, "restored fixture still has an unexpected file");
             Check(

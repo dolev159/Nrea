@@ -1,8 +1,9 @@
 # Large synthetic release-tree performance benchmark
 
-Date: 2026-12-16 (UTC). Branch: `feat/protection-cycle12`. Status: script, sanitized raw
+Date: 2026-12-16 (UTC). Branch: `feat/protection-cycle15`. Status: script, sanitized raw
 evidence, and MEASURED single-machine results for `nrea scan`, `nrea protect` (staged copy),
-and `nrea verify` on a deterministic 64 MiB synthetic release tree.
+and `nrea verify` on a deterministic 64 MiB synthetic release tree. The recorded run uses
+bounded parallel per-file inspection in `nrea-scan` (working-tree change on top of `88300f5`).
 
 Script: [`scripts/large-build-benchmark.ps1`](../scripts/large-build-benchmark.ps1)
 Raw evidence: [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/)
@@ -32,20 +33,20 @@ Environment (from `summary.json`):
 
 | Field | Value |
 | --- | --- |
-| Generated UTC | 2026-12-16T19:41:15Z |
+| Generated UTC | 2026-12-16T20:25:01Z |
 | OS | Microsoft Windows NT 10.0.19045.0 |
 | PowerShell | 5.1.19041.6456 |
 | CPU | Intel64 Family 6 Model 186 Stepping 2, GenuineIntel; 12 logical processors |
 | RAM | 32,472 MB |
-| NREA | `nrea 0.7.0` (release binary) |
-| Git | `feat/protection-cycle12` @ `2ca6099` |
-| Optional external adapters | gitleaks, syft, osv-scanner, trivy, cosign missing on PATH (skipped by NREA, as reported by `nrea doctor`) |
+| NREA | `nrea 0.8.0` (release binary, working tree includes bounded parallel per-file scanning) |
+| Git | `feat/protection-cycle15` @ `88300f5` |
+| Optional external adapters | gitleaks, syft, osv-scanner, trivy, cosign not found on PATH in this environment (skipped by NREA) |
 
 Parameters: `-TotalMB 64 -Seed 1337 -Runs 3` (defaults). Profile: `standard`.
 
 ### Synthetic tree
 
-Generated in 1,821.787 ms (MEASURED, not part of NREA timings): **873 files, 67,108,864 bytes
+Generated in 1,950.553 ms (MEASURED, not part of NREA timings): **873 files, 67,108,864 bytes
 (64.000 MiB)** exactly.
 
 | Category | Files | Bytes | Examples |
@@ -62,6 +63,25 @@ distribution, and content are derived from `-Seed`; `benchmark-scan.json` record
 artifact aggregate SHA-256 (`dab9ec41252fd34482496896e58d9e4c923898459aca145970a5ccfe02119a1e`
 for this recorded run) as a reproducibility anchor.
 
+### Parallel scanning in this run
+
+`nrea-scan` now inspects files on a bounded worker pool using `std::thread::scope` (no new
+crates). The default worker count is
+`min(std::thread::available_parallelism(), 8, walked.files.len())`; an explicit worker limit
+is clamped to `1..=8`. Trees with zero or one file, and any scan resolving to one worker, use
+the original sequential path. On this run the synthetic tree has 873 files and the host has
+12 logical CPUs, so the scan resolved to **8 workers** for per-file inspection (content
+checks, source-map parsing, JAR/PCK/native auditing). Directory traversal and SHA-256 hashing
+(`nrea-core::fsutil::walk`) and the optional external adapters remain sequential.
+
+Determinism is preserved by collecting each file's result into an index-addressed slot and
+folding slots in the original walked-file order before the existing global finding sort,
+ignore-glob filtering, capability aggregation, and completeness-note assembly. Shared
+policy/secret-regex/architecture-keyword data is read-only; per-file panics are caught with
+`catch_unwind` and returned as an error instead of escaping a worker thread. The recorded run
+produced the same 86 findings, asset inventory, completeness state, and exit codes as the
+sequential baseline.
+
 ### Timed operations (MEASURED wall clock)
 
 Wall-clock values include process startup and PowerShell invocation/pipeline overhead.
@@ -70,9 +90,9 @@ synthetic tree intentionally contains high-severity findings (maps, dev config, 
 
 | Operation | Runs | Raw ms | Min ms | Median ms | Max ms | Mean ms | Exit codes |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | --- |
-| `nrea scan` (baseline tree) | 3 | 2735.295, 2714.582, 2319.118 | 2319.118 | **2714.582** | 2735.295 | 2589.665 | 1, 1, 1 |
-| `nrea protect` (staged copy) | 3 | 4859.616, 4343.183, 5265.103 | 4343.183 | **4859.616** | 5265.103 | 4822.634 | 0, 0, 0 |
-| `nrea verify` (staged copy) | 3 | 77.683, 83.987, 88.430 | 77.683 | **83.987** | 88.430 | 83.367 | 0, 0, 0 |
+| `nrea scan` (baseline tree) | 3 | 1970.723, 1778.275, 1735.113 | 1735.113 | **1778.275** | 1970.723 | 1828.037 | 1, 1, 1 |
+| `nrea protect` (staged copy) | 3 | 3765.070, 3459.858, 3520.289 | 3459.858 | **3520.289** | 3765.070 | 3581.739 | 0, 0, 0 |
+| `nrea verify` (staged copy) | 3 | 69.287, 71.069, 69.111 | 69.111 | **69.287** | 71.069 | 69.822 | 0, 0, 0 |
 
 Observed pipeline results for the same tree:
 
@@ -85,6 +105,43 @@ Observed pipeline results for the same tree:
   inside the measured protect time.)
 - `nrea verify`: `ok: true`, expected 788, verified 788, missing 0, modified 0, unexpected 0.
 
+### Before/after comparison (MEASURED, single machine, noisy)
+
+The table compares the checked-in baseline evidence from the previous cycle with a fresh
+pre-change run on this same machine and the current recorded run. All rows use the same
+script defaults (`-TotalMB 64 -Seed 1337 -Runs 3`, profile `standard`).
+
+| Run | NREA / branch | Scan median (raw ms) | Protect median (raw ms) | Verify median (raw ms) | Peak scan / protect / verify (KiB) |
+| --- | --- | ---: | ---: | ---: | --- |
+| Previously committed raw evidence (`benchmarks/raw/large-build-benchmark/` at `2ca6099`) | 0.7.0 / `feat/protection-cycle12` | 2714.582 (2735.295, 2714.582, 2319.118) | 4859.616 (4859.616, 4343.183, 5265.103) | 83.987 (77.683, 83.987, 88.430) | 10,712 / 11,872 / 7,088 |
+| Fresh pre-change local run at `88300f5` (sequential per-file inspection; overwritten by the post-change run, not retained in raw evidence) | 0.8.0 / `feat/protection-cycle15` | 2249.202 (3847.236, 2249.202, 2075.180) | 4072.125 (5850.471, 3873.386, 4072.125) | 82.286 (94.893, 82.286, 72.782) | 9,908 / 10,712 / 7,112 |
+| Current recorded run (parallel per-file inspection; raw evidence checked in) | 0.8.0 / `feat/protection-cycle15` working tree | **1778.275** (1970.723, 1778.275, 1735.113) | **3520.289** (3765.070, 3459.858, 3520.289) | **69.287** (69.287, 71.069, 69.111) | 11,212 / 12,436 / 8,716 |
+
+Indicative changes versus the fresh pre-change run (same machine and tree; do not over-read
+three noisy runs):
+
+- `scan` median: 2249.202 -> 1778.275 ms (-470.927 ms, -20.9%); minimum: 2075.180 ->
+  1735.113 ms (-340.067 ms, -16.4%).
+- `protect` median: 4072.125 -> 3520.289 ms (-551.836 ms, -13.6%); minimum: 3873.386 ->
+  3459.858 ms (-413.528 ms, -10.7%). Protect includes two scans plus copy/archive/manifest
+  work, so the scan speedup is diluted.
+- `verify` median: 82.286 -> 69.287 ms (-12.999 ms, -15.8%); verify does not use scan-file
+  parallelism, so this is noise/cache variation, not a claimed optimization.
+- Sampled peak memory increased by 1,304 KiB for `scan` (9,908 -> 11,212 KiB), 1,724 KiB for
+  `protect` (10,712 -> 12,436 KiB), and 1,604 KiB for `verify` (7,112 -> 8,716 KiB); the scan
+  and protect increases are consistent with concurrent per-file buffers/results on the worker
+  pool, while verify does not run the parallel scanner.
+- Against the older committed baseline at `2ca6099`, medians differ by -936.307 ms (-34.5%)
+  for scan, -1,339.327 ms (-27.6%) for protect, and -14.700 ms (-17.5%) for verify, but those
+  runs used a different NREA version and machine state; the fresh pre-change row is the
+  fairer local comparison. The first fresh pre-change runs (3847.236 ms scan, 5850.471 ms
+  protect) were clear high outliers, illustrating how noisy single-machine measurements are.
+- **Repeat-run variability is large.** Two earlier post-change local runs (not retained in raw
+  evidence) measured scan/protect/verify medians of 1905.509 / 3741.727 / 72.613 ms and
+  4422.653 / 5244.458 / 94.112 ms respectively (the latter during concurrent background
+  load, with a 15,459 ms memory-probe child wall for scan). The checked-in run above is the
+  final run on the final binary, but single-machine medians can move by seconds under load.
+
 ### Memory probes (MEASURED via `nrea benchmark --command`)
 
 Each probe is a separate `nrea benchmark <dir> --command "<op>" --runs 1` invocation. The
@@ -95,9 +152,9 @@ probe runs on the last timed staged copy (`protected-run3`).
 
 | Operation | Peak working set (`memory_peak_kb`, KiB) | Child wall (`raw_run_ms`, ms) | Measurement label | Benchmark exit / functional |
 | --- | ---: | ---: | --- | --- |
-| `nrea scan` | 10,712 | 2,681 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
-| `nrea protect` | 11,872 | 5,649 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
-| `nrea verify` | 7,088 | 114 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea scan` | 11,212 | 1,913 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea protect` | 12,436 | 3,961 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea verify` | 8,716 | 110 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
 
 ### Path hygiene and cleanup
 
@@ -161,7 +218,16 @@ workspace in `finally` even on failure.
   filesystem, with 3 sequential runs, no reboot/cache drop, and possible background load.
   Wall-clock includes process startup and PowerShell overhead; protect also includes two
   policy scans plus file copying, archiving/removal, and manifest writing. Treat medians as
-  indicative, not statistically rigorous.
+  indicative, not statistically rigorous. The fresh pre-change run is reported in this document
+  but its raw JSON was overwritten by the post-change run; the old cycle-12 baseline remains
+  available in git history.
+- **Parallel scanning scope.** Only per-file inspection in `nrea-scan` is parallelized
+  (bounded to at most 8 scoped worker threads). Directory walking, SHA-256 hashing, external
+  adapters, and report post-processing remain sequential. Parallel I/O and buffering can
+  raise peak working-set memory (observed in the memory probes above), and small trees or
+  single-CPU hosts take the sequential path. Output ordering and report contents are designed
+  to be identical to sequential scanning, but the timings here are measured on a 12-logical-CPU
+  host with cached local files.
 - **Environment-dependent scanning.** Optional external adapters (gitleaks, syft,
   osv-scanner, trivy, cosign) were not installed, so they were skipped. A machine with those
   tools installed will spend additional time in scan/protect. Filesystem cache state and
@@ -169,8 +235,8 @@ workspace in `finally` even on failure.
 - **Memory is sampled, not exact.** `nrea benchmark`/`sysinfo` samples working set every
   5 ms during a separate one-run child invocation; spikes shorter than the sampling interval
   may be missed. The memory probe is not averaged across runs, and its child wall time can
-  differ from the timed medians (for example, the protect probe was 5,649 ms vs. median
-  4,860 ms). It is a sampled peak, not an exact high-water mark.
+  differ from the timed medians (for example, the protect probe was 3,961 ms vs. median
+  3,520 ms). It is a sampled peak, not an exact high-water mark.
 - **Policy gate exit codes.** Timed `nrea scan` exits 1 by design on this fixture (default
   `standard` profile fails on high findings). That is a policy result, not a crash; protect
   resolves the findings and exits 0, and verify exits 0 with `ok: true`.

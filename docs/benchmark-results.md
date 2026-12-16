@@ -520,7 +520,7 @@ wrong case (`d4`), `F3` omitted. Result: **1/3 tasks, 7/12 cases**, failure clas
 offline`, cost `$0.0`, `measurement: MEASURED`. Raw and summary evidence:
 `benchmarks/raw/offline-eval-demo/offline-demo.json`, `summary.json`, `summary.md`,
 `validation.json`. Two runs matched after removing volatile timestamp/wall-clock fields; path
-hygiene scan found 0 absolute/personal paths; `scripts/test_offline_eval.py` 9/9 passed. **Honest
+hygiene scan found 0 absolute/personal paths; `scripts/test_offline_eval.py` 10/10 passed. **Honest
 limit:** precomputed synthetic answers only, not real LLM/provider calls, not decompiler output,
 and not proof of real-world protection. Details: `docs/tool-assisted-evaluation.md`.
 

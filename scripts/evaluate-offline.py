@@ -184,10 +184,7 @@ def _tool_label(tool_metadata):
 
 
 def _is_link_like(path):
-    try:
-        st = os.lstat(path)
-    except OSError:
-        return True
+    st = os.lstat(path)
     if stat.S_ISLNK(st.st_mode):
         return True
     attrs = getattr(st, "st_file_attributes", 0)
@@ -215,13 +212,18 @@ def collect_artifacts_metadata(
         root_stat = os.lstat(root)
     except OSError as exc:
         raise ValueError("artifacts path is not a directory") from exc
-    if _is_link_like(root) or not stat.S_ISDIR(root_stat.st_mode):
+    try:
+        root_is_link = _is_link_like(root)
+    except OSError as exc:
+        raise ValueError("artifacts path is not a directory") from exc
+    if root_is_link or not stat.S_ISDIR(root_stat.st_mode):
         raise ValueError("artifacts path is not a regular directory (links/reparse points are not followed)")
     files = []
     total_bytes = 0
     total_hashed = 0
     truncated = False
     listing_errors = 0
+    entry_errors = 0
     visited = 0
     stop = False
     stack = [(str(root), "")]
@@ -260,6 +262,8 @@ def collect_artifacts_metadata(
                 if not stat.S_ISREG(st.st_mode):
                     continue
             except OSError:
+                entry_errors += 1
+                truncated = True
                 continue
             if len(files) >= max_files:
                 truncated = True
@@ -308,6 +312,7 @@ def collect_artifacts_metadata(
         "aggregate_sha256": sha256_text("".join(aggregate_lines)),
         "truncated": truncated,
         "listing_errors": listing_errors,
+        "entry_errors": entry_errors,
         "limits": {
             "max_files": max_files,
             "max_entries": max_entries,
@@ -455,8 +460,11 @@ def evaluate(
         "total_bytes_hashed": 0,
         "aggregate_sha256": None,
         "truncated": False,
+        "listing_errors": 0,
+        "entry_errors": 0,
         "limits": {
             "max_files": MAX_ARTIFACT_FILES,
+            "max_entries": MAX_ARTIFACT_ENTRIES,
             "max_file_bytes": MAX_ARTIFACT_FILE_BYTES,
             "max_total_bytes": MAX_ARTIFACT_TOTAL_BYTES,
         },

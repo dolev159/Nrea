@@ -100,7 +100,7 @@ run:
 | Answer directory file read | 4,000,000 bytes read, then char bound | Invalid UTF-8 bytes are replaced deterministically; truncation is recorded. Symlinks are not followed. |
 | Answers manifest | 4,000,000 bytes | Rejected with exit code 2 and a stderr error; no output file is written. |
 | Tasks file | 2,000,000 bytes | Rejected with exit code 2; no output file is written. |
-| Precomputed artifacts metadata | 500 files, 50 MB per file, 200 MB total hashed, 100,000 directory entries visited | Oversized files are listed with `sha256: null` and `skipped_reason`; remaining files past the file limit or entries past the entry cap set `truncated: true`. Traversal is bounded top-down `os.scandir`; the entry cap is checked before a directory is fully enumerated/sorted. Symlinks and Windows junctions/reparse points are never followed (including a linked artifact root, which is rejected), read errors are recorded as `skipped_reason: "read_error"`, and an unlistable directory sets `truncated: true` and increments `listing_errors`. Nothing is executed. |
+| Precomputed artifacts metadata | 500 files, 50 MB per file, 200 MB total hashed, 100,000 directory entries visited | Oversized files are listed with `sha256: null` and `skipped_reason`; remaining files past the file limit or entries past the entry cap set `truncated: true`. Traversal is bounded top-down `os.scandir`; the entry cap is checked while enumerating a directory (before the retained entries are sorted/processed, so the retained subset at the cap boundary depends on filesystem enumeration order; the final file list is sorted). Symlinks and Windows junctions/reparse points are never followed (including a linked artifact root, which is rejected), file-open errors are recorded as `skipped_reason: "read_error"`, an unlistable directory sets `truncated: true` and increments `listing_errors`, and per-entry metadata/stat errors set `truncated: true` and increment `entry_errors`. Nothing is executed. |
 
 Other malformed-input rules:
 
@@ -126,7 +126,8 @@ metadata:
   `variant`, `suite_name`, `tasks_file_sha256`, `answers_manifest_sha256` (manifest mode),
   `artifact_text_sha256` (hash of the combined task answers scored), `precomputed_artifacts`
   (file paths, byte sizes, per-file SHA-256, aggregate SHA-256 over sorted
-  `path\0size\0sha256\n` entries, truncation flag, `listing_errors`, limits), `budget` (`max_output_tokens: null`,
+  `path\0size\0sha256\n` entries, truncation flag, `listing_errors`, `entry_errors`, limits including
+  `max_entries`), `budget` (`max_output_tokens: null`,
   `max_artifact_chars: --max-answer-chars`), `total_tasks`, `passed`, `success_rate`,
   `failure_summary`, `wall_clock_seconds`, `measurement: "MEASURED"`, `results`, `notes`.
 - Per result: `id`, `description`, `task_type`, `task_sha256`, `ground_truth_present`,
@@ -185,7 +186,8 @@ Measured local output on 2026-12-16 (UTC), synthetic inputs only:
   `failure_class: parse_error`, `measurement: ERROR`. Total cases: 7/12.
 - `failure_summary.counts`: `none=1`, `wrong_answer=1`, `parse_error=1`, all other classes 0.
 - Artifact metadata: 1 file, 289 bytes, relative path `synthetic-answer-notes.txt`, aggregate
-  SHA-256 `76e805590bf1ec9c77e2c50ef4d81a1f049f9d8f1857d8492539a8f7381400a8`.
+  SHA-256 `76e805590bf1ec9c77e2c50ef4d81a1f049f9d8f1857d8492539a8f7381400a8`, `listing_errors: 0`,
+  `entry_errors: 0`, `truncated: false`, `limits.max_entries: 100000`.
 - Summary `benchmarks/raw/offline-eval-demo/summary.json` / `summary.md`: 1 run, 3 tasks, 1
   passed, 7/12 cases, task 95% CI `[0.0084, 0.9057]`, case 95% CI `[0.2767, 0.8483]`, failure
   classes `none=1, wrong_answer=1, parse_error=1`.
@@ -194,7 +196,8 @@ Measured local output on 2026-12-16 (UTC), synthetic inputs only:
 - Path hygiene: 0 hits for drive-letter/user-home/user-profile/repository-absolute patterns across
   the manifest, raw JSON, summary JSON, validation JSON, and summary Markdown.
 - Validation record: `benchmarks/raw/offline-eval-demo/validation.json`. Tests:
-  `python scripts/test_offline_eval.py` ran 9 tests, all passed.
+  `python scripts/test_offline_eval.py` ran 10 tests, all passed (including unlistable-directory
+  handling where ACL/chmod setup is available).
 
 Honest limits: these answers are precomputed synthetic strings; no LLM, provider, decompiler, or
 network call was involved, and the run does not measure protection or reverse-engineering effort.

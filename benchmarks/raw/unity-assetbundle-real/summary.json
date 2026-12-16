@@ -1,0 +1,497 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "evidenceName":  "unity-assetbundle-real",
+    "status":  "real-build-validated-header-facts-only-partial",
+    "uncompressed_metadata_complete":  false,
+    "generated_utc":  "2026-12-16T20:24:40Z",
+    "note":  "Real Unity 6000.6.11f1 BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). Even the UncompressedAssetBundle variant was reported partial/uninspected by the experimental adapter (limited reasons: blocks-info-compressed, encryption-status-unknown). All three real bundles declare UnityFS format 8, header unity_version \u00275.x.x\u0027, header unity_revision \u00276000.6.11f1\u0027, flags_raw 579 (0x243) and blocks-info compression lz4hc (code 3); the adapter therefore reports every real bundle as partial/uninspected (NREA-UNITYFS-002 info) with header facts only. No block count, node count, node paths or data-block metadata was parsed for any real bundle, and no decompression, decryption, extraction, rewriting or serialized asset parsing was performed.",
+    "feasibility":  {
+                        "unityVersion":  "6000.6.11f1",
+                        "editorFound":  true
+                    },
+    "header_observations":  {
+                                "format_version":  8,
+                                "header_unity_version_string":  "5.x.x",
+                                "header_unity_revision_string":  "6000.6.11f1",
+                                "flags_raw":  579,
+                                "flags_hex":  "0x243",
+                                "blocks_info_compression":  "lz4hc",
+                                "blocks_info_compression_code":  3,
+                                "adapter_encryption_status":  "unknown",
+                                "adapter_limited_reasons":  [
+                                                                "blocks-info-compressed",
+                                                                "encryption-status-unknown"
+                                                            ],
+                                "parsed_block_or_node_metadata":  false,
+                                "note":  "Real Unity 6000.6.11f1 bundles store header unity_version \u00275.x.x\u0027 with the editor version in unity_revision \u00276000.6.11f1\u0027 and declare blocks-info compression lz4hc (flags 0x243) even for UncompressedAssetBundle; the adapter parses only header facts and reports partial/uninspected (no blocks/nodes parsed)."
+                            },
+    "build":  {
+                  "schema":  "nrea.unity.assetbundle.real.buildlog.v1",
+                  "evidenceName":  "unity-assetbundle-real",
+                  "measurement":  "MEASURED",
+                  "generatedUtc":  "2026-12-16T20:24:25Z",
+                  "buildMethod":  "Nrea.DemoEditor.NreaBundleBuild.BuildAll",
+                  "unityVersion":  "6000.6.11f1",
+                  "unityExitCode":  0,
+                  "wallClockSeconds":  14.268,
+                  "buildResultOk":  true,
+                  "buildResultLines":  [
+                                           "[NreaBundle] Build result: Succeeded variant=uncompressed bundle=nrea-demo-uncompressed.bundle options=UncompressedAssetBundle",
+                                           "[NreaBundle] Build result: Succeeded variant=default bundle=nrea-demo-default.bundle options=None",
+                                           "[NreaBundle] Build result: Succeeded variant=lz4 bundle=nrea-demo-lz4.bundle options=ChunkBasedCompression"
+                                       ],
+                  "compileErrorCount":  0,
+                  "compileErrors":  [
+
+                                    ],
+                  "compileWarningCount":  0,
+                  "compileWarnings":  [
+
+                                      ],
+                  "outputLabel":  "bundles",
+                  "builtFromTempCopy":  true,
+                  "fixturePlayerBuildScriptRemovedFromTemp":  true,
+                  "removedPackageDependencies":  [
+                                                     "com.nrea.shield"
+                                                 ],
+                  "removedBuiltInModules":  [
+                                                "com.unity.modules.localizationruntime",
+                                                "com.unity.modules.smartstrings",
+                                                "com.unity.modules.spritemask"
+                                            ],
+                  "targetPlatform":  "StandaloneWindows64",
+                  "bundledAsset":  "Assets/Scenes/Demo.unity",
+                  "variants":  [
+                                   {
+                                       "file":  "nrea-demo-uncompressed.bundle",
+                                       "buildOptions":  "UncompressedAssetBundle"
+                                   },
+                                   {
+                                       "file":  "nrea-demo-default.bundle",
+                                       "buildOptions":  "None"
+                                   },
+                                   {
+                                       "file":  "nrea-demo-lz4.bundle",
+                                       "buildOptions":  "ChunkBasedCompression"
+                                   }
+                               ],
+                  "bundles":  [
+                                  {
+                                      "file":  "nrea-demo-uncompressed.bundle",
+                                      "bytes":  643024,
+                                      "sha256":  "9b35a754423e811e997f70a996c0f786ec9d8b778ffc7c6e4d63b4b512bf970e"
+                                  },
+                                  {
+                                      "file":  "nrea-demo-default.bundle",
+                                      "bytes":  67477,
+                                      "sha256":  "488e2caa9cc74d9023d2e2e5c3cf7c3f2ceb9ae374023c9dbc8d477385089f47"
+                                  },
+                                  {
+                                      "file":  "nrea-demo-lz4.bundle",
+                                      "bytes":  156524,
+                                      "sha256":  "9c6da92763a7fe815a7c17138b18172bf41f5b4f06bb8c31469d574e5d6e61f3"
+                                  }
+                              ]
+              },
+    "adapter_limits":  {
+                           "maxBundles":  16,
+                           "maxSearchDepth":  4,
+                           "maxBundleBytes":  536870912,
+                           "maxBlocksInfoBytes":  16777216,
+                           "maxBlocks":  20000,
+                           "maxNodes":  50000,
+                           "maxStringLength":  4096,
+                           "maxPathLength":  512,
+                           "maxCompressionRatio":  100,
+                           "maxUncompressedBytes":  4294967296,
+                           "maxReportedNodes":  32
+                       },
+    "adapter_real_dir_scan":  {
+                                  "tool":  "nrea-unity-assetbundle-adapter",
+                                  "version":  "0.1.0",
+                                  "experimental":  true,
+                                  "root_label":  "bundles",
+                                  "target_kind":  "assetbundle-directory",
+                                  "bundles_found":  3,
+                                  "bundles_scanned":  3,
+                                  "bundles_truncated":  false,
+                                  "complete_bundles":  0,
+                                  "partial_bundles":  3,
+                                  "findings_total":  3,
+                                  "summary":  {
+                                                  "critical":  0,
+                                                  "high":  0,
+                                                  "medium":  0,
+                                                  "low":  0,
+                                                  "info":  3,
+                                                  "total":  3
+                                              },
+                                  "findings_by_rule":  {
+                                                           "NREA-UNITYFS-002":  3
+                                                       },
+                                  "gate":  {
+                                               "fail_on":  "high",
+                                               "exit_code":  0
+                                           },
+                                  "notes":  [
+                                                "bundle nrea-demo-default.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only",
+                                                "bundle nrea-demo-lz4.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only",
+                                                "bundle nrea-demo-uncompressed.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
+                                            ]
+                              },
+    "real_bundles":  [
+                         {
+                             "path":  "nrea-demo-default.bundle",
+                             "bytes":  67477,
+                             "sha256":  "488e2caa9cc74d9023d2e2e5c3cf7c3f2ceb9ae374023c9dbc8d477385089f47",
+                             "signature":  "UnityFS",
+                             "format_version":  8,
+                             "unity_version":  "5.x.x",
+                             "unity_revision":  "6000.6.11f1",
+                             "declared_bundle_size":  67477,
+                             "compressed_blocks_info_size":  77,
+                             "uncompressed_blocks_info_size":  121,
+                             "flags_raw":  579,
+                             "compression":  "lz4hc",
+                             "compression_code":  3,
+                             "blocks_info_at_end":  false,
+                             "blocks_and_directory_combined":  true,
+                             "block_info_need_padding_at_start":  false,
+                             "encryption_status":  "unknown",
+                             "encryption_flag":  null,
+                             "blocks_info_offset":  64,
+                             "blocks_info_ratio":  1.5714285714285714,
+                             "blocks_info_readable":  false,
+                             "complete":  false,
+                             "limited_reasons":  [
+                                                     "blocks-info-compressed",
+                                                     "encryption-status-unknown"
+                                                 ],
+                             "trailing_bytes":  0,
+                             "data_area_start":  141,
+                             "block_count":  null,
+                             "blocks_total_uncompressed":  null,
+                             "blocks_total_compressed":  null,
+                             "compressed_blocks":  null,
+                             "block_compression_counts":  null,
+                             "compression_ratio":  null,
+                             "node_count":  null,
+                             "node_paths":  [
+
+                                            ],
+                             "node_paths_truncated":  false,
+                             "unsafe_node_count":  0,
+                             "unsafe_node_paths":  [
+
+                                                   ],
+                             "suspicious_ratio":  false,
+                             "suspicious_uncompressed_size":  false,
+                             "error":  null
+                         },
+                         {
+                             "path":  "nrea-demo-lz4.bundle",
+                             "bytes":  156524,
+                             "sha256":  "9c6da92763a7fe815a7c17138b18172bf41f5b4f06bb8c31469d574e5d6e61f3",
+                             "signature":  "UnityFS",
+                             "format_version":  8,
+                             "unity_version":  "5.x.x",
+                             "unity_revision":  "6000.6.11f1",
+                             "declared_bundle_size":  156524,
+                             "compressed_blocks_info_size":  103,
+                             "uncompressed_blocks_info_size":  161,
+                             "flags_raw":  579,
+                             "compression":  "lz4hc",
+                             "compression_code":  3,
+                             "blocks_info_at_end":  false,
+                             "blocks_and_directory_combined":  true,
+                             "block_info_need_padding_at_start":  false,
+                             "encryption_status":  "unknown",
+                             "encryption_flag":  null,
+                             "blocks_info_offset":  64,
+                             "blocks_info_ratio":  1.5631067961165048,
+                             "blocks_info_readable":  false,
+                             "complete":  false,
+                             "limited_reasons":  [
+                                                     "blocks-info-compressed",
+                                                     "encryption-status-unknown"
+                                                 ],
+                             "trailing_bytes":  0,
+                             "data_area_start":  167,
+                             "block_count":  null,
+                             "blocks_total_uncompressed":  null,
+                             "blocks_total_compressed":  null,
+                             "compressed_blocks":  null,
+                             "block_compression_counts":  null,
+                             "compression_ratio":  null,
+                             "node_count":  null,
+                             "node_paths":  [
+
+                                            ],
+                             "node_paths_truncated":  false,
+                             "unsafe_node_count":  0,
+                             "unsafe_node_paths":  [
+
+                                                   ],
+                             "suspicious_ratio":  false,
+                             "suspicious_uncompressed_size":  false,
+                             "error":  null
+                         },
+                         {
+                             "path":  "nrea-demo-uncompressed.bundle",
+                             "bytes":  643024,
+                             "sha256":  "9b35a754423e811e997f70a996c0f786ec9d8b778ffc7c6e4d63b4b512bf970e",
+                             "signature":  "UnityFS",
+                             "format_version":  8,
+                             "unity_version":  "5.x.x",
+                             "unity_revision":  "6000.6.11f1",
+                             "declared_bundle_size":  643024,
+                             "compressed_blocks_info_size":  75,
+                             "uncompressed_blocks_info_size":  121,
+                             "flags_raw":  579,
+                             "compression":  "lz4hc",
+                             "compression_code":  3,
+                             "blocks_info_at_end":  false,
+                             "blocks_and_directory_combined":  true,
+                             "block_info_need_padding_at_start":  false,
+                             "encryption_status":  "unknown",
+                             "encryption_flag":  null,
+                             "blocks_info_offset":  64,
+                             "blocks_info_ratio":  1.6133333333333333,
+                             "blocks_info_readable":  false,
+                             "complete":  false,
+                             "limited_reasons":  [
+                                                     "blocks-info-compressed",
+                                                     "encryption-status-unknown"
+                                                 ],
+                             "trailing_bytes":  0,
+                             "data_area_start":  139,
+                             "block_count":  null,
+                             "blocks_total_uncompressed":  null,
+                             "blocks_total_compressed":  null,
+                             "compressed_blocks":  null,
+                             "block_compression_counts":  null,
+                             "compression_ratio":  null,
+                             "node_count":  null,
+                             "node_paths":  [
+
+                                            ],
+                             "node_paths_truncated":  false,
+                             "unsafe_node_count":  0,
+                             "unsafe_node_paths":  [
+
+                                                   ],
+                             "suspicious_ratio":  false,
+                             "suspicious_uncompressed_size":  false,
+                             "error":  null
+                         }
+                     ],
+    "adapter_real_single_uncompressed":  {
+                                             "path":  "nrea-demo-uncompressed.bundle",
+                                             "bytes":  643024,
+                                             "sha256":  "9b35a754423e811e997f70a996c0f786ec9d8b778ffc7c6e4d63b4b512bf970e",
+                                             "signature":  "UnityFS",
+                                             "format_version":  8,
+                                             "unity_version":  "5.x.x",
+                                             "unity_revision":  "6000.6.11f1",
+                                             "declared_bundle_size":  643024,
+                                             "compressed_blocks_info_size":  75,
+                                             "uncompressed_blocks_info_size":  121,
+                                             "flags_raw":  579,
+                                             "compression":  "lz4hc",
+                                             "compression_code":  3,
+                                             "blocks_info_at_end":  false,
+                                             "blocks_and_directory_combined":  true,
+                                             "block_info_need_padding_at_start":  false,
+                                             "encryption_status":  "unknown",
+                                             "encryption_flag":  null,
+                                             "blocks_info_offset":  64,
+                                             "blocks_info_ratio":  1.6133333333333333,
+                                             "blocks_info_readable":  false,
+                                             "complete":  false,
+                                             "limited_reasons":  [
+                                                                     "blocks-info-compressed",
+                                                                     "encryption-status-unknown"
+                                                                 ],
+                                             "trailing_bytes":  0,
+                                             "data_area_start":  139,
+                                             "block_count":  null,
+                                             "blocks_total_uncompressed":  null,
+                                             "blocks_total_compressed":  null,
+                                             "compressed_blocks":  null,
+                                             "block_compression_counts":  null,
+                                             "compression_ratio":  null,
+                                             "node_count":  null,
+                                             "node_paths":  [
+
+                                                            ],
+                                             "node_paths_truncated":  false,
+                                             "unsafe_node_count":  0,
+                                             "unsafe_node_paths":  [
+
+                                                                   ],
+                                             "suspicious_ratio":  false,
+                                             "suspicious_uncompressed_size":  false,
+                                             "error":  null,
+                                             "target_kind":  "assetbundle-file",
+                                             "root_label":  "nrea-demo-uncompressed.bundle",
+                                             "findings_total":  1,
+                                             "summary":  {
+                                                             "critical":  0,
+                                                             "high":  0,
+                                                             "medium":  0,
+                                                             "low":  0,
+                                                             "info":  1,
+                                                             "total":  1
+                                                         },
+                                             "findings_by_rule":  {
+                                                                      "NREA-UNITYFS-002":  1
+                                                                  },
+                                             "gate":  {
+                                                          "fail_on":  "high",
+                                                          "exit_code":  0
+                                                      },
+                                             "notes":  [
+                                                           "bundle nrea-demo-uncompressed.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
+                                                       ]
+                                         },
+    "adapter_real_single_default":  {
+                                        "path":  "nrea-demo-default.bundle",
+                                        "bytes":  67477,
+                                        "sha256":  "488e2caa9cc74d9023d2e2e5c3cf7c3f2ceb9ae374023c9dbc8d477385089f47",
+                                        "signature":  "UnityFS",
+                                        "format_version":  8,
+                                        "unity_version":  "5.x.x",
+                                        "unity_revision":  "6000.6.11f1",
+                                        "declared_bundle_size":  67477,
+                                        "compressed_blocks_info_size":  77,
+                                        "uncompressed_blocks_info_size":  121,
+                                        "flags_raw":  579,
+                                        "compression":  "lz4hc",
+                                        "compression_code":  3,
+                                        "blocks_info_at_end":  false,
+                                        "blocks_and_directory_combined":  true,
+                                        "block_info_need_padding_at_start":  false,
+                                        "encryption_status":  "unknown",
+                                        "encryption_flag":  null,
+                                        "blocks_info_offset":  64,
+                                        "blocks_info_ratio":  1.5714285714285714,
+                                        "blocks_info_readable":  false,
+                                        "complete":  false,
+                                        "limited_reasons":  [
+                                                                "blocks-info-compressed",
+                                                                "encryption-status-unknown"
+                                                            ],
+                                        "trailing_bytes":  0,
+                                        "data_area_start":  141,
+                                        "block_count":  null,
+                                        "blocks_total_uncompressed":  null,
+                                        "blocks_total_compressed":  null,
+                                        "compressed_blocks":  null,
+                                        "block_compression_counts":  null,
+                                        "compression_ratio":  null,
+                                        "node_count":  null,
+                                        "node_paths":  [
+
+                                                       ],
+                                        "node_paths_truncated":  false,
+                                        "unsafe_node_count":  0,
+                                        "unsafe_node_paths":  [
+
+                                                              ],
+                                        "suspicious_ratio":  false,
+                                        "suspicious_uncompressed_size":  false,
+                                        "error":  null,
+                                        "target_kind":  "assetbundle-file",
+                                        "root_label":  "nrea-demo-default.bundle",
+                                        "findings_total":  1,
+                                        "summary":  {
+                                                        "critical":  0,
+                                                        "high":  0,
+                                                        "medium":  0,
+                                                        "low":  0,
+                                                        "info":  1,
+                                                        "total":  1
+                                                    },
+                                        "findings_by_rule":  {
+                                                                 "NREA-UNITYFS-002":  1
+                                                             },
+                                        "gate":  {
+                                                     "fail_on":  "high",
+                                                     "exit_code":  0
+                                                 },
+                                        "notes":  [
+                                                      "bundle nrea-demo-default.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
+                                                  ]
+                                    },
+    "adapter_real_single_lz4":  {
+                                    "path":  "nrea-demo-lz4.bundle",
+                                    "bytes":  156524,
+                                    "sha256":  "9c6da92763a7fe815a7c17138b18172bf41f5b4f06bb8c31469d574e5d6e61f3",
+                                    "signature":  "UnityFS",
+                                    "format_version":  8,
+                                    "unity_version":  "5.x.x",
+                                    "unity_revision":  "6000.6.11f1",
+                                    "declared_bundle_size":  156524,
+                                    "compressed_blocks_info_size":  103,
+                                    "uncompressed_blocks_info_size":  161,
+                                    "flags_raw":  579,
+                                    "compression":  "lz4hc",
+                                    "compression_code":  3,
+                                    "blocks_info_at_end":  false,
+                                    "blocks_and_directory_combined":  true,
+                                    "block_info_need_padding_at_start":  false,
+                                    "encryption_status":  "unknown",
+                                    "encryption_flag":  null,
+                                    "blocks_info_offset":  64,
+                                    "blocks_info_ratio":  1.5631067961165048,
+                                    "blocks_info_readable":  false,
+                                    "complete":  false,
+                                    "limited_reasons":  [
+                                                            "blocks-info-compressed",
+                                                            "encryption-status-unknown"
+                                                        ],
+                                    "trailing_bytes":  0,
+                                    "data_area_start":  167,
+                                    "block_count":  null,
+                                    "blocks_total_uncompressed":  null,
+                                    "blocks_total_compressed":  null,
+                                    "compressed_blocks":  null,
+                                    "block_compression_counts":  null,
+                                    "compression_ratio":  null,
+                                    "node_count":  null,
+                                    "node_paths":  [
+
+                                                   ],
+                                    "node_paths_truncated":  false,
+                                    "unsafe_node_count":  0,
+                                    "unsafe_node_paths":  [
+
+                                                          ],
+                                    "suspicious_ratio":  false,
+                                    "suspicious_uncompressed_size":  false,
+                                    "error":  null,
+                                    "target_kind":  "assetbundle-file",
+                                    "root_label":  "nrea-demo-lz4.bundle",
+                                    "findings_total":  1,
+                                    "summary":  {
+                                                    "critical":  0,
+                                                    "high":  0,
+                                                    "medium":  0,
+                                                    "low":  0,
+                                                    "info":  1,
+                                                    "total":  1
+                                                },
+                                    "findings_by_rule":  {
+                                                             "NREA-UNITYFS-002":  1
+                                                         },
+                                    "gate":  {
+                                                 "fail_on":  "high",
+                                                 "exit_code":  0
+                                             },
+                                    "notes":  [
+                                                  "bundle nrea-demo-lz4.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
+                                              ]
+                                },
+    "temp_cleanup":  "temporary project/bundle/log folder under the system temp directory is removed before exit unless NREA_UNITY_KEEP_TEMP=1"
+}

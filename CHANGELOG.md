@@ -16,6 +16,29 @@ SemVer once 1.0 ships.
   rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
 - Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
 
+### Added — protection cycle 15 (development branch)
+- Bounded deterministic parallel per-file scanning in `nrea-scan` (`std::thread::scope` pool,
+  default `min(available_parallelism, 8, files)`, max 8 workers, index-addressed deterministic
+  result assembly, panic-safe workers, sequential path for 0/1-file trees; directory walking,
+  hashing and external adapters stay sequential). Large-build benchmark refreshed on the 64 MiB
+  synthetic tree: same-machine fresh pre-change vs post-change scan median 2,249.202 ->
+  1,778.275 ms (-20.9%), protect 4,072.125 -> 3,520.289 ms (-13.6%), verify noise; sampled peak
+  scan memory 9,908 -> 11,212 KiB; single-machine timings are noisy (see docs).
+- Real Unity `6000.6.11f1` `BuildPipeline.BuildAssetBundles` validation of the UnityFS adapter
+  (`scripts/unity-assetbundle-real-e2e.ps1`, `benchmarks/raw/unity-assetbundle-real/`,
+  `docs/unity-assetbundle-auditing.md`): 3 real bundles (uncompressed 643,024 B, default
+  67,477 B, LZ4 156,524 B) all declare format 8, flags `0x243` and LZ4HC-compressed blocks-info
+  even with `UncompressedAssetBundle`; adapter reports header facts only, 0 complete / 3
+  partial-uninspected, 3 `NREA-UNITYFS-002` info findings (exit 0), no block/node metadata
+  parsed, no decompression/decryption/extraction.
+- Security review round 13 (`docs/security-review-round13.md`) remediation: R13-1 .NET issue
+  detail path redaction and self-test cleanup/restore checks (self-test 21 passed / 1 skipped),
+  R13-2 offline demo raw/default metadata regenerated with `listing_errors`/`entry_errors`/
+  `max_entries`, R13-3 per-entry stat errors tracked and unlistable-directory test added
+  (offline eval 10 tests), R13-4 Unity real e2e scripts copy the package into temp, clear
+  evidence, scope leftover checks and add UNC/email hygiene, R13-5 remaining release-state/doc
+  drift fixed.
+
 ### Added — protection cycle 14 (development branch)
 - Real Unity `6000.6.11f1` Windows IL2CPP Release build validation of the IL2CPP metadata
   adapter (`scripts/unity-il2cpp-real-e2e.ps1`, `benchmarks/raw/unity-il2cpp-real/`,

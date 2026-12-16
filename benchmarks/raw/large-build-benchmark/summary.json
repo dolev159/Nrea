@@ -1,7 +1,7 @@
 {
     "schema_version":  "1.0",
     "benchmark":  "large-build-benchmark",
-    "generated_utc":  "2026-12-16T19:41:15Z",
+    "generated_utc":  "2026-12-16T20:25:01Z",
     "measurement_label":  "MEASURED",
     "parameters":  {
                        "total_mb":  64,
@@ -15,16 +15,16 @@
                         "processor_count":  12,
                         "processor_identifier":  "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
                         "total_memory_mb":  32472,
-                        "nrea_version":  "nrea 0.7.0",
-                        "git_branch":  "feat/protection-cycle12",
-                        "git_commit":  "2ca6099"
+                        "nrea_version":  "nrea 0.8.0",
+                        "git_branch":  "feat/protection-cycle15",
+                        "git_commit":  "88300f5"
                     },
     "synthetic_tree":  {
                            "description":  "Deterministic synthetic release tree generated in a temporary directory; not a real application and contains no executable code.",
                            "total_files":  873,
                            "total_bytes":  67108864,
                            "total_mb":  64,
-                           "generation_ms":  1821.787,
+                           "generation_ms":  1950.553,
                            "categories":  [
                                               {
                                                   "name":  "binary_runtime",
@@ -94,14 +94,14 @@
                                  "wall_clock_ms":  {
                                                        "runs":  3,
                                                        "raw_ms":  [
-                                                                      2735.295,
-                                                                      2714.582,
-                                                                      2319.118
+                                                                      1970.723,
+                                                                      1778.275,
+                                                                      1735.113
                                                                   ],
-                                                       "min_ms":  2319.118,
-                                                       "median_ms":  2714.582,
-                                                       "max_ms":  2735.295,
-                                                       "mean_ms":  2589.665
+                                                       "min_ms":  1735.113,
+                                                       "median_ms":  1778.275,
+                                                       "max_ms":  1970.723,
+                                                       "mean_ms":  1828.037
                                                    },
                                  "exit_codes":  [
                                                     1,
@@ -125,14 +125,14 @@
                                     "wall_clock_ms":  {
                                                           "runs":  3,
                                                           "raw_ms":  [
-                                                                         4859.616,
-                                                                         4343.183,
-                                                                         5265.103
+                                                                         3765.07,
+                                                                         3459.858,
+                                                                         3520.289
                                                                      ],
-                                                          "min_ms":  4343.183,
-                                                          "median_ms":  4859.616,
-                                                          "max_ms":  5265.103,
-                                                          "mean_ms":  4822.634
+                                                          "min_ms":  3459.858,
+                                                          "median_ms":  3520.289,
+                                                          "max_ms":  3765.07,
+                                                          "mean_ms":  3581.739
                                                       },
                                     "exit_codes":  [
                                                        0,
@@ -166,14 +166,14 @@
                                    "wall_clock_ms":  {
                                                          "runs":  3,
                                                          "raw_ms":  [
-                                                                        77.683,
-                                                                        83.987,
-                                                                        88.43
+                                                                        69.287,
+                                                                        71.069,
+                                                                        69.111
                                                                     ],
-                                                         "min_ms":  77.683,
-                                                         "median_ms":  83.987,
-                                                         "max_ms":  88.43,
-                                                         "mean_ms":  83.367
+                                                         "min_ms":  69.111,
+                                                         "median_ms":  69.287,
+                                                         "max_ms":  71.069,
+                                                         "mean_ms":  69.822
                                                      },
                                    "exit_codes":  [
                                                       0,
@@ -193,8 +193,8 @@
                          "scan":  {
                                       "benchmark_exit_code":  0,
                                       "command_label":  "nrea.exe scan release --fail-on critical --json mem-scan.json",
-                                      "child_wall_ms":  2681,
-                                      "memory_peak_kb":  10712,
+                                      "child_wall_ms":  1913,
+                                      "memory_peak_kb":  11212,
                                       "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                       "functional_passed":  1,
                                       "functional_failed":  0
@@ -202,8 +202,8 @@
                          "protect":  {
                                          "benchmark_exit_code":  0,
                                          "command_label":  "nrea.exe protect release --output mem-protected --json mem-protect.json",
-                                         "child_wall_ms":  5649,
-                                         "memory_peak_kb":  11872,
+                                         "child_wall_ms":  3961,
+                                         "memory_peak_kb":  12436,
                                          "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                          "functional_passed":  1,
                                          "functional_failed":  0
@@ -211,8 +211,8 @@
                          "verify":  {
                                         "benchmark_exit_code":  0,
                                         "command_label":  "nrea.exe verify protected-run3 --json mem-verify.json",
-                                        "child_wall_ms":  114,
-                                        "memory_peak_kb":  7088,
+                                        "child_wall_ms":  110,
+                                        "memory_peak_kb":  8716,
                                         "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                         "functional_passed":  1,
                                         "functional_failed":  0

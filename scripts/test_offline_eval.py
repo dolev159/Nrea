@@ -514,11 +514,56 @@ class OfflineEvaluationTests(unittest.TestCase):
             self.assertFalse(meta["truncated"])
             self.assertEqual(meta["limits"]["max_entries"], EVALUATOR.MAX_ARTIFACT_ENTRIES)
             self.assertEqual(meta["listing_errors"], 0)
+            self.assertEqual(meta["entry_errors"], 0)
             with self.assertRaises(ValueError):
                 EVALUATOR.collect_artifacts_metadata(link)
             bounded = EVALUATOR.collect_artifacts_metadata(root, max_entries=1)
             self.assertTrue(bounded["truncated"])
             self.assertEqual(bounded["file_count"], 0)
+
+    def test_artifact_metadata_unlistable_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "artifacts"
+            locked = root / "locked"
+            locked.mkdir(parents=True)
+            (root / "ok.txt").write_text("ok", encoding="utf-8")
+            (locked / "hidden.txt").write_text("hidden", encoding="utf-8")
+            restore = None
+            if os.name == "nt":
+                deny = subprocess.run(
+                    ["icacls", str(locked), "/deny", "*S-1-1-0:(RD)"],
+                    capture_output=True,
+                    text=True,
+                )
+                if deny.returncode != 0:
+                    self.skipTest("icacls deny setup unavailable")
+
+                def restore():
+                    subprocess.run(
+                        ["icacls", str(locked), "/remove:d", "*S-1-1-0"],
+                        capture_output=True,
+                        text=True,
+                    )
+
+            else:
+                if hasattr(os, "geteuid") and os.geteuid() == 0:
+                    self.skipTest("root can list mode-000 directories")
+                try:
+                    locked.chmod(0)
+                except OSError:
+                    self.skipTest("chmod 000 setup unavailable")
+
+                def restore():
+                    locked.chmod(0o700)
+
+            try:
+                meta = EVALUATOR.collect_artifacts_metadata(root)
+            finally:
+                if restore is not None:
+                    restore()
+            self.assertGreaterEqual(meta["listing_errors"], 1)
+            self.assertTrue(meta["truncated"])
+            self.assertEqual([row["path"] for row in meta["files"]], ["ok.txt"])
 
     def test_verdict_task_oracle_with_release(self):
         with tempfile.TemporaryDirectory() as tmp:

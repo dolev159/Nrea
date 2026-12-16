@@ -178,7 +178,7 @@ namespace Nrea.Verifier
             }
             catch (Exception ex)
             {
-                throw new IOException("cannot stat artifact directory: " + ex.Message, ex);
+                throw new IOException("cannot stat artifact directory: " + SafeExceptionMessage(ex), ex);
             }
             if ((rootAttrs & FileAttributes.ReparsePoint) != 0 || HasLinkTarget(root))
                 throw new IOException("refusing to verify a symlink or reparse point root");
@@ -209,7 +209,7 @@ namespace Nrea.Verifier
             catch (Exception ex)
             {
                 manifestStatFailed = true;
-                AddIssue(result, "manifest_invalid", ManifestFileName, "cannot stat manifest: " + ex.Message);
+                AddIssue(result, "manifest_invalid", ManifestFileName, "cannot stat manifest: " + SafeExceptionMessage(ex));
             }
             if (!manifestStatFailed)
             {
@@ -226,7 +226,7 @@ namespace Nrea.Verifier
                     }
                     catch (Exception ex)
                     {
-                        AddIssue(result, "manifest_invalid", ManifestFileName, "cannot read manifest: " + ex.Message);
+                        AddIssue(result, "manifest_invalid", ManifestFileName, "cannot read manifest: " + SafeExceptionMessage(ex));
                     }
                 }
             }
@@ -265,7 +265,7 @@ namespace Nrea.Verifier
                     catch (TotalBytesExceededException ex)
                     {
                         walkTruncated = true;
-                        AddIssue(result, "verification_incomplete", rel, ex.Message);
+                        AddIssue(result, "verification_incomplete", rel, SafeExceptionMessage(ex));
                         if (!result.Notes.Any(n => n.Contains("INCOMPLETE", StringComparison.Ordinal)))
                         {
                             result.Notes.Add("Verification walk was truncated by policy limits; result is INCOMPLETE (not verified).");
@@ -274,7 +274,7 @@ namespace Nrea.Verifier
                     }
                     catch (Exception ex)
                     {
-                        unreadable[rel] = ex.Message;
+                        unreadable[rel] = SafeExceptionMessage(ex);
                     }
                 }
 
@@ -385,7 +385,7 @@ namespace Nrea.Verifier
             }
             catch (FormatException ex)
             {
-                AddIssue(result, "manifest_invalid", ManifestFileName, "cannot parse manifest: " + ex.Message);
+                AddIssue(result, "manifest_invalid", ManifestFileName, "cannot parse manifest: " + SafeExceptionMessage(ex));
                 return null;
             }
 
@@ -410,7 +410,7 @@ namespace Nrea.Verifier
                 }
                 catch (FormatException ex)
                 {
-                    AddIssue(result, "manifest_invalid", ManifestFileName, ex.Message);
+                    AddIssue(result, "manifest_invalid", ManifestFileName, SafeExceptionMessage(ex));
                     return null;
                 }
                 if (schema != "1.0")
@@ -494,7 +494,7 @@ namespace Nrea.Verifier
             }
             catch (Exception ex) when (ex is FormatException || ex is OverflowException)
             {
-                AddIssue(result, "manifest_invalid", ManifestFileName, "cannot canonicalize manifest: " + ex.Message);
+                AddIssue(result, "manifest_invalid", ManifestFileName, "cannot canonicalize manifest: " + SafeExceptionMessage(ex));
                 return null;
             }
 
@@ -520,7 +520,7 @@ namespace Nrea.Verifier
             }
             catch (JsonException ex)
             {
-                throw new FormatException(ex.Message);
+                throw new FormatException(SafeExceptionMessage(ex));
             }
             try
             {
@@ -549,7 +549,7 @@ namespace Nrea.Verifier
                         }
                         catch (Exception ex) when (ex is InvalidOperationException || ex is JsonException || ex is ArgumentException)
                         {
-                            throw new FormatException(ex.Message);
+                            throw new FormatException(SafeExceptionMessage(ex));
                         }
                         if (HasUnpairedSurrogate(name))
                             throw new FormatException("unpaired surrogate in string");
@@ -572,7 +572,7 @@ namespace Nrea.Verifier
                     }
                     catch (Exception ex) when (ex is InvalidOperationException || ex is JsonException || ex is ArgumentException)
                     {
-                        throw new FormatException(ex.Message);
+                        throw new FormatException(SafeExceptionMessage(ex));
                     }
                     if (HasUnpairedSurrogate(s))
                         throw new FormatException("unpaired surrogate in string");
@@ -764,7 +764,7 @@ namespace Nrea.Verifier
             {
                 result.SignatureVerified = false;
                 if (trustedHex != null) result.SignatureTrusted = false;
-                AddIssue(result, "signature_invalid", SignatureFileName, "cannot stat signature: " + ex.Message);
+                AddIssue(result, "signature_invalid", SignatureFileName, "cannot stat signature: " + SafeExceptionMessage(ex));
                 return;
             }
             if (!sigExists)
@@ -801,7 +801,7 @@ namespace Nrea.Verifier
             }
             catch (Exception ex)
             {
-                FailSignature(result, trustedHex, ex.Message);
+                FailSignature(result, trustedHex, SafeExceptionMessage(ex));
                 return;
             }
 
@@ -814,7 +814,7 @@ namespace Nrea.Verifier
             {
                 result.SignatureVerified = false;
                 if (trustedHex != null) result.SignatureTrusted = false;
-                AddIssue(result, "signature_invalid", SignatureFileName, "parse signature: " + ex.Message);
+                AddIssue(result, "signature_invalid", SignatureFileName, "parse signature: " + SafeExceptionMessage(ex));
                 return;
             }
 
@@ -901,7 +901,7 @@ namespace Nrea.Verifier
                 }
                 catch (Exception ex)
                 {
-                    FailSignature(result, trustedHex, "Ed25519 verifier threw: " + ex.Message);
+                    FailSignature(result, trustedHex, "Ed25519 verifier threw: " + SafeExceptionMessage(ex));
                     return;
                 }
 
@@ -934,6 +934,26 @@ namespace Nrea.Verifier
             AddIssue(result, "signature_invalid", SignatureFileName, detail);
         }
 
+        private static string SafeExceptionMessage(Exception ex)
+        {
+            // Filesystem exception messages commonly include absolute local paths (and
+            // potentially usernames); redact absolute paths while keeping controlled text.
+            string message = ex.Message ?? "";
+            message = System.Text.RegularExpressions.Regex.Replace(
+                message,
+                @"(?i)(?<![A-Za-z0-9_])[A-Za-z]:[\\/][^'""\r\n]*",
+                "<path>");
+            message = System.Text.RegularExpressions.Regex.Replace(
+                message,
+                @"(?i)\\\\[^'""\r\n\s]+",
+                "<path>");
+            message = System.Text.RegularExpressions.Regex.Replace(
+                message,
+                @"(?i)(?<![A-Za-z0-9_.-])/(?:tmp|home|Users|var|private|mnt|opt|etc)/[^'""\r\n\s]*",
+                "<path>");
+            return message;
+        }
+
         private static string? GetString(JsonElement obj, string name)
         {
             return obj.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.String
@@ -962,7 +982,7 @@ namespace Nrea.Verifier
             {
                 state.Truncated = true;
                 state.TruncationDetail =
-                    "cannot enumerate directory " + (relPrefix.Length == 0 ? "." : relPrefix) + ": " + ex.Message;
+                    "cannot enumerate directory " + (relPrefix.Length == 0 ? "." : relPrefix) + ": " + ex.GetType().Name;
                 return;
             }
             Array.Sort(entries, (a, b) => string.CompareOrdinal(a.Name, b.Name));
@@ -1081,7 +1101,7 @@ namespace Nrea.Verifier
             }
             catch (Exception ex)
             {
-                throw new IOException("cannot stat " + label + ": " + ex.Message);
+                throw new IOException("cannot stat " + label + ": " + SafeExceptionMessage(ex));
             }
             if (length > maxBytes)
                 throw new IOException(label + " exceeds size limit (" + maxBytes + " bytes)");
@@ -1127,7 +1147,7 @@ namespace Nrea.Verifier
             }
             catch (Exception ex)
             {
-                throw new IOException("cannot stat file: " + ex.Message);
+                throw new IOException("cannot stat file: " + SafeExceptionMessage(ex));
             }
             if (length > maxFileBytes)
                 throw new IOException("file exceeds max file bytes " + maxFileBytes);
