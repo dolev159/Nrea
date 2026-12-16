@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-62 of 67 commits carry a `Coding-Agent:` trailer.
+65 of 70 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `421be40` | 2026-12-16 | feat: protection cycle 14 (real Unity IL2CPP validation, offline eval demo, security round 12 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5c55f99` | 2026-12-16 | merge: protection R&D cycle 13 (regression expansion, CLI presets, Java hygiene, security round 11 fixes) and v0.8.0 release docs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7f7879a` | 2026-12-16 | docs: refresh cycle 13 evidence and v0.8.0 counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `db1dd4b` | 2026-12-16 | docs: record verified v0.8.0 release and cycle 13 state | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `50f7226` | 2026-12-16 | feat: protection cycle 13 (regression expansion, CLI presets, Java hygiene, security round 11 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `31ec4b2` | 2026-12-16 | merge: release v0.8.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

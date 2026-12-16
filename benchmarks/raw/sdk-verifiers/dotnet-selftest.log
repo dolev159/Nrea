@@ -17,7 +17,8 @@ PASS: oversized manifest and signature are rejected before parsing
 PASS: linked/reparse directories and entries are skipped and linked roots are rejected
 SKIP: symlinked manifest, signature and artifact files are not followed (file symlink creation unavailable: A required privilege is not held by the client. : '<tmp>'.)
 PASS: unreadable unexpected file fails closed
+PASS: unreadable subdirectory fails closed
 PASS: bounded walk rejects excessive depth and file counts
 PASS: recorded issues are capped
-SUMMARY: 20 passed, 0 failed, 1 skipped
+SUMMARY: 21 passed, 0 failed, 1 skipped
 

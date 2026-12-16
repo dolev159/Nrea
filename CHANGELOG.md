@@ -16,6 +16,27 @@ SemVer once 1.0 ships.
   rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
 - Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
 
+### Added — protection cycle 14 (development branch)
+- Real Unity `6000.6.11f1` Windows IL2CPP Release build validation of the IL2CPP metadata
+  adapter (`scripts/unity-il2cpp-real-e2e.ps1`, `benchmarks/raw/unity-il2cpp-real/`,
+  `docs/unity-il2cpp-auditing.md`): the real 2,168,570-byte `global-metadata.dat` reports
+  metadata version `108`, outside supported versions `27/29/31`, so the adapter fails closed
+  with `NREA-IL2CPP-004` (high) and parses no real metadata counts/samples; layout inspection
+  reports 2 high findings (`NREA-IL2CPP-004` and backup-folder/PDB/generated-source
+  `NREA-IL2CPP-005`, 159 generated sources, 244 layout entries). Metadata-only, no
+  disassembly/decryption/rewriting or player execution.
+- Deterministic synthetic offline/tool-assisted evaluation demo
+  (`benchmarks/tasks/offline-eval-demo-answers.json`, `benchmarks/raw/offline-eval-demo/`,
+  `docs/tool-assisted-evaluation.md`): 1/3 tasks, 7/12 cases, failure classes `none=1`,
+  `wrong_answer=1`, `parse_error=1`, provider `offline`, cost `$0.0`, MEASURED on synthetic
+  precomputed answers (not an LLM/provider run, not proof of protection).
+- Security review round 12 (`docs/security-review-round12.md`) remediation: .NET verifier
+  fail-closed on unreadable directories with new unreadable-subdirectory self-test (21 passed /
+  1 skipped), offline evaluator linked-root rejection and bounded `os.scandir` traversal with
+  `listing_errors`, release-state docs corrected to 13/36/325 for v0.8.0 vs cycle-13 15/41/375,
+  planner/offline-eval test counts and bounds table updated, large-build missing-`functional`
+  assertion tightened.
+
 ## [0.8.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 12

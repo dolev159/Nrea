@@ -211,51 +211,60 @@ def collect_artifacts_metadata(
     followed and traversal stops at the entry cap before descending further.
     """
     root = Path(root)
-    if not root.is_dir():
-        raise ValueError("artifacts path is not a directory")
+    try:
+        root_stat = os.lstat(root)
+    except OSError as exc:
+        raise ValueError("artifacts path is not a directory") from exc
+    if _is_link_like(root) or not stat.S_ISDIR(root_stat.st_mode):
+        raise ValueError("artifacts path is not a regular directory (links/reparse points are not followed)")
     files = []
     total_bytes = 0
     total_hashed = 0
     truncated = False
+    listing_errors = 0
     visited = 0
     stop = False
-    for dirpath, dirnames, filenames in os.walk(root, topdown=True, followlinks=False):
+    stack = [(str(root), "")]
+    while stack and not stop:
+        dirpath, rel_prefix = stack.pop()
+        try:
+            with os.scandir(dirpath) as it:
+                entries = []
+                for entry in it:
+                    visited += 1
+                    if visited > max_entries:
+                        truncated = True
+                        stop = True
+                        break
+                    entries.append(entry)
+        except OSError:
+            listing_errors += 1
+            truncated = True
+            continue
         if stop:
             break
-        kept_dirs = []
-        for dirname in sorted(dirnames):
-            visited += 1
-            if visited > max_entries:
-                truncated = True
-                stop = True
-                break
-            full_dir = os.path.join(dirpath, dirname)
-            if _is_link_like(full_dir):
-                continue
-            kept_dirs.append(dirname)
-        dirnames[:] = kept_dirs
-        if stop:
-            break
-        for filename in sorted(filenames):
-            visited += 1
-            if visited > max_entries:
-                truncated = True
-                stop = True
-                break
-            full = os.path.join(dirpath, filename)
-            if _is_link_like(full):
-                continue
+        entries.sort(key=lambda item: item.name)
+        subdirs = []
+        for entry in entries:
+            name = entry.name
+            rel = f"{rel_prefix}/{name}" if rel_prefix else name
             try:
-                st = os.lstat(full)
+                if entry.is_symlink() or _is_link_like(entry.path):
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    subdirs.append((entry.path, rel))
+                    continue
+                if not entry.is_file(follow_symlinks=False):
+                    continue
+                st = entry.stat(follow_symlinks=False)
+                if not stat.S_ISREG(st.st_mode):
+                    continue
             except OSError:
-                continue
-            if not stat.S_ISREG(st.st_mode):
                 continue
             if len(files) >= max_files:
                 truncated = True
                 stop = True
                 break
-            rel = os.path.relpath(full, root).replace(os.sep, "/")
             size = st.st_size
             total_bytes += size
             digest = None
@@ -267,7 +276,7 @@ def collect_artifacts_metadata(
             else:
                 hasher = hashlib.sha256()
                 try:
-                    with open(full, "rb") as handle:
+                    with open(entry.path, "rb") as handle:
                         while True:
                             chunk = handle.read(HASH_CHUNK_BYTES)
                             if not chunk:
@@ -282,6 +291,8 @@ def collect_artifacts_metadata(
             if skipped_reason:
                 row["skipped_reason"] = skipped_reason
             files.append(row)
+        for subdir in reversed(subdirs):
+            stack.append(subdir)
     files.sort(key=lambda item: item["path"])
     aggregate_lines = [
         f"{row['path']}\0{row['bytes']}\0{row['sha256']}\n"
@@ -296,6 +307,7 @@ def collect_artifacts_metadata(
         "total_bytes_hashed": total_hashed,
         "aggregate_sha256": sha256_text("".join(aggregate_lines)),
         "truncated": truncated,
+        "listing_errors": listing_errors,
         "limits": {
             "max_files": max_files,
             "max_entries": max_entries,

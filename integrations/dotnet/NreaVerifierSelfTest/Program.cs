@@ -135,6 +135,7 @@ namespace NreaVerifierSelfTest
                 ("linked/reparse directories and entries are skipped and linked roots are rejected", TestLinkedDirectorySkipped),
                 ("symlinked manifest, signature and artifact files are not followed", TestSymlinkedFilesNotFollowed),
                 ("unreadable unexpected file fails closed", TestUnreadableUnexpectedFileFailsClosed),
+                ("unreadable subdirectory fails closed", TestUnreadableSubdirectoryFailsClosed),
                 ("bounded walk rejects excessive depth and file counts", TestBoundedWalk),
                 ("recorded issues are capped", TestIssueCap)
             };
@@ -652,6 +653,105 @@ namespace NreaVerifierSelfTest
                 Check(
                     result.Issues.Any(i => i.Kind == "unexpected" && i.Path == "locked-extra.bin"),
                     "expected unexpected issue for locked-extra.bin: " + FirstIssue(result));
+            }
+        }
+
+        private static void TestUnreadableSubdirectoryFailsClosed()
+        {
+            string dir = CopyFixture("unreadable-subdir");
+            string locked = Path.Combine(dir, "locked-dir");
+            Directory.CreateDirectory(locked);
+            string hidden = Path.Combine(locked, "hidden-extra.bin");
+            File.WriteAllBytes(hidden, new byte[] { 4, 5, 6 });
+            bool restored = false;
+            try
+            {
+                if (OperatingSystem.IsWindows())
+                {
+                    if (RunIcacls(locked, "/deny", "*S-1-1-0:(RD)") != 0)
+                        throw new SkipTestException("icacls deny setup is unavailable");
+                }
+                else
+                {
+                    if (string.Equals(Environment.UserName, "root", StringComparison.Ordinal))
+                        throw new SkipTestException("root can list mode-000 directories");
+                    try
+                    {
+                        File.SetUnixFileMode(locked, UnixFileMode.None);
+                    }
+                    catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException || ex is PlatformNotSupportedException)
+                    {
+                        throw new SkipTestException("chmod 000 setup is unavailable: " + ex.Message);
+                    }
+                }
+
+                var result = NreaVerifier.VerifyManifest(dir, _publicKeyHex, true, TestEd25519.Verify);
+                Check(!result.Ok, "unreadable subdirectory must fail verification");
+                Check(
+                    result.Issues.Any(i => i.Kind == "verification_incomplete" &&
+                        i.Detail.Contains("cannot enumerate directory", StringComparison.Ordinal)),
+                    "expected verification_incomplete directory issue: " + FirstIssue(result));
+                Check(
+                    result.Notes.Any(n => n.Contains("INCOMPLETE", StringComparison.Ordinal)),
+                    "expected incomplete note for unreadable subdirectory");
+            }
+            finally
+            {
+                if (OperatingSystem.IsWindows())
+                {
+                    RunIcacls(locked, "/remove:d", "*S-1-1-0");
+                }
+                else
+                {
+                    try
+                    {
+                        if (Directory.Exists(locked))
+                        {
+                            File.SetUnixFileMode(locked,
+                                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                        }
+                    }
+                    catch
+                    {
+                        // best-effort restore for throwaway fixture
+                    }
+                }
+                restored = true;
+            }
+
+            if (!restored)
+                throw new Exception("failed to restore fixture permissions");
+            var restoredResult = NreaVerifier.VerifyManifest(dir, _publicKeyHex, true, TestEd25519.Verify);
+            Check(!restoredResult.Ok, "restored fixture still has an unexpected file");
+            Check(
+                restoredResult.Issues.Any(i => i.Kind == "unexpected" && i.Path == "locked-dir/hidden-extra.bin"),
+                "restored walk should find the unexpected file: " + FirstIssue(restoredResult));
+        }
+
+        private static int RunIcacls(string path, string verb, string sid)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("icacls")
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false
+                };
+                psi.ArgumentList.Add(path);
+                psi.ArgumentList.Add(verb);
+                psi.ArgumentList.Add(sid);
+                using var proc = Process.Start(psi);
+                if (proc == null)
+                    return -1;
+                proc.StandardOutput.ReadToEnd();
+                proc.StandardError.ReadToEnd();
+                proc.WaitForExit();
+                return proc.ExitCode;
+            }
+            catch
+            {
+                return -1;
             }
         }
 

@@ -411,7 +411,7 @@ field; no plan-demo file failed.
 Tests:
 
 ```text
-cargo test -p nrea-plan                              # 21 unit tests
+cargo test -p nrea-plan                              # 22 unit tests
 cargo test -p nrea-cli --test plan                   # 9 CLI integration tests
 cargo clippy -p nrea-plan -p nrea-cli --all-targets -- -D warnings
 ```
