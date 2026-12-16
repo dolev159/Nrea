@@ -252,10 +252,18 @@ max_tokens 16384, 3 runs per variant; raw `benchmarks/raw/js-protect-demo-large/
 
 Honest interpretation: on the larger fixture, default/strong obfuscation **did** reduce completed correct
 answers at the fixed 16k-token budget — failures were dominated by reasoning-budget exhaustion and
-incomplete answers, not by proven semantic impossibility, and a larger budget was not tested. Baseline
-and Terser were fully reconstructed in every run. This measures increased analysis cost under a fixed
-budget; it is not a guarantee that obfuscated logic cannot be reconstructed. Server-side isolation
-remains the real boundary.
+incomplete answers, not by proven semantic impossibility. A 32,768-token follow-up
+(`benchmarks/raw/llm-budget-research/`, `docs/llm-budget-research.md`, 7 runs, reported cost
+$0.82763174) measured: baseline control 4/4; default obfuscated **2/4, 4/4, 4/4 (10/12)** — the
+earlier default failures were mostly budget-limited; strong2 **0/4 in all 3 runs strictly**, but
+5/12 tasks were budget-exhausted and 6 of the 7 completed wrong-answer tasks were numerically and
+structurally correct with lowercase currency codes (`eur`/`usd`/`jpy`/`kwd`/`gbp`) or `direction:
+"same"` instead of `"none"` — only F4 run 1 had genuine feature-map value errors. Strong2 therefore
+did not semantically block F1/F2 numeric reconstruction at 32k tokens; F3/F4 remain unresolved
+between semantic difficulty and budget needs (65,536 not tested). Baseline and Terser were fully
+reconstructed in every run. This measures increased analysis cost under fixed budgets; it is not a
+guarantee that obfuscated logic cannot be reconstructed. Server-side isolation remains the real
+boundary.
 
 ### WebAssembly (WAT-disassembly) functional reconstruction (MEASURED, Nexus Auto)
 

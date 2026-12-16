@@ -5,6 +5,22 @@ SemVer once 1.0 ships.
 
 ## [0.2.0] — 2026-12-16 (released)
 
+### Added — protection cycle 5 (unreleased branch `feat/protection-cycle5`)
+- Unreal Engine release auditing (Experimental): directory + bounded `.pak` layouts 8A/8B/9/10/11,
+  15 adapter + 5 fixture tests, fail-closed corrupt/encrypted/frozen/unknown; `integrations/unreal/`,
+  `fixtures/unreal-demo/`, `scripts/unreal-e2e.ps1`, `docs/unreal-auditing.md`.
+- Godot PCK auditing: built-in bounded parser format v1/v2 (`crates/nrea-scan/src/godot.rs`),
+  5 integration + 42 nrea-scan unit tests, synthetic PCK v2 fixture self-test 15/15, fail-closed
+  corrupt/oversized/duplicate; `fixtures/godot-demo/`, `docs/godot-auditing.md`.
+- Server-isolation demo expanded to 28/28 tests: license `jti`/revocation, clock-skew/expiry,
+  server-computed feature entitlements and per-license quota; `docs/server-isolation.md`.
+- LLM reasoning-budget research: 7 Nexus Auto runs at 32768 tokens ($0.82763174) showing default
+  obfuscation 10/12 vs strong2 0/12 strict (mostly case/format mismatches, not semantic block);
+  `scripts/llm-budget-research.ps1`, `docs/llm-budget-research.md`.
+- Honest competitor comparison: `docs/competitor-comparison.md` (42 external sources).
+- Security review round 6 remediation (R6-1..R6-8) and release workflow green-CI preflight/least
+  privilege.
+
 ### Added — release round 5 / README branding
 - README hero branding with supplied scorpion banner/emblem (`docs/assets/nrea-banner.webp`,
   `docs/assets/nrea-emblem.webp`), updated verified capability/benchmark/platform sections and
