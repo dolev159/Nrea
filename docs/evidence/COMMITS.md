@@ -1,9 +1,10 @@
 # Commits made with the coding agent
 
-16 of 21 commits carry a `Coding-Agent:` trailer.
+17 of 22 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `f190fc3` | 2026-12-16 | feat: add Java/WASM hardening evidence, asset encryption, hardened JAR scanner and round-5 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ac9dc7f` | 2026-12-16 | feat: add Java/JAR auditing, Electron ASAR adapter, signed asset metadata, Unity IL2CPP verification and round-4 security fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `81d3481` | 2026-12-16 | feat: .NET AOT/decompile benchmarks, strong JS profiles, server isolation demo, security review round 3 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `be39afe` | 2026-12-16 | fix: reject symlinks in ensure_within and add harden security regression tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
