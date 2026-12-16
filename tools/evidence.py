@@ -71,13 +71,15 @@ def load_sessions():
     con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     tables = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
-    here = norm(ROOT)
+    # this checkout plus every git worktree of it (autopilot lanes live in worktrees)
+    here = {norm(ROOT)} | {norm(l[9:]) for l in git("worktree", "list", "--porcelain").splitlines()
+                          if l.startswith("worktree ")}
     out = {}
     for st, mt, pt in (("session", "message", "part"), ("session_v2", "session_message", "session_part")):
         if st not in tables:
             continue
         for s in con.execute(f"select * from {st}"):
-            if norm(s["directory"]) != here or s["id"] in out:
+            if norm(s["directory"]) not in here or s["id"] in out:
                 continue
             msgs = [dict(r) for r in con.execute(
                 f"select * from {mt} where session_id=? order by time_created", (s["id"],))]

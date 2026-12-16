@@ -21,3 +21,7 @@ opencode.json
 auth.json
 .codex/
 .config/
+
+# autopilot runtime
+autopilot/logs/
+autopilot/STOP
