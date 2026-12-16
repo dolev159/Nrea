@@ -260,9 +260,15 @@ explicitly out of scope or not implemented. See the [support matrix](support-mat
 ### Are the experimental adapters tested on real projects?
 
 Most experimental adapters are tested on first-party synthetic fixtures only, not real toolchain or
-runtime output. For example, Electron/ASAR, Tauri v2, Android APK, iOS IPA, Python, Web, Unreal,
-UnityFS, and Unity IL2CPP metadata adapters state their synthetic-fixture limits in their documents;
-the separate Unity IL2CPP real-build hardening evidence is in [Unity IL2CPP build evidence](unity-il2cpp.md).
+runtime output. For example, Electron/ASAR, Tauri v2, Android APK, iOS IPA, Python, Web and Unreal
+adapters state their synthetic-fixture limits in their documents. Two Unity adapters were also run
+on real Unity 6000.6.11f1 build output, with honest partial/fail-closed results: the IL2CPP metadata
+adapter fails closed on the real metadata version 108 (`NREA-IL2CPP-004`, no real metadata parsed;
+layout backup-folder/PDB findings only), and the AssetBundle adapter parses header facts only and
+reports real bundles partial/uninspected because blocks-info is LZ4HC-compressed (no block/node
+metadata parsed). Positive metadata parsing evidence for both remains synthetic-fixture-based. The
+separate Unity IL2CPP real-build hardening evidence is in
+[Unity IL2CPP build evidence](unity-il2cpp.md).
 See the [support matrix](support-matrix.md) and the adapter documents in the
 [documentation index](index.md).
 

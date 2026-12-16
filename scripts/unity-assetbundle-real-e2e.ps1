@@ -1,0 +1,560 @@
+# Real Unity AssetBundle (UnityFS) build validation for the experimental
+# metadata auditing adapter.
+#
+# Builds real AssetBundles from the first-party fixtures/unity-demo project with
+# a real Unity Editor (batchmode, BuildPipeline.BuildAssetBundles, Windows
+# Standalone 64 target) in a temporary copy of the fixture, so tracked fixture
+# sources, generated .meta files and fixtures/unity-demo/Builds are never
+# modified. Builds three variants of the fixture scene:
+#   - nrea-demo-uncompressed.bundle  (BuildAssetBundleOptions.UncompressedAssetBundle)
+#   - nrea-demo-default.bundle       (BuildAssetBundleOptions.None, Unity default)
+#   - nrea-demo-lz4.bundle           (BuildAssetBundleOptions.ChunkBasedCompression)
+# Then runs integrations/unity/scan-unityfs.mjs on the produced real bundle
+# directory and on each single real bundle, writes path-scrubbed raw evidence
+# to benchmarks/raw/unity-assetbundle-real/ and removes the temporary build
+# folder unless NREA_UNITY_KEEP_TEMP=1.
+#
+# The adapter is metadata-only: it reads bounded UnityFS header/blocks-info
+# metadata in memory and never extracts, decompresses, decrypts, rewrites,
+# executes or parses serialized asset contents. Compressed blocks-info bundles
+# are reported as partial/uninspected honestly (never as parsed data).
+#
+# Usage (from repo root):
+#   powershell -ExecutionPolicy Bypass -File scripts/unity-assetbundle-real-e2e.ps1
+# Optional environment variables:
+#   $env:NREA_UNITY_PATH = full path to Unity.exe to use
+#   $env:NREA_UNITY_KEEP_TEMP = "1" keeps the temporary project/build/log folder
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location $root
+
+$evidenceName = "unity-assetbundle-real"
+$rawDir = Join-Path $root "benchmarks\raw\$evidenceName"
+if (Test-Path -LiteralPath $rawDir) { Remove-Item -LiteralPath $rawDir -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $rawDir | Out-Null
+$tempRoot = $null
+$tempProject = $null
+$tempBase = [System.IO.Path]::GetTempPath()
+$cleanupFailure = $null
+
+function Write-Utf8NoBom {
+    param([string]$Path, [string]$Text)
+    $dir = Split-Path -Parent $Path
+    if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+    [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Get-Scrubbed {
+    param([string]$Text)
+    if ($null -eq $Text) { return $Text }
+    $out = $Text
+    if ($tempProject) {
+        $out = $out.Replace($tempProject, "<project>")
+        $out = $out.Replace(($tempProject -replace '\\', '/'), "<project>")
+    }
+    if ($tempRoot) {
+        $out = $out.Replace($tempRoot, "<temp>")
+        $out = $out.Replace(($tempRoot -replace '\\', '/'), "<temp>")
+    }
+    $out = [regex]::Replace($out, '(?i)C:[\\/]+Users[\\/]+[^"''\s,;<>]+', '<user-home>')
+    $out = [regex]::Replace($out, '(?i)[A-Z]:[\\/]+Program Files(?: \(x86\))?[\\/]+[^"''\s,;<>]+', '<install-path>')
+    $out = [regex]::Replace($out, '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/][^"''\r\n,;<>]*', '<abs-path>')
+    $out = [regex]::Replace($out, '(?i)\\\\[A-Za-z0-9._-]+\\[^"''\s,;<>]*', '<unc-path>')
+    return $out
+}
+
+function Invoke-Capture {
+    param(
+        [string]$FilePath,
+        [string[]]$Arguments,
+        [string]$OutFile,
+        [int[]]$AllowedExitCodes = @(0)
+    )
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $FilePath
+    $psi.Arguments = (($Arguments | ForEach-Object {
+        if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ }
+    }) -join ' ')
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.CreateNoWindow = $true
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $stdoutText = $proc.StandardOutput.ReadToEnd()
+    $stderrText = $proc.StandardError.ReadToEnd()
+    $proc.WaitForExit()
+    $code = $proc.ExitCode
+    $output = (($stdoutText + $stderrText) -split "`r?`n") | Where-Object { $_ -ne "" }
+    if ($OutFile) {
+        Write-Utf8NoBom -Path $OutFile -Text ((Get-Scrubbed -Text ([string]($output | Out-String))) + "`n")
+    }
+    $output | ForEach-Object { Write-Host "$_" }
+    if ($AllowedExitCodes -notcontains $code) {
+        $shownArgs = Get-Scrubbed -Text ($Arguments -join ' ')
+        throw "$FilePath $shownArgs failed with exit code $code"
+    }
+    return $code
+}
+
+function Get-RuleCounts {
+    param($Report)
+    $counts = [ordered]@{}
+    foreach ($finding in @($Report.findings)) {
+        if (-not $counts.Contains($finding.rule_id)) { $counts[$finding.rule_id] = 0 }
+        $counts[$finding.rule_id] = [int]$counts[$finding.rule_id] + 1
+    }
+    return $counts
+}
+
+function Get-BundleRecord {
+    param($Bundle)
+    return [ordered]@{
+        path = $Bundle.path
+        bytes = $Bundle.bytes
+        sha256 = $Bundle.sha256
+        signature = $Bundle.signature
+        format_version = $Bundle.format_version
+        unity_version = $Bundle.unity_version
+        unity_revision = $Bundle.unity_revision
+        declared_bundle_size = $Bundle.declared_bundle_size
+        compressed_blocks_info_size = $Bundle.compressed_blocks_info_size
+        uncompressed_blocks_info_size = $Bundle.uncompressed_blocks_info_size
+        flags_raw = $Bundle.flags_raw
+        compression = $Bundle.compression
+        compression_code = $Bundle.compression_code
+        blocks_info_at_end = $Bundle.blocks_info_at_end
+        blocks_and_directory_combined = $Bundle.blocks_and_directory_combined
+        block_info_need_padding_at_start = $Bundle.block_info_need_padding_at_start
+        encryption_status = $Bundle.encryption_status
+        encryption_flag = $Bundle.encryption_flag
+        blocks_info_offset = $Bundle.blocks_info_offset
+        blocks_info_ratio = $Bundle.blocks_info_ratio
+        blocks_info_readable = $Bundle.blocks_info_readable
+        complete = $Bundle.complete
+        limited_reasons = @($Bundle.limited_reasons)
+        trailing_bytes = $Bundle.trailing_bytes
+        data_area_start = $Bundle.data_area_start
+        block_count = $Bundle.block_count
+        blocks_total_uncompressed = $Bundle.blocks_total_uncompressed
+        blocks_total_compressed = $Bundle.blocks_total_compressed
+        compressed_blocks = $Bundle.compressed_blocks
+        block_compression_counts = $Bundle.block_compression_counts
+        compression_ratio = $Bundle.compression_ratio
+        node_count = $Bundle.node_count
+        node_paths = @($Bundle.node_paths)
+        node_paths_truncated = $Bundle.node_paths_truncated
+        unsafe_node_count = $Bundle.unsafe_node_count
+        unsafe_node_paths = @($Bundle.unsafe_node_paths)
+        suspicious_ratio = $Bundle.suspicious_ratio
+        suspicious_uncompressed_size = $Bundle.suspicious_uncompressed_size
+        error = $Bundle.error
+    }
+}
+
+function Get-BundleSummary {
+    param($Bundle, $Report, [int]$ExitCode, [string]$FailOn)
+    $record = Get-BundleRecord -Bundle $Bundle
+    $record["target_kind"] = $Report.target_kind
+    $record["root_label"] = $Report.root_label
+    $record["findings_total"] = $Report.summary.total
+    $record["summary"] = $Report.summary
+    $record["findings_by_rule"] = (Get-RuleCounts $Report)
+    $record["gate"] = [ordered]@{ fail_on = $FailOn; exit_code = $ExitCode }
+    $record["notes"] = @($Report.notes)
+    return $record
+}
+
+$editorScript = @'
+using System;
+using System.IO;
+using Nrea.Demo;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Nrea.DemoEditor
+{
+    /// <summary>
+    /// Temporary-copy-only batchmode AssetBundle build entry point used by
+    /// scripts/unity-assetbundle-real-e2e.ps1. Never present in tracked fixtures.
+    /// </summary>
+    public static class NreaBundleBuild
+    {
+        private const string ScenePath = "Assets/Scenes/Demo.unity";
+
+        public static void BuildAll()
+        {
+            EnsureScene();
+            string outDir = Environment.GetEnvironmentVariable("NREA_BUNDLE_OUTPUT");
+            if (string.IsNullOrEmpty(outDir))
+            {
+                outDir = Path.Combine("Builds", "AssetBundles");
+            }
+            outDir = Path.GetFullPath(outDir);
+            Directory.CreateDirectory(outDir);
+
+            BuildVariant(outDir, "uncompressed", "nrea-demo-uncompressed", BuildAssetBundleOptions.UncompressedAssetBundle);
+            BuildVariant(outDir, "default", "nrea-demo-default", BuildAssetBundleOptions.None);
+            BuildVariant(outDir, "lz4", "nrea-demo-lz4", BuildAssetBundleOptions.ChunkBasedCompression);
+        }
+
+        private static void BuildVariant(string outDir, string variant, string bundleName, BuildAssetBundleOptions options)
+        {
+            var build = new AssetBundleBuild
+            {
+                assetBundleName = bundleName + ".bundle",
+                assetBundleVariant = "",
+                assetNames = new[] { ScenePath }
+            };
+            AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(
+                outDir,
+                new[] { build },
+                options,
+                BuildTarget.StandaloneWindows64);
+            if (manifest == null)
+            {
+                Debug.LogError("[NreaBundle] Build result: Failed variant=" + variant + " options=" + options);
+                EditorApplication.Exit(1);
+                throw new Exception("AssetBundle build failed for variant " + variant);
+            }
+            Debug.Log("[NreaBundle] Build result: Succeeded variant=" + variant + " bundle=" + bundleName + ".bundle options=" + options);
+        }
+
+        private static void EnsureScene()
+        {
+            string sceneDir = Path.GetDirectoryName(ScenePath);
+            if (!Directory.Exists(sceneDir))
+            {
+                Directory.CreateDirectory(sceneDir);
+                AssetDatabase.Refresh();
+            }
+            if (File.Exists(ScenePath))
+            {
+                return;
+            }
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var go = new GameObject("NreaDemo");
+            go.AddComponent<DemoRuntime>();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.Refresh();
+        }
+    }
+}
+'@
+
+# ---------------------------------------------------------------------------
+# 1. Locate a real Unity Editor (prefer 6000.6.11f1, else newest installed)
+# ---------------------------------------------------------------------------
+$candidates = @()
+if ($env:NREA_UNITY_PATH -and (Test-Path -LiteralPath $env:NREA_UNITY_PATH)) {
+    $candidates += (Resolve-Path -LiteralPath $env:NREA_UNITY_PATH).Path
+} else {
+    $editorRootDir = "C:\Program Files\Unity\Hub\Editor"
+    $preferred = Join-Path $editorRootDir "6000.6.11f1\Editor\Unity.exe"
+    if (Test-Path -LiteralPath $preferred) {
+        $candidates += $preferred
+    }
+    if (Test-Path -LiteralPath $editorRootDir) {
+        foreach ($d in @(Get-ChildItem -LiteralPath $editorRootDir -Directory | Sort-Object Name -Descending)) {
+            $exe = Join-Path $d.FullName "Editor\Unity.exe"
+            if ((Test-Path -LiteralPath $exe) -and ($candidates -notcontains $exe)) { $candidates += $exe }
+        }
+    }
+}
+if ($candidates.Count -eq 0) {
+    throw "No Unity Editor found (set NREA_UNITY_PATH or install Unity Hub Editor)."
+}
+$unity = $candidates[0]
+$unityVersion = Split-Path -Leaf (Split-Path -Parent (Split-Path -Parent $unity))
+Write-Host "== Unity Editor: $unityVersion =="
+
+# ---------------------------------------------------------------------------
+# 2. Build real AssetBundles in a temporary copy of fixtures/unity-demo
+# ---------------------------------------------------------------------------
+$fixture = Join-Path $root "fixtures\unity-demo"
+$tempRoot = Join-Path $tempBase ("nrea-assetbundle-real-" + [guid]::NewGuid().ToString("N").Substring(0, 12))
+$tempProject = Join-Path $tempRoot "project"
+$logDir = Join-Path $tempRoot "logs"
+$outDir = Join-Path $tempRoot "bundles"
+New-Item -ItemType Directory -Force -Path $tempProject, $logDir, $outDir | Out-Null
+$generatedUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+$expectedBundles = @("nrea-demo-uncompressed.bundle", "nrea-demo-default.bundle", "nrea-demo-lz4.bundle")
+
+try {
+    foreach ($item in @("Assets", "Packages", "ProjectSettings", "nrea.policy.json", ".gitignore")) {
+        $src = Join-Path $fixture $item
+        if (Test-Path -LiteralPath $src) { Copy-Item -Recurse -Force -LiteralPath $src -Destination (Join-Path $tempProject $item) }
+    }
+
+    # Remove the fixture player-build script (depends on the NREA Shield package)
+    # from the temp copy only; the temp manifest drops that package dependency so
+    # the build does not resolve or touch files under integrations/unity.
+    $removedFixtureScript = $false
+    $tempDemoBuild = Join-Path $tempProject "Assets\Editor\NreaDemoBuild.cs"
+    if (Test-Path -LiteralPath $tempDemoBuild) {
+        Remove-Item -Force -LiteralPath $tempDemoBuild
+        $meta = "$tempDemoBuild.meta"
+        if (Test-Path -LiteralPath $meta) { Remove-Item -Force -LiteralPath $meta }
+        $removedFixtureScript = $true
+    }
+
+    $removedDeps = @()
+    $manifestPath = Join-Path $tempProject "Packages\manifest.json"
+    $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
+    foreach ($dep in @($manifest.dependencies.PSObject.Properties | ForEach-Object { $_.Name })) {
+        if ($dep -eq "com.nrea.shield") {
+            $manifest.dependencies.PSObject.Properties.Remove($dep)
+            $removedDeps += $dep
+        }
+    }
+    $builtInDir = Join-Path (Split-Path (Split-Path $unity -Parent) -Parent) "Editor\Data\Resources\PackageManager\BuiltInPackages"
+    $removedModules = @()
+    if (Test-Path -LiteralPath $builtInDir) {
+        $available = @(Get-ChildItem -Directory -LiteralPath $builtInDir | Select-Object -ExpandProperty Name)
+        foreach ($dep in @($manifest.dependencies.PSObject.Properties | ForEach-Object { $_.Name })) {
+            if ($dep -like "com.unity.modules.*" -and ($available -notcontains $dep)) {
+                $manifest.dependencies.PSObject.Properties.Remove($dep)
+                $removedModules += $dep
+            }
+        }
+    }
+    Write-Utf8NoBom -Path $manifestPath -Text ($manifest | ConvertTo-Json -Depth 10)
+    $lockPath = Join-Path $tempProject "Packages\packages-lock.json"
+    if (Test-Path -LiteralPath $lockPath) { Remove-Item -Force -LiteralPath $lockPath }
+    Write-Utf8NoBom -Path (Join-Path $tempProject "ProjectSettings\ProjectVersion.txt") -Text ("m_EditorVersion: $unityVersion`n")
+
+    Write-Utf8NoBom -Path (Join-Path $tempProject "Assets\Editor\NreaBundleBuild.cs") -Text ($editorScript + "`n")
+
+    $buildLog = Join-Path $logDir "unity-build-assetbundles.log"
+    $method = "Nrea.DemoEditor.NreaBundleBuild.BuildAll"
+    Write-Host "== Unity batchmode AssetBundle build (uncompressed, default, LZ4) =="
+    $env:NREA_BUNDLE_OUTPUT = $outDir
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    & $unity -batchmode -nographics -quit -projectPath $tempProject -executeMethod $method -logFile $buildLog | Out-Null
+    $unityExit = $LASTEXITCODE
+    $sw.Stop()
+    Remove-Item Env:\NREA_BUNDLE_OUTPUT -ErrorAction SilentlyContinue
+    $wallSeconds = [Math]::Round($sw.Elapsed.TotalSeconds, 3)
+
+    $logLines = @()
+    if (Test-Path -LiteralPath $buildLog) { $logLines = @(Get-Content -LiteralPath $buildLog) }
+    $resultLines = @($logLines | Select-String -Pattern "\[NreaBundle\] Build result:" | ForEach-Object { Get-Scrubbed -Text $_.Line.Trim() })
+    $compileErrors = @($logLines | Select-String -Pattern "error CS\d+" | ForEach-Object { Get-Scrubbed -Text $_.Line.Trim() } | Select-Object -Unique)
+    $compileWarnings = @($logLines | Select-String -Pattern "warning CS\d+" | ForEach-Object { Get-Scrubbed -Text $_.Line.Trim() } | Select-Object -Unique)
+    $succeededLines = @($resultLines | Where-Object { $_ -match 'Build result: Succeeded' })
+    $resultOk = ($succeededLines.Count -eq $expectedBundles.Count)
+    $missing = @()
+    foreach ($name in $expectedBundles) {
+        if (-not (Test-Path -LiteralPath (Join-Path $outDir $name))) { $missing += $name }
+    }
+    if ($unityExit -ne 0 -or -not $resultOk -or $compileErrors.Count -gt 0 -or $missing.Count -gt 0) {
+        $excerpt = @($logLines | Select-String -Pattern "error CS|error:|Exception|An error occurred|Build failed|Aborting batchmode|License|\[NreaBundle\]" |
+            Select-Object -First 60 | ForEach-Object { Get-Scrubbed -Text $_.Line.Trim() })
+        foreach ($line in $excerpt) { Write-Host "  $line" }
+        throw "Unity AssetBundle build failed (exit=$unityExit, succeeded=$($succeededLines.Count)/$($expectedBundles.Count), compileErrors=$($compileErrors.Count), missing=$($missing -join ','))"
+    }
+
+    $builtBundles = @()
+    foreach ($name in $expectedBundles) {
+        $path = Join-Path $outDir $name
+        $info = Get-Item -LiteralPath $path
+        $sha = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+        $builtBundles += [ordered]@{ file = $name; bytes = [int64]$info.Length; sha256 = $sha }
+        Write-Host "  built $name ($($info.Length) bytes) sha256 $sha"
+    }
+
+    $buildSummary = [ordered]@{
+        schema = "nrea.unity.assetbundle.real.buildlog.v1"
+        evidenceName = $evidenceName
+        measurement = "MEASURED"
+        generatedUtc = $generatedUtc
+        buildMethod = $method
+        unityVersion = $unityVersion
+        unityExitCode = $unityExit
+        wallClockSeconds = $wallSeconds
+        buildResultOk = $resultOk
+        buildResultLines = @($resultLines)
+        compileErrorCount = $compileErrors.Count
+        compileErrors = @($compileErrors)
+        compileWarningCount = $compileWarnings.Count
+        compileWarnings = @($compileWarnings)
+        outputLabel = "bundles"
+        builtFromTempCopy = $true
+        fixturePlayerBuildScriptRemovedFromTemp = $removedFixtureScript
+        removedPackageDependencies = @($removedDeps)
+        removedBuiltInModules = @($removedModules)
+        targetPlatform = "StandaloneWindows64"
+        bundledAsset = "Assets/Scenes/Demo.unity"
+        variants = @(
+            [ordered]@{ file = "nrea-demo-uncompressed.bundle"; buildOptions = "UncompressedAssetBundle" },
+            [ordered]@{ file = "nrea-demo-default.bundle"; buildOptions = "None" },
+            [ordered]@{ file = "nrea-demo-lz4.bundle"; buildOptions = "ChunkBasedCompression" }
+        )
+        bundles = $builtBundles
+    }
+    Write-Utf8NoBom -Path (Join-Path $rawDir "build-summary.json") -Text (($buildSummary | ConvertTo-Json -Depth 8) + "`n")
+    Write-Host "  build exit=$unityExit wall=$wallSeconds s; bundles=$($builtBundles.Count)"
+
+    # -----------------------------------------------------------------------
+    # 3. Run the UnityFS adapter on the real bundle directory + single bundles
+    # -----------------------------------------------------------------------
+    Write-Host "== adapter scan: real AssetBundle directory =="
+    $dirJsonRel = "benchmarks/raw/$evidenceName/adapter-real-dir-scan.json"
+    $dirJson = Join-Path $rawDir "adapter-real-dir-scan.json"
+    $dirExit = Invoke-Capture -FilePath "node" -Arguments @(
+        "integrations/unity/scan-unityfs.mjs",
+        $outDir,
+        "--json", $dirJsonRel,
+        "--fail-on", "high"
+    ) -OutFile (Join-Path $rawDir "adapter-real-dir-scan-output.txt") -AllowedExitCodes @(0, 1)
+
+    $singleScans = [ordered]@{}
+    foreach ($variant in @(
+        @{ key = "uncompressed"; file = "nrea-demo-uncompressed.bundle" },
+        @{ key = "default"; file = "nrea-demo-default.bundle" },
+        @{ key = "lz4"; file = "nrea-demo-lz4.bundle" }
+    )) {
+        Write-Host "== adapter scan: single real bundle ($($variant.key)) =="
+        $rel = "benchmarks/raw/$evidenceName/adapter-real-single-$($variant.key)-scan.json"
+        $json = Join-Path $rawDir "adapter-real-single-$($variant.key)-scan.json"
+        $exit = Invoke-Capture -FilePath "node" -Arguments @(
+            "integrations/unity/scan-unityfs.mjs",
+            (Join-Path $outDir $variant.file),
+            "--json", $rel,
+            "--fail-on", "high"
+        ) -OutFile (Join-Path $rawDir "adapter-real-single-$($variant.key)-scan-output.txt") -AllowedExitCodes @(0, 1)
+        $report = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+        if (@($report.bundles).Count -ne 1) { throw "single bundle scan $($variant.key) returned $(@($report.bundles).Count) bundle records" }
+        $record = @($report.bundles)[0]
+        $expected = $builtBundles | Where-Object { $_.file -eq $variant.file }
+        if ($record.sha256 -ne $expected.sha256) { throw "single bundle scan $($variant.key) sha256 mismatch" }
+        $singleScans[$variant.key] = Get-BundleSummary -Bundle $record -Report $report -ExitCode $exit -FailOn "high"
+    }
+
+    $dirReport = Get-Content -Raw -LiteralPath $dirJson | ConvertFrom-Json
+    if ($dirReport.bundles_found -ne $expectedBundles.Count -or $dirReport.bundles_scanned -ne $expectedBundles.Count) {
+        throw "expected $($expectedBundles.Count) bundles in real bundle dir, found=$($dirReport.bundles_found) scanned=$($dirReport.bundles_scanned)"
+    }
+    $dirBundles = @()
+    foreach ($record in @($dirReport.bundles)) {
+        $expected = $builtBundles | Where-Object { $_.file -eq $record.path }
+        if ($null -eq $expected) { throw "unexpected bundle record in dir scan: $($record.path)" }
+        if ($record.sha256 -ne $expected.sha256) { throw "dir scan sha256 mismatch for $($record.path)" }
+        $dirBundles += Get-BundleRecord -Bundle $record
+    }
+
+    $uncompressedRecord = @($dirReport.bundles | Where-Object { $_.path -eq "nrea-demo-uncompressed.bundle" })[0]
+    $uncompressedComplete = [bool]$uncompressedRecord.complete
+    $status = if ($uncompressedComplete) { "real-build-validated-uncompressed-metadata" } else { "real-build-validated-header-facts-only-partial" }
+    $headerNote = "All three real bundles declare UnityFS format $($uncompressedRecord.format_version), header unity_version '$($uncompressedRecord.unity_version)', header unity_revision '$($uncompressedRecord.unity_revision)', flags_raw $($uncompressedRecord.flags_raw) (0x$('{0:X}' -f [int]$uncompressedRecord.flags_raw)) and blocks-info compression $($uncompressedRecord.compression) (code $($uncompressedRecord.compression_code)); the adapter therefore reports every real bundle as partial/uninspected (NREA-UNITYFS-002 info) with header facts only. No block count, node count, node paths or data-block metadata was parsed for any real bundle, and no decompression, decryption, extraction, rewriting or serialized asset parsing was performed."
+    $note = if ($uncompressedComplete) {
+        "Real Unity $unityVersion BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). The uncompressed real bundle's blocks-info metadata was parsed completely by the experimental adapter; compressed real bundles report header facts only as partial/uninspected. $headerNote"
+    } else {
+        "Real Unity $unityVersion BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). Even the UncompressedAssetBundle variant was reported partial/uninspected by the experimental adapter (limited reasons: $(@($uncompressedRecord.limited_reasons) -join ', ')). $headerNote"
+    }
+
+    $summary = [ordered]@{
+        schema_version = "1.0"
+        label = "MEASURED"
+        evidenceName = $evidenceName
+        status = $status
+        uncompressed_metadata_complete = $uncompressedComplete
+        generated_utc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+        note = $note
+        feasibility = [ordered]@{
+            unityVersion = $unityVersion
+            editorFound = $true
+        }
+        header_observations = [ordered]@{
+            format_version = $uncompressedRecord.format_version
+            header_unity_version_string = $uncompressedRecord.unity_version
+            header_unity_revision_string = $uncompressedRecord.unity_revision
+            flags_raw = $uncompressedRecord.flags_raw
+            flags_hex = ("0x{0:X}" -f [int]$uncompressedRecord.flags_raw)
+            blocks_info_compression = $uncompressedRecord.compression
+            blocks_info_compression_code = $uncompressedRecord.compression_code
+            adapter_encryption_status = $uncompressedRecord.encryption_status
+            adapter_limited_reasons = @($uncompressedRecord.limited_reasons)
+            parsed_block_or_node_metadata = [bool](@($dirReport.bundles | Where-Object { $_.complete }).Count -gt 0)
+            note = "Real Unity $unityVersion bundles store header unity_version '$($uncompressedRecord.unity_version)' with the editor version in unity_revision '$($uncompressedRecord.unity_revision)' and declare blocks-info compression $($uncompressedRecord.compression) (flags 0x$('{0:X}' -f [int]$uncompressedRecord.flags_raw)) even for UncompressedAssetBundle; the adapter parses only header facts and reports partial/uninspected (no blocks/nodes parsed)."
+        }
+        build = $buildSummary
+        adapter_limits = $dirReport.limits
+        adapter_real_dir_scan = [ordered]@{
+            tool = $dirReport.tool.name
+            version = $dirReport.tool.version
+            experimental = $dirReport.experimental
+            root_label = $dirReport.root_label
+            target_kind = $dirReport.target_kind
+            bundles_found = $dirReport.bundles_found
+            bundles_scanned = $dirReport.bundles_scanned
+            bundles_truncated = $dirReport.bundles_truncated
+            complete_bundles = @($dirReport.bundles | Where-Object { $_.complete }).Count
+            partial_bundles = @($dirReport.bundles | Where-Object { -not $_.complete }).Count
+            findings_total = $dirReport.summary.total
+            summary = $dirReport.summary
+            findings_by_rule = (Get-RuleCounts $dirReport)
+            gate = [ordered]@{ fail_on = "high"; exit_code = $dirExit }
+            notes = @($dirReport.notes)
+        }
+        real_bundles = $dirBundles
+        adapter_real_single_uncompressed = $singleScans["uncompressed"]
+        adapter_real_single_default = $singleScans["default"]
+        adapter_real_single_lz4 = $singleScans["lz4"]
+        temp_cleanup = "temporary project/bundle/log folder under the system temp directory is removed before exit unless NREA_UNITY_KEEP_TEMP=1"
+    }
+    Write-Utf8NoBom -Path (Join-Path $rawDir "summary.json") -Text (($summary | ConvertTo-Json -Depth 12) + "`n")
+
+    Write-Host "adapter real dir scan: $($dirReport.summary.total) finding(s) (high $($dirReport.summary.high), medium $($dirReport.summary.medium), low $($dirReport.summary.low), info $($dirReport.summary.info)), exit $dirExit"
+    foreach ($key in @("uncompressed", "default", "lz4")) {
+        $s = $singleScans[$key]
+        $state = if ($s.complete) { "complete" } else { "partial (" + (@($s.limited_reasons) -join ", ") + ")" }
+        Write-Host "adapter single ${key}: format=$($s.format_version) compression=$($s.compression) flags=0x$('{0:X}' -f [int]$s.flags_raw) $state; findings=$($s.findings_total), exit $($s.gate.exit_code)"
+    }
+} finally {
+    Remove-Item Env:\NREA_BUNDLE_OUTPUT -ErrorAction SilentlyContinue
+    if ($env:NREA_UNITY_KEEP_TEMP -eq "1") {
+        Write-Host "== keeping temporary folder: $tempRoot =="
+    } elseif ($tempRoot -and (Test-Path -LiteralPath $tempRoot)) {
+        try {
+            Remove-Item -LiteralPath $tempRoot -Recurse -Force
+            Write-Host "== removed temporary project/build folder =="
+        } catch {
+            $cleanupFailure = $_.Exception.Message
+            Write-Host "warning: could not remove temporary folder: $cleanupFailure"
+        }
+    }
+}
+
+# ---------------------------------------------------------------------------
+# 4. Evidence path hygiene (no absolute/user/temp/repo paths)
+# ---------------------------------------------------------------------------
+$userPathPattern = '(?i)C:[\\/]+Users[\\/]+(?!Public\b)[A-Za-z0-9._-]+[\\/]'
+$anyDrivePath = '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]'
+$uncPathPattern = '(?i)(?<![A-Za-z0-9_>])(?:\\\\[A-Za-z0-9._-]+\\|\\\\\\\\[A-Za-z0-9._-]+\\\\)'
+$emailPattern = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+$evidenceFiles = @(Get-ChildItem -LiteralPath $rawDir -File | Sort-Object Name)
+$badFiles = @()
+foreach ($file in $evidenceFiles) {
+    $content = Get-Content -Raw -LiteralPath $file.FullName
+    if ($content -match $userPathPattern) { $badFiles += "$($file.Name) (user path)" }
+    if ($content -match $anyDrivePath) { $badFiles += "$($file.Name) (drive path)" }
+    if ($content -match $uncPathPattern) { $badFiles += "$($file.Name) (UNC path)" }
+    if ($content -match $emailPattern) { $badFiles += "$($file.Name) (email)" }
+    if ($tempRoot -and $content.Contains($tempRoot)) { $badFiles += "$($file.Name) (temp path)" }
+    if ($content.Contains($root)) { $badFiles += "$($file.Name) (repo path)" }
+    if ($content -match 'nrea-assetbundle-real-[0-9a-f]{8,}') { $badFiles += "$($file.Name) (temp folder name)" }
+    if ([regex]::Matches($content, [regex]::Escape("<TEMP>")).Count -gt 20) { $badFiles += "$($file.Name) (garbled temp scrub)" }
+}
+if ($badFiles.Count -gt 0) {
+    throw "evidence contains local absolute/temp/repo paths: $($badFiles -join ', ')"
+}
+if ($cleanupFailure) {
+    throw "real AssetBundle e2e could not remove its temporary folder: $cleanupFailure"
+}
+if ($env:NREA_UNITY_KEEP_TEMP -ne "1" -and $tempRoot -and (Test-Path -LiteralPath $tempRoot)) {
+    throw "real AssetBundle e2e left its temporary directory behind: $(Split-Path -Leaf $tempRoot)"
+}
+Write-Host "no absolute/temp/repo/user/UNC/email paths in evidence ($($evidenceFiles.Count) files)"
+Write-Host "== unity assetbundle real build adapter e2e done =="

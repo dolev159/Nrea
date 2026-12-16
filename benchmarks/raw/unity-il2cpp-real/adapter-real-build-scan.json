@@ -4,7 +4,7 @@
     "name": "nrea-unity-il2cpp-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T20:10:28Z",
+  "generated_utc": "2026-12-16T20:24:21Z",
   "experimental": true,
   "root_label": "Windows64-Il2Cpp",
   "target_kind": "release-directory",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-16T20:00:08Z",
+  "generated_utc": "2026-12-16T20:20:14Z",
   "provider": "offline",
   "model": "synthetic-local-demo 0",
   "observed_models": [],
@@ -19,15 +19,17 @@
     "files": [
       {
         "path": "synthetic-answer-notes.txt",
-        "bytes": 289,
-        "sha256": "0a439cee8d8f995f07d81e9064ddd0baee61410824433b4b6af703512e4d13f3"
+        "bytes": 294,
+        "sha256": "672998e84d8d13880eb7083a2f91b9787083832e8ce6c3bf6f87054a8b7199be"
       }
     ],
     "file_count": 1,
-    "total_bytes": 289,
-    "total_bytes_hashed": 289,
-    "aggregate_sha256": "76e805590bf1ec9c77e2c50ef4d81a1f049f9d8f1857d8492539a8f7381400a8",
+    "total_bytes": 294,
+    "total_bytes_hashed": 294,
+    "aggregate_sha256": "cf5d9851af4a68ee0193b4e65463a55e3b61d16b41528aad3fa9570d66f251c2",
     "truncated": false,
+    "listing_errors": 0,
+    "entry_errors": 0,
     "limits": {
       "max_files": 500,
       "max_entries": 100000,
@@ -250,5 +252,5 @@
     "Failure classification is deterministic: none (pass), budget_exhausted, timeout, wrong_answer, parse_error (missing or invalid required answer format, or missing/invalid precomputed input), provider_error, other. Offline runs do not call providers, so provider_error/timeout/budget_exhausted should not occur for normal inputs."
   ],
   "variant": "synthetic-demo",
-  "answers_manifest_sha256": "80aba47892dda8a722a03a2d8e7f01fd9e7c586dc0fb543b86dc5a699e8e9681"
+  "answers_manifest_sha256": "08ffabd6a83d952dee2e445b7ad1650c2b4c198c17dafe1e9ad2940fda0b23c1"
 }

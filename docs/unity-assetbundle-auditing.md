@@ -1,11 +1,16 @@
 # Unity AssetBundle (UnityFS) metadata auditing (experimental)
 
-> **Status: Experimental.** The optional UnityFS adapter was tested only on the first-party
-> synthetic fixture bundles under `fixtures/unity-demo/assetbundles/` (Node 24, no external
-> dependencies) and on temporary synthetic bundles created inside its `node:test` suite. It has
-> **not** been run against a real Unity Editor build, a real AssetBundle produced by
-> `BuildPipeline.BuildAssetBundles` / Addressables, a real compressed LZ4/LZMA blocks-info table, or
-> a real encrypted bundle. The Rust core scanner is unchanged by this work.
+> **Status: Experimental.** The optional UnityFS adapter was tested on the first-party synthetic
+> fixture bundles under `fixtures/unity-demo/assetbundles/` (Node 24, no external dependencies) and
+> on temporary synthetic bundles created inside its `node:test` suite. It was **also** run against
+> real AssetBundles built by a real Unity 6000.6.11f1 Editor (`BuildPipeline.BuildAssetBundles`,
+> `scripts/unity-assetbundle-real-e2e.ps1`, evidence under `benchmarks/raw/unity-assetbundle-real/`).
+> Real-build result is honest and limited: all three real bundles (including
+> `UncompressedAssetBundle`) declare LZ4HC-compressed blocks-info (`flags_raw` 579 = `0x243`), so the
+> adapter parsed **header facts only** and reported every real bundle as partial/uninspected
+> (`NREA-UNITYFS-002` info); **no real block count, node count, node path or data-block metadata was
+> parsed**, and no real encrypted bundle or Addressables build was tested. The Rust core scanner is
+> unchanged by this work.
 
 ## 1. Unity AssetBundle exposure model
 
@@ -189,8 +194,8 @@ temporary test directories and removed after each test.
 ## 4. Measured results (MEASURED)
 
 Measured on 2026-12-16 UTC with Node v24.14.1 and `target/release/nrea.exe` (NREA 0.4.0) on the
-synthetic fixture; these numbers are **MEASURED** only for the synthetic fixture and do not
-establish real Unity build coverage.
+synthetic fixture; these numbers are **MEASURED** only for the synthetic fixture. Real Unity Editor
+build validation is reported separately in section 5 (header facts only, partial/uninspected).
 
 - Fixture build: 6 bundles, 1,361 bytes total; all six rebuilds byte-identical (idempotent).
 - Fixture self-test: **7 passed, 0 failed**.
@@ -216,11 +221,67 @@ Raw evidence lives under `benchmarks/raw/unity-demo-assetbundle/` (`summary.json
 reports and outputs, fixture/adapter test outputs, core scan JSON/output) and the dashboard at
 `benchmarks/results/unity-assetbundle-dashboard.html`.
 
-## 5. Honest limitations
+## 5. Real Unity build validation (MEASURED)
 
-- **Synthetic only.** Tested on synthetic fixtures, not real Unity Editor/runtime output, real
-  Addressables bundles, real LZ4/LZMA-compressed blocks-info, or real bundle encryption. The
-  compressed/encrypted fixtures are flag/layout variants with placeholder payloads.
+Measured on 2026-12-16 UTC on a real Unity 6000.6.11f1 Editor (batchmode, `-nographics -quit`,
+`BuildPipeline.BuildAssetBundles`, `BuildTarget.StandaloneWindows64`) with
+`scripts/unity-assetbundle-real-e2e.ps1` and Node v24.14.1. The script copies
+`fixtures/unity-demo` to a temporary folder, removes the fixture player-build script and package
+dependency from the temp copy only, generates the fixture scene if missing, adds a temp-only
+`NreaBundleBuild` editor method, builds three real bundles of `Assets/Scenes/Demo.unity`, runs
+`integrations/unity/scan-unityfs.mjs` on the bundle directory and on each single bundle, writes
+path-scrubbed evidence to `benchmarks/raw/unity-assetbundle-real/`, and deletes the temporary folder
+(unless `NREA_UNITY_KEEP_TEMP=1`). Tracked fixture sources and `fixtures/unity-demo/Builds` were not
+modified; no `.meta` files were left in the repository.
+
+Build result: Unity exit code **0**, all three `BuildPipeline.BuildAssetBundles` calls succeeded
+(0 compile errors, 0 compile warnings, 13.776 s wall clock; rebuilt hashes were identical across two
+runs).
+
+| Real bundle | Build options | Bytes | SHA-256 | Header facts parsed by adapter | Adapter result |
+|---|---|---|---|---|---|
+| `nrea-demo-uncompressed.bundle` | `UncompressedAssetBundle` | 643,024 | `9b35a754...` | format 8, header unity_version `5.x.x`, unity_revision `6000.6.11f1`, flags `0x243`, blocks-info `lz4hc` (75 stored / 121 uncompressed) | partial/uninspected; `NREA-UNITYFS-002` info |
+| `nrea-demo-default.bundle` | `None` (Unity default) | 67,477 | `488e2caa...` | format 8, `5.x.x` / `6000.6.11f1`, flags `0x243`, blocks-info `lz4hc` (77 / 121) | partial/uninspected; `NREA-UNITYFS-002` info |
+| `nrea-demo-lz4.bundle` | `ChunkBasedCompression` | 156,524 | `9c6da927...` | format 8, `5.x.x` / `6000.6.11f1`, flags `0x243`, blocks-info `lz4hc` (103 / 161) | partial/uninspected; `NREA-UNITYFS-002` info |
+
+Adapter results on the real bundle directory (`--fail-on high`): **3/3 bundles scanned, 0 complete,
+3 partial/uninspected, 3 findings (critical 0, high 0, medium 0, low 0, info 3 —
+`NREA-UNITYFS-002` ×3), exit code 0**. Single-bundle scans of each real bundle each produced 1 info
+finding, `blocks_info_readable: false`, `complete: false`, `limited_reasons:
+["blocks-info-compressed", "encryption-status-unknown"]`, `block_count`/`node_count`/`node_paths`
+null/empty, exit code 0. **No real block or node metadata was parsed or claimed.**
+
+Honest findings from the real build:
+
+- Unity 6000.6.11f1 compresses the blocks-info table with **LZ4HC (`flags & 0x3F` = 3)** even when
+  `BuildAssetBundleOptions.UncompressedAssetBundle` is used (that option affects the data blocks,
+  not the blocks-info table). Because the adapter implements no LZ4 decompression, it can parse only
+  header facts from real Unity 6000.6.11f1 bundles; the complete-metadata path
+  (`NREA-UNITYFS-001`, node paths) is currently exercised only by the synthetic fixture.
+- Real Unity 6 bundles put the compatibility string `5.x.x` in the first header string
+  (`unity_version`) and the editor version `6000.6.11f1` in the second (`unity_revision`). The
+  adapter's version-era encryption heuristic cannot parse `5.x.x`, and `flags_raw` `0x243` includes
+  bit `0x200`; the adapter therefore conservatively reports `encryption_status: "unknown"` rather
+  than claiming unencrypted. In Unity 6 `0x200` is the blocks-info padding flag and `0x1400` is the
+  encryption bits (clear in these bundles), but the adapter does not claim a clean result for an
+  unparseable header version string.
+- These results validate real-bundle header parsing, bounds checks, finding emission, gate behavior
+  and temp/path hygiene. They do **not** validate real block-table/node-table parsing, real
+  decompression, real encryption handling or serialized asset inspection.
+
+Raw evidence: `benchmarks/raw/unity-assetbundle-real/summary.json`, `build-summary.json`,
+`adapter-real-dir-scan.json`/`-output.txt`, and
+`adapter-real-single-{uncompressed,default,lz4}-scan.json`/`-output.txt` (10 files; path-hygiene
+check found no absolute drive, user, temp or repo paths).
+
+## 6. Honest limitations
+
+- **Real-build coverage is header-facts-only/partial.** Tested on synthetic fixtures and on real
+  Unity 6000.6.11f1 `BuildPipeline.BuildAssetBundles` output; not on Addressables builds, other
+  Unity versions, real encrypted bundles, or real uncompressed blocks-info (Unity 6000.6.11f1
+  LZ4HC-compresses blocks-info in all three tested build-option variants). The compressed/encrypted
+  fixtures are flag/layout variants with placeholder payloads; real compressed bundles currently
+  yield header facts only.
 - **No decompression or decryption.** Compressed blocks-info (LZMA/LZ4/LZ4HC/LZHAM) and
   encrypted-flagged bundles are header-only partial inspections; node paths are reported only when
   blocks-info is uncompressed and unencrypted. Their contents are not claimed clean.
@@ -242,7 +303,7 @@ reports and outputs, fixture/adapter test outputs, core scan JSON/output) and th
 - **Heuristics.** `NREA-UNITYFS-004` is a declared-size/ratio metadata heuristic, not proof of a
   decompression bomb; `NREA-UNITYFS-001` is advisory, not a vulnerability by itself.
 
-## 6. Reproduction
+## 7. Reproduction
 
 From the repository root (Node 22+, PowerShell):
 
@@ -258,8 +319,15 @@ node --test integrations/unity/scan-unityfs.test.mjs
 node integrations/unity/scan-unityfs.mjs fixtures/unity-demo/assetbundles --fail-on high --json benchmarks/raw/unity-demo-assetbundle/adapter-dir-scan.json
 node integrations/unity/scan-unityfs.mjs fixtures/unity-demo/assetbundles/pricing-uncompressed.bundle --fail-on high
 
-# full e2e evidence + core scan + dashboard
+# full synthetic e2e evidence + core scan + dashboard
 powershell -ExecutionPolicy Bypass -File scripts/unity-assetbundle-e2e.ps1
+
+# real Unity Editor AssetBundle build validation (needs Unity Editor; temp copy + cleanup)
+powershell -ExecutionPolicy Bypass -File scripts/unity-assetbundle-real-e2e.ps1
 ```
+
+Optional environment variables for the real-build script: `NREA_UNITY_PATH` (full path to
+`Unity.exe`; default prefers `6000.6.11f1` under Unity Hub Editor, else newest installed) and
+`NREA_UNITY_KEEP_TEMP=1` (keeps the temporary project/bundle/log folder for inspection).
 
 Exit codes: `0` pass, `1` findings at/above `--fail-on`, `2` usage or IO error.

@@ -23,6 +23,8 @@
   hygiene, security review round 11 fixes, real Unity IL2CPP fail-closed validation and an
   offline-eval demo; untagged. Cycle 14 (also untagged) adds security review round 12 fixes,
   the real Unity IL2CPP adapter validation evidence and the synthetic offline-eval demo evidence.
+  Cycle 15 (also untagged) adds bounded deterministic parallel per-file scanning, real Unity
+  6000.6.11f1 AssetBundle header-fact validation and security review round 13 fixes.
 
 ## Build and local verification
 

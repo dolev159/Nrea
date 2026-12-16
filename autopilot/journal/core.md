@@ -95,3 +95,35 @@
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (version 108 IL2CPP metadata layout research without overclaiming, parallel scanning, generic
   config file, docs/site polish, final submission artifacts).
+
+## 2026-12-16 20:18 UTC — cycle 15 (branch feat/protection-cycle15)
+- Baseline: main `88300f5` (cycle 14 merge; CI/secret-scan/dogfood in progress; secret-scan green).
+- Plan: (1) bounded deterministic parallel scanning in `nrea-scan` + honest large-build benchmark
+  refresh; (2) real Unity 6000.6.11f1 AssetBundle build validation for `scan-unityfs.mjs` + script
+  and path-hygienic evidence/docs; (3) security review round 13 of merged cycle-14 snapshot.
+  Lead: integrate docs/TASKS/CHANGELOG/NEXUS-LOG, run full verify-all, evidence refresh, merge/push.
+- Completed parallel scanning: `nrea-scan` `std::thread::scope` pool up to 8 workers with
+  index-addressed deterministic folding and `catch_unwind` panic containment; 3 new unit tests
+  (nrea-scan 72 tests); large-build raw refreshed on final binary: scan median 1,778.275 ms
+  (fresh pre-change 2,249.202 ms, -20.9%), protect 3,520.289 ms (4,072.125 -> -13.6%), verify
+  69.287 ms (noise); sampled peak memory 11,212/12,436/8,716 KiB; noisy single-machine caveats
+  documented.
+- Completed real Unity AssetBundle validation: `scripts/unity-assetbundle-real-e2e.ps1` builds
+  `fixtures/unity-demo` scene bundles in a temp copy (Unity 6000.6.11f1, exit 0, 13.776 s) ->
+  uncompressed 643,024 B / default 67,477 B / LZ4 156,524 B; all format 8, flags 0x243, blocks-info
+  LZ4HC even for UncompressedAssetBundle -> adapter header facts only, 0 complete/3 partial, 3
+  `NREA-UNITYFS-002` info, exit 0, no block/node metadata parsed; evidence under
+  `benchmarks/raw/unity-assetbundle-real/` (10 files, hygiene clean).
+- Security review round 13 (`docs/security-review-round13.md`): no High/Medium/Critical; 5 Low
+  R13-1..R13-5 all fixed (path-redacted .NET issue details + self-test restore checks; offline
+  demo raw/default metadata regenerated with listing_errors/entry_errors/max_entries; offline
+  evaluator per-entry stat errors tracked + unlistable-dir test -> 10 tests; Unity real e2e
+  scripts copy package to temp, clear raw evidence, scope leftover checks, UNC/email hygiene;
+  STATUS/README/support-matrix/TASKS/SUBMISSION drift fixed). Both Unity real scripts rerun
+  exit 0 with clean hygiene; verifier SDK matrix PASS at 2026-12-16T20:25:30Z (self-test 21
+  pass/1 skip); full verify-all PASS (41 steps: 40 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 15 committed at `ec46848`; evidence refreshed at 20:28 UTC (115 sessions, 28,469,328 in /
+  7,407,760 out, 68/73 tagged commits); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (generic config file, docs/site polish, final submission artifacts, more real-toolchain
+  validation where installed).

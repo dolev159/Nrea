@@ -23,9 +23,11 @@ Set-Location $root
 
 $evidenceName = "unity-il2cpp-real"
 $rawDir = Join-Path $root "benchmarks\raw\$evidenceName"
+if (Test-Path -LiteralPath $rawDir) { Remove-Item -LiteralPath $rawDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $rawDir | Out-Null
 $tempRoot = $null
 $tempProject = $null
+$cleanupFailure = $null
 
 function Write-Utf8NoBom {
     param([string]$Path, [string]$Text)
@@ -49,6 +51,7 @@ function Get-Scrubbed {
     $out = [regex]::Replace($out, '(?i)C:[\\/]+Users[\\/]+[^"''\s,;<>]+', '<user-home>')
     $out = [regex]::Replace($out, '(?i)[A-Z]:[\\/]+Program Files(?: \(x86\))?[\\/]+[^"''\s,;<>]+', '<install-path>')
     $out = [regex]::Replace($out, '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/][^"''\r\n,;<>]*', '<abs-path>')
+    $out = [regex]::Replace($out, '(?i)\\\\[A-Za-z0-9._-]+\\[^"''\s,;<>]*', '<unc-path>')
     return $out
 }
 
@@ -79,7 +82,8 @@ function Invoke-Capture {
     }
     $output | ForEach-Object { Write-Host "$_" }
     if ($AllowedExitCodes -notcontains $code) {
-        throw "$FilePath $($Arguments -join ' ') failed with exit code $code"
+        $shownArgs = Get-Scrubbed -Text ($Arguments -join ' ')
+        throw "$FilePath $shownArgs failed with exit code $code"
     }
     return $code
 }
@@ -202,7 +206,11 @@ try {
         if (Test-Path -LiteralPath $src) { Copy-Item -Recurse -Force -LiteralPath $src -Destination (Join-Path $tempProject $item) }
     }
 
-    $packagePath = ((Join-Path $root "integrations\unity") -replace '\\', '/')
+    # Copy the local Unity package into the temp project so Unity never writes
+    # generated .meta files into the repository's integrations/unity directory.
+    $tempPackage = Join-Path $tempRoot "unity-package"
+    Copy-Item -Recurse -Force -LiteralPath (Join-Path $root "integrations\unity") -Destination $tempPackage
+    $packagePath = ($tempPackage -replace '\\', '/')
     $manifestPath = Join-Path $tempProject "Packages\manifest.json"
     $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
     $manifest.dependencies.'com.nrea.shield' = "file:$packagePath"
@@ -472,8 +480,13 @@ try {
     if ($env:NREA_UNITY_KEEP_TEMP -eq "1") {
         Write-Host "== keeping temporary folder: $tempRoot =="
     } elseif ($tempRoot -and (Test-Path -LiteralPath $tempRoot)) {
-        Remove-Item -LiteralPath $tempRoot -Recurse -Force
-        Write-Host "== removed temporary project/build folder =="
+        try {
+            Remove-Item -LiteralPath $tempRoot -Recurse -Force
+            Write-Host "== removed temporary project/build folder =="
+        } catch {
+            $cleanupFailure = $_.Exception.Message
+            Write-Host "warning: could not remove temporary folder: $cleanupFailure"
+        }
     }
 }
 
@@ -482,12 +495,16 @@ try {
 # ---------------------------------------------------------------------------
 $userPathPattern = '(?i)C:[\\/]+Users[\\/]+(?!Public\b)[A-Za-z0-9._-]+[\\/]'
 $anyDrivePath = '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]'
+$uncPathPattern = '(?i)(?<![A-Za-z0-9_>])(?:\\\\[A-Za-z0-9._-]+\\|\\\\\\\\[A-Za-z0-9._-]+\\\\)'
+$emailPattern = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 $evidenceFiles = @(Get-ChildItem -LiteralPath $rawDir -File | Sort-Object Name)
 $badFiles = @()
 foreach ($file in $evidenceFiles) {
     $content = Get-Content -Raw -LiteralPath $file.FullName
     if ($content -match $userPathPattern) { $badFiles += "$($file.Name) (user path)" }
     if ($content -match $anyDrivePath) { $badFiles += "$($file.Name) (drive path)" }
+    if ($content -match $uncPathPattern) { $badFiles += "$($file.Name) (UNC path)" }
+    if ($content -match $emailPattern) { $badFiles += "$($file.Name) (email)" }
     if ($tempRoot -and $content.Contains($tempRoot)) { $badFiles += "$($file.Name) (temp path)" }
     if ($content.Contains($root)) { $badFiles += "$($file.Name) (repo path)" }
     if ($content -match 'nrea-il2cpp-real-[0-9a-f]{8,}') { $badFiles += "$($file.Name) (temp folder name)" }
@@ -496,9 +513,11 @@ foreach ($file in $evidenceFiles) {
 if ($badFiles.Count -gt 0) {
     throw "evidence contains local absolute/temp/repo paths: $($badFiles -join ', ')"
 }
-$leftoverTemp = @(Get-ChildItem -Path $tempBase -Directory -Filter "nrea-il2cpp-real-*" -ErrorAction SilentlyContinue)
-if ($env:NREA_UNITY_KEEP_TEMP -ne "1" -and $leftoverTemp.Count -gt 0) {
-    throw "real IL2CPP e2e left temp directories behind: $($leftoverTemp.Name -join ', ')"
+if ($cleanupFailure) {
+    throw "real IL2CPP e2e could not remove its temporary folder: $cleanupFailure"
 }
-Write-Host "no absolute/temp/repo/user paths in evidence ($($evidenceFiles.Count) files)"
+if ($env:NREA_UNITY_KEEP_TEMP -ne "1" -and $tempRoot -and (Test-Path -LiteralPath $tempRoot)) {
+    throw "real IL2CPP e2e left its temporary directory behind: $(Split-Path -Leaf $tempRoot)"
+}
+Write-Host "no absolute/temp/repo/user/UNC/email paths in evidence ($($evidenceFiles.Count) files)"
 Write-Host "== unity il2cpp real build adapter e2e done =="

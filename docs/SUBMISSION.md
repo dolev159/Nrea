@@ -16,7 +16,7 @@ video, private Nexus dashboard screenshot, final HackerSquad form submission) ar
 - **Coding agent / model option:** OpenCode 1.19.6 + Fireworks Nexus Auto
   (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
 - **Build window:** Dec 14–20, 2026. **Submission deadline:** Mon Dec 21, 2026, 07:59 UTC.
-- **Evidence date:** 2026-12-16 (UTC); current session evidence generated 2026-12-16 20:16 UTC by
+- **Evidence date:** 2026-12-16 (UTC); current session evidence generated 2026-12-16 20:28 UTC by
   `python tools/evidence.py`.
 
 ---
@@ -115,11 +115,16 @@ OpenCode with Fireworks Nexus Auto (see §3 and [`docs/AI-DISCLOSURE.md`](AI-DIS
   thin/fat fixtures; Godot PCK auditing (synthetic PCK v2 fixture); signed asset metadata and
   encryption; GitHub composite action; CycloneDX SBOM; optional Gitleaks adapter (live-tested
   8.30.1).
-- **Experimental adapters (synthetic fixtures only, not tested on real toolchain/editor output):**
-  Electron/ASAR + fuse-state auditing, Unreal `.pak` + IoStore `.utoc`/`.ucas`, Tauri v2 config/
-  capabilities/frontend auditing, Android APK + DEX metadata, iOS IPA, Python `.py`/`.pyc`, Web
-  Shield bundles, Unity AssetBundle (UnityFS), Unity IL2CPP `global-metadata.dat` metadata,
-  Secure Architecture analyzer, native PE exports/ELF `.dynsym` fixture checks.
+- **Experimental adapters (mostly synthetic fixtures only, not tested on real toolchain/editor
+  output):** Electron/ASAR + fuse-state auditing, Unreal `.pak` + IoStore `.utoc`/`.ucas`, Tauri v2
+  config/capabilities/frontend auditing, Android APK + DEX metadata, iOS IPA, Python `.py`/`.pyc`,
+  Web Shield bundles, Secure Architecture analyzer, native PE exports/ELF `.dynsym` fixture checks.
+  The Unity IL2CPP metadata and Unity AssetBundle adapters were additionally exercised on real
+  Unity 6000.6.11f1 build output but honestly fail closed/partial: real IL2CPP metadata version
+  108 is unsupported (`NREA-IL2CPP-004` high, no real metadata parsed; layout backup-folder/PDB
+  findings only), and real AssetBundle blocks-info is LZ4HC-compressed so the adapter reports
+  header facts only as partial/uninspected (no block/node metadata parsed). Positive metadata
+  parsing evidence for both remains synthetic-fixture-based.
 - **Executable-code hardening (`nrea harden`):** JavaScript Terser 5.51.4 / javascript-obfuscator
   5.12.0 and .NET Obfuscar 3.0.2 in a staged copy with private mapping archive; missing tools fail
   explicitly. Documented build-hardening recipes/evidence for Unity stripping, Unity IL2CPP, .NET
@@ -189,6 +194,9 @@ temperature 0, `max_tokens=4096`, reported cost $0.14214 across 3 runs):**
 | Multi-model / route research | `/v1/models` listed 62 IDs but explicit model calls returned HTTP 403 (key restricted to `auto`); 12 `auto` runs cost $0.48150577; **cross-model generalization NOT MEASURED** |
 | Server-isolation reference demo | 28/28 tests including Ed25519 license tokens with `jti`/revocation, clock-skew/expiry, server-computed entitlements/quota, rate limiting, static check that thin client has no pricing/entitlement logic |
 | Statistical AI Shield reporting | Exact Clopper-Pearson CIs; e.g. `0/12` one-sided 95% upper `0.220922`, `0/299` upper `0.009969`; required independent trials for 10%/5%/1% targets = 29/59/299 |
+| Unity IL2CPP adapter real-build validation | Unity 6000.6.11f1 IL2CPP Release build: real 2,168,570-byte `global-metadata.dat` reports metadata version 108 (unsupported) -> fail-closed `NREA-IL2CPP-004` high, no real metadata counts/samples parsed; layout 244 entries, backup folder/PDB/159 generated sources -> `NREA-IL2CPP-005` high (2 high findings, exit 1); metadata-only, no disassembly/decryption/execution |
+| Unity AssetBundle adapter real-build validation | Unity 6000.6.11f1 `BuildPipeline.BuildAssetBundles` 3 real bundles (643,024 / 67,477 / 156,524 B, uncompressed/default/lz4hc): format 8, flags `0x243`, blocks-info `lz4hc`; adapter reports header facts only, 0 complete / 3 partial-uninspected (`NREA-UNITYFS-002` info x3, exit 0), no block/node metadata parsed; no decompression/decryption/extraction |
+| Offline/tool-assisted evaluation demo (synthetic) | Precomputed synthetic answers (`js-protect-demo`, 3 tasks/12 cases): 1/3 tasks, 7/12 cases; failure classes `none=1`, `wrong_answer=1`, `parse_error=1`; provider `offline`, cost `$0.0`, deterministic; not real LLM/provider calls or proof of protection |
 
 **Honest interpretation:** minification and obfuscation did **not** prevent a strong reasoning
 model from functionally reconstructing small synthetic logic; on the larger JS fixture they raised
@@ -214,20 +222,19 @@ isolation remains the real boundary.
 
 ### Current measured session, token and commit evidence
 
-From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-16 20:16 UTC by
+From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-16 20:28 UTC by
 `python tools/evidence.py`, reading OpenCode's own session store read-only):
 
-- **Sessions:** **112**, of which **112** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- **Tokens:** **27,015,659** input tokens and **7,213,431** output tokens.
-- **Per-session table:** 112 session rows with start time, session ID, task title, model(s),
+- **Sessions:** **115**, of which **115** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- **Tokens:** **28,469,328** input tokens and **7,407,760** output tokens.
+- **Per-session table:** 115 session rows with start time, session ID, task title, model(s),
   replies, token counts and files changed; machine-readable copy in
   [`docs/evidence/sessions.json`](evidence/sessions.json). Full session records stay private and
   can be shared with judges on request.
-- **Commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md) records **65 of 70** commits
+- **Commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md) records **68 of 73** commits
   carrying a `Coding-Agent:` trailer (`OpenCode (Fireworks Nexus, nexus-fireworks/auto)`).
-- **Task log:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md) has 13 per-task rows mapping each meaningful
-  task to a commit hash (`2a7554a`, `b414094`, `24fd473`, `372e901`, `f190fc3`, `50de329`,
-  `e049788`, `8f91365`, `857e89a`, `26feb0f`, `30d4296`, `3c465f9`, `27a0d6f`).
+- **Task log:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md) has one per-task row per meaningful task
+  mapping the task to a commit hash (see the file for the current row list).
 - **Build timeline:** [`docs/nexus-build-log.md`](nexus-build-log.md) records the rules checks,
   build waves, releases and verification status.
 - **LLM benchmark spend through Nexus Auto (reported in raw JSON):** $0.14214 for the 3-run
@@ -240,7 +247,7 @@ From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-16 2
 
 > Note: some older notes (for example `docs/nexus-dashboard-note.md`) contain an earlier
 > 2026-12-16 16:03 UTC snapshot (49 sessions / 8,367,967 input / 2,720,003 output). The current
-> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 20:16 UTC.
+> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 20:28 UTC.
 
 ---
 
@@ -338,13 +345,15 @@ software or other models.
 - **Synthetic fixtures only:** all first-party fixtures and benchmark tasks are synthetic; no
   customer, employer or third-party software is used. Results apply to these fixtures and the
   `standard` policy, not arbitrary releases.
-- **Experimental adapters on synthetic fixtures:** Electron/ASAR + fuses, Unreal `.pak`/IoStore,
-  Tauri v2, Android APK/DEX, iOS IPA, Python `.py`/`.pyc`, Web Shield, Unity AssetBundle (UnityFS),
-  Unity IL2CPP metadata auditing and the Secure Architecture analyzer are tested on synthetic
-  fixtures only — not on real Electron runtime, real Unreal editor/runtime, real Tauri build, real
-  Gradle/aapt2, real Xcode/codesign, real Godot editor/export or real Unity build output for those
-  adapters. No decryption, decompilation, disassembly, signing verification or rewriting in those
-  adapters.
+- **Experimental adapters:** Electron/ASAR + fuses, Unreal `.pak`/IoStore, Tauri v2, Android
+  APK/DEX, iOS IPA, Python `.py`/`.pyc`, Web Shield and the Secure Architecture analyzer are tested
+  on synthetic fixtures only — not on real Electron runtime, real Unreal editor/runtime, real Tauri
+  build, real Gradle/aapt2, real Xcode/codesign or real Godot editor/export. Unity IL2CPP metadata
+  and Unity AssetBundle adapters were run on real Unity 6000.6.11f1 build output, but the real
+  IL2CPP metadata version 108 is unsupported (fail-closed, no metadata parsed; layout findings
+  only) and real AssetBundle blocks-info is LZ4HC-compressed (header facts only, partial/
+  uninspected; no block/node metadata parsed). No decryption, decompilation, disassembly, signing
+  verification or rewriting in those adapters.
 - **macOS runtime not verified:** a macOS x86_64 binary is built and published by CI, but has not
   been runtime-verified on a macOS machine. arm64/aarch64 is not published. Windows and Linux
   (WSL2 Ubuntu 24.04) are the verified platforms.
@@ -408,8 +417,8 @@ public repository**:
   account identifiers. Check the image at full resolution before submitting.
 - Add the short note connecting Nexus activity to this project (draft/checklist in
   [`docs/nexus-dashboard-note.md`](nexus-dashboard-note.md); use the current session counts from
-  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 112 sessions, 27,015,659 input / 7,213,431
-  output tokens, generated 2026-12-16 20:16 UTC).
+  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 115 sessions, 28,469,328 input / 7,407,760
+  output tokens, generated 2026-12-16 20:28 UTC).
 - Attach privately with the HackerSquad submission; never commit the screenshot or account details.
 - Supporting public evidence that contains no secrets: `docs/evidence/SESSIONS.md`,
   `docs/evidence/sessions.json`, `docs/evidence/COMMITS.md`, `docs/NEXUS-LOG.md`,
@@ -465,7 +474,7 @@ project awards, earn no judging points and are NOT DONE; launch drafts in
 - **Release verification record:** [`docs/release-verification.md`](release-verification.md),
   [`docs/release-candidate.md`](release-candidate.md)
 - **Submission checklist:** [`docs/SUBMISSION-CHECKLIST.md`](SUBMISSION-CHECKLIST.md)
-- **Nexus session evidence (current, generated 2026-12-16 20:16 UTC):**
+- **Nexus session evidence (current, generated 2026-12-16 20:28 UTC):**
   [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md), [`docs/evidence/sessions.json`](evidence/sessions.json)
 - **Coding-agent commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md)
 - **Nexus task log and timeline:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md),
