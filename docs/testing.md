@@ -63,6 +63,7 @@ afterward and commit regenerated evidence only when it is the intended update.
 | Release build | `cargo build --release -p nrea-cli` (skipped by `-SkipBuild` / `--skip-build`) |
 | Secret scan | `python tools/secret_scan.py --all` |
 | Schema validation | `python scripts/validate-schemas.py` |
+| Docs link check | `python scripts/check-docs-links.py` (local Markdown links and heading/HTML anchors across README/CONTRIBUTING/SECURITY/`docs/**/*.md`; external URLs skipped) |
 
 On Windows these steps **fail** if `cargo` or `python` is missing, or if a mandatory script/test
 file is absent. On bash, missing tools are skipped with a clear `SKIP` note; a step that runs and
@@ -178,6 +179,7 @@ cargo build --release -p nrea-cli
 python scripts/test_run_ai_benchmark.py
 python scripts/test_summarize_ai_runs.py
 python scripts/test_offline_eval.py
+python scripts/check-docs-links.py
 python scripts/test_dotnet_reconstruct_prep.py
 python scripts/test_java_reconstruct_prep.py
 python benchmarks/human/test_human_harness.py

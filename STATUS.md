@@ -31,6 +31,10 @@
   UnityFS adapter (20 adapter + 7 fixture tests; malformed/unsupported/encrypted remain partial),
   real Unity 6000.6.11f1 AssetBundle bundles parsed completely (3/3 complete, 1/1/5 blocks,
   2 nodes each, 3 `NREA-UNITYFS-001` medium, exit 0; data blocks never read/decompressed).
+- Post-release cycle 18 development branch: automated local docs link/anchor checker
+  `scripts/check-docs-links.py` integrated into both verify-all harnesses (413 local links /
+  22 anchors / 0 broken); docs index links rounds 11-16; docs/testing updated; security review
+  round 16 R16-1 doc/evidence drift fixed.
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

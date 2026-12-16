@@ -2,8 +2,8 @@
 # NREA verification harness for Linux / macOS / WSL bash.
 #
 # Equivalent core steps to scripts/verify-all.ps1: Rust fmt/clippy/tests/release
-# build, secret scan, schema validation, Python tests, Node adapter/fixture tests,
-# and opt-in end-to-end suites. Missing tools are skipped with a clear SKIP note
+# build, secret scan, schema validation, docs link check, Python tests, Node
+# adapter/fixture tests, and opt-in end-to-end suites. Missing tools are skipped with a clear SKIP note
 # (run scripts/verify-all.ps1 on Windows for the primary harness). Any executed
 # step that fails makes the script exit 1; all steps run and a summary is printed.
 #
@@ -173,10 +173,11 @@ fi
 # 5-6) Secret scan and schema validation
 # ------------------------------------------------------------------
 echo
-echo "=== Repository hygiene and schema validation (mandatory when python is present) ==="
+echo "=== Repository hygiene, schema validation and docs links (mandatory when python is present) ==="
 if [ -z "$PYTHON_CMD" ]; then
   record_skip "secret scan (tools/secret_scan.py --all)" "python not found on PATH"
   record_skip "schema validation (scripts/validate-schemas.py)" "python not found on PATH"
+  record_skip "docs link check (scripts/check-docs-links.py)" "python not found on PATH"
 else
   if [ -f tools/secret_scan.py ]; then
     run_step "secret scan (tools/secret_scan.py --all)" "$PYTHON_CMD" tools/secret_scan.py --all
@@ -187,6 +188,11 @@ else
     run_step "schema validation (scripts/validate-schemas.py)" "$PYTHON_CMD" scripts/validate-schemas.py
   else
     record_fail "schema validation (scripts/validate-schemas.py)" "missing scripts/validate-schemas.py"
+  fi
+  if [ -f scripts/check-docs-links.py ]; then
+    run_step "docs link check (scripts/check-docs-links.py)" "$PYTHON_CMD" scripts/check-docs-links.py
+  else
+    record_fail "docs link check (scripts/check-docs-links.py)" "missing scripts/check-docs-links.py"
   fi
 fi
 

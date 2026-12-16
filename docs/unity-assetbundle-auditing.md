@@ -206,7 +206,7 @@ temporary test directories and removed after each test.
 
 ## 4. Measured results (MEASURED)
 
-Measured on 2026-12-16 UTC with Node v24.14.1 and `target/release/nrea.exe` (NREA 0.4.0) on the
+Measured on 2026-12-16 UTC with Node v24.14.1 and `target/release/nrea.exe` (NREA 0.8.0) on the
 synthetic fixture; these numbers are **MEASURED** only for the synthetic fixture. Real Unity Editor
 build validation is reported separately in section 5 (bounded LZ4HC blocks-info decompression and
 complete metadata parse on all three real bundles).
@@ -262,7 +262,7 @@ recorded in `benchmarks/raw/unity-assetbundle-real/summary.json`).
 | `nrea-demo-lz4.bundle` | `ChunkBasedCompression` | 156,524 | `9c6da927...` | format 8, `5.x.x` / `6000.6.11f1`, flags `0x243`, blocks-info `lz4hc` (103 / 161) -> 5 blocks, 2 nodes (same paths) | complete; `NREA-UNITYFS-001` medium |
 
 Adapter results on the real bundle directory (`--fail-on high`): **3/3 bundles scanned, 3 complete,
-0 partial/uninspected, 3 findings (critical 0, high 0, medium 3, low 0, info 0 ?
+0 partial/uninspected, 3 findings (critical 0, high 0, medium 3, low 0, info 0 -
 `NREA-UNITYFS-001` x3), exit code 0**. Single-bundle scans of each real bundle each produced 1
 medium finding, `blocks_info_readable: true`, `complete: true`, `encryption_status: "unencrypted"`,
 `limited_reasons: []`, block counts 1/1/5, `node_count: 2`, node paths

@@ -322,14 +322,16 @@ try {
     }
 
     # ------------------------------------------------------------------
-    # 5-6) Secret scan and schema validation (mandatory)
+    # 5-7) Secret scan, schema validation and docs link check (mandatory)
     # ------------------------------------------------------------------
-    Add-Section 'Repository hygiene and schema validation (mandatory)'
+    Add-Section 'Repository hygiene, schema validation and docs links (mandatory)'
     $secretScript = Join-Path $script:RepoRoot 'tools/secret_scan.py'
     $schemaScript = Join-Path $script:RepoRoot 'scripts/validate-schemas.py'
+    $linksScript = Join-Path $script:RepoRoot 'scripts/check-docs-links.py'
     if (-not $pythonExe) {
         Add-Fail 'secret scan (tools/secret_scan.py --all)' 'python not found on PATH'
         Add-Fail 'schema validation (scripts/validate-schemas.py)' 'python not found on PATH'
+        Add-Fail 'docs link check (scripts/check-docs-links.py)' 'python not found on PATH'
     } else {
         if (Test-Path -LiteralPath $secretScript) {
             Invoke-Step -Name 'secret scan (tools/secret_scan.py --all)' -FilePath $pythonExe `
@@ -344,6 +346,13 @@ try {
                 -Display ($pythonLabel + ' scripts/validate-schemas.py')
         } else {
             Add-Fail 'schema validation (scripts/validate-schemas.py)' 'missing scripts/validate-schemas.py'
+        }
+        if (Test-Path -LiteralPath $linksScript) {
+            Invoke-Step -Name 'docs link check (scripts/check-docs-links.py)' -FilePath $pythonExe `
+                -Arguments @('scripts/check-docs-links.py') `
+                -Display ($pythonLabel + ' scripts/check-docs-links.py')
+        } else {
+            Add-Fail 'docs link check (scripts/check-docs-links.py)' 'missing scripts/check-docs-links.py'
         }
     }
 
