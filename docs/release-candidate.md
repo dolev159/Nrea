@@ -45,6 +45,8 @@
   security review round 24 fixes.
   Cycle 27 (also untagged) hardens docs-link listed-file checks, adds FAQ baseline guidance and
   security review round 25 fixes.
+  Cycle 28 (also untagged) adds strict fail-closed policy unknown-field validation, a tightened
+  policy schema and security review round 26 (no findings).
 
 ## Build and local verification
 

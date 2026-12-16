@@ -69,6 +69,10 @@
 - Post-release cycle 27 development branch: docs-link checker rejects non-regular listed files
   (test added); FAQ baseline-adoption guidance; security review round 25 fixes (robust embedded
   capability count replacement when ignore_globs pre-filters native/gitleaks; unit test).
+- Post-release cycle 28 development branch: policy files reject unknown fields fail-closed
+  (top-level + nested sections; schema tightened with `additionalProperties: false`; core unit +
+  CLI integration test); security review round 26 found no new Low/Medium/High/Critical findings
+  and confirmed R25-1 fixed; docs index round 26.
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
