@@ -77,19 +77,17 @@ pub fn path_label(root: &Path) -> String {
 }
 
 /// Detect symlinks and Windows reparse points (junctions, mount points).
+#[cfg(windows)]
 pub fn is_link_or_reparse(meta: &fs::Metadata) -> bool {
-    if meta.file_type().is_symlink() {
-        return true;
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
-        if meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-            return true;
-        }
-    }
-    false
+    use std::os::windows::fs::MetadataExt;
+    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
+    meta.file_type().is_symlink() || (meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0)
+}
+
+/// Detect symlinks and Windows reparse points (junctions, mount points).
+#[cfg(not(windows))]
+pub fn is_link_or_reparse(meta: &fs::Metadata) -> bool {
+    meta.file_type().is_symlink()
 }
 
 #[derive(Debug, Clone)]
