@@ -949,7 +949,7 @@ namespace Nrea.Verifier
                 "<path>");
             message = System.Text.RegularExpressions.Regex.Replace(
                 message,
-                @"(?i)(?<![A-Za-z0-9_.-])/(?:tmp|home|Users|var|private|mnt|opt|etc)/[^'""\r\n\s]*",
+                @"(?i)(?<![\w.-])/[^\s'""\r\n]+",
                 "<path>");
             return message;
         }

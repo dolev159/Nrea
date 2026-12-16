@@ -235,8 +235,8 @@ path-scrubbed evidence to `benchmarks/raw/unity-assetbundle-real/`, and deletes 
 modified; no `.meta` files were left in the repository.
 
 Build result: Unity exit code **0**, all three `BuildPipeline.BuildAssetBundles` calls succeeded
-(0 compile errors, 0 compile warnings, 13.776 s wall clock; rebuilt hashes were identical across two
-runs).
+(0 compile errors, 0 compile warnings, 13.309 s wall clock; bundle sizes and SHA-256 hashes are
+recorded in `benchmarks/raw/unity-assetbundle-real/summary.json`).
 
 | Real bundle | Build options | Bytes | SHA-256 | Header facts parsed by adapter | Adapter result |
 |---|---|---|---|---|---|

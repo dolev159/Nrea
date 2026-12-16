@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 20:28 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 20:40 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **115**, of which **115** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 28,469,328 in, 7,407,760 out.
+- Sessions: **116**, of which **116** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 28,996,136 in, 7,541,484 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1204 | 6,642,168 | 1,214,356 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1263 | 6,810,356 | 1,292,552 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -124,3 +124,4 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 20:17 | `ses_d7f7ef97cffeEUUkKL2Uyc3u24` | Parallel scanning implementation | nexus-fireworks/auto | 49 | 510,795 | 58,782 | 0 |
 | 2026-12-16 20:17 | `ses_d7f7ef97bffeanIG0eOMP1VCk1` | Real Unity AssetBundle validation | nexus-fireworks/auto | 24 | 110,997 | 28,674 | 0 |
 | 2026-12-16 20:17 | `ses_d7f7ef97bffdvQNQPWkZDr9S53` | Security review round 13 | nexus-fireworks/auto | 18 | 175,736 | 47,451 | 0 |
+| 2026-12-16 20:29 | `ses_d7f744e78ffeGKtuglykSB7qlC` | Security review round 14 | nexus-fireworks/auto | 40 | 358,620 | 55,528 | 0 |

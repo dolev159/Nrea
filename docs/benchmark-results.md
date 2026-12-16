@@ -345,7 +345,7 @@ findings (6 high, 4 medium, 1 low: 3 loose + 7 PCK + 1 advisory), `complete=true
 `NREA-PCK-001` (shipped scripts) ×1, `NREA-PCK-002` (dev config/debug) ×4, `NREA-PCK-003` (internal
 docs) ×1, `NREA-PCK-004` (secret marker, redacted) ×1. `nrea protect` removes 3 loose exposures and
 copies `game.pck` byte-for-byte; protected scan 7 PCK-only findings, `nrea verify` OK (1/1). Corrupt
-PCK fails closed (`complete=false`, clear note). 42 `nrea-scan` unit tests + 5 `godot_audit`
+PCK fails closed (`complete=false`, clear note). 72 `nrea-scan` unit tests (including Godot and bounded parallel scan tests) + 5 `godot_audit`
 integration tests. Raw `benchmarks/raw/godot-demo/`, docs `docs/godot-auditing.md`. Honest: not
 tested with real Godot editor/export output; no PCK decryption/rewriting; `NREA-SEC-004` JSON-quoted
 key syntax gap noted in docs.
@@ -360,18 +360,23 @@ on temp copies insecure 10 findings (5 high, 3 medium, 2 low) vs hardened 1 low 
 Raw `benchmarks/raw/tauri-demo/`, docs `docs/tauri-auditing.md`. Honest: static/config heuristics
 only; no real Tauri CLI/runtime build tested; no updater-signature verification; no rewriting.
 
-### Unity IL2CPP metadata auditing (Experimental, MEASURED on synthetic fixtures)
+### Unity IL2CPP metadata auditing (Experimental, MEASURED on synthetic fixtures + real build fail-closed)
 
 `integrations/unity/scan-il2cpp.mjs` (Node stdlib bounded `global-metadata.dat` parser versions
 27/29/31; 21 adapter + 5 fixture tests) on `fixtures/unity-demo/il2cpp/` (13 synthetic files,
 2,669 bytes): clean fixture 3 info findings (`NREA-IL2CPP-001/002/003`, exit 0 at high); exposed
 fixture 5 findings (1 high `005`, 1 medium `006`, 3 info, exit 1); corrupt/unsupported-version
-temp files fail closed (`NREA-IL2CPP-004` high, 3/3). Raw
-`benchmarks/raw/unity-demo-il2cpp-audit/`, docs `docs/unity-il2cpp-auditing.md`. Honest: synthetic
-fixture only; metadata magic verified `0xFAB11BAF`; no real IL2CPP build inspected; no
-disassembly/decompilation/decryption or rewriting; IL2CPP metadata is readable by design.
+temp files fail closed (`NREA-IL2CPP-004` high, 3/3). Real Unity `6000.6.11f1` IL2CPP Release
+build (`benchmarks/raw/unity-il2cpp-real/`, `scripts/unity-il2cpp-real-e2e.ps1`): real
+2,168,570-byte `global-metadata.dat` reports metadata version `108` (unsupported) -> fail-closed
+`NREA-IL2CPP-004` high with no real metadata counts/samples parsed; layout scan 244 entries
+found backup folder/PDB/159 generated sources -> `NREA-IL2CPP-005` high (2 high findings total,
+exit 1). Raw `benchmarks/raw/unity-demo-il2cpp-audit/` and `benchmarks/raw/unity-il2cpp-real/`,
+docs `docs/unity-il2cpp-auditing.md`. Honest: positive metadata parsing is synthetic-fixture-only;
+metadata magic verified `0xFAB11BAF`; no disassembly/decompilation/decryption or rewriting; IL2CPP
+metadata is readable by design.
 
-### Unity AssetBundle (UnityFS) auditing (Experimental, MEASURED on synthetic fixture)
+### Unity AssetBundle (UnityFS) auditing (Experimental, MEASURED on synthetic fixture + real build header facts)
 
 `integrations/unity/scan-unityfs.mjs` (Node stdlib bounded header/blocks-info metadata parser;
 18 adapter + 7 fixture tests) on `fixtures/unity-demo/assetbundles` (6 synthetic UnityFS bundles,
@@ -380,10 +385,15 @@ disassembly/decompilation/decryption or rewriting; IL2CPP metadata is readable b
 `NREA-UNITYFS-002` compressed/encrypted metadata ×4, `NREA-UNITYFS-004` ratio advisory ×1; exit 0 at
 `--fail-on high`, exit 1 at `--fail-on medium`. Single uncompressed bundle 1 medium; LZ4 variant 1
 info partial (`blocks-info-compressed`). Core `nrea scan` treats bundles as near-binary (1 low
-missing-manifest). Raw `benchmarks/raw/unity-demo-assetbundle/`, docs
-`docs/unity-assetbundle-auditing.md`. Honest: synthetic header/placeholder variants only; no real
-Unity build output, LZ4/LZMA decompression, encryption decryption or SerializedFile parsing; no
-rewriting; UnityFS encryption is not DRM.
+missing-manifest). Real Unity `6000.6.11f1` `BuildPipeline.BuildAssetBundles` build
+(`benchmarks/raw/unity-assetbundle-real/`, `scripts/unity-assetbundle-real-e2e.ps1`): 3 real
+bundles (uncompressed 643,024 B, default 67,477 B, LZ4 156,524 B) all declare format 8, flags
+`0x243`, LZ4HC blocks-info even with `UncompressedAssetBundle`; adapter parsed header facts only,
+0 complete / 3 partial/uninspected, 3 `NREA-UNITYFS-002` info findings, 0 high/medium, exit 0; no
+block/node metadata parsed. Raw `benchmarks/raw/unity-demo-assetbundle/` and
+`benchmarks/raw/unity-assetbundle-real/`, docs `docs/unity-assetbundle-auditing.md`. Honest:
+positive block/node parsing is synthetic-fixture-only; no LZ4/LZMA decompression, encryption
+decryption or SerializedFile parsing; no rewriting; UnityFS encryption is not DRM.
 
 ### Native export metadata auditing (MEASURED)
 
@@ -520,7 +530,7 @@ wrong case (`d4`), `F3` omitted. Result: **1/3 tasks, 7/12 cases**, failure clas
 offline`, cost `$0.0`, `measurement: MEASURED`. Raw and summary evidence:
 `benchmarks/raw/offline-eval-demo/offline-demo.json`, `summary.json`, `summary.md`,
 `validation.json`. Two runs matched after removing volatile timestamp/wall-clock fields; path
-hygiene scan found 0 absolute/personal paths; `scripts/test_offline_eval.py` 10/10 passed. **Honest
+hygiene scan found 0 absolute/personal paths; `scripts/test_offline_eval.py` 11/11 passed. **Honest
 limit:** precomputed synthetic answers only, not real LLM/provider calls, not decompiler output,
 and not proof of real-world protection. Details: `docs/tool-assisted-evaluation.md`.
 

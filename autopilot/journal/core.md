@@ -127,3 +127,34 @@
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (generic config file, docs/site polish, final submission artifacts, more real-toolchain
   validation where installed).
+
+## 2026-12-16 20:30 UTC — cycle 16 (branch feat/protection-cycle16)
+- Baseline: main `f2bcb4e` (cycle 15 merge; CI/secret-scan/dogfood green).
+- Completed project CLI config: global `--config <PATH>` or auto-discovered `./nrea.config.json`
+  (CWD only) with `schema_version` 1.0, optional `profile` (audit/standard/hardened), `policy`
+  (relative to config file dir), `fail_on`; CLI flags override config; fail-closed validation
+  (regular UTF-8 <= 64 KiB, unknown fields rejected, valid profile/severity, non-empty policy);
+  applies to scan/plan/protect/harden/assets manifest/attest/verify/compare/benchmark/sbom/ai
+  scan/benchmark/compare; `schemas/config.schema.json`; 4 unit + 4 integration tests; docs
+  `docs/cli-reference.md`, README, support-matrix, TASKS T30/T47.
+- Security review round 14 (`docs/security-review-round14.md`): no High/Medium/Critical; 6 Low
+  R14-1..R14-6 all fixed:
+  - R14-1: docs AssetBundle wall clock 13.309 s + offline demo 294 bytes/aggregate cf5d9851...
+    aligned to committed raw; removed unverifiable two-run claim.
+  - R14-2: leaderboard/index/benchmark-results/support-matrix (72 nrea-scan tests) docs updated;
+    STATUS cycle 15 bullet added; T45 note updated.
+  - R14-3: AssetBundle real e2e dynamic status/note from actual bundle records, asserts exit 0 and
+    no high/critical findings + shared header fields, async stdout/stderr drain + backslash-aware
+    quoting, scrubbed cleanup failure, removes raw evidence on hygiene failure; IL2CPP script same
+    cleanup/hygiene hardening; both scripts rerun exit 0 (IL2CPP 7 files, AssetBundle 10 files).
+  - R14-4: `nrea-scan` uses `Builder::spawn_scoped` with sequential fallback on spawn failure.
+  - R14-5: .NET `SafeExceptionMessage` broad POSIX path redaction + reflection self-test
+    (`/root`, `/srv`, `/home`, drive, UNC, preserved text); self-test 22 passed/0 failed/1 skipped;
+    SDK matrix PASS at 2026-12-16T20:40:46Z; docs counts 23 checks.
+  - R14-6: offline unlistable-dir test restore checks/original mode + simulated entry_errors test;
+    offline eval 11 tests; validation.json tests_run 11.
+- Full verify-all PASS (41 steps: 40 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 16 committed at `0684439`; evidence refreshed at 20:40 UTC (116 sessions, 28,996,136 in /
+  7,541,484 out, 71/76 tagged commits); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (docs/site polish, final submission artifacts, more real-toolchain validation where installed).

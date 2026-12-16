@@ -185,8 +185,8 @@ Measured local output on 2026-12-16 (UTC), synthetic inputs only:
   `F3` failed 0/4 cases with `error: missing_answer`, `error_type: OfflineInputError`,
   `failure_class: parse_error`, `measurement: ERROR`. Total cases: 7/12.
 - `failure_summary.counts`: `none=1`, `wrong_answer=1`, `parse_error=1`, all other classes 0.
-- Artifact metadata: 1 file, 289 bytes, relative path `synthetic-answer-notes.txt`, aggregate
-  SHA-256 `76e805590bf1ec9c77e2c50ef4d81a1f049f9d8f1857d8492539a8f7381400a8`, `listing_errors: 0`,
+- Artifact metadata: 1 file, 294 bytes, relative path `synthetic-answer-notes.txt`, aggregate
+  SHA-256 `cf5d9851af4a68ee0193b4e65463a55e3b61d16b41528aad3fa9570d66f251c2`, `listing_errors: 0`,
   `entry_errors: 0`, `truncated: false`, `limits.max_entries: 100000`.
 - Summary `benchmarks/raw/offline-eval-demo/summary.json` / `summary.md`: 1 run, 3 tasks, 1
   passed, 7/12 cases, task 95% CI `[0.0084, 0.9057]`, case 95% CI `[0.2767, 0.8483]`, failure
@@ -196,8 +196,8 @@ Measured local output on 2026-12-16 (UTC), synthetic inputs only:
 - Path hygiene: 0 hits for drive-letter/user-home/user-profile/repository-absolute patterns across
   the manifest, raw JSON, summary JSON, validation JSON, and summary Markdown.
 - Validation record: `benchmarks/raw/offline-eval-demo/validation.json`. Tests:
-  `python scripts/test_offline_eval.py` ran 10 tests, all passed (including unlistable-directory
-  handling where ACL/chmod setup is available).
+  `python scripts/test_offline_eval.py` ran 11 tests, all passed (including unlistable-directory
+  handling where ACL/chmod setup is available and a simulated per-entry stat error).
 
 Honest limits: these answers are precomputed synthetic strings; no LLM, provider, decompiler, or
 network call was involved, and the run does not measure protection or reverse-engineering effort.

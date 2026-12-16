@@ -77,6 +77,8 @@ nrea ai scan ./protected --json ai-exposure.json
 
 The `protect` command writes a new staged copy; it **does not edit** `./release`. Start with `--dry-run` and check the proposed actions before applying. To authenticate the release, generate signing keys and use `--sign-key` / `--public-key` as documented in the [full workflow](docs/release-candidate.md) and [provenance guide](docs/provenance.md).
 
+Project defaults (`profile`, `policy`, `fail_on`) can be stored in an optional `nrea.config.json` (auto-discovered in the current directory) or passed with global `--config <path>`; explicit CLI flags always override config values. See the [CLI reference](docs/cli-reference.md) for fields, precedence and fail-closed validation.
+
 **Want to harden executable code as well?** `nrea harden` transforms actual runtime files in a new staged copy using optional, explicitly installed tools (missing tools fail with a clear error):
 
 ```bash

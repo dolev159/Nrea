@@ -19,6 +19,14 @@
   R11-4 residual; .NET self-test 21 passed/1 skipped, offline eval 9 tests), real Unity IL2CPP
   adapter validation evidence (metadata version 108 unsupported -> fail-closed; layout 2 high
   findings), synthetic offline-eval demo evidence (1/3 tasks, 7/12 cases).
+- Post-release cycle 15 development branch: bounded deterministic parallel per-file scanning
+  (max 8 workers; 64 MiB benchmark scan median 1,778.275 ms, protect 3,520.289 ms; noisy
+  single-machine), real Unity 6000.6.11f1 AssetBundle validation (3 bundles format 8 LZ4HC ->
+  header facts only, 0 complete/3 partial, 3 info findings), security review round 13 fixes.
+- Post-release cycle 16 development branch: optional project CLI config (`nrea.config.json` /
+  `--config`; 4 unit + 4 integration tests, schema, fail-closed validation), security review
+  round 14 fixes (R14-1..R14-6; .NET self-test 22 passed/1 skipped, offline eval 11 tests,
+  parallel scan fallible spawn fallback, AssetBundle e2e assertions/dynamic notes).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

@@ -23,7 +23,7 @@
   },
   "offline_eval_tests": {
     "command": "python scripts/test_offline_eval.py",
-    "tests_run": 10,
+    "tests_run": 11,
     "result": "OK"
   }
 }

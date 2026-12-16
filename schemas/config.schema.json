@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/config.schema.json",
+  "title": "NREA CLI config",
+  "description": "Optional project defaults for the nrea CLI (nrea.config.json). CLI flags always override config values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "profile": {
+      "enum": ["audit", "standard", "hardened"],
+      "description": "Default policy profile for commands that accept --profile (and nrea plan's profile when --policy is omitted)."
+    },
+    "policy": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Default policy JSON path for commands that accept --policy <file>, resolved relative to the config file directory."
+    },
+    "fail_on": {
+      "enum": ["info", "low", "medium", "high", "critical"],
+      "description": "Default severity gate for nrea scan and nrea ai scan when --fail-on is omitted."
+    }
+  }
+}

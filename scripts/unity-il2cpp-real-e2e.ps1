@@ -484,7 +484,7 @@ try {
             Remove-Item -LiteralPath $tempRoot -Recurse -Force
             Write-Host "== removed temporary project/build folder =="
         } catch {
-            $cleanupFailure = $_.Exception.Message
+            $cleanupFailure = Get-Scrubbed -Text $_.Exception.Message
             Write-Host "warning: could not remove temporary folder: $cleanupFailure"
         }
     }
@@ -511,7 +511,8 @@ foreach ($file in $evidenceFiles) {
     if ([regex]::Matches($content, [regex]::Escape("<TEMP>")).Count -gt 20) { $badFiles += "$($file.Name) (garbled temp scrub)" }
 }
 if ($badFiles.Count -gt 0) {
-    throw "evidence contains local absolute/temp/repo paths: $($badFiles -join ', ')"
+    Remove-Item -LiteralPath $rawDir -Recurse -Force -ErrorAction SilentlyContinue
+    throw "evidence contains local absolute/temp/repo paths (removed staged raw evidence): $($badFiles -join ', ')"
 }
 if ($cleanupFailure) {
     throw "real IL2CPP e2e could not remove its temporary folder: $cleanupFailure"

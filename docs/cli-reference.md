@@ -101,6 +101,51 @@ nrea completions powershell | Set-Content -Encoding utf8 "$HOME\nrea-completions
 . "$HOME\nrea-completions.ps1"
 ```
 
+## Project config file (`nrea.config.json`)
+
+The CLI accepts an optional JSON project config file, either explicitly with
+the global `--config <PATH>` flag or auto-discovered as `./nrea.config.json`
+in the current working directory when `--config` is omitted. Auto-discovery
+checks only the current directory (it does not walk parent directories).
+
+```json
+{
+  "schema_version": "1.0",
+  "profile": "standard",
+  "policy": "nrea.policy.json",
+  "fail_on": "high"
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `schema_version` | yes | Must be `"1.0"`. |
+| `profile` | no | Default profile for commands that accept `--profile` (`audit`, `standard`, `hardened`) and the default profile for `nrea plan` when `--policy` is omitted. `custom` is rejected here; use a policy file instead. |
+| `policy` | no | Default policy JSON path for commands that accept `--policy <FILE>`; a relative path is resolved relative to the config file's directory, not the current working directory. |
+| `fail_on` | no | Default severity gate for `nrea scan` and `nrea ai scan` when `--fail-on` is omitted (`info`, `low`, `medium`, `high`, `critical`). |
+
+Precedence is always: explicit CLI flag > config value > built-in default.
+For policy selection, an explicit `--policy <FILE>` wins over config `policy`,
+which wins over explicit `--profile`, which wins over config `profile`, which
+falls back to `standard`. The config applies to `scan`, `plan`, `protect`,
+`harden`, `assets manifest`, `attest`, `verify`, `compare`, `benchmark`,
+`sbom`, and `ai scan` / `ai benchmark` / `ai compare`; other commands (for
+example `init`, `doctor`, `report`, `completions`, and asset encryption/key
+commands) do not read it. `nrea init` is unaffected by config values.
+
+Config files are validated fail-closed before use: the file must be a regular
+UTF-8 file of at most 65,536 bytes, JSON must parse, `schema_version` must
+match, unknown fields are rejected, `profile` and `fail_on` must be valid, and
+`policy` must not be empty. A missing explicit `--config` path, an invalid
+auto-discovered `nrea.config.json`, or an unreadable referenced policy exits
+`2` without running the command. The JSON Schema is
+[`schemas/config.schema.json`](../schemas/config.schema.json).
+
+```text
+nrea --config ./configs/nrea.config.json scan dist/
+nrea scan dist/ --config ./configs/nrea.config.json --profile hardened --fail-on medium
+```
+
 ## Examples
 
 ```text

@@ -116,7 +116,7 @@ All numbers below are **MEASURED** from `scripts/unity-il2cpp-real-e2e.ps1` on a
 | Measurement | Result |
 |---|---|
 | Build method / settings (read back) | `Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp`; `scriptingBackend: IL2CPP`, `il2cppCompilerConfiguration: Release`, `managedStrippingLevel: High`, `stripEngineCode: true`, `development: false` |
-| Unity batchmode build | exit `0`, `Succeeded`, compile errors `0`, warnings `0`, wall `54.037 s`; build output `237,554,295` bytes / `233` runtime files |
+| Unity batchmode build | exit `0`, `Succeeded`, compile errors `0`, warnings `0`, wall `52.581 s`; build output `237,554,295` bytes / `233` runtime files |
 | Real `global-metadata.dat` | `NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat`, `2,168,570` bytes, SHA-256 `158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e` (same size/hash as the real build recorded in `docs/unity-il2cpp.md`) |
 | Adapter metadata result | magic `0xfab11baf`, **metadata version `108`**, `supported_version: false`, `complete: false`, `limited_reasons: ["unsupported-version"]`, error `unsupported metadata version 108 (supported: 27, 29, 31)`; **no counts/samples parsed** (`string_count`, `string_literal_count`, `image_count` etc. `null`) |
 | Adapter real build dir scan (`--fail-on high`) | 1/1 metadata file, 1 layout (`Windows64-Il2Cpp`), `2` findings (`0` critical, `2` high, `0` medium, `0` low, `0` info), exit `1`: `NREA-IL2CPP-004` high (metadata version 108 unsupported, fail-closed) and `NREA-IL2CPP-005` high (layout exposure) |
