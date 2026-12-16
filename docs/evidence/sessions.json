@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 82,
-    "tokens_in": 250593,
-    "tokens_out": 144806,
+    "assistant_messages": 141,
+    "tokens_in": 399001,
+    "tokens_out": 221443,
     "files_changed": 0
   },
   {
@@ -75,6 +75,84 @@
     "assistant_messages": 16,
     "tokens_in": 85068,
     "tokens_out": 14416,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80dccefdffe1jnaEF3LP2hbIV",
+    "created_utc": "2026-12-16 13:55",
+    "title": "Real Unity build integration",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 20,
+    "tokens_in": 77452,
+    "tokens_out": 20428,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80dccefbffequKojBGUqnwM2v",
+    "created_utc": "2026-12-16 13:55",
+    "title": "External tool adapters",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 25,
+    "tokens_in": 97713,
+    "tokens_out": 30570,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80dccef7ffezD31o5t0y5h8xf",
+    "created_utc": "2026-12-16 13:55",
+    "title": "Provenance attestation feature",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 15,
+    "tokens_in": 93013,
+    "tokens_out": 34041,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80dcced1ffeMEdLzwwB0XS5rn",
+    "created_utc": "2026-12-16 13:55",
+    "title": "Extra security integration tests",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 14,
+    "tokens_in": 91140,
+    "tokens_out": 27351,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80dcced5ffeI0CxEK70g2aZSY",
+    "created_utc": "2026-12-16 13:55",
+    "title": "Dashboard HTML polish",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 7,
+    "tokens_in": 70582,
+    "tokens_out": 38744,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80dcced6ffeYLvphlzd6TfTS5",
+    "created_utc": "2026-12-16 13:55",
+    "title": "App-side verifier SDKs",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 15,
+    "tokens_in": 68601,
+    "tokens_out": 27858,
     "files_changed": 0
   }
 ]
