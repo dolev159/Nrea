@@ -349,3 +349,18 @@
   8,466,304 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 22:07 UTC ? cycle 28 (branch feat/protection-cycle28)
+- Baseline: main `155df72` (cycle 27 merge; CI green).
+- Policy files now reject unknown fields fail-closed at top level and in limits/scan/protect/
+  assets/architecture/verification (serde deny_unknown_fields on 7 structs); core unit test and
+  CLI integration test (exit 2); policy schema tightened with full nested properties and
+  additionalProperties false; CLI reference documents validation.
+- Security review round 26 (`docs/security-review-round26.md`): no new Low/Medium/High/Critical
+  findings; R25-1 and docs-link non-regular hardening verified fixed; docs index round 26; link
+  check 427 local links/23 anchors/0 broken.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 28 committed at `241e503`; evidence refreshed at 22:11 UTC (129 sessions, 32,263,008 in /
+  8,521,852 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
