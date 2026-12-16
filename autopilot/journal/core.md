@@ -318,3 +318,20 @@
   8,354,440 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:51 UTC ? cycle 26 (branch feat/protection-cycle26)
+- Baseline: main `54460a6` (cycle 25 merge; CI green).
+- Refined baseline capability details: native-binary-metadata and external-gitleaks embedded
+  counts replaced with post-baseline/suppressed counts (global note fallback retained for other
+  finding-count capabilities); unit test covers precise replacements.
+- CI baseline smoke now also runs `nrea ai scan --baseline` with tasks on generic-release and
+  asserts 0 findings, 8/8 markers, marker-aware recommendation; docs/testing mapping/test layout
+  updated.
+- Security review round 24 (`docs/security-review-round24.md`): no High/Medium; R24-1 Low fixed
+  (review counts, untagged cycle range, scan-vs-AI wiring wording in roadmap/changelog/build-log;
+  docs index round 24; link check 422/22/0).
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 26 committed at `918abba`; evidence refreshed at 21:55 UTC (127 sessions, 31,898,341 in /
+  8,411,093 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
