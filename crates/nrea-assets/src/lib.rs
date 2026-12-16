@@ -41,6 +41,12 @@ pub const ASSET_SIGNATURE_ALGORITHM: &str = "ed25519";
 
 /// Size of an AES-256-GCM symmetric key.
 pub const ASSET_KEY_BYTES: usize = 32;
+/// Number of SHA-256 prefix bytes used for a public key identifier.
+pub const ASSET_KEY_ID_BYTES: usize = 8;
+/// Length of a key identifier in lowercase hex characters.
+pub const ASSET_KEY_ID_HEX_LEN: usize = 2 * ASSET_KEY_ID_BYTES;
+/// Maximum number of key files loaded from a keyring directory.
+pub const MAX_KEYRING_KEYS: usize = 64;
 /// Size of an AES-GCM nonce (96 bits).
 pub const ASSET_NONCE_BYTES: usize = 12;
 /// Size of an AES-GCM authentication tag (128 bits).
@@ -160,6 +166,13 @@ pub struct EncryptedAssetStreamHeader {
     pub schema_version: String,
     /// Must equal [`ASSET_ENCRYPTION_ALGORITHM`].
     pub algorithm: String,
+    /// Optional public key identifier (16 lowercase hex characters) derived
+    /// from the encryption key with [`asset_key_id`]. It is authenticated
+    /// because the exact header line bytes are hashed into every chunk's GCM
+    /// associated data. Streams written before key IDs were introduced omit
+    /// this field and still decrypt with the matching key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_id: Option<String>,
     /// Random 128-bit stream identifier (32 hex characters) generated per
     /// encryption. It is covered by the header hash in every chunk's AAD, so
     /// chunk records from independently encrypted streams cannot be spliced
@@ -183,6 +196,8 @@ pub struct EncryptFileOutcome {
     /// `"stream"` for the chunked streaming format (or `"envelope"` for a
     /// legacy whole-file envelope, if one is produced by another API).
     pub format: String,
+    /// Public key identifier derived from the key used (not secret).
+    pub key_id: String,
     pub plaintext_bytes: u64,
     pub plaintext_sha256: String,
     pub envelope_bytes: u64,
@@ -201,10 +216,33 @@ pub struct DecryptFileOutcome {
     /// `"stream"` for the chunked streaming format or `"envelope"` for the
     /// legacy whole-file JSON envelope.
     pub format: String,
+    /// Public key identifier derived from the key that decrypted the asset
+    /// (not secret).
+    pub key_id: String,
     pub envelope_bytes: u64,
     pub plaintext_bytes: u64,
     pub plaintext_sha256: String,
     /// Number of authenticated chunks (legacy single-message envelope = 1).
+    pub chunks: u64,
+    pub aad_sha256: String,
+}
+
+/// Metadata returned after re-encrypting an asset under a new key.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RotateFileOutcome {
+    pub algorithm: String,
+    /// Output format; rotation always writes the chunked streaming format.
+    pub format: String,
+    /// Format of the input: `"stream"` or `"envelope"`.
+    pub input_format: String,
+    /// Public key identifier derived from the old key (not secret).
+    pub old_key_id: String,
+    /// Public key identifier derived from the new key (not secret); this is
+    /// recorded in the new stream header.
+    pub new_key_id: String,
+    pub plaintext_bytes: u64,
+    pub plaintext_sha256: String,
+    pub envelope_bytes: u64,
     pub chunks: u64,
     pub aad_sha256: String,
 }
@@ -389,6 +427,13 @@ fn read_regular_bounded(path: &Path, max: u64, label: &str) -> Result<Vec<u8>, S
 
 fn is_lower_sha256_hex(value: &str) -> bool {
     value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn is_lower_key_id_hex(value: &str) -> bool {
+    value.len() == ASSET_KEY_ID_HEX_LEN
         && value
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
@@ -745,15 +790,33 @@ pub fn generate_asset_key() -> [u8; ASSET_KEY_BYTES] {
     key
 }
 
+/// Derive the public key identifier for a symmetric asset key.
+///
+/// The identifier is the first 8 bytes of `SHA-256(key)` encoded as 16
+/// lowercase hex characters. It is deterministic and **not secret**: it is
+/// stored in key files and in streaming headers to select the matching key
+/// from a keyring and to reject an obviously wrong key before decrypting.
+/// It is not a key or password and must never be used as key material; an
+/// attacker who knows a key ID still cannot decrypt without the full 256-bit
+/// key (finding a key with a chosen 64-bit ID prefix would cost about 2^64
+/// work, and the ID is only an early diagnostic, never the authentication
+/// boundary).
+pub fn asset_key_id(key: &[u8; ASSET_KEY_BYTES]) -> String {
+    let digest = sha256_raw(key);
+    hex::encode(&digest[..ASSET_KEY_ID_BYTES])
+}
+
 /// Write a symmetric asset encryption key as a JSON key file.
 ///
 /// The key file is created exclusively with `create_new` (O_EXCL semantics)
 /// and private permissions (0600 on Unix), so an existing path is never
-/// overwritten even under a local race. The key is never logged.
+/// overwritten even under a local race. The key is never logged. The public
+/// `key_id` field is derived from the key and is not secret.
 pub fn save_asset_key(path: &Path, key: &[u8; ASSET_KEY_BYTES]) -> Result<(), String> {
     let body = serde_json::json!({
         "schema_version": ASSET_KEY_SCHEMA_VERSION,
         "algorithm": ASSET_ENCRYPTION_ALGORITHM,
+        "key_id": asset_key_id(key),
         "key": hex::encode(key),
         "warning": "Symmetric asset encryption key (AES-256-GCM). Keep it secret, keep it server-side or offline, and never commit or ship it."
     });
@@ -841,7 +904,163 @@ pub fn load_asset_key(path: &Path) -> Result<[u8; ASSET_KEY_BYTES], String> {
     let key: [u8; ASSET_KEY_BYTES] = decoded
         .try_into()
         .map_err(|_| format!("asset key must be {ASSET_KEY_BYTES} bytes"))?;
+    // `key_id` is optional for backward compatibility with key files written
+    // before key IDs existed. If present it must be well formed and match the
+    // value derived from the key in the same file; a mismatch fails closed.
+    if let Some(key_id_value) = value.get("key_id") {
+        let supplied = key_id_value.as_str().ok_or_else(|| {
+            format!(
+                "asset key file {} has a key_id field that is not a string",
+                path.display()
+            )
+        })?;
+        if !is_lower_key_id_hex(supplied) {
+            return Err(format!(
+                "asset key file {} has invalid key_id (expected {ASSET_KEY_ID_HEX_LEN} lowercase hex characters)",
+                path.display()
+            ));
+        }
+        let derived = asset_key_id(&key);
+        if supplied != derived {
+            return Err(format!(
+                "asset key file {} key_id mismatch: stored key_id '{supplied}' does not match derived key_id '{derived}'",
+                path.display()
+            ));
+        }
+    }
     Ok(key)
+}
+
+/// One key loaded into a [`Keyring`]. The raw key bytes are private and are
+/// redacted from `Debug` output.
+#[derive(Clone)]
+pub struct KeyringKey {
+    key_id: String,
+    key: [u8; ASSET_KEY_BYTES],
+}
+
+impl KeyringKey {
+    /// Public key identifier derived from this key (not secret).
+    pub fn key_id(&self) -> &str {
+        &self.key_id
+    }
+
+    /// Borrow the raw 32-byte key for library callers (never print it).
+    pub fn key(&self) -> &[u8; ASSET_KEY_BYTES] {
+        &self.key
+    }
+}
+
+impl std::fmt::Debug for KeyringKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("KeyringKey")
+            .field("key_id", &self.key_id)
+            .field("key", &"<redacted>")
+            .finish()
+    }
+}
+
+/// Bounded set of asset encryption keys loaded from a keyring directory.
+///
+/// Used to decrypt assets encrypted under different keys (for example during
+/// key rotation) without trying every key when the stream header carries a
+/// key ID. Legacy envelopes and older streams without a key ID are tried
+/// against every key in the keyring in deterministic filename order, capped
+/// at [`MAX_KEYRING_KEYS`].
+#[derive(Debug, Clone, Default)]
+pub struct Keyring {
+    keys: Vec<KeyringKey>,
+}
+
+impl Keyring {
+    /// Number of keys in the keyring.
+    pub fn len(&self) -> usize {
+        self.keys.len()
+    }
+
+    /// True when the keyring contains no keys.
+    pub fn is_empty(&self) -> bool {
+        self.keys.is_empty()
+    }
+
+    /// Keys in deterministic (sorted filename) load order.
+    pub fn keys(&self) -> &[KeyringKey] {
+        &self.keys
+    }
+
+    /// Find the key whose derived key ID equals `key_id`.
+    pub fn find_by_key_id(&self, key_id: &str) -> Option<&KeyringKey> {
+        self.keys.iter().find(|k| k.key_id == key_id)
+    }
+}
+
+/// Load every regular key file in `dir` into a bounded [`Keyring`].
+///
+/// The directory is read non-recursively in sorted filename order. Entries
+/// that are symlinks, reparse points, or non-regular files are rejected, and
+/// the keyring fails closed when the directory is empty, contains more than
+/// [`MAX_KEYRING_KEYS`] entries, contains a malformed key file, or contains
+/// two files with the same derived key ID. Error messages never include key
+/// material.
+pub fn load_keyring(dir: &Path) -> Result<Keyring, String> {
+    let dir_meta = fs::symlink_metadata(dir)
+        .map_err(|e| format!("cannot stat keyring directory {}: {e}", dir.display()))?;
+    if is_link_or_reparse(&dir_meta) || !dir_meta.is_dir() {
+        return Err(format!(
+            "keyring path {} is not a regular directory",
+            dir.display()
+        ));
+    }
+    let mut paths = Vec::new();
+    let entries = fs::read_dir(dir)
+        .map_err(|e| format!("cannot read keyring directory {}: {e}", dir.display()))?;
+    for entry in entries {
+        let entry =
+            entry.map_err(|e| format!("cannot read keyring directory {}: {e}", dir.display()))?;
+        let path = entry.path();
+        let meta = fs::symlink_metadata(&path)
+            .map_err(|e| format!("cannot stat keyring entry {}: {e}", path.display()))?;
+        if is_link_or_reparse(&meta) {
+            return Err(format!(
+                "keyring entry {} is a symlink or reparse point",
+                path.display()
+            ));
+        }
+        if !meta.is_file() {
+            return Err(format!(
+                "keyring entry {} is not a regular file",
+                path.display()
+            ));
+        }
+        paths.push(path);
+    }
+    if paths.is_empty() {
+        return Err(format!(
+            "keyring directory {} contains no key files",
+            dir.display()
+        ));
+    }
+    if paths.len() > MAX_KEYRING_KEYS {
+        return Err(format!(
+            "keyring directory {} contains {} files, exceeding the maximum of {MAX_KEYRING_KEYS} keys",
+            dir.display(),
+            paths.len()
+        ));
+    }
+    paths.sort();
+    let mut keys: Vec<KeyringKey> = Vec::with_capacity(paths.len());
+    for path in paths {
+        let key = load_asset_key(&path)?;
+        let key_id = asset_key_id(&key);
+        if keys.iter().any(|existing| existing.key_id == key_id) {
+            return Err(format!(
+                "keyring entry {} has duplicate key_id '{key_id}'",
+                path.display()
+            ));
+        }
+        keys.push(KeyringKey { key_id, key });
+    }
+    Ok(Keyring { keys })
 }
 
 /// Encrypt in-memory bytes with AES-256-GCM and a fresh random 96-bit nonce.
@@ -1139,32 +1358,22 @@ fn read_stream_exact<R: Read>(
     }
 }
 
-/// Encrypt a file at rest into the versioned chunked streaming format.
-///
-/// The output path must not exist (existing files are never overwritten) and
-/// must differ from the input. Plaintext is processed in fixed 1 MiB chunks
-/// through `std::io::Read`/`Write`, so memory use is O(chunk size) and there
-/// is no whole-file 256 MiB cap. Every chunk uses a fresh random 96-bit nonce
-/// and AES-256-GCM associated data binding the stream header, user AAD, chunk
-/// index, and final-chunk flag. On any failure the partial output is removed.
-pub fn encrypt_file_stream(
-    input: &Path,
+fn write_stream_from_reader<R: Read>(
+    input: &mut R,
+    plaintext_bytes: u64,
     output: &Path,
     key: &[u8; ASSET_KEY_BYTES],
     aad: &[u8],
 ) -> Result<EncryptFileOutcome, String> {
-    if input == output {
-        return Err("input and output must be different files".into());
-    }
-    ensure_new_output_path(output)?;
-    let (mut input_file, plaintext_bytes) = open_regular_input(input, "input asset")?;
     let chunk_count = expected_stream_chunk_count(plaintext_bytes, ASSET_STREAM_CHUNK_SIZE as u64);
     let cipher = Aes256Gcm::new_from_slice(key)
         .map_err(|_| "invalid asset key length (expected 32 bytes)".to_string())?;
+    let key_id = asset_key_id(key);
     let header = EncryptedAssetStreamHeader {
         magic: ASSET_STREAM_MAGIC.into(),
         schema_version: ASSET_STREAM_SCHEMA_VERSION.into(),
         algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
+        key_id: Some(key_id.clone()),
         stream_id: random_stream_id(),
         chunk_size: ASSET_STREAM_CHUNK_SIZE as u64,
         chunk_count,
@@ -1195,7 +1404,7 @@ pub fn encrypt_file_stream(
                 );
             }
             if len > 0 {
-                input_file.read_exact(&mut buffer[..len]).map_err(|e| {
+                input.read_exact(&mut buffer[..len]).map_err(|e| {
                     if e.kind() == ErrorKind::UnexpectedEof {
                         "cannot read input asset: unexpected end of file (file changed during encryption)"
                             .to_string()
@@ -1231,7 +1440,7 @@ pub fn encrypt_file_stream(
         }
         let mut extra = [0u8; 1];
         loop {
-            match input_file.read(&mut extra) {
+            match input.read(&mut extra) {
                 Ok(0) => break,
                 Ok(_) => {
                     return Err(
@@ -1246,6 +1455,7 @@ pub fn encrypt_file_stream(
         Ok(EncryptFileOutcome {
             algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
             format: "stream".into(),
+            key_id,
             plaintext_bytes,
             plaintext_sha256: hex::encode(hasher.finalize()),
             envelope_bytes: written,
@@ -1254,6 +1464,29 @@ pub fn encrypt_file_stream(
             aad_sha256,
         })
     })
+}
+
+/// Encrypt a file at rest into the versioned chunked streaming format.
+///
+/// The output path must not exist (existing files are never overwritten) and
+/// must differ from the input. Plaintext is processed in fixed 1 MiB chunks
+/// through `std::io::Read`/`Write`, so memory use is O(chunk size) and there
+/// is no whole-file 256 MiB cap. Every chunk uses a fresh random 96-bit nonce
+/// and AES-256-GCM associated data binding the stream header, user AAD, chunk
+/// index, and final-chunk flag. The authenticated header records the public
+/// key ID derived from `key`. On any failure the partial output is removed.
+pub fn encrypt_file_stream(
+    input: &Path,
+    output: &Path,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<EncryptFileOutcome, String> {
+    if input == output {
+        return Err("input and output must be different files".into());
+    }
+    ensure_new_output_path(output)?;
+    let (mut input_file, plaintext_bytes) = open_regular_input(input, "input asset")?;
+    write_stream_from_reader(&mut input_file, plaintext_bytes, output, key, aad)
 }
 
 fn decrypt_legacy_file(
@@ -1270,6 +1503,7 @@ fn decrypt_legacy_file(
     Ok(DecryptFileOutcome {
         algorithm: envelope.algorithm,
         format: "envelope".into(),
+        key_id: asset_key_id(key),
         envelope_bytes: envelope_bytes.len() as u64,
         plaintext_bytes: plaintext.len() as u64,
         plaintext_sha256: sha256_bytes(&plaintext),
@@ -1278,16 +1512,19 @@ fn decrypt_legacy_file(
     })
 }
 
-fn decrypt_stream_after_magic(
-    mut reader: BufReader<fs::File>,
+/// Validate a parsed streaming header against the input length, key, and AAD.
+///
+/// The key ID check runs before any chunk is decrypted: a stream that records
+/// a key ID must match the key ID derived from the supplied key, so an
+/// obviously wrong key fails fast with a clear mismatch error. Older streams
+/// without a key ID skip that check and rely on GCM authentication.
+fn validate_stream_header(
+    header: &EncryptedAssetStreamHeader,
+    header_line_len: usize,
     input_len: u64,
-    output: &Path,
     key: &[u8; ASSET_KEY_BYTES],
     aad: &[u8],
-) -> Result<DecryptFileOutcome, String> {
-    let header_line = read_header_line(&mut reader)?;
-    let header: EncryptedAssetStreamHeader = serde_json::from_slice(&header_line)
-        .map_err(|e| format!("invalid encrypted asset: cannot parse stream header JSON: {e}"))?;
+) -> Result<(), String> {
     if header.magic != ASSET_STREAM_MAGIC {
         return Err(format!(
             "invalid encrypted asset: stream magic must be '{ASSET_STREAM_MAGIC}'"
@@ -1304,6 +1541,19 @@ fn decrypt_stream_after_magic(
             "invalid encrypted asset: unsupported stream algorithm '{}' (expected {ASSET_ENCRYPTION_ALGORITHM})",
             header.algorithm
         ));
+    }
+    if let Some(header_key_id) = &header.key_id {
+        if !is_lower_key_id_hex(header_key_id) {
+            return Err(format!(
+                "invalid encrypted asset: stream header key_id must be {ASSET_KEY_ID_HEX_LEN} lowercase hex characters"
+            ));
+        }
+        let derived_key_id = asset_key_id(key);
+        if header_key_id != &derived_key_id {
+            return Err(format!(
+                "authentication failed: key_id mismatch: stream header key_id '{header_key_id}' does not match supplied key key_id '{derived_key_id}' (wrong key or tampered header)"
+            ));
+        }
     }
     if header.stream_id.len() != 32 || !header.stream_id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(
@@ -1333,7 +1583,7 @@ fn decrypt_stream_after_magic(
     }
     let record_overhead = (ASSET_NONCE_BYTES + ASSET_TAG_BYTES) as u64;
     let expected_len = (STREAM_MAGIC_LINE.len() as u64)
-        .checked_add(header_line.len() as u64)
+        .checked_add(header_line_len as u64)
         .and_then(|v| v.checked_add(header.plaintext_bytes))
         .and_then(|v| v.checked_add(header.chunk_count.checked_mul(record_overhead)?))
         .ok_or_else(|| {
@@ -1349,6 +1599,20 @@ fn decrypt_stream_after_magic(
             "invalid encrypted asset: unexpected trailing data after encrypted asset stream (expected {expected_len} bytes, found {input_len})"
         ));
     }
+    Ok(())
+}
+
+fn decrypt_stream_after_magic(
+    mut reader: BufReader<fs::File>,
+    input_len: u64,
+    output: &Path,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<DecryptFileOutcome, String> {
+    let header_line = read_header_line(&mut reader)?;
+    let header: EncryptedAssetStreamHeader = serde_json::from_slice(&header_line)
+        .map_err(|e| format!("invalid encrypted asset: cannot parse stream header JSON: {e}"))?;
+    validate_stream_header(&header, header_line.len(), input_len, key, aad)?;
     let header_hash = sha256_raw(&header_line);
     let aad_prefix = build_stream_chunk_aad_prefix(&header_hash, aad);
     let cipher = Aes256Gcm::new_from_slice(key)
@@ -1356,6 +1620,7 @@ fn decrypt_stream_after_magic(
     let chunk_count = header.chunk_count;
     let plaintext_bytes = header.plaintext_bytes;
     let outcome_aad_sha256 = header.aad_sha256;
+    let outcome_key_id = asset_key_id(key);
     with_new_private_output(output, |out| {
         let mut remaining = plaintext_bytes;
         let mut hasher = Sha256::new();
@@ -1418,6 +1683,7 @@ fn decrypt_stream_after_magic(
         Ok(DecryptFileOutcome {
             algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
             format: "stream".into(),
+            key_id: outcome_key_id,
             envelope_bytes: input_len,
             plaintext_bytes,
             plaintext_sha256: hex::encode(hasher.finalize()),
@@ -1503,6 +1769,286 @@ pub fn decrypt_file(
     } else {
         drop(file);
         decrypt_legacy_file(input, output, key, aad)
+    }
+}
+
+fn try_keyring_decrypt(
+    input: &Path,
+    output: &Path,
+    keyring: &Keyring,
+    aad: &[u8],
+    stream_only: bool,
+) -> Result<DecryptFileOutcome, String> {
+    for entry in keyring.keys() {
+        let result = if stream_only {
+            decrypt_file_stream(input, output, entry.key(), aad)
+        } else {
+            decrypt_file(input, output, entry.key(), aad)
+        };
+        match result {
+            Ok(outcome) => return Ok(outcome),
+            Err(e) if e.starts_with("authentication failed") => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err(format!(
+        "authentication failed: no key in keyring ({} keys) could decrypt the encrypted asset (wrong key, wrong AAD, or tampered ciphertext)",
+        keyring.len()
+    ))
+}
+
+/// Decrypt a streaming or legacy encrypted asset using a keyring.
+///
+/// For streaming assets whose authenticated header records a `key_id`, the
+/// keyring is searched by key ID and decryption fails fast when no key
+/// matches. Legacy JSON envelopes and older streams without a key ID are
+/// tried against every key in the keyring in deterministic order, bounded by
+/// [`MAX_KEYRING_KEYS`]. On failure no partial output is left behind and
+/// error messages never include key material.
+pub fn decrypt_file_with_keyring(
+    input: &Path,
+    output: &Path,
+    keyring: &Keyring,
+    aad: &[u8],
+) -> Result<DecryptFileOutcome, String> {
+    if keyring.is_empty() {
+        return Err("keyring contains no keys".into());
+    }
+    if input == output {
+        return Err("input and output must be different files".into());
+    }
+    ensure_new_output_path(output)?;
+    let (mut file, _input_len) = open_regular_input(input, "encrypted asset")?;
+    let magic_line = STREAM_MAGIC_LINE.as_bytes();
+    let prefix = read_prefix(&mut file, magic_line.len())?;
+    if prefix == magic_line {
+        let mut reader = BufReader::new(file);
+        let header_line = read_header_line(&mut reader)?;
+        let header: EncryptedAssetStreamHeader =
+            serde_json::from_slice(&header_line).map_err(|e| {
+                format!("invalid encrypted asset: cannot parse stream header JSON: {e}")
+            })?;
+        if let Some(header_key_id) = &header.key_id {
+            if !is_lower_key_id_hex(header_key_id) {
+                return Err(format!(
+                    "invalid encrypted asset: stream header key_id must be {ASSET_KEY_ID_HEX_LEN} lowercase hex characters"
+                ));
+            }
+            let entry = keyring.find_by_key_id(header_key_id).ok_or_else(|| {
+                format!(
+                    "authentication failed: no key in keyring matches stream header key_id '{header_key_id}'"
+                )
+            })?;
+            return decrypt_file_stream(input, output, entry.key(), aad);
+        }
+        drop(reader);
+        return try_keyring_decrypt(input, output, keyring, aad, true);
+    }
+    drop(file);
+    try_keyring_decrypt(input, output, keyring, aad, false)
+}
+
+fn rotate_stream_after_magic(
+    mut reader: BufReader<fs::File>,
+    input_len: u64,
+    output: &Path,
+    old_key: &[u8; ASSET_KEY_BYTES],
+    new_key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<RotateFileOutcome, String> {
+    let header_line = read_header_line(&mut reader)?;
+    let header: EncryptedAssetStreamHeader = serde_json::from_slice(&header_line)
+        .map_err(|e| format!("invalid encrypted asset: cannot parse stream header JSON: {e}"))?;
+    validate_stream_header(&header, header_line.len(), input_len, old_key, aad)?;
+    let old_header_hash = sha256_raw(&header_line);
+    let old_aad_prefix = build_stream_chunk_aad_prefix(&old_header_hash, aad);
+    let old_cipher = Aes256Gcm::new_from_slice(old_key)
+        .map_err(|_| "invalid asset key length (expected 32 bytes)".to_string())?;
+    let new_cipher = Aes256Gcm::new_from_slice(new_key)
+        .map_err(|_| "invalid asset key length (expected 32 bytes)".to_string())?;
+    let old_key_id = asset_key_id(old_key);
+    let new_key_id = asset_key_id(new_key);
+    let new_header = EncryptedAssetStreamHeader {
+        magic: ASSET_STREAM_MAGIC.into(),
+        schema_version: ASSET_STREAM_SCHEMA_VERSION.into(),
+        algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
+        key_id: Some(new_key_id.clone()),
+        stream_id: random_stream_id(),
+        chunk_size: header.chunk_size,
+        chunk_count: header.chunk_count,
+        plaintext_bytes: header.plaintext_bytes,
+        aad_sha256: header.aad_sha256.clone(),
+    };
+    let mut new_header_line = serde_json::to_vec(&new_header)
+        .map_err(|e| format!("serialize encrypted asset stream header: {e}"))?;
+    new_header_line.push(b'\n');
+    let new_header_hash = sha256_raw(&new_header_line);
+    let new_aad_prefix = build_stream_chunk_aad_prefix(&new_header_hash, aad);
+    let chunk_count = header.chunk_count;
+    let plaintext_bytes = header.plaintext_bytes;
+    let aad_sha256 = header.aad_sha256;
+    with_new_private_output(output, |out| {
+        out.write_all(STREAM_MAGIC_LINE.as_bytes())
+            .map_err(|e| format!("write {}: {e}", output.display()))?;
+        out.write_all(&new_header_line)
+            .map_err(|e| format!("write {}: {e}", output.display()))?;
+        let mut written = (STREAM_MAGIC_LINE.len() + new_header_line.len()) as u64;
+        let mut remaining = plaintext_bytes;
+        let mut hasher = Sha256::new();
+        let mut ct_buffer = vec![0u8; ASSET_STREAM_CHUNK_SIZE + ASSET_TAG_BYTES];
+        let mut nonce_bytes = [0u8; ASSET_NONCE_BYTES];
+        for index in 0..chunk_count {
+            let final_chunk = index == chunk_count - 1;
+            let len = remaining.min(ASSET_STREAM_CHUNK_SIZE as u64) as usize;
+            if !final_chunk && len != ASSET_STREAM_CHUNK_SIZE {
+                return Err(
+                    "invalid encrypted asset: stream chunk_count does not match plaintext_bytes"
+                        .into(),
+                );
+            }
+            let ct_len = len + ASSET_TAG_BYTES;
+            read_stream_exact(&mut reader, &mut nonce_bytes, index, "nonce")?;
+            read_stream_exact(&mut reader, &mut ct_buffer[..ct_len], index, "ciphertext")?;
+            let old_nonce: AeadNonce<Aes256Gcm> = nonce_bytes.into();
+            let old_chunk_aad = stream_chunk_aad(&old_aad_prefix, index, final_chunk);
+            let plaintext = old_cipher
+                .decrypt(
+                    &old_nonce,
+                    Payload {
+                        msg: &ct_buffer[..ct_len],
+                        aad: &old_chunk_aad,
+                    },
+                )
+                .map_err(|_| {
+                    format!(
+                        "authentication failed: wrong key, wrong AAD, or tampered encrypted asset stream chunk {index} (AES-256-GCM tag verification failed)"
+                    )
+                })?;
+            if plaintext.len() != len {
+                return Err(format!(
+                    "invalid encrypted asset: chunk {index} plaintext length mismatch"
+                ));
+            }
+            hasher.update(&plaintext);
+            let new_nonce = AeadNonce::<Aes256Gcm>::generate();
+            let new_chunk_aad = stream_chunk_aad(&new_aad_prefix, index, final_chunk);
+            let new_ciphertext = new_cipher
+                .encrypt(
+                    &new_nonce,
+                    Payload {
+                        msg: &plaintext,
+                        aad: &new_chunk_aad,
+                    },
+                )
+                .map_err(|_| "encryption failed: AES-256-GCM rejected the input".to_string())?;
+            out.write_all(new_nonce.as_slice())
+                .map_err(|e| format!("write {}: {e}", output.display()))?;
+            out.write_all(&new_ciphertext)
+                .map_err(|e| format!("write {}: {e}", output.display()))?;
+            written = written
+                .checked_add(ASSET_NONCE_BYTES as u64)
+                .and_then(|v| v.checked_add(new_ciphertext.len() as u64))
+                .ok_or_else(|| "encrypted asset stream size overflow".to_string())?;
+            remaining -= len as u64;
+        }
+        if remaining != 0 {
+            return Err("invalid encrypted asset: stream plaintext accounting mismatch".into());
+        }
+        let mut extra = [0u8; 1];
+        loop {
+            match reader.read(&mut extra) {
+                Ok(0) => break,
+                Ok(_) => {
+                    return Err(
+                        "invalid encrypted asset: unexpected trailing data after encrypted asset stream"
+                            .into(),
+                    )
+                }
+                Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                Err(e) => return Err(format!("cannot read encrypted asset: {e}")),
+            }
+        }
+        Ok(RotateFileOutcome {
+            algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
+            format: "stream".into(),
+            input_format: "stream".into(),
+            old_key_id,
+            new_key_id,
+            plaintext_bytes,
+            plaintext_sha256: hex::encode(hasher.finalize()),
+            envelope_bytes: written,
+            chunks: chunk_count,
+            aad_sha256,
+        })
+    })
+}
+
+fn rotate_legacy_file(
+    input: &Path,
+    output: &Path,
+    old_key: &[u8; ASSET_KEY_BYTES],
+    new_key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<RotateFileOutcome, String> {
+    let envelope_bytes = read_regular_bounded(input, MAX_ENCRYPTED_ASSET_BYTES, "encrypted asset")?;
+    let envelope: EncryptedAssetEnvelope = serde_json::from_slice(&envelope_bytes)
+        .map_err(|e| format!("invalid encrypted asset: cannot parse envelope JSON: {e}"))?;
+    let plaintext = decrypt_envelope(&envelope, old_key, aad)?;
+    let mut cursor = std::io::Cursor::new(&plaintext[..]);
+    let outcome =
+        write_stream_from_reader(&mut cursor, plaintext.len() as u64, output, new_key, aad)?;
+    Ok(RotateFileOutcome {
+        algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
+        format: "stream".into(),
+        input_format: "envelope".into(),
+        old_key_id: asset_key_id(old_key),
+        new_key_id: asset_key_id(new_key),
+        plaintext_bytes: outcome.plaintext_bytes,
+        plaintext_sha256: outcome.plaintext_sha256,
+        envelope_bytes: outcome.envelope_bytes,
+        chunks: outcome.chunks,
+        aad_sha256: outcome.aad_sha256,
+    })
+}
+
+/// Re-encrypt an encrypted asset under a new key without writing plaintext to
+/// disk.
+///
+/// Streaming input is re-encrypted chunk by chunk: each old chunk is
+/// authenticated in memory and immediately re-encrypted under the new key
+/// with a fresh header, stream ID, nonce, and key ID, so peak memory stays
+/// O(chunk size) and no plaintext temporary file is created. Legacy JSON
+/// envelope input is decrypted in memory (bounded by the legacy 256 MiB cap)
+/// and written as a new streaming asset. The output path must not exist and
+/// must differ from the input; on any failure the partial output is removed.
+/// The user AAD is authenticated against the old asset and preserved on the
+/// new asset.
+pub fn rotate_file(
+    input: &Path,
+    output: &Path,
+    old_key: &[u8; ASSET_KEY_BYTES],
+    new_key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<RotateFileOutcome, String> {
+    if input == output {
+        return Err("input and output must be different files".into());
+    }
+    ensure_new_output_path(output)?;
+    let (mut file, input_len) = open_regular_input(input, "encrypted asset")?;
+    let magic_line = STREAM_MAGIC_LINE.as_bytes();
+    let prefix = read_prefix(&mut file, magic_line.len())?;
+    if prefix == magic_line {
+        rotate_stream_after_magic(
+            BufReader::new(file),
+            input_len,
+            output,
+            old_key,
+            new_key,
+            aad,
+        )
+    } else {
+        drop(file);
+        rotate_legacy_file(input, output, old_key, new_key, aad)
     }
 }
 
@@ -2512,5 +3058,615 @@ mod tests {
         let err = decrypt_file(&tampered_path, &out3, &key, aad).unwrap_err();
         assert!(err.starts_with("authentication failed"), "{err}");
         assert!(!out3.exists());
+    }
+
+    /// Build a cycle-6 streaming file whose header has no `key_id` field, to
+    /// prove backward compatibility with streams written before key IDs.
+    fn write_old_stream_file(
+        path: &Path,
+        plaintext: &[u8],
+        key: &[u8; ASSET_KEY_BYTES],
+        aad: &[u8],
+    ) {
+        let chunk_size = ASSET_STREAM_CHUNK_SIZE;
+        let chunk_count = expected_stream_chunk_count(plaintext.len() as u64, chunk_size as u64);
+        let stream_id = "0123456789abcdef0123456789abcdef";
+        let header_line = format!(
+            "{{\"magic\":\"{ASSET_STREAM_MAGIC}\",\"schema_version\":\"{ASSET_STREAM_SCHEMA_VERSION}\",\"algorithm\":\"{ASSET_ENCRYPTION_ALGORITHM}\",\"stream_id\":\"{stream_id}\",\"chunk_size\":{chunk_size},\"chunk_count\":{chunk_count},\"plaintext_bytes\":{},\"aad_sha256\":\"{}\"}}\n",
+            plaintext.len(),
+            sha256_bytes(aad)
+        );
+        let header_hash = sha256_raw(header_line.as_bytes());
+        let aad_prefix = build_stream_chunk_aad_prefix(&header_hash, aad);
+        let cipher = Aes256Gcm::new_from_slice(key).unwrap();
+        let mut out = STREAM_MAGIC_LINE.as_bytes().to_vec();
+        out.extend_from_slice(header_line.as_bytes());
+        let mut offset = 0usize;
+        let mut remaining = plaintext.len();
+        for index in 0..chunk_count {
+            let final_chunk = index == chunk_count - 1;
+            let len = remaining.min(chunk_size);
+            let nonce = AeadNonce::<Aes256Gcm>::generate();
+            let chunk_aad = stream_chunk_aad(&aad_prefix, index, final_chunk);
+            let ciphertext = cipher
+                .encrypt(
+                    &nonce,
+                    Payload {
+                        msg: &plaintext[offset..offset + len],
+                        aad: &chunk_aad,
+                    },
+                )
+                .unwrap();
+            out.extend_from_slice(nonce.as_slice());
+            out.extend_from_slice(&ciphertext);
+            offset += len;
+            remaining -= len;
+        }
+        fs::write(path, out).unwrap();
+    }
+
+    fn rewrite_stream_header(
+        original: &[u8],
+        header: &EncryptedAssetStreamHeader,
+    ) -> (Vec<u8>, usize) {
+        let (_, old_header_end) = parse_stream_parts(original);
+        let mut header_line = serde_json::to_vec(header).unwrap();
+        header_line.push(b'\n');
+        let mut rewritten = STREAM_MAGIC_LINE.as_bytes().to_vec();
+        rewritten.extend_from_slice(&header_line);
+        rewritten.extend_from_slice(&original[old_header_end..]);
+        let new_header_end = STREAM_MAGIC_LINE.len() + header_line.len();
+        (rewritten, new_header_end)
+    }
+
+    #[test]
+    fn key_id_derivation_key_file_validation_and_old_key_file_compat() {
+        let tmp = TempDir::new("key-id");
+        let key = generate_asset_key();
+        let other = generate_asset_key();
+        let id = asset_key_id(&key);
+        assert_eq!(id.len(), ASSET_KEY_ID_HEX_LEN);
+        assert!(id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+        let digest = sha256_raw(&key);
+        assert_eq!(id, hex::encode(&digest[..ASSET_KEY_ID_BYTES]));
+        assert_eq!(asset_key_id(&key), id);
+        assert_ne!(id, asset_key_id(&other));
+
+        // save_asset_key writes key_id; load_asset_key accepts it.
+        let key_path = tmp.path.join("new.key");
+        save_asset_key(&key_path, &key).unwrap();
+        let value: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&key_path).unwrap()).unwrap();
+        assert_eq!(value["schema_version"], "1.0");
+        assert_eq!(value["key_id"], id);
+        assert_eq!(load_asset_key(&key_path).unwrap(), key);
+
+        // Old key files without key_id still load; the key ID is derived.
+        let old_key_path = tmp.path.join("old.key");
+        write_file(
+            &old_key_path,
+            &format!(
+                r#"{{"schema_version":"1.0","algorithm":"aes-256-gcm","key":"{}"}}"#,
+                hex::encode(key)
+            ),
+        );
+        let loaded_old = load_asset_key(&old_key_path).unwrap();
+        assert_eq!(loaded_old, key);
+        assert_eq!(asset_key_id(&loaded_old), id);
+
+        // A stored key_id that does not match the key fails closed and never
+        // echoes the key material.
+        let mismatch_path = tmp.path.join("mismatch.key");
+        write_file(
+            &mismatch_path,
+            &format!(
+                r#"{{"schema_version":"1.0","algorithm":"aes-256-gcm","key_id":"{}","key":"{}"}}"#,
+                asset_key_id(&other),
+                hex::encode(key)
+            ),
+        );
+        let err = load_asset_key(&mismatch_path).unwrap_err();
+        assert!(err.contains("key_id mismatch"), "{err}");
+        assert!(!err.contains(&hex::encode(key)), "{err}");
+
+        // Malformed key_id values fail closed.
+        let malformed = [
+            ("short.key", "0011".to_string()),
+            ("upper.key", id.to_uppercase()),
+            ("nonhex.key", "zzzzzzzzzzzzzzzz".to_string()),
+            ("long.key", format!("{id}00")),
+        ];
+        for (name, kid) in malformed {
+            let path = tmp.path.join(name);
+            write_file(
+                &path,
+                &format!(
+                    r#"{{"schema_version":"1.0","algorithm":"aes-256-gcm","key_id":"{kid}","key":"{}"}}"#,
+                    hex::encode(key)
+                ),
+            );
+            let err = load_asset_key(&path).unwrap_err();
+            assert!(err.contains("invalid key_id"), "{name}: {err}");
+            assert!(!err.contains(&hex::encode(key)), "{name}: {err}");
+        }
+        let non_string = tmp.path.join("non-string.key");
+        write_file(
+            &non_string,
+            &format!(
+                r#"{{"schema_version":"1.0","algorithm":"aes-256-gcm","key_id":123,"key":"{}"}}"#,
+                hex::encode(key)
+            ),
+        );
+        assert!(load_asset_key(&non_string)
+            .unwrap_err()
+            .contains("not a string"));
+    }
+
+    #[test]
+    fn stream_key_id_is_authenticated_and_old_streams_still_decrypt() {
+        let tmp = TempDir::new("stream-key-id");
+        let key = generate_asset_key();
+        let other = generate_asset_key();
+        let id = asset_key_id(&key);
+        let size = 2 * ASSET_STREAM_CHUNK_SIZE + 77;
+        let bytes = pattern_bytes(size);
+        let input = tmp.path.join("private.dat");
+        fs::write(&input, &bytes).unwrap();
+        let enc = tmp.path.join("private.dat.enc");
+        let outcome = encrypt_file_stream(&input, &enc, &key, b"key-id-aad").unwrap();
+        assert_eq!(outcome.key_id, id);
+        let original = fs::read(&enc).unwrap();
+        let (header, _) = parse_stream_parts(&original);
+        assert_eq!(header.key_id.as_deref(), Some(id.as_str()));
+        assert_eq!(header.chunk_count, 3);
+
+        // Correct key decrypts and reports the derived key ID.
+        let dec = tmp.path.join("ok.dec");
+        let dec_out = decrypt_file(&enc, &dec, &key, b"key-id-aad").unwrap();
+        assert_eq!(dec_out.key_id, id);
+        assert_eq!(fs::read(&dec).unwrap(), bytes);
+        let dec_stream = tmp.path.join("ok-stream.dec");
+        let dec_stream_out = decrypt_file_stream(&enc, &dec_stream, &key, b"key-id-aad").unwrap();
+        assert_eq!(dec_stream_out.key_id, id);
+
+        // Wrong key fails fast with a clear key_id mismatch before any chunk
+        // output is created.
+        let bad = tmp.path.join("wrong-key.dec");
+        let err = decrypt_file(&enc, &bad, &other, b"key-id-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(err.contains("key_id mismatch"), "{err}");
+        assert!(err.contains(&asset_key_id(&other)), "{err}");
+        assert!(!bad.exists());
+        let err = decrypt_file_stream(&enc, &bad, &other, b"key-id-aad").unwrap_err();
+        assert!(err.contains("key_id mismatch"), "{err}");
+        assert!(!bad.exists());
+
+        // Old key file without key_id derives the same ID and decrypts a new
+        // stream.
+        let old_key_path = tmp.path.join("old.key");
+        write_file(
+            &old_key_path,
+            &format!(
+                r#"{{"schema_version":"1.0","algorithm":"aes-256-gcm","key":"{}"}}"#,
+                hex::encode(key)
+            ),
+        );
+        let old_key = load_asset_key(&old_key_path).unwrap();
+        let dec_old = tmp.path.join("old-key.dec");
+        assert_eq!(
+            decrypt_file(&enc, &dec_old, &old_key, b"key-id-aad")
+                .unwrap()
+                .key_id,
+            id
+        );
+        assert_eq!(fs::read(&dec_old).unwrap(), bytes);
+
+        // Header key_id tampered to another valid ID: mismatch error.
+        let mut tampered_header = header.clone();
+        tampered_header.key_id = Some(asset_key_id(&other));
+        let (tampered, _) = rewrite_stream_header(&original, &tampered_header);
+        assert_eq!(tampered.len(), original.len());
+        expect_decrypt_failure(
+            &tmp.path,
+            "tampered-key-id",
+            &tampered,
+            &key,
+            b"key-id-aad",
+            "authentication failed",
+        );
+        let tampered_path = tmp.path.join("tampered-key-id-check.enc");
+        let tampered_out = tmp.path.join("tampered-key-id-check.out");
+        fs::write(&tampered_path, &tampered).unwrap();
+        let err = decrypt_file(&tampered_path, &tampered_out, &key, b"key-id-aad").unwrap_err();
+        assert!(err.contains("key_id mismatch"), "{err}");
+        assert!(!tampered_out.exists());
+
+        // Malformed header key_id fails closed as an invalid asset.
+        let mut malformed_header = header.clone();
+        malformed_header.key_id = Some("zz".into());
+        let (malformed, _) = rewrite_stream_header(&original, &malformed_header);
+        expect_decrypt_failure(
+            &tmp.path,
+            "malformed-key-id",
+            &malformed,
+            &key,
+            b"key-id-aad",
+            "invalid encrypted asset",
+        );
+
+        // Removing key_id from the header while keeping the line length the
+        // same changes the header hash bound into every chunk AAD, so GCM
+        // authentication fails.
+        let (_, header_end) = parse_stream_parts(&original);
+        let header_text = std::str::from_utf8(&original[..header_end]).unwrap();
+        let needle = format!("\"key_id\":\"{id}\",");
+        assert!(header_text.contains(&needle));
+        let stripped_line = header_text.replacen(&needle, &" ".repeat(needle.len()), 1);
+        let mut stripped = stripped_line.into_bytes();
+        stripped.extend_from_slice(&original[header_end..]);
+        assert_eq!(stripped.len(), original.len());
+        expect_decrypt_failure(
+            &tmp.path,
+            "stripped-key-id",
+            &stripped,
+            &key,
+            b"key-id-aad",
+            "authentication failed",
+        );
+
+        // Old stream without key_id still decrypts with the matching key.
+        let old_stream = tmp.path.join("old-stream.enc");
+        write_old_stream_file(&old_stream, &bytes, &key, b"key-id-aad");
+        let old_bytes = fs::read(&old_stream).unwrap();
+        let (old_parsed, old_header_end) = parse_stream_parts(&old_bytes);
+        assert!(old_parsed.key_id.is_none());
+        assert!(!std::str::from_utf8(&old_bytes[..old_header_end])
+            .unwrap()
+            .contains("key_id"));
+        let old_dec = tmp.path.join("old-stream.dec");
+        let old_outcome = decrypt_file(&old_stream, &old_dec, &key, b"key-id-aad").unwrap();
+        assert_eq!(old_outcome.key_id, id);
+        assert_eq!(old_outcome.chunks, 3);
+        assert_eq!(fs::read(&old_dec).unwrap(), bytes);
+        let old_bad = tmp.path.join("old-stream-bad.dec");
+        let err = decrypt_file(&old_stream, &old_bad, &other, b"key-id-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!old_bad.exists());
+    }
+
+    #[test]
+    fn keyring_loads_and_decrypts_by_key_id_and_try_all() {
+        let tmp = TempDir::new("keyring");
+        let kr = tmp.path.join("keyring");
+        fs::create_dir_all(&kr).unwrap();
+        let k1 = generate_asset_key();
+        let k2 = generate_asset_key();
+        let k3 = generate_asset_key();
+        let id1 = asset_key_id(&k1);
+        let id2 = asset_key_id(&k2);
+        let id3 = asset_key_id(&k3);
+
+        save_asset_key(&kr.join("01-new.key"), &k1).unwrap();
+        // Old-format key file without key_id.
+        write_file(
+            &kr.join("02-old.key"),
+            &format!(
+                r#"{{"schema_version":"1.0","algorithm":"aes-256-gcm","key":"{}"}}"#,
+                hex::encode(k2)
+            ),
+        );
+        save_asset_key(&kr.join("03-new.key"), &k3).unwrap();
+
+        let keyring = load_keyring(&kr).unwrap();
+        assert_eq!(keyring.len(), 3);
+        assert!(!keyring.is_empty());
+        assert_eq!(
+            keyring.find_by_key_id(&id2).map(|k| k.key_id()),
+            Some(id2.as_str())
+        );
+        assert_eq!(keyring.find_by_key_id(&id1).map(|k| k.key()), Some(&k1));
+        assert!(keyring.find_by_key_id("0000000000000000").is_none());
+        let debug = format!("{keyring:?}");
+        assert!(!debug.contains(&hex::encode(k1)));
+        assert!(!debug.contains(&hex::encode(k2)));
+        assert!(!debug.contains(&hex::encode(k3)));
+        assert!(debug.contains("<redacted>"));
+
+        // New stream with key_id selects k2 (old key file) by key ID.
+        let input = tmp.path.join("private.dat");
+        let bytes = pattern_bytes(ASSET_STREAM_CHUNK_SIZE + 321);
+        fs::write(&input, &bytes).unwrap();
+        let enc2 = tmp.path.join("private-k2.enc");
+        let enc2_out = encrypt_file(&input, &enc2, &k2, b"kr-aad").unwrap();
+        assert_eq!(enc2_out.key_id, id2);
+        let dec2 = tmp.path.join("k2.dec");
+        let dec2_out = decrypt_file_with_keyring(&enc2, &dec2, &keyring, b"kr-aad").unwrap();
+        assert_eq!(dec2_out.key_id, id2);
+        assert_eq!(dec2_out.format, "stream");
+        assert_eq!(fs::read(&dec2).unwrap(), bytes);
+
+        // Keyring without a matching key ID fails fast and creates no output.
+        let kr_partial = tmp.path.join("keyring-partial");
+        fs::create_dir_all(&kr_partial).unwrap();
+        save_asset_key(&kr_partial.join("01.key"), &k1).unwrap();
+        let partial = load_keyring(&kr_partial).unwrap();
+        let missing_out = tmp.path.join("missing-key.dec");
+        let err = decrypt_file_with_keyring(&enc2, &missing_out, &partial, b"kr-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(err.contains("no key in keyring matches"), "{err}");
+        assert!(err.contains(&id2), "{err}");
+        assert!(!missing_out.exists());
+
+        // Legacy envelope has no key_id: try-all finds k1 in the keyring.
+        let legacy_plain = b"legacy payload for keyring\n";
+        let envelope = encrypt_bytes(legacy_plain, &k1, b"legacy-aad").unwrap();
+        let legacy_path = tmp.path.join("legacy.enc");
+        fs::write(
+            &legacy_path,
+            serde_json::to_string_pretty(&envelope).unwrap(),
+        )
+        .unwrap();
+        let legacy_dec = tmp.path.join("legacy.dec");
+        let legacy_out =
+            decrypt_file_with_keyring(&legacy_path, &legacy_dec, &keyring, b"legacy-aad").unwrap();
+        assert_eq!(legacy_out.format, "envelope");
+        assert_eq!(legacy_out.key_id, id1);
+        assert_eq!(fs::read(&legacy_dec).unwrap(), legacy_plain);
+
+        // Old stream without key_id: try-all finds k3.
+        let old_stream = tmp.path.join("old-stream.enc");
+        write_old_stream_file(&old_stream, &bytes, &k3, b"kr-aad");
+        let old_dec = tmp.path.join("old-stream.dec");
+        let old_out =
+            decrypt_file_with_keyring(&old_stream, &old_dec, &keyring, b"kr-aad").unwrap();
+        assert_eq!(old_out.key_id, id3);
+        assert_eq!(fs::read(&old_dec).unwrap(), bytes);
+
+        // Keyring with no key that can decrypt (wrong AAD) fails closed.
+        let wrong_aad_out = tmp.path.join("wrong-aad.dec");
+        let err =
+            decrypt_file_with_keyring(&enc2, &wrong_aad_out, &keyring, b"other-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!wrong_aad_out.exists());
+        let err = decrypt_file_with_keyring(&legacy_path, &wrong_aad_out, &keyring, b"other-aad")
+            .unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!wrong_aad_out.exists());
+
+        // Missing key in keyring for legacy envelope and old stream fails
+        // after trying every key (partial holds k1, legacy was encrypted with
+        // k1, so use a keyring that holds only k3).
+        let kr_other = tmp.path.join("keyring-other");
+        fs::create_dir_all(&kr_other).unwrap();
+        save_asset_key(&kr_other.join("03.key"), &k3).unwrap();
+        let other_ring = load_keyring(&kr_other).unwrap();
+        let partial_legacy_out = tmp.path.join("partial-legacy.dec");
+        let err = decrypt_file_with_keyring(
+            &legacy_path,
+            &partial_legacy_out,
+            &other_ring,
+            b"legacy-aad",
+        )
+        .unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!partial_legacy_out.exists());
+        let partial_old_stream_out = tmp.path.join("partial-old-stream.dec");
+        let err =
+            decrypt_file_with_keyring(&old_stream, &partial_old_stream_out, &partial, b"kr-aad")
+                .unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!partial_old_stream_out.exists());
+
+        // Malformed key file in the keyring fails closed.
+        let kr_bad = tmp.path.join("keyring-bad");
+        fs::create_dir_all(&kr_bad).unwrap();
+        save_asset_key(&kr_bad.join("ok.key"), &k1).unwrap();
+        write_file(&kr_bad.join("bad.key"), "{\"not\":\"a key\"}\n");
+        let err = load_keyring(&kr_bad).unwrap_err();
+        assert!(err.contains("asset key file"), "{err}");
+        assert!(!err.contains(&hex::encode(k1)), "{err}");
+
+        // Duplicate key_id fails closed.
+        let kr_dup = tmp.path.join("keyring-dup");
+        fs::create_dir_all(&kr_dup).unwrap();
+        save_asset_key(&kr_dup.join("a.key"), &k1).unwrap();
+        fs::copy(kr_dup.join("a.key"), kr_dup.join("b.key")).unwrap();
+        let err = load_keyring(&kr_dup).unwrap_err();
+        assert!(err.contains("duplicate key_id"), "{err}");
+        assert!(!err.contains(&hex::encode(k1)), "{err}");
+
+        // Empty keyring, missing path, non-directory, and > max keys fail.
+        let empty = tmp.path.join("keyring-empty");
+        fs::create_dir_all(&empty).unwrap();
+        let err = load_keyring(&empty).unwrap_err();
+        assert!(err.contains("contains no key files"), "{err}");
+        assert!(load_keyring(&tmp.path.join("does-not-exist")).is_err());
+        assert!(load_keyring(&kr.join("01-new.key")).is_err());
+
+        let kr_many = tmp.path.join("keyring-many");
+        fs::create_dir_all(&kr_many).unwrap();
+        let body = fs::read_to_string(kr.join("01-new.key")).unwrap();
+        for i in 0..=MAX_KEYRING_KEYS {
+            fs::write(kr_many.join(format!("{i:03}.key")), &body).unwrap();
+        }
+        let err = load_keyring(&kr_many).unwrap_err();
+        assert!(err.contains("exceeding the maximum"), "{err}");
+        assert!(!err.contains(&hex::encode(k1)), "{err}");
+    }
+
+    #[test]
+    fn rotate_file_reencrypts_streaming_and_legacy_without_plaintext_temp() {
+        let tmp = TempDir::new("rotate");
+        let old_key = generate_asset_key();
+        let new_key = generate_asset_key();
+        let old_id = asset_key_id(&old_key);
+        let new_id = asset_key_id(&new_key);
+        let size = 2 * ASSET_STREAM_CHUNK_SIZE + 123;
+        let bytes = pattern_bytes(size);
+        let input = tmp.path.join("private.dat");
+        fs::write(&input, &bytes).unwrap();
+        let enc = tmp.path.join("private.dat.enc");
+        let enc_outcome = encrypt_file(&input, &enc, &old_key, b"rotate-aad").unwrap();
+        let original_enc = fs::read(&enc).unwrap();
+        let (original_header, _) = parse_stream_parts(&original_enc);
+
+        let rotated = tmp.path.join("private.dat.rotated.enc");
+        let outcome = rotate_file(&enc, &rotated, &old_key, &new_key, b"rotate-aad").unwrap();
+        assert_eq!(outcome.algorithm, "aes-256-gcm");
+        assert_eq!(outcome.format, "stream");
+        assert_eq!(outcome.input_format, "stream");
+        assert_eq!(outcome.old_key_id, old_id);
+        assert_eq!(outcome.new_key_id, new_id);
+        assert_eq!(outcome.plaintext_bytes, size as u64);
+        assert_eq!(outcome.plaintext_sha256, enc_outcome.plaintext_sha256);
+        assert_eq!(outcome.chunks, 3);
+        assert_eq!(outcome.aad_sha256, sha256_bytes(b"rotate-aad"));
+        let rotated_bytes = fs::read(&rotated).unwrap();
+        assert_eq!(outcome.envelope_bytes, rotated_bytes.len() as u64);
+        let (new_header, _) = parse_stream_parts(&rotated_bytes);
+        assert_eq!(new_header.key_id.as_deref(), Some(new_id.as_str()));
+        assert_ne!(new_header.stream_id, original_header.stream_id);
+        assert_eq!(new_header.chunk_count, original_header.chunk_count);
+        assert_eq!(new_header.plaintext_bytes, original_header.plaintext_bytes);
+        assert_eq!(new_header.aad_sha256, original_header.aad_sha256);
+        // Old encrypted input is unchanged.
+        assert_eq!(fs::read(&enc).unwrap(), original_enc);
+
+        // No plaintext temporary file: the temp dir contains only the input,
+        // the old encrypted file, and the rotated output.
+        let mut entries: Vec<String> = fs::read_dir(&tmp.path)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        entries.sort();
+        assert_eq!(
+            entries,
+            vec![
+                "private.dat".to_string(),
+                "private.dat.enc".to_string(),
+                "private.dat.rotated.enc".to_string()
+            ]
+        );
+        assert!(!rotated_bytes.windows(64).any(|w| w == &bytes[..64]));
+
+        // Old key is rejected by key_id mismatch; new key decrypts.
+        let bad_out = tmp.path.join("old-key.dec");
+        let err = decrypt_file(&rotated, &bad_out, &old_key, b"rotate-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(err.contains("key_id mismatch"), "{err}");
+        assert!(!bad_out.exists());
+        let dec = tmp.path.join("new-key.dec");
+        let dec_out = decrypt_file(&rotated, &dec, &new_key, b"rotate-aad").unwrap();
+        assert_eq!(dec_out.key_id, new_id);
+        assert_eq!(fs::read(&dec).unwrap(), bytes);
+        let wrong_aad = tmp.path.join("wrong-aad.dec");
+        let err = decrypt_file(&rotated, &wrong_aad, &new_key, b"other-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!wrong_aad.exists());
+
+        // Refuses to overwrite and refuses same input/output.
+        let err = rotate_file(&enc, &rotated, &old_key, &new_key, b"rotate-aad").unwrap_err();
+        assert!(err.contains("refusing to overwrite"), "{err}");
+        let err = rotate_file(&enc, &enc, &old_key, &new_key, b"rotate-aad").unwrap_err();
+        assert!(err.contains("different files"), "{err}");
+
+        // Wrong old key fails with key_id mismatch and no output.
+        let wrong_old_out = tmp.path.join("wrong-old.rotated");
+        let err = rotate_file(&enc, &wrong_old_out, &new_key, &new_key, b"rotate-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(err.contains("key_id mismatch"), "{err}");
+        assert!(!wrong_old_out.exists());
+
+        // Tampered input chunk fails authentication and removes partial output.
+        let mut tampered = original_enc.clone();
+        let last = tampered.len() - 1;
+        tampered[last] ^= 0x01;
+        let tampered_path = tmp.path.join("tampered.enc");
+        fs::write(&tampered_path, &tampered).unwrap();
+        let tampered_out = tmp.path.join("tampered.rotated");
+        let err = rotate_file(
+            &tampered_path,
+            &tampered_out,
+            &old_key,
+            &new_key,
+            b"rotate-aad",
+        )
+        .unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!tampered_out.exists());
+
+        // Legacy envelope input is rotated into streaming format.
+        let legacy_plain = b"legacy plaintext to rotate\n";
+        let envelope = encrypt_bytes(legacy_plain, &old_key, b"legacy-rotate").unwrap();
+        let legacy_path = tmp.path.join("legacy.enc");
+        fs::write(
+            &legacy_path,
+            serde_json::to_string_pretty(&envelope).unwrap(),
+        )
+        .unwrap();
+        let legacy_rotated = tmp.path.join("legacy.rotated.enc");
+        let legacy_out = rotate_file(
+            &legacy_path,
+            &legacy_rotated,
+            &old_key,
+            &new_key,
+            b"legacy-rotate",
+        )
+        .unwrap();
+        assert_eq!(legacy_out.input_format, "envelope");
+        assert_eq!(legacy_out.format, "stream");
+        assert_eq!(legacy_out.old_key_id, old_id);
+        assert_eq!(legacy_out.new_key_id, new_id);
+        assert_eq!(legacy_out.plaintext_bytes, legacy_plain.len() as u64);
+        assert_eq!(legacy_out.plaintext_sha256, sha256_bytes(legacy_plain));
+        let legacy_rotated_bytes = fs::read(&legacy_rotated).unwrap();
+        let (legacy_header, _) = parse_stream_parts(&legacy_rotated_bytes);
+        assert_eq!(legacy_header.key_id.as_deref(), Some(new_id.as_str()));
+        assert!(!legacy_rotated_bytes
+            .windows(legacy_plain.len())
+            .any(|w| w == legacy_plain));
+        let legacy_dec = tmp.path.join("legacy.rotated.dec");
+        let legacy_dec_out =
+            decrypt_file(&legacy_rotated, &legacy_dec, &new_key, b"legacy-rotate").unwrap();
+        assert_eq!(legacy_dec_out.key_id, new_id);
+        assert_eq!(fs::read(&legacy_dec).unwrap(), legacy_plain);
+        let legacy_old_out = tmp.path.join("legacy.old.dec");
+        let err =
+            decrypt_file(&legacy_rotated, &legacy_old_out, &old_key, b"legacy-rotate").unwrap_err();
+        assert!(err.contains("key_id mismatch"), "{err}");
+        assert!(!legacy_old_out.exists());
+
+        // Old stream without key_id rotates to a new stream with key_id.
+        let old_stream = tmp.path.join("old-stream.enc");
+        write_old_stream_file(&old_stream, &bytes, &old_key, b"rotate-aad");
+        let old_rotated = tmp.path.join("old-stream.rotated.enc");
+        let old_out =
+            rotate_file(&old_stream, &old_rotated, &old_key, &new_key, b"rotate-aad").unwrap();
+        assert_eq!(old_out.input_format, "stream");
+        assert_eq!(old_out.old_key_id, old_id);
+        assert_eq!(old_out.new_key_id, new_id);
+        assert_eq!(old_out.plaintext_sha256, enc_outcome.plaintext_sha256);
+        let old_rotated_bytes = fs::read(&old_rotated).unwrap();
+        let (old_new_header, _) = parse_stream_parts(&old_rotated_bytes);
+        assert_eq!(old_new_header.key_id.as_deref(), Some(new_id.as_str()));
+        let old_dec = tmp.path.join("old-stream.rotated.dec");
+        let old_dec_out = decrypt_file(&old_rotated, &old_dec, &new_key, b"rotate-aad").unwrap();
+        assert_eq!(old_dec_out.key_id, new_id);
+        assert_eq!(fs::read(&old_dec).unwrap(), bytes);
+
+        // Empty file rotates as one final empty chunk.
+        let empty_input = tmp.path.join("empty.dat");
+        fs::write(&empty_input, b"").unwrap();
+        let empty_enc = tmp.path.join("empty.dat.enc");
+        encrypt_file(&empty_input, &empty_enc, &old_key, b"").unwrap();
+        let empty_rotated = tmp.path.join("empty.dat.rotated.enc");
+        let empty_out = rotate_file(&empty_enc, &empty_rotated, &old_key, &new_key, b"").unwrap();
+        assert_eq!(empty_out.chunks, 1);
+        assert_eq!(empty_out.plaintext_bytes, 0);
+        let empty_dec = tmp.path.join("empty.dec");
+        decrypt_file(&empty_rotated, &empty_dec, &new_key, b"").unwrap();
+        assert_eq!(fs::read(&empty_dec).unwrap(), b"");
     }
 }

@@ -100,14 +100,36 @@ oracle `ai-benchmark.json` output (not these LLM raw files), so no schema change
 
 `scripts/summarize-ai-runs.py` is a read-only, stdlib-only aggregator for raw harness JSON files
 (directory, single file, or glob). It emits deterministic JSON and/or Markdown with pass rates,
-`failure_class` counts, reported costs, provider/model/observed-model/max-tokens, and per-variant
-aggregates:
+explicit task-level and case-level denominators, `failure_class` counts, reported costs,
+provider/model/observed-model/max-tokens, per-run/per-variant/per-group/per-task aggregates, and
+exact Clopper-Pearson confidence intervals:
 
 ```sh
 python scripts/summarize-ai-runs.py --input benchmarks/raw/js-protect-demo \
   --json summary-js-protect-demo.json --markdown summary-js-protect-demo.md
+python scripts/summarize-ai-runs.py --input benchmarks/raw/llm-budget-research \
+  --confidence 0.95 --json summary-llm-budget-research.json \
+  --markdown summary-llm-budget-research.md
 python scripts/summarize-ai-runs.py --input "benchmarks/raw/js-protect-demo/llm-*.json"
 ```
+
+### Statistical reporting
+
+The JSON output includes an additive top-level `statistics` section (method
+`clopper-pearson-exact`, configured `confidence`, alpha, interval definition, task-level and
+case-level intervals overall / by variant / by group, the required-trials table for zero-success
+one-sided upper bounds of 10% / 5% / 1%, and caveats). Each run, variant, group, and task entry
+also has its own `confidence_intervals` for task and case level. Markdown renders the same
+denominators, two-sided CIs, one-sided bounds, failure classes, costs, and required-trials table.
+Task-level denominator is task attempts across runs; case-level denominator is recorded
+`function_io_cases` entries only (tasks without recorded cases contribute 0 cases). Exact
+Clopper-Pearson intervals use stdlib `math` only; `--confidence` defaults to 0.95. Required
+independent trials for a zero-success one-sided upper bound `target` at confidence `c` is
+`ceil(ln(1 - c) / ln(1 - target))`: 29 / 59 / 299 trials for 10% / 5% / 1% at 95% confidence.
+Full definitions, accuracy checks, worked examples, and caveats (independence, multiple
+comparisons, cost/budget confounding, no aggregate protection percentage or 99% claim without
+sufficient trials and a threat model) are in
+[statistical-methods.md](statistical-methods.md).
 
 Older raw files without `failure_class` are supported: the class is derived deterministically from
 `error`, `success`, `parse_mode`, `function_io_cases`, and `verdict` (the existing recorded run's

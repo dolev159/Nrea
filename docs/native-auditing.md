@@ -2,12 +2,14 @@
 
 Status: **Supported** for read-only, bounded PE/ELF/Mach-O metadata auditing
 (verified on Windows 11 with first-party synthetic/fixture binaries in
-`fixtures/native-audit-demo/` and `fixtures/macho-audit-demo/`). **Unsupported**:
-disassembly, decompilation, unpacking, execution, signing verification, and
-binary rewriting. Real macOS/iOS Mach-O binaries were not executed or
-validated on macOS/Xcode; Mach-O coverage is measured on deterministic
-synthetic fixtures only. NREA reports metadata-level debug exposure and adds
-integrity evidence; it never executes or modifies native binaries.
+`fixtures/native-audit-demo/`, `fixtures/macho-audit-demo/`, and
+`fixtures/native-exports-demo/`). **Unsupported**: disassembly, decompilation,
+unpacking, execution, signing verification, and binary rewriting. Real
+macOS/iOS Mach-O binaries were not executed or validated on macOS/Xcode;
+Mach-O coverage is measured on deterministic synthetic fixtures only, and the
+Mach-O exports trie is not inspected. NREA reports metadata-level debug and
+exported-symbol exposure and adds integrity evidence; it never executes or
+modifies native binaries.
 
 This document describes what `nrea scan` checks in PE, ELF, and Mach-O
 binaries, the exact parser bounds and fail-closed behavior, the findings,
@@ -18,14 +20,17 @@ without native debug metadata. For build-level hardening measurements see
 Parser bounds and fail-closed behavior (verified by
 `crates/nrea-scan/src/native.rs` unit tests and
 `crates/nrea-cli/tests/native_audit.rs`): native files up to 256 MiB, at most
-96 PE sections and 64 PE debug-directory entries, at most 4,096 ELF sections,
-4 MiB ELF section-name string table, 4 KiB CodeView/debuglink path reads, at
-most 4,096 Mach-O load commands and 4,096 sections per image/slice, 4 MiB
-Mach-O load-command bytes per image/slice, at most 32 fat/universal slices,
-and strictly bounded header/section reads. Corrupt, empty, truncated,
-oversized, unsupported, or internally inconsistent native candidates mark the
-scan **incomplete** (`completeness.complete=false` plus limitations, notes,
-and capability detail) — never silently clean.
+96 PE sections, 64 PE debug-directory entries, 10,000 PE export names, a
+4 MiB PE export directory, 256-byte PE exported-name reads, at most 4,096
+ELF sections, 4 MiB ELF section-name string table, 20,000 ELF `.dynsym`
+symbols, 4 MiB ELF `.dynstr`, 4 KiB CodeView/debuglink path reads, at most
+64 exported names reported per finding, at most 4,096 Mach-O load commands
+and 4,096 sections per image/slice, 4 MiB Mach-O load-command bytes per
+image/slice, at most 32 fat/universal slices, and strictly bounded
+header/section reads. Corrupt, empty, truncated, oversized, unsupported, or
+internally inconsistent native candidates mark the scan **incomplete**
+(`completeness.complete=false` plus limitations, notes, and capability
+detail) — never silently clean.
 
 ## What is audited
 
@@ -70,7 +75,8 @@ regions (never the whole file):
 3. **Optional header**: magic must be PE32 (`0x10b`) or PE32+ (`0x20b`);
    size must meet the 96-byte (PE32) or 112-byte (PE32+) minimum and lie
    within the file. `NumberOfRvaAndSizes` is read (clamped to 16 directories)
-   and data directory 6 (`IMAGE_DIRECTORY_ENTRY_DEBUG`) is used when present.
+   and data directory 0 (`IMAGE_DIRECTORY_ENTRY_EXPORT`) and data directory 6
+   (`IMAGE_DIRECTORY_ENTRY_DEBUG`) are used when present.
 4. **Section table**: up to 96 section headers (40 bytes each). Section
    names are sanitized; COFF string-table long names (`/nnn`) are resolved
    from the bounded string table when available (up to 256 bytes read) and
@@ -93,8 +99,26 @@ regions (never the whole file):
    basename (for example `'native-audit-debug.pdb'`) and notes when directory
    components were redacted; the raw path is never stored or echoed.
    Other debug types (for example Repro type 16 or PGO type 13) are counted
-   as entries but do not produce findings. Exported symbol names, Rich header
-   data, and resource/version metadata are not inspected.
+   as entries but do not produce findings.
+8. **Export directory**: when data directory 0 has a non-zero RVA and size,
+   the 40-byte `IMAGE_EXPORT_DIRECTORY` header is mapped through the
+   inspected sections and read through bounded reads. The declared export
+   directory size is capped at 4 MiB (an oversized declaration is not
+   inspected and marks the audit truncated and incomplete). The library name
+   RVA, function address table (`NumberOfFunctions * 4`), name pointer table
+   (`NumberOfNames * 4`), and ordinal table (`NumberOfNames * 2`) are
+   validated against section raw ranges. Up to 10,000 exported names are
+   inspected; each name is read with a 256-byte bound and must be
+   NUL-terminated, non-empty, and backed by file data. Ordinals must be
+   below `NumberOfFunctions`. A valid export directory with at least one
+   readable name produces `NREA-NATIVE-006` (Low) with the library name,
+   declared name/function counts, ordinal base, and up to 64 sanitized
+   exported names (control characters, `/`, `\`, and `:` stripped; displayed
+   names capped at 64 characters; remaining names summarized as
+   `(+N more)`). Unmapped RVAs, inconsistent RVA/size pairs, zero tables,
+   out-of-range ordinals, oversized/truncated names, or unreadable names mark
+   the audit incomplete with notes and never invent findings. Rich header
+   data, resource/version metadata, and .NET IL metadata are not inspected.
 
 ### Inside ELF images
 
@@ -129,17 +153,33 @@ header table, bounded section-name string table, and bounded
 7. **Symbol tables**: a `.symtab` section with non-zero size produces
    `NREA-NATIVE-004`. The evidence reports the entry count derived from
    `sh_size / sh_entsize`, the `.symtab` byte size, and the `.strtab` byte
-   size when present; symbol names are not read. Normal dynamic-linking
-   sections (`.dynsym`, `.dynstr`) are not flagged.
-8. **Debug link**: a non-empty `.gnu_debuglink` section is read up to 4,096
+   size when present; `.symtab` symbol names are not read.
+8. **Dynamic exports (`.dynsym`/`.dynstr`)**: a `.dynsym` section with
+   non-zero size must have type `SHT_DYNSYM`, entry size 24 bytes (ELF64) or
+   16 bytes (ELF32) up to 256 bytes, a size that is a multiple of the entry
+   size, and file-backed data. The symbol count is capped at 20,000; the
+   linked string table (`sh_link`) must be a non-empty in-range
+   `SHT_STRTAB` section read up to 4 MiB. `SHN_UNDEF` imports and local
+   symbols are skipped; defined global/weak symbols with readable,
+   NUL-terminated, non-empty names are counted as exported symbols and up to
+   64 sanitized names are reported. One or more defined exported symbols
+   produce `NREA-NATIVE-007` (Low) with the declared `.dynsym` entry count,
+   the defined-export count, and the sanitized name sample. Invalid links,
+   wrong section types, malformed entry sizes, unreadable/unterminated names,
+   or out-of-range tables mark the audit incomplete with notes; caps mark it
+   truncated and incomplete. Undefined dynamic imports alone produce no
+   finding.
+9. **Debug link**: a non-empty `.gnu_debuglink` section is read up to 4,096
    bytes and the NUL-terminated debug file name produces `NREA-NATIVE-002`.
    Evidence contains only the sanitized basename (and notes redacted
    directory components if any); the referenced debug file is not opened or
    followed.
-9. **Build ID**: a non-empty `.note.gnu.build-id` section is recorded as
-   present in the audit result but does **not** produce a finding (it is a
-   build identifier, not debug metadata). Stripped binaries that retain only
-   dynamic symbols and a build ID produce zero native findings.
+10. **Build ID**: a non-empty `.note.gnu.build-id` section is recorded as
+    present in the audit result but does **not** produce a finding (it is a
+    build identifier, not debug metadata). Stripped binaries that retain only
+    undefined dynamic imports and a build ID produce zero native findings;
+    stripped binaries that still define dynamic exports produce the Low
+    `NREA-NATIVE-007` advisory.
 
 ### Inside Mach-O images
 
@@ -213,12 +253,18 @@ All native findings use category `debug-symbol-exposure`, origin
 | `NREA-NATIVE-003` | Medium | PE | Non-zero COFF symbol table pointer and symbol count. | Declared symbol count and table byte size; no symbol names read. |
 | `NREA-NATIVE-004` | Medium | ELF | `.symtab` section with non-zero size. | Symbol entry count, `.symtab` bytes, `.strtab` bytes when present; no symbol names read. |
 | `NREA-NATIVE-005` | Medium | Mach-O | `LC_SYMTAB` with non-zero `nsyms` (unstripped symbols). | Declared symbol count, table bytes, bytes per entry (16 for 64-bit / 12 for 32-bit), string-table bytes; no symbol names read. |
+| `NREA-NATIVE-006` | Low | PE | Export directory (data directory 0) with at least one readable exported name. | Library name, declared name/function counts, ordinal base, up to 64 sanitized exported names (`(+N more)` beyond 64). |
+| `NREA-NATIVE-007` | Low | ELF | `.dynsym` with at least one defined global/weak non-`SHN_UNDEF` named export. | Declared `.dynsym` symbol count, defined-export count, up to 64 sanitized exported names (`(+N more)` beyond 64); imports/local symbols skipped. |
 
 Mach-O findings are Medium (there is no Mach-O equivalent of an embedded PDB
-or `.gnu_debuglink` reference, so `NREA-NATIVE-002` is not emitted). The
-default `standard` profile fails the gate on High findings, so Mach-O findings
-are reported but the default scan/protect exit code stays 0; use
-`--fail-on medium` or the `hardened` profile when Medium findings should gate.
+or `.gnu_debuglink` reference, so `NREA-NATIVE-002` is not emitted). PE and
+ELF exported-symbol findings (`NREA-NATIVE-006`/`NREA-NATIVE-007`) are Low
+advisories: exported names are often the intentional public API and are not
+secrets, so normal stripped binaries with defined dynamic exports report a
+Low advisory while the default `standard` profile (which fails on High
+findings) keeps exit code 0. Mach-O Medium findings are reported but also do
+not fail the default gate; use `--fail-on medium`, `--fail-on low`, or the
+`hardened` profile when these advisories should gate.
 
 Report details:
 
@@ -227,7 +273,9 @@ Report details:
   otherwise it reports inspected PE/ELF/Mach-O counts (the Mach-O count is
   shown when Mach-O binaries were inspected), how many binaries could not be
   inspected, and the native finding count, and notes when bounds or
-  inconsistent metadata made native results incomplete.
+  inconsistent metadata made native results incomplete. It states that only
+  headers, section tables, load commands, debug-directory metadata, PE
+  export-directory names, and ELF `.dynsym` defined exports are inspected.
 - Findings are sorted deterministically (severity, path, rule id, id) with all
   other NREA findings. Policy `scan.ignore_globs` applies to native findings
   by their relative file path like any other finding.
@@ -250,9 +298,16 @@ new dependencies).
 | PE optional header read | 4,096 bytes | Only the bounded prefix needed for magic, counts, and directory 6 is read; size must still fit the file. |
 | PE CodeView data read | 4,096 bytes | Data is capped; a PDB path without NUL within the cap marks the audit truncated and incomplete. |
 | PE COFF long-name read | 256 bytes | Unresolvable `/nnn` section names mark the audit incomplete. |
+| PE export names | 10,000 | First 10,000 inspected; audit marked truncated and incomplete. |
+| PE export directory declared bytes | 4 MiB | Oversized export directory is not inspected; audit marked truncated and incomplete. |
+| PE exported-name read | 256 bytes | Name without NUL within the bound marks the audit truncated and incomplete. |
+| Exported names reported per finding | 64 | Extra names are summarized as `(+N more)`; displayed name length capped at 64 characters. |
 | ELF sections | 4,096 | First 4,096 inspected; audit marked truncated and incomplete. |
 | ELF section header entry size | 40/64..=256 bytes | Rejected as malformed; scan incomplete. |
 | ELF section-name string table | 4 MiB | Bounded prefix read; audit marked truncated and incomplete. |
+| ELF `.dynsym` symbols | 20,000 | First 20,000 inspected; audit marked truncated and incomplete. |
+| ELF `.dynsym` entry size | 16/24..=256 bytes | Rejected as malformed; audit marked incomplete. |
+| ELF `.dynstr` bytes | 4 MiB | Bounded prefix read; audit marked truncated and incomplete. |
 | ELF `.gnu_debuglink` read | 4,096 bytes | Bounded read; oversized section marks the audit truncated and incomplete. |
 | Mach-O load commands | 4,096 per image/slice | First 4,096 inspected; audit marked truncated and incomplete. |
 | Mach-O sections | 4,096 per image/slice | First 4,096 inspected; audit marked truncated and incomplete. |
@@ -274,13 +329,20 @@ Additional fail-closed rules:
 - Inconsistent metadata inside an otherwise parseable image (PE debug
   directory RVA unmapped, malformed/unknown CodeView record, zero-sized
   CodeView entry, empty PDB path, out-of-range section raw data or COFF
-  symbol table, ELF section data out of bounds, missing/out-of-range section
-  names, empty/unterminated `.gnu_debuglink`, Mach-O invalid command size or
-  declared-size gap, out-of-bounds segment/section/symbol/string/signature
-  ranges, unrecognized Mach-O filetype, fat slice out of range/overlapping
-  the fat table/nested fat) sets `incomplete` and adds per-file notes, while
-  findings from other metadata in the same binary survive. Bounds hits set
-  `truncated` as well.
+  symbol table, PE export directory RVA unmapped, inconsistent export
+  RVA/size, export directory smaller than 40 bytes or larger than 4 MiB,
+  zero export function/name/ordinal table RVA, out-of-range export function
+  or name tables, out-of-range export ordinals, unreadable/empty/unterminated
+  export names or names over the 256-byte read bound, ELF section data out of
+  bounds, missing/out-of-range section names, empty/unterminated
+  `.gnu_debuglink`, `.dynsym` wrong type/malformed entry size/non-multiple
+  size/out-of-range data, invalid or non-`SHT_STRTAB` or empty `.dynstr`
+  link, unreadable/empty/unterminated defined export names, Mach-O invalid
+  command size or declared-size gap, out-of-bounds
+  segment/section/symbol/string/signature ranges, unrecognized Mach-O
+  filetype, fat slice out of range/overlapping the fat table/nested fat) sets
+  `incomplete` and adds per-file notes, while findings from other metadata in
+  the same binary survive. Bounds hits set `truncated` as well.
 - All reads use bounded `seek` + `read_exact` with checked offset arithmetic
   and size caps; the parser never allocates based on unbounded declared
   lengths. Malformed and mutated inputs are covered by unit tests and must
@@ -385,37 +447,81 @@ scan/protect/verify/compare evidence is under
 | `nrea scan protected-stripped` | 4 files, 2,663 bytes; 0 findings. |
 | `nrea compare baseline stripped` | 4 -> 2 files, 10,656 -> 784 bytes (delta −9,872); findings 8 -> 1 (resolved 7, remaining 1); exit 0. |
 
+### Exported-symbol fixture measurements (MEASURED)
+
+Exported-symbol measurements use deterministic first-party synthetic binaries
+generated by `fixtures/native-exports-demo/build.py` (Python 3.12.10; no
+compiler, linker, WSL, or Xcode involved) and `nrea 0.4.0`. Sizes and SHA-256
+hashes are recorded in `benchmarks/raw/native-exports-demo/build-info.json`;
+scan/protect/verify/compare evidence is under
+`benchmarks/raw/native-exports-demo/` and rendered to
+`benchmarks/results/native-exports-demo-dashboard.html`.
+
+| Fixture binary | Bytes | Format | Exported-symbol metadata | Native findings |
+| --- | ---: | --- | --- | --- |
+| `release/baseline/win/native-exports-pe.dll` | 1,536 | PE32+ with `.edata` export directory | Library `demo-pricing.dll`; 3 exported names (`DemoPricingEngine`, `ComputeQuote`, `InternalSeatRate`), ordinal base 1, 3 exported functions | `NREA-NATIVE-006` Low |
+| `release/baseline/linux/native-exports-elf.so` | 704 | ELF64 `ET_DYN` with linked `.dynsym`/`.dynstr` | 4 `.dynsym` entries; 3 defined exports (`DemoPricingEngine`, `ComputeQuote`, weak `SeatRateLookup`); 1 undefined import (`__libc_start_main`) skipped; `.note.gnu.build-id` info-only | `NREA-NATIVE-007` Low |
+| `release/stripped/win/native-exports-clean.dll` | 1,536 | PE32+ with `.text`/`.rdata` | no export directory | none |
+| `release/stripped/linux/native-exports-clean.so` | 616 | ELF64 `ET_DYN` with `.dynsym`/`.dynstr` | only undefined dynamic imports (`__libc_start_main`, `strcmp`), 0 defined exports; `.note.gnu.build-id` info-only | none |
+| `release/corrupt/native-exports-bad-export.dll` | 1,536 | PE32+ with export-directory RVA `0x7fff0000` | unmapped export directory -> incomplete, no finding | none (fail closed) |
+| `release/corrupt/native-exports-bad-dynsym.so` | 704 | ELF64 with `.dynsym` linked to invalid section index `999` | invalid `.dynstr` link -> incomplete, no finding | none (fail closed) |
+
+| Step | Result |
+| --- | --- |
+| Fixture self-test (`fixtures/native-exports-demo/self-test.py`) | `native-exports-demo self-test: 13/13 checks passed` (presence, PE32+ export directory/names, ELF64 `.dynsym`/`.dynstr` linkage and defined exports, clean controls, corrupt fixtures, byte hygiene). |
+| `nrea scan release/baseline` | 2 files, 2,240 bytes; 3 findings total: high 0, medium 0, low 3 (2 native Low advisories + missing-manifest low); 2 native findings (`NREA-NATIVE-006`, `NREA-NATIVE-007`); exit 0; `completeness.complete=true`; capability: `Inspected 2 native binary/binaries (1 PE, 1 ELF; 0 could not be inspected) with 2 native metadata finding(s)`. |
+| `nrea scan release/stripped` | 2 files, 2,152 bytes; 1 finding total: low 1 (missing manifest); 0 native findings; exit 0; `completeness.complete=true`; capability: `Inspected 2 native binary/binaries (1 PE, 1 ELF; 0 could not be inspected) with 0 native metadata finding(s)`. |
+| `nrea scan release/corrupt` | 2 files, 2,240 bytes; 1 finding total: low 1 (missing manifest); 0 native findings; exit 0; `completeness.complete=false` (notes: unmapped PE export directory RVA, invalid ELF `.dynsym` string-table link, incomplete-inspection summary). |
+| `nrea protect release/baseline` | Copied 2 files (2,240 bytes), removed 0, archived 0, manifest written; findings 3 -> 2 (Low native advisories remain); exit 0. Protected PE/ELF bytes SHA-256-identical to originals. |
+| `nrea verify protected-baseline` | OK: expected 2, verified 2, missing 0, modified 0, unexpected 0; integrity-only (no signature). |
+| `nrea scan protected-baseline` | 4 files (includes manifest/actions metadata), 4,108 bytes; 2 findings (low 2), both `NREA-NATIVE-*`; `completeness.complete=true`. |
+| `nrea protect release/stripped` | Copied 2 files (2,152 bytes), removed 0, archived 0, manifest written; findings 1 -> 0; exit 0; bytes preserved. |
+| `nrea verify protected-stripped` | OK: expected 2, verified 2; integrity-only. |
+| `nrea scan protected-stripped` | 4 files, 4,025 bytes; 0 findings. |
+| `nrea compare baseline stripped` | 2 -> 2 files, 2,240 -> 2,152 bytes (delta −88); findings 3 -> 1 (resolved 2, remaining 1); exit 0. |
+
 ### Test coverage
 
-- `crates/nrea-scan/src/native.rs`: **21** unit tests covering candidate
+- `crates/nrea-scan/src/native.rs`: **27** unit tests covering candidate
   extension classification (including `.macho`, `.bundle`, `.o`), debug-path
   sanitization/redaction, synthetic PE32 and PE32+ with RSDS/NB10 CodeView
   records, debug sections, COFF symbol table, clean PE, bad debug-directory
-  range, section cap, corrupt/truncated and mutated PE inputs, synthetic ELF64
-  debug/stripped/ELF32 big-endian inputs, ELF section cap, corrupt/unsupported
-  ELF inputs, Mach-O 64-bit LE debug sections + `LC_SYMTAB`, clean stripped
-  Mach-O with info-only `LC_UUID`/`LC_CODE_SIGNATURE`, Mach-O 32-bit big-endian
-  object parsing, fat/universal 32/64 handling, Mach-O load-command/section
-  caps, malformed/truncated Mach-O and fat errors, out-of-bounds
-  section/symbol ranges, name sanitization and zerofill sections, Mach-O
+  range, section cap, corrupt/truncated and mutated PE inputs, PE export
+  directory parsing with sanitized names and 64-name reporting cap, PE export
+  malformed/bad-RVA/oversized/huge-count/long-name/truncated fail-closed
+  cases, synthetic ELF64 debug/stripped/ELF32 big-endian inputs, ELF section
+  cap, corrupt/unsupported ELF inputs, ELF `.dynsym` defined global/weak
+  exports vs skipped imports/local symbols, ELF `.dynsym` clean/undefined-only
+  controls, ELF `.dynsym` symbol/name/strtab caps and malformed link/type/
+  entsize/unterminated-name cases, ELF32 big-endian `.dynsym`, Mach-O 64-bit
+  LE debug sections + `LC_SYMTAB`, clean stripped Mach-O with info-only
+  `LC_UUID`/`LC_CODE_SIGNATURE`, Mach-O 32-bit big-endian object parsing,
+  fat/universal 32/64 handling, Mach-O load-command/section caps,
+  malformed/truncated Mach-O and fat errors, out-of-bounds section/symbol
+  ranges, name sanitization and zerofill sections, Mach-O
   truncation/mutation fuzzing without panics, and oversized/empty files. All
-  21 pass; all 63 `nrea-scan` unit tests pass.
-- `crates/nrea-cli/tests/native_audit.rs`: **9** integration tests using the
+  27 pass; all 69 `nrea-scan` unit tests pass.
+- `crates/nrea-cli/tests/native_audit.rs`: **12** integration tests using the
   committed fixtures: PE/ELF baseline vs stripped scans, synthetic PE findings
   and path redaction, protect/verify byte-preservation and honest remaining
   findings, corrupt/unsupported candidates marking the scan incomplete,
   corrupt-next-to-valid keeping valid findings, Mach-O baseline vs stripped
   scans, Mach-O synthetic object/bundle fixtures, corrupt/truncated/fat Mach-O
-  candidates marking the scan incomplete, and Mach-O protect/verify
-  byte-preservation. All 9 pass.
-- Full workspace verification: `cargo test --workspace` passed 218 tests
+  candidates marking the scan incomplete, Mach-O protect/verify
+  byte-preservation, exported-symbol baseline/stripped scans (`NREA-NATIVE-006`
+  and `NREA-NATIVE-007` Low advisories, clean controls), exports
+  protect/verify byte preservation, and corrupt/truncated exports marking the
+  scan incomplete. All 12 pass.
+- Full workspace verification: `cargo test --workspace` passed 233 tests
   across 23 test suites with 0 failures; `cargo clippy --workspace
   --all-targets -- -D warnings` and `cargo fmt --all -- --check` passed.
 - Fixture binaries are committed; tests and the e2e scripts require no
   compiler, WSL, or Xcode. Rebuilding PE/ELF fixtures requires MSVC Build
   Tools and WSL `gcc`/`binutils` (documented in
   `fixtures/native-audit-demo/README.md`); rebuilding Mach-O fixtures requires
-  only Python 3 (documented in `fixtures/macho-audit-demo/README.md`).
+  only Python 3 (documented in `fixtures/macho-audit-demo/README.md`); and
+  rebuilding exported-symbol fixtures requires only Python 3 (documented in
+  `fixtures/native-exports-demo/README.md`).
 
 ## Recommended release settings
 
@@ -441,11 +547,14 @@ scan/protect/verify/compare evidence is under
 ## Honest limitations
 
 - **Metadata/section-level only.** NREA parses headers, section tables, PE
-  debug-directory CodeView records, ELF `.gnu_debuglink`, Mach-O load
-  commands/section headers/`LC_SYMTAB` counts, and section presence/sizes. It
-  does not disassemble, decompile, parse DWARF or bitcode, read symbol names,
-  verify code signatures, or analyze code, strings, relocations, or exported
-  names.
+  debug-directory CodeView records, bounded PE export-directory tables and
+  names, ELF `.gnu_debuglink`, bounded ELF `.dynsym`/`.dynstr` defined
+  exports, Mach-O load commands/section headers/`LC_SYMTAB` counts, and
+  section presence/sizes. It does not disassemble, decompile, parse DWARF or
+  bitcode, read `.symtab`/COFF/`LC_SYMTAB` symbol names, verify code
+  signatures, or analyze code, strings, or relocations. Mach-O exports trie
+  metadata is not inspected. PE Rich header, resource/version metadata, and
+  .NET IL metadata are not inspected.
 - **Not protection.** Native findings describe observable debug exposure;
   fixing them raises reverse-engineering effort but does not protect code.
   Stripped binaries remain executable and fully analyzable; disassembly,
@@ -469,9 +578,20 @@ scan/protect/verify/compare evidence is under
   coverage is on deterministic synthetic fixtures; real macOS/iOS Mach-O
   binaries were not executed or validated on macOS/Xcode. Extensionless
   native executables (including framework binaries named without an
-  extension) are not classified. PE exports, Rich header, and managed .NET
-  IL metadata are not inspected; .NET PE assemblies are parsed only as PE
-  metadata and may report CodeView PDB references or debug sections.
+  extension) are not classified. PE exports are inspected as bounded
+  export-directory names (`NREA-NATIVE-006`), ELF `.dynsym` defined
+  global/weak non-`SHN_UNDEF` names are inspected (`NREA-NATIVE-007`), and
+  local/undefined ELF symbols are skipped; Mach-O exports trie, Rich header,
+  and managed .NET IL metadata are not inspected. .NET PE assemblies are
+  parsed only as PE metadata and may report CodeView PDB references, debug
+  sections, or PE export-directory names.
+- **Exported-symbol findings are Low advisories.** Exported symbol names are
+  often the intentional public API surface and are not secrets. A normal
+  stripped ELF shared library with defined dynamic exports still reports
+  `NREA-NATIVE-007` (Low), and a PE DLL with an export directory reports
+  `NREA-NATIVE-006` (Low); both are reported but do not fail the default
+  `standard` High gate. Use `--fail-on medium`, `--fail-on low`, or the
+  `hardened` profile when these advisories should gate.
 - **Mach-O findings are Medium.** There is no Mach-O embedded-debug-path
   rule equivalent to PE CodeView or ELF `.gnu_debuglink`, so Mach-O findings
   are `NREA-NATIVE-001`/`NREA-NATIVE-005` (Medium). The default `standard`
@@ -482,9 +602,9 @@ scan/protect/verify/compare evidence is under
   are reported by sanitized basename only; NREA never resolves or opens the
   referenced file.
 - **Bounds can make results incomplete.** Very large or hostile binaries may
-  hit section/debug-directory/string-table caps; the scan reports
-  `completeness.complete=false` and does not claim findings for uninspected
-  metadata.
+  hit section/debug-directory/export/`.dynsym`/string-table caps; the scan
+  reports `completeness.complete=false` and does not claim findings for
+  uninspected metadata.
 - **`protect` does not rewrite binaries.** Native findings remain in staged
   output by design; rebuild release binaries to clear them.
 
@@ -513,6 +633,14 @@ python fixtures/macho-audit-demo/build.py --report benchmarks/raw/macho-audit-de
 cargo test -p nrea-scan native::tests::macho
 cargo test -p nrea-cli --test native_audit macho_
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/macho-audit-e2e.ps1
+
+# Exported-symbol fixture self-test, deterministic rebuild, tests, and e2e dashboard
+python fixtures/native-exports-demo/self-test.py
+python fixtures/native-exports-demo/build.py --report benchmarks/raw/native-exports-demo/build-info.json
+cargo test -p nrea-scan native::tests::pe_export
+cargo test -p nrea-scan native::tests::elf_dynsym
+cargo test -p nrea-cli --test native_audit native_exports
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/native-exports-e2e.ps1
 ```
 
 On Linux/WSL the ELF fixture self-test can also be run with:
@@ -546,6 +674,12 @@ repository absolute path.
   `release/baseline/macho/`, `release/stripped/macho/`, and
   `release/synthetic/` (Mach-O 64-bit LE, Mach-O 32-bit BE, and
   fat/universal; `.macho`, `.dylib`, `.bundle`, `.o`).
+- `fixtures/native-exports-demo/`: `build.py` (deterministic synthetic
+  PE32+/ELF64 exported-symbol builder), `self-test.py` (export/dynsym/clean/
+  corrupt/hygiene checks), `README.md`, and six committed synthetic binaries
+  under `release/baseline/`, `release/stripped/`, and `release/corrupt/`
+  (PE32+ export directory, ELF64 `.dynsym`/`.dynstr`, clean controls, and two
+  malformed fixtures).
 - `benchmarks/raw/native-audit-demo/`: `build-info.json`, `summary.json`,
   `fixture-self-test.txt`, `scan-{baseline,stripped,synthetic}.json`,
   `scan-protected-{baseline,stripped}.json`,
@@ -560,6 +694,13 @@ repository absolute path.
   `compare-baseline-stripped.json`.
 - `benchmarks/results/macho-audit-demo-dashboard.html`: Mach-O dashboard
   generated by `nrea report` via `scripts/macho-audit-e2e.ps1`.
+- `benchmarks/raw/native-exports-demo/`: `build-info.json`, `summary.json`,
+  `fixture-self-test.txt`, `scan-{baseline,stripped,corrupt}.json`,
+  `scan-protected-{baseline,stripped}.json`,
+  `protect-{baseline,stripped}.json`, `verify-{baseline,stripped}.json`, and
+  `compare-baseline-stripped.json`.
+- `benchmarks/results/native-exports-demo-dashboard.html`: exported-symbol
+  dashboard generated by `nrea report` via `scripts/native-exports-e2e.ps1`.
 
 ## Toolchain and license
 
@@ -568,7 +709,8 @@ released under the repository's MIT license. Build toolchains are used only
 to compile or generate the fixtures and are not vendored or redistributed:
 MSVC Build Tools (`cl.exe` 19.44.35230, PE fixtures built with `/MT` static
 CRT), GCC 13.3.0 / GNU binutils 2.42 (ELF fixtures), and Python 3.12.10
-(`fixtures/macho-audit-demo/build.py`, deterministic synthetic Mach-O bytes;
-no external compiler, Xcode, or real Mach-O binary). No third-party source
-code is included in the fixtures, and no real secrets, credentials, customer
-data, or personal paths are present.
+(`fixtures/macho-audit-demo/build.py` and
+`fixtures/native-exports-demo/build.py`, deterministic synthetic bytes; no
+external compiler, linker, Xcode, or real binary). No third-party source code
+is included in the fixtures, and no real secrets, credentials, customer data,
+or personal paths are present.

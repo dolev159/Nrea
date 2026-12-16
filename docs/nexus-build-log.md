@@ -152,6 +152,18 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   virtualization), competitor notes (Obfuz/BitMono/DexGuard/iXGuard/BLA), platform gaps
   (Electron fuses, Android DEX debug info, Unreal IoStore) and prioritized next actions.
 
+### 2026-12-16 — v0.4.0 released + Protection R&D cycle 8 (branch feat/protection-cycle8)
+- v0.4.0 tag `856ecdd` published; release workflow 49871298506 green; assets + SHA-256 verified
+  live (`scripts/verify-release.ps1`: Windows smoke `nrea 0.4.0`; hashes in
+  `docs/release-verification.md`).
+- Cycle 8: Electron fuse-state auditing, Android DEX debug/source metadata auditing, Unreal
+  IoStore `.utoc`/`.ucas` metadata auditing, Asset Vault key IDs/keyring/chunk-to-chunk rotation
+  with streaming evidence, native PE export + ELF `.dynsym` advisories, AI Shield statistical
+  reporting (exact Clopper-Pearson CIs, denominators, required trials), and Firecrawl deep
+  research / official Buildathon rules + submission guide integrated.
+- `verify-all.ps1`: 31 steps, 30 passed, 0 failed, 1 opt-in e2e skip; `cargo test --workspace`
+  all green; schema validation checked=102 failed=0; secret scan clean.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

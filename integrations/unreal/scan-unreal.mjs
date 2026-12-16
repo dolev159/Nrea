@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // NREA optional Unreal Engine release audit adapter (experimental).
 //
-// Scans a packaged Unreal release directory (loose files + *.pak archives) or a
-// single .pak file. Parses real Unreal pak footers/indexes in pure Node stdlib
-// for supported pak versions, lists entries bounded, flags debug symbols,
-// shipped C/C++ sources, build artifacts, staging directories, dev/editor config
-// and internal notes, and runs a bounded in-memory text scan for credential
-// patterns without writing archive contents to disk.
+// Scans a packaged Unreal release directory (loose files + *.pak archives +
+// IoStore .utoc/.ucas containers) or a single .pak/.utoc file. Parses real
+// Unreal pak footers/indexes and bounded Unreal IoStore .utoc header metadata in
+// pure Node stdlib for supported versions, lists entries bounded, flags debug
+// symbols, shipped C/C++ sources, build artifacts, staging directories,
+// dev/editor config and internal notes, and runs a bounded in-memory text scan
+// for credential patterns without writing archive contents to disk.
 //
 // Supported pak layouts (little-endian, derived from the public Unreal Engine
 // pak format): version 8A (4 compression-name slots, 8-bit compression index),
@@ -15,8 +16,14 @@
 // indexes, encrypted indexes and corrupt/truncated archives are reported as
 // archive errors (NREA-PAK-009) rather than silently treated as clean.
 //
+// IoStore containers are inspected by integrations/unreal/scan-iostore.mjs:
+// only the bounded .utoc header and compression method-name table are read; no
+// chunk data is extracted or decrypted. Supported IoStore header versions are
+// 1..11; corrupt/truncated/unsupported containers fail closed
+// (NREA-IOSTORE-003).
+//
 // Usage:
-//   node integrations/unreal/scan-unreal.mjs <release-dir|archive.pak> [options]
+//   node integrations/unreal/scan-unreal.mjs <release-dir|archive.pak|container.utoc> [options]
 //
 // Exit codes: 0 pass, 1 findings at/above threshold, 2 usage or IO error.
 
@@ -36,14 +43,16 @@ import {
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { scanIostoreContainer } from "./scan-iostore.mjs";
 
 const ADAPTER_NAME = "nrea-unreal-pak-adapter";
-const ADAPTER_VERSION = "0.1.0";
+const ADAPTER_VERSION = "0.2.0";
 const DEFAULT_FAIL_ON = "high";
 export const PAK_MAGIC = 0x5a6f12e1;
 
 export const DEFAULT_LIMITS = Object.freeze({
   maxArchives: 16,
+  maxContainers: 16,
   maxSearchDepth: 6,
   maxEntries: 50000,
   maxDirFiles: 5000,
@@ -52,7 +61,11 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxTotalTextBytes: 2 * 1024 * 1024,
   maxArchiveBytes: 256 * 1024 * 1024,
   maxIndexBytes: 32 * 1024 * 1024,
-  maxPathLength: 512
+  maxPathLength: 512,
+  maxIostoreBytes: 512 * 1024 * 1024,
+  maxIostoreReadBytes: 16 * 1024 * 1024,
+  maxChunks: 200000,
+  maxCompressionBlocks: 2000000
 });
 
 const SEVERITY_RANK = Object.freeze({ info: 0, low: 1, medium: 2, high: 3, critical: 4 });
@@ -96,13 +109,14 @@ const CONTENT_PATTERNS = [
 // Known synthetic placeholder used by the NREA fixtures; informational only.
 const DEMO_MARKER_RE = /DEMO_ONLY_NOT_A_REAL_SECRET_\d{4}/;
 
-const USAGE = `Usage: node scan-unreal.mjs <release-dir|archive.pak> [options]
+const USAGE = `Usage: node scan-unreal.mjs <release-dir|archive.pak|container.utoc> [options]
 
 Options:
   --json <file>                  Write the JSON report to this path
   --fail-on <level>              info | low | medium | high | critical | none (default: ${DEFAULT_FAIL_ON})
   --max-archives <n>             Maximum .pak archives to scan (default: ${DEFAULT_LIMITS.maxArchives})
-  --max-search-depth <n>         Directory recursion depth when finding .pak files/loose files (default: ${DEFAULT_LIMITS.maxSearchDepth})
+  --max-containers <n>           Maximum IoStore .utoc containers to scan (default: ${DEFAULT_LIMITS.maxContainers})
+  --max-search-depth <n>         Directory recursion depth when finding .pak/.utoc files/loose files (default: ${DEFAULT_LIMITS.maxSearchDepth})
   --max-entries <n>              Maximum file entries audited per archive (default: ${DEFAULT_LIMITS.maxEntries})
   --max-dir-files <n>            Maximum loose files audited under a release directory (default: ${DEFAULT_LIMITS.maxDirFiles})
   --max-text-files <n>           Maximum text entries/files extracted in memory (default: ${DEFAULT_LIMITS.maxTextFiles})
@@ -111,6 +125,10 @@ Options:
   --max-archive-bytes <n>        Maximum archive file size in bytes before skipping (default: ${DEFAULT_LIMITS.maxArchiveBytes})
   --max-index-bytes <n>          Maximum pak index/FDI bytes read (default: ${DEFAULT_LIMITS.maxIndexBytes})
   --max-path-length <n>          Maximum characters in a pak index string (default: ${DEFAULT_LIMITS.maxPathLength})
+  --max-iostore-bytes <n>        Maximum .utoc container file size in bytes before skipping (default: ${DEFAULT_LIMITS.maxIostoreBytes})
+  --max-iostore-read-bytes <n>   Maximum IoStore header/index metadata bytes read (default: ${DEFAULT_LIMITS.maxIostoreReadBytes})
+  --max-chunks <n>               Maximum IoStore chunk count (default: ${DEFAULT_LIMITS.maxChunks})
+  --max-compression-blocks <n>   Maximum IoStore compression block count (default: ${DEFAULT_LIMITS.maxCompressionBlocks})
   -h, --help                     Show this help
 
 Exit codes: 0 pass, 1 findings at/above threshold, 2 usage or IO error.
@@ -1069,6 +1087,34 @@ function discoverPakFiles(target, maxSearchDepth) {
   return found;
 }
 
+function discoverContainerFiles(target, maxSearchDepth) {
+  const found = [];
+  const walk = (dirAbs, relPrefix, depth) => {
+    if (depth > maxSearchDepth) return;
+    let entries;
+    try {
+      entries = readdirSync(dirAbs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
+    for (const dirent of entries) {
+      if (dirent.isSymbolicLink()) continue;
+      const abs = path.join(dirAbs, dirent.name);
+      const rel = relPrefix ? `${relPrefix}/${dirent.name}` : dirent.name;
+      if (dirent.isDirectory()) {
+        if (dirent.name === ".git") continue;
+        if (depth + 1 <= maxSearchDepth) walk(abs, rel, depth + 1);
+      } else if (dirent.isFile() && dirent.name.toLowerCase().endsWith(".utoc")) {
+        found.push({ abs, label: normalizeEntry(rel) });
+      }
+    }
+  };
+  walk(target, "", 0);
+  found.sort((a, b) => a.label.localeCompare(b.label, "en"));
+  return found;
+}
+
 function scanLooseTree(target, limits) {
   const files = {
     files_found: 0,
@@ -1097,7 +1143,11 @@ function scanLooseTree(target, limits) {
         if (depth + 1 <= limits.maxSearchDepth) walk(abs, rel, depth + 1);
       } else if (dirent.isFile()) {
         files.files_found += 1;
-        if (dirent.name.toLowerCase().endsWith(".pak")) continue; // handled as archive
+        const lowerName = dirent.name.toLowerCase();
+        // .pak archives and IoStore .utoc/.ucas containers are handled separately.
+        if (lowerName.endsWith(".pak") || lowerName.endsWith(".utoc") || lowerName.endsWith(".ucas")) {
+          continue;
+        }
         if (files.files_scanned >= limits.maxDirFiles) {
           files.files_truncated = true;
           continue;
@@ -1176,6 +1226,7 @@ export function countAtOrAbove(findings, failOn) {
 function validateLimits(limits) {
   const positive = [
     "maxArchives",
+    "maxContainers",
     "maxEntries",
     "maxDirFiles",
     "maxTextFiles",
@@ -1183,7 +1234,11 @@ function validateLimits(limits) {
     "maxTotalTextBytes",
     "maxArchiveBytes",
     "maxIndexBytes",
-    "maxPathLength"
+    "maxPathLength",
+    "maxIostoreBytes",
+    "maxIostoreReadBytes",
+    "maxChunks",
+    "maxCompressionBlocks"
   ];
   for (const key of positive) {
     if (!Number.isInteger(limits[key]) || limits[key] <= 0) {
@@ -1202,11 +1257,12 @@ export async function scanRelease(targetInput, options = {}) {
   if (!existsSync(target)) throw new Error(`target not found: ${targetInput}`);
   const targetStat = statSync(target);
   if (!targetStat.isDirectory() && !targetStat.isFile()) {
-    throw new Error("target must be a release directory or a .pak file");
+    throw new Error("target must be a release directory or a .pak file (or a .utoc file)");
   }
 
   let targetKind;
-  let pakFiles;
+  let pakFiles = [];
+  let containerFiles = [];
   let files = {
     files_found: 0,
     files_scanned: 0,
@@ -1219,6 +1275,7 @@ export async function scanRelease(targetInput, options = {}) {
   if (targetStat.isDirectory()) {
     targetKind = "release-directory";
     pakFiles = discoverPakFiles(target, limits.maxSearchDepth);
+    containerFiles = discoverContainerFiles(target, limits.maxSearchDepth);
     const loose = scanLooseTree(target, limits);
     files = loose.files;
     findings.push(...loose.findings);
@@ -1244,11 +1301,16 @@ export async function scanRelease(targetInput, options = {}) {
       );
     }
   } else {
-    if (!target.toLowerCase().endsWith(".pak")) {
-      throw new Error("target must be a release directory or a .pak file");
+    const lowerTarget = target.toLowerCase();
+    if (lowerTarget.endsWith(".pak")) {
+      targetKind = "pak-archive";
+      pakFiles = [{ abs: target, label: path.basename(target) }];
+    } else if (lowerTarget.endsWith(".utoc")) {
+      targetKind = "iostore-container";
+      containerFiles = [{ abs: target, label: path.basename(target) }];
+    } else {
+      throw new Error("target must be a release directory or a .pak file (or a .utoc file)");
     }
-    targetKind = "pak-archive";
-    pakFiles = [{ abs: target, label: path.basename(target) }];
   }
 
   const archivesFound = pakFiles.length;
@@ -1262,7 +1324,9 @@ export async function scanRelease(targetInput, options = {}) {
         `(--max-archives ${limits.maxArchives})`
     );
   }
-  if (archivesFound === 0) notes.push("no .pak archives found under target");
+  if (archivesFound === 0 && targetStat.isDirectory()) {
+    notes.push("no .pak archives found under target");
+  }
 
   for (const archive of selectedArchives) {
     const result = await scanArchive(archive, limits);
@@ -1275,6 +1339,28 @@ export async function scanRelease(targetInput, options = {}) {
           `${result.archive.entries_total} file entries (--max-entries ${limits.maxEntries})`
       );
     }
+  }
+
+  const containersFound = containerFiles.length;
+  const selectedContainers = containerFiles.slice(0, limits.maxContainers);
+  const containersTruncated = containersFound > selectedContainers.length;
+  const containers = [];
+
+  if (containersTruncated) {
+    notes.push(
+      `container limit reached: scanned ${selectedContainers.length} of ${containersFound} .utoc files ` +
+        `(--max-containers ${limits.maxContainers})`
+    );
+  }
+  if (containersFound === 0 && targetStat.isDirectory()) {
+    notes.push("no IoStore .utoc containers found under target");
+  }
+
+  for (const container of selectedContainers) {
+    const result = await scanIostoreContainer(container, limits, { origin: ADAPTER_NAME });
+    containers.push(result.container);
+    findings.push(...result.findings);
+    notes.push(...result.notes);
   }
 
   findings.sort(
@@ -1294,6 +1380,10 @@ export async function scanRelease(targetInput, options = {}) {
     archives_scanned: archives.length,
     archives_truncated: archivesTruncated,
     archives,
+    containers_found: containersFound,
+    containers_scanned: containers.length,
+    containers_truncated: containersTruncated,
+    containers,
     findings,
     summary: summarizeFindings(findings),
     notes
@@ -1318,6 +1408,7 @@ function parseCliArgs(argv) {
   };
   const limitFlags = {
     "--max-archives": ["maxArchives", false],
+    "--max-containers": ["maxContainers", false],
     "--max-search-depth": ["maxSearchDepth", true],
     "--max-entries": ["maxEntries", false],
     "--max-dir-files": ["maxDirFiles", false],
@@ -1326,7 +1417,11 @@ function parseCliArgs(argv) {
     "--max-total-text-bytes": ["maxTotalTextBytes", false],
     "--max-archive-bytes": ["maxArchiveBytes", false],
     "--max-index-bytes": ["maxIndexBytes", false],
-    "--max-path-length": ["maxPathLength", false]
+    "--max-path-length": ["maxPathLength", false],
+    "--max-iostore-bytes": ["maxIostoreBytes", false],
+    "--max-iostore-read-bytes": ["maxIostoreReadBytes", false],
+    "--max-chunks": ["maxChunks", false],
+    "--max-compression-blocks": ["maxCompressionBlocks", false]
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -1369,7 +1464,7 @@ export async function runCli(argv) {
     return 0;
   }
   if (!opts.target) {
-    process.stderr.write(`scan-unreal: missing <release-dir|archive.pak>\n\n${USAGE}`);
+    process.stderr.write(`scan-unreal: missing <release-dir|archive.pak|container.utoc>\n\n${USAGE}`);
     return 2;
   }
   if (opts.failOn !== "none" && !Object.prototype.hasOwnProperty.call(SEVERITY_RANK, opts.failOn)) {
@@ -1390,6 +1485,7 @@ export async function runCli(argv) {
     const s = report.summary;
     process.stdout.write(
       `unreal-pak-adapter (experimental): ${report.archives_scanned}/${report.archives_found} archive(s), ` +
+        `${report.containers_scanned}/${report.containers_found} container(s), ` +
         `${report.files.files_scanned} loose file(s), ` +
         `${s.total} finding(s) [critical=${s.critical} high=${s.high} medium=${s.medium} low=${s.low} info=${s.info}]\n`
     );

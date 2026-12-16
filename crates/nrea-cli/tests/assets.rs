@@ -1545,3 +1545,531 @@ fn asset_encryption_legacy_envelope_still_decrypts_via_cli() {
         "invalid encrypted asset",
     );
 }
+
+fn key_id_from_key_json(key_json: &Value) -> String {
+    let key_hex = key_json["key"].as_str().expect("key hex");
+    let key_bytes = hex::decode(key_hex).expect("valid key hex");
+    sha256_hex(&key_bytes)[..16].to_string()
+}
+
+#[test]
+fn asset_encryption_key_id_in_key_file_header_reports_and_fail_closed() {
+    let tmp = TempDir::new("asset-key-id");
+    let key_path = asset_keygen(&tmp, "key-id");
+    let other_key_path = asset_keygen(&tmp, "key-id-other");
+    let key_json = load_json(&key_path);
+    let key_hex = key_json["key"].as_str().unwrap().to_string();
+    let key_id = key_json["key_id"]
+        .as_str()
+        .expect("key_id field")
+        .to_string();
+    assert_eq!(key_id.len(), 16);
+    assert!(key_id
+        .bytes()
+        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+    assert_eq!(key_id, key_id_from_key_json(&key_json));
+    let other_id = key_id_from_key_json(&load_json(&other_key_path));
+    assert_ne!(key_id, other_id);
+
+    let input = tmp.path.join("private-design.dat");
+    let plaintext = pattern_bytes(2000);
+    fs::write(&input, &plaintext).unwrap();
+    let enc_path = tmp.path.join("private-design.dat.enc");
+    let enc_report = tmp.path.join("encrypt-report.json");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        enc_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+        "--aad",
+        "key-id-aad",
+        "--json",
+        enc_report.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0), "encrypt: {}", stderr(&out));
+    assert!(stdout(&out).contains(&format!("key_id {key_id}")));
+    assert!(!stdout(&out).contains(&key_hex));
+    assert!(!stderr(&out).contains(&key_hex));
+    let enc_bytes = fs::read(&enc_path).unwrap();
+    let (header, _) = parse_stream_header(&enc_bytes);
+    assert_eq!(header["key_id"], key_id);
+    let report = load_json(&enc_report);
+    assert_eq!(report["key_id"], key_id);
+    assert_eq!(report["format"], "stream");
+    assert!(!fs::read_to_string(&enc_report).unwrap().contains(&key_hex));
+
+    // Wrong key fails fast with a key_id mismatch, exit 1, no output.
+    run_decrypt_expect_gate(
+        &tmp,
+        "key-id-wrong-key",
+        &enc_path,
+        &other_key_path,
+        Some("key-id-aad"),
+        "key_id mismatch",
+    );
+
+    // Old key file without key_id still decrypts a new stream.
+    let mut old_key_json = load_json(&key_path);
+    old_key_json.as_object_mut().unwrap().remove("key_id");
+    let old_key_path = tmp.path.join("old-format.key");
+    fs::write(
+        &old_key_path,
+        serde_json::to_vec_pretty(&old_key_json).unwrap(),
+    )
+    .unwrap();
+    let dec_path = tmp.path.join("old-key.dec");
+    let dec_report = tmp.path.join("old-key-report.json");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        dec_path.to_str().unwrap(),
+        "--key-file",
+        old_key_path.to_str().unwrap(),
+        "--aad",
+        "key-id-aad",
+        "--json",
+        dec_report.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "old key decrypt: {}",
+        stderr(&out)
+    );
+    assert_eq!(fs::read(&dec_path).unwrap(), plaintext);
+    let dec_json = load_json(&dec_report);
+    assert_eq!(dec_json["key_id"], key_id);
+    assert_eq!(dec_json["format"], "stream");
+
+    // A key file whose stored key_id does not match its key fails closed (exit 2).
+    let mut mismatched_key = load_json(&key_path);
+    mismatched_key["key_id"] = serde_json::json!(other_id);
+    let mismatched_path = tmp.path.join("mismatched.key");
+    fs::write(
+        &mismatched_path,
+        serde_json::to_vec_pretty(&mismatched_key).unwrap(),
+    )
+    .unwrap();
+    let bad_out = tmp.path.join("mismatched.dec");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        bad_out.to_str().unwrap(),
+        "--key-file",
+        mismatched_path.to_str().unwrap(),
+        "--aad",
+        "key-id-aad",
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "mismatched key_id must be exit 2"
+    );
+    assert!(stderr(&out).contains("key_id mismatch"), "{}", stderr(&out));
+    assert!(!stderr(&out).contains(&key_hex));
+    assert!(!bad_out.exists());
+
+    // Tampering the header key_id to another valid ID fails with exit 1.
+    let (header, header_end) = parse_stream_header(&enc_bytes);
+    let mut bad_header = header.clone();
+    bad_header["key_id"] = serde_json::json!(other_id);
+    let mut bad_header_line = serde_json::to_vec(&bad_header).unwrap();
+    bad_header_line.push(b'\n');
+    let mut tampered = format!("{ASSET_STREAM_MAGIC}\n").into_bytes();
+    tampered.extend_from_slice(&bad_header_line);
+    tampered.extend_from_slice(&enc_bytes[header_end..]);
+    let tampered_path = tmp.path.join("tampered-key-id.enc");
+    fs::write(&tampered_path, &tampered).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "key-id-tampered",
+        &tampered_path,
+        &key_path,
+        Some("key-id-aad"),
+        "key_id mismatch",
+    );
+
+    // Malformed header key_id fails closed as invalid.
+    let mut malformed_header = header.clone();
+    malformed_header["key_id"] = serde_json::json!("not-a-key-id");
+    let mut malformed_line = serde_json::to_vec(&malformed_header).unwrap();
+    malformed_line.push(b'\n');
+    let mut malformed = format!("{ASSET_STREAM_MAGIC}\n").into_bytes();
+    malformed.extend_from_slice(&malformed_line);
+    malformed.extend_from_slice(&enc_bytes[header_end..]);
+    let malformed_path = tmp.path.join("malformed-key-id.enc");
+    fs::write(&malformed_path, &malformed).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "key-id-malformed",
+        &malformed_path,
+        &key_path,
+        Some("key-id-aad"),
+        "invalid encrypted asset",
+    );
+}
+
+#[test]
+fn asset_encryption_keyring_and_rotation_cli_workflow() {
+    let tmp = TempDir::new("asset-keyring-rotate");
+    let k1_path = asset_keygen(&tmp, "kr1");
+    let k2_path = asset_keygen(&tmp, "kr2");
+    let k3_path = asset_keygen(&tmp, "kr3");
+    let k1_json = load_json(&k1_path);
+    let k2_json = load_json(&k2_path);
+    let k3_json = load_json(&k3_path);
+    let k1_hex = k1_json["key"].as_str().unwrap().to_string();
+    let k2_hex = k2_json["key"].as_str().unwrap().to_string();
+    let k3_hex = k3_json["key"].as_str().unwrap().to_string();
+    let k1_id = key_id_from_key_json(&k1_json);
+    let k2_id = key_id_from_key_json(&k2_json);
+    let k3_id = key_id_from_key_json(&k3_json);
+
+    // Keyring directory: k1 new format, k2 old format (no key_id), k3 new.
+    let keyring = tmp.path.join("keyring");
+    fs::create_dir_all(&keyring).unwrap();
+    fs::copy(&k1_path, keyring.join("01.key")).unwrap();
+    let mut old_k2 = k2_json.clone();
+    old_k2.as_object_mut().unwrap().remove("key_id");
+    fs::write(
+        keyring.join("02-old.key"),
+        serde_json::to_vec_pretty(&old_k2).unwrap(),
+    )
+    .unwrap();
+    fs::copy(&k3_path, keyring.join("03.key")).unwrap();
+
+    let input = tmp.path.join("private-design.dat");
+    let plaintext = pattern_bytes(4096);
+    fs::write(&input, &plaintext).unwrap();
+    let enc_path = tmp.path.join("private-design.dat.enc");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        enc_path.to_str().unwrap(),
+        "--key-file",
+        k2_path.to_str().unwrap(),
+        "--aad",
+        "kr-aad",
+    ]);
+    assert_eq!(out.status.code(), Some(0), "encrypt: {}", stderr(&out));
+    let enc_bytes = fs::read(&enc_path).unwrap();
+    let (header, _) = parse_stream_header(&enc_bytes);
+    assert_eq!(header["key_id"], k2_id);
+
+    // Keyring decrypt selects k2 by key_id even though k2 has no key_id in its
+    // old-format key file.
+    let dec_path = tmp.path.join("keyring.dec");
+    let dec_report = tmp.path.join("keyring-decrypt.json");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        dec_path.to_str().unwrap(),
+        "--keyring",
+        keyring.to_str().unwrap(),
+        "--aad",
+        "kr-aad",
+        "--json",
+        dec_report.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "keyring decrypt: {}",
+        stderr(&out)
+    );
+    assert_eq!(fs::read(&dec_path).unwrap(), plaintext);
+    assert!(stdout(&out).contains(&format!("key_id {k2_id}")));
+    for key_hex in [&k1_hex, &k2_hex, &k3_hex] {
+        assert!(!stdout(&out).contains(key_hex));
+        assert!(!stderr(&out).contains(key_hex));
+    }
+    assert_eq!(load_json(&dec_report)["key_id"], k2_id);
+    assert!(!fs::read_to_string(&dec_report).unwrap().contains(&k2_hex));
+
+    // Keyring without the matching key_id fails closed with exit 1.
+    let other_ring = tmp.path.join("keyring-other");
+    fs::create_dir_all(&other_ring).unwrap();
+    fs::copy(&k3_path, other_ring.join("only.key")).unwrap();
+    let missing_out = tmp.path.join("missing.dec");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        missing_out.to_str().unwrap(),
+        "--keyring",
+        other_ring.to_str().unwrap(),
+        "--aad",
+        "kr-aad",
+    ]);
+    assert_eq!(out.status.code(), Some(1), "missing key_id must be exit 1");
+    assert!(stderr(&out).contains("no key in keyring matches"));
+    assert!(!missing_out.exists());
+
+    // Malformed key file in keyring fails closed with exit 2 and no key leaked.
+    let bad_ring = tmp.path.join("keyring-bad");
+    fs::create_dir_all(&bad_ring).unwrap();
+    fs::copy(&k1_path, bad_ring.join("ok.key")).unwrap();
+    write_file(&bad_ring.join("bad.key"), "{\"not\":\"a key\"}\n");
+    let bad_ring_out = tmp.path.join("bad-ring.dec");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        bad_ring_out.to_str().unwrap(),
+        "--keyring",
+        bad_ring.to_str().unwrap(),
+        "--aad",
+        "kr-aad",
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "malformed keyring must be exit 2"
+    );
+    assert!(!stderr(&out).contains(&k1_hex));
+    assert!(!bad_ring_out.exists());
+
+    // Empty keyring and more than 64 keys fail closed with exit 2.
+    let empty_ring = tmp.path.join("keyring-empty");
+    fs::create_dir_all(&empty_ring).unwrap();
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        bad_ring_out.to_str().unwrap(),
+        "--keyring",
+        empty_ring.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "empty keyring must be exit 2");
+    assert!(stderr(&out).contains("contains no key files"));
+    let many_ring = tmp.path.join("keyring-many");
+    fs::create_dir_all(&many_ring).unwrap();
+    let body = fs::read_to_string(&k1_path).unwrap();
+    for i in 0..=64 {
+        fs::write(many_ring.join(format!("{i:03}.key")), &body).unwrap();
+    }
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        bad_ring_out.to_str().unwrap(),
+        "--keyring",
+        many_ring.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "too many keys must be exit 2");
+    assert!(stderr(&out).contains("exceeding the maximum"));
+
+    // Legacy envelope has no key_id: keyring tries every key and finds k1.
+    let k1_bytes: [u8; 32] = hex::decode(&k1_hex).unwrap().try_into().unwrap();
+    let legacy_plain = b"legacy keyring payload\n";
+    let envelope = encrypt_bytes(legacy_plain, &k1_bytes, b"legacy-kr").unwrap();
+    let legacy_path = tmp.path.join("legacy.enc");
+    fs::write(
+        &legacy_path,
+        serde_json::to_string_pretty(&envelope).unwrap(),
+    )
+    .unwrap();
+    let legacy_dec = tmp.path.join("legacy.dec");
+    let legacy_report = tmp.path.join("legacy-report.json");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        legacy_path.to_str().unwrap(),
+        "--output",
+        legacy_dec.to_str().unwrap(),
+        "--keyring",
+        keyring.to_str().unwrap(),
+        "--aad",
+        "legacy-kr",
+        "--json",
+        legacy_report.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "legacy keyring: {}",
+        stderr(&out)
+    );
+    assert_eq!(fs::read(&legacy_dec).unwrap(), legacy_plain);
+    let legacy_json = load_json(&legacy_report);
+    assert_eq!(legacy_json["format"], "envelope");
+    assert_eq!(legacy_json["key_id"], k1_id);
+
+    // Rotate streaming asset from k2 to k3 via CLI.
+    let rotated_path = tmp.path.join("private-design.dat.rotated.enc");
+    let rotate_report = tmp.path.join("rotate-report.json");
+    let out = run(&[
+        "assets",
+        "rotate",
+        enc_path.to_str().unwrap(),
+        "--output",
+        rotated_path.to_str().unwrap(),
+        "--old-key-file",
+        k2_path.to_str().unwrap(),
+        "--new-key-file",
+        k3_path.to_str().unwrap(),
+        "--aad",
+        "kr-aad",
+        "--json",
+        rotate_report.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0), "rotate: {}", stderr(&out));
+    assert!(stdout(&out).contains(&format!("old_key_id {k2_id}")));
+    assert!(stdout(&out).contains(&format!("new_key_id {k3_id}")));
+    for key_hex in [&k1_hex, &k2_hex, &k3_hex] {
+        assert!(!stdout(&out).contains(key_hex));
+        assert!(!stderr(&out).contains(key_hex));
+    }
+    let rotated_bytes = fs::read(&rotated_path).unwrap();
+    let (rotated_header, _) = parse_stream_header(&rotated_bytes);
+    assert_eq!(rotated_header["key_id"], k3_id);
+    assert_eq!(rotated_header["chunk_count"], 1);
+    assert_eq!(rotated_header["plaintext_bytes"], plaintext.len() as u64);
+    assert!(!rotated_bytes.windows(64).any(|w| w == &plaintext[..64]));
+    let report = load_json(&rotate_report);
+    assert_eq!(report["format"], "stream");
+    assert_eq!(report["input_format"], "stream");
+    assert_eq!(report["old_key_id"], k2_id);
+    assert_eq!(report["new_key_id"], k3_id);
+    assert_eq!(report["plaintext_bytes"], plaintext.len() as u64);
+    assert_eq!(report["plaintext_sha256"], sha256_hex(&plaintext));
+    assert!(!fs::read_to_string(&rotate_report)
+        .unwrap()
+        .contains(&k2_hex));
+    assert!(!fs::read_to_string(&rotate_report)
+        .unwrap()
+        .contains(&k3_hex));
+    // Original encrypted input unchanged.
+    assert_eq!(fs::read(&enc_path).unwrap(), enc_bytes);
+
+    // Rotated asset decrypts with k3/keyring and rejects old key k2.
+    let rotated_dec = tmp.path.join("rotated.dec");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        rotated_path.to_str().unwrap(),
+        "--output",
+        rotated_dec.to_str().unwrap(),
+        "--keyring",
+        keyring.to_str().unwrap(),
+        "--aad",
+        "kr-aad",
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "rotated decrypt: {}",
+        stderr(&out)
+    );
+    assert_eq!(fs::read(&rotated_dec).unwrap(), plaintext);
+    run_decrypt_expect_gate(
+        &tmp,
+        "rotated-old-key",
+        &rotated_path,
+        &k2_path,
+        Some("kr-aad"),
+        "key_id mismatch",
+    );
+
+    // Rotate refuses overwrite and rejects a tampered input with cleanup.
+    let out = run(&[
+        "assets",
+        "rotate",
+        enc_path.to_str().unwrap(),
+        "--output",
+        rotated_path.to_str().unwrap(),
+        "--old-key-file",
+        k2_path.to_str().unwrap(),
+        "--new-key-file",
+        k3_path.to_str().unwrap(),
+        "--aad",
+        "kr-aad",
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "rotate overwrite must be exit 2"
+    );
+    assert!(stderr(&out).contains("refusing to overwrite"));
+    let mut tampered = enc_bytes.clone();
+    let last = tampered.len() - 1;
+    tampered[last] ^= 0x01;
+    let tampered_path = tmp.path.join("tampered.enc");
+    fs::write(&tampered_path, &tampered).unwrap();
+    let tampered_out = tmp.path.join("tampered.rotated.enc");
+    let out = run(&[
+        "assets",
+        "rotate",
+        tampered_path.to_str().unwrap(),
+        "--output",
+        tampered_out.to_str().unwrap(),
+        "--old-key-file",
+        k2_path.to_str().unwrap(),
+        "--new-key-file",
+        k3_path.to_str().unwrap(),
+        "--aad",
+        "kr-aad",
+    ]);
+    assert_eq!(out.status.code(), Some(1), "tampered rotate must be exit 1");
+    assert!(stderr(&out).contains("authentication failed"));
+    assert!(!tampered_out.exists());
+
+    // Legacy envelope rotates to streaming under k3.
+    let legacy_rotated = tmp.path.join("legacy.rotated.enc");
+    let out = run(&[
+        "assets",
+        "rotate",
+        legacy_path.to_str().unwrap(),
+        "--output",
+        legacy_rotated.to_str().unwrap(),
+        "--old-key-file",
+        k1_path.to_str().unwrap(),
+        "--new-key-file",
+        k3_path.to_str().unwrap(),
+        "--aad",
+        "legacy-kr",
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "legacy rotate: {}",
+        stderr(&out)
+    );
+    let legacy_rotated_bytes = fs::read(&legacy_rotated).unwrap();
+    let (legacy_header, _) = parse_stream_header(&legacy_rotated_bytes);
+    assert_eq!(legacy_header["key_id"], k3_id);
+    let legacy_rotated_dec = tmp.path.join("legacy.rotated.dec");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        legacy_rotated.to_str().unwrap(),
+        "--output",
+        legacy_rotated_dec.to_str().unwrap(),
+        "--key-file",
+        k3_path.to_str().unwrap(),
+        "--aad",
+        "legacy-kr",
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "legacy rotated decrypt: {}",
+        stderr(&out)
+    );
+    assert_eq!(fs::read(&legacy_rotated_dec).unwrap(), legacy_plain);
+}

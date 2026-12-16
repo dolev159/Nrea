@@ -2,14 +2,15 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea-unreal-pak-adapter",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T15:53:23Z",
+  "generated_utc": "2026-12-16T18:26:15Z",
   "experimental": true,
   "root_label": "Game",
   "target_kind": "release-directory",
   "limits": {
     "maxArchives": 16,
+    "maxContainers": 16,
     "maxSearchDepth": 6,
     "maxEntries": 50000,
     "maxDirFiles": 5000,
@@ -18,15 +19,19 @@
     "maxTotalTextBytes": 2097152,
     "maxArchiveBytes": 268435456,
     "maxIndexBytes": 33554432,
-    "maxPathLength": 512
+    "maxPathLength": 512,
+    "maxIostoreBytes": 536870912,
+    "maxIostoreReadBytes": 16777216,
+    "maxChunks": 200000,
+    "maxCompressionBlocks": 2000000
   },
   "files": {
-    "files_found": 12,
+    "files_found": 14,
     "files_scanned": 11,
     "files_truncated": false,
     "text": {
       "files_scanned": 7,
-      "bytes_scanned": 1186,
+      "bytes_scanned": 1219,
       "skipped_size_limit": 0,
       "skipped_file_budget": 0,
       "skipped_byte_budget": 0,
@@ -63,6 +68,41 @@
       }
     }
   ],
+  "containers_found": 1,
+  "containers_scanned": 1,
+  "containers_truncated": false,
+  "containers": [
+    {
+      "path": "Content/Paks/Game-Windows.utoc",
+      "bytes": 520,
+      "sha256": "d61bef2d262a99f04429b71f4c4a555a795f81d65be4f90344be98af15785eff",
+      "utoc_version": 8,
+      "header_size": 144,
+      "container_id": "1122334455667788",
+      "encryption_key_guid": "00112233445566778899aabbccddeeff",
+      "container_flags_raw": 9,
+      "compressed": true,
+      "encrypted": false,
+      "signed": false,
+      "indexed": true,
+      "on_demand": false,
+      "patch": false,
+      "encryption_method": "none",
+      "encryption_status": "unencrypted",
+      "chunk_count": 4,
+      "compression_block_count": 4,
+      "compression_block_size": 65536,
+      "compression_methods": [
+        "Oodle"
+      ],
+      "directory_index_bytes": 64,
+      "partition_count": 1,
+      "partition_size": 116,
+      "ucas_path": "Content/Paks/Game-Windows.ucas",
+      "ucas_present": true,
+      "ucas_bytes": 116
+    }
+  ],
   "findings": [
     {
       "id": "NREA-PAK-001:Binaries/Win64/Game.pdb",
@@ -72,7 +112,7 @@
       "category": "debug-symbol-exposure",
       "path": "Binaries/Win64/Game.pdb",
       "origin": "nrea-unreal-pak-adapter",
-      "evidence": "Entry matches debug-symbol policy (128-byte file). Debug symbols make reverse engineering and crash analysis easier.",
+      "evidence": "Entry matches debug-symbol policy (130-byte file). Debug symbols make reverse engineering and crash analysis easier.",
       "remediation": "Do not ship .pdb/.debug/.sym symbol files in the release tree or inside .pak archives. Archive symbols privately for crash symbolication."
     },
     {
@@ -83,7 +123,7 @@
       "category": "config-exposure",
       "path": "Config/DefaultEditor.ini",
       "origin": "nrea-unreal-pak-adapter",
-      "evidence": "Entry matches Config/DefaultEditor*.ini policy (142-byte file). Development configuration and project descriptors can leak internal endpoints, flags, or structure.",
+      "evidence": "Entry matches Config/DefaultEditor*.ini policy (145-byte file). Development configuration and project descriptors can leak internal endpoints, flags, or structure.",
       "remediation": "Remove .env, editor/dev configs and .uproject files from the shipped release and .pak; ship only production runtime configuration with no secrets."
     },
     {
@@ -94,7 +134,7 @@
       "category": "config-exposure",
       "path": "Config/local.env",
       "origin": "nrea-unreal-pak-adapter",
-      "evidence": "Entry matches .env policy (194-byte file). Development configuration and project descriptors can leak internal endpoints, flags, or structure.",
+      "evidence": "Entry matches .env policy (197-byte file). Development configuration and project descriptors can leak internal endpoints, flags, or structure.",
       "remediation": "Remove .env, editor/dev configs and .uproject files from the shipped release and .pak; ship only production runtime configuration with no secrets."
     },
     {
@@ -186,6 +226,17 @@
       "remediation": "Remove C/C++ sources and headers before packaging or packing into .pak; ship compiled binaries only."
     },
     {
+      "id": "NREA-IOSTORE-001:Content/Paks/Game-Windows.utoc",
+      "rule_id": "NREA-IOSTORE-001",
+      "title": "Unencrypted Unreal IoStore container",
+      "severity": "medium",
+      "category": "container-exposure",
+      "path": "Content/Paks/Game-Windows.utoc",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "IoStore .utoc version 8 declares 4 chunk(s), 4 compression block(s), compression method(s): Oodle; the ContainerFlags Encrypted bit is not set, so paired .ucas chunk data can be read without a decryption key. Chunk contents were not extracted or inspected.",
+      "remediation": "Enable IoStore container encryption/signing where appropriate, ship only client-safe content, and keep authoritative logic and secrets on a server you control; a key shipped to clients is not secrecy."
+    },
+    {
       "id": "NREA-PAK-007:docs/dev-notes.md",
       "rule_id": "NREA-PAK-007",
       "title": "Internal developer notes shipped",
@@ -193,7 +244,7 @@
       "category": "documentation-exposure",
       "path": "docs/dev-notes.md",
       "origin": "nrea-unreal-pak-adapter",
-      "evidence": "Internal developer notes present (217-byte file); design notes reveal business rules to human and AI analysts.",
+      "evidence": "Internal developer notes present (223-byte file); design notes reveal business rules to human and AI analysts.",
       "remediation": "Keep internal notes in the private repository and exclude them from the release and .pak archives."
     },
     {
@@ -215,7 +266,7 @@
       "category": "config-exposure",
       "path": "Game.uproject",
       "origin": "nrea-unreal-pak-adapter",
-      "evidence": "Entry matches .uproject policy (273-byte file). Development configuration and project descriptors can leak internal endpoints, flags, or structure.",
+      "evidence": "Entry matches .uproject policy (286-byte file). Development configuration and project descriptors can leak internal endpoints, flags, or structure.",
       "remediation": "Remove .env, editor/dev configs and .uproject files from the shipped release and .pak; ship only production runtime configuration with no secrets."
     },
     {
@@ -248,7 +299,7 @@
       "category": "staging-exposure",
       "path": "Saved/Logs/Game.log",
       "origin": "nrea-unreal-pak-adapter",
-      "evidence": "Path includes an Unreal staging/development directory (Intermediate, Saved, or DerivedDataCache) (136-byte file).",
+      "evidence": "Path includes an Unreal staging/development directory (Intermediate, Saved, or DerivedDataCache) (139-byte file).",
       "remediation": "Package with UnrealPak/Project Launcher from a clean staging directory; exclude Intermediate, Saved, DerivedDataCache and Build artifacts from the release."
     },
     {
@@ -270,17 +321,17 @@
       "category": "source-exposure",
       "path": "Source/Game/Inventory.cpp",
       "origin": "nrea-unreal-pak-adapter",
-      "evidence": "Entry matches shipped C/C++ source policy (241-byte file).",
+      "evidence": "Entry matches shipped C/C++ source policy (249-byte file).",
       "remediation": "Remove C/C++ sources and headers before packaging or packing into .pak; ship compiled binaries only."
     }
   ],
   "summary": {
     "critical": 0,
     "high": 9,
-    "medium": 5,
+    "medium": 6,
     "low": 0,
     "info": 5,
-    "total": 19
+    "total": 20
   },
   "notes": []
 }

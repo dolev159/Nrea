@@ -1,0 +1,23 @@
+Γ£פ isDexEntry recognizes classes*.dex entries only (1.8252ms)
+Γ£פ parseDexBuffer reads debug, source and path metadata from the debug fixture (5.5974ms)
+Γ£פ stripped DEX has no debug, source or absolute-path metadata (1.1287ms)
+Γ£פ DEX 040 is accepted and DEX 041 container fails closed (2.308ms)
+Γ£פ corrupt, truncated, bad-magic and reverse-endian DEX fail closed (2.5872ms)
+Γ£פ DEX bounds reject huge counts, offsets, sections and truncated items (2.8533ms)
+Γ£פ DEX parser caps are enforced and bounded scans report limited reasons (1.6214ms)
+Γ£פ source file names and absolute paths are sanitized and redacted (0.9026ms)
+Γ£פ APK adapter reports DEX findings, multi-dex counters and capabilities (43.3128ms)
+Γ£פ APK adapter with stripped DEX only has no DEX findings (7.393ms)
+Γ£פ APK adapter fails closed on corrupt, truncated and unsupported DEX entries (22.002ms)
+Γ£פ APK adapter DEX limits bound coverage and report uninspected entries (13.5636ms)
+Γ£פ DEX report hygiene redacts dynamic Windows paths and keeps evidence local-path free (5.3676ms)
+Γ£פ DEX CLI exit codes and JSON report hygiene (1782.5528ms)
+Γ£פ temporary DEX test directories are cleaned up (0.5929ms)
+Γה╣ tests 15
+Γה╣ suites 0
+Γה╣ pass 15
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 2014.1872

@@ -596,12 +596,12 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
                 "No native PE/ELF/Mach-O binaries with recognized extensions (.exe/.dll/.sys/.so/.elf/.out/.dylib/.macho/.bundle/.o) present; bounded PE/ELF/Mach-O metadata inspection did not run for this release.".into()
             } else if native_truncated || native_incomplete {
                 format!(
-                    "Inspected {native_scanned} native binary/binaries ({}; {native_failures} could not be inspected) with {native_findings} native metadata finding(s); parser bounds or inconsistent metadata made native results incomplete. Headers, section tables, load commands, and debug-directory metadata only; binaries are not rewritten.",
+                    "Inspected {native_scanned} native binary/binaries ({}; {native_failures} could not be inspected) with {native_findings} native metadata finding(s); parser bounds or inconsistent metadata made native results incomplete. Headers, section tables, load commands, debug-directory metadata, PE export-directory names, and ELF .dynsym defined exports only; binaries are not rewritten.",
                     native_kind_summary(native_pe, native_elf, native_macho)
                 )
             } else {
                 format!(
-                    "Inspected {native_scanned} native binary/binaries ({}; {native_failures} could not be inspected) with {native_findings} native metadata finding(s). Headers, section tables, load commands, and debug-directory metadata only; binaries are not rewritten.",
+                    "Inspected {native_scanned} native binary/binaries ({}; {native_failures} could not be inspected) with {native_findings} native metadata finding(s). Headers, section tables, load commands, debug-directory metadata, PE export-directory names, and ELF .dynsym defined exports only; binaries are not rewritten.",
                     native_kind_summary(native_pe, native_elf, native_macho)
                 )
             },
@@ -637,13 +637,19 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             crate::godot::MAX_TOTAL_INSPECTED_BYTES / (1024 * 1024)
         ),
         format!(
-            "Native binary (PE/ELF) auditing is read-only and bounded (max {} MiB file, max {} PE sections, max {} ELF sections, max {} MiB ELF section-name table, {} PE debug-directory entries, {} byte CodeView/debuglink path reads); Mach-O metadata auditing is read-only and bounded (max {} load commands, max {} sections, max {} MiB load-command bytes, max {} fat slices). It inspects headers, section tables, PE debug-directory CodeView records, ELF .symtab/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, and does not detect packers or obfuscators. Extensionless native executables are not classified. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries produce no native findings but remain executable and analyzable; rebuild releases without debug info (see docs/native-hardening.md and docs/native-auditing.md).",
+            "Native binary (PE/ELF) auditing is read-only and bounded (max {} MiB file, max {} PE sections, max {} ELF sections, max {} MiB ELF section-name table, {} PE debug-directory entries, {} byte CodeView/debuglink path reads, max {} PE export names, max {} MiB PE export directory, {} byte export-name reads, max {} ELF .dynsym symbols, max {} MiB ELF .dynstr, max {} exported names reported); Mach-O metadata auditing is read-only and bounded (max {} load commands, max {} sections, max {} MiB load-command bytes, max {} fat slices). It inspects headers, section tables, PE debug-directory CodeView records, PE export-directory exported names, ELF .symtab/.dynsym/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, does not inspect the Mach-O exports trie, and does not detect packers or obfuscators. Extensionless native executables are not classified. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries with only undefined dynamic imports produce no native findings, while defined dynamic exports report Low advisories; stripped binaries remain executable and analyzable; rebuild releases without debug info and with a minimal exported API surface (see docs/native-hardening.md and docs/native-auditing.md).",
             crate::native::MAX_NATIVE_BYTES / (1024 * 1024),
             crate::native::MAX_PE_SECTIONS,
             crate::native::MAX_ELF_SECTIONS,
             crate::native::MAX_SHSTRTAB_BYTES / (1024 * 1024),
             crate::native::MAX_PE_DEBUG_ENTRIES,
             crate::native::MAX_DEBUG_DATA_READ_BYTES,
+            crate::native::MAX_PE_EXPORT_NAMES,
+            crate::native::MAX_PE_EXPORT_DIR_BYTES / (1024 * 1024),
+            crate::native::MAX_EXPORT_NAME_READ_BYTES,
+            crate::native::MAX_ELF_DYNSYM_SYMBOLS,
+            crate::native::MAX_ELF_DYNSTR_BYTES / (1024 * 1024),
+            crate::native::MAX_EXPORTED_NAMES_REPORTED,
             crate::native::MAX_MACHO_LOAD_COMMANDS,
             crate::native::MAX_MACHO_SECTIONS,
             crate::native::MAX_MACHO_LOAD_COMMAND_BYTES / (1024 * 1024),
@@ -715,11 +721,11 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
     }
     if native_truncated {
         limitations.push(
-            "Native binary inspection hit section, debug-directory, load-command, or string-table bounds; native findings may be incomplete."
+            "Native binary inspection hit section, debug-directory, load-command, export, or string-table bounds; native findings may be incomplete."
                 .into(),
         );
         notes.push(
-            "Native binary inspection was truncated by the built-in section/debug-directory/load-command/string-table limits."
+            "Native binary inspection was truncated by the built-in section/debug-directory/load-command/export/string-table limits."
                 .into(),
         );
     }
@@ -733,7 +739,7 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
     }
     if native_incomplete {
         limitations.push(
-            "Native binary inspection encountered inconsistent metadata, out-of-bounds sections or symbol ranges, unresolved names, or truncated debug records; native findings may be incomplete."
+            "Native binary inspection encountered inconsistent metadata, out-of-bounds sections/symbol/export ranges, unresolved names, or truncated debug records; native findings may be incomplete."
                 .into(),
         );
         notes.push(

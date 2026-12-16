@@ -1,6 +1,21 @@
 # NREA status — 2026-12-16 (UTC)
 
-## v0.4.0 released (cycle 7 merged to main `854923f`)
+## v0.4.0 released + cycle 8 (branch feat/protection-cycle8)
+- **v0.4.0 published & verified live**: tag commit `856ecdd` (cycles 6–7), release workflow
+  49871298506 green (preflight, Windows/Linux/macOS builds, publish); assets + SHA-256 verified by
+  `scripts/verify-release.ps1` (Windows smoke `nrea 0.4.0`); hashes in
+  `docs/release-verification.md`; https://github.com/dolev159/Nrea/releases/tag/v0.4.0 .
+- Cycle 8 (branch `feat/protection-cycle8`, verify-all 31 steps: 30 pass, 1 opt-in e2e skip):
+  Electron fuse-state auditing (12 tests, synthetic default-insecure 8 findings vs hardened 0);
+  Android DEX debug/source/path metadata auditing (15 tests, APK fixture 5,830 B/14 entries/2 DEX/
+  18 findings); Unreal IoStore `.utoc`/`.ucas` metadata auditing (19 adapter + 7 fixture tests,
+  20 findings); Asset Vault key IDs/keyring/chunk-to-chunk rotation (19 unit + 14 CLI tests,
+  streaming evidence); native PE export + ELF `.dynsym` export advisories (27 unit + 12 integration
+  tests, fixture self-test 13/13); AI Shield statistical reporting (exact Clopper-Pearson CIs,
+  denominators, required-trials table; 13 summarizer + 27 harness tests); Firecrawl deep research
+  and official Buildathon rules/submission guide integrated into docs.
+
+## v0.4.0 release line (cycle 7 merged to main `854923f`)
 - **v0.4.0 published**: cycle 7 merged to `main` (`854923f`), CI/secret-scan/dogfood green,
   Windows/Linux/macOS binaries + SHA-256 at
   https://github.com/dolev159/Nrea/releases/tag/v0.4.0 .

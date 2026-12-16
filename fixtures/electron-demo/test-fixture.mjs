@@ -24,6 +24,11 @@ import path from "node:path";
 import process from "node:process";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  FUSE_FIXTURE_SENTINEL,
+  FUSE_FIXTURE_SPECS,
+  buildSyntheticFuseBinary
+} from "./build-fuses.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..", "..");
@@ -180,4 +185,63 @@ test("rebuilding app-src reproduces the committed archive bytes", async () => {
     rmSync(tempDir, { recursive: true, force: true });
   }
   assert.equal(existsSync(tempDir), false, "temp rebuild directory was not removed");
+});
+
+test("committed synthetic fuse binaries match deterministic rebuild and are not real executables", () => {
+  assert.equal(FUSE_FIXTURE_SPECS.length, 2);
+  for (const spec of FUSE_FIXTURE_SPECS) {
+    const filePath = path.join(HERE, "resources", spec.file);
+    assert.equal(existsSync(filePath), true, `missing ${spec.file}; run build-fuses.mjs`);
+    const actual = readFileSync(filePath);
+    const expected = buildSyntheticFuseBinary(spec);
+    assert.equal(
+      actual.equals(expected),
+      true,
+      `${spec.file} is stale; run build-fuses.mjs`
+    );
+    const text = actual.toString("ascii");
+    assert.match(text, /^NREA SYNTHETIC ELECTRON FUSE FIXTURE - NOT A REAL EXECUTABLE\n/);
+    assert.ok(text.includes(`mode: ${spec.mode}\n`), spec.file);
+    assert.ok(
+      text.includes("This file is plain ASCII test data. It is not an Electron binary and cannot run."),
+      spec.file
+    );
+    assert.notEqual(actual.subarray(0, 2).toString("ascii"), "MZ");
+    assert.equal(actual[0], "N".charCodeAt(0));
+    assert.equal(text.includes(HERE), false);
+    assert.equal(text.includes(REPO_ROOT), false);
+    assert.equal(/[A-Za-z]:[\\/]/.test(text), false);
+  }
+});
+
+test("synthetic fuse binaries embed the official sentinel and expected fuse wires", () => {
+  const sentinel = Buffer.from(FUSE_FIXTURE_SENTINEL, "ascii");
+  assert.equal(sentinel.length, 32);
+  assert.equal(FUSE_FIXTURE_SENTINEL, "dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX");
+  for (const spec of FUSE_FIXTURE_SPECS) {
+    const actual = readFileSync(path.join(HERE, "resources", spec.file));
+    const first = actual.indexOf(sentinel);
+    assert.ok(first >= 0, spec.file);
+    assert.equal(actual.indexOf(sentinel, first + 1), -1, spec.file);
+    const version = actual[first + sentinel.length];
+    const length = actual[first + sentinel.length + 1];
+    const wire = actual
+      .subarray(first + sentinel.length + 2, first + sentinel.length + 2 + length)
+      .toString("ascii");
+    assert.equal(version, 1, spec.file);
+    assert.equal(length, 9, spec.file);
+    assert.equal(wire, spec.wire, spec.file);
+  }
+  const insecure = FUSE_FIXTURE_SPECS.find((spec) => spec.mode === "default-insecure");
+  const hardened = FUSE_FIXTURE_SPECS.find((spec) => spec.mode === "hardened");
+  assert.equal(insecure.wire, "101100011");
+  assert.equal(hardened.wire, "010011101");
+  const check = spawnSync(
+    process.execPath,
+    [path.join(HERE, "build-fuses.mjs"), "--check"],
+    { encoding: "utf8", windowsHide: true }
+  );
+  assert.equal(check.status, 0, check.stderr);
+  assert.match(check.stdout, /ok resources\/electron\.exe/);
+  assert.match(check.stdout, /ok resources\/electron-hardened\.exe/);
 });

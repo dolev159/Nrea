@@ -2,14 +2,14 @@
 
 ## Current status (verified live)
 
-- **Latest verified published release: v0.3.0.**
-  https://github.com/dolev159/Nrea/releases/tag/v0.3.0 — published 2026-12-16T16:07:29Z, tag
-  commit `ce950a2` (workspace version bumped to `0.3.0`); `ci` run 49841361603, `secret-scan`
-  run 49841361630 and `dogfood` green; release workflow run 49841739667 succeeded (preflight
-  green-CI gate, Windows/Linux/macOS builds, publish). Assets: `nrea-windows-x86_64.exe`,
-  `nrea-linux-x86_64`, `nrea-macos-x86_64` and a `.sha256` for each; verified with
-  `scripts/verify-release.ps1` and `scripts/verify-release.sh` (hashes in
-  `docs/release-verification.md`). Windows and Linux binaries smoke-tested (`nrea 0.3.0`).
+- **Latest verified published release: v0.4.0.**
+  https://github.com/dolev159/Nrea/releases/tag/v0.4.0 — tag commit `856ecdd` (workspace version
+  `0.4.0`, cycles 6–7); `ci` run 49846674127 and `secret-scan` 49846673991 green; release workflow
+  run 49871298506 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish).
+  Assets: three binaries + `.sha256`, verified with `scripts/verify-release.ps1` (Windows smoke
+  `nrea 0.4.0`) and `scripts/verify-release.sh` (checksums; Linux smoke skipped on Git Bash host);
+  hashes in `docs/release-verification.md`.
+- **Previous verified release: v0.3.0** (`ce950a2`, release workflow 49841739667).
 - **Previous releases:** **v0.2.0** (`0ea158e`, release workflow run 49838076975) and **v0.1.0**
   (`d9c475c`, release workflow run 49819283575), each with the same three binaries + checksums.
 - **Development branch after v0.3.0:** `feat/protection-cycle7` (cycle 6 merged to `main` at

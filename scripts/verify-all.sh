@@ -237,11 +237,13 @@ else
   }
 
   run_node_test "node test: integrations/electron/scan-asar.test.mjs" "integrations/electron/scan-asar.test.mjs"
+  run_node_test "node test: integrations/electron/scan-fuses.test.mjs" "integrations/electron/scan-fuses.test.mjs"
   run_node_test "node test: fixtures/electron-demo/test-fixture.mjs" "fixtures/electron-demo/test-fixture.mjs"
   run_node_test "node test: fixtures/server-isolation-demo/test.mjs" "fixtures/server-isolation-demo/test.mjs"
   run_node_test "node test: integrations/unreal/scan-unreal.test.mjs" "integrations/unreal/scan-unreal.test.mjs"
   run_node_test "node test: fixtures/unreal-demo/test-fixture.mjs" "fixtures/unreal-demo/test-fixture.mjs"
   run_node_test "node test: integrations/android/scan-apk.test.mjs" "integrations/android/scan-apk.test.mjs"
+  run_node_test "node test: integrations/android/scan-dex.test.mjs" "integrations/android/scan-dex.test.mjs"
   run_node_test "node test: fixtures/android-demo/test-fixture.mjs" "fixtures/android-demo/test-fixture.mjs"
   run_node_test "node test: integrations/python/scan-python.test.mjs" "integrations/python/scan-python.test.mjs"
   run_node_test "node test: integrations/ios/scan-ipa.test.mjs" "integrations/ios/scan-ipa.test.mjs"
@@ -277,7 +279,7 @@ fi
 # ------------------------------------------------------------------
 echo
 echo "=== End-to-end suites (optional, opt-in) ==="
-E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1 scripts/architecture-e2e.ps1 scripts/native-audit-e2e.ps1 scripts/macho-audit-e2e.ps1"
+E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1 scripts/architecture-e2e.ps1 scripts/native-audit-e2e.ps1 scripts/macho-audit-e2e.ps1 scripts/native-exports-e2e.ps1"
 if [ "$RUN_E2E" -ne 1 ]; then
   record_skip "e2e suites" "not run by default; pass --run-e2e to run sequentially: $E2E_SCRIPTS"
 else

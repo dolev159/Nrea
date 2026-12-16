@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.4.0"
+  },
+  "generated_utc": "2026-12-16T18:28:43Z",
+  "left_label": "baseline",
+  "right_label": "stripped",
+  "left_files": 2,
+  "right_files": 2,
+  "left_bytes": 2240,
+  "right_bytes": 2152,
+  "bytes_delta": -88,
+  "left_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 3,
+    "info": 0,
+    "total": 3
+  },
+  "right_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "info": 0,
+    "total": 1
+  },
+  "removed_files": [
+    "linux/native-exports-elf.so",
+    "win/native-exports-pe.dll"
+  ],
+  "added_files": [
+    "linux/native-exports-clean.so",
+    "win/native-exports-clean.dll"
+  ],
+  "changed_files": [],
+  "findings_resolved": 2,
+  "findings_remaining": 1,
+  "notes": [
+    "Comparison is based on file hashes and policy scan results; it does not prove functional equivalence. Run functional tests separately."
+  ]
+}

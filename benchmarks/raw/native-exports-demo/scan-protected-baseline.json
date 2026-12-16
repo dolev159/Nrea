@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.4.0"
+  },
+  "generated_utc": "2026-12-16T18:28:43Z",
+  "root_label": "protected-baseline",
+  "profile": "standard",
+  "policy_name": "nrea-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 4,
+  "directories_scanned": 3,
+  "total_bytes": 4108,
+  "findings": [
+    {
+      "id": "NREA-NATIVE-007:linux/native-exports-elf.so",
+      "rule_id": "NREA-NATIVE-007",
+      "title": "ELF dynamic symbol table exposes defined exported symbol names",
+      "severity": "low",
+      "category": "debug-symbol-exposure",
+      "path": "linux/native-exports-elf.so",
+      "origin": "builtin-scanner",
+      "evidence": "ELF section '.dynsym' declares 4 dynamic symbol(s), of which 3 defined exported symbol(s) (global/weak, non-UND) are named: 'DemoPricingEngine', 'ComputeQuote', 'SeatRateLookup'. Exported symbol names expose internal function/API naming and ease reverse engineering; this is advisory metadata, not a secret.",
+      "remediation": "Limit exported symbol names to the intentional public API surface: on PE export only public functions (for example with a module-definition `.def` file or explicit `__declspec(dllexport)`) and avoid exporting internal helpers; on ELF compile with `-fvisibility=hidden` and mark only public API as `visibility(\"default\")`, then strip unneeded metadata. Exported names are advisory metadata, not secrets; see docs/native-hardening.md and docs/native-auditing.md."
+    },
+    {
+      "id": "NREA-NATIVE-006:win/native-exports-pe.dll",
+      "rule_id": "NREA-NATIVE-006",
+      "title": "PE export directory exposes exported symbol names",
+      "severity": "low",
+      "category": "debug-symbol-exposure",
+      "path": "win/native-exports-pe.dll",
+      "origin": "builtin-scanner",
+      "evidence": "PE export directory 'demo-pricing.dll' declares 3 exported name(s) (ordinal base 1, 3 exported function(s)): 'DemoPricingEngine', 'ComputeQuote', 'InternalSeatRate'. Exported symbol names expose internal function/API naming and ease reverse engineering; this is advisory metadata, not a secret.",
+      "remediation": "Limit exported symbol names to the intentional public API surface: on PE export only public functions (for example with a module-definition `.def` file or explicit `__declspec(dllexport)`) and avoid exporting internal helpers; on ELF compile with `-fvisibility=hidden` and mark only public API as `visibility(\"default\")`, then strip unneeded metadata. Exported names are advisory metadata, not secrets; see docs/native-hardening.md and docs/native-auditing.md."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 2,
+    "info": 0,
+    "total": 2
+  },
+  "assets": [
+    {
+      "path": "linux/native-exports-elf.so",
+      "sensitivity": "unknown",
+      "size": 704,
+      "sha256": "9910a5e4cab21a524e9f01828871ace8923979b21ffd000b019dc9835dc07149",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "win/native-exports-pe.dll",
+      "sensitivity": "unknown",
+      "size": 1536,
+      "sha256": "26e90c306be82ea7a8128e9bf025349a2627ebf00abd13f1144fc11305af8574",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 4 files (4108 bytes) with 2 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 2 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "No .jar/.war archives present; entry-level Java archive inspection did not run for this release."
+    },
+    {
+      "id": "godot-pck-auditing",
+      "name": "Godot PCK archive auditing",
+      "status": "supported",
+      "detail": "No .pck archives present; Godot PCK entry-level inspection did not run for this release."
+    },
+    {
+      "id": "native-binary-metadata",
+      "name": "Native binary (PE/ELF/Mach-O) metadata auditing",
+      "status": "supported",
+      "detail": "Inspected 2 native binary/binaries (1 PE, 1 ELF; 0 could not be inspected) with 2 native metadata finding(s). Headers, section tables, load commands, debug-directory metadata, PE export-directory names, and ELF .dynsym defined exports only; binaries are not rewritten."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+    "Godot PCK (.pck) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4096 byte entry paths, 4 MiB per entry, 32 MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files.",
+    "Native binary (PE/ELF) auditing is read-only and bounded (max 256 MiB file, max 96 PE sections, max 4096 ELF sections, max 4 MiB ELF section-name table, 64 PE debug-directory entries, 4096 byte CodeView/debuglink path reads, max 10000 PE export names, max 4 MiB PE export directory, 256 byte export-name reads, max 20000 ELF .dynsym symbols, max 4 MiB ELF .dynstr, max 64 exported names reported); Mach-O metadata auditing is read-only and bounded (max 4096 load commands, max 4096 sections, max 4 MiB load-command bytes, max 32 fat slices). It inspects headers, section tables, PE debug-directory CodeView records, PE export-directory exported names, ELF .symtab/.dynsym/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, does not inspect the Mach-O exports trie, and does not detect packers or obfuscators. Extensionless native executables are not classified. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries with only undefined dynamic imports produce no native findings, while defined dynamic exports report Low advisories; stripped binaries remain executable and analyzable; rebuild releases without debug info and with a minimal exported API surface (see docs/native-hardening.md and docs/native-auditing.md)."
+  ]
+}

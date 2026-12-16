@@ -1,0 +1,20 @@
+Γ£פ fixture release: default-insecure binary findings and hardened binary clean (25.6749ms)
+Γ£פ scanning a single hardened binary is a clean binary-target report (2.3788ms)
+Γ£פ report shape, fuse schema defaults, and summary helpers (2.0579ms)
+Γ£פ CLI writes JSON, gates on --fail-on, and handles usage errors (1185.1758ms)
+Γ£פ sentinel missing: Electron candidate is uninspected, non-Electron is a note, empty dir is a note (96.5408ms)
+Γ£פ truncated, zero-length, and unsupported fuse wires are flagged (103.4413ms)
+Γ£פ unknown fuse states, short wires, extra slots, and removed states (14.1384ms)
+Γ£פ multiple sentinel copies and maxSentinels bounds (22.5287ms)
+Γ£פ sentinel search detects copies across small chunk boundaries (16.2913ms)
+Γ£פ binary size, binary count, search depth, and wire length bounds are enforced (12.4643ms)
+Γ£פ report paths stay relative and sanitized for nested and traversal targets (99.0667ms)
+Γ£פ temporary test directories are cleaned up (0.8446ms)
+Γה╣ tests 12
+Γה╣ suites 0
+Γה╣ pass 12
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 1683.4504

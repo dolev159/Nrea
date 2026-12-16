@@ -2,12 +2,26 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea-android-apk-adapter",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T16:05:56Z",
+  "generated_utc": "2026-12-16T18:26:01Z",
   "experimental": true,
   "root_label": "release",
   "target_kind": "release-directory",
+  "capabilities": [
+    {
+      "id": "android-apk-archive-audit",
+      "name": "Android APK/AAB archive exposure audit",
+      "status": "experimental",
+      "detail": "Bounded classic-ZIP central-directory, manifest (AXML/plain XML), text and native metadata checks in memory; no extraction to disk, execution or rewriting."
+    },
+    {
+      "id": "android-dex-metadata",
+      "name": "Android DEX metadata audit",
+      "status": "experimental",
+      "detail": "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
+    }
+  ],
   "limits": {
     "maxArchives": 16,
     "maxSearchDepth": 4,
@@ -21,7 +35,16 @@
     "maxManifestBytes": 2097152,
     "maxArchiveBytes": 268435456,
     "maxCentralDirectoryBytes": 67108864,
-    "maxPathLength": 512
+    "maxPathLength": 512,
+    "maxDexFiles": 32,
+    "maxDexBytes": 67108864,
+    "maxDexStrings": 200000,
+    "maxDexTypes": 200000,
+    "maxDexClasses": 100000,
+    "maxDexMethods": 500000,
+    "maxDexStringBytes": 4096,
+    "maxDexTotalStringBytes": 4194304,
+    "maxDexReportedItems": 16
   },
   "archives_found": 1,
   "archives_scanned": 1,
@@ -29,10 +52,10 @@
   "archives": [
     {
       "path": "nrea-android-demo.apk",
-      "bytes": 4713,
-      "sha256": "0b6aeda17b3e2488618feb6e89aa3eb295f097263a7bc707bac8bae7b050748b",
-      "entries_total": 13,
-      "entries_scanned": 13,
+      "bytes": 5830,
+      "sha256": "14d0f53c7dee23f3035e60563310660771b1a973b08bcbe3e02f36368a3d9d5b",
+      "entries_total": 14,
+      "entries_scanned": 14,
       "entries_truncated": false,
       "entries_encrypted": 0,
       "entries_unsupported_compression": 0,
@@ -58,6 +81,85 @@
           }
         ],
         "exported_components_truncated": false
+      },
+      "dex": {
+        "present": true,
+        "multi_dex": true,
+        "files_total": 2,
+        "files_scanned": 2,
+        "files_uninspected": 0,
+        "files_truncated": false,
+        "parse_errors": 0,
+        "classes": 3,
+        "methods": 4,
+        "methods_with_code": 4,
+        "methods_with_debug_info": 3,
+        "source_file_classes": 2,
+        "absolute_path_count": 1,
+        "kotlin_metadata_files": 1,
+        "files": [
+          {
+            "path": "classes.dex",
+            "bytes": 728,
+            "parsed": true,
+            "error": null,
+            "version": "035",
+            "file_size": 728,
+            "checksum_valid": true,
+            "signature_valid": true,
+            "map_list_entries": 11,
+            "string_count": 11,
+            "strings_scanned": 11,
+            "strings_skipped_oversized": 0,
+            "type_count": 4,
+            "class_count": 2,
+            "method_count": 3,
+            "methods_with_code": 3,
+            "methods_with_debug_info": 3,
+            "source_file_classes": 2,
+            "source_files": [
+              "LicenseGate.kt",
+              "PricingEngine.kt"
+            ],
+            "source_files_truncated": false,
+            "absolute_path_count": 1,
+            "absolute_paths": [
+              "<abs>/.../PricingEngine.kt"
+            ],
+            "absolute_paths_truncated": false,
+            "kotlin_metadata": true,
+            "limited_reasons": [],
+            "complete": true
+          },
+          {
+            "path": "classes2.dex",
+            "bytes": 416,
+            "parsed": true,
+            "error": null,
+            "version": "035",
+            "file_size": 416,
+            "checksum_valid": true,
+            "signature_valid": true,
+            "map_list_entries": 10,
+            "string_count": 4,
+            "strings_scanned": 4,
+            "strings_skipped_oversized": 0,
+            "type_count": 3,
+            "class_count": 1,
+            "method_count": 1,
+            "methods_with_code": 1,
+            "methods_with_debug_info": 0,
+            "source_file_classes": 0,
+            "source_files": [],
+            "source_files_truncated": false,
+            "absolute_path_count": 0,
+            "absolute_paths": [],
+            "absolute_paths_truncated": false,
+            "kotlin_metadata": false,
+            "limited_reasons": [],
+            "complete": true
+          }
+        ]
       },
       "native_libs": {
         "count": 1,
@@ -243,6 +345,39 @@
       "remediation": "Do not ship source maps inside the APK. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service."
     },
     {
+      "id": "NREA-DEX-001:nrea-android-demo.apk!classes.dex",
+      "rule_id": "NREA-DEX-001",
+      "title": "DEX retains debug info (debug_info_item) for methods with code",
+      "severity": "medium",
+      "category": "debug-metadata-exposure",
+      "path": "nrea-android-demo.apk!classes.dex",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "3 of 3 method(s) with code retain debug_info (classes=2, methods=3, strings=11). Debug info carries line tables and source positions that ease analysis.",
+      "remediation": "Strip debug metadata in release builds with R8/ProGuard debug options (for example -g:none, and avoid -keepattributes SourceFile,LineNumberTable,LocalVariable* unless required for crash retracing), then verify the release DEX with this adapter."
+    },
+    {
+      "id": "NREA-DEX-002:nrea-android-demo.apk!classes.dex",
+      "rule_id": "NREA-DEX-002",
+      "title": "DEX class definitions retain source file metadata (source_file_idx)",
+      "severity": "medium",
+      "category": "source-metadata-exposure",
+      "path": "nrea-android-demo.apk!classes.dex",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "2 class definition(s) carry source_file_idx; sanitized source file names observed: LicenseGate.kt, PricingEngine.kt.",
+      "remediation": "Strip source file attributes in release builds (R8/ProGuard -g:none or omit SourceFile from -keepattributes) unless crash retracing requires them; upload R8 mapping files privately to Play Console / crash reporting."
+    },
+    {
+      "id": "NREA-DEX-003:nrea-android-demo.apk!classes.dex",
+      "rule_id": "NREA-DEX-003",
+      "title": "Absolute source/build path embedded in DEX string table",
+      "severity": "high",
+      "category": "build-path-exposure",
+      "path": "nrea-android-demo.apk!classes.dex",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "1 DEX string-table entry(ies) match absolute source/build path patterns; redacted examples: <abs>/.../PricingEngine.kt. Full paths are never reported.",
+      "remediation": "Keep build-machine paths out of release DEX strings (avoid embedding absolute source paths in constants or debug extensions, normalize build paths in CI, strip debug metadata with R8/ProGuard -g:none, and verify the release DEX)."
+    },
+    {
       "id": "NREA-APK-003:nrea-android-demo.apk!proguard/mapping.txt",
       "rule_id": "NREA-APK-003",
       "title": "ProGuard/R8 deobfuscation mapping shipped inside APK archive",
@@ -256,11 +391,13 @@
   ],
   "summary": {
     "critical": 0,
-    "high": 6,
-    "medium": 5,
+    "high": 7,
+    "medium": 7,
     "low": 0,
     "info": 4,
-    "total": 15
+    "total": 18
   },
-  "notes": []
+  "notes": [
+    "archive nrea-android-demo.apk: multi-dex archive with 2 classes*.dex entries (scanned=2, uninspected=0, parse_errors=0)"
+  ]
 }

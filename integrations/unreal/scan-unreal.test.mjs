@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import {
   COMPRESSION_NAMES,
   PAK_MAGIC,
+  buildIostorePair,
   buildPakBuffer
 } from "../../fixtures/unreal-demo/build-pak.mjs";
 import {
@@ -42,6 +43,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..", "..");
 const FIXTURE_GAME = path.join(REPO_ROOT, "fixtures", "unreal-demo", "release", "Game");
 const FIXTURE_PAK = path.join(FIXTURE_GAME, "Content", "Paks", "Game-Windows.pak");
+const FIXTURE_UTOC = path.join(FIXTURE_GAME, "Content", "Paks", "Game-Windows.utoc");
 const SCAN_SCRIPT = path.join(HERE, "scan-unreal.mjs");
 const MARKER = "DEMO_ONLY_NOT_A_REAL_SECRET_0000";
 
@@ -66,6 +68,17 @@ function writePak(root, relOut, entries, options = {}) {
   const out = path.join(root, ...relOut.split("/"));
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(out, buildPakBuffer(entries, options));
+  return out;
+}
+
+function writeIostore(root, relOut, options = {}) {
+  const pair = buildIostorePair(options);
+  const out = path.join(root, ...relOut.split("/"));
+  mkdirSync(path.dirname(out), { recursive: true });
+  writeFileSync(out, options.utocOverride ?? pair.utoc);
+  if (!options.noUcas) {
+    writeFileSync(out.replace(/\.utoc$/i, ".ucas"), options.ucasOverride ?? pair.ucas);
+  }
   return out;
 }
 
@@ -463,11 +476,22 @@ test("fixture release directory reports expected pak and loose-file findings", a
     "Saved/Logs/Game.log",
     "docs/dev-notes.md"
   ]);
+  assert.deepEqual(byRule("NREA-IOSTORE-001"), ["Content/Paks/Game-Windows.utoc"]);
+  assert.deepEqual(byRule("NREA-IOSTORE-002"), []);
+  assert.deepEqual(byRule("NREA-IOSTORE-003"), []);
+  assert.equal(report.containers_found, 1);
+  assert.equal(report.containers_scanned, 1);
+  assert.equal(report.containers_truncated, false);
+  assert.equal(report.containers[0].path, "Content/Paks/Game-Windows.utoc");
+  assert.equal(report.containers[0].utoc_version, 8);
+  assert.equal(report.containers[0].encryption_status, "unencrypted");
+  assert.equal(report.containers[0].ucas_present, true);
+  assert.deepEqual(report.containers[0].compression_methods, ["Oodle"]);
 
-  assert.deepEqual(report.summary, { critical: 0, high: 9, medium: 5, low: 0, info: 5, total: 19 });
+  assert.deepEqual(report.summary, { critical: 0, high: 9, medium: 6, low: 0, info: 5, total: 20 });
   assert.equal(countAtOrAbove(report.findings, "high"), 9);
   assert.equal(countAtOrAbove(report.findings, "critical"), 0);
-  assert.equal(countAtOrAbove(report.findings, "info"), 19);
+  assert.equal(countAtOrAbove(report.findings, "info"), 20);
   assert.equal(countAtOrAbove(report.findings, "none"), 0);
   for (const finding of report.findings) {
     assert.equal(finding.origin, "nrea-unreal-pak-adapter");
@@ -935,12 +959,15 @@ test("CLI writes JSON, gates on --fail-on, and handles usage errors", (t) => {
     { encoding: "utf8", windowsHide: true }
   );
   assert.equal(gated.status, 1, gated.stderr);
-  assert.match(gated.stdout, /1\/1 archive\(s\), 11 loose file\(s\), 19 finding\(s\)/);
+  assert.match(
+    gated.stdout,
+    /1\/1 archive\(s\), 1\/1 container\(s\), 11 loose file\(s\), 20 finding\(s\)/
+  );
   assert.match(gated.stderr, /at or above severity "high"/);
   assert.equal(existsSync(reportPath), true);
   const reportText = readFileSync(reportPath, "utf8");
   const report = JSON.parse(reportText);
-  assert.equal(report.summary.total, 19);
+  assert.equal(report.summary.total, 20);
   assert.equal(/C:[\\/]+Users/i.test(reportText), false);
   assert.equal(reportText.includes(REPO_ROOT), false);
   assert.equal(reportText.includes(REPO_ROOT.replace(/\\/g, "\\\\")), false);
@@ -952,7 +979,7 @@ test("CLI writes JSON, gates on --fail-on, and handles usage errors", (t) => {
     { encoding: "utf8", windowsHide: true }
   );
   assert.equal(criticalOnly.status, 0, criticalOnly.stderr);
-  assert.match(criticalOnly.stdout, /19 finding\(s\)/);
+  assert.match(criticalOnly.stdout, /20 finding\(s\)/);
 
   const noneThreshold = spawnSync(
     process.execPath,
@@ -1025,6 +1052,393 @@ test("directory, depth and archive-count bounds are enforced", async (t) => {
   assert.equal(shallow.archives_scanned, 0);
   assert.ok(shallow.notes.some((note) => note.includes("no .pak archives found")));
   assert.equal(shallow.files.files_scanned, 0); // loose files live under subdirectories
+});
+
+test("IoStore single .utoc scan reports unencrypted advisory, ucas pairing and CLI gates", async (t) => {
+  const tempRoot = makeTemp(t);
+  const report = await scanRelease(FIXTURE_UTOC);
+  assert.equal(report.target_kind, "iostore-container");
+  assert.equal(report.root_label, "Game-Windows.utoc");
+  assert.equal(report.files.files_found, 0);
+  assert.equal(report.archives_found, 0);
+  assert.equal(report.containers_found, 1);
+  assert.equal(report.containers_scanned, 1);
+  assert.equal(report.containers_truncated, false);
+  const container = report.containers[0];
+  assert.equal(container.path, "Game-Windows.utoc");
+  assert.equal(container.utoc_version, 8);
+  assert.equal(container.header_size, 144);
+  assert.equal(container.encryption_status, "unencrypted");
+  assert.equal(container.encryption_method, "none");
+  assert.equal(container.chunk_count, 4);
+  assert.equal(container.compression_block_count, 4);
+  assert.equal(container.compression_block_size, 65536);
+  assert.deepEqual(container.compression_methods, ["Oodle"]);
+  assert.equal(container.ucas_path, "Game-Windows.ucas");
+  assert.equal(container.ucas_present, true);
+  assert.equal(container.ucas_bytes, 116);
+  assert.equal(container.error, undefined);
+  assert.match(container.sha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(report.summary, { critical: 0, high: 0, medium: 1, low: 0, info: 0, total: 1 });
+  const findings = report.findings.filter((finding) => finding.rule_id === "NREA-IOSTORE-001");
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].severity, "medium");
+  assert.equal(findings[0].path, "Game-Windows.utoc");
+  assert.equal(findings[0].origin, "nrea-unreal-pak-adapter");
+  assert.match(findings[0].evidence, /not set/);
+  assert.match(findings[0].evidence, /not extracted or inspected/);
+  assert.equal(report.findings.filter((f) => f.rule_id === "NREA-IOSTORE-002").length, 0);
+  assert.equal(report.findings.filter((f) => f.rule_id === "NREA-IOSTORE-003").length, 0);
+
+  const jsonPath = path.join(tempRoot, "utoc-report.json");
+  const highGate = spawnSync(
+    process.execPath,
+    [SCAN_SCRIPT, FIXTURE_UTOC, "--json", jsonPath, "--fail-on", "high"],
+    { encoding: "utf8", windowsHide: true }
+  );
+  assert.equal(highGate.status, 0, highGate.stderr);
+  assert.match(highGate.stdout, /1\/1 container\(s\)/);
+  assert.match(highGate.stdout, /1 finding\(s\)/);
+  const written = readFileSync(jsonPath, "utf8");
+  assert.equal(written.includes(tempRoot), false);
+  assert.equal(written.includes(REPO_ROOT), false);
+  assert.equal(/[A-Za-z]:[\\/]/.test(written), false);
+  assert.equal(/C:[\\/]+Users/i.test(written), false);
+
+  const mediumGate = spawnSync(
+    process.execPath,
+    [SCAN_SCRIPT, FIXTURE_UTOC, "--fail-on", "medium"],
+    { encoding: "utf8", windowsHide: true }
+  );
+  assert.equal(mediumGate.status, 1, mediumGate.stderr);
+  assert.match(mediumGate.stderr, /at or above severity "medium"/);
+});
+
+test("IoStore encrypted-marked and unknown-status containers are informational, not clean", async (t) => {
+  const tempRoot = makeTemp(t);
+  const releaseDir = path.join(tempRoot, "release");
+  writeIostore(releaseDir, "Content/Paks/v8-encrypted.utoc", { version: 8, encrypted: true });
+  writeIostore(releaseDir, "Content/Paks/v10-encrypted.utoc", {
+    version: 10,
+    encrypted: true,
+    encryptionMethod: 1
+  });
+  writeIostore(releaseDir, "Content/Paks/v11-encrypted.utoc", {
+    version: 11,
+    encrypted: true,
+    encryptionMethod: 1
+  });
+  writeIostore(releaseDir, "Content/Paks/v10-unknown-flag-mismatch.utoc", {
+    version: 10,
+    encrypted: true,
+    encryptionMethod: 0
+  });
+  writeIostore(releaseDir, "Content/Paks/v10-unknown-method-mismatch.utoc", {
+    version: 10,
+    encrypted: false,
+    encryptionMethod: 1
+  });
+  writeIostore(releaseDir, "Content/Paks/missing-ucas.utoc", { noUcas: true });
+
+  const report = await scanRelease(releaseDir);
+  assert.equal(report.containers_found, 6);
+  assert.equal(report.containers_scanned, 6);
+  const byPath = new Map(report.containers.map((item) => [item.path, item]));
+  assert.equal(byPath.get("Content/Paks/v8-encrypted.utoc").encryption_status, "encrypted");
+  assert.equal(byPath.get("Content/Paks/v8-encrypted.utoc").encryption_method, "aes");
+  assert.equal(byPath.get("Content/Paks/v10-encrypted.utoc").encryption_status, "encrypted");
+  assert.equal(byPath.get("Content/Paks/v11-encrypted.utoc").encryption_status, "encrypted");
+  assert.equal(
+    byPath.get("Content/Paks/v10-unknown-flag-mismatch.utoc").encryption_status,
+    "unknown"
+  );
+  assert.equal(
+    byPath.get("Content/Paks/v10-unknown-method-mismatch.utoc").encryption_status,
+    "unknown"
+  );
+  assert.equal(byPath.get("Content/Paks/missing-ucas.utoc").ucas_present, false);
+  assert.equal(byPath.get("Content/Paks/missing-ucas.utoc").ucas_path, "Content/Paks/missing-ucas.ucas");
+
+  const encryptedFindings = report.findings.filter((f) => f.rule_id === "NREA-IOSTORE-002");
+  assert.equal(encryptedFindings.length, 5);
+  for (const finding of encryptedFindings) {
+    assert.equal(finding.severity, "info");
+  }
+  const titles = new Map(encryptedFindings.map((f) => [f.path, f.title]));
+  assert.equal(
+    titles.get("Content/Paks/v8-encrypted.utoc"),
+    "Encrypted Unreal IoStore container"
+  );
+  assert.equal(
+    titles.get("Content/Paks/v10-unknown-flag-mismatch.utoc"),
+    "Unreal IoStore container encryption status unknown"
+  );
+  assert.equal(
+    titles.get("Content/Paks/v10-unknown-method-mismatch.utoc"),
+    "Unreal IoStore container encryption status unknown"
+  );
+  // The missing-.ucas container is unencrypted, so it gets the advisory only.
+  const unencryptedFindings = report.findings.filter((f) => f.rule_id === "NREA-IOSTORE-001");
+  assert.equal(unencryptedFindings.length, 1);
+  assert.equal(unencryptedFindings[0].path, "Content/Paks/missing-ucas.utoc");
+  assert.equal(report.findings.filter((f) => f.rule_id === "NREA-IOSTORE-003").length, 0);
+  assert.ok(
+    report.notes.some(
+      (note) =>
+        note.includes("Content/Paks/missing-ucas.utoc") &&
+        note.includes("paired .ucas not found")
+    )
+  );
+  assert.ok(report.notes.some((note) => note.includes("not decrypted or inspected")));
+  assert.ok(report.notes.some((note) => note.includes("encryption status could not be determined")));
+  assert.equal(JSON.stringify(report).includes(tempRoot), false);
+
+  const runHigh = spawnSync(process.execPath, [SCAN_SCRIPT, releaseDir, "--fail-on", "high"], {
+    encoding: "utf8",
+    windowsHide: true
+  });
+  assert.equal(runHigh.status, 0, runHigh.stderr);
+  const runInfo = spawnSync(process.execPath, [SCAN_SCRIPT, releaseDir, "--fail-on", "info"], {
+    encoding: "utf8",
+    windowsHide: true
+  });
+  assert.equal(runInfo.status, 1, runInfo.stderr);
+  assert.match(runInfo.stdout, /NREA-IOSTORE-002/);
+});
+
+test("IoStore corrupt, truncated and unsupported containers fail closed", async (t) => {
+  const tempRoot = makeTemp(t);
+  const valid = buildIostorePair();
+  const mutateU32 = (offset, value) => {
+    const buf = Buffer.from(valid.utoc);
+    buf.writeUInt32LE(value >>> 0, offset);
+    return buf;
+  };
+  const cases = [
+    { name: "short-header", data: valid.utoc.subarray(0, 100), message: /too small/ },
+    { name: "garbage", data: Buffer.alloc(200, 0x41), message: /magic not found/ },
+    {
+      name: "bad-magic",
+      data: (() => {
+        const buf = Buffer.from(valid.utoc);
+        buf[0] ^= 0xff;
+        return buf;
+      })(),
+      message: /magic not found/
+    },
+    {
+      name: "version-0",
+      data: (() => {
+        const buf = Buffer.from(valid.utoc);
+        buf[16] = 0;
+        return buf;
+      })(),
+      message: /unsupported Unreal IoStore \.utoc version 0/
+    },
+    {
+      name: "version-12",
+      data: (() => {
+        const buf = Buffer.from(valid.utoc);
+        buf[16] = 12;
+        return buf;
+      })(),
+      message: /unsupported Unreal IoStore \.utoc version 12/
+    },
+    { name: "header-size", data: mutateU32(20, 143), message: /unsupported IoStore TOC header size 143/ },
+    { name: "block-entry-size", data: mutateU32(32, 16), message: /unsupported IoStore compression block entry size 16/ },
+    {
+      name: "truncated-names",
+      data: valid.utoc.subarray(0, 144 + 48 + 40 + 48 + 10),
+      message: /compression method name table extends beyond container file bounds/
+    },
+    { name: "huge-directory-index", data: mutateU32(48, 999999), message: /directory index size 999999 exceeds container file size/ },
+    {
+      name: "aes-ctr",
+      data: buildIostorePair({ version: 10, encrypted: true, encryptionMethod: 2 }).utoc,
+      message: /AES-CTR encryption layout is not supported/
+    },
+    {
+      name: "unknown-encryption-method",
+      data: buildIostorePair({ version: 10, encrypted: true, encryptionMethod: 99 }).utoc,
+      message: /unsupported IoStore encryption method value 99/
+    },
+    {
+      name: "partition-zero",
+      data: buildIostorePair({ version: 10, partitionCount: 0 }).utoc,
+      message: /partition count is zero/
+    },
+    {
+      name: "partition-too-many",
+      data: buildIostorePair({ version: 10, partitionCount: 100 }).utoc,
+      message: /partition count 100 exceeds supported maximum/
+    }
+  ];
+
+  for (const item of cases) {
+    const releaseDir = path.join(tempRoot, `release-${item.name}`);
+    writeIostore(releaseDir, `Content/Paks/${item.name}.utoc`, {
+      utocOverride: item.data,
+      ucasOverride: valid.ucas
+    });
+    const report = await scanRelease(releaseDir);
+    const container = report.containers[0];
+    assert.ok(container.error, `${item.name}: expected container.error`);
+    assert.match(container.error, item.message, item.name);
+    assert.equal(container.encryption_status, null, item.name);
+    assert.equal(container.chunk_count, 0, item.name);
+    const errors = report.findings.filter((finding) => finding.rule_id === "NREA-IOSTORE-003");
+    assert.equal(errors.length, 1, `${item.name}: expected one NREA-IOSTORE-003 finding`);
+    assert.equal(errors[0].severity, "high", item.name);
+    assert.equal(errors[0].path, `Content/Paks/${item.name}.utoc`, item.name);
+    assert.equal(report.findings.filter((f) => f.rule_id === "NREA-IOSTORE-001").length, 0);
+    assert.equal(report.findings.filter((f) => f.rule_id === "NREA-IOSTORE-002").length, 0);
+    assert.ok(
+      report.notes.some((note) => note.includes("container could not be audited")),
+      `${item.name}: expected audit note`
+    );
+    assert.equal(countAtOrAbove(report.findings, "high"), 1, item.name);
+    assert.equal(JSON.stringify(report).includes(tempRoot), false, item.name);
+    assert.equal(JSON.stringify(report).includes(tempRoot.replace(/\\/g, "\\\\")), false, item.name);
+  }
+
+  const corruptDir = path.join(tempRoot, "release-truncated-names");
+  const run = spawnSync(process.execPath, [SCAN_SCRIPT, corruptDir], {
+    encoding: "utf8",
+    windowsHide: true
+  });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stdout, /NREA-IOSTORE-003/);
+});
+
+test("IoStore size/read/chunk/block/container bounds, missing ucas, partitions and hostile method names", async (t) => {
+  const tempRoot = makeTemp(t);
+  assert.equal(DEFAULT_LIMITS.maxContainers, 16);
+  assert.equal(DEFAULT_LIMITS.maxIostoreBytes, 512 * 1024 * 1024);
+  assert.equal(DEFAULT_LIMITS.maxIostoreReadBytes, 16 * 1024 * 1024);
+  assert.equal(DEFAULT_LIMITS.maxChunks, 200000);
+  assert.equal(DEFAULT_LIMITS.maxCompressionBlocks, 2000000);
+
+  const releaseDir = path.join(tempRoot, "release");
+  const utocPath = writeIostore(releaseDir, "Content/Paks/Game.utoc");
+  assert.ok(statSync(utocPath).size > 100, "synthetic utoc should exceed the test limit");
+
+  const sizeLimited = await scanRelease(releaseDir, { limits: { maxIostoreBytes: 100 } });
+  const sizeContainer = sizeLimited.containers[0];
+  assert.equal(sizeContainer.error, "container exceeds maxIostoreBytes limit");
+  assert.equal(sizeContainer.sha256, null);
+  assert.equal(sizeContainer.utoc_version, null);
+  assert.equal(
+    sizeLimited.findings.filter((finding) => finding.rule_id === "NREA-IOSTORE-003").length,
+    1
+  );
+  assert.equal(
+    sizeLimited.findings.filter((finding) => finding.rule_id === "NREA-IOSTORE-003")[0].severity,
+    "high"
+  );
+  assert.ok(
+    sizeLimited.notes.some(
+      (note) => note.includes("container skipped") && note.includes("maxIostoreBytes 100")
+    )
+  );
+
+  const headerLimited = await scanRelease(releaseDir, { limits: { maxIostoreReadBytes: 100 } });
+  assert.match(headerLimited.containers[0].error, /header size 144 exceeds maxIostoreReadBytes 100/);
+  assert.equal(headerLimited.containers[0].sha256 !== null, true);
+  assert.equal(
+    headerLimited.findings.filter((finding) => finding.rule_id === "NREA-IOSTORE-003").length,
+    1
+  );
+
+  const chunkLimited = await scanRelease(releaseDir, { limits: { maxChunks: 2 } });
+  assert.match(chunkLimited.containers[0].error, /chunk count 4 exceeds maxChunks 2/);
+  assert.equal(
+    chunkLimited.findings.filter((finding) => finding.rule_id === "NREA-IOSTORE-003").length,
+    1
+  );
+
+  const blockLimited = await scanRelease(releaseDir, { limits: { maxCompressionBlocks: 2 } });
+  assert.match(
+    blockLimited.containers[0].error,
+    /compression block count 4 exceeds maxCompressionBlocks 2/
+  );
+  assert.equal(
+    blockLimited.findings.filter((finding) => finding.rule_id === "NREA-IOSTORE-003").length,
+    1
+  );
+
+  // Names table bound: 4 methods x 128 bytes = 512 bytes > 256 read budget (header 144 <= 256).
+  const wideNamesDir = path.join(tempRoot, "release-wide-names");
+  writeIostore(wideNamesDir, "Content/Paks/wide.utoc", {
+    compressionMethods: ["Oodle", "Zlib", "LZ4", "Zstd"],
+    methodNameLength: 128
+  });
+  const namesLimited = await scanRelease(wideNamesDir, { limits: { maxIostoreReadBytes: 256 } });
+  assert.match(
+    namesLimited.containers[0].error,
+    /compression method name table size 512 exceeds maxIostoreReadBytes 256/
+  );
+  assert.equal(
+    namesLimited.findings.filter((finding) => finding.rule_id === "NREA-IOSTORE-003").length,
+    1
+  );
+
+  // Missing paired .ucas is a note, not a silent clean result or archive error.
+  const missingUcasDir = path.join(tempRoot, "release-missing-ucas");
+  writeIostore(missingUcasDir, "Content/Paks/lonely.utoc", { noUcas: true });
+  const missingUcas = await scanRelease(missingUcasDir);
+  assert.equal(missingUcas.containers[0].ucas_present, false);
+  assert.equal(missingUcas.containers[0].ucas_path, "Content/Paks/lonely.ucas");
+  assert.equal(missingUcas.findings.filter((f) => f.rule_id === "NREA-IOSTORE-001").length, 1);
+  assert.ok(
+    missingUcas.notes.some(
+      (note) => note.includes("Content/Paks/lonely.utoc") && note.includes("paired .ucas not found")
+    )
+  );
+
+  // Container count bound and multi-partition note.
+  const manyDir = path.join(tempRoot, "release-many");
+  writeIostore(manyDir, "Content/Paks/a.utoc");
+  writeIostore(manyDir, "Content/Paks/b.utoc");
+  const capped = await scanRelease(manyDir, { limits: { maxContainers: 1 } });
+  assert.equal(capped.containers_found, 2);
+  assert.equal(capped.containers_scanned, 1);
+  assert.equal(capped.containers_truncated, true);
+  assert.equal(capped.containers[0].path, "Content/Paks/a.utoc");
+  assert.ok(capped.notes.some((note) => note.includes("container limit reached")));
+
+  const partitionDir = path.join(tempRoot, "release-partitions");
+  writeIostore(partitionDir, "Content/Paks/part.utoc", { version: 10, partitionCount: 2 });
+  const partitioned = await scanRelease(partitionDir);
+  assert.equal(partitioned.containers[0].partition_count, 2);
+  assert.equal(partitioned.findings.filter((f) => f.rule_id === "NREA-IOSTORE-001").length, 1);
+  assert.ok(
+    partitioned.notes.some(
+      (note) => note.includes("declares 2 partitions") && note.includes("only the primary .ucas")
+    )
+  );
+
+  // Hostile compression method names are sanitized in the report and evidence.
+  const hostileDir = path.join(tempRoot, "release-hostile");
+  writeIostore(hostileDir, "Content/Paks/hostile.utoc", {
+    compressionMethods: ["..\\C:\\evil\x01\x7f"]
+  });
+  const hostile = await scanRelease(hostileDir);
+  const methods = hostile.containers[0].compression_methods;
+  assert.equal(methods.length, 1);
+  assert.match(methods[0], /^[A-Za-z0-9 _+-]+$/);
+  assert.equal(methods[0].includes(".."), false);
+  assert.equal(methods[0].includes("\\"), false);
+  assert.equal(methods[0].includes(":"), false);
+  const hostileFinding = hostile.findings.find((f) => f.rule_id === "NREA-IOSTORE-001");
+  assert.ok(hostileFinding);
+  assert.equal(/[\x00-\x1f\x7f]/.test(hostileFinding.evidence), false);
+  assert.equal(/[A-Za-z]:[\\/]/.test(hostileFinding.evidence), false);
+  const serialized = JSON.stringify(hostile);
+  assert.equal(serialized.includes(".."), false);
+  assert.equal(/[\x00-\x1f\x7f]/.test(serialized), false);
+  assert.equal(/[A-Za-z]:[\\/]/.test(serialized), false);
+  assert.equal(serialized.includes(tempRoot), false);
+  assert.equal(serialized.includes(tempRoot.replace(/\\/g, "\\\\")), false);
 });
 
 test("temporary test directories are cleaned up", () => {

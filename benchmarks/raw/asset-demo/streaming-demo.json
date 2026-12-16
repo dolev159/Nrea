@@ -1,0 +1,41 @@
+{
+  "algorithm": "aes-256-gcm",
+  "chunk_size": 1048576,
+  "encrypted": {
+    "aad_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 604,
+    "chunks": 1,
+    "key_id": "fd2dac449a46cc6e",
+    "nonce": null,
+    "path": "benchmarks/raw/asset-demo/streaming-private-design.dat.enc",
+    "sha256": "517c98ba905ca212ebc6a738b6a0a9e4213ee214bc6b7d09fd31c2d467fca38b",
+    "stream_id": "58c79475883c8d7b6ff7fd055b9681c2"
+  },
+  "format": "stream",
+  "limitations": [
+    "Encryption at rest protects private storage and backups; it is not DRM.",
+    "An untrusted client that can decrypt the asset can still be observed and extracted at runtime.",
+    "The symmetric key must stay server-side or offline and must never be committed or shipped.",
+    "The stream header and key_id are public metadata, not secret key material; treat sizes and stream metadata as private if sensitive."
+  ],
+  "plaintext": {
+    "bytes": 245,
+    "path": "fixtures/asset-demo/assets/private-design.dat",
+    "sha256": "9f9edd3cefc685dfcd73cb5ed4a3c749699fecedf81a8155f11bd72c9ad5dcda"
+  },
+  "roundtrip": {
+    "byte_identical": true,
+    "decrypted_sha256": "9f9edd3cefc685dfcd73cb5ed4a3c749699fecedf81a8155f11bd72c9ad5dcda",
+    "key_file": "throwaway temporary key generated outside the repository and deleted after the demo; never committed",
+    "key_id_recorded": true,
+    "key_material_recorded": false
+  },
+  "schema_version": "1.0",
+  "stream_magic": "nrea-asset-encrypted-stream",
+  "stream_schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.4.0"
+  },
+  "workflow": "encryption-at-rest-streaming"
+}

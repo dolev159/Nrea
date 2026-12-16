@@ -2,14 +2,15 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea-unreal-pak-adapter",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T15:53:23Z",
+  "generated_utc": "2026-12-16T18:26:16Z",
   "experimental": true,
   "root_label": "Game-Windows.pak",
   "target_kind": "pak-archive",
   "limits": {
     "maxArchives": 16,
+    "maxContainers": 16,
     "maxSearchDepth": 6,
     "maxEntries": 50000,
     "maxDirFiles": 5000,
@@ -18,7 +19,11 @@
     "maxTotalTextBytes": 2097152,
     "maxArchiveBytes": 268435456,
     "maxIndexBytes": 33554432,
-    "maxPathLength": 512
+    "maxPathLength": 512,
+    "maxIostoreBytes": 536870912,
+    "maxIostoreReadBytes": 16777216,
+    "maxChunks": 200000,
+    "maxCompressionBlocks": 2000000
   },
   "files": {
     "files_found": 0,
@@ -63,6 +68,10 @@
       }
     }
   ],
+  "containers_found": 0,
+  "containers_scanned": 0,
+  "containers_truncated": false,
+  "containers": [],
   "findings": [
     {
       "id": "NREA-PAK-001:Game-Windows.pak!Binaries/Win64/Game.pdb",

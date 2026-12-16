@@ -1,11 +1,13 @@
 # Unreal Engine release-auditing e2e on the synthetic first-party fixture.
-# Experimental adapter: builds the synthetic Game-Windows.pak (idempotence
-# check), runs fixture + adapter tests, runs the optional Unreal pak adapter on
-# the fixture release tree and on the single .pak, runs the real `nrea scan` +
-# `nrea report` on the fixture tree, and writes raw evidence under
-# benchmarks/raw/unreal-demo/ plus benchmarks/results/unreal-demo-dashboard.html.
-# No Unreal Engine editor/runtime is used. The adapter parses the pak in memory,
-# so no temp extraction tree is needed.
+# Experimental adapter: builds the synthetic Game-Windows.pak and IoStore
+# Game-Windows.utoc/.ucas (idempotence check), runs fixture + adapter tests,
+# runs the optional Unreal adapter on the fixture release tree, on the single
+# .pak and on the single .utoc, runs the real `nrea scan` + `nrea report` on the
+# fixture tree, and writes raw evidence under benchmarks/raw/unreal-demo/ plus
+# benchmarks/results/unreal-demo-dashboard.html.
+# No Unreal Engine editor/runtime is used. The adapter parses pak footers and
+# bounded IoStore .utoc metadata in memory (no extraction/decryption), so no
+# temp extraction tree is needed.
 # Usage (from repo root): powershell -ExecutionPolicy Bypass -File scripts/unreal-e2e.ps1
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -64,17 +66,28 @@ function Invoke-Capture {
     return $code
 }
 
-Write-Host "== build fixture pak (idempotence check) =="
+Write-Host "== build fixture pak + iostore (idempotence check) =="
 $buildScript = "fixtures/unreal-demo/build-pak.mjs"
 & node $buildScript
 if ($LASTEXITCODE -ne 0) { throw "build-pak.mjs failed with exit code $LASTEXITCODE" }
-$pakPath = Join-Path $root "fixtures\unreal-demo\release\Game\Content\Paks\Game-Windows.pak"
+$paksDir = Join-Path $root "fixtures\unreal-demo\release\Game\Content\Paks"
+$pakPath = Join-Path $paksDir "Game-Windows.pak"
+$utocPath = Join-Path $paksDir "Game-Windows.utoc"
+$ucasPath = Join-Path $paksDir "Game-Windows.ucas"
 $pakHash1 = (Get-FileHash -Algorithm SHA256 -Path $pakPath).Hash.ToLowerInvariant()
+$utocHash1 = (Get-FileHash -Algorithm SHA256 -Path $utocPath).Hash.ToLowerInvariant()
+$ucasHash1 = (Get-FileHash -Algorithm SHA256 -Path $ucasPath).Hash.ToLowerInvariant()
 & node $buildScript | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "second build-pak.mjs failed with exit code $LASTEXITCODE" }
 $pakHash2 = (Get-FileHash -Algorithm SHA256 -Path $pakPath).Hash.ToLowerInvariant()
-if ($pakHash1 -ne $pakHash2) { throw "build-pak.mjs is not idempotent: $pakHash1 != $pakHash2" }
+$utocHash2 = (Get-FileHash -Algorithm SHA256 -Path $utocPath).Hash.ToLowerInvariant()
+$ucasHash2 = (Get-FileHash -Algorithm SHA256 -Path $ucasPath).Hash.ToLowerInvariant()
+if ($pakHash1 -ne $pakHash2) { throw "build-pak.mjs is not idempotent (pak): $pakHash1 != $pakHash2" }
+if ($utocHash1 -ne $utocHash2) { throw "build-pak.mjs is not idempotent (utoc): $utocHash1 != $utocHash2" }
+if ($ucasHash1 -ne $ucasHash2) { throw "build-pak.mjs is not idempotent (ucas): $ucasHash1 != $ucasHash2" }
 Write-Host "Game-Windows.pak sha256 $pakHash1 (rebuild idempotent)"
+Write-Host "Game-Windows.utoc sha256 $utocHash1 (rebuild idempotent)"
+Write-Host "Game-Windows.ucas sha256 $ucasHash1 (rebuild idempotent)"
 
 Write-Host "== fixture tests =="
 Invoke-Capture -FilePath "node" -Arguments @("--test", "fixtures/unreal-demo/test-fixture.mjs") -OutFile (Join-Path $rawDir "fixture-test.txt") | Out-Null
@@ -104,6 +117,17 @@ $singleExit = Invoke-Capture -FilePath "node" -Arguments @(
 ) -OutFile (Join-Path $rawDir "adapter-single-scan-output.txt") -AllowedExitCodes @(1)
 if ($singleExit -ne 1) { throw "expected single-pak adapter policy gate exit code 1, got $singleExit" }
 
+Write-Host "== adapter scan: single fixture .utoc =="
+$utocJsonRel = "benchmarks/raw/unreal-demo/utoc-scan.json"
+$utocJson = Join-Path $rawDir "utoc-scan.json"
+$utocExit = Invoke-Capture -FilePath "node" -Arguments @(
+    "integrations/unreal/scan-unreal.mjs",
+    "fixtures/unreal-demo/release/Game/Content/Paks/Game-Windows.utoc",
+    "--json", $utocJsonRel,
+    "--fail-on", "high"
+) -OutFile (Join-Path $rawDir "adapter-utoc-scan-output.txt") -AllowedExitCodes @(0)
+if ($utocExit -ne 0) { throw "expected single-utoc adapter gate exit code 0, got $utocExit" }
+
 Write-Host "== nrea scan: fixture release tree =="
 $coreJsonRel = "benchmarks/raw/unreal-demo/scan-fixture.json"
 $coreJson = Join-Path $rawDir "scan-fixture.json"
@@ -118,11 +142,17 @@ if ($LASTEXITCODE -ne 0) { throw "nrea report failed with exit code $LASTEXITCOD
 Write-Host "== summary evidence =="
 $pakReport = Get-Content $pakJson -Raw | ConvertFrom-Json
 $singleReport = Get-Content $singleJson -Raw | ConvertFrom-Json
+$utocReport = Get-Content $utocJson -Raw | ConvertFrom-Json
 $coreReport = Get-Content $coreJson -Raw | ConvertFrom-Json
 $adapterRuleCounts = [ordered]@{}
 foreach ($finding in $pakReport.findings) {
     if (-not $adapterRuleCounts.Contains($finding.rule_id)) { $adapterRuleCounts[$finding.rule_id] = 0 }
     $adapterRuleCounts[$finding.rule_id] = [int]$adapterRuleCounts[$finding.rule_id] + 1
+}
+$utocRuleCounts = [ordered]@{}
+foreach ($finding in $utocReport.findings) {
+    if (-not $utocRuleCounts.Contains($finding.rule_id)) { $utocRuleCounts[$finding.rule_id] = 0 }
+    $utocRuleCounts[$finding.rule_id] = [int]$utocRuleCounts[$finding.rule_id] + 1
 }
 $coreRuleCounts = [ordered]@{}
 foreach ($finding in $coreReport.findings) {
@@ -144,6 +174,22 @@ $summary = [ordered]@{
         pak_layout = $pakReport.archives[0].pak_layout
         entries_scanned = $pakReport.archives[0].entries_scanned
     }
+    fixture_iostore = [ordered]@{
+        utoc_path = "fixtures/unreal-demo/release/Game/Content/Paks/Game-Windows.utoc"
+        utoc_bytes = (Get-Item $utocPath).Length
+        utoc_sha256 = $utocHash1
+        ucas_path = "fixtures/unreal-demo/release/Game/Content/Paks/Game-Windows.ucas"
+        ucas_bytes = (Get-Item $ucasPath).Length
+        ucas_sha256 = $ucasHash1
+        rebuild_idempotent = (($utocHash1 -eq $utocHash2) -and ($ucasHash1 -eq $ucasHash2))
+        utoc_version = $utocReport.containers[0].utoc_version
+        header_size = $utocReport.containers[0].header_size
+        chunk_count = $utocReport.containers[0].chunk_count
+        compression_block_count = $utocReport.containers[0].compression_block_count
+        compression_methods = $utocReport.containers[0].compression_methods
+        encryption_status = $utocReport.containers[0].encryption_status
+        encryption_method = $utocReport.containers[0].encryption_method
+    }
     adapter_release_tree = [ordered]@{
         tool = $pakReport.tool.name
         version = $pakReport.tool.version
@@ -151,6 +197,8 @@ $summary = [ordered]@{
         root_label = $pakReport.root_label
         archives_found = $pakReport.archives_found
         archives_scanned = $pakReport.archives_scanned
+        containers_found = $pakReport.containers_found
+        containers_scanned = $pakReport.containers_scanned
         loose_files_scanned = $pakReport.files.files_scanned
         entries_scanned = $pakReport.archives[0].entries_scanned
         text_files_scanned = $pakReport.archives[0].text.files_scanned
@@ -168,6 +216,19 @@ $summary = [ordered]@{
         summary = $singleReport.summary
         gate = [ordered]@{ fail_on = "high"; exit_code = $singleExit }
     }
+    adapter_single_utoc = [ordered]@{
+        target_kind = $utocReport.target_kind
+        root_label = $utocReport.root_label
+        utoc_version = $utocReport.containers[0].utoc_version
+        chunk_count = $utocReport.containers[0].chunk_count
+        compression_methods = $utocReport.containers[0].compression_methods
+        encryption_status = $utocReport.containers[0].encryption_status
+        ucas_present = $utocReport.containers[0].ucas_present
+        findings_total = $utocReport.summary.total
+        summary = $utocReport.summary
+        findings_by_rule = $utocRuleCounts
+        gate = [ordered]@{ fail_on = "high"; exit_code = $utocExit }
+    }
     core_scan_fixture_tree = [ordered]@{
         tool = $coreReport.tool.name
         version = $coreReport.tool.version
@@ -180,12 +241,13 @@ $summary = [ordered]@{
         findings_by_rule = $coreRuleCounts
         exit_code = $coreExit
     }
-    temp_dirs = "none created by e2e; adapter parses pak in memory; tests remove their temp dirs"
+    temp_dirs = "none created by e2e; adapter parses pak and bounded iostore metadata in memory; tests remove their temp dirs"
 }
 $summaryPath = Join-Path $rawDir "summary.json"
 [System.IO.File]::WriteAllText($summaryPath, (($summary | ConvertTo-Json -Depth 8) + "`n"), (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "adapter release-tree findings: $($pakReport.summary.total) (high $($pakReport.summary.high), medium $($pakReport.summary.medium), info $($pakReport.summary.info))"
 Write-Host "adapter single-pak findings: $($singleReport.summary.total) (high $($singleReport.summary.high), medium $($singleReport.summary.medium), info $($singleReport.summary.info))"
+Write-Host "adapter single-utoc findings: $($utocReport.summary.total) (high $($utocReport.summary.high), medium $($utocReport.summary.medium), info $($utocReport.summary.info))"
 Write-Host "core findings on fixture tree: $($coreReport.summary.total) (high $($coreReport.summary.high), medium $($coreReport.summary.medium), low $($coreReport.summary.low))"
 
 Write-Host "== raw evidence path hygiene =="
