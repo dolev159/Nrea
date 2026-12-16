@@ -385,11 +385,13 @@ try {
     } else {
         $nodeTests = @(
             @{ Name = 'node test: integrations/electron/scan-asar.test.mjs'; Args = @('--test', 'integrations/electron/scan-asar.test.mjs') },
+            @{ Name = 'node test: integrations/electron/scan-fuses.test.mjs'; Args = @('--test', 'integrations/electron/scan-fuses.test.mjs') },
             @{ Name = 'node test: fixtures/electron-demo/test-fixture.mjs'; Args = @('--test', 'fixtures/electron-demo/test-fixture.mjs') },
             @{ Name = 'node test: fixtures/server-isolation-demo/test.mjs'; Args = @('--test', 'fixtures/server-isolation-demo/test.mjs') },
             @{ Name = 'node test: integrations/unreal/scan-unreal.test.mjs'; Args = @('--test', 'integrations/unreal/scan-unreal.test.mjs') },
             @{ Name = 'node test: fixtures/unreal-demo/test-fixture.mjs'; Args = @('--test', 'fixtures/unreal-demo/test-fixture.mjs') },
             @{ Name = 'node test: integrations/android/scan-apk.test.mjs'; Args = @('--test', 'integrations/android/scan-apk.test.mjs') },
+            @{ Name = 'node test: integrations/android/scan-dex.test.mjs'; Args = @('--test', 'integrations/android/scan-dex.test.mjs') },
             @{ Name = 'node test: fixtures/android-demo/test-fixture.mjs'; Args = @('--test', 'fixtures/android-demo/test-fixture.mjs') },
             @{ Name = 'node test: integrations/python/scan-python.test.mjs'; Args = @('--test', 'integrations/python/scan-python.test.mjs') },
             @{ Name = 'node test: integrations/ios/scan-ipa.test.mjs'; Args = @('--test', 'integrations/ios/scan-ipa.test.mjs') },
@@ -450,7 +452,8 @@ try {
         'scripts/web-e2e.ps1',
         'scripts/architecture-e2e.ps1',
         'scripts/native-audit-e2e.ps1',
-        'scripts/macho-audit-e2e.ps1'
+        'scripts/macho-audit-e2e.ps1',
+        'scripts/native-exports-e2e.ps1'
     )
     if (-not $RunE2E) {
         Add-Skip 'e2e suites' ('not run by default; pass -RunE2E to run sequentially: ' + ($e2eScripts -join ', '))

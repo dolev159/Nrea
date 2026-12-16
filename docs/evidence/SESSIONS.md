@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 16:29 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 18:33 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **66**, of which **66** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 14,001,487 in, 4,325,198 out.
+- Sessions: **78**, of which **78** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 16,523,248 in, 4,941,760 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 648 | 2,264,879 | 724,306 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 697 | 2,946,393 | 769,663 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -75,3 +75,15 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 16:16 | `ses_d805ba2a5ffdLYkjikVxZ0akLy` | Architecture analyzer adapter | nexus-fireworks/auto | 30 | 390,423 | 103,013 | 0 |
 | 2026-12-16 16:16 | `ses_d805ba2a4ffe3ez4eWMJaM9i71` | Regression benchmark suite | nexus-fireworks/auto | 32 | 314,839 | 96,786 | 0 |
 | 2026-12-16 16:16 | `ses_d805ba2a5ffe8PNY6j4zD05wMn` | Multi-model AI Shield research | nexus-fireworks/auto | 23 | 303,359 | 67,068 | 0 |
+| 2026-12-16 16:30 | `ses_d804f897fffdYKCLWd1T9xYXJz` | Electron fuses auditing | nexus-fireworks/auto | 12 | 124,876 | 38,343 | 0 |
+| 2026-12-16 16:30 | `ses_d804f897effe1jU8DXkXcK0PCj` | Android DEX debug auditing | nexus-fireworks/auto | 13 | 112,397 | 46,748 | 0 |
+| 2026-12-16 16:30 | `ses_d804f897dffdOYr8zLtEukGfBw` | Unreal IoStore auditing | nexus-fireworks/auto | 4 | 52,933 | 1,189 | 0 |
+| 2026-12-16 16:30 | `ses_d804f8977ffecxcDHqpnuz4YXe` | Asset Vault key rotation | nexus-fireworks/auto | 15 | 118,675 | 44,635 | 0 |
+| 2026-12-16 16:30 | `ses_d804f8977ffdcz5GH2OIDTGVmw` | Native export metadata auditing | nexus-fireworks/auto | 17 | 150,313 | 38,901 | 0 |
+| 2026-12-16 16:30 | `ses_d804f8976ffeon2rjRT9e4Somc` | AI Shield statistics methodology | nexus-fireworks/auto | 15 | 104,757 | 35,440 | 0 |
+| 2026-12-16 18:24 | `ses_d7fe6ea35ffevHMLWHAu6OVXvY` | Electron fuses auditing | nexus-fireworks/auto | 40 | 189,858 | 65,003 | 0 |
+| 2026-12-16 18:24 | `ses_d7fe6ea33ffdXOGdO7kuEDQpsX` | Unreal IoStore auditing | nexus-fireworks/auto | 37 | 251,505 | 77,624 | 0 |
+| 2026-12-16 18:24 | `ses_d7fe6ea35ffdXgSJNo32HTfEeR` | Android DEX debug auditing | nexus-fireworks/auto | 36 | 245,630 | 72,193 | 0 |
+| 2026-12-16 18:24 | `ses_d7fe6ea29ffeuLbmWiY7lx9kea` | Asset Vault key rotation | nexus-fireworks/auto | 34 | 136,395 | 41,634 | 0 |
+| 2026-12-16 18:24 | `ses_d7fe6ea28ffeHwnjQkwiwEFnBT` | AI Shield statistics methodology | nexus-fireworks/auto | 26 | 114,148 | 25,123 | 0 |
+| 2026-12-16 18:24 | `ses_d7fe6ea29ffdmQOwSYtH7d7I40` | Native export metadata auditing | nexus-fireworks/auto | 36 | 238,760 | 84,372 | 0 |

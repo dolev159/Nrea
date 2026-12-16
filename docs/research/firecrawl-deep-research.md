@@ -104,6 +104,19 @@ protection claim is made from this research.
   `https://source.android.com/docs/core/perf/r8-optimization`. **Actionable gap:** NREA's Android
   adapter audits ZIP/manifest/resources but not `classes*.dex` debug info; a bounded DEX
   `debug_info_item`/`SourceFile` presence check would close a major mobile exposure gap.
+- **Unity AssetBundle format and IL2CPP metadata**: Unity documents the AssetBundle file format
+  and compression (`https://docs.unity3d.com/6000.1/Documentation/Manual/assetbundles-file-format.html`,
+  `https://docs.unity.com/en-us/engine/6000.5/manual/assets-and-media/assets-managing-runtime/assetbundles-section/creating/compression-format`);
+  community research documents `UnityFS` headers and `global-metadata.dat` structure, including
+  metadata loaders/encryption caveats (e.g. `https://imbushuo.net/blog/archives/505/`,
+  `https://tulach.cc/protecting-unity-s-il2cpp-builds/`). These are not official guarantees; a
+  future NREA Unity AssetBundle header/compression/encryption-state auditor is a candidate next
+  feature (bounded metadata only, no decryption).
+- **SLSA / in-toto provenance**: SLSA v1.2 FAQ and build-provenance spec
+  (`https://slsa.dev/spec/v1.2/faq`, `https://slsa.dev/spec/v1.2/build-provenance`) describe
+  in-toto attestations and build-definition verification. NREA's local signed in-toto/SLSA-style
+  provenance is aligned in shape but lacks transparency-log integration and independent
+  verification infrastructure; document honestly.
 - **Unity AssetBundle encryption**: official Unity docs document `AssetBundle.LoadFromStream` /
   `LoadFromStreamAsync` and older "Protecting Content" guidance recommending encrypting bundles and
   decrypting before load; there is no built-in secret boundary because client code must hold the

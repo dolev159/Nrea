@@ -1,24 +1,27 @@
-﻿Γ£פ entry classifiers match Unreal packaging exposure patterns (5.9025ms)
-Γ£פ fixture release directory reports expected pak and loose-file findings (62.4035ms)
-Γ£פ scanning a single .pak uses the archive basename as label (5.6476ms)
-Γ£פ clean synthetic pak and clean release directory have zero findings and CLI exits 0 (264.9778ms)
-Γ£פ hostile entry names are sanitized in report paths, evidence and CLI output (228.0779ms)
-Γ£פ embedded private key and credential patterns are critical and redacted (227.5228ms)
-Γ£פ archives exceeding maxArchiveBytes are skipped before hashing with a fail-closed finding (6.673ms)
-Γ£פ entry cap truncates auditing and reports it (9.2843ms)
-Γ£פ corrupt, truncated, unsupported and encrypted-index paks fail closed (284.5217ms)
-Γ£פ pak layouts 8A, 9 (non-frozen) and 10/11 parse; frozen v9 fails closed (31.8001ms)
-Γ£פ encrypted and compressed pak entries are reported as uninspected, not clean (9.7129ms)
-Γ£פ index size and path length limits fail closed (9.8068ms)
-Γ£פ CLI writes JSON, gates on --fail-on, and handles usage errors (2211.8474ms)
-Γ£פ directory, depth and archive-count bounds are enforced (24.9117ms)
-Γ£פ temporary test directories are cleaned up (0.9353ms)
-Γה╣ tests 15
+Γ£פ entry classifiers match Unreal packaging exposure patterns (1.9194ms)
+Γ£פ fixture release directory reports expected pak and loose-file findings (40.0571ms)
+Γ£פ scanning a single .pak uses the archive basename as label (3.1737ms)
+Γ£פ clean synthetic pak and clean release directory have zero findings and CLI exits 0 (160.2855ms)
+Γ£פ hostile entry names are sanitized in report paths, evidence and CLI output (189.189ms)
+Γ£פ embedded private key and credential patterns are critical and redacted (146.0502ms)
+Γ£פ archives exceeding maxArchiveBytes are skipped before hashing with a fail-closed finding (6.2754ms)
+Γ£פ entry cap truncates auditing and reports it (6.8942ms)
+Γ£פ corrupt, truncated, unsupported and encrypted-index paks fail closed (160.2685ms)
+Γ£פ pak layouts 8A, 9 (non-frozen) and 10/11 parse; frozen v9 fails closed (23.2669ms)
+Γ£פ encrypted and compressed pak entries are reported as uninspected, not clean (6.2455ms)
+Γ£פ index size and path length limits fail closed (8.4448ms)
+Γ£פ CLI writes JSON, gates on --fail-on, and handles usage errors (5630.1682ms)
+Γ£פ directory, depth and archive-count bounds are enforced (15.4573ms)
+Γ£פ IoStore single .utoc scan reports unencrypted advisory, ucas pairing and CLI gates (2617.8309ms)
+Γ£פ IoStore encrypted-marked and unknown-status containers are informational, not clean (2026.2223ms)
+Γ£פ IoStore corrupt, truncated and unsupported containers fail closed (720.1907ms)
+Γ£פ IoStore size/read/chunk/block/container bounds, missing ucas, partitions and hostile method names (34.1451ms)
+Γ£פ temporary test directories are cleaned up (1.4842ms)
+Γה╣ tests 19
 Γה╣ suites 0
-Γה╣ pass 15
+Γה╣ pass 19
 Γה╣ fail 0
 Γה╣ cancelled 0
 Γה╣ skipped 0
 Γה╣ todo 0
-Γה╣ duration_ms 4859.8147
-
+Γה╣ duration_ms 12029.3288

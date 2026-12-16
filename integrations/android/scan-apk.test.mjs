@@ -18,7 +18,9 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   DEMO_MARKER,
+  buildDebugDex,
   buildManifestAxml,
+  buildStrippedDex,
   buildZipBuffer
 } from "../../fixtures/android-demo/build-apk.mjs";
 import {
@@ -81,7 +83,7 @@ const CLEAN_MANIFEST = buildManifestAxml({
 function cleanEntries() {
   return [
     { name: "AndroidManifest.xml", data: CLEAN_MANIFEST, compress: false },
-    { name: "classes.dex", data: Buffer.from("dex\n035\0SYNTHETIC_DEX\n", "latin1"), compress: false },
+    { name: "classes.dex", data: buildStrippedDex(), compress: false },
     { name: "resources.arsc", data: Buffer.from([0x02, 0x00, 0x0c, 0x00, 0x00, 0x00]), compress: false },
     { name: "assets/config/prod.json", data: '{"demo":true}\n', compress: true },
     { name: "assets/web/app.js", data: "export const value = 1;\n", compress: true },
@@ -165,9 +167,23 @@ test("clean APK passes with zero findings and a parsed manifest", async (t) => {
 test("fixture APK produces expected findings and never echoes secret values", async () => {
   const report = await scanRelease(FIXTURE_APK);
   assert.equal(report.root_label, "nrea-android-demo.apk");
-  assert.deepEqual(report.summary, { critical: 0, high: 6, medium: 5, low: 0, info: 4, total: 15 });
+  assert.deepEqual(report.summary, { critical: 0, high: 7, medium: 7, low: 0, info: 4, total: 18 });
   const archive = report.archives[0];
-  assert.equal(archive.entries_scanned, 13);
+  assert.equal(archive.entries_scanned, 14);
+  assert.equal(archive.dex.present, true);
+  assert.equal(archive.dex.multi_dex, true);
+  assert.equal(archive.dex.files_total, 2);
+  assert.equal(archive.dex.files_scanned, 2);
+  assert.equal(archive.dex.methods_with_debug_info, 3);
+  assert.equal(archive.dex.source_file_classes, 2);
+  assert.equal(archive.dex.absolute_path_count, 1);
+  assert.ok(report.findings.some((finding) => finding.rule_id === "NREA-DEX-001"));
+  assert.ok(report.findings.some((finding) => finding.rule_id === "NREA-DEX-002"));
+  assert.ok(report.findings.some((finding) => finding.rule_id === "NREA-DEX-003"));
+  assert.equal(report.findings.some((finding) => finding.rule_id === "NREA-DEX-004"), false);
+  assert.equal(report.findings.some((finding) => finding.path.endsWith("classes2.dex")), false);
+  assert.ok(report.capabilities.some((capability) => capability.id === "android-dex-metadata"));
+  assert.ok(report.notes.some((note) => note.includes("multi-dex archive with 2 classes*.dex")));
   assert.equal(archive.manifest.parsed, true);
   assert.equal(archive.manifest.format, "binary-axml");
   assert.equal(archive.manifest.debuggable, true);
@@ -186,6 +202,8 @@ test("fixture APK produces expected findings and never echoes secret values", as
   assert.equal(serialized.includes(secretAssignment(DEMO_MARKER)), false);
   assert.equal(serialized.includes(REPO_ROOT), false);
   assert.equal(serialized.includes(REPO_ROOT.replace(/\\/g, "/")), false);
+  assert.equal(serialized.includes("/home/ci/build/nreademo/PricingEngine.kt"), false);
+  assert.equal(serialized.includes("<abs>/.../PricingEngine.kt"), true);
 });
 
 test("hostile entry names are sanitized and reported as unsafe paths", async (t) => {
@@ -530,8 +548,8 @@ test("CLI writes JSON, gates on --fail-on, and handles usage errors", async (t) 
 
   const fixtureHigh = run([FIXTURE_RELEASE, "--fail-on", "high"]);
   assert.equal(fixtureHigh.status, 1);
-  assert.match(fixtureHigh.stdout, /android-apk-adapter \(experimental\): 1\/1 archive\(s\), 15 finding\(s\)/);
-  assert.match(fixtureHigh.stderr, /6 finding\(s\) at or above severity "high"/);
+  assert.match(fixtureHigh.stdout, /android-apk-adapter \(experimental\): 1\/1 archive\(s\), 18 finding\(s\)/);
+  assert.match(fixtureHigh.stderr, /7 finding\(s\) at or above severity "high"/);
 
   const fixtureCritical = run([FIXTURE_APK, "--fail-on", "critical"]);
   assert.equal(fixtureCritical.status, 0);
@@ -599,7 +617,7 @@ test("report path hygiene and directory discovery bounds", async (t) => {
 test("AAB single-file target is audited as a ZIP with a manifest coverage note", async (t) => {
   const root = makeTemp(t);
   const aab = writeApk(root, "app-release.aab", [
-    { name: "base/dex/classes.dex", data: Buffer.from("dex\n035\0SYNTHETIC\n", "latin1") },
+    { name: "base/dex/classes.dex", data: buildStrippedDex(), compress: false },
     {
       name: "base/manifest/AndroidManifest.xml",
       data: Buffer.from([0x0a, 0x02, 0x08, 0x01]),
@@ -612,6 +630,8 @@ test("AAB single-file target is audited as a ZIP with a manifest coverage note",
   assert.equal(report.root_label, "app-release.aab");
   assert.equal(report.archives_scanned, 1);
   assert.equal(report.archives[0].manifest.present, false);
+  assert.equal(report.archives[0].dex.files_scanned, 1);
+  assert.equal(report.archives[0].dex.multi_dex, false);
   assert.equal(report.findings.some((finding) => finding.rule_id === "NREA-APK-016"), true);
   assert.equal(report.findings.some((finding) => finding.rule_id === "NREA-APK-005"), true);
 });

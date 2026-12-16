@@ -46,6 +46,13 @@ adapters are experimental and not tested on real editor/toolchain output; macOS 
 but not runtime-verified. Invite contributions (MIT) and thank the Fireworks Ultra-fast Buildathon /
 Nexus Auto.
 
+## Required submission structure (official guide, fetched 2026-12-16)
+The video must cover, with a human speaker: (1) the problem and intended user, (2) walkthrough of
+what was built and how Fireworks Nexus was used with the coding agent/model option, (3) a working
+demo with a real input and result, (4) the phrase "My favorite feature about Fireworks Nexus is…"
+in the chosen language with a concrete example from this build. AI-generated voiceover is
+strictly prohibited.
+
 ## Recording checklist
 - [ ] Terminal font large enough; no personal paths, keys, emails, or tokens on screen.
 - [ ] Use temp directories and generated throwaway keys; never show real API keys.

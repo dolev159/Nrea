@@ -7,8 +7,10 @@
 // sources, source maps, ProGuard/R8 mappings, debug symbols, .env/dev configs,
 // internal notes, unsafe entry paths and credential-like text patterns, and
 // conservatively parses AndroidManifest.xml (binary AXML or plain-text XML)
-// for debuggable/cleartext/allowBackup/exported-component flags. Archive
-// contents are never extracted to disk.
+// for debuggable/cleartext/allowBackup/exported-component flags, and inspects
+// classes*.dex entries with a bounded metadata-only DEX parser (debug_info,
+// source_file_idx, string-table absolute build paths, Kotlin metadata; no
+// disassembly or decompilation). Archive contents are never extracted to disk.
 //
 // Supported ZIP layout: classic ZIP (single disk, stored and deflated entries,
 // CRC-32 checked). ZIP64, multi-disk archives, encrypted entries, unsupported
@@ -37,10 +39,28 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
+import { DexFormatError, isDexEntry, parseDexBuffer } from "./scan-dex.mjs";
 
 const ADAPTER_NAME = "nrea-android-apk-adapter";
-const ADAPTER_VERSION = "0.1.0";
+const ADAPTER_VERSION = "0.2.0";
 const DEFAULT_FAIL_ON = "high";
+
+const ADAPTER_CAPABILITIES = Object.freeze([
+  {
+    id: "android-apk-archive-audit",
+    name: "Android APK/AAB archive exposure audit",
+    status: "experimental",
+    detail:
+      "Bounded classic-ZIP central-directory, manifest (AXML/plain XML), text and native metadata checks in memory; no extraction to disk, execution or rewriting."
+  },
+  {
+    id: "android-dex-metadata",
+    name: "Android DEX metadata audit",
+    status: "experimental",
+    detail:
+      "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
+  }
+]);
 
 export const DEFAULT_LIMITS = Object.freeze({
   maxArchives: 16,
@@ -55,7 +75,16 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxManifestBytes: 2 * 1024 * 1024,
   maxArchiveBytes: 256 * 1024 * 1024,
   maxCentralDirectoryBytes: 64 * 1024 * 1024,
-  maxPathLength: 512
+  maxPathLength: 512,
+  maxDexFiles: 32,
+  maxDexBytes: 64 * 1024 * 1024,
+  maxDexStrings: 200000,
+  maxDexTypes: 200000,
+  maxDexClasses: 100000,
+  maxDexMethods: 500000,
+  maxDexStringBytes: 4096,
+  maxDexTotalStringBytes: 4 * 1024 * 1024,
+  maxDexReportedItems: 16
 });
 
 const SEVERITY_RANK = Object.freeze({ info: 0, low: 1, medium: 2, high: 3, critical: 4 });
@@ -124,6 +153,15 @@ Options:
   --max-archive-bytes <n>          Maximum archive file size in bytes before skipping (default: ${DEFAULT_LIMITS.maxArchiveBytes})
   --max-central-directory-bytes <n> Maximum ZIP central directory bytes read (default: ${DEFAULT_LIMITS.maxCentralDirectoryBytes})
   --max-path-length <n>            Maximum characters in an entry path label (default: ${DEFAULT_LIMITS.maxPathLength})
+  --max-dex-files <n>              Maximum classes*.dex entries parsed per archive (default: ${DEFAULT_LIMITS.maxDexFiles})
+  --max-dex-bytes <n>              Maximum bytes per classes*.dex entry (default: ${DEFAULT_LIMITS.maxDexBytes})
+  --max-dex-strings <n>            Maximum DEX string_ids entries (default: ${DEFAULT_LIMITS.maxDexStrings})
+  --max-dex-types <n>              Maximum DEX type_ids entries (default: ${DEFAULT_LIMITS.maxDexTypes})
+  --max-dex-classes <n>            Maximum DEX class_defs entries (default: ${DEFAULT_LIMITS.maxDexClasses})
+  --max-dex-methods <n>            Maximum DEX method_ids / encoded methods (default: ${DEFAULT_LIMITS.maxDexMethods})
+  --max-dex-string-bytes <n>       Maximum bytes decoded per DEX string (default: ${DEFAULT_LIMITS.maxDexStringBytes})
+  --max-dex-total-string-bytes <n> Maximum DEX string bytes decoded per file (default: ${DEFAULT_LIMITS.maxDexTotalStringBytes})
+  --max-dex-reported-items <n>     Maximum DEX source names / redacted paths listed (default: ${DEFAULT_LIMITS.maxDexReportedItems})
   -h, --help                       Show this help
 
 Exit codes: 0 pass, 1 findings at/above threshold, 2 usage or IO error.
@@ -1020,6 +1058,168 @@ function addManifestFindings(archiveLabel, manifest, findings) {
 }
 
 // ---------------------------------------------------------------------------
+// DEX metadata record and findings
+// ---------------------------------------------------------------------------
+
+function emptyDexRecord() {
+  return {
+    present: false,
+    multi_dex: false,
+    files_total: 0,
+    files_scanned: 0,
+    files_uninspected: 0,
+    files_truncated: false,
+    parse_errors: 0,
+    classes: 0,
+    methods: 0,
+    methods_with_code: 0,
+    methods_with_debug_info: 0,
+    source_file_classes: 0,
+    absolute_path_count: 0,
+    kotlin_metadata_files: 0,
+    files: []
+  };
+}
+
+function dexFileRecord(entryLabel, bytes, result) {
+  return {
+    path: entryLabel,
+    bytes,
+    parsed: result.parsed,
+    error: result.error,
+    version: result.version,
+    file_size: result.file_size,
+    checksum_valid: result.checksum_valid,
+    signature_valid: result.signature_valid,
+    map_list_entries: result.map_list_entries,
+    string_count: result.string_count,
+    strings_scanned: result.strings_scanned,
+    strings_skipped_oversized: result.strings_skipped_oversized,
+    type_count: result.type_count,
+    class_count: result.class_count,
+    method_count: result.method_count,
+    methods_with_code: result.methods_with_code,
+    methods_with_debug_info: result.methods_with_debug_info,
+    source_file_classes: result.source_file_classes,
+    source_files: result.source_files,
+    source_files_truncated: result.source_files_truncated,
+    absolute_path_count: result.absolute_path_count,
+    absolute_paths: result.absolute_paths,
+    absolute_paths_truncated: result.absolute_paths_truncated,
+    kotlin_metadata: result.kotlin_metadata,
+    limited_reasons: result.limited_reasons,
+    complete: result.complete
+  };
+}
+
+function dexFailureRecord(entryLabel, bytes, error) {
+  return {
+    path: entryLabel,
+    bytes,
+    parsed: false,
+    error,
+    version: null,
+    file_size: bytes,
+    checksum_valid: false,
+    signature_valid: false,
+    map_list_entries: 0,
+    string_count: 0,
+    strings_scanned: 0,
+    strings_skipped_oversized: 0,
+    type_count: 0,
+    class_count: 0,
+    method_count: 0,
+    methods_with_code: 0,
+    methods_with_debug_info: 0,
+    source_file_classes: 0,
+    source_files: [],
+    source_files_truncated: false,
+    absolute_path_count: 0,
+    absolute_paths: [],
+    absolute_paths_truncated: false,
+    kotlin_metadata: false,
+    limited_reasons: [],
+    complete: false
+  };
+}
+
+function addDexParseFindings(findingPath, result, findings) {
+  if (!result.parsed) {
+    findings.push(
+      makeFinding(
+        "NREA-DEX-004",
+        "high",
+        "DEX metadata could not be inspected",
+        "audit-coverage",
+        findingPath,
+        `DEX metadata inspection failed closed: ${result.error}. No debug/source/path metadata was claimed clean.`,
+        "Audit an intact, standard little-endian DEX (version 035-040) with a valid Adler-32 checksum and SHA-1 signature within the --max-dex-* bounds, or inspect the release build pipeline that produced this DEX. DEX 041 container files are not supported and fail closed."
+      )
+    );
+    return;
+  }
+
+  if (result.methods_with_debug_info > 0) {
+    const severity = result.methods_with_debug_info >= 5 ? "high" : "medium";
+    findings.push(
+      makeFinding(
+        "NREA-DEX-001",
+        severity,
+        "DEX retains debug info (debug_info_item) for methods with code",
+        "debug-metadata-exposure",
+        findingPath,
+        `${result.methods_with_debug_info} of ${result.methods_with_code} method(s) with code retain debug_info (classes=${result.class_count}, methods=${result.method_count}, strings=${result.string_count}). Debug info carries line tables and source positions that ease analysis.`,
+        "Strip debug metadata in release builds with R8/ProGuard debug options (for example -g:none, and avoid -keepattributes SourceFile,LineNumberTable,LocalVariable* unless required for crash retracing), then verify the release DEX with this adapter."
+      )
+    );
+  }
+
+  if (result.source_file_classes > 0) {
+    const names = result.source_files.length > 0 ? result.source_files.join(", ") : "(names not decoded within bounds)";
+    findings.push(
+      makeFinding(
+        "NREA-DEX-002",
+        "medium",
+        "DEX class definitions retain source file metadata (source_file_idx)",
+        "source-metadata-exposure",
+        findingPath,
+        `${result.source_file_classes} class definition(s) carry source_file_idx; sanitized source file names observed: ${names}${result.source_files_truncated ? " (list truncated)" : ""}.`,
+        "Strip source file attributes in release builds (R8/ProGuard -g:none or omit SourceFile from -keepattributes) unless crash retracing requires them; upload R8 mapping files privately to Play Console / crash reporting."
+      )
+    );
+  }
+
+  if (result.absolute_path_count > 0) {
+    const examples = result.absolute_paths.length > 0 ? result.absolute_paths.join(", ") : "(paths redacted)";
+    findings.push(
+      makeFinding(
+        "NREA-DEX-003",
+        "high",
+        "Absolute source/build path embedded in DEX string table",
+        "build-path-exposure",
+        findingPath,
+        `${result.absolute_path_count} DEX string-table entry(ies) match absolute source/build path patterns; redacted examples: ${examples}${result.absolute_paths_truncated ? " (list truncated)" : ""}. Full paths are never reported.`,
+        "Keep build-machine paths out of release DEX strings (avoid embedding absolute source paths in constants or debug extensions, normalize build paths in CI, strip debug metadata with R8/ProGuard -g:none, and verify the release DEX)."
+      )
+    );
+  }
+
+  if (!result.complete) {
+    findings.push(
+      makeFinding(
+        "NREA-DEX-004",
+        "medium",
+        "DEX metadata inspection was bounded or incomplete",
+        "audit-coverage",
+        findingPath,
+        `DEX metadata scan stopped within configured bounds (${result.limited_reasons.join(", ")}); remaining strings/metadata were not inspected and are not claimed clean.`,
+        "Review the --max-dex-* limits and the DEX counters; raise the relevant bound deliberately or inspect the release DEX separately."
+      )
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Archive scanning
 // ---------------------------------------------------------------------------
 
@@ -1041,6 +1241,7 @@ async function scanArchive(archive, limits) {
     entries_size_limited: 0,
     entries_budget_limited: 0,
     manifest: emptyManifestRecord(),
+    dex: emptyDexRecord(),
     native_libs: {
       count: 0,
       inspected: 0,
@@ -1150,6 +1351,7 @@ async function scanArchive(archive, limits) {
     archiveRecord.entries_scanned = entries.length;
 
     let inspectedBytes = 0;
+    let dexAttempts = 0;
 
     const markUninspected = (entry) => {
       if (entry.uninspectedReason === null) entry.uninspectedReason = "limited";
@@ -1293,6 +1495,93 @@ async function scanArchive(archive, limits) {
 
       if (entry.manifestHandled) continue;
 
+      if (isDexEntry(entry.label)) {
+        const dex = archiveRecord.dex;
+        dex.present = true;
+        dex.files_total += 1;
+        const failDex = (reason, record) => {
+          dex.files_uninspected += 1;
+          if (record && dex.files.length < limits.maxDexFiles) dex.files.push(record);
+          addDexParseFindings(findingPath, { parsed: false, error: reason }, findings);
+        };
+        if (entry.uninspectedReason) {
+          markUninspected(entry);
+          failDex(
+            `DEX entry was not inspected (${entry.uninspectedReason})`,
+            dexFailureRecord(entry.label, size, `DEX entry was not inspected (${entry.uninspectedReason})`)
+          );
+          continue;
+        }
+        if (dexAttempts >= limits.maxDexFiles) {
+          dex.files_truncated = true;
+          markUninspected(entry);
+          failDex(
+            `DEX file limit reached (maxDexFiles ${limits.maxDexFiles})`,
+            dexFailureRecord(entry.label, size, `DEX file limit reached (maxDexFiles ${limits.maxDexFiles})`)
+          );
+          continue;
+        }
+        if (size > limits.maxDexBytes) {
+          entry.uninspectedReason = "dex-size-limit";
+          markUninspected(entry);
+          failDex(
+            "DEX entry exceeds maxDexBytes limit",
+            dexFailureRecord(entry.label, size, "DEX entry exceeds maxDexBytes limit")
+          );
+          continue;
+        }
+        if (inspectedBytes + size > limits.maxTotalInspectedBytes) {
+          archiveRecord.entries_budget_limited += 1;
+          entry.uninspectedReason = "total-byte-budget";
+          markUninspected(entry);
+          failDex(
+            "total inspected byte budget exhausted before DEX entry",
+            dexFailureRecord(entry.label, size, "total inspected byte budget exhausted before DEX entry")
+          );
+          continue;
+        }
+        dexAttempts += 1;
+        let data;
+        try {
+          data = readEntryData(fd, parsed.cdOffset, entry, limits);
+        } catch (err) {
+          archiveRecord.entries_read_errors += 1;
+          markUninspected(entry);
+          const reason = err instanceof ZipFormatError ? err.message : "read failed";
+          failDex(`DEX entry could not be read (${reason})`, dexFailureRecord(entry.label, size, reason));
+          notes.push(`entry could not be read in ${archive.label}: ${entry.label} (${reason})`);
+          continue;
+        }
+        inspectedBytes += data.length;
+        dex.files_scanned += 1;
+        let result;
+        try {
+          result = parseDexBuffer(data, { limits });
+        } catch (err) {
+          const message = err instanceof DexFormatError ? err.message : "DEX metadata could not be parsed";
+          result = { parsed: false, error: message };
+        }
+        if (result.parsed) {
+          if (dex.files.length < limits.maxDexFiles) {
+            dex.files.push(dexFileRecord(entry.label, data.length, result));
+          }
+          dex.classes += result.class_count;
+          dex.methods += result.method_count;
+          dex.methods_with_code += result.methods_with_code;
+          dex.methods_with_debug_info += result.methods_with_debug_info;
+          dex.source_file_classes += result.source_file_classes;
+          dex.absolute_path_count += result.absolute_path_count;
+          if (result.kotlin_metadata) dex.kotlin_metadata_files += 1;
+        } else {
+          dex.parse_errors += 1;
+          if (dex.files.length < limits.maxDexFiles) {
+            dex.files.push(dexFailureRecord(entry.label, data.length, result.error));
+          }
+        }
+        addDexParseFindings(findingPath, result, findings);
+        continue;
+      }
+
       if (entry.uninspectedReason) {
         markUninspected(entry);
         if (isSourceMapEntry(entry.label)) emitMapFinding(null);
@@ -1406,6 +1695,15 @@ async function scanArchive(archive, limits) {
       }
     }
 
+    if (archiveRecord.dex.files_total > 1) {
+      archiveRecord.dex.multi_dex = true;
+      notes.push(
+        `archive ${archive.label}: multi-dex archive with ${archiveRecord.dex.files_total} classes*.dex entries ` +
+          `(scanned=${archiveRecord.dex.files_scanned}, uninspected=${archiveRecord.dex.files_uninspected}, ` +
+          `parse_errors=${archiveRecord.dex.parse_errors})`
+      );
+    }
+
     const libs = archiveRecord.native_libs;
     if (libs.count > 0) {
       const markerSummary =
@@ -1488,6 +1786,10 @@ async function scanArchive(archive, limits) {
       limitedParts.push(`read_errors=${archiveRecord.entries_read_errors}`);
     }
     if (skippedTotal > 0) limitedParts.push(`text_skipped=${skippedTotal}`);
+    if (archiveRecord.dex.files_truncated) limitedParts.push("dex_file_limit");
+    if (archiveRecord.dex.files_uninspected > 0) {
+      limitedParts.push(`dex_uninspected=${archiveRecord.dex.files_uninspected}`);
+    }
     if (limitedParts.length > 0) {
       findings.push(
         makeFinding(
@@ -1576,7 +1878,16 @@ function validateLimits(limits) {
     "maxManifestBytes",
     "maxArchiveBytes",
     "maxCentralDirectoryBytes",
-    "maxPathLength"
+    "maxPathLength",
+    "maxDexFiles",
+    "maxDexBytes",
+    "maxDexStrings",
+    "maxDexTypes",
+    "maxDexClasses",
+    "maxDexMethods",
+    "maxDexStringBytes",
+    "maxDexTotalStringBytes",
+    "maxDexReportedItems"
   ];
   for (const key of positive) {
     if (!Number.isInteger(limits[key]) || limits[key] <= 0) {
@@ -1645,6 +1956,7 @@ export async function scanRelease(targetInput, options = {}) {
     experimental: true,
     root_label: path.basename(target),
     target_kind: targetKind,
+    capabilities: ADAPTER_CAPABILITIES.map((capability) => ({ ...capability })),
     limits: { ...limits },
     archives_found: archivesFound,
     archives_scanned: archives.length,
@@ -1685,7 +1997,16 @@ function parseCliArgs(argv) {
     "--max-manifest-bytes": ["maxManifestBytes", false],
     "--max-archive-bytes": ["maxArchiveBytes", false],
     "--max-central-directory-bytes": ["maxCentralDirectoryBytes", false],
-    "--max-path-length": ["maxPathLength", false]
+    "--max-path-length": ["maxPathLength", false],
+    "--max-dex-files": ["maxDexFiles", false],
+    "--max-dex-bytes": ["maxDexBytes", false],
+    "--max-dex-strings": ["maxDexStrings", false],
+    "--max-dex-types": ["maxDexTypes", false],
+    "--max-dex-classes": ["maxDexClasses", false],
+    "--max-dex-methods": ["maxDexMethods", false],
+    "--max-dex-string-bytes": ["maxDexStringBytes", false],
+    "--max-dex-total-string-bytes": ["maxDexTotalStringBytes", false],
+    "--max-dex-reported-items": ["maxDexReportedItems", false]
   };
 
   for (let i = 0; i < argv.length; i += 1) {

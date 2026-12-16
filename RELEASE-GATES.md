@@ -59,7 +59,7 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G7 | Professional CLI, integrations, reports, installation | PASS | `nrea harden` CLI + reports; Unity/.NET/JS/native integrations; installers; dashboards |
 | G8 | Honest competitor comparison and support matrix | PASS | `docs/competitor-comparison.md`, `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
 | G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
-| G10 | Submission-ready candidate before deadline | PASS | v0.4.0 merged to `main` at `854923f` (cycles 6–7: native PE/ELF/Mach-O, Android/iOS/Python/Web auditing, chunked asset encryption, `nrea plan`, architecture analyzer, regression suite, security round 7 fixes); CI green; release v0.4.0 at https://github.com/dolev159/Nrea/releases/tag/v0.4.0 (v0.3.0 at `00ad85c`, v0.2.0 at `0ea158e`), Windows/Linux/macOS binaries + SHA-256 checksums |
+| G10 | Submission-ready candidate before deadline | PASS | v0.4.0 released & verified live: tag commit `856ecdd` (cycles 6–7: native PE/ELF/Mach-O + exports, Android/iOS/Python/Web/Unreal/Godot/Electron auditing, chunked asset encryption, `nrea plan`, architecture analyzer, regression suite, security round 7 fixes); CI green; release workflow 49871298506 green; assets + SHA-256 verified by `scripts/verify-release.ps1`/`.sh` at https://github.com/dolev159/Nrea/releases/tag/v0.4.0 (v0.3.0 at `00ad85c`, v0.2.0 at `0ea158e`). Cycle 8 development branch `feat/protection-cycle8` verified (31-step verify-all pass) pending merge/release. |
 
 ## Release decision
 

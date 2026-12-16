@@ -3,6 +3,27 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [0.5.0] — unreleased (cycle 8 development branch)
+
+### Added — protection cycle 8
+- Electron fuse-state auditing: bounded `integrations/electron/scan-fuses.mjs` (`NREA-EFUSE-001..014`),
+  12 tests + synthetic default-insecure/hardened binaries, 8 findings vs 0, `docs/electron-auditing.md`.
+- Android DEX debug/source metadata auditing: bounded `integrations/android/scan-dex.mjs`
+  (`NREA-DEX-001..004`), 15 tests, real synthetic DEX in APK fixture (5,830 bytes, 14 entries,
+  2 DEX files, 18 findings), `docs/android-auditing.md`.
+- Unreal IoStore metadata auditing: bounded `integrations/unreal/scan-iostore.mjs` (`.utoc`
+  versions 1–11, `NREA-IOSTORE-001..003`), 19 adapter + 7 fixture tests, synthetic `.utoc`/`.ucas`
+  fixture, 20 findings, `docs/unreal-auditing.md`.
+- Asset Vault key IDs/keyring/rotation: `key_id` in key files and authenticated stream headers,
+  `load_keyring` (64 keys), `nrea assets rotate` chunk-to-chunk without plaintext temp, 19 unit +
+  14 CLI tests, streaming evidence in `benchmarks/raw/asset-demo/`, `docs/asset-protection.md`.
+- Native export metadata auditing: PE export directory (`NREA-NATIVE-006`, Low) and ELF `.dynsym`
+  defined exports (`NREA-NATIVE-007`, Low), 27 native unit + 12 integration tests, synthetic
+  `fixtures/native-exports-demo/` (self-test 13/13), e2e evidence, `docs/native-auditing.md`.
+- AI Shield statistical methods: exact Clopper-Pearson two-sided/one-sided CIs, task/case
+  denominators, failure classes/costs, required-trials table, 13 summarizer + 27 harness tests,
+  `docs/statistical-methods.md`.
+
 ## [0.4.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 7

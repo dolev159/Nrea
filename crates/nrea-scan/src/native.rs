@@ -8,15 +8,19 @@
 //!   never echoed in evidence),
 //! - PE COFF symbol tables (`NREA-NATIVE-003`),
 //! - ELF `.symtab` symbol tables (`NREA-NATIVE-004`),
-//! - Mach-O `LC_SYMTAB` symbol tables (`NREA-NATIVE-005`).
+//! - Mach-O `LC_SYMTAB` symbol tables (`NREA-NATIVE-005`),
+//! - PE export-directory exported symbol names (`NREA-NATIVE-006`, Low),
+//! - ELF `.dynsym`/`.dynstr` defined exported symbol names (`NREA-NATIVE-007`,
+//!   Low).
 //!
 //! Binaries are never executed, disassembled, decompiled, unpacked, signed,
 //! or rewritten. Only headers, section tables, PE debug-directory CodeView
-//! records, the ELF section-name table (plus `.gnu_debuglink` content), and
-//! Mach-O load commands/section headers/symbol-table metadata are read, each
-//! through bounded reads. Corrupt, truncated, oversized, unsupported, or
-//! internally inconsistent native candidates fail closed and mark the scan
-//! incomplete.
+//! records, bounded PE export-directory tables and names, the ELF
+//! section-name table (plus `.gnu_debuglink` content and bounded
+//! `.dynsym`/`.dynstr` entries), and Mach-O load commands/section
+//! headers/symbol-table metadata are read, each through bounded reads.
+//! Corrupt, truncated, oversized, unsupported, or internally inconsistent
+//! native candidates fail closed and mark the scan incomplete.
 
 use nrea_core::model::{Finding, Severity};
 use std::fs::File;
@@ -55,16 +59,34 @@ pub const MAX_SECTION_NAME_CHARS: usize = 64;
 pub const MAX_DEBUG_NAME_CHARS: usize = 128;
 /// Cap on section names listed in one finding's evidence.
 pub const MAX_EVIDENCE_SECTION_NAMES: usize = 8;
+/// Hard cap on PE exported names inspected per image.
+pub const MAX_PE_EXPORT_NAMES: usize = 10_000;
+/// Hard cap on PE export-directory declared bytes inspected per image.
+pub const MAX_PE_EXPORT_DIR_BYTES: u64 = 4 * 1024 * 1024;
+/// Hard cap on bytes read for one exported symbol name.
+pub const MAX_EXPORT_NAME_READ_BYTES: u64 = 256;
+/// Cap on exported symbol names shown in one finding's evidence.
+pub const MAX_EXPORTED_NAMES_REPORTED: usize = 64;
+/// Cap on displayed exported symbol name characters in evidence.
+pub const MAX_EXPORT_NAME_CHARS: usize = 64;
+/// Hard cap on ELF `.dynsym` symbols inspected per image.
+pub const MAX_ELF_DYNSYM_SYMBOLS: usize = 20_000;
+/// Hard cap on ELF `.dynstr` bytes read.
+pub const MAX_ELF_DYNSTR_BYTES: u64 = 4 * 1024 * 1024;
+/// Hard cap on ELF `.dynsym` section header entry size.
+pub const MAX_ELF_DYNSYM_ENTSIZE: u64 = 256;
 
 const MAX_SINGLE_READ_BYTES: usize = 8 * 1024 * 1024;
 const MAX_COFF_NAME_READ_BYTES: u64 = 256;
 const SHT_STRTAB: u32 = 3;
 const SHT_NOBITS: u32 = 8;
+const SHT_DYNSYM: u32 = 11;
 const IMAGE_DEBUG_TYPE_CODEVIEW: u32 = 2;
 
 const REMEDIATION_DEBUG_SECTIONS: &str = "Rebuild release binaries without debug information (for example `gcc -O2 -s`, `strip --strip-debug`, or `strip -S`/`dsymutil`-less Xcode release builds) and archive symbols privately in a symbol store. See docs/native-hardening.md. NREA reports exposure only and does not rewrite binaries.";
 const REMEDIATION_DEBUG_PATH: &str = "Remove embedded PDB/debug file references from release binaries (omit MSVC `/DEBUG`/`/Zi` in release links, strip debug sections, or use `/PDBALTPATH` only when the reference is intentional). Keep symbol files in a private symbol store outside the public artifact.";
 const REMEDIATION_SYMBOLS: &str = "Strip the symbol table from release binaries (omit MSVC `/DEBUG`, link with `-s`/`strip`, or strip Mach-O binaries with `strip -S`/`strip -x` and keep dSYMs private) and archive symbols privately. Symbols raise reverse-engineering effort when removed but do not make native code unreadable.";
+const REMEDIATION_EXPORTED_SYMBOLS: &str = "Limit exported symbol names to the intentional public API surface: on PE export only public functions (for example with a module-definition `.def` file or explicit `__declspec(dllexport)`) and avoid exporting internal helpers; on ELF compile with `-fvisibility=hidden` and mark only public API as `visibility(\"default\")`, then strip unneeded metadata. Exported names are advisory metadata, not secrets; see docs/native-hardening.md and docs/native-auditing.md.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeKind {
@@ -96,6 +118,9 @@ pub struct NativeAudit {
     pub debug_sections: usize,
     pub debug_refs: usize,
     pub has_symbol_table: bool,
+    /// Number of defined/exported symbol names observed in bounded export
+    /// metadata (PE export directory or ELF `.dynsym`).
+    pub exported_symbols: usize,
     pub build_id: bool,
     /// True when a Mach-O `LC_CODE_SIGNATURE` load command is present.
     pub has_code_signature: bool,
@@ -115,6 +140,7 @@ impl NativeAudit {
             debug_sections: 0,
             debug_refs: 0,
             has_symbol_table: false,
+            exported_symbols: 0,
             build_id: false,
             has_code_signature: false,
             fat_slices: 0,
@@ -229,6 +255,39 @@ fn sanitize_section_name(raw: &str) -> String {
         "(unnamed)".to_string()
     } else {
         cleaned.to_string()
+    }
+}
+
+/// Sanitize a binary exported-symbol name for evidence. Symbol names are
+/// binary metadata, not secrets, but path separators, drive/namespace colons,
+/// and control characters are stripped and the displayed length is capped.
+fn sanitize_export_symbol_name(raw: &str) -> String {
+    let cleaned: String = raw
+        .chars()
+        .filter(|c| !c.is_control() && *c != '/' && *c != '\\' && *c != ':')
+        .take(MAX_EXPORT_NAME_CHARS)
+        .collect();
+    let cleaned = cleaned.trim();
+    if cleaned.is_empty() {
+        "(unnamed)".to_string()
+    } else {
+        cleaned.to_string()
+    }
+}
+
+fn export_name_list(names: &[String], total: usize) -> String {
+    let shown: Vec<String> = names
+        .iter()
+        .take(MAX_EXPORTED_NAMES_REPORTED)
+        .map(|n| format!("'{n}'"))
+        .collect();
+    let shown_count = shown.len();
+    let shown = shown.join(", ");
+    let extra = total.saturating_sub(shown_count);
+    if extra > 0 {
+        format!("{shown}, ... (+{extra} more)")
+    } else {
+        shown
     }
 }
 
@@ -563,6 +622,340 @@ fn parse_pe_debug_directory(
     Ok(refs)
 }
 
+#[derive(Debug)]
+struct PeExportSummary {
+    library_name: String,
+    ordinal_base: u32,
+    num_functions: u32,
+    num_names: u32,
+    names: Vec<String>,
+}
+
+fn pe_rva_to_file_span(sections: &[PeSection], rva: u32, len: u64) -> Result<u64, String> {
+    let section = sections
+        .iter()
+        .find(|s| s.contains_rva(rva))
+        .ok_or_else(|| format!("RVA 0x{rva:x} is not mapped by any inspected section"))?;
+    let offset = section.rva_to_offset(rva).ok_or_else(|| {
+        format!(
+            "RVA 0x{rva:x} has no file-backed data in section '{}'",
+            section.name
+        )
+    })?;
+    let delta = rva
+        .checked_sub(section.virtual_address)
+        .ok_or_else(|| format!("RVA 0x{rva:x} underflows section '{}'", section.name))?
+        as u64;
+    let end = delta
+        .checked_add(len)
+        .ok_or_else(|| format!("PE export range at RVA 0x{rva:x} overflows"))?;
+    if end > section.raw_size as u64 {
+        return Err(format!(
+            "PE export range at RVA 0x{rva:x} ({len} bytes) lies outside section '{}' raw data ({} bytes)",
+            section.name, section.raw_size
+        ));
+    }
+    Ok(offset)
+}
+
+fn read_pe_rva_bytes(
+    file: &mut File,
+    file_len: u64,
+    sections: &[PeSection],
+    rva: u32,
+    len: usize,
+) -> Result<Vec<u8>, String> {
+    if len > MAX_SINGLE_READ_BYTES {
+        return Err(format!("internal read bound exceeded ({len} bytes)"));
+    }
+    let offset = pe_rva_to_file_span(sections, rva, len as u64)?;
+    read_at(file, offset, len, file_len)
+}
+
+/// Returns `(bytes_without_nul, terminated, hit_read_cap)`.
+fn read_pe_rva_cstr(
+    file: &mut File,
+    file_len: u64,
+    sections: &[PeSection],
+    rva: u32,
+) -> Result<(Vec<u8>, bool, bool), String> {
+    let section = sections
+        .iter()
+        .find(|s| s.contains_rva(rva))
+        .ok_or_else(|| format!("RVA 0x{rva:x} is not mapped by any inspected section"))?;
+    let offset = section.rva_to_offset(rva).ok_or_else(|| {
+        format!(
+            "RVA 0x{rva:x} has no file-backed data in section '{}'",
+            section.name
+        )
+    })?;
+    let delta = rva
+        .checked_sub(section.virtual_address)
+        .ok_or_else(|| format!("RVA 0x{rva:x} underflows section '{}'", section.name))?
+        as u64;
+    let available = (section.raw_size as u64).saturating_sub(delta);
+    let file_available = file_len.saturating_sub(offset);
+    let read_len = available
+        .min(file_available)
+        .min(MAX_EXPORT_NAME_READ_BYTES);
+    if read_len == 0 {
+        return Err(format!("RVA 0x{rva:x} has no file-backed bytes"));
+    }
+    let data = read_at(file, offset, read_len as usize, file_len)?;
+    if let Some(nul) = data.iter().position(|&b| b == 0) {
+        Ok((data[..nul].to_vec(), true, false))
+    } else {
+        let cap_hit = available > read_len || file_available > read_len;
+        Ok((data, false, cap_hit))
+    }
+}
+
+fn parse_pe_export_directory(
+    file: &mut File,
+    file_len: u64,
+    sections: &[PeSection],
+    export_rva: u32,
+    export_size: u32,
+    audit: &mut NativeAudit,
+) -> Option<PeExportSummary> {
+    if export_size as u64 > MAX_PE_EXPORT_DIR_BYTES {
+        audit.truncated = true;
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "PE export directory declares {export_size} bytes; inspection capped at {MAX_PE_EXPORT_DIR_BYTES} bytes and the oversized export directory was not inspected"
+        ));
+        return None;
+    }
+    if export_size < 40 {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "PE export directory size {export_size} is smaller than the 40-byte IMAGE_EXPORT_DIRECTORY header"
+        ));
+        return None;
+    }
+    let dir_off = match pe_rva_to_file_span(sections, export_rva, 40) {
+        Ok(off) => off,
+        Err(e) => {
+            audit.incomplete = true;
+            audit
+                .notes
+                .push(format!("PE export directory could not be mapped: {e}"));
+            return None;
+        }
+    };
+    let header = match read_at(file, dir_off, 40, file_len) {
+        Ok(h) => h,
+        Err(e) => {
+            audit.incomplete = true;
+            audit
+                .notes
+                .push(format!("PE export directory could not be read: {e}"));
+            return None;
+        }
+    };
+    let name_rva = le_u32(&header, 12).unwrap_or(0);
+    let ordinal_base = le_u32(&header, 16).unwrap_or(0);
+    let num_functions = le_u32(&header, 20).unwrap_or(0);
+    let num_names = le_u32(&header, 24).unwrap_or(0);
+    let addr_functions = le_u32(&header, 28).unwrap_or(0);
+    let addr_names = le_u32(&header, 32).unwrap_or(0);
+    let addr_ordinals = le_u32(&header, 36).unwrap_or(0);
+
+    let library_name = if name_rva == 0 {
+        audit.incomplete = true;
+        audit
+            .notes
+            .push("PE export directory has no library name RVA".into());
+        "(unnamed)".to_string()
+    } else {
+        match read_pe_rva_cstr(file, file_len, sections, name_rva) {
+            Ok((bytes, true, _)) => {
+                if bytes.is_empty() {
+                    audit.incomplete = true;
+                    audit
+                        .notes
+                        .push("PE export directory library name is empty".into());
+                    "(unnamed)".to_string()
+                } else {
+                    sanitize_export_symbol_name(&String::from_utf8_lossy(&bytes))
+                }
+            }
+            Ok((_, false, cap_hit)) => {
+                audit.incomplete = true;
+                if cap_hit {
+                    audit.truncated = true;
+                    audit.notes.push(format!(
+                        "PE export directory library name exceeds the {MAX_EXPORT_NAME_READ_BYTES}-byte read bound"
+                    ));
+                } else {
+                    audit
+                        .notes
+                        .push("PE export directory library name is not NUL-terminated".into());
+                }
+                "(unnamed)".to_string()
+            }
+            Err(e) => {
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "PE export directory library name could not be read: {e}"
+                ));
+                "(unnamed)".to_string()
+            }
+        }
+    };
+
+    if num_functions > 0 {
+        if addr_functions == 0 {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "PE export directory declares {num_functions} exported function(s) but AddressOfFunctions is zero"
+            ));
+        } else {
+            match (num_functions as u64).checked_mul(4) {
+                Some(table_len) => {
+                    if let Err(e) = pe_rva_to_file_span(sections, addr_functions, table_len) {
+                        audit.incomplete = true;
+                        audit.notes.push(format!(
+                            "PE export function address table could not be validated: {e}"
+                        ));
+                    }
+                }
+                None => {
+                    audit.incomplete = true;
+                    audit
+                        .notes
+                        .push("PE export function address table size overflow".into());
+                }
+            }
+        }
+    }
+
+    let mut names: Vec<String> = Vec::new();
+    if num_names > 0 {
+        if addr_names == 0 || addr_ordinals == 0 {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "PE export directory declares {num_names} exported name(s) but its name or ordinal table RVA is zero"
+            ));
+        } else {
+            let declared_names = num_names as usize;
+            let limit = if declared_names > MAX_PE_EXPORT_NAMES {
+                audit.truncated = true;
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "PE export directory declares {declared_names} exported name(s); inspection capped at {MAX_PE_EXPORT_NAMES}"
+                ));
+                MAX_PE_EXPORT_NAMES
+            } else {
+                declared_names
+            };
+            let names_data = match limit
+                .checked_mul(4)
+                .map(|len| read_pe_rva_bytes(file, file_len, sections, addr_names, len))
+            {
+                Some(Ok(data)) => Some(data),
+                Some(Err(e)) => {
+                    audit.incomplete = true;
+                    audit
+                        .notes
+                        .push(format!("PE export name table could not be read: {e}"));
+                    None
+                }
+                None => {
+                    audit.incomplete = true;
+                    audit
+                        .notes
+                        .push("PE export name table size overflow".into());
+                    None
+                }
+            };
+            let ordinals_data = match limit
+                .checked_mul(2)
+                .map(|len| read_pe_rva_bytes(file, file_len, sections, addr_ordinals, len))
+            {
+                Some(Ok(data)) => Some(data),
+                Some(Err(e)) => {
+                    audit.incomplete = true;
+                    audit
+                        .notes
+                        .push(format!("PE export ordinal table could not be read: {e}"));
+                    None
+                }
+                None => {
+                    audit.incomplete = true;
+                    audit
+                        .notes
+                        .push("PE export ordinal table size overflow".into());
+                    None
+                }
+            };
+            if let (Some(names_data), Some(ordinals_data)) = (names_data, ordinals_data) {
+                let mut bad_names = 0usize;
+                let mut bad_ordinals = 0usize;
+                let mut name_cap_hits = 0usize;
+                for i in 0..limit {
+                    let entry_rva = le_u32(&names_data, i * 4).unwrap_or(0);
+                    let ordinal = le_u16(&ordinals_data, i * 2).unwrap_or(0) as u32;
+                    if ordinal >= num_functions {
+                        bad_ordinals += 1;
+                    }
+                    if entry_rva == 0 {
+                        bad_names += 1;
+                        continue;
+                    }
+                    match read_pe_rva_cstr(file, file_len, sections, entry_rva) {
+                        Ok((bytes, true, _)) => {
+                            if bytes.is_empty() {
+                                bad_names += 1;
+                            } else {
+                                names.push(sanitize_export_symbol_name(&String::from_utf8_lossy(
+                                    &bytes,
+                                )));
+                            }
+                        }
+                        Ok((_, false, cap_hit)) => {
+                            bad_names += 1;
+                            if cap_hit {
+                                name_cap_hits += 1;
+                                audit.truncated = true;
+                            }
+                        }
+                        Err(_) => {
+                            bad_names += 1;
+                        }
+                    }
+                }
+                if bad_names > 0 {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "PE export name table contains {bad_names} unreadable, empty, or unterminated exported symbol name(s)"
+                    ));
+                }
+                if name_cap_hits > 0 {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "PE exported symbol name exceeds the {MAX_EXPORT_NAME_READ_BYTES}-byte read bound"
+                    ));
+                }
+                if bad_ordinals > 0 {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "PE export ordinal table contains {bad_ordinals} out-of-range ordinal(s)"
+                    ));
+                }
+            }
+        }
+    }
+    audit.exported_symbols = names.len();
+    Some(PeExportSummary {
+        library_name,
+        ordinal_base,
+        num_functions,
+        num_names,
+        names,
+    })
+}
+
 fn parse_pe(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, String> {
     if file_len < 64 {
         return Err("truncated PE image: DOS header is shorter than 64 bytes".into());
@@ -641,6 +1034,15 @@ fn parse_pe(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, St
             .ok_or_else(|| "truncated PE optional header: missing debug directory".to_string())?;
         let size = le_u32(&opt, dir_off + 4)
             .ok_or_else(|| "truncated PE optional header: missing debug directory".to_string())?;
+        (rva, size)
+    } else {
+        (0, 0)
+    };
+    let (export_rva, export_size) = if avail_dirs > 0 {
+        let rva = le_u32(&opt, dir_start)
+            .ok_or_else(|| "truncated PE optional header: missing export directory".to_string())?;
+        let size = le_u32(&opt, dir_start + 4)
+            .ok_or_else(|| "truncated PE optional header: missing export directory".to_string())?;
         (rva, size)
     } else {
         (0, 0)
@@ -804,6 +1206,40 @@ fn parse_pe(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, St
         }
     }
 
+    if export_rva != 0 || export_size != 0 {
+        if export_rva == 0 || export_size == 0 {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "PE export directory has inconsistent RVA 0x{export_rva:x} and size {export_size}"
+            ));
+        } else if let Some(exp) = parse_pe_export_directory(
+            file,
+            file_len,
+            &sections,
+            export_rva,
+            export_size,
+            &mut audit,
+        ) {
+            if !exp.names.is_empty() {
+                audit.findings.push(native_finding(
+                    "NREA-NATIVE-006",
+                    "PE export directory exposes exported symbol names",
+                    Severity::Low,
+                    rel,
+                    format!(
+                        "PE export directory '{}' declares {} exported name(s) (ordinal base {}, {} exported function(s)): {}. Exported symbol names expose internal function/API naming and ease reverse engineering; this is advisory metadata, not a secret.",
+                        exp.library_name,
+                        exp.num_names,
+                        exp.ordinal_base,
+                        exp.num_functions,
+                        export_name_list(&exp.names, exp.names.len())
+                    ),
+                    REMEDIATION_EXPORTED_SYMBOLS,
+                ));
+            }
+        }
+    }
+
     sort_findings(&mut audit.findings);
     Ok(audit)
 }
@@ -843,9 +1279,210 @@ fn parse_elf_section(data: &[u8], is64: bool, be: bool) -> Option<ElfRawSection>
 #[derive(Debug)]
 struct ElfSection {
     name: String,
+    sh_type: u32,
     offset: u64,
     size: u64,
+    link: u32,
     entsize: u64,
+}
+
+#[derive(Debug)]
+struct ElfDynsymSummary {
+    declared_symbols: u64,
+    defined_exports: usize,
+    names: Vec<String>,
+}
+
+fn parse_elf_dynsym(
+    file: &mut File,
+    file_len: u64,
+    is64: bool,
+    be: bool,
+    sections: &[ElfSection],
+    dynsym_index: usize,
+    audit: &mut NativeAudit,
+) -> Option<ElfDynsymSummary> {
+    let sym = &sections[dynsym_index];
+    if sym.sh_type != SHT_DYNSYM {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynsym' has unexpected type {} (expected SHT_DYNSYM)",
+            sym.sh_type
+        ));
+        return None;
+    }
+    let min_entsize = if is64 { 24u64 } else { 16u64 };
+    if sym.entsize < min_entsize || sym.entsize > MAX_ELF_DYNSYM_ENTSIZE {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynsym' has malformed entry size {} (expected {min_entsize}..={MAX_ELF_DYNSYM_ENTSIZE})",
+            sym.entsize
+        ));
+        return None;
+    }
+    if sym.offset.checked_add(sym.size).map(|end| end <= file_len) != Some(true) {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynsym' data range (offset {}, size {}) lies outside file length {file_len}",
+            sym.offset, sym.size
+        ));
+        return None;
+    }
+    if !sym.size.is_multiple_of(sym.entsize) {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynsym' size {} is not a multiple of its {}-byte entry size",
+            sym.size, sym.entsize
+        ));
+    }
+    let declared_symbols = sym.size / sym.entsize;
+    let limit = if declared_symbols > MAX_ELF_DYNSYM_SYMBOLS as u64 {
+        audit.truncated = true;
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynsym' declares {declared_symbols} symbol(s); inspection capped at {MAX_ELF_DYNSYM_SYMBOLS}"
+        ));
+        MAX_ELF_DYNSYM_SYMBOLS as u64
+    } else {
+        declared_symbols
+    };
+    let table_len = match limit.checked_mul(sym.entsize) {
+        Some(len) if len <= MAX_SINGLE_READ_BYTES as u64 => len as usize,
+        _ => {
+            audit.incomplete = true;
+            audit
+                .notes
+                .push("ELF section '.dynsym' table size overflow or exceeds read bound".into());
+            return None;
+        }
+    };
+    let table = match read_at(file, sym.offset, table_len, file_len) {
+        Ok(data) => data,
+        Err(e) => {
+            audit.incomplete = true;
+            audit
+                .notes
+                .push(format!("ELF section '.dynsym' could not be read: {e}"));
+            return None;
+        }
+    };
+
+    let link = sym.link as usize;
+    if link == 0 || link >= sections.len() {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynsym' links to invalid string table section index {}",
+            sym.link
+        ));
+        return None;
+    }
+    let dynstr = &sections[link];
+    if dynstr.sh_type != SHT_STRTAB {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynsym' links to section '{}' with unexpected type {} (expected SHT_STRTAB)",
+            dynstr.name, dynstr.sh_type
+        ));
+        return None;
+    }
+    if dynstr.size == 0 {
+        audit.incomplete = true;
+        audit
+            .notes
+            .push("ELF section '.dynstr' linked by '.dynsym' is empty".into());
+        return None;
+    }
+    if dynstr
+        .offset
+        .checked_add(dynstr.size)
+        .map(|end| end <= file_len)
+        != Some(true)
+    {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynstr' data range (offset {}, size {}) lies outside file length {file_len}",
+            dynstr.offset, dynstr.size
+        ));
+        return None;
+    }
+    let str_read_len = if dynstr.size > MAX_ELF_DYNSTR_BYTES {
+        audit.truncated = true;
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynstr' size {} exceeds limit {MAX_ELF_DYNSTR_BYTES} bytes; names beyond the limit were not read",
+            dynstr.size
+        ));
+        MAX_ELF_DYNSTR_BYTES as usize
+    } else {
+        dynstr.size as usize
+    };
+    let strtab = match read_at(file, dynstr.offset, str_read_len, file_len) {
+        Ok(data) => data,
+        Err(e) => {
+            audit.incomplete = true;
+            audit
+                .notes
+                .push(format!("ELF section '.dynstr' could not be read: {e}"));
+            return None;
+        }
+    };
+
+    let stride = sym.entsize as usize;
+    let mut names: Vec<String> = Vec::new();
+    let mut defined_exports = 0usize;
+    let mut bad_names = 0usize;
+    for i in 0..limit as usize {
+        let entry = &table[i * stride..i * stride + min_entsize as usize];
+        let (st_name, st_info, st_shndx) = if is64 {
+            (
+                read_u32(entry, 0, be).unwrap_or(0),
+                entry[4],
+                read_u16(entry, 6, be).unwrap_or(0),
+            )
+        } else {
+            (
+                read_u32(entry, 0, be).unwrap_or(0),
+                entry[12],
+                read_u16(entry, 14, be).unwrap_or(0),
+            )
+        };
+        let bind = st_info >> 4;
+        // Only defined global/weak symbols are dynamic exports; local
+        // symbols and SHN_UNDEF imports are skipped.
+        if (bind != 1 && bind != 2) || st_shndx == 0 {
+            continue;
+        }
+        let name_off = st_name as usize;
+        if name_off == 0 || name_off >= strtab.len() {
+            bad_names += 1;
+            continue;
+        }
+        let slice = &strtab[name_off..];
+        let Some(nul) = slice.iter().position(|&b| b == 0) else {
+            bad_names += 1;
+            continue;
+        };
+        if nul == 0 {
+            bad_names += 1;
+            continue;
+        }
+        let sanitized = sanitize_export_symbol_name(&String::from_utf8_lossy(&slice[..nul]));
+        if names.len() < MAX_EXPORTED_NAMES_REPORTED {
+            names.push(sanitized);
+        }
+        defined_exports += 1;
+    }
+    if bad_names > 0 {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "ELF section '.dynsym' contains {bad_names} defined exported symbol(s) with unreadable, empty, or unterminated names"
+        ));
+    }
+    Some(ElfDynsymSummary {
+        declared_symbols,
+        defined_exports,
+        names,
+    })
 }
 
 fn parse_elf(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, String> {
@@ -1069,8 +1706,10 @@ fn parse_elf(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, S
         }
         sections.push(ElfSection {
             name,
+            sh_type: raw.sh_type,
             offset: raw.offset,
             size: raw.size,
+            link: raw.link,
             entsize: raw.entsize,
         });
     }
@@ -1125,6 +1764,38 @@ fn parse_elf(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, S
             ),
             REMEDIATION_SYMBOLS,
         ));
+    }
+
+    if let Some(dynsym_index) = sections
+        .iter()
+        .position(|s| s.name.eq_ignore_ascii_case(".dynsym") && s.size > 0)
+    {
+        if let Some(exports) = parse_elf_dynsym(
+            file,
+            file_len,
+            is64,
+            be,
+            &sections,
+            dynsym_index,
+            &mut audit,
+        ) {
+            if exports.defined_exports > 0 {
+                audit.exported_symbols = exports.defined_exports;
+                audit.findings.push(native_finding(
+                    "NREA-NATIVE-007",
+                    "ELF dynamic symbol table exposes defined exported symbol names",
+                    Severity::Low,
+                    rel,
+                    format!(
+                        "ELF section '.dynsym' declares {} dynamic symbol(s), of which {} defined exported symbol(s) (global/weak, non-UND) are named: {}. Exported symbol names expose internal function/API naming and ease reverse engineering; this is advisory metadata, not a secret.",
+                        exports.declared_symbols,
+                        exports.defined_exports,
+                        export_name_list(&exports.names, exports.defined_exports)
+                    ),
+                    REMEDIATION_EXPORTED_SYMBOLS,
+                ));
+            }
+        }
     }
 
     let mut debug_refs: Vec<DebugRef> = Vec::new();
@@ -2026,6 +2697,8 @@ mod tests {
         debug_nb10: bool,
         coff_symbols: u32,
         debug_rva_override: Option<u32>,
+        export_names: Option<Vec<String>>,
+        export_library: String,
     }
 
     impl TestPe {
@@ -2040,8 +2713,47 @@ mod tests {
                 debug_nb10: false,
                 coff_symbols: 0,
                 debug_rva_override: None,
+                export_names: None,
+                export_library: "demo.dll".into(),
             }
         }
+    }
+
+    fn build_test_pe_export_section(va: u32, library: &str, names: &[String]) -> Vec<u8> {
+        let n = names.len();
+        let funcs_off = 40usize;
+        let names_off = funcs_off + n * 4;
+        let ords_off = names_off + n * 4;
+        let mut strings_off = ords_off + n * 2;
+        let lib_bytes = library.as_bytes();
+        let name_rva = va + strings_off as u32;
+        strings_off += lib_bytes.len() + 1;
+        let mut name_rvas = Vec::with_capacity(n);
+        for name in names {
+            name_rvas.push(va + strings_off as u32);
+            strings_off += name.len() + 1;
+        }
+        let mut data = vec![0u8; strings_off];
+        put_u32(&mut data, 12, name_rva);
+        put_u32(&mut data, 16, 1);
+        put_u32(&mut data, 20, n as u32);
+        put_u32(&mut data, 24, n as u32);
+        put_u32(&mut data, 28, va + funcs_off as u32);
+        put_u32(&mut data, 32, va + names_off as u32);
+        put_u32(&mut data, 36, va + ords_off as u32);
+        for (i, rva) in name_rvas.iter().enumerate() {
+            put_u32(&mut data, funcs_off + i * 4, va);
+            put_u32(&mut data, names_off + i * 4, *rva);
+            put_u16(&mut data, ords_off + i * 2, i as u16);
+        }
+        let lib_off = name_rva as usize - va as usize;
+        data[lib_off..lib_off + lib_bytes.len()].copy_from_slice(lib_bytes);
+        for (i, name) in names.iter().enumerate() {
+            let bytes = name.as_bytes();
+            let off = name_rvas[i] as usize - va as usize;
+            data[off..off + bytes.len()].copy_from_slice(bytes);
+        }
+        data
     }
 
     fn build_test_pe(cfg: &TestPe) -> Vec<u8> {
@@ -2049,10 +2761,25 @@ mod tests {
         let opt_size = if is64 { 240usize } else { 224usize };
         let dir_start = if is64 { 112usize } else { 96usize };
         let nrva_off = if is64 { 108usize } else { 92usize };
-        let nsec = cfg.sections.len();
+        let mut sections_spec: Vec<(String, Vec<u8>)> = cfg
+            .sections
+            .iter()
+            .map(|(n, data)| (n.clone(), data.clone()))
+            .collect();
+        let mut export_rva = 0u32;
+        let mut export_size = 0u32;
+        if let Some(names) = &cfg.export_names {
+            let edata_idx = sections_spec.len();
+            let va = 0x1000 + (edata_idx as u32) * 0x1000;
+            let data = build_test_pe_export_section(va, &cfg.export_library, names);
+            export_rva = va;
+            export_size = data.len() as u32;
+            sections_spec.push((".edata".to_string(), data));
+        }
+        let nsec = sections_spec.len();
         let header_size = align_up(0x40 + 4 + 20 + opt_size + nsec * 40, 0x200);
         let mut contents: Vec<Vec<u8>> =
-            cfg.sections.iter().map(|(_, data)| data.clone()).collect();
+            sections_spec.iter().map(|(_, data)| data.clone()).collect();
         let mut raw_ptrs = Vec::new();
         let mut raw_sizes = Vec::new();
         let mut cursor = header_size;
@@ -2068,7 +2795,7 @@ mod tests {
             }
         }
         let vas: Vec<u32> = (0..nsec).map(|i| 0x1000 + (i as u32) * 0x1000).collect();
-        let rdata_idx = cfg.sections.iter().position(|(n, _)| n == ".rdata");
+        let rdata_idx = sections_spec.iter().position(|(n, _)| n == ".rdata");
         if let Some(path) = &cfg.debug_path {
             let ridx = rdata_idx.expect("debug PE builder requires a .rdata section");
             assert!(
@@ -2124,6 +2851,10 @@ mod tests {
         put_u32(&mut out, opt + 60, header_size as u32);
         put_u16(&mut out, opt + 68, 3);
         put_u32(&mut out, opt + nrva_off, 16);
+        if export_rva != 0 || export_size != 0 {
+            put_u32(&mut out, opt + dir_start, export_rva);
+            put_u32(&mut out, opt + dir_start + 4, export_size);
+        }
         if let Some(ridx) = rdata_idx {
             if cfg.debug_path.is_some() {
                 let rva = cfg.debug_rva_override.unwrap_or(vas[ridx]);
@@ -2134,7 +2865,7 @@ mod tests {
         let sec_table = opt + opt_size;
         for i in 0..nsec {
             let h = sec_table + i * 40;
-            let name = cfg.sections[i].0.as_bytes();
+            let name = sections_spec[i].0.as_bytes();
             let n = name.len().min(8);
             out[h..h + n].copy_from_slice(&name[..n]);
             put_u32(&mut out, h + 8, contents[i].len() as u32);
@@ -2164,11 +2895,31 @@ mod tests {
         build_test_pe(&cfg)
     }
 
+    fn pe_section_raw_ptr(bytes: &[u8], name: &str) -> usize {
+        let coff = 0x44usize;
+        let nsec = le_u16(bytes, coff + 2).unwrap() as usize;
+        let opt_size = le_u16(bytes, coff + 16).unwrap() as usize;
+        let sec_table = coff + 20 + opt_size;
+        for i in 0..nsec {
+            let h = sec_table + i * 40;
+            if trim_nul(&bytes[h..h + 8]) == name.as_bytes() {
+                return le_u32(bytes, h + 20).unwrap() as usize;
+            }
+        }
+        panic!("section {name} not found");
+    }
+
+    fn pe_export_dir_entry_off(is64: bool) -> usize {
+        let dir_start = if is64 { 112usize } else { 96usize };
+        0x58 + dir_start
+    }
+
     struct TestElfSection {
         name: &'static str,
         sh_type: u32,
         data: Vec<u8>,
         entsize: u64,
+        link: Option<u32>,
         nobits: bool,
     }
 
@@ -2178,6 +2929,7 @@ mod tests {
             sh_type,
             data: data.to_vec(),
             entsize,
+            link: None,
             nobits: false,
         }
     }
@@ -2247,25 +2999,38 @@ mod tests {
         out[ehsize..ehsize + blob.len()].copy_from_slice(&blob);
         for i in 0..count {
             let h = shoff as usize + i * shentsize;
-            let (name_off, sh_type, entsize) = if i == 0 {
-                (0, 0, 0)
+            let (name_off, sh_type, entsize, link) = if i == 0 {
+                (0, 0, 0, 0)
             } else if i == shstr_idx {
-                (name_offsets[i], 3, 0)
+                (name_offsets[i], 3, 0, 0)
             } else {
                 let e = &extra[i - 1];
-                (name_offsets[i], e.sh_type, e.entsize)
+                let link = e.link.unwrap_or_else(|| {
+                    if e.sh_type == SHT_DYNSYM {
+                        extra
+                            .iter()
+                            .position(|s| s.name == ".dynstr")
+                            .map(|p| (p + 1) as u32)
+                            .unwrap_or(0)
+                    } else {
+                        0
+                    }
+                });
+                (name_offsets[i], e.sh_type, e.entsize, link)
             };
             if is64 {
                 put_u32e(&mut out, h, name_off, be);
                 put_u32e(&mut out, h + 4, sh_type, be);
                 put_u64e(&mut out, h + 24, offsets[i], be);
                 put_u64e(&mut out, h + 32, sizes[i], be);
+                put_u32e(&mut out, h + 40, link, be);
                 put_u64e(&mut out, h + 56, entsize, be);
             } else {
                 put_u32e(&mut out, h, name_off, be);
                 put_u32e(&mut out, h + 4, sh_type, be);
                 put_u32e(&mut out, h + 16, offsets[i] as u32, be);
                 put_u32e(&mut out, h + 20, sizes[i] as u32, be);
+                put_u32e(&mut out, h + 24, link, be);
                 put_u32e(&mut out, h + 36, entsize as u32, be);
             }
         }
@@ -2285,6 +3050,44 @@ mod tests {
                 elf_sec(".symtab", 2, &[0u8; 3 * 24], 24),
                 elf_sec(".strtab", 3, &[0u8; 32], 0),
                 elf_sec(".gnu_debuglink", 1, &debuglink, 0),
+                elf_sec(".note.gnu.build-id", 7, &[0u8; 16], 0),
+            ],
+        )
+    }
+
+    /// Build ELF64 `.dynsym`/`.dynstr` contents from `(name, bind, type, shndx)`
+    /// tuples. `bind` 0=local, 1=global, 2=weak; `shndx` 0=SHN_UNDEF.
+    fn elf64_dynsym_data(symbols: &[(&str, u8, u8, u16)]) -> (Vec<u8>, Vec<u8>) {
+        let mut strtab = vec![0u8];
+        let mut table = Vec::new();
+        for (name, bind, typ, shndx) in symbols {
+            let name_off = if name.is_empty() {
+                0u32
+            } else {
+                let off = strtab.len() as u32;
+                strtab.extend_from_slice(name.as_bytes());
+                strtab.push(0);
+                off
+            };
+            let mut b = vec![0u8; 24];
+            put_u32(&mut b, 0, name_off);
+            b[4] = (bind << 4) | typ;
+            put_u16(&mut b, 6, *shndx);
+            put_u64e(&mut b, 8, 0x1000, false);
+            table.extend_from_slice(&b);
+        }
+        (table, strtab)
+    }
+
+    fn elf_dynsym_with_symbols(symbols: &[(&str, u8, u8, u16)]) -> Vec<u8> {
+        let (table, strtab) = elf64_dynsym_data(symbols);
+        build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(".dynsym", SHT_DYNSYM, &table, 24),
+                elf_sec(".dynstr", SHT_STRTAB, &strtab, 0),
                 elf_sec(".note.gnu.build-id", 7, &[0u8; 16], 0),
             ],
         )
@@ -2737,6 +3540,197 @@ mod tests {
         assert!(!audit.truncated);
         assert!(!audit.incomplete);
         assert_eq!(audit.sections, 2);
+        assert_eq!(audit.exported_symbols, 0);
+    }
+
+    #[test]
+    fn pe_export_directory_reports_sanitized_names_and_caps() {
+        let long_name = "L".repeat(100);
+        let mut cfg = TestPe::clean(&[(".text", 64)]);
+        cfg.export_names = Some(vec![
+            "DemoPricingEngine".into(),
+            "ComputeQuote".into(),
+            concat!("C:\\", "Users", "\\alice\\InternalSeatRate").into(),
+            long_name,
+        ]);
+        let bytes = build_test_pe(&cfg);
+        let audit = audit_bytes("pe-export", "pricing.dll", &bytes).unwrap();
+        assert_eq!(audit.kind, NativeKind::Pe);
+        assert_eq!(audit.exported_symbols, 4);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        assert_eq!(audit.findings.len(), 1, "findings: {:?}", audit.findings);
+        let f = &audit.findings[0];
+        assert_eq!(f.rule_id, "NREA-NATIVE-006");
+        assert_eq!(f.severity, Severity::Low);
+        assert_eq!(f.category, "debug-symbol-exposure");
+        assert!(f.evidence.contains("'demo.dll'"), "{}", f.evidence);
+        assert!(f.evidence.contains("'DemoPricingEngine'"), "{}", f.evidence);
+        assert!(f.evidence.contains("'ComputeQuote'"), "{}", f.evidence);
+        assert!(
+            f.evidence.contains("'CUsersaliceInternalSeatRate'"),
+            "{}",
+            f.evidence
+        );
+        assert!(!f.evidence.contains('\\'), "{}", f.evidence);
+        assert!(!f.evidence.contains("Users\\"), "{}", f.evidence);
+        let truncated_long = format!("'{}'", "L".repeat(MAX_EXPORT_NAME_CHARS));
+        assert!(f.evidence.contains(&truncated_long), "{}", f.evidence);
+        assert!(
+            !f.evidence.contains(&"L".repeat(MAX_EXPORT_NAME_CHARS + 1)),
+            "{}",
+            f.evidence
+        );
+
+        let mut cfg = TestPe::clean(&[(".text", 64)]);
+        cfg.export_names = Some((0..70).map(|i| format!("Export{i}")).collect());
+        let bytes = build_test_pe(&cfg);
+        let audit = audit_bytes("pe-export-cap", "many.dll", &bytes).unwrap();
+        assert_eq!(audit.exported_symbols, 70);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        let f = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-NATIVE-006")
+            .unwrap();
+        assert!(
+            f.evidence.contains("declares 70 exported name(s)"),
+            "{}",
+            f.evidence
+        );
+        assert!(f.evidence.contains("'Export0'"), "{}", f.evidence);
+        assert!(f.evidence.contains("'Export63'"), "{}", f.evidence);
+        assert!(!f.evidence.contains("'Export64'"), "{}", f.evidence);
+        assert!(f.evidence.contains("(+6 more)"), "{}", f.evidence);
+    }
+
+    #[test]
+    fn pe_export_malformed_and_bounds_mark_incomplete() {
+        let mut cfg = TestPe::clean(&[(".text", 64)]);
+        cfg.export_names = Some(vec!["DemoPricingEngine".into(), "ComputeQuote".into()]);
+        let valid = build_test_pe(&cfg);
+
+        let mut bad_rva = valid.clone();
+        put_u32(&mut bad_rva, pe_export_dir_entry_off(true), 0x7fff_0000);
+        let audit = audit_bytes("pe-exp-bad-rva", "bad.dll", &bad_rva).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("export directory could not be mapped")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(!audit
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "NREA-NATIVE-006"));
+        assert_eq!(audit.exported_symbols, 0);
+
+        let mut inconsistent = valid.clone();
+        put_u32(&mut inconsistent, pe_export_dir_entry_off(true) + 4, 0);
+        let audit = audit_bytes("pe-exp-inconsistent", "bad.dll", &inconsistent).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit.notes.iter().any(|n| n.contains("inconsistent RVA")),
+            "notes: {:?}",
+            audit.notes
+        );
+
+        let mut small = valid.clone();
+        put_u32(&mut small, pe_export_dir_entry_off(true) + 4, 20);
+        let audit = audit_bytes("pe-exp-small", "small.dll", &small).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("smaller than the 40-byte")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let mut huge = valid.clone();
+        put_u32(
+            &mut huge,
+            pe_export_dir_entry_off(true) + 4,
+            (MAX_PE_EXPORT_DIR_BYTES + 1) as u32,
+        );
+        let audit = audit_bytes("pe-exp-huge", "huge.dll", &huge).unwrap();
+        assert!(audit.truncated);
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("inspection capped at")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let mut many_names = valid.clone();
+        let edata = pe_section_raw_ptr(&many_names, ".edata");
+        put_u32(&mut many_names, edata + 24, 20_000);
+        let audit = audit_bytes("pe-exp-many", "many.dll", &many_names).unwrap();
+        assert!(audit.truncated);
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("inspection capped at 10000")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let mut zero_table = valid.clone();
+        let edata = pe_section_raw_ptr(&zero_table, ".edata");
+        put_u32(&mut zero_table, edata + 32, 0);
+        let audit = audit_bytes("pe-exp-zero-table", "zero.dll", &zero_table).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("name or ordinal table RVA is zero")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let mut cfg_long = TestPe::clean(&[(".text", 64)]);
+        cfg_long.export_names = Some(vec!["A".repeat(300)]);
+        let audit = audit_bytes("pe-exp-long", "long.dll", &build_test_pe(&cfg_long)).unwrap();
+        assert!(audit.truncated);
+        assert!(audit.incomplete);
+        assert!(
+            audit.notes.iter().any(|n| n.contains("read bound")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert_eq!(audit.exported_symbols, 0);
+        assert!(audit.findings.is_empty());
+
+        let truncated = &valid[..0x220];
+        let audit = audit_bytes("pe-exp-truncated", "truncated.dll", truncated).unwrap();
+        assert!(audit.incomplete);
+        assert!(!audit
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "NREA-NATIVE-006"));
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("export directory could not be read")),
+            "notes: {:?}",
+            audit.notes
+        );
     }
 
     #[test]
@@ -2777,6 +3771,8 @@ mod tests {
             debug_nb10: false,
             coff_symbols: 0,
             debug_rva_override: None,
+            export_names: None,
+            export_library: "demo.dll".into(),
         };
         let bytes = build_test_pe(&cfg);
         let audit = audit_bytes("pe-many", "many.exe", &bytes).unwrap();
@@ -2908,6 +3904,320 @@ mod tests {
     }
 
     #[test]
+    fn elf_dynsym_reports_defined_exports_and_skips_imports() {
+        let long = format!("LongExport{}", "X".repeat(80));
+        let bytes = elf_dynsym_with_symbols(&[
+            ("", 0, 0, 0),
+            ("__libc_start_main", 1, 2, 0),
+            ("strcmp", 1, 2, 0),
+            ("DemoPricingEngine", 1, 2, 1),
+            ("ComputeQuote", 2, 2, 1),
+            ("internal_helper", 0, 2, 1),
+            (concat!("C:\\", "Users", "\\alice\\HiddenExport"), 1, 2, 1),
+            (&long, 1, 2, 1),
+        ]);
+        let audit = audit_bytes("elf-dynsym", "libpricing.so", &bytes).unwrap();
+        assert_eq!(audit.kind, NativeKind::Elf);
+        assert_eq!(audit.exported_symbols, 4);
+        assert!(audit.build_id);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        let rules: Vec<&str> = audit.findings.iter().map(|f| f.rule_id.as_str()).collect();
+        assert_eq!(rules, vec!["NREA-NATIVE-007"]);
+        let f = &audit.findings[0];
+        assert_eq!(f.severity, Severity::Low);
+        assert_eq!(f.category, "debug-symbol-exposure");
+        assert!(
+            f.evidence.contains("declares 8 dynamic symbol(s)"),
+            "{}",
+            f.evidence
+        );
+        assert!(
+            f.evidence.contains("4 defined exported symbol(s)"),
+            "{}",
+            f.evidence
+        );
+        assert!(f.evidence.contains("'DemoPricingEngine'"), "{}", f.evidence);
+        assert!(f.evidence.contains("'ComputeQuote'"), "{}", f.evidence);
+        assert!(
+            f.evidence.contains("'CUsersaliceHiddenExport'"),
+            "{}",
+            f.evidence
+        );
+        assert!(!f.evidence.contains("internal_helper"), "{}", f.evidence);
+        assert!(!f.evidence.contains("__libc_start_main"), "{}", f.evidence);
+        assert!(!f.evidence.contains("strcmp"), "{}", f.evidence);
+        assert!(!f.evidence.contains('\\'), "{}", f.evidence);
+        assert!(
+            !f.evidence.chars().any(|c| c.is_control()),
+            "{}",
+            f.evidence
+        );
+        let long_sanitized = format!(
+            "LongExport{}",
+            "X".repeat(MAX_EXPORT_NAME_CHARS - "LongExport".len())
+        );
+        assert!(
+            f.evidence.contains(&format!("'{long_sanitized}'")),
+            "{}",
+            f.evidence
+        );
+        assert!(!f.evidence.contains(&"X".repeat(80)), "{}", f.evidence);
+    }
+
+    #[test]
+    fn elf_dynsym_undefined_only_and_clean_controls_have_no_findings() {
+        let bytes = elf_dynsym_with_symbols(&[
+            ("", 0, 0, 0),
+            ("__libc_start_main", 1, 2, 0),
+            ("strcmp", 1, 2, 0),
+            ("local_defined", 0, 2, 1),
+        ]);
+        let audit = audit_bytes("elf-dynsym-imports", "libclean.so", &bytes).unwrap();
+        assert!(audit.findings.is_empty(), "findings: {:?}", audit.findings);
+        assert_eq!(audit.exported_symbols, 0);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+
+        let bytes = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(".note.gnu.build-id", 7, &[0u8; 16], 0),
+            ],
+        );
+        let audit = audit_bytes("elf-nodynsym", "libnodyn.so", &bytes).unwrap();
+        assert!(audit.findings.is_empty(), "findings: {:?}", audit.findings);
+        assert_eq!(audit.exported_symbols, 0);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+    }
+
+    #[test]
+    fn elf_dynsym_caps_and_malformed_metadata_fail_closed() {
+        let many = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(
+                    ".dynsym",
+                    SHT_DYNSYM,
+                    &vec![0u8; (MAX_ELF_DYNSYM_SYMBOLS + 1) * 24],
+                    24,
+                ),
+                elf_sec(".dynstr", SHT_STRTAB, b"\0demo\0", 0),
+            ],
+        );
+        let audit = audit_bytes("elf-dynsym-cap", "many.so", &many).unwrap();
+        assert!(audit.truncated);
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("inspection capped at 20000")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let names: Vec<String> = (0..70).map(|i| format!("Export{i}")).collect();
+        let syms: Vec<(&str, u8, u8, u16)> = names.iter().map(|n| (n.as_str(), 1, 2, 1)).collect();
+        let bytes = elf_dynsym_with_symbols(&syms);
+        let audit = audit_bytes("elf-dynsym-names-cap", "many-names.so", &bytes).unwrap();
+        assert_eq!(audit.exported_symbols, 70);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        let f = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-NATIVE-007")
+            .unwrap();
+        assert!(
+            f.evidence.contains("70 defined exported symbol(s)"),
+            "{}",
+            f.evidence
+        );
+        assert!(f.evidence.contains("'Export0'"), "{}", f.evidence);
+        assert!(f.evidence.contains("'Export63'"), "{}", f.evidence);
+        assert!(!f.evidence.contains("'Export64'"), "{}", f.evidence);
+        assert!(f.evidence.contains("(+6 more)"), "{}", f.evidence);
+
+        let (table, strtab) = elf64_dynsym_data(&[("DemoQuote", 1, 2, 1)]);
+        let mut dynsym = elf_sec(".dynsym", SHT_DYNSYM, &table, 24);
+        dynsym.link = Some(999);
+        let bytes = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                dynsym,
+                elf_sec(".dynstr", SHT_STRTAB, &strtab, 0),
+            ],
+        );
+        let audit = audit_bytes("elf-dynsym-badlink", "badlink.so", &bytes).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("links to invalid string table section index")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let (table, strtab) = elf64_dynsym_data(&[("DemoQuote", 1, 2, 1)]);
+        let bytes = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(".dynsym", SHT_DYNSYM, &table, 24),
+                elf_sec(".dynstr", 1, &strtab, 0),
+            ],
+        );
+        let audit = audit_bytes("elf-dynsym-badstr", "badstr.so", &bytes).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit.notes.iter().any(|n| n.contains("unexpected type")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let bytes = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(".dynsym", SHT_DYNSYM, &[0u8; 48], 0),
+                elf_sec(".dynstr", SHT_STRTAB, b"\0x\0", 0),
+            ],
+        );
+        let audit = audit_bytes("elf-dynsym-entsize", "entsize.so", &bytes).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("malformed entry size")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let mut bad_name = vec![0u8; 24];
+        put_u32(&mut bad_name, 0, 9999);
+        bad_name[4] = 0x12;
+        put_u16(&mut bad_name, 6, 1);
+        let bytes = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(".dynsym", SHT_DYNSYM, &bad_name, 24),
+                elf_sec(".dynstr", SHT_STRTAB, b"\0demo\0", 0),
+            ],
+        );
+        let audit = audit_bytes("elf-dynsym-badname", "badname.so", &bytes).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("unreadable, empty, or unterminated names")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert_eq!(audit.exported_symbols, 0);
+        assert!(audit.findings.is_empty());
+
+        let mut unterminated = vec![0u8; 24];
+        put_u32(&mut unterminated, 0, 1);
+        unterminated[4] = 0x12;
+        put_u16(&mut unterminated, 6, 1);
+        let bytes = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(".dynsym", SHT_DYNSYM, &unterminated, 24),
+                elf_sec(".dynstr", SHT_STRTAB, b"\0abc", 0),
+            ],
+        );
+        let audit = audit_bytes("elf-dynsym-unterminated", "unterm.so", &bytes).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("unreadable, empty, or unterminated names")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let mut big_str = vec![0u8; MAX_ELF_DYNSTR_BYTES as usize + 1];
+        big_str[1] = b'A';
+        big_str[2] = 0;
+        let mut sym = vec![0u8; 24];
+        put_u32(&mut sym, 0, 1);
+        sym[4] = 0x12;
+        put_u16(&mut sym, 6, 1);
+        let bytes = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(".dynsym", SHT_DYNSYM, &sym, 24),
+                elf_sec(".dynstr", SHT_STRTAB, &big_str, 0),
+            ],
+        );
+        let audit = audit_bytes("elf-dynstr-cap", "bigstr.so", &bytes).unwrap();
+        assert!(audit.truncated);
+        assert!(audit.incomplete);
+        assert!(
+            audit.notes.iter().any(|n| n.contains("exceeds limit")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert_eq!(audit.exported_symbols, 1);
+        assert!(audit
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "NREA-NATIVE-007" && f.evidence.contains("'A'")));
+    }
+
+    #[test]
+    fn elf32_big_endian_dynsym_is_supported() {
+        let mut sym = vec![0u8; 16];
+        put_u32e(&mut sym, 0, 1, true);
+        sym[12] = 0x12;
+        put_u16e(&mut sym, 14, 1, true);
+        let bytes = build_test_elf(
+            false,
+            true,
+            &[
+                elf_sec(".text", 1, &[0x90; 8], 0),
+                elf_sec(".dynsym", SHT_DYNSYM, &sym, 16),
+                elf_sec(".dynstr", SHT_STRTAB, b"\0DemoQuote\0", 0),
+            ],
+        );
+        let audit = audit_bytes("elf32be-dynsym", "be.so", &bytes).unwrap();
+        assert_eq!(audit.kind, NativeKind::Elf);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        assert_eq!(audit.exported_symbols, 1);
+        let f = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-NATIVE-007")
+            .unwrap();
+        assert!(f.evidence.contains("'DemoQuote'"), "{}", f.evidence);
+    }
+
+    #[test]
     fn elf32_big_endian_is_supported() {
         let bytes = build_test_elf(
             false,
@@ -2935,6 +4245,7 @@ mod tests {
                 sh_type: 1,
                 data: Vec::new(),
                 entsize: 0,
+                link: None,
                 nobits: false,
             })
             .collect();

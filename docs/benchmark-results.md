@@ -169,7 +169,7 @@ delta comes mainly from stripping, symbol visibility, and LTO. Documented in `do
 
 ### Functional reconstruction benchmark (`function_io`, MEASURED, Nexus Auto)
 
-`benchmarks/tasks/js-protect-demo.json` defines 3 function I/O tasks (11 cases: exact
+`benchmarks/tasks/js-protect-demo.json` defines 3 function I/O tasks (12 cases: exact
 `computeQuote` objects, `discountBps` integers, `isEntitled` booleans). The model receives only the
 release artifact and must compute exact outputs (`ANSWER <case_id>: <value>`); no expected answers
 are in the prompt. Budget: max_tokens 16384, temperature 0, 3 independent runs per variant.
@@ -181,7 +181,7 @@ are in the prompt. Budget: max_tokens 16384, temperature 0, 3 independent runs p
 | js-obfuscator | 2/3 (F3 reasoning-budget exhaustion) | 3/3 | 3/3 | deepseek-v4p1-flash-1214-ultrafast, glm-5p3 | $0.12418 |
 
 **Honest conclusion:** minification and this obfuscator configuration did not prevent a strong
-reasoning model from functionally reconstructing these small synthetic functions (all 11 cases were
+reasoning model from functionally reconstructing these small synthetic functions (all 12 cases were
 reconstructed correctly in 8/9 runs; the one failure was a 16k-token reasoning-budget exhaustion, not
 a wrong answer). Basic JS obfuscation is therefore not a sufficient IP-protection boundary for small
 client-side logic; server-side authoritative logic and stronger isolation remain necessary.
@@ -309,8 +309,10 @@ the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protec
   JAR debug findings remain (honest — NREA does not rewrite JARs; recommend `javac -g:none` / R8).
   Raw: `benchmarks/raw/java-demo/`, docs `docs/java-auditing.md`.
 - **Electron/ASAR adapter (Experimental):** synthetic real ASAR 7,048 bytes; adapter 9 findings
-  (high 5, medium 1, info 3); core scan of extracted tree 10 findings; adapter tests 12/12; fixture
-  tests 5/5; raw `benchmarks/raw/electron-demo/`, docs `docs/electron-auditing.md`.
+  (high 5, medium 1, info 3); core scan of extracted tree 10 findings; ASAR tests 12/12; fixture
+  tests 7/7 (including 2 fuse fixture checks); fuse adapter tests 12/12; fuse scan on synthetic
+  default-insecure binary 8 findings (high 3, medium 3, low 2, exit 1) vs hardened binary 0
+  findings (exit 0); raw `benchmarks/raw/electron-demo/`, docs `docs/electron-auditing.md`.
 - **Java hardened build:** `javac -g:none` rebuilt JAR 8,192 → 7,207 bytes (−12.0%); `NREA-JAR-002`
   debug-attribute finding 3/3 classes → 0; self-test 17/17 and benchmark 10/10 both; median 186 → 157 ms
   (JVM startup noise); protected findings 4 → 3; raw `benchmarks/raw/java-hardening/`, docs
@@ -320,8 +322,11 @@ the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protec
   docs `docs/asset-protection.md`. AES-256-GCM encryption-at-rest (`aes-gcm` 0.11.1 Apache-2.0/MIT):
   `nrea assets keygen/encrypt/decrypt`, legacy 245-byte asset → 760-byte authenticated envelope,
   decrypt byte-identical, tamper/wrong-key fail closed; new chunked streaming format (1 MiB chunks,
-  O(chunk) memory, 15 unit + 12 CLI tests) handles multi-MiB files without the whole-file 256 MiB
-  cap while still decrypting legacy envelopes; tamper/truncation/reorder/splice fail closed.
+  O(chunk) memory, 19 unit + 14 CLI tests) handles multi-MiB files without the whole-file 256 MiB
+  cap while still decrypting legacy envelopes; tamper/truncation/reorder/splice fail closed;
+  key_id (16 hex from SHA-256(key)), keyring decrypt (up to 64 keys), chunk-to-chunk rotation
+  without plaintext temp; streaming evidence in `benchmarks/raw/asset-demo/streaming-demo.json`
+  (245-byte plaintext → 604-byte stream, 1 chunk, key_id `fd2dac449a46cc6e`).
 - **Unity IL2CPP (verified on Unity 6000.6.11f1):** IL2CPP module present on 6000.6.11f1 (absent on
   6000.7.0f1); real IL2CPP Release build succeeded (0 errors/warnings), player self-test 5/5 with
   identical marker, `Assembly-CSharp.dll` absent, `GameAssembly.dll` 7,340,544 bytes +
@@ -344,6 +349,18 @@ PCK fails closed (`complete=false`, clear note). 42 `nrea-scan` unit tests + 5 `
 integration tests. Raw `benchmarks/raw/godot-demo/`, docs `docs/godot-auditing.md`. Honest: not
 tested with real Godot editor/export output; no PCK decryption/rewriting; `NREA-SEC-004` JSON-quoted
 key syntax gap noted in docs.
+
+### Native export metadata auditing (MEASURED)
+
+PE export directory (`NREA-NATIVE-006`, Low) and ELF `.dynsym` defined exports (`NREA-NATIVE-007`,
+Low; undefined/imported symbols skipped) added to the bounded native parser (27 unit + 12
+integration tests). Synthetic fixture `fixtures/native-exports-demo` self-test 13/13: baseline
+2 files/2,240 bytes → 3 findings (2 Low native + missing manifest), stripped 2 files/2,152 bytes →
+1 Low (0 native); corrupt case fails closed (`complete=false`, no invented findings); protect
+preserves bytes and verify OK; compare 2,240→2,152 bytes, findings 3→1. Raw
+`benchmarks/raw/native-exports-demo/`, docs `docs/native-auditing.md`. Exported names are advisory
+metadata (internal API naming exposure), not secrets; stripping/visibility flags reduce exposure;
+Mach-O export trie not parsed (documented).
 
 ### Native PE/ELF metadata auditing (MEASURED)
 
@@ -381,14 +398,17 @@ semantic proof; no rewriting; server-side isolation remains the real boundary.
 
 ### Android APK adapter (Experimental, MEASURED on synthetic fixture)
 
-`integrations/android/scan-apk.mjs` (Node stdlib bounded ZIP + binary AXML parser; 20 adapter + 6
-fixture tests) on `fixtures/android-demo` (4,713-byte synthetic APK, 13 entries, CRC-32 valid,
-deterministic rebuild SHA-256 `0b6aeda1...050748b`): 15 findings (high 6, medium 5, info 4)
-covering debuggable/cleartext/backup manifest flags, ProGuard mapping, shipped Java/JS source and
-source map, dev configs/docs, redacted secret marker and native `.so` debug markers; core `nrea
-scan` treats the APK as opaque (1 low missing-manifest finding). Raw `benchmarks/raw/android-demo/`,
-docs `docs/android-auditing.md`. Honest: not tested on real Gradle/aapt2 output; no DEX/bytecode,
-signing-block or resource-table analysis; no rewriting.
+`integrations/android/scan-apk.mjs` + `scan-dex.mjs` (Node stdlib bounded ZIP + binary AXML manifest
++ DEX metadata parser; 20 APK + 15 DEX + 8 fixture tests) on `fixtures/android-demo` (5,830-byte
+synthetic APK, 14 entries, 2 DEX files, CRC-32 valid, deterministic rebuild): 18 findings (high 7,
+medium 7, info 4) covering debuggable/cleartext/backup manifest flags, ProGuard mapping, shipped
+Java/JS source and source map, dev configs/docs, redacted secret marker, native `.so` debug markers,
+and DEX debug/source/path metadata (2/2 DEX files parsed, `multi_dex=true`, 3 methods with debug
+info, 2 classes with source_file, embedded synthetic path redacted `<abs>/.../PricingEngine.kt`, 0
+parse errors). Core `nrea scan` treats the APK as opaque (1 low missing-manifest finding). Raw
+`benchmarks/raw/android-demo/`, docs `docs/android-auditing.md`. Honest: not tested on real
+Gradle/aapt2 output; no bytecode decompilation, signing-block or resource-table analysis; no
+rewriting.
 
 ### Python release auditing (Experimental, MEASURED on synthetic fixture)
 
@@ -402,14 +422,28 @@ bytecode disassembly/decompilation; `.pyc` remains recoverable; no rewriting.
 
 ### Unreal Engine adapter (Experimental, MEASURED on synthetic fixture)
 
-`integrations/unreal/scan-unreal.mjs` (Node stdlib, 15 adapter tests + 5 fixture tests) on
-`fixtures/unreal-demo` (real synthetic Unreal pak v8, 3,042 bytes, 8 entries, deterministic rebuild):
-directory + pak scan 19 findings (high 9, medium 5, info 5; 11 loose files + 1 archive), single-pak
-scan 7 findings (high 3, medium 2, info 2); core `nrea scan` on fixture tree 5 findings (high 2,
-medium 2, low 1). Pak layouts 8A/8B/9/10/11 supported; frozen v9, legacy, encrypted/corrupt/truncated
-fail closed; compressed/encrypted entries reported uninspected. Raw `benchmarks/raw/unreal-demo/`,
-docs `docs/unreal-auditing.md`. Honest: not tested against real Unreal editor/runtime output; IoStore
-(`.utoc`/`.ucas`) and pak signing out of scope; no pak decryption or rewriting.
+`integrations/unreal/scan-unreal.mjs` + `scan-iostore.mjs` (Node stdlib, 19 adapter tests + 7
+fixture tests) on `fixtures/unreal-demo` (real synthetic Unreal pak v8 + modeled `.utoc`/`.ucas`
+fixture): directory + pak + IoStore scan 20 findings (high 9, medium 6, info 5; 11 loose files + 1
+archive + 1 container), including `NREA-IOSTORE-001` (unencrypted container, medium); single `.utoc`
+1 finding (medium, exit 0 at `--fail-on high`); single `.pak` 7 findings (high 3, medium 2, info 2);
+core `nrea scan` on fixture tree 5 findings (high 2, medium 2, low 1). Pak layouts 8A/8B/9/10/11
+supported; IoStore versions 1–11 bounded metadata; frozen v9, legacy, encrypted/corrupt/truncated,
+AES-CTR and version 12 fail closed; compressed/encrypted entries reported uninspected. Raw
+`benchmarks/raw/unreal-demo/`, docs `docs/unreal-auditing.md`. Honest: not tested against real
+Unreal editor/runtime output; no decryption/signing verification or rewriting.
+
+### Statistical AI Shield reporting (MEASURED)
+
+`scripts/summarize-ai-runs.py` (stdlib-only; 13 tests + 27 harness tests) reports task/case
+denominators, failure classes, costs and exact Clopper-Pearson confidence intervals. Verified
+examples: `0/12` two-sided 95% CI `[0.000000, 0.264648]`, one-sided 95% upper `0.220922`; `12/12`
+one-sided lower `0.779078`; `0/298` upper `0.010002`; `0/299` upper `0.009969`; required
+independent trials at 95% for 10%/5%/1% targets = 29/59/299. Read-only runs on existing raw dirs:
+js-protect-demo 33/36 tasks (132/144 cases, cost $0.28704809); js-protect-demo-large 27/48 tasks
+(112/192 cases, cost $0.67963923; strong2 0/12 one-sided upper 0.220922); llm-budget-research 14/28
+tasks (60/112 cases, cost $0.82763174); multi-model-research 22/42 tasks (92/168 cases, cost
+$0.48150577). Details `docs/statistical-methods.md`.
 
 ### Server-side isolation reference demo (MEASURED)
 

@@ -3,8 +3,12 @@
 //
 // Writes a real ZIP archive (stored + deflated entries, CRC-32, fixed DOS
 // timestamps) containing a real minimal binary AndroidManifest.xml (AXML
-// string pool, resource map, start/end element chunks), synthetic classes.dex
-// and resources.arsc placeholders, and intentional packaging exposures. Uses
+// string pool, resource map, start/end element chunks), a real minimal
+// synthetic classes.dex (DEX 035 header/map/string_ids/type_ids/proto_ids/
+// method_ids/class_defs/class_data/code/debug_info items with debug info,
+// source_file_idx, a synthetic absolute build path string and a Kotlin
+// metadata marker) plus a stripped classes2.dex without debug/source metadata,
+// a resources.arsc placeholder, and intentional packaging exposures. Uses
 // Node stdlib only; no Android SDK, Gradle, aapt2, apksigner or npm package is
 // involved. No signing keys or certificates exist in this fixture.
 //
@@ -265,6 +269,424 @@ export function buildManifestAxml(spec) {
 }
 
 // ---------------------------------------------------------------------------
+// Minimal synthetic DEX writer (DEX 035, real header/map/string/class/code/
+// debug_info items; invented classes only, no real bytecode behavior)
+// ---------------------------------------------------------------------------
+
+function align4(value) {
+  return (value + 3) & ~3;
+}
+
+function adler32Fixture(buffer) {
+  let a = 1;
+  let b = 0;
+  for (let i = 0; i < buffer.length; i += 1) {
+    a = (a + buffer[i]) % 65521;
+    b = (b + a) % 65521;
+  }
+  return ((b << 16) | a) >>> 0;
+}
+
+function uleb128(value) {
+  const bytes = [];
+  let v = value >>> 0;
+  do {
+    let byte = v & 0x7f;
+    v >>>= 7;
+    if (v !== 0) byte |= 0x80;
+    bytes.push(byte);
+  } while (v !== 0);
+  return Buffer.from(bytes);
+}
+
+function encodeMutf8(value) {
+  const bytes = [];
+  const text = String(value);
+  for (let i = 0; i < text.length; i += 1) {
+    const unit = text.charCodeAt(i);
+    if (unit >= 0x0001 && unit <= 0x007f) {
+      bytes.push(unit);
+    } else if (unit === 0 || (unit >= 0x0080 && unit <= 0x07ff)) {
+      bytes.push(0xc0 | ((unit >> 6) & 0x1f), 0x80 | (unit & 0x3f));
+    } else {
+      bytes.push(
+        0xe0 | ((unit >> 12) & 0x0f),
+        0x80 | ((unit >> 6) & 0x3f),
+        0x80 | (unit & 0x3f)
+      );
+    }
+  }
+  return Buffer.from(bytes);
+}
+
+// spec: { version?: "035", strings?: string[],
+//         classes: [{ descriptor, superclass?, sourceFile?,
+//                     methods?: [{ name, debugInfo?: boolean, hasCode?: boolean }] }] }
+export function buildDexBuffer(spec) {
+  const version = spec.version ?? "035";
+  if (!/^[0-9]{3}$/.test(version)) throw new Error("DEX version must be three digits");
+
+  const stringList = [];
+  const stringIndex = new Map();
+  const intern = (value) => {
+    const text = String(value);
+    if (stringIndex.has(text)) return stringIndex.get(text);
+    const idx = stringList.length;
+    stringList.push(text);
+    stringIndex.set(text, idx);
+    return idx;
+  };
+
+  for (const extra of spec.strings ?? []) intern(extra);
+
+  const typeList = [];
+  const typeIndex = new Map();
+  const internType = (descriptor) => {
+    const text = String(descriptor);
+    if (typeIndex.has(text)) return typeIndex.get(text);
+    const idx = typeList.length;
+    typeList.push(text);
+    typeIndex.set(text, idx);
+    return idx;
+  };
+
+  const classRecords = [];
+  for (const cls of spec.classes ?? []) {
+    const descriptor = String(cls.descriptor);
+    const superclass = String(cls.superclass ?? "Ljava/lang/Object;");
+    const descriptorStrIdx = intern(descriptor);
+    const superclassStrIdx = intern(superclass);
+    const typeIdx = internType(descriptor);
+    const superTypeIdx = internType(superclass);
+    const sourceFileIdx =
+      cls.sourceFile === null || cls.sourceFile === undefined
+        ? 0xffffffff
+        : intern(cls.sourceFile);
+    classRecords.push({
+      descriptor,
+      superclass,
+      descriptorStrIdx,
+      superclassStrIdx,
+      typeIdx,
+      superTypeIdx,
+      sourceFileIdx,
+      methods: cls.methods ?? []
+    });
+  }
+
+  intern("V");
+  let returnTypeStrIdx = stringIndex.get("V");
+  let returnTypeIdx = internType("V");
+  let shortyIdx = returnTypeStrIdx;
+
+  const methodIds = [];
+  for (const cls of classRecords) {
+    cls.methodRecords = [];
+    for (const method of cls.methods) {
+      const nameIdx = intern(method.name);
+      const methodIdx = methodIds.length;
+      methodIds.push({ classIdx: cls.typeIdx, protoIdx: 0, nameIdx });
+      cls.methodRecords.push({
+        nameIdx,
+        methodIdx,
+        debugInfo: Boolean(method.debugInfo),
+        hasCode: method.hasCode !== false
+      });
+    }
+  }
+
+  // Sort string_ids, type_ids and method_ids as required by the DEX format,
+  // remapping all previously assigned indexes (the parser does not require
+  // sorting, but the fixture is meant to be a well-formed minimal DEX).
+  const oldStringList = stringList.slice();
+  const sortedStrings = oldStringList
+    .slice()
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  stringList.length = 0;
+  stringList.push(...sortedStrings);
+  stringIndex.clear();
+  stringList.forEach((value, idx) => stringIndex.set(value, idx));
+  const remapString = (idx) => (idx === 0xffffffff ? idx : stringIndex.get(oldStringList[idx]));
+
+  const oldTypeList = typeList.slice();
+  const sortedTypes = oldTypeList
+    .slice()
+    .sort((a, b) => stringIndex.get(a) - stringIndex.get(b));
+  typeList.length = 0;
+  typeList.push(...sortedTypes);
+  typeIndex.clear();
+  typeList.forEach((value, idx) => typeIndex.set(value, idx));
+  const remapType = (idx) => typeIndex.get(oldTypeList[idx]);
+
+  classRecords.forEach((cls) => {
+    cls.descriptorStrIdx = remapString(cls.descriptorStrIdx);
+    cls.superclassStrIdx = remapString(cls.superclassStrIdx);
+    cls.sourceFileIdx = remapString(cls.sourceFileIdx);
+    cls.typeIdx = remapType(cls.typeIdx);
+    cls.superTypeIdx = remapType(cls.superTypeIdx);
+  });
+  returnTypeStrIdx = remapString(returnTypeStrIdx);
+  shortyIdx = returnTypeStrIdx;
+  returnTypeIdx = remapType(returnTypeIdx);
+
+  const oldMethodIds = methodIds.slice();
+  const sortedMethods = oldMethodIds
+    .map((method, oldIdx) => ({ ...method, oldIdx }))
+    .sort(
+      (a, b) =>
+        a.classIdx - b.classIdx || a.nameIdx - b.nameIdx || a.protoIdx - b.protoIdx
+    );
+  const methodIndexMap = new Map();
+  sortedMethods.forEach((method, newIdx) => methodIndexMap.set(method.oldIdx, newIdx));
+  methodIds.length = 0;
+  sortedMethods.forEach((method) =>
+    methodIds.push({ classIdx: method.classIdx, protoIdx: method.protoIdx, nameIdx: method.nameIdx })
+  );
+  classRecords.forEach((cls) => {
+    cls.methodRecords.forEach((method) => {
+      method.methodIdx = methodIndexMap.get(method.methodIdx);
+    });
+    cls.methodRecords.sort((a, b) => a.methodIdx - b.methodIdx);
+  });
+
+  const nStrings = stringList.length;
+  const nTypes = typeList.length;
+  const nProtos = 1;
+  const nMethods = methodIds.length;
+  const nClasses = classRecords.length;
+
+  const headerSize = 0x70;
+  const stringIdsOff = headerSize;
+  const typeIdsOff = stringIdsOff + nStrings * 4;
+  const protoIdsOff = typeIdsOff + nTypes * 4;
+  const fieldIdsOff = protoIdsOff + nProtos * 12;
+  const methodIdsOff = fieldIdsOff;
+  const classDefsOff = methodIdsOff + nMethods * 8;
+  const dataOff = align4(classDefsOff + nClasses * 32);
+
+  const dataParts = [];
+  let cursor = dataOff;
+  const pushData = (buf) => {
+    const off = cursor;
+    dataParts.push(buf);
+    cursor += buf.length;
+    return off;
+  };
+  const padTo4 = () => {
+    const pad = align4(cursor) - cursor;
+    if (pad > 0) pushData(Buffer.alloc(pad, 0));
+  };
+
+  const stringDataOff = cursor;
+  const stringDataOffsets = [];
+  for (const text of stringList) {
+    const bytes = encodeMutf8(text);
+    const item = Buffer.concat([uleb128(text.length), bytes, Buffer.from([0])]);
+    stringDataOffsets.push(pushData(item));
+  }
+
+  let debugInfoOff = 0;
+  let debugInfoCount = 0;
+  for (const cls of classRecords) {
+    for (const method of cls.methodRecords) {
+      if (!method.debugInfo) continue;
+      if (debugInfoCount === 0) debugInfoOff = cursor;
+      // Minimal debug_info_item: line_start=1, parameters_size=0, DBG_END_SEQUENCE=0.
+      method.debugInfoOffset = pushData(Buffer.from([0x01, 0x00, 0x00]));
+      debugInfoCount += 1;
+    }
+  }
+
+  padTo4();
+  let codeOff = 0;
+  let codeCount = 0;
+  for (const cls of classRecords) {
+    for (const method of cls.methodRecords) {
+      if (!method.hasCode) {
+        method.codeOffset = 0;
+        continue;
+      }
+      if (codeCount === 0) codeOff = cursor;
+      const item = Buffer.alloc(20, 0);
+      item.writeUInt16LE(1, 0); // registers_size
+      item.writeUInt16LE(0, 2); // ins_size
+      item.writeUInt16LE(0, 4); // outs_size
+      item.writeUInt16LE(0, 6); // tries_size
+      item.writeUInt32LE(method.debugInfo ? method.debugInfoOffset : 0, 8);
+      item.writeUInt32LE(1, 12); // insns_size
+      item.writeUInt16LE(0x000e, 16); // return-void (no real behavior)
+      method.codeOffset = pushData(item);
+      codeCount += 1;
+    }
+  }
+
+  padTo4();
+  let classDataOff = 0;
+  let classDataCount = 0;
+  for (const cls of classRecords) {
+    if (cls.methodRecords.length === 0) {
+      cls.classDataOffset = 0;
+      continue;
+    }
+    if (classDataCount === 0) classDataOff = cursor;
+    const parts = [
+      uleb128(0), // static_fields_size
+      uleb128(0), // instance_fields_size
+      uleb128(cls.methodRecords.length), // direct_methods_size
+      uleb128(0) // virtual_methods_size
+    ];
+    let previousIdx = 0;
+    for (const method of cls.methodRecords) {
+      parts.push(uleb128(method.methodIdx - previousIdx));
+      parts.push(uleb128(0x0001)); // ACC_PUBLIC
+      parts.push(uleb128(method.codeOffset));
+      previousIdx = method.methodIdx;
+    }
+    cls.classDataOffset = pushData(Buffer.concat(parts));
+    classDataCount += 1;
+  }
+
+  padTo4();
+  const mapOff = cursor;
+  const mapItems = [
+    { type: 0x0000, count: 1, offset: 0 },
+    { type: 0x0001, count: nStrings, offset: stringIdsOff },
+    { type: 0x0002, count: nTypes, offset: typeIdsOff },
+    { type: 0x0003, count: nProtos, offset: protoIdsOff },
+    { type: 0x0005, count: nMethods, offset: methodIdsOff },
+    { type: 0x0006, count: nClasses, offset: classDefsOff },
+    { type: 0x2002, count: nStrings, offset: stringDataOff },
+    { type: 0x2003, count: debugInfoCount, offset: debugInfoOff },
+    { type: 0x2001, count: codeCount, offset: codeOff },
+    { type: 0x2000, count: classDataCount, offset: classDataOff },
+    { type: 0x1000, count: 1, offset: mapOff }
+  ]
+    .filter((item) => item.count > 0)
+    .sort((a, b) => a.offset - b.offset || a.type - b.type);
+  const mapBuf = Buffer.alloc(4 + mapItems.length * 12);
+  mapBuf.writeUInt32LE(mapItems.length, 0);
+  mapItems.forEach((item, i) => {
+    const at = 4 + i * 12;
+    mapBuf.writeUInt16LE(item.type, at);
+    mapBuf.writeUInt16LE(0, at + 2);
+    mapBuf.writeUInt32LE(item.count, at + 4);
+    mapBuf.writeUInt32LE(item.offset, at + 8);
+  });
+  pushData(mapBuf);
+  const fileSize = cursor;
+  const dataSize = fileSize - dataOff;
+
+  const out = Buffer.alloc(fileSize, 0);
+  out.write("dex\n", 0, "latin1");
+  out.write(version, 4, "latin1");
+  out[7] = 0;
+  out.writeUInt32LE(fileSize, 32);
+  out.writeUInt32LE(headerSize, 36);
+  out.writeUInt32LE(0x12345678, 40); // little-endian endian tag
+  out.writeUInt32LE(0, 44); // link_size
+  out.writeUInt32LE(0, 48); // link_off
+  out.writeUInt32LE(mapOff, 52);
+  out.writeUInt32LE(nStrings, 56);
+  out.writeUInt32LE(stringIdsOff, 60);
+  out.writeUInt32LE(nTypes, 64);
+  out.writeUInt32LE(typeIdsOff, 68);
+  out.writeUInt32LE(nProtos, 72);
+  out.writeUInt32LE(protoIdsOff, 76);
+  out.writeUInt32LE(0, 80); // field_ids_size
+  out.writeUInt32LE(fieldIdsOff, 84); // field_ids_off
+  out.writeUInt32LE(nMethods, 88);
+  out.writeUInt32LE(methodIdsOff, 92);
+  out.writeUInt32LE(nClasses, 96);
+  out.writeUInt32LE(classDefsOff, 100);
+  out.writeUInt32LE(dataSize, 104);
+  out.writeUInt32LE(dataOff, 108);
+
+  for (let i = 0; i < nStrings; i += 1) {
+    out.writeUInt32LE(stringDataOffsets[i], stringIdsOff + i * 4);
+  }
+  for (let i = 0; i < nTypes; i += 1) {
+    out.writeUInt32LE(stringIndex.get(typeList[i]), typeIdsOff + i * 4);
+  }
+  out.writeUInt32LE(shortyIdx, protoIdsOff);
+  out.writeUInt32LE(returnTypeIdx, protoIdsOff + 4);
+  out.writeUInt32LE(0, protoIdsOff + 8); // parameters_off
+  methodIds.forEach((method, i) => {
+    const at = methodIdsOff + i * 8;
+    out.writeUInt16LE(method.classIdx, at);
+    out.writeUInt16LE(method.protoIdx, at + 2);
+    out.writeUInt32LE(method.nameIdx, at + 4);
+  });
+  classRecords.forEach((cls, i) => {
+    const at = classDefsOff + i * 32;
+    out.writeUInt32LE(cls.typeIdx, at);
+    out.writeUInt32LE(0x0001, at + 4); // ACC_PUBLIC
+    out.writeUInt32LE(cls.superTypeIdx, at + 8);
+    out.writeUInt32LE(0, at + 12); // interfaces_off
+    out.writeUInt32LE(cls.sourceFileIdx >>> 0, at + 16);
+    out.writeUInt32LE(0, at + 20); // annotations_off
+    out.writeUInt32LE(cls.classDataOffset, at + 24);
+    out.writeUInt32LE(0, at + 28); // static_values_off
+  });
+
+  let writeCursor = dataOff;
+  for (const part of dataParts) {
+    part.copy(out, writeCursor);
+    writeCursor += part.length;
+  }
+  if (writeCursor !== fileSize) throw new Error("DEX data layout mismatch");
+
+  const signature = createHash("sha1").update(out.subarray(32, fileSize)).digest();
+  signature.copy(out, 12);
+  out.writeUInt32LE(adler32Fixture(out.subarray(12, fileSize)), 8);
+  return out;
+}
+
+export const FIXTURE_DEX_SPEC = Object.freeze({
+  version: "035",
+  // Synthetic build path (clearly invented; not a local machine path) and a
+  // Kotlin metadata marker, both stored in the DEX string table.
+  strings: ["/home/ci/build/nreademo/PricingEngine.kt", "kotlin.Metadata"],
+  classes: [
+    {
+      descriptor: "Lcom/example/nreademo/PricingEngine;",
+      superclass: "Ljava/lang/Object;",
+      sourceFile: "PricingEngine.kt",
+      methods: [
+        { name: "computePrice", debugInfo: true },
+        { name: "applyDiscount", debugInfo: true }
+      ]
+    },
+    {
+      descriptor: "Lcom/example/nreademo/LicenseGate;",
+      superclass: "Ljava/lang/Object;",
+      sourceFile: "LicenseGate.kt",
+      methods: [{ name: "isEntitled", debugInfo: true }]
+    }
+  ]
+});
+
+export const FIXTURE_STRIPPED_DEX_SPEC = Object.freeze({
+  version: "035",
+  strings: [],
+  classes: [
+    {
+      descriptor: "Lcom/example/nreademo/StrippedRuntime;",
+      superclass: "Ljava/lang/Object;",
+      sourceFile: null,
+      methods: [{ name: "noop", debugInfo: false }]
+    }
+  ]
+});
+
+export function buildDebugDex() {
+  return buildDexBuffer(FIXTURE_DEX_SPEC);
+}
+
+export function buildStrippedDex() {
+  return buildDexBuffer(FIXTURE_STRIPPED_DEX_SPEC);
+}
+
+// ---------------------------------------------------------------------------
 // ZIP writer (stored and deflated entries, deterministic)
 // ---------------------------------------------------------------------------
 
@@ -380,11 +802,8 @@ export const FIXTURE_MANIFEST_SPEC = Object.freeze({
 
 export function buildFixtureEntries(sourceDir) {
   const manifest = buildManifestAxml(FIXTURE_MANIFEST_SPEC);
-  const dex = Buffer.concat([
-    Buffer.from("dex\n035\0", "latin1"),
-    Buffer.from("SYNTHETIC_DEX_PLACEHOLDER_NOT_A_REAL_DALVIK_EXECUTABLE\n", "utf8"),
-    Buffer.alloc(64, 0)
-  ]);
+  const dex = buildDebugDex();
+  const strippedDex = buildStrippedDex();
   const arsc = Buffer.concat([
     Buffer.from([0x02, 0x00, 0x0c, 0x00]),
     Buffer.from("SYNTHETIC_ARSC_PLACEHOLDER_NOT_A_REAL_RESOURCE_TABLE\n", "utf8"),
@@ -410,6 +829,7 @@ export function buildFixtureEntries(sourceDir) {
   const fixtureOrder = [
     "AndroidManifest.xml",
     "classes.dex",
+    "classes2.dex",
     "resources.arsc",
     "proguard/mapping.txt",
     "assets/config/dev.json",
@@ -425,6 +845,7 @@ export function buildFixtureEntries(sourceDir) {
   const generated = {
     "AndroidManifest.xml": { data: manifest, compress: false },
     "classes.dex": { data: dex, compress: false },
+    "classes2.dex": { data: strippedDex, compress: false },
     "resources.arsc": { data: arsc, compress: false },
     "assets/config/local.env": { data: env, compress: true },
     "lib/arm64-v8a/libdemo.so": { data: so, compress: false }

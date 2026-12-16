@@ -1,39 +1,135 @@
 {
     "schema_version":  "1.0",
     "label":  "MEASURED",
-    "note":  "Synthetic Android-style APK fixture; adapter is experimental; no real Android SDK/Gradle build, real APK/AAB or device was tested.",
-    "generated_utc":  "2026-12-16T16:05:56Z",
+    "note":  "Synthetic Android-style APK fixture; adapter is experimental; no real Android SDK/Gradle build, real APK/AAB or device was tested. DEX inspection is bounded metadata/string analysis only (no disassembly, decompilation, execution or rewriting).",
+    "generated_utc":  "2026-12-16T18:26:22Z",
     "fixture_archive":  {
                             "path":  "fixtures/android-demo/release/nrea-android-demo.apk",
-                            "bytes":  4713,
-                            "sha256":  "0b6aeda17b3e2488618feb6e89aa3eb295f097263a7bc707bac8bae7b050748b",
+                            "bytes":  5830,
+                            "sha256":  "14d0f53c7dee23f3035e60563310660771b1a973b08bcbe3e02f36368a3d9d5b",
                             "rebuild_idempotent":  true,
-                            "entries_total":  13,
-                            "entries_scanned":  13,
+                            "entries_total":  14,
+                            "entries_scanned":  14,
                             "entries_uninspected":  0,
                             "entries_read_errors":  0,
                             "manifest_format":  "binary-axml",
                             "manifest_parsed":  true,
                             "native_libs":  1,
                             "text_files_scanned":  9,
-                            "text_bytes_scanned":  2671
+                            "text_bytes_scanned":  2671,
+                            "dex_files_total":  2,
+                            "dex_files_scanned":  2
                         },
+    "dex_metadata":  {
+                         "present":  true,
+                         "multi_dex":  true,
+                         "files_total":  2,
+                         "files_scanned":  2,
+                         "files_uninspected":  0,
+                         "files_truncated":  false,
+                         "parse_errors":  0,
+                         "classes":  3,
+                         "methods":  4,
+                         "methods_with_code":  4,
+                         "methods_with_debug_info":  3,
+                         "source_file_classes":  2,
+                         "absolute_path_count":  1,
+                         "kotlin_metadata_files":  1,
+                         "files":  [
+                                       {
+                                           "path":  "classes.dex",
+                                           "bytes":  728,
+                                           "parsed":  true,
+                                           "error":  null,
+                                           "version":  "035",
+                                           "file_size":  728,
+                                           "checksum_valid":  true,
+                                           "signature_valid":  true,
+                                           "map_list_entries":  11,
+                                           "string_count":  11,
+                                           "strings_scanned":  11,
+                                           "strings_skipped_oversized":  0,
+                                           "type_count":  4,
+                                           "class_count":  2,
+                                           "method_count":  3,
+                                           "methods_with_code":  3,
+                                           "methods_with_debug_info":  3,
+                                           "source_file_classes":  2,
+                                           "source_files":  [
+                                                                "LicenseGate.kt",
+                                                                "PricingEngine.kt"
+                                                            ],
+                                           "absolute_path_count":  1,
+                                           "absolute_paths":  [
+                                                                  "\u003cabs\u003e/.../PricingEngine.kt"
+                                                              ],
+                                           "kotlin_metadata":  true,
+                                           "complete":  true
+                                       },
+                                       {
+                                           "path":  "classes2.dex",
+                                           "bytes":  416,
+                                           "parsed":  true,
+                                           "error":  null,
+                                           "version":  "035",
+                                           "file_size":  416,
+                                           "checksum_valid":  true,
+                                           "signature_valid":  true,
+                                           "map_list_entries":  10,
+                                           "string_count":  4,
+                                           "strings_scanned":  4,
+                                           "strings_skipped_oversized":  0,
+                                           "type_count":  3,
+                                           "class_count":  1,
+                                           "method_count":  1,
+                                           "methods_with_code":  1,
+                                           "methods_with_debug_info":  0,
+                                           "source_file_classes":  0,
+                                           "source_files":  [
+
+                                                            ],
+                                           "absolute_path_count":  0,
+                                           "absolute_paths":  [
+
+                                                              ],
+                                           "kotlin_metadata":  false,
+                                           "complete":  true
+                                       }
+                                   ]
+                     },
+    "tests":  {
+                  "fixture_passed":  8,
+                  "adapter_passed":  20,
+                  "dex_passed":  15
+              },
+    "capabilities":  [
+                         {
+                             "id":  "android-apk-archive-audit",
+                             "name":  "Android APK/AAB archive exposure audit",
+                             "status":  "experimental"
+                         },
+                         {
+                             "id":  "android-dex-metadata",
+                             "name":  "Android DEX metadata audit",
+                             "status":  "experimental"
+                         }
+                     ],
     "adapter_release_dir":  {
                                 "tool":  "nrea-android-apk-adapter",
-                                "version":  "0.1.0",
+                                "version":  "0.2.0",
                                 "experimental":  true,
                                 "root_label":  "release",
                                 "target_kind":  "release-directory",
                                 "archives_found":  1,
                                 "archives_scanned":  1,
-                                "findings_total":  15,
+                                "findings_total":  18,
                                 "summary":  {
                                                 "critical":  0,
-                                                "high":  6,
-                                                "medium":  5,
+                                                "high":  7,
+                                                "medium":  7,
                                                 "low":  0,
                                                 "info":  4,
-                                                "total":  15
+                                                "total":  18
                                             },
                                 "findings_by_rule":  {
                                                          "NREA-APK-017":  1,
@@ -48,6 +144,9 @@
                                                          "NREA-APK-006":  1,
                                                          "NREA-APK-001":  1,
                                                          "NREA-APK-002":  1,
+                                                         "NREA-DEX-001":  1,
+                                                         "NREA-DEX-002":  1,
+                                                         "NREA-DEX-003":  1,
                                                          "NREA-APK-003":  1
                                                      },
                                 "gate":  {
@@ -58,15 +157,15 @@
     "adapter_single_apk":  {
                                "target_kind":  "apk-archive",
                                "root_label":  "nrea-android-demo.apk",
-                               "entries_scanned":  13,
-                               "findings_total":  15,
+                               "entries_scanned":  14,
+                               "findings_total":  18,
                                "summary":  {
                                                "critical":  0,
-                                               "high":  6,
-                                               "medium":  5,
+                                               "high":  7,
+                                               "medium":  7,
                                                "low":  0,
                                                "info":  4,
-                                               "total":  15
+                                               "total":  18
                                            },
                                "gate":  {
                                             "fail_on":  "high",
@@ -75,11 +174,11 @@
                            },
     "core_scan_fixture_dir":  {
                                   "tool":  "nrea",
-                                  "version":  "0.2.0",
+                                  "version":  "0.3.0",
                                   "profile":  "standard",
                                   "root_label":  "release",
                                   "files_scanned":  1,
-                                  "total_bytes":  4713,
+                                  "total_bytes":  5830,
                                   "findings_total":  1,
                                   "summary":  {
                                                   "critical":  0,
@@ -94,5 +193,5 @@
                                                        },
                                   "exit_code":  0
                               },
-    "temp_dirs":  "none created by e2e; adapter parses ZIP and AXML in memory; tests remove their temp dirs"
+    "temp_dirs":  "none created by e2e; adapter parses ZIP, AXML and DEX metadata in memory; tests remove their temp dirs"
 }

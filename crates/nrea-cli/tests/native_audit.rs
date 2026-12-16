@@ -59,6 +59,15 @@ fn macho_fixture_release() -> PathBuf {
         .join("release")
 }
 
+fn exports_fixture_release() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("fixtures")
+        .join("native-exports-demo")
+        .join("release")
+}
+
 fn run(args: &[&str]) -> Output {
     Command::new(nrea_bin())
         .args(args)
@@ -1070,5 +1079,337 @@ fn macho_protect_preserves_bytes_and_reports_findings_honestly() {
             "original Mach-O fixture {rel} must never be modified"
         );
     }
+    assert_no_local_paths(&report);
+}
+
+#[test]
+fn native_exports_fixtures_report_pe_and_elf_low_advisories_and_controls_are_clean() {
+    let tmp = TempDir::new("exports-scan");
+    let release = exports_fixture_release();
+    let baseline = release.join("baseline");
+    let stripped = release.join("stripped");
+    for rel in [
+        "baseline/win/native-exports-pe.dll",
+        "baseline/linux/native-exports-elf.so",
+        "stripped/win/native-exports-clean.dll",
+        "stripped/linux/native-exports-clean.so",
+    ] {
+        assert!(
+            release.join(rel).is_file(),
+            "committed exports fixture missing: {rel}"
+        );
+    }
+
+    let baseline_json = tmp.path.join("scan-baseline.json");
+    let out = run(&[
+        "scan",
+        baseline.to_str().unwrap(),
+        "--json",
+        baseline_json.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "Low exported-symbol advisories must not trip the default High gate. stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let report = load_json(&baseline_json);
+    assert_eq!(report["root_label"], "baseline");
+    assert_eq!(report["completeness"]["complete"], true);
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-006",
+        "win/native-exports-pe.dll"
+    ));
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-007",
+        "linux/native-exports-elf.so"
+    ));
+    assert!(!has_finding(
+        &report,
+        "NREA-NATIVE-001",
+        "win/native-exports-pe.dll"
+    ));
+    assert!(!has_finding(
+        &report,
+        "NREA-NATIVE-001",
+        "linux/native-exports-elf.so"
+    ));
+    let native: Vec<&Value> = findings(&report)
+        .into_iter()
+        .filter(|f| f["rule_id"].as_str().unwrap().starts_with("NREA-NATIVE-"))
+        .collect();
+    assert_eq!(native.len(), 2, "native findings: {native:?}");
+    for f in &native {
+        assert_eq!(f["severity"], "low");
+        assert_eq!(f["category"], "debug-symbol-exposure");
+        assert_eq!(f["origin"], "builtin-scanner");
+    }
+    let pe = native
+        .iter()
+        .find(|f| f["rule_id"] == "NREA-NATIVE-006")
+        .unwrap();
+    let evidence = pe["evidence"].as_str().unwrap();
+    assert!(evidence.contains("'demo-pricing.dll'"), "{evidence}");
+    assert!(evidence.contains("'DemoPricingEngine'"), "{evidence}");
+    assert!(evidence.contains("'ComputeQuote'"), "{evidence}");
+    assert!(evidence.contains("'InternalSeatRate'"), "{evidence}");
+    assert!(
+        evidence.contains("declares 3 exported name(s)"),
+        "{evidence}"
+    );
+    let elf = native
+        .iter()
+        .find(|f| f["rule_id"] == "NREA-NATIVE-007")
+        .unwrap();
+    let evidence = elf["evidence"].as_str().unwrap();
+    assert!(
+        evidence.contains("declares 4 dynamic symbol(s)"),
+        "{evidence}"
+    );
+    assert!(
+        evidence.contains("3 defined exported symbol(s)"),
+        "{evidence}"
+    );
+    assert!(evidence.contains("'DemoPricingEngine'"), "{evidence}");
+    assert!(evidence.contains("'ComputeQuote'"), "{evidence}");
+    assert!(evidence.contains("'SeatRateLookup'"), "{evidence}");
+    assert!(!evidence.contains("__libc_start_main"), "{evidence}");
+
+    assert_eq!(
+        report["summary"]["total"], 3,
+        "summary: {}",
+        report["summary"]
+    );
+    assert_eq!(report["summary"]["high"], 0);
+    assert_eq!(report["summary"]["medium"], 0);
+    assert_eq!(report["summary"]["low"], 3);
+    let detail = native_capability_detail(&report);
+    assert!(
+        detail.contains("Inspected 2 native binary/binaries (1 PE, 1 ELF; 0 could not be inspected) with 2 native metadata finding(s)"),
+        "{detail}"
+    );
+    assert!(
+        limitations(&report)
+            .iter()
+            .any(|l| l.contains("PE export-directory") && l.contains(".dynsym")),
+        "limitations: {:?}",
+        limitations(&report)
+    );
+    assert_no_local_paths(&report);
+
+    let stripped_json = tmp.path.join("scan-stripped.json");
+    let out = run(&[
+        "scan",
+        stripped.to_str().unwrap(),
+        "--json",
+        stripped_json.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let report = load_json(&stripped_json);
+    assert_eq!(report["root_label"], "stripped");
+    assert_eq!(report["completeness"]["complete"], true);
+    assert!(
+        findings(&report)
+            .iter()
+            .all(|f| !f["rule_id"].as_str().unwrap().starts_with("NREA-NATIVE-")),
+        "clean exports controls must not produce native findings: {:?}",
+        findings(&report)
+    );
+    assert_eq!(
+        report["summary"]["total"], 1,
+        "summary: {}",
+        report["summary"]
+    );
+    assert_eq!(report["summary"]["low"], 1);
+    let detail = native_capability_detail(&report);
+    assert!(
+        detail.contains("Inspected 2 native binary/binaries (1 PE, 1 ELF; 0 could not be inspected) with 0 native metadata finding(s)"),
+        "{detail}"
+    );
+    assert_no_local_paths(&report);
+}
+
+#[test]
+fn native_exports_protect_and_verify_preserve_bytes() {
+    let tmp = TempDir::new("exports-protect");
+    let release = exports_fixture_release().join("baseline");
+    let rels = ["win/native-exports-pe.dll", "linux/native-exports-elf.so"];
+    let originals: Vec<Vec<u8>> = rels
+        .iter()
+        .map(|rel| fs::read(release.join(rel)).unwrap())
+        .collect();
+    let output = tmp.path.join("protected");
+    let protect_json = tmp.path.join("protect.json");
+    let verify_json = tmp.path.join("verify.json");
+    let scan_protected = tmp.path.join("scan-protected.json");
+
+    let out = run(&[
+        "protect",
+        release.to_str().unwrap(),
+        "--output",
+        output.to_str().unwrap(),
+        "--json",
+        protect_json.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "Low exported-symbol advisories do not trip the default gate. stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let protect = load_json(&protect_json);
+    for (rel, original) in rels.iter().zip(originals.iter()) {
+        assert_eq!(
+            &fs::read(output.join(rel)).unwrap(),
+            original,
+            "protect must not rewrite native binary {rel}"
+        );
+    }
+    assert!(output.join("nrea-manifest.json").is_file());
+    let after = &protect["after_findings"];
+    assert_eq!(after["total"], 2, "after_findings: {after}");
+    assert_eq!(after["high"], 0, "after_findings: {after}");
+    assert_eq!(after["low"], 2, "after_findings: {after}");
+
+    let out = run(&[
+        "scan",
+        output.to_str().unwrap(),
+        "--json",
+        scan_protected.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let report = load_json(&scan_protected);
+    assert_eq!(report["completeness"]["complete"], true);
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-006",
+        "win/native-exports-pe.dll"
+    ));
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-007",
+        "linux/native-exports-elf.so"
+    ));
+
+    let out = run(&[
+        "verify",
+        output.to_str().unwrap(),
+        "--json",
+        verify_json.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let verify = load_json(&verify_json);
+    assert_eq!(verify["ok"], true);
+    assert!(verify["files_verified"].as_u64().unwrap() >= 2);
+
+    for (rel, original) in rels.iter().zip(originals.iter()) {
+        assert_eq!(
+            &fs::read(release.join(rel)).unwrap(),
+            original,
+            "original exports fixture {rel} must never be modified"
+        );
+    }
+    assert_no_local_paths(&report);
+}
+
+#[test]
+fn native_exports_corrupt_and_truncated_candidates_mark_scan_incomplete() {
+    let tmp = TempDir::new("exports-corrupt");
+    let corrupt = exports_fixture_release().join("corrupt");
+    let json_out = tmp.path.join("scan-corrupt.json");
+    let out = run(&[
+        "scan",
+        corrupt.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "corrupt native candidates are reported via completeness. stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("WARNING: scan was incomplete"),
+        "stdout: {stdout}"
+    );
+    let report = load_json(&json_out);
+    assert_eq!(report["completeness"]["complete"], false);
+    let notes = strings(&report, "notes");
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.contains("native-exports-bad-export.dll")
+                && n.contains("export directory could not be mapped")),
+        "notes: {notes:?}"
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.contains("native-exports-bad-dynsym.so")
+                && n.contains("links to invalid string table section index")),
+        "notes: {notes:?}"
+    );
+    assert!(
+        findings(&report)
+            .iter()
+            .all(|f| !f["rule_id"].as_str().unwrap().starts_with("NREA-NATIVE-")),
+        "corrupt exports fixtures must not invent findings: {:?}",
+        findings(&report)
+    );
+    let detail = native_capability_detail(&report);
+    assert!(
+        detail.contains("Inspected 2 native binary/binaries (1 PE, 1 ELF; 0 could not be inspected) with 0 native metadata finding(s); parser bounds or inconsistent metadata made native results incomplete."),
+        "{detail}"
+    );
+
+    let release = tmp.path.join("release");
+    fs::create_dir_all(&release).unwrap();
+    let pe =
+        fs::read(exports_fixture_release().join("baseline/win/native-exports-pe.dll")).unwrap();
+    fs::write(release.join("truncated.dll"), &pe[..0x220]).unwrap();
+    fs::write(release.join("notpe.dll"), b"plain text with .dll suffix").unwrap();
+    let json_out = tmp.path.join("scan-truncated.json");
+    let out = run(&[
+        "scan",
+        release.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let report = load_json(&json_out);
+    assert_eq!(report["completeness"]["complete"], false);
+    let notes = strings(&report, "notes");
+    assert!(
+        notes.iter().any(
+            |n| n.contains("truncated.dll") && n.contains("export directory could not be read")
+        ),
+        "notes: {notes:?}"
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.contains("notpe.dll") && n.contains("could not be inspected")),
+        "notes: {notes:?}"
+    );
+    assert!(
+        findings(&report)
+            .iter()
+            .all(|f| !f["rule_id"].as_str().unwrap().starts_with("NREA-NATIVE-")),
+        "truncated/corrupt exports must not invent findings: {:?}",
+        findings(&report)
+    );
     assert_no_local_paths(&report);
 }

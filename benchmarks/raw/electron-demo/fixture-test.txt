@@ -1,14 +1,15 @@
-﻿Γ£פ committed app.asar exists and lists the expected synthetic entries (3.764ms)
-Γ£פ committed archive entry names are safe relative paths (1.1458ms)
-Γ£פ archive bytes contain no local absolute paths (1.1504ms)
-Γ£פ extracts to a temp directory and synthetic app logic runs via Node (120.3495ms)
-Γ£פ rebuilding app-src reproduces the committed archive bytes (60.4476ms)
-Γה╣ tests 5
+Γ£פ committed app.asar exists and lists the expected synthetic entries (2.3385ms)
+Γ£פ committed archive entry names are safe relative paths (0.5068ms)
+Γ£פ archive bytes contain no local absolute paths (0.5592ms)
+Γ£פ extracts to a temp directory and synthetic app logic runs via Node (84.2027ms)
+Γ£פ rebuilding app-src reproduces the committed archive bytes (58.6355ms)
+Γ£פ committed synthetic fuse binaries match deterministic rebuild and are not real executables (0.931ms)
+Γ£פ synthetic fuse binaries embed the official sentinel and expected fuse wires (70.044ms)
+Γה╣ tests 7
 Γה╣ suites 0
-Γה╣ pass 5
+Γה╣ pass 7
 Γה╣ fail 0
 Γה╣ cancelled 0
 Γה╣ skipped 0
 Γה╣ todo 0
-Γה╣ duration_ms 369.4141
-
+Γה╣ duration_ms 333.93

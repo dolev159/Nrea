@@ -1,4 +1,4 @@
-﻿unreal-pak-adapter (experimental): 1/1 archive(s), 11 loose file(s), 19 finding(s) [critical=0 high=9 medium=5 low=0 info=5]
+unreal-pak-adapter (experimental): 1/1 archive(s), 1/1 container(s), 11 loose file(s), 20 finding(s) [critical=0 high=9 medium=6 low=0 info=5]
   - [high] NREA-PAK-001 Binaries/Win64/Game.pdb: Debug symbol file shipped
   - [medium] NREA-PAK-006 Config/DefaultEditor.ini: Unreal editor configuration (DefaultEditor*.ini) shipped
   - [high] NREA-PAK-006 Config/local.env: Environment/configuration file (.env) shipped
@@ -10,6 +10,7 @@
   - [medium] NREA-PAK-007 Content/Paks/Game-Windows.pak!docs/dev-notes.md: Internal developer notes shipped
   - [info] NREA-PAK-010 Content/Paks/Game-Windows.pak!docs/dev-notes.md: Synthetic placeholder marker observed in shipped text file
   - [high] NREA-PAK-003 Content/Paks/Game-Windows.pak!Source/Game/Pricing.cpp: C/C++ source or header file shipped
+  - [medium] NREA-IOSTORE-001 Content/Paks/Game-Windows.utoc: Unencrypted Unreal IoStore container
   - [medium] NREA-PAK-007 docs/dev-notes.md: Internal developer notes shipped
   - [info] NREA-PAK-010 docs/dev-notes.md: Synthetic placeholder marker observed in shipped text file
   - [medium] NREA-PAK-006 Game.uproject: Unreal project descriptor (.uproject) shipped
@@ -20,4 +21,3 @@
   - [high] NREA-PAK-003 Source/Game/Inventory.cpp: C/C++ source or header file shipped
 report: benchmarks/raw/unreal-demo/pak-scan.json
 unreal-pak-adapter: 9 finding(s) at or above severity "high"
-

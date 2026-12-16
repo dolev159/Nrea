@@ -1,15 +1,15 @@
-﻿Γ£פ entry classifiers match Electron exposure patterns (2.5882ms)
-Γ£פ fixture ASAR: reports map, source, dev config, docs and marker findings (36.2141ms)
-Γ£פ scanning a single .asar file uses the archive basename as label (4.6296ms)
-Γ£פ CLI writes JSON, gates on --fail-on, and handles usage errors (804.5865ms)
-Γ£פ clean synthetic ASAR has zero findings and CLI exits 0 (232.5226ms)
-Γ£פ embedded private key and credential patterns are critical and redacted (232.4813ms)
-Γ£פ entry and text bounds are enforced and reported (18.0029ms)
-Γ£פ archive count and search depth bounds are enforced (207.5814ms)
-Γ£פ hostile entry names are sanitized in report paths, evidence and CLI output (144.5796ms)
-Γ£פ archives exceeding maxArchiveBytes are skipped with error and note (14.4674ms)
-Γ£פ statCap bounds hostile entry floods and reports entries_truncated (15.5817ms)
-Γ£פ temporary test directories are cleaned up (0.7264ms)
+Γ£פ entry classifiers match Electron exposure patterns (1.4701ms)
+Γ£פ fixture ASAR: reports map, source, dev config, docs and marker findings (24.1795ms)
+Γ£פ scanning a single .asar file uses the archive basename as label (3.8638ms)
+Γ£פ CLI writes JSON, gates on --fail-on, and handles usage errors (700.8957ms)
+Γ£פ clean synthetic ASAR has zero findings and CLI exits 0 (222.4413ms)
+Γ£פ embedded private key and credential patterns are critical and redacted (185.9088ms)
+Γ£פ entry and text bounds are enforced and reported (14.3443ms)
+Γ£פ archive count and search depth bounds are enforced (158.9288ms)
+Γ£פ hostile entry names are sanitized in report paths, evidence and CLI output (114.4748ms)
+Γ£פ archives exceeding maxArchiveBytes are skipped with error and note (9.4738ms)
+Γ£פ statCap bounds hostile entry floods and reports entries_truncated (9.9656ms)
+Γ£פ temporary test directories are cleaned up (0.4186ms)
 Γה╣ tests 12
 Γה╣ suites 0
 Γה╣ pass 12
@@ -17,5 +17,4 @@
 Γה╣ cancelled 0
 Γה╣ skipped 0
 Γה╣ todo 0
-Γה╣ duration_ms 1917.9182
-
+Γה╣ duration_ms 1573.856

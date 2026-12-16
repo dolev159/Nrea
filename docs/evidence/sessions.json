@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 648,
-    "tokens_in": 2264879,
-    "tokens_out": 724306,
+    "assistant_messages": 697,
+    "tokens_in": 2946393,
+    "tokens_out": 769663,
     "files_changed": 0
   },
   {
@@ -855,6 +855,162 @@
     "assistant_messages": 23,
     "tokens_in": 303359,
     "tokens_out": 67068,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d804f897fffdYKCLWd1T9xYXJz",
+    "created_utc": "2026-12-16 16:30",
+    "title": "Electron fuses auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 12,
+    "tokens_in": 124876,
+    "tokens_out": 38343,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d804f897effe1jU8DXkXcK0PCj",
+    "created_utc": "2026-12-16 16:30",
+    "title": "Android DEX debug auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 13,
+    "tokens_in": 112397,
+    "tokens_out": 46748,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d804f897dffdOYr8zLtEukGfBw",
+    "created_utc": "2026-12-16 16:30",
+    "title": "Unreal IoStore auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 4,
+    "tokens_in": 52933,
+    "tokens_out": 1189,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d804f8977ffecxcDHqpnuz4YXe",
+    "created_utc": "2026-12-16 16:30",
+    "title": "Asset Vault key rotation",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 15,
+    "tokens_in": 118675,
+    "tokens_out": 44635,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d804f8977ffdcz5GH2OIDTGVmw",
+    "created_utc": "2026-12-16 16:30",
+    "title": "Native export metadata auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 17,
+    "tokens_in": 150313,
+    "tokens_out": 38901,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d804f8976ffeon2rjRT9e4Somc",
+    "created_utc": "2026-12-16 16:30",
+    "title": "AI Shield statistics methodology",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 15,
+    "tokens_in": 104757,
+    "tokens_out": 35440,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fe6ea35ffevHMLWHAu6OVXvY",
+    "created_utc": "2026-12-16 18:24",
+    "title": "Electron fuses auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 40,
+    "tokens_in": 189858,
+    "tokens_out": 65003,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fe6ea33ffdXOGdO7kuEDQpsX",
+    "created_utc": "2026-12-16 18:24",
+    "title": "Unreal IoStore auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 37,
+    "tokens_in": 251505,
+    "tokens_out": 77624,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fe6ea35ffdXgSJNo32HTfEeR",
+    "created_utc": "2026-12-16 18:24",
+    "title": "Android DEX debug auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 36,
+    "tokens_in": 245630,
+    "tokens_out": 72193,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fe6ea29ffeuLbmWiY7lx9kea",
+    "created_utc": "2026-12-16 18:24",
+    "title": "Asset Vault key rotation",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 34,
+    "tokens_in": 136395,
+    "tokens_out": 41634,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fe6ea28ffeHwnjQkwiwEFnBT",
+    "created_utc": "2026-12-16 18:24",
+    "title": "AI Shield statistics methodology",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 114148,
+    "tokens_out": 25123,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fe6ea29ffdmQOwSYtH7d7I40",
+    "created_utc": "2026-12-16 18:24",
+    "title": "Native export metadata auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 36,
+    "tokens_in": 238760,
+    "tokens_out": 84372,
     "files_changed": 0
   }
 ]

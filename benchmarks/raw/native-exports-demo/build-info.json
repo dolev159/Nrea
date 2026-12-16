@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "label": "MEASURED",
+  "generated_utc": "2026-12-16T18:26:39Z",
+  "fixture": "fixtures/native-exports-demo",
+  "toolchain": {
+    "python": "3.12.10",
+    "kind": "deterministic synthetic bytes; no compiler or linker used"
+  },
+  "outputs": [
+    {
+      "path": "fixtures/native-exports-demo/release/baseline/win/native-exports-pe.dll",
+      "bytes": 1536,
+      "sha256": "26e90c306be82ea7a8128e9bf025349a2627ebf00abd13f1144fc11305af8574"
+    },
+    {
+      "path": "fixtures/native-exports-demo/release/stripped/win/native-exports-clean.dll",
+      "bytes": 1536,
+      "sha256": "b3e2985aea5c82ef67d7c374fca7a164a51d8368f7a669d7993d0297bda1dbc2"
+    },
+    {
+      "path": "fixtures/native-exports-demo/release/baseline/linux/native-exports-elf.so",
+      "bytes": 704,
+      "sha256": "9910a5e4cab21a524e9f01828871ace8923979b21ffd000b019dc9835dc07149"
+    },
+    {
+      "path": "fixtures/native-exports-demo/release/stripped/linux/native-exports-clean.so",
+      "bytes": 616,
+      "sha256": "2a6c4647472caa12033e096b7c232cf23d9fe408f17c117dc52ea9d9b48abcf3"
+    },
+    {
+      "path": "fixtures/native-exports-demo/release/corrupt/native-exports-bad-export.dll",
+      "bytes": 1536,
+      "sha256": "c3400615fcce1f2be40351cef26e5247c1269e2ae0a63b8644bc283bd40a521c"
+    },
+    {
+      "path": "fixtures/native-exports-demo/release/corrupt/native-exports-bad-dynsym.so",
+      "bytes": 704,
+      "sha256": "3856663de0466cce78dde555b91c0836e728b05d1892cdf18a1a3ef5d540526b"
+    }
+  ]
+}

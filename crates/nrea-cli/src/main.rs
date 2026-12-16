@@ -1,7 +1,8 @@
 use clap::{Parser, Subcommand};
 use nrea_assets::{
-    build_asset_manifest, canonical_asset_manifest_bytes, decrypt_file, encrypt_file,
-    generate_asset_key, load_asset_key, save_asset_key, sign_asset_manifest, verify_asset_manifest,
+    asset_key_id, build_asset_manifest, canonical_asset_manifest_bytes, decrypt_file,
+    decrypt_file_with_keyring, encrypt_file, generate_asset_key, load_asset_key, load_keyring,
+    rotate_file, save_asset_key, sign_asset_manifest, verify_asset_manifest,
     write_asset_manifest_to, write_asset_signature_to, ASSET_MANIFEST_FILE, ASSET_SIGNATURE_FILE,
 };
 use nrea_benchmark::{
@@ -326,12 +327,35 @@ enum AssetsCommands {
         #[arg(long)]
         output: PathBuf,
         /// Asset encryption key JSON (from `nrea assets keygen`; keep secret)
-        #[arg(long)]
-        key_file: PathBuf,
+        #[arg(long, conflicts_with = "keyring", required_unless_present = "keyring")]
+        key_file: Option<PathBuf>,
+        /// Directory of asset encryption key files (bounded keyring; matches by key_id)
+        #[arg(long, conflicts_with = "key_file")]
+        keyring: Option<PathBuf>,
         /// Associated data (UTF-8) that must match the value used at encryption
         #[arg(long)]
         aad: Option<String>,
         /// Optional path to write a JSON decryption outcome report (never contains the key)
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Re-encrypt an encrypted asset under a new key (streaming output, no plaintext temp file)
+    Rotate {
+        /// Input encrypted asset (streaming format or legacy JSON envelope)
+        input: PathBuf,
+        /// Output re-encrypted asset file in chunked streaming format (must not exist)
+        #[arg(long)]
+        output: PathBuf,
+        /// Existing asset encryption key JSON that decrypts the input (keep secret)
+        #[arg(long)]
+        old_key_file: PathBuf,
+        /// New asset encryption key JSON to encrypt the output (keep secret)
+        #[arg(long)]
+        new_key_file: PathBuf,
+        /// Associated data (UTF-8) that must match the input and is preserved on the output
+        #[arg(long)]
+        aad: Option<String>,
+        /// Optional path to write a JSON rotation outcome report (never contains a key)
         #[arg(long)]
         json: Option<PathBuf>,
     },
@@ -905,8 +929,9 @@ fn cmd_assets_keygen(out: &Path) -> Result<u8, String> {
     let key = generate_asset_key();
     save_asset_key(out, &key)?;
     println!(
-        "wrote asset encryption key {} (KEEP SECRET, never commit or ship; AES-256-GCM)",
-        out.display()
+        "wrote asset encryption key {} (KEEP SECRET, never commit or ship; AES-256-GCM, key_id {})",
+        out.display(),
+        asset_key_id(&key)
     );
     println!(
         "Keep it server-side or offline with a .key suffix (covered by .gitignore), rotate on exposure, and never ship it in release artifacts."
@@ -928,11 +953,12 @@ fn cmd_assets_encrypt(
         write_json(p, &outcome)?;
     }
     println!(
-        "encrypted '{}' -> '{}': algorithm {}, format {}, plaintext {} bytes, envelope {} bytes, chunks {}, aad_sha256 {}, plaintext_sha256 {}",
+        "encrypted '{}' -> '{}': algorithm {}, format {}, key_id {}, plaintext {} bytes, envelope {} bytes, chunks {}, aad_sha256 {}, plaintext_sha256 {}",
         path_label(input),
         path_label(output),
         outcome.algorithm,
         outcome.format,
+        outcome.key_id,
         outcome.plaintext_bytes,
         outcome.envelope_bytes,
         outcome.chunks,
@@ -948,23 +974,81 @@ fn cmd_assets_encrypt(
 fn cmd_assets_decrypt(
     input: &Path,
     output: &Path,
-    key_file: &Path,
+    key_file: &Option<PathBuf>,
+    keyring: &Option<PathBuf>,
     aad: &Option<String>,
     json_out: &Option<PathBuf>,
 ) -> Result<u8, String> {
-    let key = load_asset_key(key_file)?;
     let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
-    match decrypt_file(input, output, &key, aad_bytes) {
+    let result = match (key_file, keyring) {
+        (Some(key_file), None) => {
+            let key = load_asset_key(key_file)?;
+            decrypt_file(input, output, &key, aad_bytes)
+        }
+        (None, Some(keyring_dir)) => {
+            let keyring = load_keyring(keyring_dir)?;
+            decrypt_file_with_keyring(input, output, &keyring, aad_bytes)
+        }
+        _ => {
+            return Err("provide exactly one of --key-file or --keyring".to_string());
+        }
+    };
+    match result {
         Ok(outcome) => {
             if let Some(p) = json_out {
                 write_json(p, &outcome)?;
             }
             println!(
-                "decrypted '{}' -> '{}': algorithm {}, format {}, envelope {} bytes, plaintext {} bytes, chunks {}, plaintext_sha256 {}, aad_sha256 {}",
+                "decrypted '{}' -> '{}': algorithm {}, format {}, key_id {}, envelope {} bytes, plaintext {} bytes, chunks {}, plaintext_sha256 {}, aad_sha256 {}",
                 path_label(input),
                 path_label(output),
                 outcome.algorithm,
                 outcome.format,
+                outcome.key_id,
+                outcome.envelope_bytes,
+                outcome.plaintext_bytes,
+                outcome.chunks,
+                outcome.plaintext_sha256,
+                outcome.aad_sha256
+            );
+            Ok(EXIT_OK)
+        }
+        Err(e)
+            if e.starts_with("authentication failed")
+                || e.starts_with("invalid encrypted asset") =>
+        {
+            eprintln!("nrea: error: {e}");
+            Ok(EXIT_GATE)
+        }
+        Err(e) => Err(e),
+    }
+}
+
+fn cmd_assets_rotate(
+    input: &Path,
+    output: &Path,
+    old_key_file: &Path,
+    new_key_file: &Path,
+    aad: &Option<String>,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let old_key = load_asset_key(old_key_file)?;
+    let new_key = load_asset_key(new_key_file)?;
+    let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
+    match rotate_file(input, output, &old_key, &new_key, aad_bytes) {
+        Ok(outcome) => {
+            if let Some(p) = json_out {
+                write_json(p, &outcome)?;
+            }
+            println!(
+                "rotated '{}' -> '{}': algorithm {}, input_format {}, format {}, old_key_id {}, new_key_id {}, envelope {} bytes, plaintext {} bytes, chunks {}, plaintext_sha256 {}, aad_sha256 {}",
+                path_label(input),
+                path_label(output),
+                outcome.algorithm,
+                outcome.input_format,
+                outcome.format,
+                outcome.old_key_id,
+                outcome.new_key_id,
                 outcome.envelope_bytes,
                 outcome.plaintext_bytes,
                 outcome.chunks,
@@ -1755,9 +1839,18 @@ fn run(cli: Cli) -> Result<u8, String> {
                 input,
                 output,
                 key_file,
+                keyring,
                 aad,
                 json,
-            } => cmd_assets_decrypt(&input, &output, &key_file, &aad, &json),
+            } => cmd_assets_decrypt(&input, &output, &key_file, &keyring, &aad, &json),
+            AssetsCommands::Rotate {
+                input,
+                output,
+                old_key_file,
+                new_key_file,
+                aad,
+                json,
+            } => cmd_assets_rotate(&input, &output, &old_key_file, &new_key_file, &aad, &json),
         },
         Commands::Attest {
             dir,

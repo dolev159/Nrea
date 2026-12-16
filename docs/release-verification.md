@@ -74,26 +74,27 @@ Syntax check without running: `bash -n scripts/verify-release.sh`.
 
 **MEASURED 2026-12-16 UTC** on the Windows host (Windows PowerShell 5.1 script run against the live release, and the bash script run under Linux/WSL on the same host).
 
-Verified release: **v0.4.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.4.0`), not draft, exactly 6 assets, no extra assets. Release workflow run 49841739667 succeeded (preflight, Windows/Linux/macOS builds, publish).
+Verified release: **v0.4.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.4.0`), not draft, exactly 6 assets, no extra assets. Release workflow run 49871298506 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish).
 
 | Asset | Bytes | SHA-256 (computed = `.sha256` file) | Smoke |
 | --- | ---: | --- | --- |
-| `nrea-windows-x86_64.exe` | 5,221,376 | `bb3880cd54ceadc2cebba9fcdef5fa18d32a5947aeeea32774e8b6f0ffceb446` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
+| `nrea-windows-x86_64.exe` | 5,703,680 | `8d25371bd6a66c7c4e5a3790ed05bd3b40ff58ba07ff9eb969741f994c6e0a48` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
 | `nrea-windows-x86_64.exe.sha256` | 91 | checksum file, format checked | - |
-| `nrea-linux-x86_64` | 6,759,888 | `bc994d1ade6751bd808e0e61e69e12897f9c2511d0f79b784fb1b85ad7904147` | PASS (Linux/WSL: `--version`, `doctor --json`, `scan`) |
+| `nrea-linux-x86_64` | 7,297,960 | `2fc6e18e2e197e6fc12d33c9558db7bed4e99b8e133363bcf25545b4dc962852` | not executed in this run (Git Bash/MINGW host); checksum only |
 | `nrea-linux-x86_64.sha256` | 84 | checksum file, format checked | - |
-| `nrea-macos-x86_64` | 5,402,944 | `890dee8e7a85451ff6e416d99850d48910a9846c99d3c3225d3ff8cffc263313` | not executable on this host; checksum only |
+| `nrea-macos-x86_64` | 5,862,736 | `6bd000b714d45a11a1ad45a3cb66fb527f5263f7f74b11cf61c5f67d82080443` | not executable on this host; checksum only |
 | `nrea-macos-x86_64.sha256` | 84 | checksum file, format checked | - |
 
 Smoke details measured for v0.4.0:
 
-- Windows binary: `--version` printed `nrea 0.3.0`; `doctor --json` reported `tool nrea 0.3.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
-- Linux binary (WSL): `--version` printed `nrea 0.3.0`; `doctor --json` reported tool `nrea 0.3.0`; scan exited 0 with 11 files and 7 findings and no local paths in the JSON report.
+- Windows binary: `--version` printed `nrea 0.4.0`; `doctor --json` reported `tool nrea 0.4.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
+- Linux binary smoke (`nrea 0.3.0` in the v0.3.0 run, and checksum-verified v0.4.0) was not executed in the v0.4.0 Git Bash run because the host was MINGW64; run the script under Linux/WSL for the Linux smoke.
 - Both scripts refuse to execute a downloaded binary unless its SHA-256/size verification succeeded (security review round 7 fix).
+- Previous verified release v0.3.0: Windows 5,221,376 `bb3880cd...b446`, Linux 6,759,888 `bc994d1a...4147`, macOS 5,402,944 `890dee8e...3313` (release workflow 49841739667).
 
 ## Limitations
 
-- Only the Windows binary is executed on Windows; the bash script executes the Linux binary only on a Linux host (including WSL). The macOS binary is not executed anywhere in these scripts and its runtime is **not verified** here - only its checksum and transport are checked.
+- Only the Windows binary is executed on Windows; the bash script executes the Linux binary only on a Linux host (including WSL) and skips it on Git Bash/MINGW. The macOS binary is not executed anywhere in these scripts and its runtime is **not verified** here - only its checksum and transport are checked.
 - Smoke tests run on a minimal synthetic fixture (`fixtures/generic-release`) and check CLI startup, doctor JSON and scan JSON; they are not a full functional test suite.
 - SHA-256 checksums verify integrity and transport of the downloaded bytes; they do **not** prove publisher identity. The `.sha256` files are uploaded to the same GitHub release by the release workflow, so trust relies on GitHub release access control and the workflow run history. There is no GPG or minisign signing of assets yet.
 - `gh`-based metadata requires an authenticated or working `gh` CLI; the PowerShell script falls back to the unauthenticated GitHub REST API, which is rate-limited.

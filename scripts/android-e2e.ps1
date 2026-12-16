@@ -1,12 +1,12 @@
 # Android APK release-auditing e2e on the synthetic first-party fixture.
 # Experimental adapter: builds the synthetic nrea-android-demo.apk (idempotence
-# check), runs fixture + adapter tests, runs the optional Android APK adapter on
-# the fixture release directory and on the single .apk, runs the real
+# check), runs fixture + adapter + DEX tests, runs the optional Android APK
+# adapter on the fixture release directory and on the single .apk, runs the real
 # `nrea scan` + `nrea report` on the fixture release directory, and writes raw
 # evidence under benchmarks/raw/android-demo/ plus
 # benchmarks/results/android-demo-dashboard.html.
-# No Android SDK, emulator, or runtime is used. The adapter parses the ZIP and
-# AXML in memory, so no temp extraction tree is needed.
+# No Android SDK, emulator, or runtime is used. The adapter parses the ZIP,
+# AXML and DEX metadata in memory, so no temp extraction tree is needed.
 # Usage (from repo root): powershell -ExecutionPolicy Bypass -File scripts/android-e2e.ps1
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -83,6 +83,9 @@ Invoke-Capture -FilePath "node" -Arguments @("--test", "fixtures/android-demo/te
 Write-Host "== adapter tests =="
 Invoke-Capture -FilePath "node" -Arguments @("--test", "integrations/android/scan-apk.test.mjs") -OutFile (Join-Path $rawDir "adapter-test.txt") | Out-Null
 
+Write-Host "== DEX parser and adapter integration tests =="
+Invoke-Capture -FilePath "node" -Arguments @("--test", "integrations/android/scan-dex.test.mjs") -OutFile (Join-Path $rawDir "dex-test.txt") | Out-Null
+
 Write-Host "== adapter scan: fixture release directory =="
 $apkJsonRel = "benchmarks/raw/android-demo/apk-scan.json"
 $apkJson = Join-Path $rawDir "apk-scan.json"
@@ -131,10 +134,48 @@ foreach ($finding in $coreReport.findings) {
     $coreRuleCounts[$finding.rule_id] = [int]$coreRuleCounts[$finding.rule_id] + 1
 }
 
+function Get-TestPassCount {
+    param([string]$Path)
+    if (-not (Test-Path $Path)) { return $null }
+    $text = Get-Content -Path $Path -Raw
+    $match = [regex]::Match($text, '(?m)\bpass\s+(\d+)\s*$')
+    if ($match.Success) { return [int]$match.Groups[1].Value }
+    return $null
+}
+
+$dexRecord = $apkReport.archives[0].dex
+$dexFilesSummary = @($dexRecord.files | ForEach-Object {
+    [ordered]@{
+        path = $_.path
+        bytes = $_.bytes
+        parsed = $_.parsed
+        error = $_.error
+        version = $_.version
+        file_size = $_.file_size
+        checksum_valid = $_.checksum_valid
+        signature_valid = $_.signature_valid
+        map_list_entries = $_.map_list_entries
+        string_count = $_.string_count
+        strings_scanned = $_.strings_scanned
+        strings_skipped_oversized = $_.strings_skipped_oversized
+        type_count = $_.type_count
+        class_count = $_.class_count
+        method_count = $_.method_count
+        methods_with_code = $_.methods_with_code
+        methods_with_debug_info = $_.methods_with_debug_info
+        source_file_classes = $_.source_file_classes
+        source_files = @($_.source_files)
+        absolute_path_count = $_.absolute_path_count
+        absolute_paths = @($_.absolute_paths)
+        kotlin_metadata = $_.kotlin_metadata
+        complete = $_.complete
+    }
+})
+
 $summary = [ordered]@{
     schema_version = "1.0"
     label = "MEASURED"
-    note = "Synthetic Android-style APK fixture; adapter is experimental; no real Android SDK/Gradle build, real APK/AAB or device was tested."
+    note = "Synthetic Android-style APK fixture; adapter is experimental; no real Android SDK/Gradle build, real APK/AAB or device was tested. DEX inspection is bounded metadata/string analysis only (no disassembly, decompilation, execution or rewriting)."
     generated_utc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
     fixture_archive = [ordered]@{
         path = "fixtures/android-demo/release/nrea-android-demo.apk"
@@ -150,7 +191,34 @@ $summary = [ordered]@{
         native_libs = $apkReport.archives[0].native_libs.count
         text_files_scanned = $apkReport.archives[0].text.files_scanned
         text_bytes_scanned = $apkReport.archives[0].text.bytes_scanned
+        dex_files_total = $dexRecord.files_total
+        dex_files_scanned = $dexRecord.files_scanned
     }
+    dex_metadata = [ordered]@{
+        present = $dexRecord.present
+        multi_dex = $dexRecord.multi_dex
+        files_total = $dexRecord.files_total
+        files_scanned = $dexRecord.files_scanned
+        files_uninspected = $dexRecord.files_uninspected
+        files_truncated = $dexRecord.files_truncated
+        parse_errors = $dexRecord.parse_errors
+        classes = $dexRecord.classes
+        methods = $dexRecord.methods
+        methods_with_code = $dexRecord.methods_with_code
+        methods_with_debug_info = $dexRecord.methods_with_debug_info
+        source_file_classes = $dexRecord.source_file_classes
+        absolute_path_count = $dexRecord.absolute_path_count
+        kotlin_metadata_files = $dexRecord.kotlin_metadata_files
+        files = $dexFilesSummary
+    }
+    tests = [ordered]@{
+        fixture_passed = (Get-TestPassCount (Join-Path $rawDir "fixture-test.txt"))
+        adapter_passed = (Get-TestPassCount (Join-Path $rawDir "adapter-test.txt"))
+        dex_passed = (Get-TestPassCount (Join-Path $rawDir "dex-test.txt"))
+    }
+    capabilities = @($apkReport.capabilities | ForEach-Object {
+        [ordered]@{ id = $_.id; name = $_.name; status = $_.status }
+    })
     adapter_release_dir = [ordered]@{
         tool = $apkReport.tool.name
         version = $apkReport.tool.version
@@ -184,12 +252,13 @@ $summary = [ordered]@{
         findings_by_rule = $coreRuleCounts
         exit_code = $coreExit
     }
-    temp_dirs = "none created by e2e; adapter parses ZIP and AXML in memory; tests remove their temp dirs"
+    temp_dirs = "none created by e2e; adapter parses ZIP, AXML and DEX metadata in memory; tests remove their temp dirs"
 }
 $summaryPath = Join-Path $rawDir "summary.json"
 [System.IO.File]::WriteAllText($summaryPath, (($summary | ConvertTo-Json -Depth 8) + "`n"), (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "adapter release-dir findings: $($apkReport.summary.total) (high $($apkReport.summary.high), medium $($apkReport.summary.medium), info $($apkReport.summary.info))"
 Write-Host "adapter single-apk findings: $($singleReport.summary.total) (high $($singleReport.summary.high), medium $($singleReport.summary.medium), info $($singleReport.summary.info))"
+Write-Host "DEX metadata: $($dexRecord.files_scanned)/$($dexRecord.files_total) files parsed, multi_dex=$($dexRecord.multi_dex), debug_methods=$($dexRecord.methods_with_debug_info), source_file_classes=$($dexRecord.source_file_classes), absolute_path_count=$($dexRecord.absolute_path_count), parse_errors=$($dexRecord.parse_errors)"
 Write-Host "core findings on fixture dir: $($coreReport.summary.total) (high $($coreReport.summary.high), medium $($coreReport.summary.medium), low $($coreReport.summary.low))"
 
 Write-Host "== raw evidence path hygiene =="

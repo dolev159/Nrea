@@ -5,11 +5,28 @@ Submission platform: **HackerSquad**.
 **Status: NOT SUBMITTED.** Nothing has been submitted or published to HackerSquad yet; the
 remaining owner actions below are open and explicitly marked NOT DONE.
 
-Rules checked on 2026-12-16 against the buildathon page (recorded in
-`docs/nexus-build-log.md`): new project built during the build window; public repository;
-meaningful Fireworks Nexus usage with usage proof; demo video with a human speaker (native
-language allowed, AI-generated voiceover prohibited); track **Indie**; coding agent **OpenCode**
-with model option **Nexus Auto** (`nexus-fireworks/auto`).
+Rules checked on 2026-12-16 against the official buildathon page, rules page and submission guide
+(`https://ultra-fast-buildathon.fireworks.ai/`, `/rules`, `/what-to-submit`; recorded in
+`docs/nexus-build-log.md`): new project built Dec 14–20, 2026; public GitHub repository;
+meaningful Fireworks Nexus usage with private usage proof; demo video with a human speaker
+(native language allowed, AI-generated voiceover strictly prohibited and makes the submission
+ineligible); track **Indie**; coding agent **OpenCode** with model option **Nexus Auto**
+(`nexus-fireworks/auto`).
+
+Official submission materials required:
+- Project overview (intended user, problem, approach) + public GitHub repository.
+- Demo video on HackerSquad covering: (1) the problem, (2) walkthrough of what was built and how
+  Fireworks Nexus was used with the coding agent/model option, (3) a working demo with a real
+  input and result, (4) "My favorite feature about Fireworks Nexus is..." in the chosen language
+  with an example from the build.
+- Builder and track information (every contributor, track, coding agent, Nexus model option).
+- Private Nexus usage proof: redacted Nexus dashboard screenshot from each builder's registered
+  account showing models used and usage/spend during the build window when visible, plus
+  estimated savings, and a short note connecting Nexus activity to the project (submitted via the
+  designated private channel, not committed).
+- Honest evidence: real run, measured vs estimated clearly separated, material limitations stated.
+- Optional booster posts (Dec 15–19 daily challenges on LinkedIn/X before 23:00 UTC) are separate
+  from project awards and earn no judging points.
 
 ## Verified requirements
 
@@ -57,6 +74,13 @@ with model option **Nexus Auto** (`nexus-fireworks/auto`).
         2026-12-16T15:53:39Z, annotated tag `9d77a1073ed098d30b212ba9949e3c975bc4c22d` → commit
         `0ea158ec71e8a2897fc2f492134d84897babd5b8`. Assets: the same three binaries + `.sha256`
         files. Release workflow run 49838076975: success.
+      - **v0.4.0** — https://github.com/dolev159/Nrea/releases/tag/v0.4.0, tag commit `856ecdd`
+        (cycles 6–7: native PE/ELF/Mach-O, Android/iOS/Python/Web auditing, chunked asset
+        encryption, `nrea plan`, architecture analyzer, regression suite, security round 7 fixes),
+        published 2026-12-16. Release workflow run 49871298506 succeeded; `ci` 49846674127 and
+        `secret-scan` 49846673991 green on `856ecdd`. Assets: three binaries + `.sha256`, verified
+        with `scripts/verify-release.ps1`/`.sh` (hashes and Windows smoke `nrea 0.4.0` in
+        `docs/release-verification.md`).
       - **v0.3.0** — https://github.com/dolev159/Nrea/releases/tag/v0.3.0, tag commit `ce950a2`
         (workspace version `0.3.0`), published 2026-12-16T16:07:29Z. Release workflow run
         49841739667 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish);
@@ -76,6 +100,9 @@ with model option **Nexus Auto** (`nexus-fireworks/auto`).
         49841361630 success, release workflow 49841739667 success.
       - `18a1b5b` (cycle 6 merge) — `ci` 49843790358 success, `secret-scan` 49843790359 success,
         `dogfood` 49843790353 success.
+      - `854923f` (cycle 7 merge) and `856ecdd` (v0.4.0 release) — `ci` 49846624146 and
+        49846674127 success; `secret-scan` 49846624458 and 49846673991 success; release workflow
+        49871298506 success.
 - [x] **Secret scan on the working tree**: `python tools/secret_scan.py --all` (run before
       handoff; hooks also guard commits/pushes).
 

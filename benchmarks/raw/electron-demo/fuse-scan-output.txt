@@ -1,0 +1,11 @@
+electron-fuse-adapter (experimental): 2/2 binary(ies) inspected (2 scanned), 8 finding(s) [critical=0 high=3 medium=3 low=2 info=0]
+  - [high] NREA-EFUSE-001 resources/electron.exe: Electron runAsNode fuse is enabled (ELECTRON_RUN_AS_NODE accepted)
+  - [medium] NREA-EFUSE-002 resources/electron.exe: Electron cookieEncryption fuse is disabled (cookies stored without OS-level encryption)
+  - [high] NREA-EFUSE-003 resources/electron.exe: Electron nodeOptions fuse is enabled (NODE_OPTIONS and NODE_EXTRA_CA_CERTS respected)
+  - [high] NREA-EFUSE-004 resources/electron.exe: Electron nodeCliInspect fuse is enabled (--inspect CLI flags respected)
+  - [medium] NREA-EFUSE-005 resources/electron.exe: Electron embeddedAsarIntegrityValidation fuse is disabled (app.asar content not validated on load)
+  - [medium] NREA-EFUSE-006 resources/electron.exe: Electron onlyLoadAppFromAsar fuse is disabled (app search can fall back to app/ or default_app.asar)
+  - [low] NREA-EFUSE-007 resources/electron.exe: Electron loadBrowserProcessSpecificV8Snapshot fuse is disabled (shared V8 snapshot)
+  - [low] NREA-EFUSE-008 resources/electron.exe: Electron grantFileProtocolExtraPrivileges fuse is enabled (file:// pages receive extra privileges)
+report: benchmarks/raw/electron-demo/fuse-scan.json
+electron-fuse-adapter: 3 finding(s) at or above severity "high"

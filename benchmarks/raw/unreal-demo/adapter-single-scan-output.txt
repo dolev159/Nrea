@@ -1,4 +1,4 @@
-﻿unreal-pak-adapter (experimental): 1/1 archive(s), 0 loose file(s), 7 finding(s) [critical=0 high=3 medium=2 low=0 info=2]
+unreal-pak-adapter (experimental): 1/1 archive(s), 0/0 container(s), 0 loose file(s), 7 finding(s) [critical=0 high=3 medium=2 low=0 info=2]
   - [high] NREA-PAK-001 Game-Windows.pak!Binaries/Win64/Game.pdb: Debug symbol file shipped
   - [medium] NREA-PAK-006 Game-Windows.pak!Config/DefaultEditor.ini: Unreal editor configuration (DefaultEditor*.ini) shipped
   - [high] NREA-PAK-006 Game-Windows.pak!Config/local.env: Environment/configuration file (.env) shipped
@@ -8,4 +8,3 @@
   - [high] NREA-PAK-003 Game-Windows.pak!Source/Game/Pricing.cpp: C/C++ source or header file shipped
 report: benchmarks/raw/unreal-demo/pak-single-scan.json
 unreal-pak-adapter: 3 finding(s) at or above severity "high"
-
