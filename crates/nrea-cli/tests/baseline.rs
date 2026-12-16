@@ -1,3 +1,4 @@
+use nrea_core::policy::{Policy, Profile};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -323,4 +324,75 @@ fn ai_scan_baseline_filters_findings_and_recomputes_summary() {
     let findings = fresh["findings"].as_array().unwrap();
     assert_eq!(findings.len(), 1);
     assert_eq!(findings[0]["path"], "src/extra.c");
+}
+#[test]
+fn baseline_corrects_ignore_glob_filtered_native_capability_counts() {
+    let t = TempDir::new("native-ignore-baseline");
+    let release = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("fixtures")
+        .join("native-audit-demo")
+        .join("release")
+        .join("baseline");
+    let policy_path = t.path.join("policy.json");
+    let mut policy = Policy::for_profile(Profile::Standard);
+    policy.scan.ignore_globs = vec!["linux/native-audit-debug.elf".into()];
+    write_file(&policy_path, &policy.to_pretty_json());
+
+    let baseline = t.path.join("base.json");
+    let out = run(&[
+        "scan",
+        release.to_str().unwrap(),
+        "--policy",
+        policy_path.to_str().unwrap(),
+        "--json",
+        baseline.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    let base = load_json(&baseline);
+    let base_native = base["capabilities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "native-binary-metadata")
+        .expect("native capability");
+    assert!(
+        base_native["detail"]
+            .as_str()
+            .unwrap()
+            .contains("with 5 native metadata finding(s)"),
+        "{}",
+        base_native["detail"]
+    );
+
+    let current = t.path.join("current.json");
+    let out = run(&[
+        "scan",
+        release.to_str().unwrap(),
+        "--policy",
+        policy_path.to_str().unwrap(),
+        "--baseline",
+        baseline.to_str().unwrap(),
+        "--json",
+        current.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    let report = load_json(&current);
+    assert_eq!(report["summary"]["total"], 0);
+    let native = report["capabilities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "native-binary-metadata")
+        .expect("native capability");
+    let detail = native["detail"].as_str().unwrap();
+    assert!(
+        detail.contains("with 0 native metadata finding(s) (3 suppressed by baseline)"),
+        "{detail}"
+    );
+    assert!(
+        !detail.contains("with 5 native metadata finding(s)"),
+        "stale pre-ignore count remained: {detail}"
+    );
 }

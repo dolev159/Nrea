@@ -314,16 +314,22 @@ impl Default for VerificationPolicy {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default, deny_unknown_fields)]
+#[serde(deny_unknown_fields)]
 pub struct Policy {
     pub schema_version: String,
     pub name: String,
     pub profile: Profile,
+    #[serde(default)]
     pub limits: Limits,
+    #[serde(default)]
     pub scan: ScanRules,
+    #[serde(default)]
     pub protect: ProtectRules,
+    #[serde(default)]
     pub assets: AssetPolicy,
+    #[serde(default)]
     pub architecture: ArchitecturePolicy,
+    #[serde(default)]
     pub verification: VerificationPolicy,
 }
 
@@ -569,6 +575,35 @@ mod tests {
                 "unknown field in {key} should be rejected"
             );
         }
+    }
+
+    #[test]
+    fn partial_top_level_policy_is_rejected_and_sections_default() {
+        assert!(serde_json::from_str::<Policy>(r#"{}"#).is_err());
+        assert!(
+            serde_json::from_str::<Policy>(r#"{"schema_version":"1.0","name":"only-name"}"#)
+                .is_err()
+        );
+        let minimal: Policy = serde_json::from_str(
+            r#"{"schema_version":"1.0","name":"minimal","profile":"standard"}"#,
+        )
+        .unwrap();
+        minimal.validate().unwrap();
+        assert_eq!(minimal.limits.max_depth, 32);
+        assert_eq!(minimal.verification.fail_on, Severity::High);
+    }
+
+    #[test]
+    fn limit_ceilings_match_policy_schema() {
+        let mut p = Policy::for_profile(Profile::Standard);
+        p.limits.max_total_bytes = 1 << 40;
+        p.limits.max_file_read_bytes = 1 << 30;
+        p.validate().unwrap();
+        p.limits.max_total_bytes = (1 << 40) + 1;
+        assert!(p.validate().is_err());
+        p.limits.max_total_bytes = 1;
+        p.limits.max_file_read_bytes = (1 << 30) + 1;
+        assert!(p.validate().is_err());
     }
 
     #[test]

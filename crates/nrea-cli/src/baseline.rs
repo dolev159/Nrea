@@ -338,6 +338,26 @@ mod tests {
     }
 
     #[test]
+    fn gitleaks_contained_count_branch_is_updated() {
+        let mut current = report_with(&[("NREA-EXT-GITLEAKS:a.txt:1:rule", Severity::High)]);
+        current
+            .capabilities
+            .push(nrea_core::model::CapabilityStatus {
+                id: "external-gitleaks".into(),
+                name: "gitleaks".into(),
+                status: "supported".into(),
+                detail: "Executed (gitleaks): exit code 0 but report contained 1 finding(s)."
+                    .into(),
+            });
+        let baseline = report_with(&[("NREA-EXT-GITLEAKS:a.txt:1:rule", Severity::High)]);
+        assert_eq!(apply_baseline(&mut current, &baseline), 1);
+        assert_eq!(
+            current.capabilities[0].detail,
+            "Executed (gitleaks): exit code 0 but report contained 0 finding(s) (1 suppressed by baseline)."
+        );
+    }
+
+    #[test]
     fn duplicate_baseline_entries_are_consumed_one_for_one() {
         let mut current = report_with(&[
             ("NREA-SEC-004:a.json", Severity::High),
