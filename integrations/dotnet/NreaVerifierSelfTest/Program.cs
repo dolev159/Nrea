@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -30,6 +31,14 @@ namespace NreaVerifierSelfTest
         private static string _publicKeyHex = "";
         private static string _otherPublicKeyHex = "";
         private static int _passed;
+        private static int _skipped;
+
+        private sealed class SkipTestException : Exception
+        {
+            public SkipTestException(string message) : base(message)
+            {
+            }
+        }
 
         private static int Main(string[] args)
         {
@@ -51,7 +60,10 @@ namespace NreaVerifierSelfTest
                 Directory.CreateDirectory(_tmpRoot);
                 Setup();
                 RunAll();
-                Console.WriteLine("SUMMARY: " + _passed + " passed, 0 failed");
+                string summary = "SUMMARY: " + _passed + " passed, 0 failed";
+                if (_skipped > 0)
+                    summary += ", " + _skipped + " skipped";
+                Console.WriteLine(summary);
                 return 0;
             }
             catch (Exception ex)
@@ -118,13 +130,26 @@ namespace NreaVerifierSelfTest
                 ("missing file is detected", TestMissingFile),
                 ("unexpected file is detected, root nrea-* metadata is ignored", TestUnexpectedFile),
                 ("invalid manifest fields and malformed JSON are rejected", TestInvalidManifestFields),
-                ("unsigned artifact fails with requireSignature and passes without it", TestUnsignedArtifact)
+                ("unsigned artifact fails with requireSignature and passes without it", TestUnsignedArtifact),
+                ("oversized manifest and signature are rejected before parsing", TestOversizedManifestAndSignature),
+                ("linked/reparse directories and entries are skipped and linked roots are rejected", TestLinkedDirectorySkipped),
+                ("symlinked manifest, signature and artifact files are not followed", TestSymlinkedFilesNotFollowed),
+                ("bounded walk rejects excessive depth and file counts", TestBoundedWalk),
+                ("recorded issues are capped", TestIssueCap)
             };
             foreach (var test in tests)
             {
-                test.Test();
-                _passed++;
-                Console.WriteLine("PASS: " + test.Name);
+                try
+                {
+                    test.Test();
+                    _passed++;
+                    Console.WriteLine("PASS: " + test.Name);
+                }
+                catch (SkipTestException ex)
+                {
+                    _skipped++;
+                    Console.WriteLine("SKIP: " + test.Name + " (" + ex.Message + ")");
+                }
             }
         }
 
@@ -427,6 +452,296 @@ namespace NreaVerifierSelfTest
             var optional = NreaVerifier.VerifyManifest(dir, null, false, TestEd25519.Verify);
             Check(optional.Ok, "unsigned artifact should pass without requireSignature: " + FirstIssue(optional));
             Check(!optional.SignaturePresent && optional.SignatureVerified == null, "unsigned signature fields must stay unset");
+        }
+
+        private static void TestOversizedManifestAndSignature()
+        {
+            string manifestDir = CopyFixture("oversize-manifest");
+            string manifestPath = Path.Combine(manifestDir, NreaVerifier.ManifestFileName);
+            using (var fs = new FileStream(manifestPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                fs.SetLength(16L * 1024 * 1024 + 1);
+            }
+            var manifestResult = NreaVerifier.VerifyManifest(manifestDir, _publicKeyHex, true, TestEd25519.Verify);
+            Check(!manifestResult.Ok && !manifestResult.ManifestOk, "oversized manifest must fail");
+            Check(manifestResult.ManifestPresent, "oversized manifest should be reported present");
+            Check(
+                manifestResult.Issues.Any(i => i.Kind == "manifest_invalid" && i.Detail.Contains("exceeds", StringComparison.Ordinal)),
+                "expected manifest_invalid exceeds issue: " + FirstIssue(manifestResult));
+
+            string sigDir = CopyFixture("oversize-signature");
+            string sigPath = Path.Combine(sigDir, NreaVerifier.SignatureFileName);
+            using (var fs = new FileStream(sigPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                fs.SetLength(1024L * 1024 + 1);
+            }
+            var sigResult = NreaVerifier.VerifyManifest(sigDir, _publicKeyHex, true, TestEd25519.Verify);
+            Check(!sigResult.Ok, "oversized signature must fail");
+            Check(
+                sigResult.SignaturePresent && sigResult.SignatureVerified == false && sigResult.SignatureTrusted == false,
+                "oversized signature must fail closed");
+            Check(
+                sigResult.Issues.Any(i => i.Kind == "signature_invalid" && i.Detail.Contains("exceeds", StringComparison.Ordinal)),
+                "expected signature_invalid exceeds issue: " + FirstIssue(sigResult));
+        }
+
+        private static void TestLinkedDirectorySkipped()
+        {
+            string dir = CopyFixture("linked-dir");
+            string outsideDir = Path.Combine(_tmpRoot, "outside-dir");
+            Directory.CreateDirectory(outsideDir);
+            File.WriteAllText(Path.Combine(outsideDir, "extra.txt"), "not listed\n", Utf8NoBom);
+            string link = Path.Combine(dir, "linked-dir");
+            if (!TryCreateDirectoryLink(link, outsideDir))
+                throw new SkipTestException("directory link/junction creation unavailable");
+            var links = new List<string> { link };
+
+            try
+            {
+                string rootLink = Path.Combine(_tmpRoot, "linked-root");
+                if (!TryCreateDirectoryLink(rootLink, _fixtureDir))
+                    throw new SkipTestException("directory link/junction creation unavailable");
+                links.Add(rootLink);
+
+                var result = NreaVerifier.VerifyManifest(dir, _publicKeyHex, true, TestEd25519.Verify);
+                Check(result.Ok, "linked directory must be skipped: " + FirstIssue(result));
+                Check(
+                    !result.Issues.Any(i => i.Path.StartsWith("linked-dir", StringComparison.Ordinal)),
+                    "linked directory must not produce issues");
+
+                bool rootRejected = false;
+                try
+                {
+                    NreaVerifier.VerifyManifest(rootLink, _publicKeyHex, true, TestEd25519.Verify);
+                }
+                catch (IOException ex) when (ex.Message.Contains("symlink or reparse point root", StringComparison.Ordinal))
+                {
+                    rootRejected = true;
+                }
+                Check(rootRejected, "symlinked/reparse root must be rejected with IOException");
+
+                // Reparse-point manifest/signature/file entries are rejected or skipped even when
+                // file symlink creation privileges are unavailable (junction fallback on Windows).
+                string reparseManifestDir = CopyFixture("reparse-manifest");
+                string reparseManifestPath = Path.Combine(reparseManifestDir, NreaVerifier.ManifestFileName);
+                File.Delete(reparseManifestPath);
+                if (!TryCreateDirectoryLink(reparseManifestPath, outsideDir))
+                    throw new SkipTestException("directory link/junction creation unavailable");
+                links.Add(reparseManifestPath);
+                var reparseManifest = NreaVerifier.VerifyManifest(reparseManifestDir, _publicKeyHex, false, TestEd25519.Verify);
+                Check(!reparseManifest.Ok && !reparseManifest.ManifestOk, "reparse-point manifest must fail closed");
+                Check(
+                    reparseManifest.Issues.Any(i => i.Kind == "manifest_invalid" && i.Detail.Contains("regular file", StringComparison.Ordinal)),
+                    "expected manifest_invalid not-regular-file issue: " + FirstIssue(reparseManifest));
+
+                string reparseSigDir = CopyFixture("reparse-signature");
+                string reparseSigPath = Path.Combine(reparseSigDir, NreaVerifier.SignatureFileName);
+                File.Delete(reparseSigPath);
+                if (!TryCreateDirectoryLink(reparseSigPath, outsideDir))
+                    throw new SkipTestException("directory link/junction creation unavailable");
+                links.Add(reparseSigPath);
+                var reparseSig = NreaVerifier.VerifyManifest(reparseSigDir, _publicKeyHex, true, TestEd25519.Verify);
+                Check(
+                    !reparseSig.Ok && reparseSig.SignaturePresent && reparseSig.SignatureVerified == false && reparseSig.SignatureTrusted == false,
+                    "reparse-point signature must fail closed");
+                Check(
+                    reparseSig.Issues.Any(i => i.Kind == "signature_invalid" && i.Detail.Contains("regular file", StringComparison.Ordinal)),
+                    "expected signature_invalid not-regular-file issue: " + FirstIssue(reparseSig));
+                var reparseSigOptional = NreaVerifier.VerifyManifest(reparseSigDir, null, false, TestEd25519.Verify);
+                Check(
+                    !reparseSigOptional.Ok && reparseSigOptional.SignatureVerified == false,
+                    "reparse-point signature must fail closed even when signature is not required");
+
+                string reparseFileDir = CopyFixture("reparse-file");
+                string reparseFilePath = Path.Combine(reparseFileDir, "app.txt");
+                File.Delete(reparseFilePath);
+                if (!TryCreateDirectoryLink(reparseFilePath, outsideDir))
+                    throw new SkipTestException("directory link/junction creation unavailable");
+                links.Add(reparseFilePath);
+                var reparseFile = NreaVerifier.VerifyManifest(reparseFileDir, _publicKeyHex, true, TestEd25519.Verify);
+                Check(
+                    !reparseFile.Ok && reparseFile.FilesMissing == 1 && reparseFile.FilesVerified == 6,
+                    "reparse-point artifact entry must be skipped and reported missing");
+                Check(
+                    reparseFile.Issues.Any(i => i.Kind == "missing" && i.Path == "app.txt"),
+                    "expected missing issue for reparse-point app.txt: " + FirstIssue(reparseFile));
+            }
+            finally
+            {
+                foreach (var created in links)
+                {
+                    try { Directory.Delete(created, false); } catch { }
+                }
+            }
+        }
+
+        private static void TestSymlinkedFilesNotFollowed()
+        {
+            string manifestDir = CopyFixture("symlink-manifest");
+            string manifestPath = Path.Combine(manifestDir, NreaVerifier.ManifestFileName);
+            string realManifest = Path.Combine(_tmpRoot, "real-manifest.json");
+            File.Copy(manifestPath, realManifest);
+            File.Delete(manifestPath);
+
+            string sigDir = CopyFixture("symlink-signature");
+            string sigPath = Path.Combine(sigDir, NreaVerifier.SignatureFileName);
+            string realSig = Path.Combine(_tmpRoot, "real-signature.json");
+            File.Copy(sigPath, realSig);
+            File.Delete(sigPath);
+
+            string fileDir = CopyFixture("symlink-file");
+            string appPath = Path.Combine(fileDir, "app.txt");
+            string outsideFile = Path.Combine(_tmpRoot, "outside-app.txt");
+            File.WriteAllText(outsideFile, "hello nrea\n", Utf8NoBom);
+            File.Delete(appPath);
+
+            try
+            {
+                File.CreateSymbolicLink(manifestPath, realManifest);
+                File.CreateSymbolicLink(sigPath, realSig);
+                File.CreateSymbolicLink(appPath, outsideFile);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException || ex is PlatformNotSupportedException)
+            {
+                throw new SkipTestException("file symlink creation unavailable: " + ex.Message);
+            }
+
+            var manifestResult = NreaVerifier.VerifyManifest(manifestDir, _publicKeyHex, false, TestEd25519.Verify);
+            Check(!manifestResult.Ok && !manifestResult.ManifestOk, "symlinked manifest must fail closed");
+            Check(
+                manifestResult.Issues.Any(i => i.Kind == "manifest_invalid"),
+                "expected manifest_invalid for symlinked manifest: " + FirstIssue(manifestResult));
+
+            var sigResult = NreaVerifier.VerifyManifest(sigDir, _publicKeyHex, true, TestEd25519.Verify);
+            Check(
+                !sigResult.Ok && sigResult.SignaturePresent && sigResult.SignatureVerified == false && sigResult.SignatureTrusted == false,
+                "symlinked signature must fail closed");
+            Check(
+                sigResult.Issues.Any(i => i.Kind == "signature_invalid"),
+                "expected signature_invalid for symlinked signature: " + FirstIssue(sigResult));
+
+            var sigOptional = NreaVerifier.VerifyManifest(sigDir, null, false, TestEd25519.Verify);
+            Check(
+                !sigOptional.Ok && sigOptional.SignatureVerified == false,
+                "symlinked signature must fail closed even when signature is not required");
+
+            var fileResult = NreaVerifier.VerifyManifest(fileDir, _publicKeyHex, true, TestEd25519.Verify);
+            Check(
+                !fileResult.Ok && fileResult.FilesMissing == 1 && fileResult.FilesVerified == 6,
+                "symlinked artifact file must be skipped and reported missing");
+            Check(
+                fileResult.Issues.Any(i => i.Kind == "missing" && i.Path == "app.txt"),
+                "expected missing issue for symlinked app.txt: " + FirstIssue(fileResult));
+        }
+
+        private static void TestBoundedWalk()
+        {
+            string deepDir = CopyFixture("deep-walk");
+            string cur = deepDir;
+            for (int i = 1; i <= 33; i++)
+            {
+                cur = Path.Combine(cur, "d" + i.ToString(CultureInfo.InvariantCulture));
+                Directory.CreateDirectory(cur);
+            }
+            File.WriteAllText(Path.Combine(cur, "deep.txt"), "deep\n", Utf8NoBom);
+            var deepResult = NreaVerifier.VerifyManifest(deepDir, _publicKeyHex, true, TestEd25519.Verify);
+            Check(!deepResult.Ok, "walk deeper than 32 directories must fail verification");
+            Check(
+                deepResult.Issues.Any(i => i.Kind == "verification_incomplete" && i.Detail.Contains("max depth 32", StringComparison.Ordinal)),
+                "expected max depth verification_incomplete issue: " + FirstIssue(deepResult));
+            Check(
+                deepResult.Notes.Any(n => n.Contains("INCOMPLETE", StringComparison.Ordinal)),
+                "expected incomplete note for depth truncation");
+
+            string manyDir = CopyFixture("many-files");
+            string bulk = Path.Combine(manyDir, "bulk");
+            for (int d = 0; d < 20; d++)
+            {
+                string sub = Path.Combine(bulk, "b" + d.ToString("00", CultureInfo.InvariantCulture));
+                Directory.CreateDirectory(sub);
+                for (int f = 0; f < 1001; f++)
+                {
+                    string path = Path.Combine(sub, "f" + f.ToString("0000", CultureInfo.InvariantCulture));
+                    using (File.Create(path))
+                    {
+                    }
+                }
+            }
+            var manyResult = NreaVerifier.VerifyManifest(manyDir, _publicKeyHex, true, TestEd25519.Verify);
+            Check(!manyResult.Ok, "walk with more than 20,000 files must fail verification");
+            Check(
+                manyResult.Issues.Any(i => i.Kind == "verification_incomplete" && i.Detail.Contains("max files 20000", StringComparison.Ordinal)),
+                "expected max files verification_incomplete issue: " + FirstIssue(manyResult));
+            Check(
+                manyResult.Notes.Any(n => n.Contains("INCOMPLETE", StringComparison.Ordinal)),
+                "expected incomplete note for file-count truncation");
+        }
+
+        private static void TestIssueCap()
+        {
+            string dir = CopyFixture("issue-cap");
+            string manifestPath = Path.Combine(dir, NreaVerifier.ManifestFileName);
+            var node = ParseObject(manifestPath);
+            var files = node["files"]!.AsArray();
+            for (int i = 0; i < 10_001; i++)
+            {
+                files.Add(new JsonObject
+                {
+                    ["path"] = "missing/f" + i.ToString(CultureInfo.InvariantCulture) + ".txt",
+                    ["size"] = 1,
+                    ["sha256"] = new string('0', 64)
+                });
+            }
+            WriteJson(manifestPath, node);
+            var result = NreaVerifier.VerifyManifest(dir, null, false, null);
+            Check(!result.Ok, "manifest with many missing entries must fail");
+            Check(result.Issues.Count == 10_000, "issues must be capped at 10000, got " + result.Issues.Count);
+            Check(result.FilesMissing == 10_001, "missing counter must count all entries, got " + result.FilesMissing);
+        }
+
+        private static bool TryCreateDirectoryLink(string linkPath, string targetPath)
+        {
+            try
+            {
+                Directory.CreateSymbolicLink(linkPath, targetPath);
+                if (Directory.Exists(linkPath))
+                    return true;
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException || ex is PlatformNotSupportedException)
+            {
+                // fall through to a junction fallback on Windows
+            }
+            if (OperatingSystem.IsWindows())
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo("cmd.exe")
+                    {
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true,
+                        Arguments = "/c mklink /J \"" + linkPath.Replace("\"", "") + "\" \"" + targetPath.Replace("\"", "") + "\""
+                    };
+                    Process? proc = Process.Start(psi);
+                    if (proc != null)
+                    {
+                        using (proc)
+                        {
+                            proc.StandardOutput.ReadToEnd();
+                            proc.StandardError.ReadToEnd();
+                            proc.WaitForExit();
+                            if (proc.ExitCode == 0 && Directory.Exists(linkPath))
+                                return true;
+                        }
+                    }
+                }
+                catch
+                {
+                    // junction creation unavailable
+                }
+            }
+            return false;
         }
 
         private static string ReplaceRequired(string text, string oldValue, string newValue)

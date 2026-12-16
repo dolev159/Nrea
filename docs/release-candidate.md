@@ -100,9 +100,10 @@ Status labels match `docs/support-matrix.md`:
   Electron/ASAR adapter (Experimental, synthetic ASAR, Electron runtime not installed), Unreal
   `.pak` adapter (Experimental, synthetic pak v8, no real Unreal project tested), Godot PCK
   (Supported for auditing, synthetic PCK v2 fixture, no real Godot export tested), native PE/ELF
-  metadata auditing (Supported on fixture binaries; Mach-O added on the cycle-7 development branch),
-  Android APK / iOS IPA / Python / Web Shield adapters (Experimental, synthetic fixtures),
-  chunked AES-256-GCM asset encryption at rest, and signed asset distribution metadata.
+  metadata auditing (Supported on fixture binaries; Mach-O on synthetic thin/fat fixtures),
+  Android APK / iOS IPA / Python / Web Shield / Tauri v2 / Unity IL2CPP metadata adapters
+  (Experimental, synthetic fixtures), chunked AES-256-GCM asset encryption at rest, and signed
+  asset distribution metadata.
 - **Not implemented:** binary rewriting/virtualization, packers, anti-debug/anti-VM, prompt
   injection, DRM bypass, kernel components, Sigstore transparency-log integration, and real
   editor/toolchain validation for the experimental platform adapters.

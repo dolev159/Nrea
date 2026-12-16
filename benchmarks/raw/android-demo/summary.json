@@ -2,7 +2,7 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic Android-style APK fixture; adapter is experimental; no real Android SDK/Gradle build, real APK/AAB or device was tested. DEX inspection is bounded metadata/string analysis only (no disassembly, decompilation, execution or rewriting).",
-    "generated_utc":  "2026-12-16T18:26:22Z",
+    "generated_utc":  "2026-12-16T19:30:10Z",
     "fixture_archive":  {
                             "path":  "fixtures/android-demo/release/nrea-android-demo.apk",
                             "bytes":  5830,
@@ -100,7 +100,7 @@
     "tests":  {
                   "fixture_passed":  8,
                   "adapter_passed":  20,
-                  "dex_passed":  15
+                  "dex_passed":  16
               },
     "capabilities":  [
                          {
@@ -122,14 +122,14 @@
                                 "target_kind":  "release-directory",
                                 "archives_found":  1,
                                 "archives_scanned":  1,
-                                "findings_total":  18,
+                                "findings_total":  19,
                                 "summary":  {
                                                 "critical":  0,
                                                 "high":  7,
                                                 "medium":  7,
-                                                "low":  0,
+                                                "low":  1,
                                                 "info":  4,
-                                                "total":  18
+                                                "total":  19
                                             },
                                 "findings_by_rule":  {
                                                          "NREA-APK-017":  1,
@@ -147,6 +147,7 @@
                                                          "NREA-DEX-001":  1,
                                                          "NREA-DEX-002":  1,
                                                          "NREA-DEX-003":  1,
+                                                         "NREA-DEX-005":  1,
                                                          "NREA-APK-003":  1
                                                      },
                                 "gate":  {
@@ -158,14 +159,14 @@
                                "target_kind":  "apk-archive",
                                "root_label":  "nrea-android-demo.apk",
                                "entries_scanned":  14,
-                               "findings_total":  18,
+                               "findings_total":  19,
                                "summary":  {
                                                "critical":  0,
                                                "high":  7,
                                                "medium":  7,
-                                               "low":  0,
+                                               "low":  1,
                                                "info":  4,
-                                               "total":  18
+                                               "total":  19
                                            },
                                "gate":  {
                                             "fail_on":  "high",
@@ -174,7 +175,7 @@
                            },
     "core_scan_fixture_dir":  {
                                   "tool":  "nrea",
-                                  "version":  "0.3.0",
+                                  "version":  "0.7.0",
                                   "profile":  "standard",
                                   "root_label":  "release",
                                   "files_scanned":  1,

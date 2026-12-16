@@ -4,7 +4,7 @@
     "name": "nrea-android-apk-adapter",
     "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T18:26:01Z",
+  "generated_utc": "2026-12-16T19:30:08Z",
   "experimental": true,
   "root_label": "release",
   "target_kind": "release-directory",
@@ -19,7 +19,7 @@
       "id": "android-dex-metadata",
       "name": "Android DEX metadata audit",
       "status": "experimental",
-      "detail": "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
+      "detail": "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, Kotlin metadata marker advisory, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
     }
   ],
   "limits": {
@@ -128,6 +128,12 @@
             ],
             "absolute_paths_truncated": false,
             "kotlin_metadata": true,
+            "kotlin_metadata_in_string_table": true,
+            "kotlin_metadata_in_type_table": false,
+            "kotlin_metadata_marker_count": 1,
+            "kotlin_metadata_markers": [
+              "string:kotlin.Metadata"
+            ],
             "limited_reasons": [],
             "complete": true
           },
@@ -156,6 +162,10 @@
             "absolute_paths": [],
             "absolute_paths_truncated": false,
             "kotlin_metadata": false,
+            "kotlin_metadata_in_string_table": false,
+            "kotlin_metadata_in_type_table": false,
+            "kotlin_metadata_marker_count": 0,
+            "kotlin_metadata_markers": [],
             "limited_reasons": [],
             "complete": true
           }
@@ -378,6 +388,17 @@
       "remediation": "Keep build-machine paths out of release DEX strings (avoid embedding absolute source paths in constants or debug extensions, normalize build paths in CI, strip debug metadata with R8/ProGuard -g:none, and verify the release DEX)."
     },
     {
+      "id": "NREA-DEX-005:nrea-android-demo.apk!classes.dex",
+      "rule_id": "NREA-DEX-005",
+      "title": "Kotlin metadata marker present in DEX (advisory)",
+      "severity": "low",
+      "category": "kotlin-metadata-advisory",
+      "path": "nrea-android-demo.apk!classes.dex",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Kotlin metadata marker(s) observed in bounded DEX string/type metadata scan: string:kotlin.Metadata; 1 matching string-table entry (classes=2, strings=11). Advisory metadata indicator only: no bytecode disassembly or decompilation was performed and no Kotlin metadata payload was decoded.",
+      "remediation": "Kotlin metadata annotations are commonly retained in Kotlin apps; review whether R8/ProGuard should rewrite or strip kotlin.Metadata for release builds, and keep authoritative logic and secrets server-side. This advisory does not prove decompilability or a vulnerability by itself."
+    },
+    {
       "id": "NREA-APK-003:nrea-android-demo.apk!proguard/mapping.txt",
       "rule_id": "NREA-APK-003",
       "title": "ProGuard/R8 deobfuscation mapping shipped inside APK archive",
@@ -393,9 +414,9 @@
     "critical": 0,
     "high": 7,
     "medium": 7,
-    "low": 0,
+    "low": 1,
     "info": 4,
-    "total": 18
+    "total": 19
   },
   "notes": [
     "archive nrea-android-demo.apk: multi-dex archive with 2 classes*.dex entries (scanned=2, uninspected=0, parse_errors=0)"

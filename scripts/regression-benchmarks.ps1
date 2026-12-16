@@ -6,6 +6,8 @@
 #   - Electron fuse adapter scans (default-insecure vs hardened synthetic binaries)
 #   - Android APK/DEX adapter scans (debug-DEX fixture APK vs clean stripped control)
 #   - Unreal IoStore adapter scans (unencrypted fixture vs encrypted/corrupt controls)
+#   - Tauri v2 adapter scans (cycle-10: insecure vs hardened synthetic fixture trees)
+#   - Unity IL2CPP metadata adapter scans (cycle-10: clean, leaky and corrupt-magic controls)
 #   - Asset Vault streaming encrypt/decrypt/keyring/rotate wall-clock timings + SHA checks
 #   - AI statistics summarizer runtime, counts, Clopper-Pearson CIs and determinism
 # No paid LLM calls, no network services.
@@ -62,9 +64,11 @@ if ($Runs -lt 1 -or $Runs -gt 50) {
 
 $allScenarioNames = @(
     'js-small', 'js-large', 'wasm', 'dotnet', 'native-audit', 'python',
-    'electron-fuses', 'android-dex', 'unreal-iostore', 'asset-vault', 'ai-statistics'
+    'electron-fuses', 'android-dex', 'unreal-iostore', 'tauri-v2', 'unity-il2cpp',
+    'asset-vault', 'ai-statistics'
 )
 $selected = @($allScenarioNames)
+$isPartialRun = [bool]($Scenario -and $Scenario.Count -gt 0)
 if ($Scenario -and $Scenario.Count -gt 0) {
     $requested = @()
     foreach ($s in $Scenario) {
@@ -953,6 +957,53 @@ function Invoke-NormalizedFixtureSelfTest {
     }
 }
 
+function Invoke-Il2CppFixtureSelfTest {
+    param(
+        [string]$RawDir,
+        [int]$ExpectedPass = 5,
+        [string]$EvidenceName = 'fixture-test.txt'
+    )
+    # Only the small il2cpp fixture subtree is copied (the full unity-demo fixture
+    # contains large local Library/Builds output). Text fixture files are LF-normalized
+    # in the temp copy so byte-comparison tests match the deterministic builder on a
+    # Windows autocrlf worktree; binary global-metadata.dat files are left untouched
+    # (text placeholder .dat files such as mscorlib.dll-resources.dat are normalized).
+    $tmpRoot = Join-Path $script:WorkDir 'fixture-selftest-unity-il2cpp'
+    $destFixture = Join-Path $tmpRoot 'fixtures\unity-demo\il2cpp'
+    $destParent = Split-Path -Parent $destFixture
+    New-Item -ItemType Directory -Force -Path $destParent | Out-Null
+    Copy-Item -LiteralPath (Join-Path $script:Root 'fixtures\unity-demo\il2cpp') -Destination $destFixture -Recurse -Force
+    $destIntegParent = Join-Path $tmpRoot 'integrations'
+    New-Item -ItemType Directory -Force -Path $destIntegParent | Out-Null
+    Copy-Item -LiteralPath (Join-Path $script:Root 'integrations\unity') -Destination (Join-Path $destIntegParent 'unity') -Recurse -Force
+    foreach ($file in @(Get-ChildItem -LiteralPath $destFixture -Recurse -File)) {
+        if ($file.Name -eq 'global-metadata.dat') { continue }
+        $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
+        $out = New-Object System.Collections.Generic.List[byte]
+        for ($bi = 0; $bi -lt $bytes.Length; $bi++) {
+            if ($bytes[$bi] -eq 13 -and ($bi + 1) -lt $bytes.Length -and $bytes[$bi + 1] -eq 10) { continue }
+            $out.Add($bytes[$bi])
+        }
+        [System.IO.File]::WriteAllBytes($file.FullName, $out.ToArray())
+    }
+    $testRel = 'fixtures/unity-demo/il2cpp/test-fixture.mjs'
+    $res = Invoke-Capture -FilePath 'node' -Arguments @('--test', $testRel) -WorkingDirectory $tmpRoot
+    $text = $res.Output
+    if ($text.Length -gt 0 -and -not $text.EndsWith("`n")) { $text += "`n" }
+    Write-Utf8NoBom -Path (Join-Path $RawDir $EvidenceName) -Text (Scrub-Text $text)
+    $passed = Get-TestPassCount -Text $res.Output
+    $ok = ($res.ExitCode -eq 0 -and $null -ne $passed -and [int]$passed -eq $ExpectedPass)
+    return [ordered]@{
+        command = "node --test $testRel"
+        execution = 'temp copy of fixtures/unity-demo/il2cpp with LF-normalized text fixture files and integrations/unity (binary global-metadata.dat untouched)'
+        exit_code = [int]$res.ExitCode
+        passed_tests = $passed
+        expected_tests = $ExpectedPass
+        passed = [bool]$ok
+        evidence = $EvidenceName
+    }
+}
+
 function Ensure-ControlScript {
     $path = Join-Path $script:WorkDir 'make-controls.mjs'
     if (-not (Test-Path -LiteralPath $path)) {
@@ -1320,8 +1371,14 @@ $script:UsedTools = [ordered]@{
     javascript_obfuscator = $false
 }
 
-if (Test-Path -LiteralPath $rawRoot) { Remove-Item -LiteralPath $rawRoot -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $rawRoot, $resultsDir | Out-Null
+if ($isPartialRun) {
+    # Partial -Scenario runs are non-destructive: keep other scenarios' raw evidence,
+    # summary.json and the dashboard; only selected scenario directories are replaced.
+    New-Item -ItemType Directory -Force -Path $rawRoot, $resultsDir | Out-Null
+} else {
+    if (Test-Path -LiteralPath $rawRoot) { Remove-Item -LiteralPath $rawRoot -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $rawRoot, $resultsDir | Out-Null
+}
 
 $script:WorkDir = Join-Path ([System.IO.Path]::GetTempPath()) ('nrea-regression-bench-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $script:WorkDir | Out-Null
@@ -1333,6 +1390,7 @@ try {
     foreach ($scenarioName in $selected) {
         Write-Host "== scenario: $scenarioName =="
         $rawDir = Join-Path $rawRoot $scenarioName
+        if ($isPartialRun -and (Test-Path -LiteralPath $rawDir)) { Remove-Item -LiteralPath $rawDir -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $rawDir | Out-Null
         $variantResults = New-Object System.Collections.ArrayList
         $skippedVariants = New-Object System.Collections.ArrayList
@@ -1883,7 +1941,7 @@ try {
                     $skipReason = 'node not found on PATH'
                 } else {
                     $script:UsedTools.node = $true
-                    $scenarioObj.notes = @('Fixture APK contains a debug classes.dex and a stripped classes2.dex; the clean control APK is generated in temp from the fixture builder exports (clean plain-XML manifest + stripped DEX). Adapter scans are experimental and metadata-only.')
+                    $scenarioObj.notes = @('Fixture APK contains a debug classes.dex (including the NREA-DEX-005 Kotlin metadata marker advisory) and a stripped classes2.dex; the clean control APK is generated in temp from the fixture builder exports (clean plain-XML manifest + stripped DEX). Adapter scans are experimental and metadata-only.')
                     $apkStage = Join-Path $script:WorkDir 'android-fixture'
                     $apkInputDir = Join-Path $apkStage 'input'
                     $ctrlStage = Join-Path $script:WorkDir 'android-control'
@@ -1901,7 +1959,8 @@ try {
                     $apkRules = [ordered]@{
                         'NREA-APK-017' = 1; 'NREA-APK-008' = 1; 'NREA-APK-013' = 1; 'NREA-APK-014' = 1; 'NREA-APK-015' = 1
                         'NREA-APK-005' = 1; 'NREA-APK-010' = 3; 'NREA-APK-004' = 1; 'NREA-APK-007' = 1; 'NREA-APK-006' = 1
-                        'NREA-APK-001' = 1; 'NREA-APK-002' = 1; 'NREA-DEX-001' = 1; 'NREA-DEX-002' = 1; 'NREA-DEX-003' = 1; 'NREA-APK-003' = 1
+                        'NREA-APK-001' = 1; 'NREA-APK-002' = 1; 'NREA-DEX-001' = 1; 'NREA-DEX-002' = 1; 'NREA-DEX-003' = 1
+                        'NREA-DEX-005' = 1; 'NREA-APK-003' = 1
                     }
                     [void]$commands.Add('node integrations/android/scan-apk.mjs <WORK>/android-fixture/input/nrea-android-demo.apk --json adapter-fixture-apk.json --fail-on high')
                     [void]$commands.Add("nrea benchmark <WORK>/android-fixture --command `"node integrations/android/scan-apk.mjs <WORK>/android-fixture/input/nrea-android-demo.apk --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-fixture-apk.json")
@@ -1910,7 +1969,7 @@ try {
                         TargetPath = (Join-Path $apkInputDir 'nrea-android-demo.apk'); ArtifactDir = $apkStage
                         AdapterScript = 'integrations/android/scan-apk.mjs'; AdapterLabel = 'android-apk'
                         DisplayCommand = 'node integrations/android/scan-apk.mjs <artifact>/input/nrea-android-demo.apk --fail-on none'
-                        ExpectedGateExit = 1; ExpectedFindingsTotal = 18; ExpectedByRule = $apkRules; Runs = $Runs
+                        ExpectedGateExit = 1; ExpectedFindingsTotal = 19; ExpectedByRule = $apkRules; Runs = $Runs
                     }
                     if ($ctrlRes.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $ctrlPath)) {
                         $msg = 'synthetic clean control APK generation failed: node <WORK>/make-controls.mjs android-clean exited with code ' + $ctrlRes.ExitCode
@@ -2004,6 +2063,136 @@ try {
                             TargetPath = $corruptUtoc; ArtifactDir = $corruptStage
                             AdapterScript = 'integrations/unreal/scan-unreal.mjs'; AdapterLabel = 'unreal-pak'
                             DisplayCommand = 'node integrations/unreal/scan-unreal.mjs <artifact>/corrupt.utoc --fail-on none'
+                            ExpectedGateExit = 1; ExpectedFindingsTotal = 1; ExpectedByRule = $corruptRules; Runs = $Runs
+                        }
+                    }
+                }
+            }
+
+            'tauri-v2' {
+                $scenarioObj.kind = 'adapter-scan'
+                $scenarioObj.fixture = 'fixtures/tauri-demo'
+                $scenarioObj.reference_variant = 'insecure'
+                $scenarioObj.expected_checks = 6
+                $tauriDir = Join-Path $script:Root 'fixtures\tauri-demo'
+                $insecureSrc = Join-Path $tauriDir 'insecure'
+                $hardenedSrc = Join-Path $tauriDir 'hardened'
+                $tauriAdapter = Join-Path $script:Root 'integrations\tauri\scan-tauri.mjs'
+                $fixtureTest = Join-Path $tauriDir 'test-fixture.mjs'
+                if (-not (Test-Path -LiteralPath $insecureSrc) -or -not (Test-Path -LiteralPath $hardenedSrc) -or -not (Test-Path -LiteralPath $tauriAdapter) -or -not (Test-Path -LiteralPath $fixtureTest)) {
+                    $skipReason = 'fixtures/tauri-demo insecure/hardened trees or test or integrations/tauri/scan-tauri.mjs missing'
+                } elseif (-not $hasNode) {
+                    $skipReason = 'node not found on PATH'
+                } else {
+                    $script:UsedTools.node = $true
+                    $scenarioObj.notes = @('Synthetic Tauri v2 source/release fixture trees (not a real Tauri CLI build, binary, updater signature verification or runtime); adapter scans are experimental static heuristic config/exposure checks; findings/exit codes are deterministic, timings are single-machine samples.')
+                    $insecureStage = Join-Path $script:WorkDir 'tauri-insecure'
+                    $hardenedStage = Join-Path $script:WorkDir 'tauri-hardened'
+                    New-Item -ItemType Directory -Force -Path $insecureStage, $hardenedStage | Out-Null
+                    Copy-Item -Path (Join-Path $insecureSrc '*') -Destination $insecureStage -Recurse -Force
+                    Copy-Item -Path (Join-Path $hardenedSrc '*') -Destination $hardenedStage -Recurse -Force
+                    $ft = Invoke-FixtureSelfTest -RawDir $rawDir -TestRelPath 'fixtures/tauri-demo/test-fixture.mjs' -ExpectedPass 6
+                    $scenarioObj.fixture_self_test = $ft
+                    [void]$commands.Add('node --test fixtures/tauri-demo/test-fixture.mjs')
+                    if (-not $ft.passed) { [void]$scenarioFailures.Add("fixture self-test failed: exit=$($ft.exit_code) pass=$($ft.passed_tests)/$($ft.expected_tests)") }
+                    $insecureRules = [ordered]@{
+                        'NREA-TAURI-001' = 1; 'NREA-TAURI-002' = 1; 'NREA-TAURI-006' = 1; 'NREA-TAURI-007' = 1
+                        'NREA-TAURI-008' = 1; 'NREA-TAURI-009' = 1; 'NREA-TAURI-010' = 1; 'NREA-TAURI-011' = 1
+                        'NREA-TAURI-012' = 1; 'NREA-TAURI-013' = 1; 'NREA-TAURI-014' = 1; 'NREA-TAURI-015' = 1
+                        'NREA-TAURI-030' = 1; 'NREA-TAURI-031' = 1; 'NREA-TAURI-032' = 1; 'NREA-TAURI-033' = 1
+                        'NREA-TAURI-034' = 1; 'NREA-TAURI-035' = 1; 'NREA-TAURI-040' = 1; 'NREA-TAURI-041' = 1
+                        'NREA-TAURI-042' = 2; 'NREA-TAURI-043' = 2; 'NREA-TAURI-044' = 1; 'NREA-TAURI-045' = 2
+                        'NREA-TAURI-046' = 1; 'NREA-TAURI-047' = 1; 'NREA-TAURI-049' = 1; 'NREA-TAURI-050' = 1
+                        'NREA-TAURI-060' = 4
+                    }
+                    [void]$commands.Add('node integrations/tauri/scan-tauri.mjs <WORK>/tauri-insecure --json adapter-insecure.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/tauri-insecure --command `"node integrations/tauri/scan-tauri.mjs <WORK>/tauri-insecure --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-insecure.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'insecure'; Role = 'baseline'
+                        TargetPath = $insecureStage; ArtifactDir = $insecureStage
+                        AdapterScript = 'integrations/tauri/scan-tauri.mjs'; AdapterLabel = 'tauri-v2'
+                        DisplayCommand = 'node integrations/tauri/scan-tauri.mjs <artifact> --fail-on none'
+                        ExpectedGateExit = 1; ExpectedFindingsTotal = 35; ExpectedByRule = $insecureRules; Runs = $Runs
+                    }
+                    [void]$commands.Add('node integrations/tauri/scan-tauri.mjs <WORK>/tauri-hardened --json adapter-hardened.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/tauri-hardened --command `"node integrations/tauri/scan-tauri.mjs <WORK>/tauri-hardened --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-hardened.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'hardened'; Role = 'hardened-fixture'
+                        TargetPath = $hardenedStage; ArtifactDir = $hardenedStage
+                        AdapterScript = 'integrations/tauri/scan-tauri.mjs'; AdapterLabel = 'tauri-v2'
+                        DisplayCommand = 'node integrations/tauri/scan-tauri.mjs <artifact> --fail-on none'
+                        ExpectedGateExit = 0; ExpectedFindingsTotal = 0; ExpectedByRule = @{}; Runs = $Runs
+                    }
+                }
+            }
+
+            'unity-il2cpp' {
+                $scenarioObj.kind = 'adapter-scan'
+                $scenarioObj.fixture = 'fixtures/unity-demo/il2cpp'
+                $scenarioObj.reference_variant = 'clean'
+                $scenarioObj.expected_checks = 6
+                $il2cppDir = Join-Path $script:Root 'fixtures\unity-demo\il2cpp'
+                $cleanSrc = Join-Path $il2cppDir 'clean'
+                $leakySrc = Join-Path $il2cppDir 'leaky'
+                $il2cppBuilder = Join-Path $il2cppDir 'build-fixtures.mjs'
+                $il2cppAdapter = Join-Path $script:Root 'integrations\unity\scan-il2cpp.mjs'
+                $fixtureTest = Join-Path $il2cppDir 'test-fixture.mjs'
+                if (-not (Test-Path -LiteralPath $cleanSrc) -or -not (Test-Path -LiteralPath $leakySrc) -or -not (Test-Path -LiteralPath $il2cppBuilder) -or -not (Test-Path -LiteralPath $il2cppAdapter) -or -not (Test-Path -LiteralPath $fixtureTest)) {
+                    $skipReason = 'fixtures/unity-demo/il2cpp clean/leaky trees, builder, test or integrations/unity/scan-il2cpp.mjs missing'
+                } elseif (-not $hasNode) {
+                    $skipReason = 'node not found on PATH'
+                } else {
+                    $script:UsedTools.node = $true
+                    $scenarioObj.notes = @('Synthetic Unity IL2CPP metadata/layout fixtures (tiny text placeholders plus synthetic global-metadata.dat v29/v31; no real Unity runtime, IL2CPP build or native binary). The corrupt-magic control is generated in temp via build-fixtures.mjs --emit-case corrupt-magic and must fail closed (NREA-IL2CPP-004, gate exit 1). Adapter scans are experimental and metadata-only.')
+                    $cleanStage = Join-Path $script:WorkDir 'unity-il2cpp-clean'
+                    $leakyStage = Join-Path $script:WorkDir 'unity-il2cpp-leaky'
+                    $corruptStage = Join-Path $script:WorkDir 'unity-il2cpp-corrupt'
+                    New-Item -ItemType Directory -Force -Path $cleanStage, $leakyStage, $corruptStage | Out-Null
+                    Copy-Item -Path (Join-Path $cleanSrc '*') -Destination $cleanStage -Recurse -Force
+                    Copy-Item -Path (Join-Path $leakySrc '*') -Destination $leakyStage -Recurse -Force
+                    $ft = Invoke-Il2CppFixtureSelfTest -RawDir $rawDir -ExpectedPass 5
+                    $scenarioObj.fixture_self_test = $ft
+                    [void]$commands.Add('node --test fixtures/unity-demo/il2cpp/test-fixture.mjs  # run in temp copy with LF-normalized text fixtures')
+                    if (-not $ft.passed) { [void]$scenarioFailures.Add("fixture self-test failed: exit=$($ft.exit_code) pass=$($ft.passed_tests)/$($ft.expected_tests)") }
+                    $cleanRules = [ordered]@{ 'NREA-IL2CPP-001' = 1; 'NREA-IL2CPP-002' = 1; 'NREA-IL2CPP-003' = 1 }
+                    [void]$commands.Add('node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-clean --json adapter-clean.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/unity-il2cpp-clean --command `"node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-clean --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-clean.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'clean'; Role = 'baseline'
+                        TargetPath = $cleanStage; ArtifactDir = $cleanStage
+                        AdapterScript = 'integrations/unity/scan-il2cpp.mjs'; AdapterLabel = 'unity-il2cpp'
+                        DisplayCommand = 'node integrations/unity/scan-il2cpp.mjs <artifact> --fail-on none'
+                        ExpectedGateExit = 0; ExpectedFindingsTotal = 3; ExpectedByRule = $cleanRules; Runs = $Runs
+                    }
+                    $leakyRules = [ordered]@{
+                        'NREA-IL2CPP-001' = 1; 'NREA-IL2CPP-002' = 1; 'NREA-IL2CPP-003' = 1
+                        'NREA-IL2CPP-005' = 1; 'NREA-IL2CPP-006' = 1
+                    }
+                    [void]$commands.Add('node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-leaky --json adapter-leaky.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/unity-il2cpp-leaky --command `"node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-leaky --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-leaky.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'leaky'; Role = 'exposure-fixture'
+                        TargetPath = $leakyStage; ArtifactDir = $leakyStage
+                        AdapterScript = 'integrations/unity/scan-il2cpp.mjs'; AdapterLabel = 'unity-il2cpp'
+                        DisplayCommand = 'node integrations/unity/scan-il2cpp.mjs <artifact> --fail-on none'
+                        ExpectedGateExit = 1; ExpectedFindingsTotal = 5; ExpectedByRule = $leakyRules; Runs = $Runs
+                    }
+                    $corruptFile = Join-Path $corruptStage 'corrupt-magic.dat'
+                    $corruptRes = Invoke-Capture -FilePath 'node' -Arguments @($il2cppBuilder, '--emit-case', 'corrupt-magic', $corruptFile) -WorkingDirectory $script:Root
+                    [void]$commands.Add('node fixtures/unity-demo/il2cpp/build-fixtures.mjs --emit-case corrupt-magic <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat')
+                    if ($corruptRes.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $corruptFile)) {
+                        $msg = 'synthetic corrupt-magic IL2CPP metadata control generation failed: node <WORK>/.../build-fixtures.mjs --emit-case corrupt-magic exited with code ' + $corruptRes.ExitCode
+                        [void]$scenarioFailures.Add($msg)
+                        Add-FailedVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Name 'corrupt-control' -Role 'corrupt-control' -Message $msg -Adapter 'unity-il2cpp' -ExpectedChecks 6
+                    } else {
+                        $corruptRules = [ordered]@{ 'NREA-IL2CPP-004' = 1 }
+                        [void]$commands.Add('node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat --json adapter-corrupt-control.json --fail-on high')
+                        [void]$commands.Add("nrea benchmark <WORK>/unity-il2cpp-corrupt --command `"node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-corrupt-control.json")
+                        Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                            RawDir = $rawDir; Name = 'corrupt-control'; Role = 'corrupt-control'
+                            TargetPath = $corruptFile; ArtifactDir = $corruptStage
+                            AdapterScript = 'integrations/unity/scan-il2cpp.mjs'; AdapterLabel = 'unity-il2cpp'
+                            DisplayCommand = 'node integrations/unity/scan-il2cpp.mjs <artifact>/corrupt-magic.dat --fail-on none'
                             ExpectedGateExit = 1; ExpectedFindingsTotal = 1; ExpectedByRule = $corruptRules; Runs = $Runs
                         }
                     }
@@ -2632,6 +2821,8 @@ try {
     if ($script:AdapterVersions.Contains('electron-fuses')) { $toolchains.electron_fuse_adapter = [string]$script:AdapterVersions['electron-fuses'] }
     if ($script:AdapterVersions.Contains('android-apk')) { $toolchains.android_apk_adapter = [string]$script:AdapterVersions['android-apk'] }
     if ($script:AdapterVersions.Contains('unreal-pak')) { $toolchains.unreal_pak_adapter = [string]$script:AdapterVersions['unreal-pak'] }
+    if ($script:AdapterVersions.Contains('tauri-v2')) { $toolchains.tauri_v2_adapter = [string]$script:AdapterVersions['tauri-v2'] }
+    if ($script:AdapterVersions.Contains('unity-il2cpp')) { $toolchains.unity_il2cpp_adapter = [string]$script:AdapterVersions['unity-il2cpp'] }
     if ($script:UsedTools.ai_summarizer) { $toolchains.ai_summarizer = 'summarize-ai-runs schema 1.0' }
     if ($script:UsedTools.asset_vault) { $toolchains.asset_vault = 'nrea assets streaming AES-256-GCM (keyring + rotate)' }
     $toolchains.powershell = $PSVersionTable.PSVersion.ToString()
@@ -2691,26 +2882,43 @@ try {
         toolchains = $toolchains
         totals = $totals
         scenarios = @($scenarioResults)
-        dashboard = 'benchmarks/results/regression-benchmarks-dashboard.html'
+        partial_run = [bool]$isPartialRun
+        dashboard = $(if ($isPartialRun) { $null } else { 'benchmarks/results/regression-benchmarks-dashboard.html' })
         notes = @(
             'MEASURED values come from actual runs on this machine; wall-clock timings vary with machine load and are dominated by runtime startup (Node, Python, .NET) on these small fixtures.',
             'Peak memory is the maximum working-set/RSS sampled every 5 ms by nrea benchmark during the functional runs; spikes shorter than the sampling interval may be missed. Memory is NOT MEASURED when no command was provided.',
             'Functional checks and scan findings are deterministic; timing and memory are single-machine samples, not a speedup or penalty claim.',
             'nrea protect copies runtime files byte-identically and writes a manifest unless files are removed; js-terser/js-obfuscator variants rewrite app.js via nrea harden.',
             'The python protected tree has no runnable entry point because nrea protect removes .py source files (including app.py); its functional/runtime/memory result is NOT MEASURED rather than a pass.',
-            'electron-fuses, android-dex and unreal-iostore scan synthetic first-party fixture artifacts/controls with the experimental optional Node adapters; adapter gate exit codes and findings counts are asserted as functional checks and timings use nrea benchmark (wall-clock + 5 ms working-set sampling).',
+            'electron-fuses, android-dex, unreal-iostore, tauri-v2 and unity-il2cpp scan synthetic first-party fixture artifacts/controls with the experimental optional Node adapters; adapter gate exit codes and findings counts are asserted as functional checks and timings use nrea benchmark (wall-clock + 5 ms working-set sampling).',
+            'tauri-v2 scans synthetic insecure/hardened Tauri v2 source/release trees; unity-il2cpp scans synthetic clean/leaky IL2CPP metadata trees plus a temp-generated corrupt-magic metadata control that must fail closed (NREA-IL2CPP-004). These are metadata/static heuristic adapter scans only, not real Tauri or Unity runtime/IL2CPP builds.',
             'asset-vault encrypt/decrypt/keyring/rotate timings are wall-clock Stopwatch measurements around each nrea assets subprocess (memory NOT MEASURED); throwaway keys live only in the removed temp work directory and raw evidence contains only public key_id values, SHA-256 digests and sizes.',
             'ai-statistics runs the deterministic scripts/summarize-ai-runs.py on existing local raw JSON only (no provider/network calls); output hashes are compared across timed runs (min 2, default -Runs capped at 10); timing is wall-clock Stopwatch, memory NOT MEASURED.',
             'asset-vault is capped at 5 runs per operation and ai-statistics at 10 timed runs (minimum 2); other scenarios use -Runs (see run_overrides).',
+            $(if ($isPartialRun) { 'Partial -Scenario run: only the selected scenario raw directories were replaced; summary.json and benchmarks/results/regression-benchmarks-dashboard.html were left unchanged; this partial summary is written to benchmarks/raw/regression-benchmarks/summary.partial.json.' } else { 'Full run: all scenario raw directories were regenerated and summary.json plus the dashboard were rewritten.' }),
             'No paid LLM calls or network services are used by this suite.'
         )
     }
 
-    $summaryPath = Join-Path $rawRoot 'summary.json'
+    $summaryPath = Join-Path $rawRoot $(if ($isPartialRun) { 'summary.partial.json' } else { 'summary.json' })
     Write-Utf8NoBom -Path $summaryPath -Text (($summary | ConvertTo-Json -Depth 14) + "`n")
 
-    # Scrub and validate all raw evidence (json/txt) before rendering the dashboard.
-    foreach ($file in @(Get-ChildItem -LiteralPath $rawRoot -Recurse -File)) {
+    # Scrub and validate raw evidence (json/txt): full run checks everything; partial run
+    # checks only the selected scenario directories plus summary.partial.json.
+    if ($isPartialRun) {
+        $hygieneList = New-Object System.Collections.ArrayList
+        foreach ($scName in $selected) {
+            $scDir = Join-Path $rawRoot $scName
+            if (Test-Path -LiteralPath $scDir) {
+                foreach ($f in @(Get-ChildItem -LiteralPath $scDir -Recurse -File)) { [void]$hygieneList.Add($f) }
+            }
+        }
+        [void]$hygieneList.Add((Get-Item -LiteralPath $summaryPath))
+        $hygieneFiles = @($hygieneList)
+    } else {
+        $hygieneFiles = @(Get-ChildItem -LiteralPath $rawRoot -Recurse -File)
+    }
+    foreach ($file in $hygieneFiles) {
         if ($file.Extension -in @('.json', '.txt')) {
             $text = Read-Utf8 $file.FullName
             $scrubbed = Scrub-Text $text
@@ -2723,7 +2931,7 @@ try {
             }
         }
     }
-    foreach ($file in @(Get-ChildItem -LiteralPath $rawRoot -Recurse -File)) {
+    foreach ($file in $hygieneFiles) {
         if ($file.Extension -in @('.json', '.txt')) {
             Assert-Hygiene -Path $file.FullName -Label ("raw evidence " + $file.Directory.Name + '/' + $file.Name)
         }
@@ -2731,7 +2939,11 @@ try {
 
     # -----------------------------------------------------------------------
     # Dashboard: nrea report for a representative scenario + suite summary table.
+    # Partial runs never touch summary.json or the dashboard.
     # -----------------------------------------------------------------------
+    if ($isPartialRun) {
+        Write-Host '== partial run: summary.json and dashboard left unchanged =='
+    } else {
     Write-Host '== rendering dashboard =='
     $repScenario = $null
     $repRef = $null
@@ -2867,7 +3079,7 @@ try {
         }
     }
     if ($detailRowCount -gt 0) {
-        [void]$sb.AppendLine('<h3 style="margin-top:16px;">Cycle-8 scenario details (adapter gates/findings, asset-vault SHA/keyring/rotation, AI statistics CIs/determinism)</h3>')
+        [void]$sb.AppendLine('<h3 style="margin-top:16px;">Adapter / cycle-8 / cycle-10 scenario details (adapter gates/findings, asset-vault SHA/keyring/rotation, AI statistics CIs/determinism)</h3>')
         [void]$sb.AppendLine('<table style="border-collapse:collapse;width:100%;font-size:12px;"><thead><tr><th style="text-align:left;border:1px solid #cbd5e1;padding:4px 6px;">Scenario</th><th style="text-align:left;border:1px solid #cbd5e1;padding:4px 6px;">Variant</th><th style="text-align:left;border:1px solid #cbd5e1;padding:4px 6px;">Details (MEASURED unless labelled)</th></tr></thead><tbody>')
         foreach ($rowHtml in $detailRows) { [void]$sb.AppendLine($rowHtml) }
         [void]$sb.AppendLine('</tbody></table>')
@@ -2885,6 +3097,7 @@ try {
     $htmlScrubbed = Scrub-Text (Read-Utf8 $dashboard)
     Write-Utf8NoBom -Path $dashboard -Text $htmlScrubbed
     Assert-Hygiene -Path $dashboard -Label 'dashboard benchmarks/results/regression-benchmarks-dashboard.html'
+    }
 
     # -----------------------------------------------------------------------
     # Console summary table
@@ -2954,8 +3167,13 @@ try {
         }
     }
     Write-Host ''
-    Write-Host ("raw evidence: benchmarks/raw/regression-benchmarks/summary.json")
-    Write-Host ("dashboard:    benchmarks/results/regression-benchmarks-dashboard.html")
+    if ($isPartialRun) {
+        Write-Host ("partial summary: benchmarks/raw/regression-benchmarks/summary.partial.json")
+        Write-Host ("dashboard:       unchanged (partial -Scenario run)")
+    } else {
+        Write-Host ("raw evidence: benchmarks/raw/regression-benchmarks/summary.json")
+        Write-Host ("dashboard:    benchmarks/results/regression-benchmarks-dashboard.html")
+    }
     Write-Host ("temp cleanup: " + $(if ($tempCleanupOk) { 'ok' } else { 'FAILED' }))
 
     $exitCode = 0

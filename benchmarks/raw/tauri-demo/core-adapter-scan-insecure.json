@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.5.0"
+    "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T18:56:07Z",
+  "generated_utc": "2026-12-16T19:33:44Z",
   "root_label": "tauri-insecure",
   "profile": "standard",
   "policy_name": "nrea-standard",
   "policy_schema_version": "1.0",
   "files_scanned": 18,
   "directories_scanned": 12,
-  "total_bytes": 5808,
+  "total_bytes": 5988,
   "findings": [
     {
       "id": "NREA-MAP-001:frontend/assets/app.js.map",
@@ -32,7 +32,7 @@
       "category": "source-exposure",
       "path": "frontend/assets/app.ts",
       "origin": "builtin-scanner",
-      "evidence": "File matches shipped-source policy (453-byte text source).",
+      "evidence": "File matches shipped-source policy (464-byte text source).",
       "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
     },
     {
@@ -43,7 +43,7 @@
       "category": "config-exposure",
       "path": "frontend/config/dev.json",
       "origin": "builtin-scanner",
-      "evidence": "Development configuration file present (209-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "evidence": "Development configuration file present (215-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
       "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
     },
     {
@@ -54,7 +54,7 @@
       "category": "config-exposure",
       "path": "src-tauri/local.env",
       "origin": "builtin-scanner",
-      "evidence": "Development configuration file present (246-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "evidence": "Development configuration file present (251-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
       "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
     },
     {
@@ -65,7 +65,7 @@
       "category": "source-exposure",
       "path": "src-tauri/src/main.rs",
       "origin": "builtin-scanner",
-      "evidence": "File matches shipped-source policy (356-byte text source).",
+      "evidence": "File matches shipped-source policy (364-byte text source).",
       "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
     },
     {
@@ -76,7 +76,7 @@
       "category": "debug-symbol-exposure",
       "path": "frontend/debug/app.pdb",
       "origin": "builtin-scanner",
-      "evidence": "Debug symbol file present (84-byte); symbols ease function and variable reconstruction.",
+      "evidence": "Debug symbol file present (85-byte); symbols ease function and variable reconstruction.",
       "remediation": "Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
     },
     {
@@ -87,7 +87,7 @@
       "category": "documentation-exposure",
       "path": "frontend/docs/dev-notes.md",
       "origin": "builtin-scanner",
-      "evidence": "Internal document present (261-byte); design notes reveal business rules to human and AI analysts.",
+      "evidence": "Internal document present (267-byte); design notes reveal business rules to human and AI analysts.",
       "remediation": "Keep internal notes in the private repository; remove them from the release staging output."
     },
     {
@@ -98,7 +98,7 @@
       "category": "documentation-exposure",
       "path": "frontend/internal/roadmap-internal.md",
       "origin": "builtin-scanner",
-      "evidence": "Internal document present (116-byte); design notes reveal business rules to human and AI analysts.",
+      "evidence": "Internal document present (119-byte); design notes reveal business rules to human and AI analysts.",
       "remediation": "Keep internal notes in the private repository; remove them from the release staging output."
     },
     {
@@ -136,127 +136,127 @@
     {
       "path": "frontend/assets/app.css",
       "sensitivity": "public",
-      "size": 121,
-      "sha256": "8b173742be7987f31aabdf195a0c3da7309d222daac9b4a1ac00612d5adaf4c1",
+      "size": 126,
+      "sha256": "a84a101d4e6e168aa1b7da9cc48bb275501bb2064e88eee65c03945d27f220b3",
       "reason": "matches policy assets.public_globs"
     },
     {
       "path": "frontend/assets/app.js",
       "sensitivity": "unknown",
-      "size": 310,
-      "sha256": "bdebf9952bcd241f67434cee52e378925824adc4adba31e513d4d05e36c8dbe5",
+      "size": 318,
+      "sha256": "f6bcd6edeb250088fa246e756ea85ead8fa67d69752b976c2dfb1c11b5bb7179",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "frontend/assets/app.js.map",
       "sensitivity": "unknown",
-      "size": 485,
-      "sha256": "0552712e580877750892d0114b80333f12db6801b468ee343abd0f65a97ba71f",
+      "size": 496,
+      "sha256": "b19f91f40b53cb29def33ec1461b129a92eb4879c2f8df281482b0074b06e517",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "frontend/assets/app.ts",
       "sensitivity": "unknown",
-      "size": 453,
-      "sha256": "ac3c6b6944ab701770bf4c1408e3faac2230ee2f95fae4ce03e1a9e98574a5c9",
+      "size": 464,
+      "sha256": "22e2752424142480d1e7791cb7e22e7829dbf41197908333307c9e2ef45e9d9b",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "frontend/config/dev.json",
       "sensitivity": "unknown",
-      "size": 209,
-      "sha256": "e5e6fbbc967c79da17ce4d9fd5e7fd63daf52f3aeb3547aee016719946588fa9",
+      "size": 215,
+      "sha256": "c7a46f9d62b8f74a9093ccaf9e92b2ac311c705c949575bb9cf410aa44f2f241",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "frontend/debug/app.pdb",
       "sensitivity": "unknown",
-      "size": 84,
-      "sha256": "4773b4228fc983dc384a007561323cb1aeccdde8bef5d12edad24949700b39d8",
+      "size": 85,
+      "sha256": "159f0dab8923ea338afc50d7480ecd16e87647a139aa410a04b7259a4c5e9fa5",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "frontend/docs/dev-notes.md",
       "sensitivity": "public",
-      "size": 261,
-      "sha256": "734f697cbfab3f106b1840b58457559f967a98ed1c84cae3bf7f450a6791f55a",
+      "size": 267,
+      "sha256": "fa07bc5ea67fcc4b40b60b4f2258757d2ca5cfc97dd8db34a80475c06b3f9d8b",
       "reason": "matches policy assets.public_globs"
     },
     {
       "path": "frontend/index.html",
       "sensitivity": "public",
-      "size": 415,
-      "sha256": "d8c11944541a7d8f622a0cd7ff073e2a1d711826d6fb3935a0d69bb88236776b",
+      "size": 428,
+      "sha256": "869b03fd80fc08695e6ca60513a3b2b65ed8743e2ca37e3d12a2ca2fbdd6948b",
       "reason": "matches policy assets.public_globs"
     },
     {
       "path": "frontend/internal/roadmap-internal.md",
       "sensitivity": "public",
-      "size": 116,
-      "sha256": "9fbb2a1903818f9dbedc43a77a5f45448d664c5235a52939a43f1f538e53a7c3",
+      "size": 119,
+      "sha256": "4b7e6f99d85d756f157aa8a7985cbb51a0bcc3d43219b33a3dfd70766ca43b5e",
       "reason": "matches policy assets.public_globs"
     },
     {
       "path": "src-tauri/Cargo.lock",
       "sensitivity": "unknown",
-      "size": 159,
-      "sha256": "529acd0fff8bfedbeb4f0cb5298dc353c2f503d9619f493e145d1f8854de0bf1",
+      "size": 165,
+      "sha256": "cc6e90bf368302c7cf3c8a0228b27fd329a656b1bfd4b2309e9cc03ee1fb899d",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "src-tauri/Cargo.toml",
       "sensitivity": "unknown",
-      "size": 373,
-      "sha256": "be7fdf855c14aabd261316a1e450dc6972558b3c9ae50797eba7d97c3656c3b1",
+      "size": 386,
+      "sha256": "6c4f06bcf892dec3405ae4febd4b523857f5fe35fe834367a9539b94076b3daa",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "src-tauri/capabilities/default.json",
       "sensitivity": "unknown",
-      "size": 521,
-      "sha256": "4d56f2cd32e67aebd652ff2e11a99728330b24b253c578054fca181216ccc989",
+      "size": 541,
+      "sha256": "755569c136f3f00f4a865a73af7e8513210ed5aa818a57daa191bc9f5a81d05f",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "src-tauri/keys/updater-signing-key.placeholder",
       "sensitivity": "unknown",
-      "size": 405,
-      "sha256": "5ceae90d1f2f1fe1d996ce594fd9693e2d741921f5a93b6acf34174cd0754f08",
+      "size": 412,
+      "sha256": "066ea190d29d3ec06d9455c0f25ea970357b1c77d5c4586d6b7535db8d0e0ce5",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "src-tauri/local.env",
       "sensitivity": "unknown",
-      "size": 246,
-      "sha256": "8ace6000c87ff002a993fd2ffa337d17883e3f7af8a11b1eae59216c345543ae",
+      "size": 251,
+      "sha256": "58a1f0f34ff0605a0503a24e4a620cda94fcb3dd7ffc939a2c14a696c695c2c4",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "src-tauri/resources/feature-flags.json",
       "sensitivity": "unknown",
-      "size": 147,
-      "sha256": "b04583d07cb6d23662e05bf0001026d85fa6ce31700291b91579c569f4a1d5ae",
+      "size": 152,
+      "sha256": "c6270b7cb9bb168a2f159bc3ce859fd18cde9556e8d3eb7915ae90de080b1839",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "src-tauri/src/main.rs",
       "sensitivity": "unknown",
-      "size": 356,
-      "sha256": "6b462732902d61497ae4725b1df624d092d457c8492fee64f75f29f8807eb6a4",
+      "size": 364,
+      "sha256": "1227fda2f31eeb6b63b7d48f198dcf282ed25b06f7b6b856a66fb2ca760ceeda",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "src-tauri/tauri.conf.json",
       "sensitivity": "unknown",
-      "size": 1101,
-      "sha256": "e598c9dd4f334a57610bed63479cb709af389b636c08b12a3b0b7d6b640d8482",
+      "size": 1148,
+      "sha256": "a4e1e8577ed00c674dad0b4c8a79a9f7e2ffd2170d4cc77722ba9121e2fe8c52",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "src-tauri/tauri.windows.conf.json",
       "sensitivity": "unknown",
-      "size": 46,
-      "sha256": "701ab66efcbe6c3305cbfa3339cea300e6d9d45fcafc7ac79639fed9a4e10670",
+      "size": 51,
+      "sha256": "ac315ec409776f297a836b5206be1bdfccf4af0e1febe8837a93d3d01b7a6b29",
       "reason": "no asset classification rule matched"
     }
   ],
@@ -265,7 +265,7 @@
       "id": "exposure-scan",
       "name": "Built-in IP exposure scanner",
       "status": "supported",
-      "detail": "Scanned 18 files (5808 bytes) with 10 findings."
+      "detail": "Scanned 18 files (5988 bytes) with 10 findings."
     },
     {
       "id": "asset-inventory",

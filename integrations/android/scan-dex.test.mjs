@@ -115,6 +115,10 @@ test("parseDexBuffer reads debug, source and path metadata from the debug fixtur
   assert.deepEqual(result.absolute_paths, ["<abs>/.../PricingEngine.kt"]);
   assert.equal(result.absolute_paths_truncated, false);
   assert.equal(result.kotlin_metadata, true);
+  assert.equal(result.kotlin_metadata_in_string_table, true);
+  assert.equal(result.kotlin_metadata_in_type_table, false);
+  assert.equal(result.kotlin_metadata_marker_count, 1);
+  assert.deepEqual(result.kotlin_metadata_markers, ["string:kotlin.Metadata"]);
   assert.deepEqual(result.limited_reasons, []);
   assert.equal(result.complete, true);
   assert.equal(JSON.stringify(result).includes("/home/ci/build/nreademo/PricingEngine.kt"), false);
@@ -132,8 +136,99 @@ test("stripped DEX has no debug, source or absolute-path metadata", () => {
   assert.equal(result.absolute_path_count, 0);
   assert.deepEqual(result.absolute_paths, []);
   assert.equal(result.kotlin_metadata, false);
+  assert.equal(result.kotlin_metadata_in_string_table, false);
+  assert.equal(result.kotlin_metadata_in_type_table, false);
+  assert.equal(result.kotlin_metadata_marker_count, 0);
+  assert.deepEqual(result.kotlin_metadata_markers, []);
   assert.equal(result.complete, true);
   assert.deepEqual(result.limited_reasons, []);
+});
+
+test("Kotlin metadata marker detection is truthful for present, absent and corrupt DEX", async (t) => {
+  const stringMarkerDex = buildDexBuffer({
+    version: "035",
+    strings: ["kotlin.Metadata"],
+    classes: [
+      {
+        descriptor: "Lcom/example/KotlinStringMarker;",
+        sourceFile: null,
+        methods: [{ name: "run", debugInfo: false }]
+      }
+    ]
+  });
+  const stringMarker = parseDexBuffer(stringMarkerDex);
+  assert.equal(stringMarker.parsed, true);
+  assert.equal(stringMarker.complete, true);
+  assert.equal(stringMarker.kotlin_metadata, true);
+  assert.equal(stringMarker.kotlin_metadata_in_string_table, true);
+  assert.equal(stringMarker.kotlin_metadata_in_type_table, false);
+  assert.equal(stringMarker.kotlin_metadata_marker_count, 1);
+  assert.deepEqual(stringMarker.kotlin_metadata_markers, ["string:kotlin.Metadata"]);
+
+  const typeMarkerDex = buildDexBuffer({
+    version: "035",
+    strings: ["Lkotlin/Metadata;"],
+    classes: [
+      {
+        descriptor: "Lcom/example/KotlinTypeMarker;",
+        superclass: "Lkotlin/Metadata;",
+        sourceFile: null,
+        methods: []
+      }
+    ]
+  });
+  const typeMarker = parseDexBuffer(typeMarkerDex);
+  assert.equal(typeMarker.parsed, true);
+  assert.equal(typeMarker.complete, true);
+  assert.equal(typeMarker.kotlin_metadata, true);
+  assert.equal(typeMarker.kotlin_metadata_in_string_table, true);
+  assert.equal(typeMarker.kotlin_metadata_in_type_table, true);
+  assert.equal(typeMarker.kotlin_metadata_marker_count, 1);
+  assert.deepEqual(typeMarker.kotlin_metadata_markers.slice().sort(), [
+    "string:Lkotlin/Metadata;",
+    "type:Lkotlin/Metadata;"
+  ]);
+
+  const absent = parseDexBuffer(buildStrippedDex());
+  assert.equal(absent.parsed, true);
+  assert.equal(absent.kotlin_metadata, false);
+  assert.equal(absent.kotlin_metadata_in_string_table, false);
+  assert.equal(absent.kotlin_metadata_in_type_table, false);
+  assert.equal(absent.kotlin_metadata_marker_count, 0);
+  assert.deepEqual(absent.kotlin_metadata_markers, []);
+
+  const corrupt = Buffer.from(buildDebugDex());
+  corrupt[8] ^= 0xff;
+  assert.throws(() => parseDexBuffer(corrupt), /Adler-32 checksum mismatch/);
+
+  const root = makeTemp(t);
+  const writeCase = (name, dex) =>
+    writeApk(root, `${name}.apk`, apkEntries([{ name: "classes.dex", data: dex, compress: false }]));
+
+  const presentReport = await scanRelease(writeCase("kotlin-present", stringMarkerDex));
+  const presentFinding = presentReport.findings.find((finding) => finding.rule_id === "NREA-DEX-005");
+  assert.ok(presentFinding);
+  assert.equal(presentFinding.severity, "low");
+  assert.equal(presentFinding.category, "kotlin-metadata-advisory");
+  assert.equal(presentFinding.path, "kotlin-present.apk!classes.dex");
+  assert.match(presentFinding.evidence, /string:kotlin\.Metadata/);
+  assert.match(presentFinding.evidence, /no bytecode disassembly or decompilation/);
+  assert.equal(JSON.stringify(presentReport).includes(root), false);
+
+  const typeReport = await scanRelease(writeCase("kotlin-type", typeMarkerDex));
+  const typeFinding = typeReport.findings.find((finding) => finding.rule_id === "NREA-DEX-005");
+  assert.ok(typeFinding);
+  assert.equal(typeFinding.severity, "low");
+  assert.match(typeFinding.evidence, /type:Lkotlin\/Metadata;/);
+  assert.match(typeFinding.evidence, /type_ids/);
+  assert.equal(JSON.stringify(typeReport).includes(root), false);
+
+  const absentReport = await scanRelease(writeCase("kotlin-absent", buildStrippedDex()));
+  assert.equal(absentReport.findings.some((finding) => finding.rule_id === "NREA-DEX-005"), false);
+
+  const corruptReport = await scanRelease(writeCase("kotlin-corrupt", corrupt));
+  assert.equal(corruptReport.findings.some((finding) => finding.rule_id === "NREA-DEX-005"), false);
+  assert.ok(corruptReport.findings.some((finding) => finding.rule_id === "NREA-DEX-004"));
 });
 
 test("DEX 040 is accepted and DEX 041 container fails closed", () => {
@@ -362,12 +457,16 @@ test("DEX parser caps are enforced and bounded scans report limited reasons", ()
   assert.ok(shortStrings.limited_reasons.includes("string length limit reached"));
   assert.ok(shortStrings.limited_reasons.includes("source file names not fully read"));
   assert.equal(shortStrings.absolute_path_count, 0);
+  assert.equal(shortStrings.kotlin_metadata, false);
+  assert.deepEqual(shortStrings.kotlin_metadata_markers, []);
 
   const smallBudget = parseDexBuffer(valid, { limits: { maxDexTotalStringBytes: 20 } });
   assert.equal(smallBudget.parsed, true);
   assert.equal(smallBudget.complete, false);
   assert.ok(smallBudget.limited_reasons.includes("string byte budget reached"));
   assert.ok(smallBudget.strings_scanned < smallBudget.string_count);
+  assert.equal(smallBudget.kotlin_metadata, false);
+  assert.deepEqual(smallBudget.kotlin_metadata_markers, []);
 
   const oneItem = parseDexBuffer(valid, { limits: { maxDexReportedItems: 1 } });
   assert.equal(oneItem.parsed, true);
@@ -427,11 +526,15 @@ test("APK adapter reports DEX findings, multi-dex counters and capabilities", as
   const dexFindings = report.findings.filter((finding) => finding.rule_id.startsWith("NREA-DEX-"));
   assert.deepEqual(
     dexFindings.map((finding) => finding.rule_id).sort(),
-    ["NREA-DEX-001", "NREA-DEX-002", "NREA-DEX-003"]
+    ["NREA-DEX-001", "NREA-DEX-002", "NREA-DEX-003", "NREA-DEX-005"]
   );
   for (const finding of dexFindings) {
     assert.equal(finding.path, "debug.apk!classes.dex");
   }
+  const kotlinFinding = dexFindings.find((finding) => finding.rule_id === "NREA-DEX-005");
+  assert.equal(kotlinFinding.severity, "low");
+  assert.equal(kotlinFinding.category, "kotlin-metadata-advisory");
+  assert.match(kotlinFinding.evidence, /string:kotlin\.Metadata/);
   const dex = report.archives[0].dex;
   assert.equal(dex.present, true);
   assert.equal(dex.multi_dex, true);
@@ -504,7 +607,9 @@ test("APK adapter fails closed on corrupt, truncated and unsupported DEX entries
     assert.equal(finding.severity, "high", name);
     assert.equal(finding.path, `${name}.apk!classes.dex`, name);
     assert.equal(
-      report.findings.some((item) => ["NREA-DEX-001", "NREA-DEX-002", "NREA-DEX-003"].includes(item.rule_id)),
+      report.findings.some((item) =>
+        ["NREA-DEX-001", "NREA-DEX-002", "NREA-DEX-003", "NREA-DEX-005"].includes(item.rule_id)
+      ),
       false,
       name
     );

@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.5.0"
+    "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T18:40:22Z",
+  "generated_utc": "2026-12-16T19:30:54Z",
   "root_label": "release",
   "profile": "standard",
   "policy_name": "nrea-standard",

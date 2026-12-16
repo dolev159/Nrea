@@ -3,6 +3,28 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [Unreleased] — cycle 11 development branch
+
+### Added — protection cycle 11
+- Web Shield advisories: HTML link SRI (`NREA-WEB-017`), integrity-without-crossorigin
+  (`NREA-WEB-018`), weak CSP meta (`NREA-WEB-019`), large-bundle size/obfuscation-cost reporting
+  (`NREA-WEB-020`) and security-header guidance; 18 adapter tests and refreshed web e2e evidence.
+- Android DEX Kotlin metadata marker advisory (`NREA-DEX-005`): bounded fixed-label marker
+  detection in the existing string/type-table scan (no payload decoding); 16 DEX tests, fixture
+  findings 18 -> 19, refreshed Android e2e evidence.
+- Planner cycle-10 adapter integration: `Platform::Tauri`, `NREA-TAURI-*` and `NREA-IL2CPP-*`
+  truthful advisory mappings/commands, secret-category handling, schema enum and docs; 21 unit +
+  9 CLI tests.
+- Regression benchmark suite expanded to 13 scenarios / 36 variants / 325 measured functional
+  runs (35 measured variants + 1 NOT MEASURED) with Tauri v2 and Unity IL2CPP scenarios;
+  partial `-Scenario` runs are non-destructive (`summary.partial.json` only).
+- Security review round 10 (`docs/security-review-round10.md`) and remediation: R10-1 IL2CPP
+  fixture text EOL pinned LF; R10-2 .NET verifier bounded reads/walk and symlink/reparse
+  rejection; R10-3 planner Tauri/IL2CPP mappings/secret category; R10-4 Tauri config-count
+  (`--max-configs` 64) and aggregate config-byte (`--max-total-config-bytes` 1 MiB) fail-closed
+  caps; R10-5 IL2CPP string-table entry cap (`--max-strings` 100,000) with hostile all-NUL test;
+  R10-6 stale test counts corrected in docs.
+
 ## [0.7.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 10

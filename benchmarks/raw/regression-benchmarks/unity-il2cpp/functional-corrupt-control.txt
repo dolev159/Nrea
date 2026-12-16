@@ -1,0 +1,8 @@
+adapter functional checks (MEASURED, gate --fail-on high):
+  gate_exit: expected=1 actual=1 PASS
+  gate_findings_total: expected=1 actual=1 PASS
+  gate_findings_by_rule: expected={"NREA-IL2CPP-004":1} actual={"NREA-IL2CPP-004":1} PASS
+  benchmark_runs_passed: expected=10/10 actual=10/10 PASS
+  benchmark_report_findings_total: expected=1 actual=1 PASS
+  benchmark_report_findings_by_rule: expected={"NREA-IL2CPP-004":1} actual={"NREA-IL2CPP-004":1} PASS
+  benchmark runs: passed=10/10 failed=0; timing from nrea benchmark (wall-clock ms, peak working set sampled every 5 ms)

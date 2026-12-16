@@ -38,9 +38,9 @@ Official submission materials required:
       (`nexus-fireworks/auto`), track Indie — `docs/AI-DISCLOSURE.md`.
 - [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (includes the non-Nexus setup/scaffolding
       note for Claude Code).
-- [x] **Meaningful Nexus usage evidence** (generated 2026-12-16 19:25 UTC):
-      - `docs/evidence/SESSIONS.md`: 90 sessions, all 90 ran only on `nexus-fireworks/*`;
-        19,992,407 input tokens and 6,135,309 output tokens. Private full session records are
+- [x] **Meaningful Nexus usage evidence** (generated 2026-12-16 19:38 UTC):
+      - `docs/evidence/SESSIONS.md`: 99 sessions, all 99 ran only on `nexus-fireworks/*`;
+        21,823,667 input tokens and 6,539,011 output tokens. Private full session records are
         available to judges on request; the public summary is `docs/evidence/SESSIONS.md` +
         `docs/evidence/sessions.json`.
       - `docs/evidence/COMMITS.md`: commits carrying the `Coding-Agent: OpenCode (Fireworks Nexus,
@@ -139,7 +139,7 @@ Official submission materials required:
 
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
       voiceover is prohibited. Script: `docs/demo-video-script.md` (updated to reflect measured
-      Nexus Auto LLM runs, honest limits, v0.3.0 release and server-side authority).
+      Nexus Auto LLM runs, honest limits, v0.7.0 release and server-side authority).
 - [ ] **Final project overview / submission write-up** — NOT DONE in HackerSquad. Draft material
       exists in `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval
       required before posting anywhere).
@@ -147,13 +147,13 @@ Official submission materials required:
       usage and estimated savings; hide email, API keys and billing details. Add the short note
       from `docs/nexus-dashboard-note.md`. Submitted privately with the entry, not committed.
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
-      final submission commit (the checked-in evidence was generated 2026-12-16 19:25 UTC and
-      committed on `feat/protection-cycle10`/main).
-- [x] **v0.3.0 tag / release verification** — DONE: version bumped to `0.3.0` (`ce950a2`), CI green,
-      tag pushed, release workflow 49841739667 green, live assets + SHA-256 verified by
-      `scripts/verify-release.ps1`/`.sh` (Windows/Linux smoke `nrea 0.3.0`); documented in
-      `docs/release-candidate.md` and `docs/release-verification.md`. Cycle 6/7 changes remain
-      untagged on development branches pending a later release.
+      final submission commit (the checked-in evidence was generated 2026-12-16 19:38 UTC and
+      committed on `feat/protection-cycle11`/main).
+- [x] **v0.7.0 tag / release verification** — DONE: version bumped to `0.7.0` (`3c465f9`), CI
+      green, tag pushed, release workflow 49883501720 green, live assets + SHA-256 verified by
+      `scripts/verify-release.ps1` (Windows smoke `nrea 0.7.0`); v0.6.0 also verified live at
+      `3448081` (workflow 49877182599); documented in `docs/release-candidate.md` and
+      `docs/release-verification.md`.
 - [ ] **HackerSquad submission** — NOT DONE. Submit before Mon Dec 21, 2026, 07:59 UTC with the
       public repo, demo video, track Indie, coding agent OpenCode + Nexus Auto, AI disclosure and
       private Nexus proof.

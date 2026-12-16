@@ -353,7 +353,7 @@ key syntax gap noted in docs.
 ### Tauri v2 release auditing (Experimental, MEASURED on synthetic fixtures)
 
 `integrations/tauri/scan-tauri.mjs` (Node stdlib bounded config/capabilities/frontend scanner,
-16 adapter + 6 fixture tests) on `fixtures/tauri-demo`: insecure fixture (18 files, 5,808 bytes,
+17 adapter + 6 fixture tests) on `fixtures/tauri-demo`: insecure fixture (18 files, 5,808 bytes,
 2 configs, 1 capability) 35 findings (1 critical, 16 high, 8 medium, 6 low, 4 info; exit 1 at
 `--fail-on high`); hardened fixture (5 files, 2,527 bytes) 0 findings (exit 0); core `nrea scan`
 on temp copies insecure 10 findings (5 high, 3 medium, 2 low) vs hardened 1 low (missing manifest).
@@ -363,7 +363,7 @@ only; no real Tauri CLI/runtime build tested; no updater-signature verification;
 ### Unity IL2CPP metadata auditing (Experimental, MEASURED on synthetic fixtures)
 
 `integrations/unity/scan-il2cpp.mjs` (Node stdlib bounded `global-metadata.dat` parser versions
-27/29/31; 20 adapter + 5 fixture tests) on `fixtures/unity-demo/il2cpp/` (13 synthetic files,
+27/29/31; 21 adapter + 5 fixture tests) on `fixtures/unity-demo/il2cpp/` (13 synthetic files,
 2,669 bytes): clean fixture 3 info findings (`NREA-IL2CPP-001/002/003`, exit 0 at high); exposed
 fixture 5 findings (1 high `005`, 1 medium `006`, 3 info, exit 1); corrupt/unsupported-version
 temp files fail closed (`NREA-IL2CPP-004` high, 3/3). Raw
@@ -374,7 +374,7 @@ disassembly/decompilation/decryption or rewriting; IL2CPP metadata is readable b
 ### Unity AssetBundle (UnityFS) auditing (Experimental, MEASURED on synthetic fixture)
 
 `integrations/unity/scan-unityfs.mjs` (Node stdlib bounded header/blocks-info metadata parser;
-17 adapter + 7 fixture tests) on `fixtures/unity-demo/assetbundles` (6 synthetic UnityFS bundles,
+18 adapter + 7 fixture tests) on `fixtures/unity-demo/assetbundles` (6 synthetic UnityFS bundles,
 1,361 bytes total, deterministic rebuild): directory scan 6/6 bundles (2 complete, 4 partial/uninspected),
 7 findings (0 high, 3 medium, 4 info): `NREA-UNITYFS-001` unencrypted/uncompressed ×2,
 `NREA-UNITYFS-002` compressed/encrypted metadata ×4, `NREA-UNITYFS-004` ratio advisory ×1; exit 0 at
@@ -423,26 +423,30 @@ output; no Mach-O disassembly, entitlement validation or signing verification; n
 
 ### Web Shield bundle auditing (Experimental, MEASURED on synthetic fixture)
 
-`integrations/web/scan-web.mjs` (Node stdlib; 15 adapter + 12 fixture tests) on `fixtures/web-demo`
+`integrations/web/scan-web.mjs` (Node stdlib; 18 adapter + 12 fixture tests) on `fixtures/web-demo`
 (13 files, 4,135 bytes): 21 findings (high 5, medium 7, low 6, info 3) covering shipped source map
 with `sourcesContent`, sourceMappingURL, shipped TS/test files, dev build markers, dev config,
 internal docs, redacted secret marker and client-side pricing/entitlement architecture advisory;
-single minified bundle 4 findings; clean temp control 0 findings; core `nrea scan` 12 findings.
+cycle-11 HTML link SRI/crossorigin, weak-CSP, large-bundle size/obfuscation-cost advisories and
+security-header guidance (`NREA-WEB-017..020`); single minified bundle 4 findings; clean temp
+control 0 findings; core `nrea scan` 12 findings.
 Raw `benchmarks/raw/web-demo/`, docs `docs/web-auditing.md`. Honest: pattern/heuristic checks, not
 semantic proof; no rewriting; server-side isolation remains the real boundary.
 
 ### Android APK adapter (Experimental, MEASURED on synthetic fixture)
 
 `integrations/android/scan-apk.mjs` + `scan-dex.mjs` (Node stdlib bounded ZIP + binary AXML manifest
-+ DEX metadata parser; 20 APK + 15 DEX + 8 fixture tests) on `fixtures/android-demo` (5,830-byte
-synthetic APK, 14 entries, 2 DEX files, CRC-32 valid, deterministic rebuild): 18 findings (high 7,
-medium 7, info 4) covering debuggable/cleartext/backup manifest flags, ProGuard mapping, shipped
-Java/JS source and source map, dev configs/docs, redacted secret marker, native `.so` debug markers,
-and DEX debug/source/path metadata (2/2 DEX files parsed, `multi_dex=true`, 3 methods with debug
-info, 2 classes with source_file, embedded synthetic path redacted `<abs>/.../PricingEngine.kt`, 0
-parse errors). Core `nrea scan` treats the APK as opaque (1 low missing-manifest finding). Raw
++ DEX metadata parser; 20 APK + 16 DEX + 8 fixture tests) on `fixtures/android-demo` (5,830-byte
+synthetic APK, 14 entries, 2 DEX files, CRC-32 valid, deterministic rebuild): 19 findings (high 7,
+medium 7, low 1, info 4) covering debuggable/cleartext/backup manifest flags, ProGuard mapping,
+shipped Java/JS source and source map, dev configs/docs, redacted secret marker, native `.so` debug
+markers, DEX debug/source/path metadata and Kotlin metadata marker advisory (`NREA-DEX-005`, fixed
+labels only) (2/2 DEX files parsed, `multi_dex=true`, 3 methods with debug info, 2 classes with
+source_file, embedded synthetic path redacted `<abs>/.../PricingEngine.kt`, 0 parse errors). Core
+`nrea scan` treats the APK as opaque (1 low missing-manifest finding). Raw
 `benchmarks/raw/android-demo/`, docs `docs/android-auditing.md`. Honest: not tested on real
-Gradle/aapt2 output; no bytecode decompilation, signing-block or resource-table analysis; no
+Gradle/aapt2 output; no bytecode decompilation, Kotlin payload decoding, signing-block or
+resource-table analysis; no
 rewriting.
 
 ### Python release auditing (Experimental, MEASURED on synthetic fixture)

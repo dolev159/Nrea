@@ -194,7 +194,7 @@ establish real Unity build coverage.
 
 - Fixture build: 6 bundles, 1,361 bytes total; all six rebuilds byte-identical (idempotent).
 - Fixture self-test: **7 passed, 0 failed**.
-- Adapter `node:test` suite: **17 passed, 0 failed**.
+- Adapter `node:test` suite: **18 passed, 0 failed**.
 - Adapter directory scan (`fixtures/unity-demo/assetbundles`, `--fail-on high`): **6/6 bundles**,
   2 complete + 4 partial/uninspected; **7 findings** — critical 0, high 0, medium 3, low 0, info 4
   (`NREA-UNITYFS-001` ×2, `NREA-UNITYFS-002` ×4, `NREA-UNITYFS-004` ×1); exit code **0**.

@@ -1,4 +1,4 @@
-android-apk-adapter (experimental): 1/1 archive(s), 18 finding(s) [critical=0 high=7 medium=7 low=0 info=4]
+android-apk-adapter (experimental): 1/1 archive(s), 19 finding(s) [critical=0 high=7 medium=7 low=1 info=4]
   - [info] NREA-APK-017 nrea-android-demo.apk: Native libraries shipped inside APK archive
   - [high] NREA-APK-008 nrea-android-demo.apk!AndroidManifest.xml: AndroidManifest declares android:debuggable="true"
   - [medium] NREA-APK-013 nrea-android-demo.apk!AndroidManifest.xml: AndroidManifest allows cleartext HTTP traffic
@@ -16,6 +16,7 @@ android-apk-adapter (experimental): 1/1 archive(s), 18 finding(s) [critical=0 hi
   - [medium] NREA-DEX-001 nrea-android-demo.apk!classes.dex: DEX retains debug info (debug_info_item) for methods with code
   - [medium] NREA-DEX-002 nrea-android-demo.apk!classes.dex: DEX class definitions retain source file metadata (source_file_idx)
   - [high] NREA-DEX-003 nrea-android-demo.apk!classes.dex: Absolute source/build path embedded in DEX string table
+  - [low] NREA-DEX-005 nrea-android-demo.apk!classes.dex: Kotlin metadata marker present in DEX (advisory)
   - [high] NREA-APK-003 nrea-android-demo.apk!proguard/mapping.txt: ProGuard/R8 deobfuscation mapping shipped inside APK archive
   note: archive nrea-android-demo.apk: multi-dex archive with 2 classes*.dex entries (scanned=2, uninspected=0, parse_errors=0)
 report: <path>/benchmarks/raw/regression-benchmarks/android-dex/adapter-fixture-apk.json

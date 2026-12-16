@@ -2,15 +2,15 @@
     "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)",
     "runs":  5,
     "raw_run_ms":  [
-                       61,
-                       57,
-                       46,
-                       44,
-                       54
+                       33,
+                       31,
+                       37,
+                       30,
+                       32
                    ],
-    "min_ms":  44,
-    "median_ms":  54,
-    "max_ms":  61,
+    "min_ms":  30,
+    "median_ms":  32,
+    "max_ms":  37,
     "passed_exit_code_runs":  5,
     "checks":  [
                    {
@@ -36,7 +36,7 @@
                ],
     "details":  {
                     "operation":  "encrypt",
-                    "key_id":  "e3c391b33d9304f8",
+                    "key_id":  "3025ddc4971f3daa",
                     "plaintext_bytes":  3145851,
                     "plaintext_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
                     "envelope_bytes":  3146298,

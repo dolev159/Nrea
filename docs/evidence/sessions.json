@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 922,
-    "tokens_in": 3573621,
-    "tokens_out": 950530,
+    "assistant_messages": 1000,
+    "tokens_in": 3860485,
+    "tokens_out": 1024353,
     "files_changed": 0
   },
   {
@@ -1167,6 +1167,123 @@
     "assistant_messages": 36,
     "tokens_in": 184593,
     "tokens_out": 91403,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fac478effeMKveViiQfhqBp1",
+    "created_utc": "2026-12-16 19:28",
+    "title": "Planner Tauri/IL2CPP integration",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 27,
+    "tokens_in": 226842,
+    "tokens_out": 47581,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fac4790ffdbLfMvJ4B5d6vjg",
+    "created_utc": "2026-12-16 19:28",
+    "title": "Security review round 10",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 33,
+    "tokens_in": 322820,
+    "tokens_out": 74733,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fac478fffenJjCCQHResyANZ",
+    "created_utc": "2026-12-16 19:28",
+    "title": "Web Shield SRI/CSP enhancement",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 12,
+    "tokens_in": 107757,
+    "tokens_out": 23524,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fac4789ffdQHyXX3juWwtInH",
+    "created_utc": "2026-12-16 19:28",
+    "title": "Android DEX Kotlin metadata",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 20,
+    "tokens_in": 133021,
+    "tokens_out": 23402,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fac4789ffe3XreeBhNn65mVh",
+    "created_utc": "2026-12-16 19:28",
+    "title": "Regression benchmark expansion",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 40,
+    "tokens_in": 254797,
+    "tokens_out": 45171,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fac4788fferNFZMHaqasFw6b",
+    "created_utc": "2026-12-16 19:28",
+    "title": "Firecrawl cycle 11 research",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 9,
+    "tokens_in": 75480,
+    "tokens_out": 12217,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa8e24affd8LA9fYhq0K494u",
+    "created_utc": "2026-12-16 19:32",
+    "title": "Bound IL2CPP strings and EOL",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 25,
+    "tokens_in": 193489,
+    "tokens_out": 27105,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa8e24affeN0nQxqkMRf7955",
+    "created_utc": "2026-12-16 19:32",
+    "title": "Bound Tauri config retention",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 12,
+    "tokens_in": 71132,
+    "tokens_out": 20633,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fa8e24bffeAlP6nTs6G4ttWJ",
+    "created_utc": "2026-12-16 19:32",
+    "title": "Harden .NET verifier bounds",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 159058,
+    "tokens_out": 55513,
     "files_changed": 0
   }
 ]

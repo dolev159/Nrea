@@ -1,0 +1,8 @@
+node --test fixtures/unity-demo/il2cpp/test-fixture.mjs  # run in temp copy with LF-normalized text fixtures
+node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-clean --json adapter-clean.json --fail-on high
+nrea benchmark <WORK>/unity-il2cpp-clean --command "node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-clean --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-clean.json
+node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-leaky --json adapter-leaky.json --fail-on high
+nrea benchmark <WORK>/unity-il2cpp-leaky --command "node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-leaky --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-leaky.json
+node fixtures/unity-demo/il2cpp/build-fixtures.mjs --emit-case corrupt-magic <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat
+node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat --json adapter-corrupt-control.json --fail-on high
+nrea benchmark <WORK>/unity-il2cpp-corrupt --command "node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-corrupt-control.json

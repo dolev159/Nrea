@@ -6,12 +6,14 @@ layer above NREA capabilities: it reads a JSON scan report, makes no network cal
 commands, and never modifies artifacts. Actions in the plan are recommendations with safe
 placeholder commands; nothing is run automatically.
 
-The planner understands the built-in release rules plus cycle-8 findings and capabilities:
-Electron fuse auditing (`NREA-EFUSE-*`), Android DEX metadata (`NREA-DEX-*`), Unreal IoStore
-metadata (`NREA-IOSTORE-*`), native exported-symbol advisories (`NREA-NATIVE-006/007`), the
-secure-architecture adapter rules (`NREA-ARCHA-*`), and asset encryption/keyring/rotation
-guidance (`nrea assets`). Adapter findings are planned from the adapter's report; the planner
-does not merge multiple reports and never rewrites binaries, fuses, DEX, or archives.
+The planner understands the built-in release rules plus cycle-8 and cycle-10 findings and
+capabilities: Electron fuse auditing (`NREA-EFUSE-*`), Android DEX metadata (`NREA-DEX-*`),
+Unreal IoStore metadata (`NREA-IOSTORE-*`), native exported-symbol advisories
+(`NREA-NATIVE-006/007`), the secure-architecture adapter rules (`NREA-ARCHA-*`), asset
+encryption/keyring/rotation guidance (`nrea assets`), Tauri v2 configuration/capability/release
+advisories (`NREA-TAURI-*`), and Unity IL2CPP metadata/layout advisories (`NREA-IL2CPP-*`).
+Adapter findings are planned from the adapter's report; the planner does not merge multiple
+reports and never rewrites binaries, fuses, DEX, Tauri bundles, IL2CPP players, or archives.
 
 - Crate: `crates/nrea-plan/` (pure Rust: `serde`, `serde_json`, `sha2`, `hex`, `nrea-core`).
 - CLI: `nrea plan <scan-report.json> [--policy <profile>] [--platform <hint>] [--json <out>] [--markdown <out>]`.
@@ -25,7 +27,7 @@ does not merge multiple reports and never rewrites binaries, fuses, DEX, or arch
 nrea plan <scan-report.json> [options]
 
   --policy <profile>    audit | standard | hardened | custom   (default: standard)
-  --platform <hint>     auto | js | electron | dotnet | unity | unreal | godot |
+  --platform <hint>     auto | js | electron | tauri | dotnet | unity | unreal | godot |
                         android | ios | python | web | java | native | generic (default: auto)
   --json <out>          Write the plan JSON
   --markdown <out>      Write a deterministic Markdown rendering
@@ -40,8 +42,8 @@ Exit codes:
 
 Stdout is a concise one-line summary (plan id prefix, root label, platform, policy, risk level,
 finding count, action counts by priority, automated action count) plus output paths when files
-are written. No new `nrea plan` flags were added in cycle 9; new platform/finding support is rule
-mapping and platform detection inside the planner.
+are written. No new `nrea plan` flags were added in cycle 9 or cycle 10; new platform/finding
+support is rule mapping and platform detection inside the planner.
 
 ## Input contract and bounds
 
@@ -57,11 +59,14 @@ The input is a scan report JSON with `schema_version` `"1.0"`:
   `integrations/android/scan-apk.mjs` (APK manifest + DEX metadata),
   `integrations/unreal/scan-unreal.mjs` (pak + IoStore `.utoc/.ucas`),
   `integrations/architecture/scan-architecture.mjs`, `integrations/ios/scan-ipa.mjs`,
-  `integrations/python/scan-python.mjs`, and `integrations/web/scan-web.mjs`.
+  `integrations/python/scan-python.mjs`, `integrations/web/scan-web.mjs`,
+  `integrations/tauri/scan-tauri.mjs` (Tauri v2 configuration/capabilities/release tree), and
+  `integrations/unity/scan-il2cpp.mjs` (Unity IL2CPP `global-metadata.dat` and release layout).
 - The planner consumes **one report per plan**. Core `nrea scan` reports contain built-in rules
   (including `NREA-NATIVE-006/007`, `NREA-ASSET-001`, `NREA-INT-001`); adapter-only findings
   (`NREA-EFUSE-*`, `NREA-DEX-*`, `NREA-IOSTORE-*`, `NREA-ARCHA-*`, `NREA-ASAR-*`, `NREA-PAK-*`,
-  `NREA-APK-*`, `NREA-IOS-*`, `NREA-WEB-*`, `NREA-PY-*`) must be supplied in an adapter report.
+  `NREA-APK-*`, `NREA-IOS-*`, `NREA-WEB-*`, `NREA-PY-*`, `NREA-UNITYFS-*`, `NREA-TAURI-*`,
+  `NREA-IL2CPP-*`) must be supplied in an adapter report.
   The planner does not merge an adapter report into a core scan report or convert findings between
   report formats; that remains a documented future integration option. Each report is planned
   separately.
@@ -95,7 +100,7 @@ Top-level fields (`additionalProperties: false`):
 | `platform` | `selected`, `detected`, `source` (`auto` or `explicit`), and bounded sorted detection `signals`. |
 | `summary` | `risk_level` (`critical..info` or `none`), finding counts by severity and rule, action counts by priority (`P0..P3`) and category, `automated_actions`. |
 | `actions` | Deterministically ordered actions (see below). |
-| `capabilities` | What NREA can and cannot do (statuses `supported`, `experimental`, `planned`, `unsupported`). Includes asset encryption at rest/keyring/rotation and per-platform cycle-8 capabilities. |
+| `capabilities` | What NREA can and cannot do (statuses `supported`, `experimental`, `planned`, `unsupported`). Includes asset encryption at rest/keyring/rotation and per-platform cycle-8/cycle-10 capabilities. |
 | `limitations` | Honest limits, platform notes, asset at-rest/rotation note, custom-profile note, incomplete-scan note, summary-mismatch note. |
 | `next_commands` | Deduplicated lifecycle-ordered CLI suggestions with placeholders only (no secrets). |
 
@@ -118,15 +123,16 @@ Determinism:
 
 Priorities map from finding severity: critical/high `P0`, medium `P1`, low `P2`, info `P3`.
 New hardening guidance mappings (`NREA-EFUSE-*`, `NREA-DEX-*`, `NREA-IOSTORE-*`,
-`NREA-NATIVE-006/007`) use the same hardening bump as platform guidance: `hardened` moves them one
-level higher (capped at `P0`), `audit` shifts them down one level (capped at `P3`). Architecture
-mappings (`NREA-ARCHA-*`) follow the existing architecture priority rule (audit down one level,
-no hardened bump). Exposed secret findings (`secret-exposure`, `embedded-secret-material`,
-`NREA-SEC-*`, `NREA-ARCHA-003`, `NREA-EXT-GITLEAKS`) are always `P0`.
+`NREA-NATIVE-006/007`, `NREA-TAURI-*` non-secret rules, `NREA-IL2CPP-*`) use the same hardening
+bump as platform guidance: `hardened` moves them one level higher (capped at `P0`), `audit` shifts
+them down one level (capped at `P3`). Architecture mappings (`NREA-ARCHA-*`) follow the existing
+architecture priority rule (audit down one level, no hardened bump). Exposed secret findings
+(`secret-exposure`, `embedded-secret-material`, `NREA-SEC-*`, `NREA-ARCHA-003`,
+`NREA-EXT-GITLEAKS`, `NREA-TAURI-047/048/049/050`) are always `P0`.
 
 | Profile | Semantics |
 | --- | --- |
-| `audit` | Report-only: automated protect `remove`/`archive`/`strip-debug` actions become `manual-review` with no command; non-secret priorities shift down one level (capped at `P3`); missing-manifest action becomes manual-review (audit policy writes no manifest); harden/verify/benchmark guidance remains dry-run/read-only suggestions. New cycle-8 actions are already `automated_by_nrea: false` and remain advisory/manual-review/build-config guidance. |
+| `audit` | Report-only: automated protect `remove`/`archive`/`strip-debug` actions become `manual-review` with no command; non-secret priorities shift down one level (capped at `P3`); missing-manifest action becomes manual-review (audit policy writes no manifest); harden/verify/benchmark guidance remains dry-run/read-only suggestions. New cycle-8/cycle-10 actions are already `automated_by_nrea: false` and remain advisory/manual-review/build-config guidance. |
 | `standard` | Staged removal/archival via `nrea protect --dry-run`, JS/.NET hardening guidance, platform build guidance, server isolation, manifest verify, functional benchmark. |
 | `hardened` | Like standard, but protect/harden commands include `--sign-key <signing-key.json>` (required by the hardened policy for both dry-run and apply), verification uses `nrea verify <staged-dir> --require-signature --public-key <public-key>`, and platform/cycle-8 hardening guidance is prioritized one level higher. |
 | `custom` | Uses standard planning semantics and adds a limitation noting that `nrea plan` does not load a custom policy file; apply custom policy decisions outside the planner. |
@@ -151,10 +157,14 @@ Examples:
 - `NREA-PY-*` or `.py/.pyc/.whl/pyproject.toml` -> python; `NREA-WEB-*` or `.html/.css` (without
   `package.json`) -> web; `NREA-NATIVE-*` or `.exe/.elf/.so/.dylib/.macho/.sys/.out/.bundle/.o`
   (and versioned `.so.N`) -> native.
-- Unity markers (`NREA-UNITYFS-*`, `UnityPlayer`, `_Data/Managed/`, `Assembly-CSharp`,
-  `GlobalGameManagers`, `il2cpp_data/`, `UnityFS` path/filename marker, `.unity`) -> unity.
-  `UnityFS` path detection is a path heuristic only; the planner does not parse UnityFS bundle
-  contents.
+- Tauri markers (`NREA-TAURI-*`, `tauri.conf.json`/`tauri.conf.json5`/`tauri.toml`, platform
+  configs such as `tauri.windows.conf.json`, `src-tauri/` paths, or a `tauri` root label) -> tauri.
+  Tauri rule signals win over frontend `.js/.html` and `package.json` markers; detection is a path
+  heuristic only and never reads config contents.
+- Unity markers (`NREA-UNITYFS-*`, `NREA-IL2CPP-*`, `UnityPlayer`, `_Data/Managed/`,
+  `Assembly-CSharp`, `GlobalGameManagers`, `il2cpp_data/`, `global-metadata.dat`, `UnityFS`
+  path/filename marker, `.unity`) -> unity. `UnityFS` path detection is a path heuristic only; the
+  planner does not parse UnityFS bundle contents or IL2CPP metadata.
 - `.csproj/.sln/.deps.json/.runtimeconfig.json/.dll` -> dotnet. A native PE `.dll` is detected as
   native when a `NREA-NATIVE-*` rule is present (rule signals win); otherwise `.dll` is treated as
   dotnet.
@@ -168,8 +178,9 @@ server-authority evidence does not trigger platform hardening actions).
 | --- | --- | --- | --- | --- |
 | `js` | `package.json`, `.js/.ts` | protect remove/archive for source, maps, dev configs, docs; `nrea harden ... --adapter js-terser` and `js-obfuscator`; server-isolation for pricing/entitlement/secret logic | protect/harden commands yes (external Terser/javascript-obfuscator needed for harden) | Auditing supported; hardening raises effort only |
 | `electron` | `.asar`, `NREA-ASAR-*`, `NREA-EFUSE-*`, `electron` path/root, fuse path marker, `package.json` + electron marker | same JS guidance; `node integrations/electron/scan-asar.mjs <app.asar> --json <asar-scan.json>`; `node integrations/electron/scan-fuses.mjs <release-dir> --json <fuse-scan.json>`; `NREA-EFUSE-001..008` -> package-time `@electron/fuses` build-config + OS code signing/notarization; `NREA-EFUSE-009..014` structural repackage/re-inspect guidance | protect/harden yes; ASAR/fuse scans external Node adapters; fuse guidance no (external Electron packaging/signing) | Experimental adapter; fuses are package-time flags, not encryption/signing; OS code signing is required to resist flipping; no ASAR/binary rewriting, code-signature verification, or V8 bytecode inspection |
+| `tauri` | `NREA-TAURI-*`, `tauri.conf.json`/`.json5`/`tauri.toml`, platform configs (`tauri.*.conf.json`/`.toml`), `src-tauri/`, `tauri` root label | advisory scan `node integrations/tauri/scan-tauri.mjs <release-dir> --json <tauri-scan.json>`; `NREA-TAURI-001..018` configuration and `030..037` capability advisories -> non-automated `build-config`/`manual-review`; `040..046` release-tree exposures -> non-automated `remove`/`strip-debug`; `047..050` secret findings -> `P0` `manual-review` rotation + `server-isolation`; `060` fixture marker -> `manual-review`; advisory Tauri hardening build-config snippet (no JS harden actions) | no (all Tauri findings advisory) | Experimental static config/capability/frontend heuristics on synthetic fixtures; no Tauri build/runtime validation, no updater-signature verification, no bundle/installer rewriting |
 | `dotnet` | `.csproj/.deps.json/.runtimeconfig.json/.dll`, `NREA-ARCH-001` | protect remove/archive; `nrea harden ... --adapter dotnet-obfuscar`; `dotnet publish` trimmed/Native AOT snippets without symbols | protect/harden yes (Obfuscar required); build-config guidance no | Supported; Obfuscar incompatible with single-file; trimming/AOT are not obfuscation |
-| `unity` | `UnityPlayer`, `_Data/Managed/`, `Assembly-CSharp`, `UnityFS` path marker, `.unity` | protect remove/archive; build-config snippet for IL2CPP, `ManagedStrippingLevel.High`, `stripEngineCode = true`; do not ship `*_BackUpThisFolder_ButDontShipItWithYourGame` | protect yes; build-config no | Auditing/hook supported; IL2CPP module must be installed; `UnityFS` detection is path-only |
+| `unity` | `NREA-UNITYFS-*`, `NREA-IL2CPP-*`, `UnityPlayer`, `_Data/Managed/`, `Assembly-CSharp`, `il2cpp_data/`, `global-metadata.dat`, `UnityFS` path marker, `.unity` | protect remove/archive; build-config snippet for IL2CPP, `ManagedStrippingLevel.High`, `stripEngineCode = true`; do not ship `*_BackUpThisFolder_ButDontShipItWithYourGame`; IL2CPP re-scan `node integrations/unity/scan-il2cpp.mjs <release-dir> --json <il2cpp-scan.json>`; `NREA-IL2CPP-001..008` advisory mappings | protect yes; IL2CPP/build-config guidance no | Unity auditing/hook supported; IL2CPP metadata adapter experimental (metadata-only, read-only, synthetic fixtures); IL2CPP module must be installed; `UnityFS` detection is path-only |
 | `unreal` | `.pak/.pak!/.utoc/.ucas`, `Content/Paks/`, `NREA-PAK-*`, `NREA-IOSTORE-*`, `iostore` marker | adapter scan `node integrations/unreal/scan-unreal.mjs <release-dir> --json <unreal-scan.json>`; rebuild without sources/debug/staging; `NREA-IOSTORE-001` -> review pak/IoStore encryption + signing and server-authoritative asset delivery; `NREA-IOSTORE-002` -> verify key handling; `NREA-IOSTORE-003` -> rebuild/validate container | no (advisory) | Experimental; metadata-only pak/IoStore auditing; no decryption, content extraction, or rewriting; encrypted contents not inspected |
 | `godot` | `.pck`, `NREA-PCK-*` | rebuild PCK without scripts/dev configs/docs/secrets; release export guidance | no (advisory) | Built-in PCK auditing; no PCK rewriting/decryption |
 | `android` | `.apk/.aab/.dex/.apk!/.aab!`, `AndroidManifest.xml`, `NREA-APK-*`, `NREA-DEX-*` | adapter scan; build-config snippets for `android:debuggable="false"`, `android:usesCleartextTraffic="false"`, `minifyEnabled true`, `shrinkResources true`, R8/ProGuard `-g:none`, `strip --strip-unneeded <lib.so>`; `NREA-DEX-001/002` -> strip DEX debug/source metadata; `NREA-DEX-003` -> remove build paths; `NREA-DEX-004` -> re-inspect; server-isolation action for DEX rules; rotate secrets | no for APK/DEX findings (verify/benchmark only) | Experimental synthetic fixture; read-only APK/DEX metadata auditing; no bytecode disassembly/decompilation, signing verification, or APK/DEX rewriting |
@@ -224,6 +235,35 @@ source-only architecture report; `detected` remains recorded.
 | `NREA-ARCHA-005`, `006` | `manual-review` | `005`: do not rely on minification/obfuscation for authority or secrets. `006`: positive server-authority evidence is static evidence only; verify endpoint auth/authz. Positive `006` alone does not trigger platform hardening actions. | No |
 | `NREA-ASSET-001` | `archive` / `build-config` | Keep `archive` action (`nrea protect --dry-run` for loose assets; rebuild guidance for archive-backed assets) and add a `build-config` asset keyring/rotation action: `nrea assets keygen/encrypt/decrypt/rotate` (AES-256-GCM chunked streaming, `--keyring` up to 64 keys, copy-then-swap rotation without plaintext temp file) plus `nrea assets manifest/verify`. At-rest protection only: decrypted runtime assets remain extractable and rotation does not revoke the old key. | `archive` protect yes for loose assets; asset encryption/rotation guidance no (operator-run `nrea assets` commands) |
 
+### Cycle-10 rule mappings
+
+| Rule(s) | Category | Action and rationale | Automated by NREA? |
+| --- | --- | --- | --- |
+| `NREA-TAURI-001..006` | `build-config` | Tauri v2 configuration hardening: set `app.withGlobalTauri` to false, configure a restrictive `app.security.csp` (no `unsafe-eval`/`unsafe-inline`/wildcards), and keep `dangerousDisableAssetCspModification` false so Tauri CSP injection applies. | No; static config guidance, NREA does not build Tauri apps or rewrite bundles |
+| `NREA-TAURI-007` | `build-config` | Disable the asset protocol if unused or narrow `assetProtocol.scope` to app-specific directories with deny rules; keep `requireLiteralLeadingDot` at its default. | No |
+| `NREA-TAURI-008..010` | `build-config` | Configure the updater public key content (keep the private key out of the repo/build), remove `dangerousInsecureTransportProtocol`, and use HTTPS endpoints only. NREA does not verify updater signatures. | No |
+| `NREA-TAURI-011..015`, `018` | `build-config` | Remove the devtools Cargo feature, set window `devtools` false, keep `devUrl` dev-only, enable `freezePrototype`, set a unique reverse-domain identifier, and bundle local assets instead of a remote `frontendDist`. | No |
+| `NREA-TAURI-016`, `017` | `manual-review` | Config could not be inspected (stat/read/size/malformed JSON/non-object root) or is JSON5/TOML not parsed by the adapter: fail-closed, not clean; fix/convert to JSON or inspect manually and re-run `scan-tauri.mjs`. | No; adapter command only |
+| `NREA-TAURI-030..035` | `build-config` | Capability hardening: remove shell execute/spawn permissions, narrow filesystem scopes, avoid remote capability URLs, replace `core:default` and plugin `:default` sets with minimal allow-* permissions, and bind capabilities to named windows/webviews. | No; NREA does not rewrite capability files |
+| `NREA-TAURI-036`, `037` | `manual-review` | Capability is JSON5/TOML (uninspected), unreadable/malformed, or missing a `permissions` array: fail-closed, not clean; fix/convert and re-run `scan-tauri.mjs`. | No; adapter command only |
+| `NREA-TAURI-040..045` | `remove` | Release-tree exposures: exclude source maps, shipped frontend sources, dev configs/.env, internal docs, Rust `.rs` sources, and `Cargo.toml`/`Cargo.lock` from `frontendDist`/bundle resources; rebuild the release tree. | No; NREA does not rewrite bundles/installers |
+| `NREA-TAURI-046` | `strip-debug` | Strip debug symbols and exclude `.pdb/.debug/.dbg/.sym/.dSYM` artifacts from the Tauri release. | No |
+| `NREA-TAURI-047..050` | `manual-review` (+ `server-isolation`) | Secret material/key-like filenames shipped in the release tree -> `P0` rotate/revoke and remove from the release; global secret action also emits `server-isolation` guidance. Values are never echoed. | No |
+| `NREA-TAURI-060` | `manual-review` | Synthetic fixture placeholder marker (value redacted, not a credential); exclude synthetic fixture files from production releases. | No |
+| `NREA-IL2CPP-001`, `003` | `server-isolation` | Plain IL2CPP metadata and readable string literals are client-visible by design; keep authoritative game logic, pricing/business rules, and secrets server-side. Metadata encryption/obfuscation client keys are extractable and not DRM. | No; metadata-only read-only adapter |
+| `NREA-IL2CPP-002` | `manual-review` | Informational metadata counts and sanitized name/literal samples; only header, string, string-literal, and image tables are parsed (no decompilation/full parsing). | No |
+| `NREA-IL2CPP-004`, `007`, `008` | `manual-review` | Fail-closed coverage: metadata could not be audited (unsupported version/corrupt/truncated/oversized/bad magic/modified/encrypted/IO), no `global-metadata.dat` found within bounds, or layout inspection incomplete (bounds). Never treated as clean; re-audit intact metadata (versions 27/29/31) within bounds or narrow the target. | No; adapter command only |
+| `NREA-IL2CPP-005` | `strip-debug` | Remove IL2CPP debug symbols (`.pdb/.debug/.dSYM`) and generated sources (`*_BackUpThisFolder_ButDontShipItWithYourGame`, `il2cppOutput` C/C++); rebuild release with stripped symbols. | No; NREA does not rewrite binaries |
+| `NREA-IL2CPP-006` | `remove` | Managed DLLs present alongside IL2CPP artifacts; verify a consistent IL2CPP player and remove leftover `Managed/*.dll` assemblies from the shipped release. | No |
+
+All Tauri and IL2CPP mappings are advisory (`automated_by_nrea: false`). Non-secret Tauri and
+IL2CPP mappings carry the adapter command
+`node integrations/tauri/scan-tauri.mjs <release-dir> --json <tauri-scan.json>` or
+`node integrations/unity/scan-il2cpp.mjs <release-dir> --json <il2cpp-scan.json>`; Tauri secret
+findings use the shared `P0` secret-rotation action and `server-isolation` action, and the
+non-automated Tauri platform re-scan action carries the Tauri adapter command. A Unity plan with
+`NREA-IL2CPP-*` findings also gets a non-automated `manual-review` IL2CPP re-scan action.
+
 All suggested NREA commands use flags verified in this repository: `nrea protect --dry-run
 --profile --sign-key`, `nrea harden --adapter --target --dry-run --profile --sign-key`,
 `nrea verify --require-signature --public-key`, `nrea benchmark --command --json`,
@@ -236,7 +276,11 @@ All suggested NREA commands use flags verified in this repository: `nrea protect
 `docs/web-auditing.md`, `docs/electron-auditing.md`, `docs/unreal-auditing.md`, and
 `docs/architecture-assessment.md`, including `node integrations/electron/scan-fuses.mjs
 <release-dir> --json <fuse-scan.json> [--max-binary-bytes <bytes>]` and
-`node integrations/unreal/scan-unreal.mjs <release-dir> --json <unreal-scan.json>`.
+`node integrations/unreal/scan-unreal.mjs <release-dir> --json <unreal-scan.json>`. Cycle-10
+adapter commands use the documented forms in `docs/tauri-auditing.md` and
+`docs/unity-il2cpp-auditing.md`: `node integrations/tauri/scan-tauri.mjs <release-dir>
+--json <tauri-scan.json>` and `node integrations/unity/scan-il2cpp.mjs <release-dir>
+--json <il2cpp-scan.json>`.
 
 ## Measured fixture evidence
 
@@ -352,8 +396,8 @@ field; no plan-demo file failed.
 Tests:
 
 ```text
-cargo test -p nrea-plan                              # 17 unit tests
-cargo test -p nrea-cli --test plan                   # 7 CLI integration tests
+cargo test -p nrea-plan                              # 21 unit tests
+cargo test -p nrea-cli --test plan                   # 9 CLI integration tests
 cargo clippy -p nrea-plan -p nrea-cli --all-targets -- -D warnings
 ```
 
@@ -361,11 +405,13 @@ The integration tests scan the real `javascript-demo`, `native-audit-demo/releas
 `generic-release`, and `native-exports-demo/release/baseline` fixtures read-only into a temp
 directory, assert byte-identical plan output across runs, assert the `javascript-demo` fixture
 tree is unchanged after scan+plan, and cover adapter-style reports (including synthetic
-`NREA-EFUSE-*`, `NREA-DEX-*`, `NREA-IOSTORE-*`, `NREA-ARCHA-*`, and `NREA-ASSET-001` reports),
-policy/platform flags, empty findings, malformed/oversized input (exit 2), and no echoed evidence
-or absolute paths. The unit tests additionally cover new platform detection signals, rule
-mappings, audit/hardened priorities, deterministic IDs across finding order, and path
-sanitization for cycle-8 findings.
+`NREA-EFUSE-*`, `NREA-DEX-*`, `NREA-IOSTORE-*`, `NREA-ARCHA-*`, `NREA-ASSET-001`,
+`NREA-UNITYFS-*`, `NREA-TAURI-*`, and `NREA-IL2CPP-*` reports), policy/platform flags, empty
+findings, malformed/oversized input (exit 2), and no echoed evidence or absolute paths. The unit
+tests additionally cover new platform detection signals (including Tauri config/`src-tauri/`
+paths and IL2CPP `global-metadata.dat`/rule signals), rule mappings for every Tauri
+`001..018/030..037/040..050/060` and IL2CPP `001..008` rule, audit/hardened priorities,
+deterministic IDs across finding order, and path sanitization for cycle-8/cycle-10 findings.
 
 ## Honest limitations
 
@@ -374,10 +420,12 @@ sanitization for cycle-8 findings.
   mean an NREA command exists to perform that action when you run it; external hardening adapters
   and packaging/signing tools also require their toolchain on PATH or `--tool-dir`.
 - **No binary or archive rewriting.** NREA does not rewrite native binaries, Electron fuse flags,
-  DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore). Embedded debug
-  metadata, exported symbol surfaces, fuse states, DEX metadata, IoStore encryption, and build
-  configuration issues require rebuilding/repackaging with platform tooling; the planner marks
-  these `automated_by_nrea: false`. NREA does not verify code signatures.
+  DEX bytecode, packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore), Tauri bundles/installers,
+  or Unity IL2CPP players/metadata. Embedded debug metadata, exported symbol surfaces, fuse
+  states, DEX metadata, IoStore encryption, Tauri configuration/capabilities, IL2CPP metadata, and
+  build configuration issues require rebuilding/repackaging with platform tooling; the planner
+  marks these `automated_by_nrea: false`. NREA does not verify code signatures or updater
+  signatures.
 - **Not absolute protection.** Minification, obfuscation, stripping, fuse hardening, asset
   encryption at rest, and server isolation reduce exposure and raise reconstruction effort; a
   determined analyst can still observe client behavior. Secrets and authoritative
@@ -397,16 +445,28 @@ sanitization for cycle-8 findings.
   `NREA-IOSTORE-003` is fail-closed for corrupt/unsupported/oversized containers and never
   claimed clean. A key shipped to clients is not secrecy; keep authoritative assets and logic
   server-side.
+- **Tauri v2 caveats.** `NREA-TAURI-*` findings are static configuration/capability/frontend
+  heuristics tested on synthetic fixtures only; there is no Tauri CLI/runtime build validation,
+  no updater-signature verification, and no bundle/installer rewriting. JSON5/TOML configs and
+  capabilities are reported as uninspected (fail-closed), not clean. A key or capability shipped
+  to clients is not secrecy; keep authoritative logic and secrets server-side.
+- **Unity IL2CPP caveats.** `NREA-IL2CPP-*` auditing is metadata-only and read-only for
+  `global-metadata.dat` versions 27/29/31 (magic `0xFAB11BAF`) and the release layout; no
+  disassembly, decompilation, decryption, or rewriting is performed. IL2CPP metadata and string
+  literals are readable by design; metadata encryption/obfuscation client keys and routines are
+  extractable and not DRM. Unsupported/corrupt/oversized metadata and bounded layout scans fail
+  closed (`NREA-IL2CPP-004`/`007`/`008`) and are never claimed clean.
 - **Native exported-symbol advisories.** `NREA-NATIVE-006`/`007` are Low advisories: exported
   names are often the intentional public API and are not secrets. Mach-O exports trie parsing is
   unsupported; NREA never rewrites native binaries.
 - **Architecture heuristics.** `NREA-ARCHA-*` findings are static heuristic pattern matches, not
   semantic proof; `NREA-ARCHA-006` positive server-component evidence does not prove server-side
   enforcement. Verify endpoint authentication/authorization separately.
-- **Platform status.** Electron (ASAR/fuses), Unreal (pak/IoStore), Android (APK/DEX), iOS,
-  Python, Web, and architecture adapters are experimental and tested on synthetic first-party
-  fixtures; native auditing covers PE/ELF/Mach-O metadata including PE/ELF exports advisories
-  (no Mach-O exports trie). Platform guidance is heuristic and does not prove an artifact clean.
+- **Platform status.** Electron (ASAR/fuses), Tauri v2, Unity IL2CPP metadata, Unreal
+  (pak/IoStore), Android (APK/DEX), iOS, Python, Web, and architecture adapters are experimental
+  and tested on synthetic first-party fixtures; native auditing covers PE/ELF/Mach-O metadata
+  including PE/ELF exports advisories (no Mach-O exports trie). Platform guidance is heuristic and
+  does not prove an artifact clean.
 - **Single-report input.** The planner consumes one scan or adapter report per plan; it does not
   merge adapter findings into a core scan report or convert between report formats. Plan each
   report separately (or pre-merge outside NREA in a future integration).

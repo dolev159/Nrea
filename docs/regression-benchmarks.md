@@ -1,14 +1,15 @@
 # Regression benchmarks: functional, performance, and memory
 
 `scripts/regression-benchmarks.ps1` is a reproducible regression measurement suite for
-NREA's first-party fixtures and cycle-8 surfaces. It measures each fixture **before**
-protection (`nrea scan` + functional self-test + `nrea benchmark`), **after** NREA
-protection (`nrea protect` into a temp copy, then scan/verify/compare/benchmark), and
-after NREA hardening (`nrea harden` with `js-terser` / `js-obfuscator` where
+NREA's first-party fixtures and cycle-8/cycle-10 surfaces. It measures each fixture
+**before** protection (`nrea scan` + functional self-test + `nrea benchmark`), **after**
+NREA protection (`nrea protect` into a temp copy, then scan/verify/compare/benchmark),
+and after NREA hardening (`nrea harden` with `js-terser` / `js-obfuscator` where
 applicable). It also measures fixture-provided hardened/stripped variants when present,
-and adds measured scenarios for the optional Electron fuse, Android APK/DEX and Unreal
-IoStore adapters, the Asset Vault streaming/keyring/rotation workflow, and the
-deterministic AI statistics summarizer.
+and adds measured scenarios for the optional Electron fuse, Android APK/DEX, Unreal
+IoStore, Tauri v2 (cycle-10) and Unity IL2CPP metadata (cycle-10) adapters, the Asset
+Vault streaming/keyring/rotation workflow, and the deterministic AI statistics
+summarizer.
 
 The suite makes **no paid LLM calls and no network calls**. It never modifies repository
 fixtures: protected/hardened copies, synthetic control inputs, asset-vault keys/assets,
@@ -30,6 +31,8 @@ Scenarios always run in this deterministic order (unless filtered with `-Scenari
 | `electron-fuses` | `adapter-scan` | `fixtures/electron-demo/resources` (`electron.exe`, `electron-hardened.exe`) | `default-insecure`, `hardened` | fixture self-test 7/7; adapter gate exit/findings/rules — 6 checks/variant | Node.js; `tools/electron-asar/node_modules` only for the optional fixture self-test |
 | `android-dex` | `adapter-scan` | `fixtures/android-demo/release/nrea-android-demo.apk` | `fixture-apk`, `stripped-control` (clean synthetic control built in temp) | fixture self-test 8/8; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
 | `unreal-iostore` | `adapter-scan` | `fixtures/unreal-demo/release/Game/Content/Paks/Game-Windows.utoc` | `fixture-unencrypted`, `encrypted-control`, `corrupt-control` (synthetic controls built in temp) | fixture self-test 7/7; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
+| `tauri-v2` | `adapter-scan` | `fixtures/tauri-demo` (`insecure/`, `hardened/`) | `insecure`, `hardened` | fixture self-test 6/6; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
+| `unity-il2cpp` | `adapter-scan` | `fixtures/unity-demo/il2cpp` (`clean/`, `leaky/`) | `clean`, `leaky`, `corrupt-control` (corrupt-magic metadata generated in temp) | fixture self-test 5/5; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
 | `asset-vault` | `asset-crypto` | synthetic 3,145,851-byte asset + throwaway keys generated in temp | `encrypt`, `decrypt-keyfile`, `decrypt-keyring`, `rotate`, `decrypt-rotated` | 4 setup checks; 5/5 operation checks/variant; 5/5 fail-closed negative checks | release `nrea` with `nrea assets` subcommand |
 | `ai-statistics` | `ai-statistics` | `benchmarks/raw/js-protect-demo-large` (existing local raw JSON only) | `js-protect-demo-large` | 9/9 expected-count/CI/determinism checks | Python 3.7+ |
 
@@ -37,20 +40,25 @@ Roles in `summary.json`:
 
 - `baseline`: the fixture's reference artifact for that scenario (for `wasm`, the WASM
   release is the reference; `js-baseline` is a `comparison-baseline`; for
-  `electron-fuses`, `android-dex`, `unreal-iostore`, `asset-vault` and `ai-statistics`
-  the reference variant is the first variant listed above).
+  `electron-fuses`, `android-dex`, `unreal-iostore`, `tauri-v2`, `unity-il2cpp`,
+  `asset-vault` and `ai-statistics` the reference variant is the first variant listed
+  above).
 - `protected`: output of `nrea protect <reference> --output <temp>/<name>-protected`.
 - `hardened`: output of `nrea harden <reference> --output <temp>/<name>-<variant> --adapter
   js-terser|js-obfuscator --target app.js --tool-dir tools/js-hardening`.
 - `hardened-fixture`: a variant shipped/prepared by the fixture build itself
   (`dotnet` `hardened-singlefile`, `native-audit` `stripped-win`, `electron-fuses`
-  `hardened`).
+  `hardened`, `tauri-v2` `hardened`).
+- `exposure-fixture`: a fixture-provided variant with deliberate exposure placeholders
+  (`unity-il2cpp` `leaky`).
 - `clean-control` / `encrypted-control` / `corrupt-control`: synthetic controls generated
-  in the temp work directory from the fixture builders, never committed to fixtures.
+  in the temp work directory from the fixture builders, never committed to fixtures
+  (`unity-il2cpp` `corrupt-control` is generated with `build-fixtures.mjs --emit-case
+  corrupt-magic`).
 - `operation`: an Asset Vault CLI operation (`decrypt-keyfile`, `decrypt-keyring`,
   `rotate`, `decrypt-rotated`).
 
-### Cycle-8 scenario methodology
+### Adapter and cycle-8/cycle-10 scenario methodology
 
 - **`electron-fuses`**: copies `resources/electron.exe` (default-insecure fuse wire) and
   `resources/electron-hardened.exe` (hardened fuse wire) into temp directories and runs
@@ -63,9 +71,10 @@ Roles in `summary.json`:
   and `classes2.dex` stripped, plus fixture packaging exposures) and a clean synthetic
   control APK generated in temp from `fixtures/android-demo/build-apk.mjs` exports
   (`buildZipBuffer` + `buildStrippedDex` + a clean plain-XML manifest with no risky
-  flags). The fixture APK must report exactly `18` findings with the expected APK/DEX
-  rule counts and gate exit `1`; the stripped control must report `0` findings and gate
-  exit `0`.
+  flags). The fixture APK must report exactly `19` findings with the expected APK/DEX
+  rule counts (including the low advisory `NREA-DEX-005` Kotlin metadata marker in
+  `classes.dex`) and gate exit `1`; the stripped control must report `0` findings and
+  gate exit `0`.
 - **`unreal-iostore`**: scans the fixture unencrypted `.utoc` (with its paired `.ucas`
   staged next to it), a synthetic encrypted v10 IoStore pair generated in temp via
   `buildIostorePair({ version: 10, encrypted: true, encryptionMethod: 1 })`, and a
@@ -73,6 +82,26 @@ Roles in `summary.json`:
   `0` at `--fail-on high`), `NREA-IOSTORE-002` info (exit `0`), and `NREA-IOSTORE-003`
   high fail-closed (exit `1`). The adapter only reads the bounded `.utoc` header; no
   `.ucas` chunk data is decrypted or extracted.
+- **`tauri-v2`** (cycle-10): copies the synthetic `fixtures/tauri-demo/insecure` and
+  `fixtures/tauri-demo/hardened` trees into temp directories and runs
+  `integrations/tauri/scan-tauri.mjs` with `--fail-on high` for the gate check and
+  `--fail-on none` as the `nrea benchmark --command` workload. The insecure tree must
+  report exactly `35` findings (critical 1, high 16, medium 8, low 6, info 4) with the
+  expected `NREA-TAURI-*` rule counts and gate exit `1`; the hardened tree must report
+  `0` findings and gate exit `0`. The fixture self-test runs `node --test
+  fixtures/tauri-demo/test-fixture.mjs` directly (6/6).
+- **`unity-il2cpp`** (cycle-10): copies the synthetic `fixtures/unity-demo/il2cpp/clean`
+  and `leaky` release trees into temp directories, generates a corrupt-magic metadata
+  control in temp with `node fixtures/unity-demo/il2cpp/build-fixtures.mjs --emit-case
+  corrupt-magic`, and runs `integrations/unity/scan-il2cpp.mjs` with `--fail-on high`
+  for the gate check and `--fail-on none` for benchmark runs. Expected findings: clean
+  `3` (`NREA-IL2CPP-001/002/003`, gate exit `0` at high), leaky `5` (adds
+  `NREA-IL2CPP-005/006`, gate exit `1`), and corrupt control `1` (`NREA-IL2CPP-004`,
+  high fail-closed, gate exit `1`). The fixture self-test runs in a temp copy of the
+  small `il2cpp` subtree (plus `integrations/unity`) with text files LF-normalized and
+  the binary `global-metadata.dat` untouched (5/5). These are metadata/static heuristic
+  adapter scans only; no real Tauri build/runtime or Unity runtime/IL2CPP build/native
+  binary is tested.
 - **`asset-vault`**: generates two throwaway AES-256-GCM keys with `nrea assets keygen`
   in temp, verifies the public `key_id` derivation (`sha256(key)[0..8]` hex) and that
   key IDs differ, builds a deterministic 3,145,851-byte asset (3 MiB + 123 bytes, 4
@@ -105,7 +134,7 @@ A scenario or variant that needs a missing optional toolchain/artifact is record
 `skipped_variants` (variant-level skip), and does not fail the suite:
 
 - `node` missing → `js-small`, `js-large`, `wasm`, `electron-fuses`, `android-dex`,
-  `unreal-iostore` skipped.
+  `unreal-iostore`, `tauri-v2`, `unity-il2cpp` skipped.
 - `tools/js-hardening/node_modules/terser` or `javascript-obfuscator` missing → only
   that hardened variant is skipped; baseline/protected still run.
 - `fixtures/dotnet-demo/artifacts/release` missing (gitignored; build with
@@ -119,6 +148,9 @@ A scenario or variant that needs a missing optional toolchain/artifact is record
 - `android-dex` fixture APK/builder/test or `integrations/android/scan-apk.mjs` missing →
   skipped. `unreal-iostore` IoStore files/builder/test or
   `integrations/unreal/scan-unreal.mjs` missing → skipped.
+- `tauri-v2` insecure/hardened fixture trees/test or `integrations/tauri/scan-tauri.mjs`
+  missing → skipped. `unity-il2cpp` clean/leaky fixture trees/builder/test or
+  `integrations/unity/scan-il2cpp.mjs` missing → skipped.
 - `nrea assets` subcommand unavailable → `asset-vault` skipped.
 - `benchmarks/raw/js-protect-demo-large` or `scripts/summarize-ai-runs.py` missing →
   `ai-statistics` skipped.
@@ -137,8 +169,14 @@ Game/Content/Paks/Game-Windows.ucas` are tracked as LF text). The suite runs the
 `electron-demo` and `unreal-demo` fixture `node --test` self-tests in a temp copy of the
 fixture with those text fixture files normalized to LF (plus the needed repo modules
 copied into the temp root), so the self-test checks the canonical fixture bytes without
-modifying repository fixtures. `android-dex` runs its fixture self-test directly (the
-APK is a binary ZIP). The raw `fixture-test.txt` records the test output.
+modifying repository fixtures. `android-dex` and `tauri-v2` run their fixture
+self-tests directly (the APK is a binary ZIP; the Tauri fixture test is line-ending
+tolerant). `unity-il2cpp` runs its fixture self-test in a temp copy of only
+`fixtures/unity-demo/il2cpp` (the full `unity-demo` tree contains large local
+`Library/`/`Builds/` output) plus `integrations/unity`, with text fixture files
+normalized to LF and the binary `global-metadata.dat` left untouched, because the
+fixture test byte-compares committed files with the deterministic builder output. The
+raw `fixture-test.txt` records the test output.
 
 ## Exact commands
 
@@ -159,11 +197,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmark
 
 # cycle-8 scenarios only
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1 -Scenario electron-fuses,android-dex,unreal-iostore,asset-vault,ai-statistics
+
+# cycle-10 adapter scenarios only
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1 -Scenario tauri-v2,unity-il2cpp
 ```
 
 Flags: `-Runs <1..50>` (default `10`), `-SkipBuild` (use existing release binary even
 if sources are newer; fails if the binary is missing), `-Scenario <name[,name...]>`
 (deterministic order is preserved regardless of argument order).
+
+Full vs partial runs: a run **without** `-Scenario` is a full run — it regenerates all
+scenario raw directories under `benchmarks/raw/regression-benchmarks/`, rewrites
+`summary.json`, and rewrites `benchmarks/results/regression-benchmarks-dashboard.html`.
+Any run **with** `-Scenario` is a partial run and is non-destructive: only the selected
+scenario raw directories are replaced, other scenarios' raw evidence is left untouched,
+`summary.json` and the dashboard are **not** modified, and the partial results are
+written to `benchmarks/raw/regression-benchmarks/summary.partial.json` (with
+`partial_run: true` and `dashboard: null`). The next full run removes the partial
+summary and regenerates everything.
 
 Run-count overrides (recorded in `summary.json` as `run_overrides`):
 
@@ -244,6 +295,23 @@ nrea benchmark <WORK>/unreal-encrypted --command "node integrations/unreal/scan-
 node integrations/unreal/scan-unreal.mjs <WORK>/unreal-corrupt/corrupt.utoc --json adapter-corrupt-control.json --fail-on high
 nrea benchmark <WORK>/unreal-corrupt --command "node integrations/unreal/scan-unreal.mjs <WORK>/unreal-corrupt/corrupt.utoc --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-corrupt-control.json
 
+# tauri-v2
+node --test fixtures/tauri-demo/test-fixture.mjs
+node integrations/tauri/scan-tauri.mjs <WORK>/tauri-insecure --json adapter-insecure.json --fail-on high
+nrea benchmark <WORK>/tauri-insecure --command "node integrations/tauri/scan-tauri.mjs <WORK>/tauri-insecure --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-insecure.json
+node integrations/tauri/scan-tauri.mjs <WORK>/tauri-hardened --json adapter-hardened.json --fail-on high
+nrea benchmark <WORK>/tauri-hardened --command "node integrations/tauri/scan-tauri.mjs <WORK>/tauri-hardened --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-hardened.json
+
+# unity-il2cpp
+node --test fixtures/unity-demo/il2cpp/test-fixture.mjs  # run in temp copy with LF-normalized text fixtures and integrations/unity
+node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-clean --json adapter-clean.json --fail-on high
+nrea benchmark <WORK>/unity-il2cpp-clean --command "node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-clean --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-clean.json
+node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-leaky --json adapter-leaky.json --fail-on high
+nrea benchmark <WORK>/unity-il2cpp-leaky --command "node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-leaky --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-leaky.json
+node fixtures/unity-demo/il2cpp/build-fixtures.mjs --emit-case corrupt-magic <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat
+node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat --json adapter-corrupt-control.json --fail-on high
+nrea benchmark <WORK>/unity-il2cpp-corrupt --command "node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-corrupt-control.json
+
 # asset-vault
 nrea assets keygen --out <WORK>/asset-vault/keys/old.key
 nrea assets keygen --out <WORK>/asset-vault/keys/new.key
@@ -308,6 +376,9 @@ benchmarks/raw/regression-benchmarks/
     functional-<variant>.txt           # 6 functional check details + run summary
   android-dex/ ...                     # fixture-apk + stripped-control (same layout, fixture-test 8/8)
   unreal-iostore/ ...                  # fixture-unencrypted + encrypted/corrupt controls (fixture-test 7/7)
+  tauri-v2/ ...                        # insecure + hardened (same layout, fixture-test 6/6)
+  unity-il2cpp/ ...                    # clean + leaky + corrupt-control (same layout, fixture-test 5/5)
+  summary.partial.json                 # partial -Scenario run summary only (not written by full runs)
   asset-vault/
     commands.txt
     asset-setup.json                   # asset size/SHA, public key_ids, setup checks, negative checks
@@ -327,7 +398,8 @@ benchmarks/raw/regression-benchmarks/
 `generated_utc`, `command`, `runs_per_variant`, `run_overrides` (`asset-vault`,
 `ai-statistics`), `nrea_build`, `temp_cleanup`, `toolchains` (only toolchains actually
 used, plus PowerShell/OS; includes adapter versions and asset/AI labels when used),
-`totals`, `notes`, and `scenarios[]`. Each scenario has `name`, `kind` (`fixture-protection`,
+`totals`, `notes`, additive `partial_run` (`false` in `summary.json`, `true` in
+`summary.partial.json`), and `scenarios[]`. Each scenario has `name`, `kind` (`fixture-protection`,
 `adapter-scan`, `asset-crypto`, `ai-statistics`), `fixture`, `reference_variant`,
 `status`, `skip_reason`, `expected_checks`, `findings_before_total`, `fixture_self_test`
 (additive; adapter scenarios), `details` (additive; asset/AI summaries), `variants[]`,
@@ -350,21 +422,23 @@ file and the dashboard. The temp work directory is removed and verified
 
 ## Measured results — 2026-12-16 (UTC)
 
-Run: `powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1`
-with default `-Runs 10`; `schema_version: 1.1`; `generated_utc: 2026-12-16T18:40:48Z`;
-`nrea_build: existing` (existing release binary `nrea 0.5.0` was current with Cargo
-sources, no rebuild needed); `temp_cleanup: ok`; all 11 scenarios executed, 0 skipped,
-0 failed; 31 variants, 30 variants with measured functional runs and 1 variant
-(`python/protected`) functionally `NOT MEASURED`; 275/275 measured functional runs
-passed. Raw evidence: `benchmarks/raw/regression-benchmarks/summary.json` and
-per-scenario files above. Dashboard:
-`benchmarks/results/regression-benchmarks-dashboard.html`.
+Run: `powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1
+-SkipBuild` with default `-Runs 10`; `schema_version: 1.1`; `generated_utc:
+2026-12-16T19:31:16Z`; `nrea_build: existing (stale; -SkipBuild)` (used the existing
+`nrea 0.7.0` release binary built earlier in this session; `-SkipBuild` was requested
+after concurrent repository edits made some Cargo sources newer than that binary);
+`temp_cleanup: ok`; all 13 scenarios executed, 0 skipped, 0 failed; 36 variants, 35
+variants with measured functional runs and 1 variant (`python/protected`) functionally
+`NOT MEASURED`; 325/325 measured functional runs passed. Raw evidence:
+`benchmarks/raw/regression-benchmarks/summary.json` and per-scenario files above.
+Dashboard: `benchmarks/results/regression-benchmarks-dashboard.html`.
 
-Toolchains used (recorded in `summary.json`): nrea 0.5.0 (existing release build),
-Node v24.14.1, Python 3.12.10, .NET 10.0.300, terser 5.51.4, javascript-obfuscator
-5.12.0, electron fuse adapter 0.1.0, Android APK adapter 0.2.0, Unreal pak/IoStore
-adapter 0.2.0, `summarize-ai-runs` schema 1.0, `nrea assets` streaming AES-256-GCM
-(keyring + rotate), PowerShell 5.1.19041.6456, Windows 10.0.19045.
+Toolchains used (recorded in `summary.json`): nrea 0.7.0 (existing release binary with
+`-SkipBuild`), Node v24.14.1, Python 3.12.10, .NET 10.0.300, terser 5.51.4,
+javascript-obfuscator 5.12.0, electron fuse adapter 0.1.0, Android APK adapter 0.2.0,
+Unreal pak/IoStore adapter 0.2.0, Tauri v2 adapter 0.1.0, Unity IL2CPP adapter 0.1.0,
+`summarize-ai-runs` schema 1.0, `nrea assets` streaming AES-256-GCM (keyring + rotate),
+PowerShell 5.1.19041.6456, Windows 10.0.19045.
 
 ### Functional compatibility, timing, memory, size, and scan findings (MEASURED unless noted)
 
@@ -384,37 +458,42 @@ applicable).
 
 | Scenario | Variant | Role | Functional checks | Runs passed | min / median / max ms | Peak mem KiB | Artifact bytes | Findings ref → variant | Verify |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| js-small | baseline | baseline | 11/11 | 10/10 | 84 / 114 / 155 | 51928 | 2670 | 2 → 2 | n/a |
-| js-small | protected | protected | 11/11 | 10/10 | 77 / 144 / 450 | 51756 | 2670 | 2 → 1 | ok |
-| js-small | terser | hardened | 11/11 | 10/10 | 80 / 95 / 119 | 51760 | 1480 | 2 → 1 | ok |
-| js-small | obfuscated | hardened | 11/11 | 10/10 | 73 / 86 / 97 | 52784 | 8598 | 2 → 1 | ok |
-| js-large | baseline | baseline | 23/23 | 10/10 | 94 / 195 / 525 | 51756 | 8630 | 3 → 3 | n/a |
-| js-large | protected | protected | 23/23 | 10/10 | 70 / 86 / 323 | 51976 | 8630 | 3 → 2 | ok |
-| js-large | terser | hardened | 23/23 | 10/10 | 99 / 119 / 141 | 51884 | 4029 | 3 → 2 | ok |
-| wasm | js-baseline | comparison-baseline | 19/19 | 10/10 | 84 / 94 / 114 | 51616 | 2499 | 2 → 2 | n/a |
-| wasm | wasm | baseline | 19/19 | 10/10 | 83 / 96 / 124 | 51940 | 3104 | 2 → 2 | n/a |
-| wasm | wasm-protected | protected | 19/19 | 10/10 | 91 / 120 / 206 | 51872 | 3104 | 2 → 1 | ok |
-| dotnet | baseline | baseline | 24/24 | 10/10 | 68 / 87 / 187 | 16428 | 190204 | 9 → 9 | n/a |
-| dotnet | protected | protected | 24/24 | 10/10 | 67 / 80 / 138 | 16796 | 175462 | 9 → 2 | ok |
-| dotnet | hardened-singlefile | hardened-fixture | 24/24 | 10/10 | 67 / 80 / 105 | 16780 | 178201 | 9 → 7 | n/a |
-| native-audit | baseline-win | baseline | 5/5 | 10/10 | 22 / 24 / 29 | 2032 | 495104 | 2 → 2 | n/a |
-| native-audit | protected-baseline-win | protected | 5/5 | 10/10 | 23 / 26 / 36 | 2032 | 495104 | 2 → 1 | ok |
-| native-audit | stripped-win | hardened-fixture | 5/5 | 10/10 | 24 / 25 / 29 | 2032 | 140800 | 2 → 1 | n/a |
-| python | baseline | baseline | 10/10 | 10/10 | 72 / 88 / 111 | 10812 | 7676 | 9 → 9 | n/a |
+| js-small | baseline | baseline | 11/11 | 10/10 | 71 / 78 / 83 | 50948 | 2670 | 2 → 2 | n/a |
+| js-small | protected | protected | 11/11 | 10/10 | 55 / 64 / 73 | 51020 | 2670 | 2 → 1 | ok |
+| js-small | terser | hardened | 11/11 | 10/10 | 50 / 56 / 405 | 51000 | 1480 | 2 → 1 | ok |
+| js-small | obfuscated | hardened | 11/11 | 10/10 | 49 / 60 / 61 | 50792 | 8598 | 2 → 1 | ok |
+| js-large | baseline | baseline | 23/23 | 10/10 | 59 / 65 / 69 | 51188 | 8630 | 3 → 3 | n/a |
+| js-large | protected | protected | 23/23 | 10/10 | 64 / 65 / 68 | 51344 | 8630 | 3 → 2 | ok |
+| js-large | terser | hardened | 23/23 | 10/10 | 52 / 59 / 73 | 51076 | 4029 | 3 → 2 | ok |
+| wasm | js-baseline | comparison-baseline | 19/19 | 10/10 | 50 / 62 / 75 | 51264 | 2499 | 2 → 2 | n/a |
+| wasm | wasm | baseline | 19/19 | 10/10 | 65 / 69 / 86 | 50852 | 3104 | 2 → 2 | n/a |
+| wasm | wasm-protected | protected | 19/19 | 10/10 | 50 / 72 / 107 | 50804 | 3104 | 2 → 1 | ok |
+| dotnet | baseline | baseline | 24/24 | 10/10 | 39 / 49 / 50 | 16708 | 190204 | 9 → 9 | n/a |
+| dotnet | protected | protected | 24/24 | 10/10 | 47 / 49 / 51 | 16760 | 175462 | 9 → 2 | ok |
+| dotnet | hardened-singlefile | hardened-fixture | 24/24 | 10/10 | 47 / 51 / 57 | 16756 | 178201 | 9 → 7 | n/a |
+| native-audit | baseline-win | baseline | 5/5 | 10/10 | 16 / 17 / 20 | 2032 | 495104 | 2 → 2 | n/a |
+| native-audit | protected-baseline-win | protected | 5/5 | 10/10 | 17 / 20 / 33 | 3220 | 495104 | 2 → 1 | ok |
+| native-audit | stripped-win | hardened-fixture | 5/5 | 10/10 | 17 / 19 / 30 | 3096 | 140800 | 2 → 1 | n/a |
+| python | baseline | baseline | 10/10 | 10/10 | 56 / 59 / 60 | 10740 | 7676 | 9 → 9 | n/a |
 | python | protected | protected | NOT MEASURED | NOT MEASURED | NOT MEASURED | NOT MEASURED | 3573 | 9 → 0 | ok |
-| electron-fuses | default-insecure | baseline | 6/6 | 10/10 | 117 / 139 / 223 | 55072 | 337 | 8 → 8 | n/a |
-| electron-fuses | hardened | hardened-fixture | 6/6 | 10/10 | 100 / 154 / 195 | 54604 | 329 | 8 → 0 | n/a |
-| android-dex | fixture-apk | baseline | 6/6 | 10/10 | 125 / 161 / 261 | 56932 | 5830 | 18 → 18 | n/a |
-| android-dex | stripped-control | clean-control | 6/6 | 10/10 | 106 / 112 / 155 | 56120 | 823 | 18 → 0 | n/a |
-| unreal-iostore | fixture-unencrypted | baseline | 6/6 | 10/10 | 92 / 95 / 114 | 54792 | 640 | 1 → 1 | n/a |
-| unreal-iostore | encrypted-control | encrypted-control | 6/6 | 10/10 | 98 / 121 / 190 | 54720 | 636 | 1 → 1 | n/a |
-| unreal-iostore | corrupt-control | corrupt-control | 6/6 | 10/10 | 126 / 167 / 207 | 54648 | 32 | 1 → 1 | n/a |
-| asset-vault | encrypt | baseline | 5/5 | 5/5 | 44 / 54 / 61 | NOT MEASURED | 3146298 | n/a | n/a |
-| asset-vault | decrypt-keyfile | operation | 5/5 | 5/5 | 46 / 48 / 49 | NOT MEASURED | 3145851 | n/a | n/a |
-| asset-vault | decrypt-keyring | operation | 5/5 | 5/5 | 47 / 47 / 54 | NOT MEASURED | 3145851 | n/a | n/a |
-| asset-vault | rotate | operation | 5/5 | 5/5 | 49 / 54 / 64 | NOT MEASURED | 3146298 | n/a | n/a |
-| asset-vault | decrypt-rotated | operation | 5/5 | 5/5 | 46 / 47 / 50 | NOT MEASURED | 3145851 | n/a | n/a |
-| ai-statistics | js-protect-demo-large | baseline | 9/9 | 10/10 | 302 / 326 / 408 | NOT MEASURED | 201896 | n/a | n/a |
+| electron-fuses | default-insecure | baseline | 6/6 | 10/10 | 71 / 74 / 90 | 54548 | 330 | 8 → 8 | n/a |
+| electron-fuses | hardened | hardened-fixture | 6/6 | 10/10 | 75 / 106 / 147 | 53668 | 322 | 8 → 0 | n/a |
+| android-dex | fixture-apk | baseline | 6/6 | 10/10 | 97 / 104 / 118 | 56140 | 5830 | 19 → 19 | n/a |
+| android-dex | stripped-control | clean-control | 6/6 | 10/10 | 79 / 94 / 111 | 55056 | 823 | 19 → 0 | n/a |
+| unreal-iostore | fixture-unencrypted | baseline | 6/6 | 10/10 | 74 / 99 / 119 | 54220 | 636 | 1 → 1 | n/a |
+| unreal-iostore | encrypted-control | encrypted-control | 6/6 | 10/10 | 78 / 87 / 110 | 54028 | 636 | 1 → 1 | n/a |
+| unreal-iostore | corrupt-control | corrupt-control | 6/6 | 10/10 | 70 / 74 / 89 | 54020 | 32 | 1 → 1 | n/a |
+| tauri-v2 | insecure | baseline | 6/6 | 10/10 | 70 / 83 / 111 | 53892 | 5988 | 35 → 35 | n/a |
+| tauri-v2 | hardened | hardened-fixture | 6/6 | 10/10 | 71 / 74 / 85 | 53020 | 2614 | 35 → 0 | n/a |
+| unity-il2cpp | clean | baseline | 6/6 | 10/10 | 88 / 99 / 142 | 55172 | 1093 | 3 → 3 | n/a |
+| unity-il2cpp | leaky | exposure-fixture | 6/6 | 10/10 | 70 / 83 / 107 | 55080 | 1588 | 3 → 5 | n/a |
+| unity-il2cpp | corrupt-control | corrupt-control | 6/6 | 10/10 | 63 / 73 / 75 | 53628 | 672 | 3 → 1 | n/a |
+| asset-vault | encrypt | baseline | 5/5 | 5/5 | 30 / 32 / 37 | NOT MEASURED | 3146298 | n/a | n/a |
+| asset-vault | decrypt-keyfile | operation | 5/5 | 5/5 | 31 / 35 / 40 | NOT MEASURED | 3145851 | n/a | n/a |
+| asset-vault | decrypt-keyring | operation | 5/5 | 5/5 | 32 / 36 / 39 | NOT MEASURED | 3145851 | n/a | n/a |
+| asset-vault | rotate | operation | 5/5 | 5/5 | 36 / 39 / 44 | NOT MEASURED | 3146298 | n/a | n/a |
+| asset-vault | decrypt-rotated | operation | 5/5 | 5/5 | 34 / 37 / 46 | NOT MEASURED | 3145851 | n/a | n/a |
+| ai-statistics | js-protect-demo-large | baseline | 9/9 | 10/10 | 222 / 234 / 337 | NOT MEASURED | 201896 | n/a | n/a |
 
 Notes on individual rows:
 
@@ -434,13 +513,23 @@ Notes on individual rows:
   both adapter variants passed all 6 checks (gate exit, gate findings total, gate rule
   counts, benchmark runs, benchmark report findings total/rules). Gate exits at
   `--fail-on high`: default-insecure `1`, hardened `0`; findings totals `8` vs `0`.
-- `android-dex`: fixture self-test passed 8/8; fixture APK gate exit `1` with 18
-  findings; stripped control gate exit `0` with 0 findings; both variants passed 6/6
-  checks. Staged under `<WORK>/android-fixture/input/` so the `nrea-` filename prefix is
-  not treated as NREA root metadata by `nrea benchmark` (artifact bytes measured 5830).
+- `android-dex`: fixture self-test passed 8/8; fixture APK gate exit `1` with 19
+  findings (including the low advisory `NREA-DEX-005` Kotlin metadata marker in
+  `classes.dex`); stripped control gate exit `0` with 0 findings; both variants passed
+  6/6 checks. Staged under `<WORK>/android-fixture/input/` so the `nrea-` filename
+  prefix is not treated as NREA root metadata by `nrea benchmark` (artifact bytes
+  measured 5830).
 - `unreal-iostore`: fixture self-test passed 7/7; unencrypted fixture and encrypted
   control gate exit `0` (medium/info finding only), corrupt control gate exit `1` with
   high fail-closed `NREA-IOSTORE-003`; all variants passed 6/6 checks.
+- `tauri-v2`: fixture self-test passed 6/6; insecure tree gate exit `1` with 35
+  findings (1 critical, 16 high, 8 medium, 6 low, 4 info); hardened tree gate exit `0`
+  with 0 findings; both variants passed 6/6 checks (gate + benchmark report totals and
+  exact rule counts).
+- `unity-il2cpp`: fixture self-test passed 5/5 in the LF-normalized temp copy; clean
+  tree gate exit `0` with 3 findings, leaky tree gate exit `1` with 5 findings, and the
+  temp-generated corrupt-magic control gate exit `1` with 1 high fail-closed
+  `NREA-IL2CPP-004` finding; all three variants passed 6/6 checks.
 - `asset-vault`: setup 4/4 checks and all 5 negative fail-closed checks passed; every
   operation variant passed 5/5 checks with byte-identical decrypted SHA-256
   `c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162` (3,145,851 bytes,
@@ -459,18 +548,27 @@ rule. Findings counts and gate exits are deterministic on these synthetic fixtur
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | electron-fuses | default-insecure | nrea-electron-fuse-adapter 0.1.0 | binary | 1 / 1 | 8 / 8 | `NREA-EFUSE-001..008` each 1 | 7/7 pass |
 | electron-fuses | hardened | nrea-electron-fuse-adapter 0.1.0 | binary | 0 / 0 | 0 / 0 | none | 7/7 pass |
-| android-dex | fixture-apk | nrea-android-apk-adapter 0.2.0 | apk-archive | 1 / 1 | 18 / 18 | `NREA-APK-017`:1, `NREA-APK-008`:1, `NREA-APK-013`:1, `NREA-APK-014`:1, `NREA-APK-015`:1, `NREA-APK-005`:1, `NREA-APK-010`:3, `NREA-APK-004`:1, `NREA-APK-007`:1, `NREA-APK-006`:1, `NREA-APK-001`:1, `NREA-APK-002`:1, `NREA-DEX-001`:1, `NREA-DEX-002`:1, `NREA-DEX-003`:1, `NREA-APK-003`:1 | 8/8 pass |
+| android-dex | fixture-apk | nrea-android-apk-adapter 0.2.0 | apk-archive | 1 / 1 | 19 / 19 | `NREA-APK-017`:1, `NREA-APK-008`:1, `NREA-APK-013`:1, `NREA-APK-014`:1, `NREA-APK-015`:1, `NREA-APK-005`:1, `NREA-APK-010`:3, `NREA-APK-004`:1, `NREA-APK-007`:1, `NREA-APK-006`:1, `NREA-APK-001`:1, `NREA-APK-002`:1, `NREA-DEX-001`:1, `NREA-DEX-002`:1, `NREA-DEX-003`:1, `NREA-DEX-005`:1 (low advisory), `NREA-APK-003`:1 | 8/8 pass |
 | android-dex | stripped-control | nrea-android-apk-adapter 0.2.0 | apk-archive | 0 / 0 | 0 / 0 | none | 8/8 pass |
 | unreal-iostore | fixture-unencrypted | nrea-unreal-pak-adapter 0.2.0 | iostore-container | 0 / 0 | 1 / 1 | `NREA-IOSTORE-001`:1 (medium) | 7/7 pass |
 | unreal-iostore | encrypted-control | nrea-unreal-pak-adapter 0.2.0 | iostore-container | 0 / 0 | 1 / 1 | `NREA-IOSTORE-002`:1 (info) | 7/7 pass |
 | unreal-iostore | corrupt-control | nrea-unreal-pak-adapter 0.2.0 | iostore-container | 1 / 1 | 1 / 1 | `NREA-IOSTORE-003`:1 (high, fail-closed) | 7/7 pass |
+| tauri-v2 | insecure | nrea-tauri-adapter 0.1.0 | tauri-project | 1 / 1 | 35 / 35 | `NREA-TAURI-001`:1, `NREA-TAURI-002`:1, `NREA-TAURI-006`:1, `NREA-TAURI-007`:1, `NREA-TAURI-008`:1, `NREA-TAURI-009`:1, `NREA-TAURI-010`:1, `NREA-TAURI-011`:1, `NREA-TAURI-012`:1, `NREA-TAURI-013`:1, `NREA-TAURI-014`:1, `NREA-TAURI-015`:1, `NREA-TAURI-030`:1, `NREA-TAURI-031`:1, `NREA-TAURI-032`:1, `NREA-TAURI-033`:1, `NREA-TAURI-034`:1, `NREA-TAURI-035`:1, `NREA-TAURI-040`:1, `NREA-TAURI-041`:1, `NREA-TAURI-042`:2, `NREA-TAURI-043`:2, `NREA-TAURI-044`:1, `NREA-TAURI-045`:2, `NREA-TAURI-046`:1, `NREA-TAURI-047`:1, `NREA-TAURI-049`:1, `NREA-TAURI-050`:1, `NREA-TAURI-060`:4 | 6/6 pass |
+| tauri-v2 | hardened | nrea-tauri-adapter 0.1.0 | tauri-project | 0 / 0 | 0 / 0 | none | 6/6 pass |
+| unity-il2cpp | clean | nrea-unity-il2cpp-adapter 0.1.0 | release-directory | 0 / 0 | 3 / 3 | `NREA-IL2CPP-001`:1, `NREA-IL2CPP-002`:1, `NREA-IL2CPP-003`:1 | 5/5 pass |
+| unity-il2cpp | leaky | nrea-unity-il2cpp-adapter 0.1.0 | release-directory | 1 / 1 | 5 / 5 | `NREA-IL2CPP-001`:1, `NREA-IL2CPP-002`:1, `NREA-IL2CPP-003`:1, `NREA-IL2CPP-005`:1, `NREA-IL2CPP-006`:1 | 5/5 pass |
+| unity-il2cpp | corrupt-control | nrea-unity-il2cpp-adapter 0.1.0 | metadata-file | 1 / 1 | 1 / 1 | `NREA-IL2CPP-004`:1 (high, fail-closed) | 5/5 pass |
 
 Adapter timing is dominated by Node.js process startup on these tiny synthetic files
-(~90–260 ms per run in this run; timings varied with machine load).
-The Android fixture APK contains a debug `classes.dex` (3 `NREA-DEX-*` findings) and a
-stripped `classes2.dex`; the clean control is generated in temp and is not a committed
-fixture. The adapters are experimental and were not run against real Electron, Android
-or Unreal binaries in this suite.
+(~63–147 ms per run in this run; timings varied with machine load).
+The Android fixture APK contains a debug `classes.dex` (4 `NREA-DEX-*` findings,
+including the low advisory `NREA-DEX-005` Kotlin metadata marker) and a stripped
+`classes2.dex`; the clean control is generated in temp and is not a committed fixture.
+The Tauri v2 fixtures are synthetic source/release trees (insecure vs hardened
+config/capabilities/exposures), and the Unity IL2CPP fixtures are synthetic metadata
+and text-placeholder trees (clean v29, leaky v31, plus a temp-generated corrupt-magic
+metadata file). The adapters are experimental and were not run against real Electron,
+Android, Unreal, Tauri or Unity binaries/builds in this suite.
 
 ### Asset Vault details (MEASURED)
 
@@ -479,17 +577,17 @@ Setup: deterministic synthetic asset `asset.dat` of 3,145,851 bytes (3 MiB + 123
 `c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162`, AAD
 `assets/asset.dat:v1`, envelope 3,146,298 bytes (plaintext + 447 bytes overhead: magic/
 header + 4 × 28-byte chunk nonce/tag records). Two throwaway keys generated in temp:
-old `key_id` `e3c391b33d9304f8`, new `key_id` `325f489d8ade89b7` (key IDs differ; key ID
+old `key_id` `3025ddc4971f3daa`, new `key_id` `509091175ae8575f` (key IDs differ; key ID
 derivation check passed; keyring directory has 2 entries). Key material and key paths
 never appear in raw evidence; only public `key_id` values, sizes and SHA-256 digests.
 
 | Variant / operation | Runs | min / median / max ms | Checks | Key ID / source | Envelope bytes | Chunks | Decrypted SHA-256 identical |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| encrypt | 5/5 | 44 / 54 / 61 | 5/5 | old `e3c391b33d9304f8` (key-file) | 3146298 | 4 | n/a (ciphertext; report plaintext hash matches) |
-| decrypt-keyfile | 5/5 | 46 / 48 / 49 | 5/5 | old `e3c391b33d9304f8` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
-| decrypt-keyring | 5/5 | 47 / 47 / 54 | 5/5 | old `e3c391b33d9304f8` (2-entry keyring) | 3146298 | 4 | yes (3,145,851 bytes) |
-| rotate | 5/5 | 49 / 54 / 64 | 5/5 | old `e3c391b33d9304f8` → new `325f489d8ade89b7` | 3146298 | 4 | n/a (fresh stream; report plaintext hash matches) |
-| decrypt-rotated | 5/5 | 46 / 47 / 50 | 5/5 | new `325f489d8ade89b7` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
+| encrypt | 5/5 | 30 / 32 / 37 | 5/5 | old `3025ddc4971f3daa` (key-file) | 3146298 | 4 | n/a (ciphertext; report plaintext hash matches) |
+| decrypt-keyfile | 5/5 | 31 / 35 / 40 | 5/5 | old `3025ddc4971f3daa` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
+| decrypt-keyring | 5/5 | 32 / 36 / 39 | 5/5 | old `3025ddc4971f3daa` (2-entry keyring) | 3146298 | 4 | yes (3,145,851 bytes) |
+| rotate | 5/5 | 36 / 39 / 44 | 5/5 | old `3025ddc4971f3daa` → new `509091175ae8575f` | 3146298 | 4 | n/a (fresh stream; report plaintext hash matches) |
+| decrypt-rotated | 5/5 | 34 / 37 / 46 | 5/5 | new `509091175ae8575f` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
 
 Setup checks (4/4 passed): keygen exit codes `0/0`; `key_id` derivation
 (`sha256(key)` first 8 bytes); distinct key IDs; asset size 3,145,851 bytes. Negative
@@ -510,7 +608,7 @@ Input: existing local `benchmarks/raw/js-protect-demo-large` (30 JSON files insp
 
 | Metric | Value |
 | --- | --- |
-| Timed summarizer runs | 10/10 exit `0`; min / median / max 302 / 326 / 408 ms (Stopwatch wall-clock, Python startup included) |
+| Timed summarizer runs | 10/10 exit `0`; min / median / max 222 / 234 / 337 ms (Stopwatch wall-clock, Python startup included) |
 | Summarizer runs aggregated | 12 |
 | Task attempts (total tasks) | 48; passed 27, failed 21; task success rate 0.5625 |
 | Task-level 95% Clopper-Pearson two-sided CI | [0.411808, 0.705199] |
@@ -555,37 +653,41 @@ is why e.g. `js-small/protected` scans 5 files while its benchmark artifact is 3
 
 ## Honest interpretation
 
-- **Functional checks are deterministic** on these fixtures: all 275 measured benchmark
-  runs across 30 measured variants exited `0` and matched the expected check counts
-  (11, 23, 19, 24, 5, 10, 6, 6, 6, 5, 9 per scenario family); all protected/hardened
-  variants with manifests verified `ok: true`; the three adapter fixture self-tests
-  passed 7/7, 8/8 and 7/7; adapter gate exits, findings totals and rule counts matched
-  expected values on both the gate and benchmark runs; asset-vault setup (4/4),
-  negative fail-closed (5/5) and operation checks (5/5 each) passed; AI statistics
-  expected counts/CIs (9/9) and deterministic output hashes passed. This is a regression
-  signal on synthetic fixtures, not a proof for arbitrary software.
+- **Functional checks are deterministic** on these fixtures: all 325 measured benchmark
+  runs across 35 measured variants exited `0` and matched the expected check counts
+  (11, 23, 19, 24, 5, 10, 6, 6, 6, 6, 6, 5, 9 per scenario family); all
+  protected/hardened variants with manifests verified `ok: true`; the five adapter
+  fixture self-tests passed 7/7, 8/8, 7/7, 6/6 and 5/5; adapter gate exits, findings
+  totals and rule counts matched expected values on both the gate and benchmark runs;
+  asset-vault setup (4/4), negative fail-closed (5/5) and operation checks (5/5 each)
+  passed; AI statistics expected counts/CIs (9/9) and deterministic output hashes
+  passed. This is a regression signal on synthetic fixtures, not a proof for arbitrary
+  software.
 - **Timing is single-machine, shared-load noise.** This run was captured while other
-  agent/build processes were active on the same machine; earlier in the same session
-  an adapter run under build load took ~700–850 ms per run vs ~100–160 ms in this run,
-  and this run shows load outliers such as `js-small/protected` max 450 ms (median
-  144 ms), `js-large/baseline` max 525 ms (median 195 ms), and `js-large/protected` max
-  323 ms (median 86 ms). Overlapping ranges (e.g. `js-large` baseline 94–525 ms median
-  195 ms vs protected 70–323 ms median 86 ms; `js-small` obfuscated 73–97 ms median
-  86 ms vs baseline 84–155 ms median 114 ms) show this is load noise, not a claimed
-  speedup or penalty. **Do not claim a speedup or a penalty from these medians**
-  without a quiet, repeated run and a stable signal.
+  agent/build processes were active on the same machine, and the run used `-SkipBuild`
+  with an existing `nrea 0.7.0` binary while concurrent repository edits were present.
+  This run shows load outliers such as `js-small/terser` max 405 ms (median 56 ms) and
+  `ai-statistics` max 337 ms (median 234 ms). Overlapping ranges (e.g. `js-small`
+  baseline 71–83 ms median 78 ms vs protected 55–73 ms median 64 ms; `js-large`
+  baseline 59–69 ms median 65 ms vs protected 64–68 ms median 65 ms) show this is load
+  noise, not a claimed speedup or penalty. **Do not claim a speedup or a penalty from
+  these medians** without a quiet, repeated run and a stable signal.
 - **Startup dominates.** These fixtures are tiny synthetic pricing/entitlement apps and
   tiny synthetic archive/binary fixtures; Node.js, Python, .NET, and CLI process
   startup dominates wall-clock time (tens of milliseconds), so code-transform or
   crypto-workload differences are mostly invisible in the medians. `nrea protect` copies
   runtime files byte-identically (except removed files and added metadata), so no
   runtime overhead is expected from protection alone.
-- **Adapter scans are synthetic-fixture measurements.** Electron, Android and Unreal
-  adapters are experimental optional Node tools; the suite runs them on the first-party
-  synthetic fixtures and temp-generated controls only. Findings/exit codes are
-  deterministic and useful as regression assertions; timings include Node startup and
-  are not a performance claim for real applications. The corrupt IoStore control proves
-  fail-closed behavior on truncated/too-small headers, not general parser robustness.
+- **Adapter scans are synthetic-fixture measurements.** Electron, Android, Unreal,
+  Tauri v2 and Unity IL2CPP adapters are experimental optional Node tools; the suite
+  runs them on the first-party synthetic fixtures and temp-generated controls only.
+  Findings/exit codes are deterministic and useful as regression assertions; timings
+  include Node startup and are not a performance claim for real applications. The
+  corrupt IoStore control proves fail-closed behavior on truncated/too-small headers,
+  and the corrupt-magic IL2CPP control proves fail-closed behavior on a missing
+  metadata magic, not general parser robustness. Tauri/Unity findings are static
+  heuristic metadata/config checks only; no real Tauri app, updater signature, Unity
+  runtime or IL2CPP native binary is inspected.
 - **Memory is MEASURED with a sampling caveat** for `nrea benchmark` scenarios (direct
   child working set sampled every 5 ms; short spikes may be missed). It is **NOT
   MEASURED** for `python/protected` (no command), `asset-vault` (Stopwatch timing only)
@@ -595,8 +697,8 @@ is why e.g. `js-small/protected` scans 5 files while its benchmark artifact is 3
   claim.
 - **Asset-vault timings are wall-clock process timings.** Each measurement includes
   `nrea.exe` process startup plus encrypt/decrypt/rotate of a 3,145,851-byte, 4-chunk
-  stream; memory is NOT MEASURED. The 5-run medians (44-64 ms) are single-machine
-  samples (44–64 ms in this run) and should not be extrapolated to throughput claims.
+  stream; memory is NOT MEASURED. The 5-run medians (32–39 ms in this run) are
+  single-machine samples and should not be extrapolated to throughput claims.
   Byte-identical SHA-256 checks, chunk/envelope-size checks, key-ID derivation, keyring
   lookup, rotation key-ID change, and five fail-closed negative checks are the
   deterministic signals. Keys are
@@ -625,13 +727,15 @@ baseline scan as `--input`, plus `--protect`, `--compare`, `--verify`, and `--be
 from the protected variant. Because `nrea report` renders one scan/benchmark at a time,
 the script appends a clearly marked `<!-- regression-benchmarks-summary:start -->`
 section built from `summary.json` with the multi-scenario overview, variant
-measurements (including `NOT MEASURED` labels and skip reasons), and a
-**Cycle-8 scenario details** table (adapter gate exits/findings/rules, asset-vault
-key IDs/SHA/envelope/chunk checks, AI statistics counts/CIs/determinism hashes). If only
-non-`fixture-protection` scenarios are selected with `-Scenario`, the script writes a
-minimal summary-only HTML shell and appends the same generated summary section instead
-of calling `nrea report`. The dashboard is scrubbed and hygiene-checked like the raw
-evidence (including forbidden key-material values) and is not hand-edited.
+measurements (including `NOT MEASURED` labels and skip reasons), and an
+**Adapter / cycle-8 / cycle-10 scenario details** table (adapter gate exits/findings/
+rules, asset-vault key IDs/SHA/envelope/chunk checks, AI statistics counts/CIs/
+determinism hashes). If only non-`fixture-protection` scenarios are selected, the
+script writes a minimal summary-only HTML shell and appends the same generated summary
+section instead of calling `nrea report`. Partial `-Scenario` runs do not touch the
+dashboard or `summary.json` at all (they write `summary.partial.json`). The dashboard is
+scrubbed and hygiene-checked like the raw evidence (including forbidden key-material
+values) and is not hand-edited.
 
 ## How to run and verify
 
@@ -645,14 +749,16 @@ evidence (including forbidden key-material values) and is not hand-edited.
    self-test. The AI-statistics scenario needs the existing
    `benchmarks/raw/js-protect-demo-large` directory.
 2. Run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1`
-   (optionally `-Runs 5 -SkipBuild -Scenario js-small,wasm` or the cycle-8 scenario
-   list above).
+   (optionally `-Runs 5 -SkipBuild -Scenario js-small,wasm`, the cycle-8 list or the
+   cycle-10 list above). Partial `-Scenario` runs replace only the selected scenario raw
+   directories and write `summary.partial.json`; `summary.json` and the dashboard are
+   left unchanged.
 3. Inspect the console table, `benchmarks/raw/regression-benchmarks/summary.json`, and
    `benchmarks/results/regression-benchmarks-dashboard.html`.
 4. For a lower-noise timing comparison, close other workloads, run with a higher
    `-Runs` (up to 50 for benchmarked scenarios) and compare raw per-run arrays/medians
    from the saved JSON; keep the previous evidence if you need a before/after record
-   (each run replaces `benchmarks/raw/regression-benchmarks/`).
+   (a full run replaces `benchmarks/raw/regression-benchmarks/` and the dashboard).
 
 Exit codes: `0` all executed scenarios passed; `1` any functional/adapter/asset/AI/
 verify/benchmark failure, failed hygiene, or temp-cleanup failure; `2` usage error.
@@ -681,13 +787,16 @@ Suggested integration (not applied here; `scripts/verify-all.ps1` is owned separ
 
 ## Limitations
 
-- Only the eleven scenarios above are covered; other demo fixtures (Godot, Unity,
-  Java, iOS, Web, generic-release, etc.) are out of scope for this suite (covered by
-  their own E2E scripts).
-- The Electron/Android/Unreal adapter scenarios scan synthetic first-party fixtures
-  and temp-generated controls only; they do not test real Electron binaries/apps, real
-  Gradle/Android SDK APKs/AABs, or real Unreal Engine pak/IoStore files. The adapters
-  are experimental.
+- Only the thirteen scenarios above are covered; other demo fixtures (Godot, Unity
+  runtime builds, Java, iOS, Web, generic-release, etc.) are out of scope for this
+  suite (covered by their own E2E scripts).
+- The Electron/Android/Unreal/Tauri/Unity-IL2CPP adapter scenarios scan synthetic
+  first-party fixtures and temp-generated controls only; they do not test real
+  Electron binaries/apps, real Gradle/Android SDK APKs/AABs, real Unreal Engine
+  pak/IoStore files, real Tauri builds/updaters/runtimes, or real Unity IL2CPP
+  builds/native binaries. The adapters are experimental. The `unity-il2cpp` scenario
+  covers only the IL2CPP metadata adapter, not Unity AssetBundle (`scan-unityfs.mjs`)
+  auditing.
 - `native-audit` benchmarks only the Windows PE self-test; ELF binaries through WSL
   and the synthetic parser-only PE are not benchmarked here.
 - The .NET fixture artifacts are gitignored; a fresh checkout skips the `dotnet`

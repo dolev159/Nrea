@@ -144,6 +144,10 @@ test("debug DEX metadata is found and stripped DEX metadata is clean", () => {
   assert.equal(debug.absolute_path_count, 1);
   assert.deepEqual(debug.absolute_paths, ["<abs>/.../PricingEngine.kt"]);
   assert.equal(debug.kotlin_metadata, true);
+  assert.equal(debug.kotlin_metadata_in_string_table, true);
+  assert.equal(debug.kotlin_metadata_in_type_table, false);
+  assert.equal(debug.kotlin_metadata_marker_count, 1);
+  assert.deepEqual(debug.kotlin_metadata_markers, ["string:kotlin.Metadata"]);
   assert.equal(debug.limited_reasons.length, 0);
   const serialized = JSON.stringify(debug);
   assert.equal(serialized.includes("/home/ci/build/nreademo/PricingEngine.kt"), false);
@@ -159,6 +163,10 @@ test("debug DEX metadata is found and stripped DEX metadata is clean", () => {
   assert.equal(stripped.absolute_path_count, 0);
   assert.deepEqual(stripped.absolute_paths, []);
   assert.equal(stripped.kotlin_metadata, false);
+  assert.equal(stripped.kotlin_metadata_in_string_table, false);
+  assert.equal(stripped.kotlin_metadata_in_type_table, false);
+  assert.equal(stripped.kotlin_metadata_marker_count, 0);
+  assert.deepEqual(stripped.kotlin_metadata_markers, []);
   assert.equal(stripped.complete, true);
 });
 
@@ -197,7 +205,7 @@ test("fixture release directory produces the expected adapter findings", async (
   assert.equal(report.archives[0].manifest.debuggable, true);
   assert.equal(report.archives[0].native_libs.count, 1);
   assert.equal(report.archives[0].text.files_scanned, 9);
-  assert.deepEqual(report.summary, { critical: 0, high: 7, medium: 7, low: 0, info: 4, total: 18 });
+  assert.deepEqual(report.summary, { critical: 0, high: 7, medium: 7, low: 1, info: 4, total: 19 });
 
   const dex = report.archives[0].dex;
   assert.equal(dex.present, true);
@@ -249,6 +257,7 @@ test("fixture release directory produces the expected adapter findings", async (
   assert.deepEqual(byRule("NREA-DEX-002"), [`${prefix}classes.dex`]);
   assert.deepEqual(byRule("NREA-DEX-003"), [`${prefix}classes.dex`]);
   assert.deepEqual(byRule("NREA-DEX-004"), []);
+  assert.deepEqual(byRule("NREA-DEX-005"), [`${prefix}classes.dex`]);
   assert.ok(report.notes.some((note) => note.includes("multi-dex archive with 2 classes*.dex")));
   assert.ok(report.capabilities.some((capability) => capability.id === "android-dex-metadata"));
 });

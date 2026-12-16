@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.7.0"
+  },
+  "generated_utc": "2026-12-16T19:31:11Z",
+  "artifact_label": "unity-il2cpp-corrupt",
+  "artifact_files": 1,
+  "artifact_bytes": 672,
+  "artifact_sha256": "263b2b2b992978c2547668ca02b12dd0a6e230c6a87a8e6d77f1b52d4d294a1a",
+  "functional": {
+    "command": "node scan-il2cpp.mjs corrupt-magic.dat --json bench-report-corrupt-control.json --fail-on none",
+    "runs": 10,
+    "passed": 10,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      72,
+      74,
+      71,
+      73,
+      74,
+      63,
+      64,
+      75,
+      75,
+      73
+    ],
+    "min_ms": 63,
+    "median_ms": 73,
+    "max_ms": 75,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 63.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 53628,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

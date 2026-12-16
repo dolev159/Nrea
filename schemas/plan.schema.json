@@ -59,8 +59,8 @@
       "additionalProperties": false,
       "required": ["selected", "detected", "source", "signals"],
       "properties": {
-        "selected": { "enum": ["js", "electron", "dotnet", "unity", "unreal", "godot", "android", "ios", "python", "web", "java", "native", "generic"] },
-        "detected": { "enum": ["js", "electron", "dotnet", "unity", "unreal", "godot", "android", "ios", "python", "web", "java", "native", "generic"] },
+        "selected": { "enum": ["js", "electron", "tauri", "dotnet", "unity", "unreal", "godot", "android", "ios", "python", "web", "java", "native", "generic"] },
+        "detected": { "enum": ["js", "electron", "tauri", "dotnet", "unity", "unreal", "godot", "android", "ios", "python", "web", "java", "native", "generic"] },
         "source": { "enum": ["auto", "explicit"] },
         "signals": { "type": "array", "items": { "type": "string" } }
       }

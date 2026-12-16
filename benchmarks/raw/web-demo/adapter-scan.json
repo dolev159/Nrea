@@ -4,7 +4,7 @@
     "name": "nrea-web-release-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T16:11:48Z",
+  "generated_utc": "2026-12-16T19:29:55Z",
   "experimental": true,
   "root_label": "release",
   "target_kind": "release-directory",
@@ -48,6 +48,8 @@
       "lines": 2,
       "max_line_length": 709,
       "whitespace_ratio": 0.0226,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
       "source_mapping_url_types": [
         "local"
       ],
@@ -65,6 +67,8 @@
       "lines": 21,
       "max_line_length": 86,
       "whitespace_ratio": 0.139,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
       "source_mapping_url_types": [
         "remote"
       ],
@@ -82,6 +86,8 @@
       "lines": 7,
       "max_line_length": 82,
       "whitespace_ratio": 0.1093,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
       "source_mapping_url_types": [],
       "dynamic_code_calls": 0,
       "debugger_statements": 0,
@@ -97,6 +103,8 @@
       "lines": 4,
       "max_line_length": 73,
       "whitespace_ratio": 0.1615,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
       "source_mapping_url_types": [],
       "dynamic_code_calls": 0,
       "debugger_statements": 0,
@@ -125,8 +133,14 @@
       "script_tags": 4,
       "external_scripts": 1,
       "external_without_integrity": 1,
+      "external_scripts_missing_crossorigin": 0,
       "inline_scripts": 1,
-      "csp_meta_present": false
+      "link_tags": 0,
+      "external_links": 0,
+      "external_links_without_integrity": 0,
+      "external_links_missing_crossorigin": 0,
+      "csp_meta_present": false,
+      "csp_meta_weak": false
     }
   ],
   "findings": [
@@ -315,7 +329,7 @@
       "path": "index.html",
       "origin": "nrea-web-release-adapter",
       "evidence": "HTML document has no Content-Security-Policy meta tag (advisory static check; HTTP response headers were not inspected).",
-      "remediation": "Serve a restrictive Content-Security-Policy header (preferred) or meta tag, avoid inline scripts or use nonces/hashes, and validate the policy in a real browser."
+      "remediation": "Serve a restrictive Content-Security-Policy header (preferred) or meta tag, and add companion security headers (HSTS, X-Content-Type-Options: nosniff, Referrer-Policy, frame-ancestors via CSP header); avoid inline scripts or use nonces/hashes and validate the policy in a real browser."
     },
     {
       "id": "NREA-WEB-011:index.html",

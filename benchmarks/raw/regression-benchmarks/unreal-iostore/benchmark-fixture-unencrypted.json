@@ -2,13 +2,13 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.5.0"
+    "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T18:40:38Z",
+  "generated_utc": "2026-12-16T19:31:04Z",
   "artifact_label": "unreal-fixture",
   "artifact_files": 2,
-  "artifact_bytes": 640,
-  "artifact_sha256": "07066f2d1fdfeb1c9689bf18f745c16c8b457848d9b65d966dea66faea05f151",
+  "artifact_bytes": 636,
+  "artifact_sha256": "67331759208c993287d3436a022178972953afca38fac61408640cbad60f42b6",
   "functional": {
     "command": "node scan-unreal.mjs Game-Windows.utoc --json bench-report-fixture-unencrypted.json --fail-on none",
     "runs": 10,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
-      114,
-      92,
-      95,
-      95,
-      92,
-      92,
-      93,
-      95,
-      92,
-      99
+      83,
+      80,
+      119,
+      108,
+      102,
+      99,
+      90,
+      84,
+      106,
+      74
     ],
-    "min_ms": 92,
-    "median_ms": 95,
-    "max_ms": 114,
+    "min_ms": 74,
+    "median_ms": 99,
+    "max_ms": 119,
     "measurement": "MEASURED"
   },
-  "startup_ms": 92.0,
+  "startup_ms": 74.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 54792,
+  "memory_peak_kb": 54220,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

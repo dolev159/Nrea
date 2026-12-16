@@ -4,7 +4,7 @@
     "name": "nrea-electron-fuse-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T18:40:30Z",
+  "generated_utc": "2026-12-16T19:30:58Z",
   "experimental": true,
   "root_label": "electron.exe",
   "target_kind": "binary",
@@ -105,15 +105,15 @@
       "path": "electron.exe",
       "candidate": "strong",
       "explicit_target": true,
-      "bytes": 337,
-      "sha256": "dcc057949893f6cbae17eb1348b82c5b9f7dad36ba087eb2554c1191f661864e",
+      "bytes": 330,
+      "sha256": "34cff13912a6fafed433c3290995f5ba36ec3ef1e260d5563f52a83a9de95f6b",
       "status": "inspected",
       "sentinel_found": true,
       "sentinel_count": 1,
       "sentinel_scan_truncated": false,
       "copies": [
         {
-          "sentinel_offset": 259,
+          "sentinel_offset": 254,
           "fuse_version": 1,
           "wire_length": 9,
           "wire_bytes_read": 9,

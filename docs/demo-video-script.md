@@ -38,7 +38,7 @@ Mention no prompt injection or analyzer disruption is used.
 
 ## 3:30–4:15 — Evidence, limitations, call to action
 Show `benchmarks/raw/`, `benchmarks/results/*.html`, `docs/benchmark-results.md`, `RELEASE-GATES.md`,
-`docs/security-review-round6.md` and the GitHub release (`v0.3.0`). Optionally show
+`docs/security-review-round9.md` and the GitHub release (`v0.7.0`). Optionally show
 `nrea harden` on the JS fixture or the Godot/Unreal/Android/Python audit fixtures.
 Say honestly: client-side protection is tamper evidence and defense-in-depth, not an unbreakable
 wall; keep secrets and authoritative logic server-side (server-isolation demo); some platform

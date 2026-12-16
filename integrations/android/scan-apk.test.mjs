@@ -167,7 +167,7 @@ test("clean APK passes with zero findings and a parsed manifest", async (t) => {
 test("fixture APK produces expected findings and never echoes secret values", async () => {
   const report = await scanRelease(FIXTURE_APK);
   assert.equal(report.root_label, "nrea-android-demo.apk");
-  assert.deepEqual(report.summary, { critical: 0, high: 7, medium: 7, low: 0, info: 4, total: 18 });
+  assert.deepEqual(report.summary, { critical: 0, high: 7, medium: 7, low: 1, info: 4, total: 19 });
   const archive = report.archives[0];
   assert.equal(archive.entries_scanned, 14);
   assert.equal(archive.dex.present, true);
@@ -180,6 +180,10 @@ test("fixture APK produces expected findings and never echoes secret values", as
   assert.ok(report.findings.some((finding) => finding.rule_id === "NREA-DEX-001"));
   assert.ok(report.findings.some((finding) => finding.rule_id === "NREA-DEX-002"));
   assert.ok(report.findings.some((finding) => finding.rule_id === "NREA-DEX-003"));
+  const kotlinFinding = report.findings.find((finding) => finding.rule_id === "NREA-DEX-005");
+  assert.ok(kotlinFinding);
+  assert.equal(kotlinFinding.severity, "low");
+  assert.match(kotlinFinding.evidence, /string:kotlin\.Metadata/);
   assert.equal(report.findings.some((finding) => finding.rule_id === "NREA-DEX-004"), false);
   assert.equal(report.findings.some((finding) => finding.path.endsWith("classes2.dex")), false);
   assert.ok(report.capabilities.some((capability) => capability.id === "android-dex-metadata"));
@@ -548,7 +552,7 @@ test("CLI writes JSON, gates on --fail-on, and handles usage errors", async (t) 
 
   const fixtureHigh = run([FIXTURE_RELEASE, "--fail-on", "high"]);
   assert.equal(fixtureHigh.status, 1);
-  assert.match(fixtureHigh.stdout, /android-apk-adapter \(experimental\): 1\/1 archive\(s\), 18 finding\(s\)/);
+  assert.match(fixtureHigh.stdout, /android-apk-adapter \(experimental\): 1\/1 archive\(s\), 19 finding\(s\)/);
   assert.match(fixtureHigh.stderr, /7 finding\(s\) at or above severity "high"/);
 
   const fixtureCritical = run([FIXTURE_APK, "--fail-on", "critical"]);

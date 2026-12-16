@@ -2,17 +2,17 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic Tauri v2 source/release fixture trees; adapter is experimental; no real Tauri CLI build, binary, updater signature verification, or Tauri runtime was tested.",
-    "generated_utc":  "2026-12-16T18:56:08Z",
+    "generated_utc":  "2026-12-16T19:33:45Z",
     "fixtures":  {
                      "insecure":  {
                                       "path":  "fixtures/tauri-demo/insecure",
                                       "files":  18,
-                                      "bytes":  5808
+                                      "bytes":  5988
                                   },
                      "hardened":  {
                                       "path":  "fixtures/tauri-demo/hardened",
                                       "files":  5,
-                                      "bytes":  2527
+                                      "bytes":  2614
                                   }
                  },
     "tests":  {
@@ -22,8 +22,8 @@
                                   "fail":  0
                               },
                   "adapter":  {
-                                  "total":  16,
-                                  "pass":  16,
+                                  "total":  17,
+                                  "pass":  17,
                                   "fail":  0
                               }
               },
@@ -37,14 +37,14 @@
                                      "layout":  "src-tauri",
                                      "files_found":  18,
                                      "files_audited":  18,
-                                     "bytes_audited":  5808,
+                                     "bytes_audited":  5988,
                                      "configs_found":  2,
                                      "configs_parsed":  2,
                                      "capabilities_found":  1,
                                      "capabilities_parsed":  1,
                                      "text":  {
                                                   "files_scanned":  16,
-                                                  "bytes_scanned":  5565,
+                                                  "bytes_scanned":  5738,
                                                   "skipped_size_limit":  0,
                                                   "skipped_file_budget":  0,
                                                   "skipped_byte_budget":  0,
@@ -102,14 +102,14 @@
                                      "layout":  "src-tauri",
                                      "files_found":  5,
                                      "files_audited":  5,
-                                     "bytes_audited":  2527,
+                                     "bytes_audited":  2614,
                                      "configs_found":  1,
                                      "configs_parsed":  1,
                                      "capabilities_found":  1,
                                      "capabilities_parsed":  1,
                                      "text":  {
                                                   "files_scanned":  5,
-                                                  "bytes_scanned":  2527,
+                                                  "bytes_scanned":  2614,
                                                   "skipped_size_limit":  0,
                                                   "skipped_file_budget":  0,
                                                   "skipped_byte_budget":  0,
@@ -138,11 +138,11 @@
                       "note":  "nrea scan on temporary copies of the synthetic fixture trees; copies removed after the run.",
                       "insecure":  {
                                        "tool":  "nrea",
-                                       "version":  "0.5.0",
+                                       "version":  "0.7.0",
                                        "profile":  "standard",
                                        "root_label":  "tauri-insecure",
                                        "files_scanned":  18,
-                                       "total_bytes":  5808,
+                                       "total_bytes":  5988,
                                        "findings_total":  10,
                                        "summary":  {
                                                        "critical":  0,
@@ -165,11 +165,11 @@
                                    },
                       "hardened":  {
                                        "tool":  "nrea",
-                                       "version":  "0.5.0",
+                                       "version":  "0.7.0",
                                        "profile":  "standard",
                                        "root_label":  "tauri-hardened",
                                        "files_scanned":  5,
-                                       "total_bytes":  2527,
+                                       "total_bytes":  2614,
                                        "findings_total":  1,
                                        "summary":  {
                                                        "critical":  0,

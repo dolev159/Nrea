@@ -7,9 +7,10 @@
 // exposures: shipped source maps and sourceMappingURL references (local, remote,
 // data URI), embedded sourcesContent, shipped sources/dev config/internal docs/tests,
 // development build and HMR markers, secret-like patterns (values redacted),
-// HTML external-script SRI and CSP-meta advisories, inline scripts, dynamic code
-// constructs, debugger statements, internal TODO comments, and a conservative
-// architecture advisory for client-side pricing/entitlement/license logic.
+// HTML external script/link SRI, crossorigin and CSP-meta advisories, inline scripts,
+// dynamic code constructs, debugger statements, internal TODO comments, bundle
+// size/obfuscation-cost reporting, and a conservative architecture advisory for
+// client-side pricing/entitlement/license logic.
 //
 // Usage:
 //   node integrations/web/scan-web.mjs <release-dir|bundle.js> [options]
@@ -42,6 +43,24 @@ export const DEFAULT_LIMITS = Object.freeze({
 });
 
 const SEVERITY_RANK = Object.freeze({ info: 0, low: 1, medium: 2, high: 3, critical: 4 });
+
+export const LARGE_BUNDLE_ADVISORY_BYTES = 256 * 1024;
+const BUNDLE_SIZE_BUCKETS = Object.freeze([
+  { maxBytes: 100 * 1024, bucket: "small", tier: "low" },
+  { maxBytes: 256 * 1024, bucket: "medium", tier: "moderate" },
+  { maxBytes: 1024 * 1024, bucket: "large", tier: "high" }
+]);
+
+// Heuristic size-based reporting only; obfuscation cost is not measured by running a toolchain.
+export function bundleSizeReport(bytes) {
+  const value = Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
+  for (const entry of BUNDLE_SIZE_BUCKETS) {
+    if (value < entry.maxBytes) {
+      return { size_bucket: entry.bucket, obfuscation_cost_tier: entry.tier };
+    }
+  }
+  return { size_bucket: "very-large", obfuscation_cost_tier: "high" };
+}
 
 const TEXT_EXTENSIONS = new Set([
   ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".vue", ".svelte", ".css", ".scss", ".less",
@@ -448,11 +467,30 @@ function isTagBoundary(ch) {
   return ch === "" || ch === ">" || ch === "/" || /\s/.test(ch);
 }
 
+function hasHtmlAttr(attrs, name) {
+  const re = new RegExp(`(?:^|[\\s/])${name}(?=\\s|=|/|$)`, "i");
+  return re.test(attrs);
+}
+
+function isRemoteUrl(value) {
+  return /^(?:https?:)?\/\//i.test(String(value || "").trim());
+}
+
+function isWeakCsp(content) {
+  const lower = String(content || "").toLowerCase();
+  return (
+    /(?:^|[;\s])'unsafe-inline'/.test(lower) ||
+    /(?:^|[;\s])'unsafe-eval'/.test(lower) ||
+    /(?:^|[;\s])\*(?=$|[;\s])/.test(lower)
+  );
+}
+
 export function analyzeHtml(text) {
   const lower = text.toLowerCase();
   let scriptTags = 0;
   let externalScripts = 0;
   let externalWithoutIntegrity = 0;
+  let externalScriptsMissingCrossorigin = 0;
   let inlineScripts = 0;
   let cursor = 0;
   while (scriptTags < 500) {
@@ -473,14 +511,52 @@ export function analyzeHtml(text) {
     scriptTags += 1;
     const src = readHtmlAttr(attrs, "src");
     const integrity = readHtmlAttr(attrs, "integrity");
-    if (src && /^(?:https?:)?\/\//i.test(src.trim())) {
+    if (src && isRemoteUrl(src)) {
       externalScripts += 1;
-      if (!integrity || !integrity.trim()) externalWithoutIntegrity += 1;
+      if (!integrity || !integrity.trim()) {
+        externalWithoutIntegrity += 1;
+      } else if (!hasHtmlAttr(attrs, "crossorigin")) {
+        externalScriptsMissingCrossorigin += 1;
+      }
     } else if (!src && body.trim().length > 0) {
       inlineScripts += 1;
     }
   }
+  let linkTags = 0;
+  let externalLinks = 0;
+  let externalLinksWithoutIntegrity = 0;
+  let externalLinksMissingCrossorigin = 0;
+  cursor = 0;
+  while (linkTags < 500) {
+    const idx = lower.indexOf("<link", cursor);
+    if (idx === -1) break;
+    if (!isTagBoundary(lower[idx + 5] || "")) {
+      cursor = idx + 5;
+      continue;
+    }
+    const gt = text.indexOf(">", idx + 5);
+    if (gt === -1) break;
+    cursor = gt + 1;
+    linkTags += 1;
+    const attrs = text.slice(idx + 5, gt);
+    const rel = readHtmlAttr(attrs, "rel");
+    const relTokens = rel ? rel.trim().toLowerCase().split(/\s+/) : [];
+    const sriApplicable = relTokens.some(
+      (token) => token === "stylesheet" || token === "preload" || token === "modulepreload"
+    );
+    if (!sriApplicable) continue;
+    const href = readHtmlAttr(attrs, "href");
+    if (!href || !isRemoteUrl(href)) continue;
+    externalLinks += 1;
+    const integrity = readHtmlAttr(attrs, "integrity");
+    if (!integrity || !integrity.trim()) {
+      externalLinksWithoutIntegrity += 1;
+    } else if (!hasHtmlAttr(attrs, "crossorigin")) {
+      externalLinksMissingCrossorigin += 1;
+    }
+  }
   let cspMetaPresent = false;
+  let cspMetaWeak = false;
   let metaCount = 0;
   cursor = 0;
   while (metaCount < 200) {
@@ -504,6 +580,7 @@ export function analyzeHtml(text) {
       content.trim().length > 0
     ) {
       cspMetaPresent = true;
+      cspMetaWeak = isWeakCsp(content);
       break;
     }
   }
@@ -511,8 +588,14 @@ export function analyzeHtml(text) {
     script_tags: scriptTags,
     external_scripts: externalScripts,
     external_without_integrity: externalWithoutIntegrity,
+    external_scripts_missing_crossorigin: externalScriptsMissingCrossorigin,
     inline_scripts: inlineScripts,
-    csp_meta_present: cspMetaPresent
+    link_tags: linkTags,
+    external_links: externalLinks,
+    external_links_without_integrity: externalLinksWithoutIntegrity,
+    external_links_missing_crossorigin: externalLinksMissingCrossorigin,
+    csp_meta_present: cspMetaPresent,
+    csp_meta_weak: cspMetaWeak
   };
 }
 
@@ -736,6 +819,34 @@ function addHtmlFindings(findingPath, info, findings) {
       )
     );
   }
+  if (info.external_links_without_integrity > 0) {
+    findings.push(
+      makeFinding(
+        "NREA-WEB-017",
+        "low",
+        "External stylesheet or preload link referenced without Subresource Integrity (advisory)",
+        "html-integrity-advisory",
+        findingPath,
+        `${info.external_links_without_integrity} external link tag(s) reference remote stylesheet/preload resources without a non-empty integrity attribute (${info.external_links} external link tag(s) total).`,
+        "Add Subresource Integrity (integrity + crossorigin) to pinned third-party stylesheet/preload/modulepreload links, or self-host reviewed assets; SRI protects only pinned external resources."
+      )
+    );
+  }
+  const sriMissingCrossorigin =
+    info.external_scripts_missing_crossorigin + info.external_links_missing_crossorigin;
+  if (sriMissingCrossorigin > 0) {
+    findings.push(
+      makeFinding(
+        "NREA-WEB-018",
+        "low",
+        "Subresource Integrity attribute present without crossorigin (advisory)",
+        "html-integrity-advisory",
+        findingPath,
+        `${sriMissingCrossorigin} external tag(s) include an integrity attribute without a crossorigin attribute (${info.external_scripts_missing_crossorigin} script(s), ${info.external_links_missing_crossorigin} link(s)). Cross-origin SRI is only enforced when the request uses CORS.`,
+        "Add crossorigin=\"anonymous\" (or use-credentials when required) alongside integrity on cross-origin script/link tags, and verify the CDN sends Access-Control-Allow-Origin."
+      )
+    );
+  }
   if (!info.csp_meta_present) {
     findings.push(
       makeFinding(
@@ -745,7 +856,19 @@ function addHtmlFindings(findingPath, info, findings) {
         "html-csp-advisory",
         findingPath,
         "HTML document has no Content-Security-Policy meta tag (advisory static check; HTTP response headers were not inspected).",
-        "Serve a restrictive Content-Security-Policy header (preferred) or meta tag, avoid inline scripts or use nonces/hashes, and validate the policy in a real browser."
+        "Serve a restrictive Content-Security-Policy header (preferred) or meta tag, and add companion security headers (HSTS, X-Content-Type-Options: nosniff, Referrer-Policy, frame-ancestors via CSP header); avoid inline scripts or use nonces/hashes and validate the policy in a real browser."
+      )
+    );
+  } else if (info.csp_meta_weak) {
+    findings.push(
+      makeFinding(
+        "NREA-WEB-019",
+        "low",
+        "Content-Security-Policy meta tag contains weak directives (advisory)",
+        "html-csp-advisory",
+        findingPath,
+        "Content-Security-Policy meta tag contains weak source tokens (unsafe-inline, unsafe-eval or wildcard *); static heuristic, HTTP response headers were not inspected and policy content is not echoed.",
+        "Remove 'unsafe-inline'/'unsafe-eval' and wildcard sources; prefer a strict CSP response header with nonces/hashes, and validate the policy in a real browser. Meta CSP cannot enforce frame-ancestors or sandbox directives."
       )
     );
   }
@@ -804,6 +927,19 @@ function addBundleContentFindings(findingPath, bundle, findings) {
       )
     );
   }
+  if (bundle.bytes >= LARGE_BUNDLE_ADVISORY_BYTES) {
+    findings.push(
+      makeFinding(
+        "NREA-WEB-020",
+        "info",
+        "Large JavaScript bundle shipped (size and obfuscation-cost advisory)",
+        "bundle-size-advisory",
+        findingPath,
+        `JavaScript bundle is ${bundle.bytes} bytes (~${Math.round(bundle.bytes / 1024)} KiB; size bucket: ${bundle.size_bucket}; heuristic obfuscation-cost tier: ${bundle.obfuscation_cost_tier}; ${bundle.lines} line(s), longest line ${bundle.max_line_length}).`,
+        "Split code, tree-shake unused dependencies and strip dev/source content; serve compressed assets. Obfuscation increases bundle size and parse/run cost and is friction, not secrecy; keep authoritative logic and secrets server-side."
+      )
+    );
+  }
 }
 
 function addArchitectureFinding(findingPath, signals, findings) {
@@ -845,6 +981,7 @@ function processFile({
   if (isDevBuildPath(entry)) devLabels.push("development bundle filename");
 
   const emitUninspectedBundle = (reason, status) => {
+    const sizeInfo = bundleSizeReport(size);
     bundles.push({
       path: entry,
       bytes: size,
@@ -855,6 +992,8 @@ function processFile({
       lines: 0,
       max_line_length: 0,
       whitespace_ratio: 0,
+      size_bucket: sizeInfo.size_bucket,
+      obfuscation_cost_tier: sizeInfo.obfuscation_cost_tier,
       source_mapping_url_types: [],
       dynamic_code_calls: 0,
       debugger_statements: 0,
@@ -986,6 +1125,7 @@ function processFile({
     const shape = classifyBundle(text, buffer.length);
     if (shape.classification === "minified") files.bundles_minified += 1;
     else if (shape.classification === "readable") files.bundles_readable += 1;
+    const sizeInfo = bundleSizeReport(buffer.length);
     const bundle = {
       path: entry,
       bytes: buffer.length,
@@ -996,6 +1136,8 @@ function processFile({
       lines: shape.lines,
       max_line_length: shape.max_line_length,
       whitespace_ratio: shape.whitespace_ratio,
+      size_bucket: sizeInfo.size_bucket,
+      obfuscation_cost_tier: sizeInfo.obfuscation_cost_tier,
       source_mapping_url_types: urlTypes,
       dynamic_code_calls:
         countMatches(text, /\beval\s*\(/g) + countMatches(text, /\bnew\s+Function\s*\(/g),

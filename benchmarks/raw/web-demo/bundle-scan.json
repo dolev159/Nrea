@@ -4,7 +4,7 @@
     "name": "nrea-web-release-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T16:11:48Z",
+  "generated_utc": "2026-12-16T19:29:55Z",
   "experimental": true,
   "root_label": "app.3f9a2c7b.js",
   "target_kind": "js-bundle",
@@ -48,6 +48,8 @@
       "lines": 2,
       "max_line_length": 709,
       "whitespace_ratio": 0.0226,
+      "size_bucket": "small",
+      "obfuscation_cost_tier": "low",
       "source_mapping_url_types": [
         "local"
       ],

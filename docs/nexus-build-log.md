@@ -192,6 +192,20 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   SHA-256 verified with `scripts/verify-release.ps1` (Windows smoke `nrea 0.7.0`); CI
   49883124285 and secret-scan 49883124111 green.
 
+### 2026-12-16 - Protection R&D cycle 11 (branch feat/protection-cycle11)
+- Web Shield HTML link SRI/crossorigin, weak-CSP, large-bundle size/obfuscation-cost advisories
+  (`NREA-WEB-017..020`, 18 adapter tests); Android DEX Kotlin metadata marker advisory
+  (`NREA-DEX-005`, 16 DEX tests, 19 fixture findings); planner Tauri v2/Unity IL2CPP mappings and
+  `Platform::Tauri` (21 unit + 9 CLI tests); regression suite expanded to 13 scenarios/36 variants/
+  325 measured functional runs (35 measured + 1 NOT MEASURED) with non-destructive partial runs.
+- Security review round 10 (`docs/security-review-round10.md`): no High/Medium/Critical code defect;
+  R10-1..R10-6 fixed (IL2CPP fixture EOL pin + `--max-strings` cap, .NET verifier bounds/symlink
+  rejection, planner mappings/secret category, Tauri config-count/aggregate-byte caps, stale counts).
+- `verify-all.ps1`: 40 steps, 39 passed, 0 failed, 1 opt-in e2e skip; schema checked=111 failed=0;
+  secret scan clean; SDK verifier matrix PASS (JS 18 pass/1 skip, .NET demo 6, .NET self-test
+  19 pass/1 skip, Java 19, Python 16, cross-check 3/3); web/android/tauri/unity-il2cpp e2e refreshed;
+  commit `27a0d6f` on `feat/protection-cycle11`.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

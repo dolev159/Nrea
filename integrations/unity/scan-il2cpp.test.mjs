@@ -61,6 +61,17 @@ function writeFixtureFile(root, rel, buffer) {
   return abs;
 }
 
+// Craft metadata with a string table made of `entries` consecutive NUL bytes
+// (many empty strings), without materializing a huge JS strings array.
+function buildNulStringTableMetadata(version, entries) {
+  const base = buildMetadata({ version, strings: [], literals: [], images: [] });
+  const buffer = Buffer.alloc(METADATA_HEADER_SIZE + entries, 0);
+  base.copy(buffer, 0, 0, METADATA_HEADER_SIZE);
+  buffer.writeUInt32LE(METADATA_HEADER_SIZE, 6 * 4); // string_table offset
+  buffer.writeInt32LE(entries, 7 * 4); // string_table size
+  return buffer;
+}
+
 function runCli(args) {
   return spawnSync(process.execPath, [SCAN_SCRIPT, ...args], {
     cwd: REPO_ROOT,
@@ -390,6 +401,7 @@ test("section count and size caps fail closed", async (t) => {
   const file = writeFixtureFile(dir, "global-metadata.dat", buildMetadata({ version: 29 }));
   const cases = [
     [{ maxStringTableBytes: 16 }, /exceeds maxStringTableBytes 16/],
+    [{ maxStrings: 2 }, /exceeds maxStrings 2/],
     [{ maxStringLiteralTableBytes: 16 }, /exceeds maxStringLiteralTableBytes 16/],
     [{ maxStringLiteralDataBytes: 16 }, /exceeds maxStringLiteralDataBytes 16/],
     [{ maxStringLiterals: 2 }, /exceeds maxStringLiterals 2/],
@@ -628,6 +640,54 @@ test("CLI exit codes, JSON output and report hygiene", async (t) => {
   assert.equal(runCli([CLEAN_DIR, "--max-search-depth"]).status, 2);
   assert.equal(runCli([CLEAN_DIR, "--max-metadata-files", "0"]).status, 2);
   assert.equal(runCli([CLEAN_DIR, "--max-string-table-bytes", "999999999"]).status, 2);
+  assert.equal(runCli([CLEAN_DIR, "--max-strings", "0"]).status, 2);
+  assert.equal(runCli([CLEAN_DIR, "--max-strings", "1000001"]).status, 2);
+});
+
+test("hostile all-NUL string table is bounded by the maxStrings entry cap", async (t) => {
+  const dir = makeTemp(t);
+  const hostileFile = writeFixtureFile(
+    dir,
+    "all-nul-4mib.dat",
+    buildNulStringTableMetadata(29, 4 * 1024 * 1024)
+  );
+  const started = Date.now();
+  const report = await scanRelease(hostileFile);
+  const elapsed = Date.now() - started;
+  const meta = report.metadata[0];
+  assert.equal(meta.bytes, METADATA_HEADER_SIZE + 4 * 1024 * 1024);
+  assert.equal(meta.complete, false);
+  assert.equal(meta.string_count, null);
+  assert.deepEqual(meta.limited_reasons, ["bounds-exceeded"]);
+  assert.match(meta.error, /exceeds maxStrings 100000/);
+  assert.match(meta.error, /truncated after 100000 entries/);
+  const finding = findingByRule(report, "NREA-IL2CPP-004");
+  assert.ok(finding);
+  assert.equal(finding.severity, "high");
+  assert.match(finding.evidence, /maxStrings 100000/);
+  assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"]);
+  assert.equal(report.summary.high, 1);
+  assert.ok(report.notes.some((note) => note.includes("maxStrings 100000")));
+  assert.ok(elapsed < 2000, `all-NUL string table took ${elapsed} ms`);
+  assertNoAbsolutePaths(report);
+
+  const smallFile = writeFixtureFile(dir, "small-nul.dat", buildNulStringTableMetadata(29, 16));
+  const exact = await scanRelease(smallFile, { limits: { maxStrings: 16 } });
+  assert.equal(exact.metadata[0].complete, true);
+  assert.equal(exact.metadata[0].string_count, 16);
+  assert.deepEqual(ruleIds(exact).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002"]);
+
+  const overCap = await scanRelease(smallFile, { limits: { maxStrings: 15 } });
+  assert.equal(overCap.metadata[0].complete, false);
+  assert.deepEqual(overCap.metadata[0].limited_reasons, ["bounds-exceeded"]);
+  assert.match(overCap.metadata[0].error, /exceeds maxStrings 15/);
+  assert.throws(
+    () => readIl2CppMetadata(smallFile, { limits: { maxStrings: 15 } }),
+    (err) =>
+      err instanceof Il2CppMetadataError &&
+      /exceeds maxStrings 15/.test(err.message) &&
+      err.details.reason === "bounds-exceeded"
+  );
 });
 
 test("readIl2CppMetadata exposes header/limits errors and summarizeFindings counts severities", () => {
@@ -636,6 +696,11 @@ test("readIl2CppMetadata exposes header/limits errors and summarizeFindings coun
     (err) => err instanceof Il2CppMetadataError && /exceeds maxImages 1/.test(err.message) && err.details.reason === "bounds-exceeded"
   );
   assert.equal(DEFAULT_LIMITS.maxMetadataBytes, 512 * 1024 * 1024);
+  assert.equal(DEFAULT_LIMITS.maxStrings, 100000);
+  assert.throws(
+    () => readIl2CppMetadata(CLEAN_METADATA, { limits: { maxStrings: 1000001 } }),
+    /limit maxStrings must be at most 1000000/
+  );
   const summary = summarizeFindings([
     { severity: "high" },
     { severity: "low" },

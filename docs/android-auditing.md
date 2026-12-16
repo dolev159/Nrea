@@ -67,7 +67,7 @@ bounded DEX metadata parser:
    `.debug_line` / `.symtab` marker strings) and emits one informational finding.
 7. Parses `classes*.dex` entries (basename `classes.dex`, `classes2.dex`, … including AAB
    `base/dex/classes*.dex`) with the bounded, metadata-only DEX inspector (see below), emits
-   `NREA-DEX-001..004` findings, and records per-archive and per-file DEX counters, multi-dex
+   `NREA-DEX-001..005` findings, and records per-archive and per-file DEX counters, multi-dex
    information and Kotlin metadata markers.
 8. Encrypted entries, unsupported compression methods, entries above the per-entry size or
    compression-ratio cap, entries beyond the total inspected byte budget, duplicate entry names,
@@ -146,7 +146,14 @@ Checks performed on every `classes*.dex` entry within the archive budgets:
   `type_ids` and `proto_ids` above the format limit of 65,535 fail closed.
 - **String table:** decodes `string_data_item` MUTF-8 strings bounded by per-string (4 KiB) and
   total (4 MiB) byte budgets and the 200,000 string count cap. Oversized strings are skipped and
-  the scan is marked incomplete (`complete: false`, `limited_reasons`), never clean.
+  the scan is marked incomplete (`complete: false`, `limited_reasons`), never clean. Kotlin
+  metadata marker detection (`kotlin.Metadata` / `Lkotlin/Metadata;`) runs during this same
+  bounded string scan and uses the same cumulative budgets; it performs no extra buffer pass and
+  no annotation payload decoding. While validating `type_ids`, string indexes referenced as type
+  descriptors are marked so the scan can distinguish a marker in the string table from the
+  `Lkotlin/Metadata;` descriptor being present in the type table (annotation type reference).
+  Only fixed labels (`string:kotlin.Metadata`, `string:Lkotlin/Metadata;`, `type:Lkotlin/Metadata;`)
+  and counts are reported; raw string values are never copied into evidence.
 - **Class/code metadata:** walks `class_def_item` records (`source_file_idx`, `class_data_off`) and
   `class_data_item` encoded field/method lists within the method cap, validates `code_item` offsets
   and instruction bounds, and reads each method's `debug_info_off` pointer (validating the offset
@@ -155,9 +162,11 @@ Checks performed on every `classes*.dex` entry within the archive budgets:
 - **Reported metadata:** counts of classes, methods, methods with code, methods with debug info,
   classes with `source_file_idx`, sanitized source file basenames (bounded list, truncated flag),
   absolute-path matches from the string table (full paths **never** reported; only redacted
-  `<abs>/.../<basename>` labels), a `kotlin_metadata` boolean marker
-  (`kotlin.Metadata` / `Lkotlin/Metadata;`), DEX version/checksum/signature/map-list counters,
-  per-file `complete`/`limited_reasons`, and multi-dex information (`multi_dex`, `files_total`,
+  `<abs>/.../<basename>` labels), Kotlin metadata marker fields (`kotlin_metadata`,
+  `kotlin_metadata_in_string_table`, `kotlin_metadata_in_type_table`,
+  `kotlin_metadata_marker_count`, bounded `kotlin_metadata_markers` fixed labels), DEX
+  version/checksum/signature/map-list counters, per-file `complete`/`limited_reasons`, and
+  multi-dex information (`multi_dex`, `files_total`,
   per-file records, and a note when more than one `classes*.dex` entry is present).
 - **Redaction and sanitization:** source file names are reduced to their basename, control
   characters are replaced with `?`, and length is bounded. Absolute source/build path patterns
@@ -200,10 +209,14 @@ deobfuscate, verify Android runtime semantics, inspect `resources.arsc`, or rewr
 | `NREA-DEX-002` | `medium` | `class_def_item` records carry `source_file_idx` | Sanitized source file basenames + count |
 | `NREA-DEX-003` | `high` | DEX string table contains absolute source/build path pattern(s) | Redacted `<abs>/.../<basename>` examples + count |
 | `NREA-DEX-004` | `high` for unparseable/unsupported/corrupt/uninspected DEX; `medium` for bounded/incomplete DEX scan | DEX metadata could not be inspected or scan was bounded (`complete: false`) | Safe reason / limited reasons |
+| `NREA-DEX-005` | `low` (advisory) | Bounded DEX string/type-table scan observes a Kotlin metadata marker (`kotlin.Metadata` string or `Lkotlin/Metadata;` descriptor; type-table presence records the annotation type marker) | Fixed marker labels + matching string-table count + class/string counts; no raw strings, no decompilation |
 
 `NREA-APK-010` exists only to prove bounded in-memory text extraction ran on the synthetic fixture.
-It is informational and never fails the default gate. `kotlin_metadata` is reported as metadata in
-the DEX record, not as a separate finding.
+It is informational and never fails the default gate. `NREA-DEX-005` is an advisory metadata
+indicator, not proof of decompilability or a vulnerability: the adapter observes marker presence
+within the bounded scan bounds only and never decodes Kotlin metadata payloads or bytecode. If the
+DEX scan was bounded/incomplete, the finding evidence says it reflects observed markers only and
+`NREA-DEX-004` (`medium`) reports the incomplete coverage.
 
 ### CLI and report
 
@@ -243,7 +256,8 @@ is a NREA-style subset with `schema_version`, `tool`, `generated_utc`, `experime
 `archives_scanned`, `archives_truncated`, `archives` (path, bytes, SHA-256, entry counts and
 counters, `manifest` record, `dex` record with `present`, `multi_dex`, file/parse/uninspected
 counters, aggregated class/method/debug/source/path counts, `kotlin_metadata_files` and per-file
-metadata records, `native_libs` metadata, text counters, optional `error`), `findings` (`id`,
+metadata records including bounded Kotlin marker fields, `native_libs` metadata, text counters,
+optional `error`), `findings` (`id`,
 `rule_id`, `title`, `severity`, `category`, `path`, `origin`, `evidence`, `remediation`), `summary`,
 and `notes`. Archive and entry paths are relative labels; no absolute local paths are written.
 DEX absolute paths are reported only in redacted `<abs>/.../<basename>` form.
@@ -309,14 +323,15 @@ Android SDK/Gradle build, real APK/AAB, emulator or device was involved. Raw evi
   present) and `classes2.dex` (416 bytes, 10 map entries, 4 strings, 3 types, 1 class, 1 method
   with code, 0 debug-info methods, 0 source-file classes, 0 absolute paths — stripped clean).
   Aggregate DEX counters: classes 3, methods 4, methods with code 4, methods with debug info 3,
-  source-file classes 2, absolute-path count 1, Kotlin metadata files 1.
-- Adapter on `fixtures/android-demo/release` (directory): 1/1 archive, **18 findings** — high 7
+  source-file classes 2, absolute-path count 1, Kotlin metadata files 1 (marker
+  `string:kotlin.Metadata` observed in the string table; `Lkotlin/Metadata;` not in the type table).
+- Adapter on `fixtures/android-demo/release` (directory): 1/1 archive, **19 findings** — high 7
   (`NREA-APK-001` ×1, `NREA-APK-002` ×1, `NREA-APK-003` ×1, `NREA-APK-004` ×1, `NREA-APK-007` ×1,
   `NREA-APK-008` ×1, `NREA-DEX-003` ×1), medium 7 (`NREA-APK-005` ×1, `NREA-APK-006` ×1,
   `NREA-APK-013` ×1, `NREA-APK-014` ×1, `NREA-APK-015` ×1, `NREA-DEX-001` ×1, `NREA-DEX-002` ×1),
-  info 4 (`NREA-APK-010` ×3, `NREA-APK-017` ×1); exit code 1 at `--fail-on high`. `classes2.dex`
-  produced no findings.
-- Adapter on the single `.apk`: 14 entries, **18 findings** with the same severity breakdown; exit
+  low 1 (`NREA-DEX-005` ×1), info 4 (`NREA-APK-010` ×3, `NREA-APK-017` ×1); exit code 1 at
+  `--fail-on high`. `classes2.dex` produced no findings.
+- Adapter on the single `.apk`: 14 entries, **19 findings** with the same severity breakdown; exit
   code 1 at `--fail-on high`.
 - Fixture self-tests: **8 passed** (`benchmarks/raw/android-demo/fixture-test.txt`), including DEX
   magic/header/Adler-32/SHA-1 verification and debug-vs-stripped DEX metadata checks.
@@ -327,13 +342,15 @@ Android SDK/Gradle build, real APK/AAB, emulator or device was involved. Raw evi
   directory limits, encrypted/unsupported entries, CRC-32 mismatch, duplicate names, AXML and
   plain-text manifest parsing, malformed/missing manifest, CLI exit codes, report path hygiene,
   directory/depth/archive-count bounds, AAB target metadata, and temp cleanup.
-- DEX tests: **15 passed** (`benchmarks/raw/android-demo/dex-test.txt`), covering DEX entry
-  matching, debug/source/path metadata parsing, stripped DEX clean, DEX 040 acceptance and 041
-  container fail-closed, corrupt/truncated/bad-magic/reverse-endian/checksum/signature failures,
-  huge counts and out-of-bounds sections/offsets/items, parser caps and bounded limited reasons,
-  source-name sanitization and absolute-path redaction (including dynamically constructed Windows
-  paths), adapter findings/multi-dex/capabilities, stripped-only clean APK, adapter fail-closed
-  variants, DEX size/file/string limits, report hygiene and CLI exit codes.
+- DEX tests: **16 passed** (`benchmarks/raw/android-demo/dex-test.txt`), covering DEX entry
+  matching, debug/source/path metadata parsing, stripped DEX clean, Kotlin metadata marker
+  detection present/absent/corrupt (string table, type table, bounded budgets and advisory
+  finding), DEX 040 acceptance and 041 container fail-closed,
+  corrupt/truncated/bad-magic/reverse-endian/checksum/signature failures, huge counts and
+  out-of-bounds sections/offsets/items, parser caps and bounded limited reasons, source-name
+  sanitization and absolute-path redaction (including dynamically constructed Windows paths),
+  adapter findings/multi-dex/capabilities, stripped-only clean APK, adapter fail-closed variants,
+  DEX size/file/string limits, report hygiene and CLI exit codes.
 - Core `nrea scan` on `fixtures/android-demo/release`: 1 file (5,830 bytes), **1 finding** — low 1
   (`NREA-INT-001` ×1, missing integrity manifest); exit code 0 at the default gate. The core scanner
   treats the `.apk` as an opaque binary and reports nothing about its contents, which is why the
@@ -361,9 +378,12 @@ Android SDK/Gradle build, real APK/AAB, emulator or device was involved. Raw evi
   headers, map list, section tables, string table entries (bounded MUTF-8), class definitions,
   class-data method lists and `code_item` debug-info pointers. It does not disassemble bytecode,
   interpret debug state-machine opcodes, decompile, deobfuscate, recover class/method names beyond
-  what is needed for bounds, inspect annotations/`resources.arsc`, scan DEX strings for secrets
-  (only absolute-path patterns), or verify runtime behavior. `NREA-DEX-001..003` are metadata
-  exposure indicators, not proof of decompilability or code quality.
+  what is needed for bounds, decode annotation payloads/Kotlin metadata, inspect `resources.arsc`,
+  scan DEX strings for secrets (only absolute-path patterns), or verify runtime behavior.
+  `NREA-DEX-001..003` and the `NREA-DEX-005` Kotlin metadata marker advisory are metadata exposure
+  indicators observed within bounded scan bounds, not proof of decompilability, code quality or a
+  vulnerability. Kotlin marker detection covers the string table and type descriptor table only;
+  it does not parse annotation directories or Kotlin metadata protobuf payloads.
 - **DEX remains analyzable; stripping is hygiene, not protection.** R8/ProGuard can reduce debug
   and source metadata (for example `-g:none`, and avoiding `-keepattributes SourceFile,
   LineNumberTable, LocalVariable*` unless crash retracing requires them), and build paths should

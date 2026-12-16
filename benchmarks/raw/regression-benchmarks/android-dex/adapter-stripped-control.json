@@ -4,7 +4,7 @@
     "name": "nrea-android-apk-adapter",
     "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T18:40:35Z",
+  "generated_utc": "2026-12-16T19:31:02Z",
   "experimental": true,
   "root_label": "clean-control.apk",
   "target_kind": "apk-archive",
@@ -19,7 +19,7 @@
       "id": "android-dex-metadata",
       "name": "Android DEX metadata audit",
       "status": "experimental",
-      "detail": "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
+      "detail": "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, Kotlin metadata marker advisory, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
     }
   ],
   "limits": {
@@ -118,6 +118,10 @@
             "absolute_paths": [],
             "absolute_paths_truncated": false,
             "kotlin_metadata": false,
+            "kotlin_metadata_in_string_table": false,
+            "kotlin_metadata_in_type_table": false,
+            "kotlin_metadata_marker_count": 0,
+            "kotlin_metadata_markers": [],
             "limited_reasons": [],
             "complete": true
           }

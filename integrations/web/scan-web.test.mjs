@@ -18,7 +18,9 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   DEFAULT_LIMITS,
+  LARGE_BUNDLE_ADVISORY_BYTES,
   analyzeHtml,
+  bundleSizeReport,
   classifyBundle,
   countAtOrAbove,
   detectArchitectureSignals,
@@ -203,8 +205,14 @@ test("fixture release: reports source maps, sourcesContent, sources, dev markers
     script_tags: 4,
     external_scripts: 1,
     external_without_integrity: 1,
+    external_scripts_missing_crossorigin: 0,
     inline_scripts: 1,
-    csp_meta_present: false
+    link_tags: 0,
+    external_links: 0,
+    external_links_without_integrity: 0,
+    external_links_missing_crossorigin: 0,
+    csp_meta_present: false,
+    csp_meta_weak: false
   });
 
   assert.deepEqual(byRule(report, "NREA-WEB-001"), ["assets/app.3f9a2c7b.js.map"]);
@@ -307,8 +315,18 @@ test("clean production bundle has zero findings and CLI exits 0", async (t) => {
   assert.equal(report.findings.length, 0);
   assert.deepEqual(report.summary, { critical: 0, high: 0, medium: 0, low: 0, info: 0, total: 0 });
   assert.equal(report.html[0].external_without_integrity, 0);
+  assert.equal(report.html[0].external_scripts_missing_crossorigin, 0);
+  assert.equal(report.html[0].external_links_without_integrity, 0);
   assert.equal(report.html[0].csp_meta_present, true);
+  assert.equal(report.html[0].csp_meta_weak, false);
   assert.equal(report.html[0].inline_scripts, 0);
+  const cleanBundle = report.bundles[0];
+  assert.equal(cleanBundle.size_bucket, "small");
+  assert.equal(cleanBundle.obfuscation_cost_tier, "low");
+  assert.deepEqual(bundleSizeReport(0), { size_bucket: "small", obfuscation_cost_tier: "low" });
+  assert.deepEqual(bundleSizeReport(100 * 1024), { size_bucket: "medium", obfuscation_cost_tier: "moderate" });
+  assert.deepEqual(bundleSizeReport(LARGE_BUNDLE_ADVISORY_BYTES), { size_bucket: "large", obfuscation_cost_tier: "high" });
+  assert.deepEqual(bundleSizeReport(2 * 1024 * 1024), { size_bucket: "very-large", obfuscation_cost_tier: "high" });
 
   const jsonPath = path.join(tempRoot, "clean-report.json");
   const run = spawnSync(process.execPath, [SCAN_SCRIPT, releaseDir, "--json", jsonPath], {
@@ -663,6 +681,159 @@ test("HTML checks: external script SRI advisory, CSP meta advisory and inline sc
     assert.equal(report.html.length, 2);
     assert.equal(report.html.find((item) => item.path === "good.html").csp_meta_present, true);
   });
+});
+
+test("HTML link SRI and crossorigin advisories: positive and negative cases", async (t) => {
+  const tempRoot = makeTemp(t);
+  const releaseDir = path.join(tempRoot, "html-sri");
+  writeFiles(releaseDir, {
+    "bad.html": [
+      "<!doctype html><html><head>",
+      '<link rel="stylesheet" href="https://cdn.example.invalid/site.css">',
+      '<link rel="preload" as="script" href="//cdn.example.invalid/preload.js">',
+      '<link rel="stylesheet" href="https://cdn.example.invalid/with-integrity.css" integrity="sha384-abc">',
+      '<script src="https://cdn.example.invalid/with-integrity.js" integrity="sha384-def"></script>',
+      "</head><body></body></html>",
+      ""
+    ].join("\n"),
+    "good.html": [
+      "<!doctype html><html><head>",
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; style-src \'self\' https://cdn.example.invalid">',
+      '<link rel="stylesheet" href="https://cdn.example.invalid/site.css" integrity="sha384-ok" crossorigin="anonymous">',
+      '<link rel="preload" as="style" href="//cdn.example.invalid/theme.css" integrity="sha384-theme" crossorigin>',
+      '<link rel="stylesheet" href="assets/local.css">',
+      '<script src="https://cdn.example.invalid/lib.js" integrity="sha384-abc" crossorigin="anonymous"></script>',
+      "</head><body></body></html>",
+      ""
+    ].join("\n"),
+    "assets/local.css": "body { color: #111; }\n"
+  });
+
+  const analyzed = analyzeHtml([
+    '<link rel="stylesheet" href="https://cdn.example.invalid/a.css">',
+    '<link rel="stylesheet" href="assets/local.css">',
+    '<link rel="icon" href="https://cdn.example.invalid/favicon.ico">',
+    '<script src="https://cdn.example.invalid/b.js" integrity="sha384-x"></script>',
+    '<script src="https://cdn.example.invalid/c.js" integrity="sha384-y" crossorigin></script>'
+  ].join(""));
+  assert.equal(analyzed.link_tags, 3);
+  assert.equal(analyzed.external_links, 1);
+  assert.equal(analyzed.external_links_without_integrity, 1);
+  assert.equal(analyzed.external_links_missing_crossorigin, 0);
+  assert.equal(analyzed.external_scripts, 2);
+  assert.equal(analyzed.external_without_integrity, 0);
+  assert.equal(analyzed.external_scripts_missing_crossorigin, 1);
+
+  const report = await scanRelease(releaseDir);
+  const linkFindings = report.findings.filter((finding) => finding.rule_id === "NREA-WEB-017");
+  assert.deepEqual(linkFindings.map((finding) => finding.path), ["bad.html"]);
+  assert.equal(linkFindings[0].severity, "low");
+  assert.match(linkFindings[0].evidence, /2 external link tag\(s\) reference remote stylesheet\/preload resources without a non-empty integrity attribute \(3 external link tag\(s\) total\)/);
+  const crossoriginFindings = report.findings.filter((finding) => finding.rule_id === "NREA-WEB-018");
+  assert.deepEqual(crossoriginFindings.map((finding) => finding.path), ["bad.html"]);
+  assert.equal(crossoriginFindings[0].severity, "low");
+  assert.match(crossoriginFindings[0].evidence, /2 external tag\(s\) include an integrity attribute without a crossorigin attribute \(1 script\(s\), 1 link\(s\)\)/);
+  assert.match(crossoriginFindings[0].remediation, /crossorigin="anonymous"/);
+  assert.equal(report.findings.some((finding) => finding.path === "good.html"), false);
+  const good = report.html.find((item) => item.path === "good.html");
+  assert.equal(good.external_links, 2);
+  assert.equal(good.external_links_without_integrity, 0);
+  assert.equal(good.external_links_missing_crossorigin, 0);
+  assert.equal(good.external_scripts_missing_crossorigin, 0);
+  const bad = report.html.find((item) => item.path === "bad.html");
+  assert.equal(bad.link_tags, 3);
+  assert.equal(bad.external_links, 3);
+  assert.equal(bad.external_links_without_integrity, 2);
+  assert.equal(bad.external_links_missing_crossorigin, 1);
+  assert.equal(bad.external_scripts_missing_crossorigin, 1);
+});
+
+test("CSP meta weak-directive advisory and security-header guidance: positive and negative cases", async (t) => {
+  const tempRoot = makeTemp(t);
+  const releaseDir = path.join(tempRoot, "html-csp");
+  writeFiles(releaseDir, {
+    "weak.html": [
+      "<!doctype html><html><head>",
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'">',
+      "</head><body></body></html>",
+      ""
+    ].join("\n"),
+    "wildcard.html": [
+      "<!doctype html><html><head>",
+      '<meta http-equiv="Content-Security-Policy" content="default-src *">',
+      "</head><body></body></html>",
+      ""
+    ].join("\n"),
+    "strict.html": [
+      "<!doctype html><html><head>",
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' https://cdn.example.invalid">',
+      "</head><body></body></html>",
+      ""
+    ].join("\n"),
+    "missing.html": "<!doctype html><html><head></head><body></body></html>\n"
+  });
+
+  assert.equal(analyzeHtml('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'">').csp_meta_weak, false);
+  assert.equal(analyzeHtml('<meta http-equiv="Content-Security-Policy" content="script-src \'unsafe-inline\'">').csp_meta_weak, true);
+  assert.equal(analyzeHtml('<meta http-equiv="Content-Security-Policy" content="default-src *">').csp_meta_weak, true);
+
+  const report = await scanRelease(releaseDir);
+  const weak = report.findings.filter((finding) => finding.rule_id === "NREA-WEB-019");
+  assert.deepEqual(weak.map((finding) => finding.path).sort(), ["weak.html", "wildcard.html"]);
+  for (const finding of weak) {
+    assert.equal(finding.severity, "low");
+    assert.equal(finding.category, "html-csp-advisory");
+    assert.match(finding.evidence, /unsafe-inline, unsafe-eval or wildcard/);
+    assert.match(finding.remediation, /nonces\/hashes/);
+  }
+  assert.equal(weak.some((finding) => finding.path === "strict.html"), false);
+  const missing = report.findings.filter((finding) => finding.rule_id === "NREA-WEB-010");
+  assert.deepEqual(missing.map((finding) => finding.path), ["missing.html"]);
+  assert.match(missing[0].evidence, /HTTP response headers were not inspected/);
+  assert.match(missing[0].remediation, /HSTS/);
+  assert.match(missing[0].remediation, /X-Content-Type-Options: nosniff/);
+  assert.equal(report.findings.some((finding) => finding.path === "strict.html"), false);
+  assert.equal(report.html.find((item) => item.path === "strict.html").csp_meta_weak, false);
+  assert.equal(report.html.find((item) => item.path === "weak.html").csp_meta_weak, true);
+});
+
+test("bundle size and obfuscation-cost reporting: small bundles stay quiet, large bundles get an advisory", async (t) => {
+  const tempRoot = makeTemp(t);
+  const releaseDir = path.join(tempRoot, "bundle-size");
+  const largeBody = `const payload = "${"a".repeat(LARGE_BUNDLE_ADVISORY_BYTES)}";\n`;
+  writeFiles(releaseDir, {
+    "assets/small.js": 'console.log("small");\n',
+    "assets/large.js": largeBody,
+    "assets/blob.js": Buffer.from([0x00, 0x01, 0x02])
+  });
+
+  const report = await scanRelease(releaseDir);
+  const small = report.bundles.find((item) => item.path === "assets/small.js");
+  assert.equal(small.size_bucket, "small");
+  assert.equal(small.obfuscation_cost_tier, "low");
+  const large = report.bundles.find((item) => item.path === "assets/large.js");
+  assert.equal(large.size_bucket, "large");
+  assert.equal(large.obfuscation_cost_tier, "high");
+  assert.equal(large.bytes, Buffer.byteLength(largeBody, "utf8"));
+  const blob = report.bundles.find((item) => item.path === "assets/blob.js");
+  assert.equal(blob.status, "uninspected");
+  assert.equal(blob.size_bucket, "small");
+  assert.equal(blob.obfuscation_cost_tier, "low");
+
+  const sizeFindings = report.findings.filter((finding) => finding.rule_id === "NREA-WEB-020");
+  assert.deepEqual(sizeFindings.map((finding) => finding.path), ["assets/large.js"]);
+  assert.equal(sizeFindings[0].severity, "info");
+  assert.equal(sizeFindings[0].category, "bundle-size-advisory");
+  assert.match(sizeFindings[0].evidence, /size bucket: large; heuristic obfuscation-cost tier: high/);
+  assert.match(sizeFindings[0].remediation, /not secrecy/);
+  assert.equal(report.findings.some((finding) => finding.path === "assets/small.js"), false);
+
+  const belowThreshold = path.join(tempRoot, "below-threshold");
+  writeFiles(belowThreshold, { "assets/near.js": `const x = "${"b".repeat(LARGE_BUNDLE_ADVISORY_BYTES - 64)}";\n` });
+  const nearReport = await scanRelease(belowThreshold);
+  assert.equal(nearReport.bundles[0].size_bucket, "medium");
+  assert.equal(nearReport.bundles[0].obfuscation_cost_tier, "moderate");
+  assert.deepEqual(byRule(nearReport, "NREA-WEB-020"), []);
 });
 
 test("dynamic code, debugger statements and internal TODO comments are bounded heuristics", async (t) => {

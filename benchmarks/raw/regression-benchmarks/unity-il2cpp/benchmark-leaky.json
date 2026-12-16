@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.7.0"
+  },
+  "generated_utc": "2026-12-16T19:31:11Z",
+  "artifact_label": "unity-il2cpp-leaky",
+  "artifact_files": 8,
+  "artifact_bytes": 1588,
+  "artifact_sha256": "723d64cd8f03fff0a07b95cb4fb157b789069e9b050c067ce88f093f45ac0567",
+  "functional": {
+    "command": "node scan-il2cpp.mjs unity-il2cpp-leaky --json bench-report-leaky.json --fail-on none",
+    "runs": 10,
+    "passed": 10,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      107,
+      83,
+      90,
+      89,
+      83,
+      81,
+      70,
+      80,
+      82,
+      82
+    ],
+    "min_ms": 70,
+    "median_ms": 83,
+    "max_ms": 107,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 70.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 55080,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

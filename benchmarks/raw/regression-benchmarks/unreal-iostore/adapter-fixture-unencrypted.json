@@ -4,7 +4,7 @@
     "name": "nrea-unreal-pak-adapter",
     "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T18:40:37Z",
+  "generated_utc": "2026-12-16T19:31:03Z",
   "experimental": true,
   "root_label": "Game-Windows.utoc",
   "target_kind": "iostore-container",
@@ -74,7 +74,7 @@
       "partition_size": 116,
       "ucas_path": "Game-Windows.ucas",
       "ucas_present": true,
-      "ucas_bytes": 120
+      "ucas_bytes": 116
     }
   ],
   "findings": [
