@@ -207,6 +207,17 @@ fn baseline_rejects_unsupported_schema_and_missing_file() {
     ]);
     assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
     assert!(stderr(&out).contains("read"), "{}", stderr(&out));
+
+    let invalid_utf8 = t.path.join("invalid-utf8-baseline.json");
+    fs::write(&invalid_utf8, b"{\"schema_version\":\"\xff\"}").unwrap();
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--baseline",
+        invalid_utf8.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("not valid UTF-8"), "{}", stderr(&out));
 }
 #[test]
 fn ai_scan_baseline_filters_findings_and_recomputes_summary() {

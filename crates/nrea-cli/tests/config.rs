@@ -494,3 +494,61 @@ fn policy_with_unknown_field_fails_closed() {
     assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
     assert!(stderr(&out).contains("unknown field"), "{}", stderr(&out));
 }
+#[test]
+fn policy_with_invalid_utf8_fails_closed() {
+    let t = TempDir::new("invalid-utf8-policy");
+    let rel = t.path.join("release");
+    make_release(&rel);
+    let policy = t.path.join("bad-utf8-policy.json");
+    fs::write(
+        &policy,
+        b"{\"schema_version\":\"1.0\",\"name\":\"\xff\",\"profile\":\"standard\"}",
+    )
+    .unwrap();
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("not valid UTF-8"), "{}", stderr(&out));
+}
+#[test]
+fn minimal_policy_uses_declared_profile_defaults() {
+    let t = TempDir::new("minimal-profile");
+    let rel = t.path.join("release");
+    fs::create_dir_all(rel.join("docs")).unwrap();
+    fs::write(rel.join("docs/dev-notes.md"), "# internal notes\n").unwrap();
+    let standard = t.path.join("standard.json");
+    fs::write(
+        &standard,
+        r#"{"schema_version":"1.0","name":"minimal-standard","profile":"standard"}"#,
+    )
+    .unwrap();
+    let hardened = t.path.join("hardened.json");
+    fs::write(
+        &hardened,
+        r#"{"schema_version":"1.0","name":"minimal-hardened","profile":"hardened"}"#,
+    )
+    .unwrap();
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--policy",
+        standard.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--policy",
+        hardened.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("at or above 'medium'"),
+        "{}",
+        stderr(&out)
+    );
+}

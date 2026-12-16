@@ -528,7 +528,8 @@ fn load_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
             path.display()
         ));
     }
-    let text = String::from_utf8_lossy(&bytes);
+    let text = String::from_utf8(bytes)
+        .map_err(|_| format!("JSON input {} is not valid UTF-8", path.display()))?;
     serde_json::from_str(&text).map_err(|e| format!("parse {}: {e}", path.display()))
 }
 
@@ -629,7 +630,8 @@ fn cmd_plan(
             scan_report.display()
         ));
     }
-    let text = String::from_utf8_lossy(&bytes);
+    let text = String::from_utf8(bytes)
+        .map_err(|_| format!("scan report {} is not valid UTF-8", scan_report.display()))?;
     let policy_profile = policy
         .map(str::to_owned)
         .or_else(|| config.and_then(|c| c.profile_name().map(str::to_owned)))

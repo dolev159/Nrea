@@ -1,7 +1,7 @@
 use crate::fsutil::NreaResult;
 use crate::model::Severity;
 use crate::POLICY_SCHEMA_VERSION;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use std::fs;
 use std::path::Path;
 use std::str::FromStr;
@@ -313,24 +313,68 @@ impl Default for VerificationPolicy {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, Serialize)]
 pub struct Policy {
     pub schema_version: String,
     pub name: String,
     pub profile: Profile,
-    #[serde(default)]
     pub limits: Limits,
-    #[serde(default)]
     pub scan: ScanRules,
-    #[serde(default)]
     pub protect: ProtectRules,
-    #[serde(default)]
     pub assets: AssetPolicy,
-    #[serde(default)]
     pub architecture: ArchitecturePolicy,
-    #[serde(default)]
     pub verification: VerificationPolicy,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawPolicy {
+    schema_version: String,
+    name: String,
+    profile: Profile,
+    #[serde(default)]
+    limits: Option<Limits>,
+    #[serde(default)]
+    scan: Option<ScanRules>,
+    #[serde(default)]
+    protect: Option<ProtectRules>,
+    #[serde(default)]
+    assets: Option<AssetPolicy>,
+    #[serde(default)]
+    architecture: Option<ArchitecturePolicy>,
+    #[serde(default)]
+    verification: Option<VerificationPolicy>,
+}
+
+impl<'de> Deserialize<'de> for Policy {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let raw = RawPolicy::deserialize(deserializer)?;
+        let mut policy = Policy::for_profile(raw.profile);
+        policy.schema_version = raw.schema_version;
+        policy.name = raw.name;
+        if let Some(limits) = raw.limits {
+            policy.limits = limits;
+        }
+        if let Some(scan) = raw.scan {
+            policy.scan = scan;
+        }
+        if let Some(protect) = raw.protect {
+            policy.protect = protect;
+        }
+        if let Some(assets) = raw.assets {
+            policy.assets = assets;
+        }
+        if let Some(architecture) = raw.architecture {
+            policy.architecture = architecture;
+        }
+        if let Some(verification) = raw.verification {
+            policy.verification = verification;
+        }
+        Ok(policy)
+    }
 }
 
 impl Default for Policy {
@@ -421,7 +465,8 @@ impl Policy {
                 path.display()
             ));
         }
-        let text = String::from_utf8_lossy(&bytes);
+        let text = String::from_utf8(bytes)
+            .map_err(|_| format!("policy {} is not valid UTF-8", path.display()))?;
         let p: Policy = serde_json::from_str(&text)
             .map_err(|e| format!("parse policy {}: {e}", path.display()))?;
         p.validate()?;
@@ -578,7 +623,7 @@ mod tests {
     }
 
     #[test]
-    fn partial_top_level_policy_is_rejected_and_sections_default() {
+    fn partial_top_level_policy_is_rejected_and_sections_use_profile_defaults() {
         assert!(serde_json::from_str::<Policy>(r#"{}"#).is_err());
         assert!(
             serde_json::from_str::<Policy>(r#"{"schema_version":"1.0","name":"only-name"}"#)
@@ -591,6 +636,39 @@ mod tests {
         minimal.validate().unwrap();
         assert_eq!(minimal.limits.max_depth, 32);
         assert_eq!(minimal.verification.fail_on, Severity::High);
+        let hardened: Policy = serde_json::from_str(
+            r#"{"schema_version":"1.0","name":"minimal-h","profile":"hardened"}"#,
+        )
+        .unwrap();
+        hardened.validate().unwrap();
+        assert!(hardened.protect.sign_manifest);
+        assert!(hardened.verification.require_signature);
+        assert_eq!(hardened.verification.fail_on, Severity::Medium);
+        assert!(hardened
+            .protect
+            .remove_prohibited_globs
+            .contains(&"**/*.pdb".to_string()));
+        let audit: Policy = serde_json::from_str(
+            r#"{"schema_version":"1.0","name":"minimal-a","profile":"audit"}"#,
+        )
+        .unwrap();
+        audit.validate().unwrap();
+        assert!(!audit.protect.write_manifest);
+        assert!(!audit.protect.remove_source_files);
+    }
+
+    #[test]
+    fn suffix_control_and_fractional_number_edges_match_loader() {
+        let mut p = Policy::for_profile(Profile::Standard);
+        for bad in ["-private\u{0085}", "-priv\u{0080}ate", "a\u{2029}b"] {
+            p.protect.private_dir_suffix = bad.into();
+            let expected_ok = bad == "a\u{2029}b";
+            assert_eq!(p.validate().is_ok(), expected_ok, "{bad:?}");
+        }
+        let fractional = serde_json::from_str::<Policy>(
+            r#"{"schema_version":"1.0","name":"frac","profile":"standard","limits":{"max_depth":1.0}}"#,
+        );
+        assert!(fractional.is_err());
     }
 
     #[test]
@@ -604,6 +682,26 @@ mod tests {
         p.limits.max_total_bytes = 1;
         p.limits.max_file_read_bytes = (1 << 30) + 1;
         assert!(p.validate().is_err());
+    }
+
+    #[test]
+    fn load_rejects_invalid_utf8_policy() {
+        let path = std::env::temp_dir().join(format!(
+            "nrea-policy-invalid-utf8-{}-{}.json",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        fs::write(
+            &path,
+            b"{\"schema_version\":\"1.0\",\"name\":\"\xff\",\"profile\":\"standard\"}",
+        )
+        .unwrap();
+        let err = Policy::load(&path).unwrap_err();
+        let _ = fs::remove_file(&path);
+        assert!(err.contains("not valid UTF-8"), "{err}");
     }
 
     #[test]
