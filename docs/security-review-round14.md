@@ -336,7 +336,7 @@ source edit was performed by this reviewer; the only file written is this docume
   absolute POSIX path-like token (`(?<![\w.-])/[^\s'"]+`) in addition to Windows drive and UNC
   paths. New self-test `TestSafeExceptionMessageRedactsPaths` covers `/root`, `/srv`, `/home`,
   Windows drive, UNC and preserved non-path messages; self-test **22 passed, 0 failed, 1 skipped**;
-  SDK matrix PASS at 2026-12-16T20:37:21Z; `docs/sdk-verifiers.md` and `docs/support-matrix.md`
+  SDK matrix PASS at 2026-12-16T20:40:46Z; `docs/sdk-verifiers.md` and `docs/support-matrix.md`
   updated to 23 checks (22 passed, 1 skipped).
 - **R14-6 fixed:** `scripts/test_offline_eval.py` restore callbacks now check the `icacls` return
   code, restore the original Unix directory mode, and raise on restore failure; new test

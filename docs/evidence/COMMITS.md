@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-68 of 73 commits carry a `Coding-Agent:` trailer.
+71 of 76 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `0684439` | 2026-12-16 | feat: protection cycle 16 (project CLI config, security round 14 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f2bcb4e` | 2026-12-16 | merge: protection R&D cycle 15 (parallel scanning, real Unity AssetBundle validation, security round 13 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4411a35` | 2026-12-16 | docs: refresh cycle 15 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ec46848` | 2026-12-16 | feat: protection cycle 15 (parallel scanning, real Unity AssetBundle validation, security round 13 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `88300f5` | 2026-12-16 | merge: protection R&D cycle 14 (real Unity IL2CPP validation, offline eval demo, security round 12 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `dc84635` | 2026-12-16 | docs: refresh cycle 14 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
