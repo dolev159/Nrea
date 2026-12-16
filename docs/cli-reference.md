@@ -177,9 +177,10 @@ id emitted by archive/external adapters). Each baseline occurrence suppresses
 at most one current finding with the same id; findings absent from the baseline
 remain in the report and gate the exit code as usual. The JSON/SARIF/HTML
 outputs contain only the remaining (new) findings, the summary is recomputed
-from them, assets and capability metadata are preserved, and a completeness
-note records how many findings were suppressed and the baseline report's
-basename (never an absolute path).
+from them, assets are preserved, and the `exposure-scan` capability detail is
+updated to show the remaining finding count and the number suppressed by the
+baseline; a completeness note records how many findings were suppressed and
+the baseline report's basename (never an absolute path).
 
 The baseline file must be valid JSON matching the current scan report schema
 (`schema_version` `1.0`), is read with the same bounded JSON loader (64 MiB),

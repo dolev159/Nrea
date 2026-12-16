@@ -117,8 +117,27 @@ class CheckDocsLinksTests(unittest.TestCase):
             CDL.extract_html_anchor_ids('<A ID="Upper" name="Legacy"></A>'),
             ["Upper", "Legacy"],
         )
+        self.assertEqual(
+            CDL.extract_html_anchor_ids('\u0130 <a id="x"></a>'),
+            ["x"],
+        )
         self.assertEqual(CDL.strip_markdown_links("[" * 100000), "[" * 100000)
         self.assertEqual(CDL.slugify("[" * 100000), "")
+
+    def test_unicode_prefix_does_not_shift_html_anchor_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "docs"
+            docs.mkdir()
+            (docs / "target.md").write_text(
+                'abc \u0130 <a id="x"></a>\n', encoding="utf-8"
+            )
+            (docs / "index.md").write_text(
+                "[link](target.md#x)\n", encoding="utf-8"
+            )
+            result = CDL.check_files([docs / "index.md"], root)
+            self.assertEqual(result["broken"], [])
+            self.assertEqual(result["anchors_checked"], 1)
 
     def test_missing_anchor_for_external_md_is_not_read(self):
         with tempfile.TemporaryDirectory() as tmp:

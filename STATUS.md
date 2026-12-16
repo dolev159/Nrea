@@ -52,6 +52,9 @@
   checks; 3 unit + 2 integration tests), wired through GitHub Action, pre-commit scripts,
   completions and docs; security review round 20 fixes (case-insensitive/multi-attribute HTML
   anchors, linear unclosed-bracket slug strip, testing-doc optional-test prose).
+- Post-release cycle 23 development branch: CI workflow runs docs link checker + unit tests and
+  incremental `--baseline` smoke test; security review round 21 fixes (baseline capability detail
+  reflects remaining/suppressed counts; Unicode-safe HTML anchor scanning, 6 checker tests).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

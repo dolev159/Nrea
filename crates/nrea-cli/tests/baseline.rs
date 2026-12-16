@@ -122,10 +122,28 @@ fn baseline_suppresses_known_findings_and_gates_only_on_new_ones() {
         "{notes}"
     );
     assert!(stdout(&out).contains("suppressed 3 previously reported finding(s)"));
+    let capability = known["capabilities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "exposure-scan")
+        .expect("exposure-scan capability");
+    assert!(
+        capability["detail"]
+            .as_str()
+            .unwrap()
+            .contains("with 0 findings (3 suppressed by baseline)"),
+        "{}",
+        capability["detail"]
+    );
     let html_text = fs::read_to_string(&html).unwrap();
     assert!(
         !html_text.contains("NREA-SRC-001"),
         "known finding leaked into HTML"
+    );
+    assert!(
+        html_text.contains("with 0 findings (3 suppressed by baseline)"),
+        "HTML capability detail did not reflect baseline suppression"
     );
 
     // A newly introduced exposure is reported and fails the gate.

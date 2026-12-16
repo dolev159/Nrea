@@ -36,6 +36,8 @@
   adds docs-link-checker unit tests, verify-all integration and security review round 19 fixes.
   Cycle 22 (also untagged) adds incremental scan baselines (`nrea scan --baseline`) with GitHub
   Action/pre-commit wiring and security review round 20 fixes.
+  Cycle 23 (also untagged) wires the docs link checker and baseline smoke test into CI and adds
+  security review round 21 fixes.
 
 ## Build and local verification
 

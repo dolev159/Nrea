@@ -271,3 +271,18 @@
   8,126,364 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:30 UTC ? cycle 23 (branch feat/protection-cycle23)
+- Baseline: main `a0140df` (cycle 22 merge; CI green).
+- CI workflow integration: `.github/workflows/ci.yml` runs docs link checker + tests in
+  `schemas-and-secrets` and incremental `--baseline` smoke test in `rust`; docs/testing mapping
+  updated; docs link checker OSError guards added.
+- Security review round 21 (`docs/security-review-round21.md`): no High/Medium; R21-1..R21-2 Low
+  fixed: baseline updates `exposure-scan` capability detail to remaining/suppressed counts with
+  unit + integration JSON/HTML assertions; Unicode-safe HTML anchor scanning without whole-line
+  lowercasing (U+0130 regression, 6 checker tests); docs index round 21; link check 419/22/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 23 committed at `46b6a2d`; evidence refreshed at 21:34 UTC (124 sessions, 31,297,891 in /
+  8,211,750 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
