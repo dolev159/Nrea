@@ -311,6 +311,13 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 31 (branch feat/protection-cycle31)
+- Added automated policy schema/loader drift test in `nrea-core` (field names, required fields,
+  `additionalProperties: false`, limit bounds, metadata prefix const, suffix control/ECMA pattern).
+- Security review round 29 (`docs/security-review-round29.md`): no High/Medium; R29-1..R29-2 Low
+  fixed (explicit null sections rejected; partial sections merge missing fields from declared
+  profile defaults; core + CLI tests; docs index round 29).
+
 ### 2026-12-17 - Protection R&D cycle 30 (branch feat/protection-cycle30)
 - Strict UTF-8 JSON loading: policy files, CLI JSON inputs and AI task files reject invalid UTF-8
   bytes instead of lossy replacement; core unit + CLI integration tests for invalid-UTF-8 policy

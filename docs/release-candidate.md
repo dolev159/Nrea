@@ -51,6 +51,8 @@
   branch unit coverage and security review round 27 fixes.
   Cycle 30 (also untagged) adds strict UTF-8 JSON loading for policy/CLI/AI task inputs and
   security review round 28 fixes.
+  Cycle 31 (also untagged) adds an automated policy schema/loader drift test and security review
+  round 29 fixes.
 
 ## Build and local verification
 

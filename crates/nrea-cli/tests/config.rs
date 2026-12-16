@@ -552,3 +552,37 @@ fn minimal_policy_uses_declared_profile_defaults() {
         stderr(&out)
     );
 }
+#[test]
+fn partial_hardened_policy_keeps_signature_requirement() {
+    let t = TempDir::new("partial-hardened");
+    let rel = t.path.join("release");
+    make_release(&rel);
+    let protected = t.path.join("protected");
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        protected.to_str().unwrap(),
+        "--profile",
+        "standard",
+    ]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    let policy = t.path.join("partial-hard.json");
+    fs::write(
+        &policy,
+        r#"{"schema_version":"1.0","name":"partial-h","profile":"hardened","verification":{"fail_on":"high"}}"#,
+    )
+    .unwrap();
+    let out = run(&[
+        "verify",
+        protected.to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("requires a signed manifest"),
+        "{}",
+        stderr(&out)
+    );
+}

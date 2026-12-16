@@ -1,6 +1,7 @@
 use crate::fsutil::NreaResult;
 use crate::model::Severity;
 use crate::POLICY_SCHEMA_VERSION;
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
 use std::fs;
 use std::path::Path;
@@ -326,24 +327,55 @@ pub struct Policy {
     pub verification: VerificationPolicy,
 }
 
+fn deserialize_present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RawPolicy {
     schema_version: String,
     name: String,
     profile: Profile,
-    #[serde(default)]
-    limits: Option<Limits>,
-    #[serde(default)]
-    scan: Option<ScanRules>,
-    #[serde(default)]
-    protect: Option<ProtectRules>,
-    #[serde(default)]
-    assets: Option<AssetPolicy>,
-    #[serde(default)]
-    architecture: Option<ArchitecturePolicy>,
-    #[serde(default)]
-    verification: Option<VerificationPolicy>,
+    #[serde(default, deserialize_with = "deserialize_present")]
+    limits: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "deserialize_present")]
+    scan: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "deserialize_present")]
+    protect: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "deserialize_present")]
+    assets: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "deserialize_present")]
+    architecture: Option<serde_json::Value>,
+    #[serde(default, deserialize_with = "deserialize_present")]
+    verification: Option<serde_json::Value>,
+}
+
+fn apply_section<'de, D, T>(base: T, provided: Option<serde_json::Value>) -> Result<T, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Serialize + DeserializeOwned,
+{
+    let Some(value) = provided else {
+        return Ok(base);
+    };
+    let provided_obj = value.as_object().ok_or_else(|| {
+        serde::de::Error::custom(
+            "policy section must be a JSON object (null/array/scalar rejected)",
+        )
+    })?;
+    let mut merged = serde_json::to_value(&base).map_err(serde::de::Error::custom)?;
+    let merged_obj = merged
+        .as_object_mut()
+        .ok_or_else(|| serde::de::Error::custom("policy section default is not an object"))?;
+    for (key, val) in provided_obj {
+        merged_obj.insert(key.clone(), val.clone());
+    }
+    serde_json::from_value::<T>(merged).map_err(serde::de::Error::custom)
 }
 
 impl<'de> Deserialize<'de> for Policy {
@@ -355,24 +387,20 @@ impl<'de> Deserialize<'de> for Policy {
         let mut policy = Policy::for_profile(raw.profile);
         policy.schema_version = raw.schema_version;
         policy.name = raw.name;
-        if let Some(limits) = raw.limits {
-            policy.limits = limits;
-        }
-        if let Some(scan) = raw.scan {
-            policy.scan = scan;
-        }
-        if let Some(protect) = raw.protect {
-            policy.protect = protect;
-        }
-        if let Some(assets) = raw.assets {
-            policy.assets = assets;
-        }
-        if let Some(architecture) = raw.architecture {
-            policy.architecture = architecture;
-        }
-        if let Some(verification) = raw.verification {
-            policy.verification = verification;
-        }
+        let limits = policy.limits;
+        policy.limits = apply_section::<D, Limits>(limits, raw.limits)?;
+        let scan = policy.scan;
+        policy.scan = apply_section::<D, ScanRules>(scan, raw.scan)?;
+        let protect = policy.protect;
+        policy.protect = apply_section::<D, ProtectRules>(protect, raw.protect)?;
+        let assets = policy.assets;
+        policy.assets = apply_section::<D, AssetPolicy>(assets, raw.assets)?;
+        let architecture = policy.architecture;
+        policy.architecture =
+            apply_section::<D, ArchitecturePolicy>(architecture, raw.architecture)?;
+        let verification = policy.verification;
+        policy.verification =
+            apply_section::<D, VerificationPolicy>(verification, raw.verification)?;
         Ok(policy)
     }
 }
@@ -655,6 +683,26 @@ mod tests {
         audit.validate().unwrap();
         assert!(!audit.protect.write_manifest);
         assert!(!audit.protect.remove_source_files);
+        assert!(serde_json::from_str::<Policy>(
+            r#"{"schema_version":"1.0","name":"null-section","profile":"standard","verification":null}"#
+        )
+        .is_err());
+        let partial_hardened: Policy = serde_json::from_str(
+            r#"{"schema_version":"1.0","name":"partial-h","profile":"hardened","verification":{"fail_on":"high"}}"#,
+        )
+        .unwrap();
+        partial_hardened.validate().unwrap();
+        assert_eq!(partial_hardened.verification.fail_on, Severity::High);
+        assert!(partial_hardened.verification.require_signature);
+        assert!(partial_hardened.protect.sign_manifest);
+        let partial_audit: Policy = serde_json::from_str(
+            r#"{"schema_version":"1.0","name":"partial-a","profile":"audit","protect":{"write_manifest":true}}"#,
+        )
+        .unwrap();
+        partial_audit.validate().unwrap();
+        assert!(partial_audit.protect.write_manifest);
+        assert!(!partial_audit.protect.remove_source_files);
+        assert!(!partial_audit.protect.sign_manifest);
     }
 
     #[test]
@@ -702,6 +750,78 @@ mod tests {
         let err = Policy::load(&path).unwrap_err();
         let _ = fs::remove_file(&path);
         assert!(err.contains("not valid UTF-8"), "{err}");
+    }
+
+    #[test]
+    fn policy_schema_matches_loader_contract() {
+        let schema_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("schemas")
+            .join("policy.schema.json");
+        let schema: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&schema_path).unwrap()).unwrap();
+        assert_eq!(schema["additionalProperties"], false);
+        let required: Vec<&str> = schema["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        assert_eq!(required, ["schema_version", "name", "profile"]);
+        let props = schema["properties"].as_object().unwrap();
+        let serialized = serde_json::to_value(Policy::for_profile(Profile::Standard)).unwrap();
+        let mut schema_keys: Vec<&String> = props.keys().collect();
+        schema_keys.sort();
+        let serialized_obj = serialized.as_object().unwrap();
+        let mut rust_keys: Vec<&String> = serialized_obj.keys().collect();
+        rust_keys.sort();
+        assert_eq!(schema_keys, rust_keys);
+        for section in [
+            "limits",
+            "scan",
+            "protect",
+            "assets",
+            "architecture",
+            "verification",
+        ] {
+            assert_eq!(
+                props[section]["additionalProperties"], false,
+                "{section} must reject unknown fields"
+            );
+            let section_props = props[section]["properties"].as_object().unwrap();
+            let section_rust = serialized_obj[section].as_object().unwrap();
+            let mut schema_fields: Vec<&String> = section_props.keys().collect();
+            schema_fields.sort();
+            let mut rust_fields: Vec<&String> = section_rust.keys().collect();
+            rust_fields.sort();
+            assert_eq!(schema_fields, rust_fields, "{section} field mismatch");
+        }
+        let limits = &props["limits"]["properties"];
+        assert_eq!(limits["max_depth"]["minimum"].as_u64(), Some(1));
+        assert_eq!(limits["max_depth"]["maximum"].as_u64(), Some(256));
+        assert_eq!(limits["max_files"]["minimum"].as_u64(), Some(1));
+        assert_eq!(limits["max_files"]["maximum"].as_u64(), Some(1_000_000));
+        assert_eq!(limits["max_total_bytes"]["minimum"].as_u64(), Some(1));
+        assert_eq!(
+            limits["max_total_bytes"]["maximum"].as_u64(),
+            Some(1_099_511_627_776)
+        );
+        assert_eq!(limits["max_file_read_bytes"]["minimum"].as_u64(), Some(1));
+        assert_eq!(
+            limits["max_file_read_bytes"]["maximum"].as_u64(),
+            Some(1_073_741_824)
+        );
+        assert_eq!(
+            props["protect"]["properties"]["metadata_prefix"]["const"],
+            crate::METADATA_PREFIX
+        );
+        let pattern = props["protect"]["properties"]["private_dir_suffix"]["pattern"]
+            .as_str()
+            .unwrap();
+        assert!(pattern.contains("\\u0000-\\u001f"));
+        assert!(pattern.contains("\\u007f-\\u009f"));
+        assert!(pattern.contains("[\\s\\S]"));
     }
 
     #[test]
