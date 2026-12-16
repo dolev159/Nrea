@@ -203,7 +203,8 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   rejection, planner mappings/secret category, Tauri config-count/aggregate-byte caps, stale counts).
 - `verify-all.ps1`: 40 steps, 39 passed, 0 failed, 1 opt-in e2e skip; schema checked=111 failed=0;
   secret scan clean; SDK verifier matrix PASS (JS 18 pass/1 skip, .NET demo 6, .NET self-test
-  19 pass/1 skip, Java 19, Python 16, cross-check 3/3); web/android/tauri/unity-il2cpp e2e refreshed.
+  19 pass/1 skip, Java 19, Python 16, cross-check 3/3); web/android/tauri/unity-il2cpp e2e refreshed;
+  commit `27a0d6f` on `feat/protection-cycle11`.
 
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.

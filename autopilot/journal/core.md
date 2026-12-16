@@ -29,5 +29,7 @@
   verifier matrix PASS at 19:35:37Z; docs updated. Security review round 10 remediation appendix
   written. Full `verify-all.ps1` PASS (40 steps: 39 pass, 1 opt-in e2e skip); schema 111/0;
   secret scan clean.
-- Next: commit cycle 11, run evidence.py + NEXUS-LOG row, commit evidence, merge to main and push;
-  verify CI green.
+- Cycle 11 committed at `27a0d6f`; evidence refreshed at 19:38 UTC (99 sessions, 21,823,667 in /
+  6,539,011 out, 53/58 tagged commits); NEXUS-LOG/build-log updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; then continue backlog
+  (T29 AI Shield tool-assisted mode, T30 CLI polish, T31 Docker/hook/SARIF, etc.).
