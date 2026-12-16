@@ -41,6 +41,15 @@ See `RELEASE-GATES.md`: G01–G27 PASS with evidence (scope notes: memory and hu
 MEASURED; macOS and other Unity versions untested; clean environment verified via standalone empty-PATH
 runs on Windows and WSL Ubuntu 24.04).
 
+## CI and release
+- GitHub Actions `ci` + `secret-scan` green on commit `372e901` (run 49819818697); includes Linux
+  fmt/clippy/test, CLI smoke test, schema validation, secret scan.
+- Tag `v0.1.0` pushed; GitHub Actions `release` workflow (run 49819283575) built and uploaded
+  `nrea-linux-x86_64`, `nrea-windows-x86_64.exe`, `nrea-macos-x86_64` with SHA-256 checksums to
+  https://github.com/dolev159/Nrea/releases/tag/v0.1.0 . Local Windows/Linux binaries were also built
+  from the tag and uploaded. (Main also contains a non-functional clippy-only refactor `372e901` for
+  non-Windows `is_link_or_reparse`.)
+
 ## Known limitations
 - Human reconstruction benchmark NOT MEASURED (protocol ready).
 - Peak memory NOT MEASURED.

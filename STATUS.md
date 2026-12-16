@@ -34,9 +34,9 @@ HackerSquad submission.
 - macOS: not verified (Linux + Windows verified).
 - Unity GUI window not clicked interactively; other Unity versions untested.
 - External tools other than gitleaks not installed here (UNKNOWN/SKIPPED).
-- CI workflow added; first GitHub Actions run to be observed on push.
+- CI and release workflows observed green on GitHub Actions (commit 372e901): `ci` and `secret-scan`
+  pass; `release` built and uploaded Windows/Linux/macOS assets for tag `v0.1.0`.
 
 ## Next critical path
-1. Commit + push this round; observe CI green on GitHub Actions.
-2. Tag v0.1.0 and publish release binaries (Windows/Linux) + checksums.
-3. Record human-narrated demo video and complete `docs/SUBMISSION-CHECKLIST.md`.
+1. Record human-narrated demo video and complete `docs/SUBMISSION-CHECKLIST.md`.
+2. Submit on HackerSquad (deadline Mon Dec 21, 2026, 07:59 UTC) with private Nexus dashboard screenshot.

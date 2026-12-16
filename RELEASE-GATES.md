@@ -33,6 +33,11 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G26 | Nexus-assisted development evidence exists | PASS | `docs/evidence/SESSIONS.md`, `COMMITS.md`, `docs/NEXUS-LOG.md`, `docs/nexus-build-log.md` |
 | G27 | Release contains no excluded functionality | PASS | No anti-debug/anti-VM/prompt injection/analyzer disruption/DRM bypass/kernel components; boundaries documented and tested |
 
+## CI / release evidence
+- GitHub Actions `ci` + `secret-scan`: green on commit `372e901` (run 49819818697).
+- GitHub Actions `release`: green on tag `v0.1.0` (run 49819283575); assets Windows/Linux/macOS with
+  SHA-256 checksums at https://github.com/dolev159/Nrea/releases/tag/v0.1.0 .
+
 ## Release decision
 
 All mandatory gates G01–G27 pass with evidence (with the documented scope notes: memory and human
