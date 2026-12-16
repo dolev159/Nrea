@@ -22,6 +22,7 @@ use nrea_integrity::{
     save_public_key, sign_statement, verify_directory, verify_provenance, write_provenance,
     PROVENANCE_FILE,
 };
+use nrea_plan::{plan_from_json_str, render_markdown, PlanOptions, MAX_PLAN_INPUT_BYTES};
 use nrea_protect::{protect_release, ProtectOptions};
 use nrea_report::{render_dashboard, to_sarif, DashboardExtras};
 use nrea_scan::scan_directory;
@@ -91,6 +92,21 @@ enum Commands {
         html: Option<PathBuf>,
         #[arg(long)]
         fail_on: Option<String>,
+    },
+    /// Build a deterministic, read-only protection plan from a scan report
+    Plan {
+        /// Scan report JSON (from `nrea scan` or a platform adapter)
+        scan_report: PathBuf,
+        /// Planning policy profile: audit | standard | hardened | custom
+        #[arg(long, default_value = "standard")]
+        policy: String,
+        /// Platform hint: auto | js | electron | dotnet | unity | unreal | godot | android | ios | python | web | java | native | generic
+        #[arg(long, default_value = "auto")]
+        platform: String,
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[arg(long)]
+        markdown: Option<PathBuf>,
     },
     /// Stage a protected copy of a release directory (never modifies the source)
     Protect {
@@ -475,6 +491,59 @@ fn cmd_scan(
     } else {
         Ok(EXIT_OK)
     }
+}
+
+fn cmd_plan(
+    scan_report: &Path,
+    policy: &str,
+    platform: &str,
+    json_out: &Option<PathBuf>,
+    markdown_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let file = fs::File::open(scan_report)
+        .map_err(|e| format!("read scan report {}: {e}", scan_report.display()))?;
+    let mut bytes = Vec::new();
+    file.take((MAX_PLAN_INPUT_BYTES as u64) + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("read scan report {}: {e}", scan_report.display()))?;
+    if bytes.len() > MAX_PLAN_INPUT_BYTES {
+        return Err(format!(
+            "scan report exceeds planner size limit ({MAX_PLAN_INPUT_BYTES} bytes): {}",
+            scan_report.display()
+        ));
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    let opts = PlanOptions::new(policy, platform);
+    let plan = plan_from_json_str(&text, &opts)?;
+    if let Some(p) = json_out {
+        write_json(p, &plan)?;
+    }
+    if let Some(p) = markdown_out {
+        write_text(p, &render_markdown(&plan))?;
+    }
+    let s = &plan.summary;
+    println!(
+        "plan {}: '{}' (platform {}, policy {}): risk {}, {} findings, {} actions (P0 {}, P1 {}, P2 {}, P3 {}; automated {})",
+        &plan.plan_id[..12],
+        plan.source.root_label,
+        plan.platform.selected,
+        plan.policy.profile,
+        s.risk_level,
+        s.findings_total,
+        s.actions_total,
+        s.actions_by_priority.p0,
+        s.actions_by_priority.p1,
+        s.actions_by_priority.p2,
+        s.actions_by_priority.p3,
+        s.automated_actions
+    );
+    if let Some(p) = json_out {
+        println!("wrote plan JSON to {}", p.display());
+    }
+    if let Some(p) = markdown_out {
+        println!("wrote plan Markdown to {}", p.display());
+    }
+    Ok(EXIT_OK)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1604,6 +1673,13 @@ fn run(cli: Cli) -> Result<u8, String> {
             html,
             fail_on,
         } => cmd_scan(&dir, &profile, &policy, &json, &sarif, &html, &fail_on),
+        Commands::Plan {
+            scan_report,
+            policy,
+            platform,
+            json,
+            markdown,
+        } => cmd_plan(&scan_report, &policy, &platform, &json, &markdown),
         Commands::Protect {
             dir,
             output,

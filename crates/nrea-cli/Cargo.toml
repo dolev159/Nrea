@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 nrea-core = { path = "../nrea-core" }
 nrea-scan = { path = "../nrea-scan" }
+nrea-plan = { path = "../nrea-plan" }
 nrea-integrity = { path = "../nrea-integrity" }
 nrea-protect = { path = "../nrea-protect" }
 nrea-report = { path = "../nrea-report" }

@@ -27,6 +27,7 @@ def main():
     ai_schema = load(SCHEMAS / "ai-benchmark.schema.json")
     manifest_schema = load(SCHEMAS / "manifest.schema.json")
     policy_schema = load(SCHEMAS / "policy.schema.json")
+    plan_schema = load(SCHEMAS / "plan.schema.json")
 
     targets = []
     if len(sys.argv) > 1:
@@ -54,6 +55,8 @@ def main():
             schema = manifest_schema
         elif name == "nrea.policy.json":
             schema = policy_schema
+        elif name == "plan.json" or (name.startswith("plan-") and name.endswith(".json")):
+            schema = plan_schema
         if schema is None:
             continue
         try:

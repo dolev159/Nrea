@@ -1,0 +1,1 @@
+NOT MEASURED: nrea protect removed the .py runtime entry (app.py) as a source exposure; no runnable self-test remains in the staged output

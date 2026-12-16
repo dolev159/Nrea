@@ -1,0 +1,154 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "First-party synthetic architecture-assessment fixture; adapter is experimental; no real application, network, paid service, or execution of scanned files was involved.",
+    "generated_utc":  "2026-12-16T16:19:57Z",
+    "toolchain":  {
+                      "node":  "v24.14.1",
+                      "nrea":  "0.3.0"
+                  },
+    "fixture":  {
+                    "path":  "fixtures/architecture-demo",
+                    "tree_sha256":  "a5a6126fbc2a88c4fda9701bbef6ed8945a5a81ba778a6f71d4b4da44444a37a",
+                    "rebuild_idempotent":  true,
+                    "files_total":  6,
+                    "total_bytes":  4844
+                },
+    "fixture_self_test":  {
+                              "command":  "node fixtures/architecture-demo/fixture-self-test.mjs",
+                              "exit_code":  0,
+                              "checks_passed":  9,
+                              "checks_total":  9,
+                              "passed":  true
+                          },
+    "adapter_tests":  {
+                          "command":  "node --test integrations/architecture/scan-architecture.test.mjs",
+                          "total":  13,
+                          "passed":  13,
+                          "failed":  0,
+                          "exit_code":  0
+                      },
+    "adapter_insecure_scan":  {
+                                  "tool":  "nrea-architecture-adapter",
+                                  "version":  "0.1.0",
+                                  "experimental":  true,
+                                  "limits":  {
+                                                 "maxDirFiles":  5000,
+                                                 "maxSearchDepth":  8,
+                                                 "maxTextFiles":  500,
+                                                 "maxTextBytes":  524288,
+                                                 "maxTotalTextBytes":  4194304
+                                             },
+                                  "files_found":  4,
+                                  "files_scanned":  4,
+                                  "source_files_scanned":  4,
+                                  "client_source_files":  4,
+                                  "server_source_files":  0,
+                                  "text_files_scanned":  4,
+                                  "text_bytes_scanned":  2696,
+                                  "architecture":  {
+                                                       "client_source_files":  4,
+                                                       "server_source_files":  0,
+                                                       "server_components":  [
+
+                                                                             ],
+                                                       "client_api_call_markers":  0,
+                                                       "server_authority_evidence":  false,
+                                                       "client_only_sensitive_logic":  true,
+                                                       "thin_client":  false
+                                                   },
+                                  "findings_total":  4,
+                                  "summary":  {
+                                                  "critical":  0,
+                                                  "high":  4,
+                                                  "medium":  0,
+                                                  "low":  0,
+                                                  "info":  0,
+                                                  "total":  4
+                                              },
+                                  "findings_by_rule":  {
+                                                           "NREA-ARCHA-003":  1,
+                                                           "NREA-ARCHA-004":  1,
+                                                           "NREA-ARCHA-002":  1,
+                                                           "NREA-ARCHA-001":  1
+                                                       },
+                                  "gate":  {
+                                               "fail_on":  "high",
+                                               "exit_code":  1
+                                           }
+                              },
+    "adapter_secure_scan":  {
+                                "tool":  "nrea-architecture-adapter",
+                                "version":  "0.1.0",
+                                "experimental":  true,
+                                "limits":  {
+                                               "maxDirFiles":  5000,
+                                               "maxSearchDepth":  8,
+                                               "maxTextFiles":  500,
+                                               "maxTextBytes":  524288,
+                                               "maxTotalTextBytes":  4194304
+                                           },
+                                "files_found":  2,
+                                "files_scanned":  2,
+                                "source_files_scanned":  2,
+                                "client_source_files":  1,
+                                "server_source_files":  1,
+                                "text_files_scanned":  2,
+                                "text_bytes_scanned":  2148,
+                                "architecture":  {
+                                                     "client_source_files":  1,
+                                                     "server_source_files":  1,
+                                                     "server_components":  [
+                                                                               "server/quote-server.js"
+                                                                           ],
+                                                     "client_api_call_markers":  4,
+                                                     "server_authority_evidence":  true,
+                                                     "client_only_sensitive_logic":  false,
+                                                     "thin_client":  true
+                                                 },
+                                "findings_total":  1,
+                                "summary":  {
+                                                "critical":  0,
+                                                "high":  0,
+                                                "medium":  0,
+                                                "low":  0,
+                                                "info":  1,
+                                                "total":  1
+                                            },
+                                "findings_by_rule":  {
+                                                         "NREA-ARCHA-006":  1
+                                                     },
+                                "gate":  {
+                                             "fail_on":  "high",
+                                             "exit_code":  0
+                                         }
+                            },
+    "core_scan_insecure":  {
+                               "tool":  "nrea",
+                               "version":  "0.3.0",
+                               "profile":  "standard",
+                               "root_label":  "insecure",
+                               "files_scanned":  4,
+                               "total_bytes":  2696,
+                               "findings_total":  2,
+                               "summary":  {
+                                               "critical":  0,
+                                               "high":  0,
+                                               "medium":  0,
+                                               "low":  2,
+                                               "info":  0,
+                                               "total":  2
+                                           },
+                               "findings_by_rule":  {
+                                                        "NREA-INT-001":  1,
+                                                        "NREA-ARCH-001":  1
+                                                    },
+                               "exit_code":  0
+                           },
+    "dashboard":  {
+                      "path":  "benchmarks/results/architecture-demo-dashboard.html",
+                      "bytes":  28963,
+                      "source":  "core-scan-insecure.json"
+                  },
+    "temp_dirs_removed":  true
+}

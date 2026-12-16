@@ -873,11 +873,35 @@ function plainAttr(attrs, name) {
   return match ? match[1] : null;
 }
 
+function findTagAttrsLinear(text, tagName) {
+  const lower = text.toLowerCase();
+  const needle = "<" + tagName.toLowerCase();
+  let idx = 0;
+  while ((idx = lower.indexOf(needle, idx)) !== -1) {
+    const next = lower.charCodeAt(idx + needle.length);
+    const boundary =
+      Number.isNaN(next) ||
+      next === 62 ||
+      next === 47 ||
+      next === 32 ||
+      next === 9 ||
+      next === 10 ||
+      next === 13;
+    if (boundary) {
+      const end = text.indexOf(">", idx + needle.length);
+      if (end === -1) return null;
+      return text.slice(idx + needle.length, end);
+    }
+    idx += needle.length;
+  }
+  return null;
+}
+
 export function parsePlainManifest(text) {
-  const manifestMatch = text.match(/<manifest\b([^>]*)>/i);
-  if (!manifestMatch) throw new ManifestFormatError("plain-text manifest has no <manifest> element");
+  const manifestAttrs = findTagAttrsLinear(text, "manifest");
+  if (manifestAttrs === null) throw new ManifestFormatError("plain-text manifest has no <manifest> element");
   const result = {
-    package: plainAttr(manifestMatch[1], "package"),
+    package: plainAttr(manifestAttrs, "package"),
     debuggable: null,
     allow_backup: null,
     uses_cleartext_traffic: null,
@@ -887,20 +911,32 @@ export function parsePlainManifest(text) {
   if (result.package !== null) {
     result.package = String(result.package).replace(/[\x00-\x1f\x7f]/g, "?").slice(0, 255);
   }
-  const appMatch = text.match(/<application\b([^>]*)>/i);
-  if (appMatch) {
-    result.debuggable = coerceBoolean(plainAttr(appMatch[1], "debuggable"));
-    result.allow_backup = coerceBoolean(plainAttr(appMatch[1], "allowBackup"));
-    result.uses_cleartext_traffic = coerceBoolean(plainAttr(appMatch[1], "usesCleartextTraffic"));
+  const appAttrs = findTagAttrsLinear(text, "application");
+  if (appAttrs !== null) {
+    result.debuggable = coerceBoolean(plainAttr(appAttrs, "debuggable"));
+    result.allow_backup = coerceBoolean(plainAttr(appAttrs, "allowBackup"));
+    result.uses_cleartext_traffic = coerceBoolean(plainAttr(appAttrs, "usesCleartextTraffic"));
   }
-  const componentRe = /<(activity-alias|activity|service|receiver|provider)\b([^>]*)>/gi;
-  let match;
-  while ((match = componentRe.exec(text)) !== null) {
-    const attrs = match[2];
+  const components = new Set(["activity-alias", "activity", "service", "receiver", "provider"]);
+  let i = 0;
+  while (i < text.length) {
+    const lt = text.indexOf("<", i);
+    if (lt === -1) break;
+    let j = lt + 1;
+    while (j < text.length && /[A-Za-z0-9:_-]/.test(text[j])) j += 1;
+    const tag = text.slice(lt + 1, j).toLowerCase();
+    if (!components.has(tag)) {
+      i = lt + 1;
+      continue;
+    }
+    const end = text.indexOf(">", j);
+    if (end === -1) break;
+    const attrs = text.slice(j, end);
+    i = end + 1;
     if (coerceBoolean(plainAttr(attrs, "exported")) !== true) continue;
     if (result.exported_components.length < 64) {
       result.exported_components.push({
-        type: match[1].toLowerCase(),
+        type: tag,
         name: sanitizeComponentName(plainAttr(attrs, "name") ?? "(unnamed)")
       });
     } else {

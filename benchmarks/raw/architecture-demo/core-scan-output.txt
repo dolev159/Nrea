@@ -1,0 +1,1 @@
+scanned 4 files (2696 bytes) in 'insecure': 2 findings (critical 0, high 0, medium 0, low 2, info 0)

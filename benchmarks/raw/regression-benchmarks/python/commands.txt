@@ -1,0 +1,8 @@
+python fixtures/python-demo/build_fixture.py --out <WORK>/python-release
+nrea scan <WORK>/python-release --json scan-baseline.json
+python <WORK>/python-release/app.py --self-test
+nrea benchmark <WORK>/python-release --command "python <artifact>/app.py --self-test" --runs 10 --json benchmark-baseline.json
+nrea protect <WORK>/python-release --output <WORK>/python-protected --json protect.json
+nrea verify <WORK>/python-protected --json verify-protected.json
+nrea compare <WORK>/python-release <WORK>/python-protected --json compare-protected.json
+nrea benchmark <WORK>/python-protected --runs 10 --json benchmark-protected.json  # no --command: runtime entry removed

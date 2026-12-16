@@ -702,13 +702,44 @@ function decodeXmlEntities(text) {
     .replace(/&amp;/g, "&");
 }
 
+function stripXmlPrologLinear(text) {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const lt = text.indexOf("<", i);
+    if (lt === -1) {
+      out += text.slice(i);
+      break;
+    }
+    out += text.slice(i, lt);
+    if (text.startsWith("<!--", lt)) {
+      const end = text.indexOf("-->", lt + 4);
+      if (end === -1) break;
+      i = end + 3;
+      continue;
+    }
+    if (text.startsWith("<?", lt)) {
+      const end = text.indexOf("?>", lt + 2);
+      if (end === -1) break;
+      i = end + 2;
+      continue;
+    }
+    if (text.slice(lt, lt + 9).toLowerCase() === "<!doctype") {
+      const end = text.indexOf(">", lt + 9);
+      if (end === -1) break;
+      i = end + 1;
+      continue;
+    }
+    out += "<";
+    i = lt + 1;
+  }
+  return out;
+}
+
 export function parseXmlPlist(text) {
   if (typeof text !== "string") throw new PlistFormatError("XML plist is not text");
   if (text.length === 0) throw new PlistFormatError("XML plist is empty");
-  const cleaned = text
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<\?[\s\S]*?\?>/g, "")
-    .replace(/<!DOCTYPE[^>]*>/gi, "");
+  const cleaned = stripXmlPrologLinear(text);
   const start = cleaned.indexOf("<plist");
   const end = cleaned.lastIndexOf("</plist>");
   if (start < 0 || end < start) throw new PlistFormatError("XML plist root element not found");

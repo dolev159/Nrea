@@ -3,6 +3,7 @@ resolver = "2"
 members = [
   "crates/nrea-core",
   "crates/nrea-scan",
+  "crates/nrea-plan",
   "crates/nrea-integrity",
   "crates/nrea-protect",
   "crates/nrea-report",

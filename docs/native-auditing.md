@@ -1,25 +1,29 @@
-# Native binary auditing (PE/ELF)
+# Native binary auditing (PE/ELF/Mach-O)
 
-Status: **Supported** for read-only, bounded PE/ELF metadata auditing
-(verified on Windows 11 with first-party fixture binaries in
-`fixtures/native-audit-demo/`). **Unsupported**: Mach-O inspection (planned),
-disassembly, decompilation, unpacking, execution, and binary rewriting. NREA
-reports metadata-level debug exposure and adds integrity evidence; it never
-executes or modifies native binaries.
+Status: **Supported** for read-only, bounded PE/ELF/Mach-O metadata auditing
+(verified on Windows 11 with first-party synthetic/fixture binaries in
+`fixtures/native-audit-demo/` and `fixtures/macho-audit-demo/`). **Unsupported**:
+disassembly, decompilation, unpacking, execution, signing verification, and
+binary rewriting. Real macOS/iOS Mach-O binaries were not executed or
+validated on macOS/Xcode; Mach-O coverage is measured on deterministic
+synthetic fixtures only. NREA reports metadata-level debug exposure and adds
+integrity evidence; it never executes or modifies native binaries.
 
-This document describes what `nrea scan` checks in PE and ELF binaries, the
-exact parser bounds and fail-closed behavior, the findings, measured fixture
-results, honest limitations, and how to rebuild releases without native debug
-metadata. For build-level hardening measurements see
+This document describes what `nrea scan` checks in PE, ELF, and Mach-O
+binaries, the exact parser bounds and fail-closed behavior, the findings,
+measured fixture results, honest limitations, and how to rebuild releases
+without native debug metadata. For build-level hardening measurements see
 [`docs/native-hardening.md`](native-hardening.md).
 
 Parser bounds and fail-closed behavior (verified by
 `crates/nrea-scan/src/native.rs` unit tests and
 `crates/nrea-cli/tests/native_audit.rs`): native files up to 256 MiB, at most
 96 PE sections and 64 PE debug-directory entries, at most 4,096 ELF sections,
-4 MiB ELF section-name string table, 4 KiB CodeView/debuglink path reads, and
-strictly bounded header/section reads. Corrupt, empty, truncated, oversized,
-unsupported (Mach-O), or internally inconsistent native candidates mark the
+4 MiB ELF section-name string table, 4 KiB CodeView/debuglink path reads, at
+most 4,096 Mach-O load commands and 4,096 sections per image/slice, 4 MiB
+Mach-O load-command bytes per image/slice, at most 32 fat/universal slices,
+and strictly bounded header/section reads. Corrupt, empty, truncated,
+oversized, unsupported, or internally inconsistent native candidates mark the
 scan **incomplete** (`completeness.complete=false` plus limitations, notes,
 and capability detail) — never silently clean.
 
@@ -32,13 +36,14 @@ extension and whose magic bytes are then validated by the parser:
 
 - PE: `.exe`, `.dll`, `.sys`
 - ELF: `.so` (including versioned names such as `libdemo.so.1`), `.elf`, `.out`
-- Mach-O extensions (`.dylib`, `.macho`) are recognized as native candidates
-  but reported as **unsupported/planned** and mark the scan incomplete.
+- Mach-O: `.dylib`, `.macho`, `.bundle`, `.o` (thin 32/64-bit, little/big
+  endian, and fat/universal binaries; parser magic is still validated)
 
-Extensionless native executables (for example a Linux binary named `quote`)
-are not classified or parsed; this keeps arbitrary release files from being
-parsed by magic alone. Files with recognized extensions that do not start
-with `MZ` or ELF magic are reported as uninspectable native candidates
+Extensionless native executables (for example a Linux binary named `quote`, or
+a framework binary inside `Foo.framework/Foo`) are not classified or parsed;
+this keeps arbitrary release files from being parsed by magic alone. Files
+with recognized extensions that do not start with `MZ`, ELF magic, or a
+recognized Mach-O/fat magic are reported as uninspectable native candidates
 (`completeness.complete=false`), not silently skipped.
 
 ### Loose release-tree rules still apply
@@ -136,6 +141,65 @@ header table, bounded section-name string table, and bounded
    build identifier, not debug metadata). Stripped binaries that retain only
    dynamic symbols and a build ID produce zero native findings.
 
+### Inside Mach-O images
+
+NREA opens the file read-only and reads bounded Mach-O headers, bounded load
+commands, and inline section headers from the inspected load-command bytes;
+section contents, symbol names, string tables, and code-signature blobs are
+never read:
+
+1. **Magic and header**: thin Mach-O 32/64-bit little-endian or big-endian
+   (`MH_MAGIC`, `MH_CIGAM`, `MH_MAGIC_64`, `MH_CIGAM_64`) and fat/universal
+   (`FAT_MAGIC`, `FAT_CIGAM`, `FAT_MAGIC_64`, `FAT_CIGAM_64`). Header fields
+   `filetype`, `ncmds`, `sizeofcmds`, and `flags` are read with endianness
+   awareness. `filetype == 0` is rejected; unknown filetypes above the known
+   range mark the audit incomplete with a note. The header must fit in the
+   slice/file, and `header_size + sizeofcmds` must lie within the slice/file;
+   otherwise the candidate fails closed with an inspection error.
+2. **Load commands**: up to 4,096 commands per image/slice; at most 4 MiB of
+   load-command bytes are read. Every command must declare `cmdsize >= 8`,
+   be a multiple of 4, fit within the declared `sizeofcmds`, and fit within
+   the inspected command bytes. Invalid command sizes or gaps mark the audit
+   incomplete (with a note) and stop command inspection; bounds hits mark the
+   audit truncated and incomplete. Commands other than the ones below are
+   ignored and their payloads are never echoed.
+3. **Segments and sections**: `LC_SEGMENT` and `LC_SEGMENT_64` segment
+   `fileoff + filesize` ranges must lie within the slice/file. Up to 4,096
+   sections are inspected per image/slice; declared sections must fit in the
+   segment command. Section names (and segment names) are sanitized before
+   they appear in notes or evidence. Every non-zerofill section with non-zero
+   size must have `offset + size` within the slice/file;
+   `S_ZEROFILL`, `S_GB_ZEROFILL`, and `S_THREAD_LOCAL_ZEROFILL` sections are
+   exempt from file-range checks.
+4. **Debug sections**: a section in a `__DWARF` segment (or whose section
+   segment field is `__DWARF`) or whose name starts with `__debug`,
+   `__zdebug`, `.debug`, or `.zdebug` (or is `__DWARF`) produces
+   `NREA-NATIVE-001` with sanitized section names (up to 8) and total declared
+   bytes. Section contents are not read.
+5. **Symbol table (`LC_SYMTAB`)**: `symoff`, `nsyms`, `stroff`, and `strsize`
+   are read. `symoff + nsyms * nlist_size` (16 bytes per entry for 64-bit,
+   12 bytes for 32-bit) and `stroff + strsize` are validated against the
+   slice/file length. A non-zero `nsyms` produces `NREA-NATIVE-005` with the
+   symbol count, table byte size, bytes-per-entry, and string-table size;
+   symbol names are not read. `LC_SYMTAB` with zero symbols and normal
+   dynamic-linking commands (`LC_DYSYMTAB`) are not flagged.
+6. **Info-only commands**: `LC_UUID` sets the audit `build_id` flag and
+   `LC_CODE_SIGNATURE` sets `has_code_signature`; both are range-checked but
+   do **not** produce findings. Code signatures are not parsed or verified,
+   and signature blobs are never read.
+7. **Fat/universal binaries**: the fat header and architecture table are
+   bounded (at most 32 slices inspected; table must fit the file). Each
+   slice must start with a thin Mach-O magic (nested fat slices are not
+   inspected and mark the audit incomplete), must lie within the file, and
+   must not overlap the fat header table. Each slice is parsed with the same
+   bounds as a thin image; slice notes are prefixed with the slice index.
+   Findings are aggregated per rule across slices, with evidence stating
+   `Mach-O universal binary (N slice(s))`; `fat_slices` records the number of
+   inspected slices. Bad slices mark the audit incomplete while findings from
+   other inspected slices survive.
+8. **No rewriting or execution**: Mach-O binaries are never executed,
+   disassembled, decompiled, bitcode-analyzed, signed, or rewritten.
+
 ## Findings
 
 All native findings use category `debug-symbol-exposure`, origin
@@ -144,17 +208,25 @@ All native findings use category `debug-symbol-exposure`, origin
 
 | Rule | Severity | Format | What triggers it | Evidence |
 | --- | --- | --- | --- | --- |
-| `NREA-NATIVE-001` | Medium | PE, ELF | Debug sections present (`.debug*`, `.zdebug*`, `.stab`, `.stabstr`, `.pdb`). | Count, total bytes, up to 8 sanitized section names. |
+| `NREA-NATIVE-001` | Medium | PE, ELF, Mach-O | Debug sections present: PE/ELF `.debug*`, `.zdebug*`, `.stab`, `.stabstr`, `.pdb`; Mach-O `__DWARF` segment or `__debug*`/`__zdebug*`/`.debug*`/`.zdebug*` section names. | Count, total bytes, up to 8 sanitized section names. |
 | `NREA-NATIVE-002` | High | PE, ELF | PE debug directory CodeView (`RSDS`/`NB10`) PDB reference, or ELF `.gnu_debuglink` reference. | Reference count, sanitized basename(s), redaction note; directory components are never echoed. |
 | `NREA-NATIVE-003` | Medium | PE | Non-zero COFF symbol table pointer and symbol count. | Declared symbol count and table byte size; no symbol names read. |
 | `NREA-NATIVE-004` | Medium | ELF | `.symtab` section with non-zero size. | Symbol entry count, `.symtab` bytes, `.strtab` bytes when present; no symbol names read. |
+| `NREA-NATIVE-005` | Medium | Mach-O | `LC_SYMTAB` with non-zero `nsyms` (unstripped symbols). | Declared symbol count, table bytes, bytes per entry (16 for 64-bit / 12 for 32-bit), string-table bytes; no symbol names read. |
+
+Mach-O findings are Medium (there is no Mach-O equivalent of an embedded PDB
+or `.gnu_debuglink` reference, so `NREA-NATIVE-002` is not emitted). The
+default `standard` profile fails the gate on High findings, so Mach-O findings
+are reported but the default scan/protect exit code stays 0; use
+`--fail-on medium` or the `hardened` profile when Medium findings should gate.
 
 Report details:
 
 - A capability entry with id `native-binary-metadata`, status `supported`, is
   always present. When no native candidates are present its detail says so;
-  otherwise it reports inspected PE/ELF counts, how many binaries could not
-  be inspected, and the native finding count, and notes when bounds or
+  otherwise it reports inspected PE/ELF/Mach-O counts (the Mach-O count is
+  shown when Mach-O binaries were inspected), how many binaries could not be
+  inspected, and the native finding count, and notes when bounds or
   inconsistent metadata made native results incomplete.
 - Findings are sorted deterministically (severity, path, rule id, id) with all
   other NREA findings. Policy `scan.ignore_globs` applies to native findings
@@ -182,24 +254,33 @@ new dependencies).
 | ELF section header entry size | 40/64..=256 bytes | Rejected as malformed; scan incomplete. |
 | ELF section-name string table | 4 MiB | Bounded prefix read; audit marked truncated and incomplete. |
 | ELF `.gnu_debuglink` read | 4,096 bytes | Bounded read; oversized section marks the audit truncated and incomplete. |
+| Mach-O load commands | 4,096 per image/slice | First 4,096 inspected; audit marked truncated and incomplete. |
+| Mach-O sections | 4,096 per image/slice | First 4,096 inspected; audit marked truncated and incomplete. |
+| Mach-O load-command bytes | 4 MiB per image/slice | Bounded prefix read; audit marked truncated and incomplete. |
+| Mach-O fat/universal slices | 32 | First 32 inspected; audit marked truncated and incomplete. |
+| Mach-O file size | 256 MiB | Shared native file-size cap; rejected as uninspectable, scan incomplete. |
 
 Additional fail-closed rules:
 
-- Top-level structural failures (empty file, unrecognized magic, Mach-O,
-  truncated headers/section tables, unsupported PE optional-header magic,
-  unsupported ELF class/endianness/version, out-of-range ELF section-name
-  table index) return an inspection error: the scan records a per-file
-  `completeness.notes` entry (`Native binary '<path>' could not be inspected:
-  ...`), increments the failure count in the `native-binary-metadata`
-  capability, adds a limitation, and sets `completeness.complete = false`.
-  No findings are invented for that file.
+- Top-level structural failures (empty file, unrecognized magic, truncated
+  headers/section tables, unsupported PE optional-header magic, unsupported
+  ELF class/endianness/version, out-of-range ELF section-name table index,
+  truncated Mach-O header/load-command range, Mach-O filetype 0, malformed or
+  truncated fat Mach-O header/architecture table) return an inspection error:
+  the scan records a per-file `completeness.notes` entry (`Native binary
+  '<path>' could not be inspected: ...`), increments the failure count in the
+  `native-binary-metadata` capability, adds a limitation, and sets
+  `completeness.complete = false`. No findings are invented for that file.
 - Inconsistent metadata inside an otherwise parseable image (PE debug
   directory RVA unmapped, malformed/unknown CodeView record, zero-sized
   CodeView entry, empty PDB path, out-of-range section raw data or COFF
   symbol table, ELF section data out of bounds, missing/out-of-range section
-  names, empty/unterminated `.gnu_debuglink`) sets `incomplete` and adds
-  per-file notes, while findings from other metadata in the same binary
-  survive. Bounds hits set `truncated` as well.
+  names, empty/unterminated `.gnu_debuglink`, Mach-O invalid command size or
+  declared-size gap, out-of-bounds segment/section/symbol/string/signature
+  ranges, unrecognized Mach-O filetype, fat slice out of range/overlapping
+  the fat table/nested fat) sets `incomplete` and adds per-file notes, while
+  findings from other metadata in the same binary survive. Bounds hits set
+  `truncated` as well.
 - All reads use bounded `seek` + `read_exact` with checked offset arithmetic
   and size caps; the parser never allocates based on unbounded declared
   lengths. Malformed and mutated inputs are covered by unit tests and must
@@ -269,35 +350,83 @@ GCC 13 Ubuntu 24.04 defaults also recorded in `docs/native-hardening.md`).
 | `nrea scan protected-stripped` | 4 files, 157,156 bytes; 0 findings. |
 | `nrea compare baseline stripped` | 4 -> 2 files, 544,288 -> 155,272 bytes (delta −389,016); findings 6 -> 1 (resolved 5, remaining 1); exit 0. |
 
+### Mach-O fixture measurements (MEASURED)
+
+Mach-O measurements use deterministic first-party synthetic binaries generated
+by `fixtures/macho-audit-demo/build.py` (Python 3.12.10; no compiler, Xcode,
+macOS, or real Mach-O binary involved) and `nrea 0.3.0`. Sizes and SHA-256
+hashes are recorded in `benchmarks/raw/macho-audit-demo/build-info.json`;
+scan/protect/verify/compare evidence is under
+`benchmarks/raw/macho-audit-demo/` and rendered to
+`benchmarks/results/macho-audit-demo-dashboard.html`.
+
+| Fixture binary | Bytes | Format | Debug sections | Symbol table / info-only | Native findings |
+| --- | ---: | --- | ---: | --- | --- |
+| `release/baseline/macho/native-audit-debug.macho` | 960 | Mach-O 64-bit LE executable | 3 (224 bytes: `__debug_info`, `__debug_line`, `__debug_abbrev`) | `LC_SYMTAB` 3 symbols (48 bytes; 48-byte string table); `LC_UUID`, `LC_CODE_SIGNATURE` info-only | `NREA-NATIVE-001` Medium, `NREA-NATIVE-005` Medium |
+| `release/baseline/macho/native-audit-symbols.macho` | 496 | Mach-O 64-bit LE executable | 0 | `LC_SYMTAB` 2 symbols (32 bytes; 32-byte string table); `LC_UUID` info-only | `NREA-NATIVE-005` Medium |
+| `release/baseline/macho/native-audit-debug.dylib` | 544 | Mach-O 64-bit LE dylib | 1 (64 bytes: `__debug_info`) | `LC_SYMTAB` 1 symbol (16 bytes; 16-byte string table); `LC_UUID`, `LC_CODE_SIGNATURE` info-only | `NREA-NATIVE-001` Medium, `NREA-NATIVE-005` Medium |
+| `release/baseline/macho/native-audit-fat.macho` | 8,656 | Fat/universal Mach-O (2 slices: debug+symbols x86_64, clean arm64) | 1 (96 bytes in debug slice) | `LC_SYMTAB` 2 symbols (32 bytes; 24-byte string table) in debug slice; `LC_UUID`, `LC_CODE_SIGNATURE` info-only | `NREA-NATIVE-001` Medium, `NREA-NATIVE-005` Medium (aggregated) |
+| `release/stripped/macho/native-audit-stripped.macho` | 496 | Mach-O 64-bit LE executable | 0 | no `LC_SYMTAB`; `LC_UUID`, `LC_CODE_SIGNATURE` info-only | none |
+| `release/stripped/macho/native-audit-stripped.dylib` | 288 | Mach-O 64-bit LE dylib | 0 | no `LC_SYMTAB`; `LC_UUID`, `LC_CODE_SIGNATURE` info-only | none |
+| `release/synthetic/native-audit-object.o` | 564 | Mach-O 32-bit BE object (`MH_OBJECT`) | 2 (60 bytes: `__debug_info`, `__debug_line`) | `LC_SYMTAB` 4 symbols (48 bytes at 12 bytes/entry; 64-byte string table) | `NREA-NATIVE-001` Medium, `NREA-NATIVE-005` Medium |
+| `release/synthetic/native-audit-bundle.bundle` | 424 | Mach-O 64-bit LE bundle (`MH_BUNDLE`) | 1 (24 bytes: `__debug_line`) | no `LC_SYMTAB`; `LC_UUID` info-only | `NREA-NATIVE-001` Medium |
+
+| Step | Result |
+| --- | --- |
+| Fixture self-test (`fixtures/macho-audit-demo/self-test.py`) | `macho-audit-demo self-test: 10/10 checks passed` (presence, magic/header/load-command bounds, debug sections, `LC_SYMTAB` counts, fat slices, info-only commands, clean paths). |
+| `nrea scan release/baseline` | 4 files, 10,656 bytes; 8 findings total: high 0, medium 7, low 1 (missing manifest); 7 native findings (`NREA-NATIVE-001` x3, `NREA-NATIVE-005` x4); exit 0; `completeness.complete=true`; capability: `Inspected 4 native binary/binaries (0 PE, 0 ELF, 4 Mach-O; 0 could not be inspected) with 7 native metadata finding(s)`. |
+| `nrea scan release/stripped` | 2 files, 784 bytes; 1 finding total: low 1 (missing manifest); 0 native findings; exit 0; `completeness.complete=true`; capability: `Inspected 2 native binary/binaries (0 PE, 0 ELF, 2 Mach-O; 0 could not be inspected) with 0 native metadata finding(s)`. |
+| `nrea scan release/synthetic` | 2 files, 988 bytes; 4 findings total: medium 3, low 1; 3 native findings (`001` x2, `005` x1); exit 0; `completeness.complete=true`; capability reports 2 Mach-O, 3 native findings. |
+| `nrea protect release/baseline` | Copied 4 files (10,656 bytes), removed 0, archived 0, manifest written; findings 8 -> 7 (medium 7; missing-manifest low cleared; 7 native findings remain); exit 0 (Medium findings do not trip the default High gate). Mach-O bytes unchanged. |
+| `nrea verify protected-baseline` | OK: expected 4, verified 4, missing 0, modified 0, unexpected 0; integrity-only (no signature). |
+| `nrea scan protected-baseline` | 6 files (includes manifest/actions metadata), 13,070 bytes; 7 findings (medium 7), all `NREA-NATIVE-*`; `completeness.complete=true`. |
+| `nrea protect release/stripped` | Copied 2 files (784 bytes), removed 0, archived 0, manifest written; findings 1 -> 0; exit 0. |
+| `nrea verify protected-stripped` | OK: expected 2, verified 2; integrity-only. |
+| `nrea scan protected-stripped` | 4 files, 2,663 bytes; 0 findings. |
+| `nrea compare baseline stripped` | 4 -> 2 files, 10,656 -> 784 bytes (delta −9,872); findings 8 -> 1 (resolved 7, remaining 1); exit 0. |
+
 ### Test coverage
 
-- `crates/nrea-scan/src/native.rs`: **15** unit tests covering candidate
-  extension classification, debug-path sanitization/redaction, synthetic PE32
-  and PE32+ with RSDS/NB10 CodeView records, debug sections, COFF symbol
-  table, clean PE, bad debug-directory range, section cap, corrupt/truncated
-  and mutated PE inputs, synthetic ELF64 debug/stripped/ELF32 big-endian
-  inputs, ELF section cap, corrupt/unsupported ELF inputs, Mach-O rejection,
-  oversized/empty files. All 15 pass; all 57 `nrea-scan` unit tests pass.
-- `crates/nrea-cli/tests/native_audit.rs`: **5** integration tests using the
-  committed fixture: baseline vs stripped scans, synthetic PE findings and
-  path redaction, protect/verify byte-preservation and honest remaining
-  findings, corrupt/unsupported candidates marking the scan incomplete, and
-  corrupt-next-to-valid keeping valid findings. All 5 pass.
-- Full workspace verification in an isolated target directory:
-  `cargo test --workspace` passed 189 tests across 29 suites with 0 failures;
-  `cargo clippy -p nrea-scan -p nrea-cli --all-targets -- -D warnings` and
-  `cargo fmt --all -- --check` passed.
-- Fixture binaries are committed; tests and the e2e script require no
-  compiler or WSL. Rebuilding fixtures requires MSVC Build Tools and WSL
-  `gcc`/`binutils` (documented in `fixtures/native-audit-demo/README.md`).
+- `crates/nrea-scan/src/native.rs`: **21** unit tests covering candidate
+  extension classification (including `.macho`, `.bundle`, `.o`), debug-path
+  sanitization/redaction, synthetic PE32 and PE32+ with RSDS/NB10 CodeView
+  records, debug sections, COFF symbol table, clean PE, bad debug-directory
+  range, section cap, corrupt/truncated and mutated PE inputs, synthetic ELF64
+  debug/stripped/ELF32 big-endian inputs, ELF section cap, corrupt/unsupported
+  ELF inputs, Mach-O 64-bit LE debug sections + `LC_SYMTAB`, clean stripped
+  Mach-O with info-only `LC_UUID`/`LC_CODE_SIGNATURE`, Mach-O 32-bit big-endian
+  object parsing, fat/universal 32/64 handling, Mach-O load-command/section
+  caps, malformed/truncated Mach-O and fat errors, out-of-bounds
+  section/symbol ranges, name sanitization and zerofill sections, Mach-O
+  truncation/mutation fuzzing without panics, and oversized/empty files. All
+  21 pass; all 63 `nrea-scan` unit tests pass.
+- `crates/nrea-cli/tests/native_audit.rs`: **9** integration tests using the
+  committed fixtures: PE/ELF baseline vs stripped scans, synthetic PE findings
+  and path redaction, protect/verify byte-preservation and honest remaining
+  findings, corrupt/unsupported candidates marking the scan incomplete,
+  corrupt-next-to-valid keeping valid findings, Mach-O baseline vs stripped
+  scans, Mach-O synthetic object/bundle fixtures, corrupt/truncated/fat Mach-O
+  candidates marking the scan incomplete, and Mach-O protect/verify
+  byte-preservation. All 9 pass.
+- Full workspace verification: `cargo test --workspace` passed 218 tests
+  across 23 test suites with 0 failures; `cargo clippy --workspace
+  --all-targets -- -D warnings` and `cargo fmt --all -- --check` passed.
+- Fixture binaries are committed; tests and the e2e scripts require no
+  compiler, WSL, or Xcode. Rebuilding PE/ELF fixtures requires MSVC Build
+  Tools and WSL `gcc`/`binutils` (documented in
+  `fixtures/native-audit-demo/README.md`); rebuilding Mach-O fixtures requires
+  only Python 3 (documented in `fixtures/macho-audit-demo/README.md`).
 
 ## Recommended release settings
 
 1. Build release native binaries without debug information: for GCC/Clang
    use `-O2 -s` (or `strip --strip-debug`/`strip --strip-all` on a copy),
    for MSVC omit `/Zi` and `/DEBUG` in release links and keep PDBs in a
-   private symbol store, and for Rust verify the linked PE/ELF with
-   `nrea scan` after changing `-C debuginfo`/`-C strip` flags. See
+   private symbol store, for Xcode/Clang Mach-O keep dSYMs private and strip
+   debug/symbol metadata from the shipped binary (`strip -S`/`strip -x` or
+   equivalent release settings; verify the actual binary with `nrea scan`),
+   and for Rust verify the linked PE/ELF/Mach-O with `nrea scan` after
+   changing `-C debuginfo`/`-C strip` flags. See
    [`docs/native-hardening.md`](native-hardening.md) for measured flags
    (visibility, stack protector, fortify, LTO, RELRO/NOW) and their limits.
 2. Do not ship `.pdb`, `.debug`, `.sym`, `.dbg` files or separate debug
@@ -312,9 +441,11 @@ GCC 13 Ubuntu 24.04 defaults also recorded in `docs/native-hardening.md`).
 ## Honest limitations
 
 - **Metadata/section-level only.** NREA parses headers, section tables, PE
-  debug-directory CodeView records, ELF `.gnu_debuglink`, and section
-  presence/sizes. It does not disassemble, decompile, disassemble DWARF, read
-  symbol names, or analyze code, strings, relocations, or exported names.
+  debug-directory CodeView records, ELF `.gnu_debuglink`, Mach-O load
+  commands/section headers/`LC_SYMTAB` counts, and section presence/sizes. It
+  does not disassemble, decompile, parse DWARF or bitcode, read symbol names,
+  verify code signatures, or analyze code, strings, relocations, or exported
+  names.
 - **Not protection.** Native findings describe observable debug exposure;
   fixing them raises reverse-engineering effort but does not protect code.
   Stripped binaries remain executable and fully analyzable; disassembly,
@@ -326,14 +457,27 @@ GCC 13 Ubuntu 24.04 defaults also recorded in `docs/native-hardening.md`).
   be reported as incomplete/uninspectable rather than unpacked. NREA does
   not detect or unpack packers.
 - **Heuristics and supported formats.** Debug section detection is by
-  section name (`.debug*`, `.zdebug*`, `.stab*`, `.pdb`). PE CodeView records
-  support `RSDS` and `NB10`; unknown CodeView signatures mark the audit
-  incomplete rather than guessing. ELF requires a section header table;
-  binaries with section headers stripped entirely are reported incomplete.
-  Mach-O is not parsed (planned/unsupported). Extensionless native
-  executables are not classified. PE exports, Rich header, and managed .NET
+  section/segment name (PE/ELF `.debug*`, `.zdebug*`, `.stab*`, `.pdb`;
+  Mach-O `__DWARF` segment or `__debug*`/`__zdebug*`/`.debug*`/`.zdebug*`
+  section names). PE CodeView records support `RSDS` and `NB10`; unknown
+  CodeView signatures mark the audit incomplete rather than guessing. ELF
+  requires a section header table; binaries with section headers stripped
+  entirely are reported incomplete. Mach-O `LC_UUID` and `LC_CODE_SIGNATURE`
+  are info-only (code signatures are not verified); `LC_DYSYMTAB` is not
+  flagged; fat/universal binaries are inspected slice-by-slice up to the
+  slice cap, while nested fat slices are reported incomplete. Mach-O
+  coverage is on deterministic synthetic fixtures; real macOS/iOS Mach-O
+  binaries were not executed or validated on macOS/Xcode. Extensionless
+  native executables (including framework binaries named without an
+  extension) are not classified. PE exports, Rich header, and managed .NET
   IL metadata are not inspected; .NET PE assemblies are parsed only as PE
   metadata and may report CodeView PDB references or debug sections.
+- **Mach-O findings are Medium.** There is no Mach-O embedded-debug-path
+  rule equivalent to PE CodeView or ELF `.gnu_debuglink`, so Mach-O findings
+  are `NREA-NATIVE-001`/`NREA-NATIVE-005` (Medium). The default `standard`
+  profile fails on High findings, so Medium Mach-O findings are reported but
+  do not fail the default gate; use `--fail-on medium` or the `hardened`
+  profile to gate on them.
 - **External debug files are not followed.** `.gnu_debuglink`/PDB references
   are reported by sanitized basename only; NREA never resolves or opens the
   referenced file.
@@ -356,12 +500,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File fixtures/native-audit-demo/s
 powershell -NoProfile -ExecutionPolicy Bypass -File fixtures/native-audit-demo/build.ps1 `
   -ReportPath benchmarks/raw/native-audit-demo/build-info.json
 
-# Unit and integration tests (no compiler/WSL required; committed fixtures)
+# Unit and integration tests (no compiler/WSL/Xcode required; committed fixtures)
 cargo test -p nrea-scan native::
 cargo test -p nrea-cli --test native_audit
 
-# Full end-to-end evidence and dashboard
+# Full end-to-end evidence and dashboard (PE/ELF)
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/native-audit-e2e.ps1
+
+# Mach-O fixture self-test, deterministic rebuild, tests, and e2e dashboard
+python fixtures/macho-audit-demo/self-test.py
+python fixtures/macho-audit-demo/build.py --report benchmarks/raw/macho-audit-demo/build-info.json
+cargo test -p nrea-scan native::tests::macho
+cargo test -p nrea-cli --test native_audit macho_
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/macho-audit-e2e.ps1
 ```
 
 On Linux/WSL the ELF fixture self-test can also be run with:
@@ -389,6 +540,12 @@ repository absolute path.
   leakage, and optionally writes `build-info.json`.
 - `fixtures/native-audit-demo/self-test.ps1` and `self-test.sh`: functional
   self-tests for the committed fixture binaries.
+- `fixtures/macho-audit-demo/`: `build.py` (deterministic synthetic Mach-O
+  builder), `self-test.py` (magic/load-command/debug/symbol/clean-path
+  checks), `README.md`, and eight committed synthetic binaries under
+  `release/baseline/macho/`, `release/stripped/macho/`, and
+  `release/synthetic/` (Mach-O 64-bit LE, Mach-O 32-bit BE, and
+  fat/universal; `.macho`, `.dylib`, `.bundle`, `.o`).
 - `benchmarks/raw/native-audit-demo/`: `build-info.json`, `summary.json`,
   `fixture-self-test.txt`, `scan-{baseline,stripped,synthetic}.json`,
   `scan-protected-{baseline,stripped}.json`,
@@ -396,13 +553,22 @@ repository absolute path.
   `compare-baseline-stripped.json`.
 - `benchmarks/results/native-audit-demo-dashboard.html`: dashboard generated
   by `nrea report`.
+- `benchmarks/raw/macho-audit-demo/`: `build-info.json`, `summary.json`,
+  `fixture-self-test.txt`, `scan-{baseline,stripped,synthetic}.json`,
+  `scan-protected-{baseline,stripped}.json`,
+  `protect-{baseline,stripped}.json`, `verify-{baseline,stripped}.json`, and
+  `compare-baseline-stripped.json`.
+- `benchmarks/results/macho-audit-demo-dashboard.html`: Mach-O dashboard
+  generated by `nrea report` via `scripts/macho-audit-e2e.ps1`.
 
 ## Toolchain and license
 
 The fixture source and generated binaries are first-party synthetic artifacts
 released under the repository's MIT license. Build toolchains are used only
-to compile the fixtures and are not vendored or redistributed: MSVC Build
-Tools (`cl.exe` 19.44.35230, PE fixtures built with `/MT` static CRT) and GCC
-13.3.0 / GNU binutils 2.42 (ELF fixtures). No third-party source code is
-included in the fixture, and no real secrets, credentials, customer data, or
-personal paths are present.
+to compile or generate the fixtures and are not vendored or redistributed:
+MSVC Build Tools (`cl.exe` 19.44.35230, PE fixtures built with `/MT` static
+CRT), GCC 13.3.0 / GNU binutils 2.42 (ELF fixtures), and Python 3.12.10
+(`fixtures/macho-audit-demo/build.py`, deterministic synthetic Mach-O bytes;
+no external compiler, Xcode, or real Mach-O binary). No third-party source
+code is included in the fixtures, and no real secrets, credentials, customer
+data, or personal paths are present.

@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.3.0"
+  },
+  "generated_utc": "2026-12-16T16:23:21Z",
+  "source_label": "release",
+  "output_label": "dotnet-protected",
+  "profile": "standard",
+  "dry_run": false,
+  "actions": [
+    {
+      "id": "archive:Nrea.Demo.pdb",
+      "kind": "archive",
+      "path": "Nrea.Demo.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "dotnet-protected-private/Nrea.Demo.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 12772 bytes outside public output]"
+    },
+    {
+      "id": "archive:proprietary-rules.dat",
+      "kind": "archive",
+      "path": "proprietary-rules.dat",
+      "status": "applied",
+      "purpose": "Archive policy-classified sensitive assets outside the public release",
+      "reversible": true,
+      "destination": "dotnet-protected-private/proprietary-rules.dat",
+      "detail": "Triggered by NREA-ASSET-001 (medium) — Sensitive assets should be delivered through authenticated access control, not shipped publicly. Verify the app still runs without this asset. [archived 499 bytes outside public output]"
+    },
+    {
+      "id": "remove:config/appsettings.Development.json",
+      "kind": "remove",
+      "path": "config/appsettings.Development.json",
+      "status": "applied",
+      "purpose": "Remove development configuration from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-CFG-001 (high) — Ship only production configuration; dev configs are excluded from the staged release. [removed from staged release]"
+    },
+    {
+      "id": "remove:docs/dev-notes.md",
+      "kind": "remove",
+      "path": "docs/dev-notes.md",
+      "status": "applied",
+      "purpose": "Remove internal documentation from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-DOC-001 (medium) — Internal design/developer notes stay in the private repository. [removed from staged release]"
+    },
+    {
+      "id": "write_manifest:nrea-manifest.json",
+      "kind": "write_manifest",
+      "path": "nrea-manifest.json",
+      "status": "applied",
+      "purpose": "Write deterministic SHA-256 manifest for the staged release",
+      "reversible": true,
+      "destination": "nrea-manifest.json",
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [4 files]"
+    }
+  ],
+  "files_copied": 4,
+  "files_removed": 2,
+  "files_archived": 2,
+  "bytes_copied": 175462,
+  "before_findings": {
+    "critical": 0,
+    "high": 3,
+    "medium": 3,
+    "low": 3,
+    "info": 0,
+    "total": 9
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 2
+  },
+  "manifest_written": true,
+  "manifest_signed": false,
+  "private_archive_dir": "dotnet-protected-private",
+  "rollback": "Original artifact is unchanged. To roll back, discard the staged output and re-run protect from the original artifact.",
+  "notes": [
+    "Original source artifact is never modified; rollback is simply re-running from the original artifact.",
+    "Archived files are written outside the public output directory.",
+    "2 medium-or-higher findings remain in the staged release (for example embedded secrets in runtime files or sensitive architecture). Review the after-scan report; NREA does not auto-rewrite binary logic."
+  ]
+}

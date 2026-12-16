@@ -133,6 +133,24 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   10/12 at 32768 tokens (budget-limited at 16k); strong2 0/12 strict but 6/7 completed wrong
   answers were numerically/structurally correct with lowercase currency / `same` vs `none`;
   F3/F4 unresolved, 65536 not tested.
+- v0.3.0 release assets verified live (`scripts/verify-release.ps1`/`.sh`: 6 assets, SHA-256 MATCH,
+  Windows/Linux smoke `nrea 0.3.0`).
+
+### 2026-12-16 — Protection R&D cycle 7 (branch feat/protection-cycle7) + Firecrawl deep research
+- Cycle 6 merged to `main` (`18a1b5b`, CI green): native PE/ELF metadata auditing, Android APK,
+  iOS IPA, Python, Web Shield adapters, chunked streaming AES-256-GCM asset encryption, AI Shield
+  failure classes/summarizer, QA `verify-all` and `verify-release` tooling, 63-source literature
+  review.
+- Cycle 7: Mach-O metadata auditing (thin/fat, 21 unit + 9 integration tests, synthetic fixtures);
+  `nrea plan` policy protection planner (new crate + CLI + schema + 19 tests); Secure Architecture
+  analyzer adapter (13+9 tests); regression benchmark suite (6 scenarios/18 variants/170 runs);
+  multi-model AI Shield research (explicit models HTTP 403; 12 `auto` runs, $0.48150577); security
+  review round 7 + fixes (verify-release pre-checksum execution gate, native overflow, linear
+  Android/iOS/Web scanners, defensive AI response parsing, docs/QA/BOM fixes).
+- Firecrawl connected and used for deep research (`docs/research/firecrawl-deep-research.md`):
+  verified 2026 LLM RE papers (up to 91.7% reconstruction with decompiler MCP; 78.8% with
+  virtualization), competitor notes (Obfuz/BitMono/DexGuard/iXGuard/BLA), platform gaps
+  (Electron fuses, Android DEX debug info, Unreal IoStore) and prioritized next actions.
 
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.

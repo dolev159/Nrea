@@ -1,0 +1,467 @@
+{
+    "schema_version":  "1.0",
+    "generated_utc":  "2026-12-16T16:26:12Z",
+    "endpoint":  "https://api.fireworks.ai/inference/v1/models",
+    "status":  "ok",
+    "count":  62,
+    "selected":  [
+                     {
+                         "key":  "auto",
+                         "requested_model":  "auto",
+                         "label":  "auto (control route)",
+                         "listed":  true
+                     },
+                     {
+                         "key":  "glm-flash",
+                         "requested_model":  "accounts/fireworks/models/glm-5p3-flash",
+                         "label":  "GLM-5.3 Flash",
+                         "listed":  true
+                     },
+                     {
+                         "key":  "minimax-flash",
+                         "requested_model":  "accounts/fireworks/models/minimax-m3p1-flash",
+                         "label":  "MiniMax M3.1 Flash",
+                         "listed":  true
+                     }
+                 ],
+    "models":  [
+                   {
+                       "id":  "accounts/fireworks/routers/spot-deepseek-v4-flash",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/deepseek-v4p1-flash",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-us-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/deepseek-v4p1-flash-1017",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-us-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1214-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/ember-1",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/ember-1-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p2-fast",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/glm-5p3",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-fast",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-flex",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-flex-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-us-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/glm-5p3-flash",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-flash-flex",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-flash-flex-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-flash-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/glm-5p3-flash-us-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/gpt-oss-120b",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  131072
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/hy4-flash",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  524288
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/hy4-flash-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  524288
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/inkling",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/inkling-2-mini",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/inkling-2-mini-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/inkling-2-small",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/kimi-k3",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/kimi-k3-fast",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/kimi-k3-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/kimi-k3-us-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/kimi-k3p1-pro",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/kimi-k3p1-pro-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/kimi-k3p1-pro-us-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/kimi-k3p1-pro-ultrafast",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/minimax-m3",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  512000
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/minimax-m3p1-flash",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/muse-spark-open",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/muse-spark-open-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  1048576
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/nemotron-3-ultra-nvfp4",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  262144
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/nemotron-3-ultra-nvfp4-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  262144
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  262144
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/nemotron-lightning-3p5-30b-a3b-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  262144
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/qwen3-embedding-8b",
+                       "owned_by":  "fireworks",
+                       "kind":  "EMBEDDING_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  40960
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/qwen3p8-max",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  null
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/qwen3-reranker-8b",
+                       "owned_by":  "fireworks",
+                       "kind":  "EMBEDDING_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  40960
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/qwen4-max",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  262144
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/qwen4-max-spot",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  262144
+                   },
+                   {
+                       "id":  "accounts/fireworks/routers/rune",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  262144
+                   },
+                   {
+                       "id":  "auto",
+                       "owned_by":  "fireworks",
+                       "kind":  "ROUTER",
+                       "supports_chat":  true,
+                       "context_length":  null
+                   },
+                   {
+                       "id":  "firerouter/auto",
+                       "owned_by":  "fireworks",
+                       "kind":  "ROUTER",
+                       "supports_chat":  true,
+                       "context_length":  null
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/rune",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  false,
+                       "context_length":  262144
+                   },
+                   {
+                       "id":  "accounts/fireworks/models/qwen3p8-2p4t-a95b",
+                       "owned_by":  "fireworks",
+                       "kind":  "HF_BASE_MODEL",
+                       "supports_chat":  true,
+                       "context_length":  262144
+                   }
+               ],
+    "notes":  [
+                  "Model IDs are read from the provider-compatible /v1/models endpoint; the API key is never written.",
+                  "Explicit candidate models are used only when present in this list; auto is always allowed."
+              ]
+}

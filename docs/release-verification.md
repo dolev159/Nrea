@@ -12,7 +12,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 
 ## What the scripts verify
 
-1. **Release metadata** - fetches the release for the requested tag (default `v0.2.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
+1. **Release metadata** - fetches the release for the requested tag (default `v0.3.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
 2. **Asset set** - requires all six expected assets to be present with nonzero metadata size:
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`
@@ -48,19 +48,19 @@ The script prints a summary table (asset, bytes, SHA-256 status, smoke status), 
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1
-powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.2.0
+powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.3.0
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -WorkDir "$env:TEMP\nrea-release-check"
 ```
 
-Parameters: `-Version` (default `v0.2.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
+Parameters: `-Version` (default `v0.3.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
 
 ### Linux / macOS / WSL (bash)
 
 ```bash
 bash scripts/verify-release.sh
-bash scripts/verify-release.sh --version v0.2.0
+bash scripts/verify-release.sh --version v0.3.0
 bash scripts/verify-release.sh --skip-smoke
 bash scripts/verify-release.sh --keep-downloads
 bash scripts/verify-release.sh --work-dir /tmp/nrea-release-check
@@ -74,25 +74,22 @@ Syntax check without running: `bash -n scripts/verify-release.sh`.
 
 **MEASURED 2026-12-16 UTC** on the Windows host (Windows PowerShell 5.1 script run against the live release, and the bash script run under Linux/WSL on the same host).
 
-Verified release: **v0.2.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.2.0`), not draft, exactly 6 assets, no extra assets.
+Verified release: **v0.3.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.3.0`), not draft, exactly 6 assets, no extra assets. Release workflow run 49841739667 succeeded (preflight, Windows/Linux/macOS builds, publish).
 
 | Asset | Bytes | SHA-256 (computed = `.sha256` file) | Smoke |
 | --- | ---: | --- | --- |
-| `nrea-windows-x86_64.exe` | 5,174,272 | `4f92033a7da100ebd513d447f4d0d77257fdf50fd50a1d7fcbabd21c5f6a4b7b` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
+| `nrea-windows-x86_64.exe` | 5,221,376 | `bb3880cd54ceadc2cebba9fcdef5fa18d32a5947aeeea32774e8b6f0ffceb446` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
 | `nrea-windows-x86_64.exe.sha256` | 91 | checksum file, format checked | - |
-| `nrea-linux-x86_64` | 6,695,480 | `73d9a8ffe86debb7ff5ee288ad688ddf3295baca0541e61788bc55c71b33201c` | PASS (Linux/WSL: `--version`, `doctor --json`, `scan`) |
+| `nrea-linux-x86_64` | 6,759,888 | `bc994d1ade6751bd808e0e61e69e12897f9c2511d0f79b784fb1b85ad7904147` | PASS (Linux/WSL: `--version`, `doctor --json`, `scan`) |
 | `nrea-linux-x86_64.sha256` | 84 | checksum file, format checked | - |
-| `nrea-macos-x86_64` | 5,348,224 | `6c9579e929d6c75310a89ca0a3b1b7237f971c5236cdbc087eaf1bba6a895462` | not executable on this host; checksum only |
+| `nrea-macos-x86_64` | 5,402,944 | `890dee8e7a85451ff6e416d99850d48910a9846c99d3c3225d3ff8cffc263313` | not executable on this host; checksum only |
 | `nrea-macos-x86_64.sha256` | 84 | checksum file, format checked | - |
 
-Smoke details measured for v0.2.0:
+Smoke details measured for v0.3.0:
 
-- Windows binary: `--version` printed `nrea 0.2.0`; `doctor --json` reported `tool nrea 0.2.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
-- Linux binary (WSL): `--version` printed `nrea 0.2.0`; `doctor --json` reported tool `nrea 0.2.0`; scan exited 0 with 11 files and 7 findings and no local paths in the JSON report.
-
-### Live-state note: v0.3.0
-
-At 2026-12-16 16:13 UTC the `v0.3.0` release page exists (`https://github.com/dolev159/Nrea/releases/tag/v0.3.0`, tag `v0.3.0`, not draft), but its `assets` list was still empty while the `release` workflow run for tag `v0.3.0` was queued on the macOS build job (preflight, Linux and Windows build jobs had completed). Because no v0.3.0 binaries or checksums were published yet, v0.3.0 was **not verified** and no v0.3.0 hashes are claimed here. The script default therefore remains `v0.2.0` until the v0.3.0 assets are live; once they are, run the script with `-Version v0.3.0` (or `--version v0.3.0`) and update this section with measured values.
+- Windows binary: `--version` printed `nrea 0.3.0`; `doctor --json` reported `tool nrea 0.3.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
+- Linux binary (WSL): `--version` printed `nrea 0.3.0`; `doctor --json` reported tool `nrea 0.3.0`; scan exited 0 with 11 files and 7 findings and no local paths in the JSON report.
+- Both scripts refuse to execute a downloaded binary unless its SHA-256/size verification succeeded (security review round 7 fix).
 
 ## Limitations
 

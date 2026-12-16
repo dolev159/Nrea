@@ -2,25 +2,21 @@
 
 ## Current status (verified live)
 
-- **Latest verified published release: v0.2.0.**
-  https://github.com/dolev159/Nrea/releases/tag/v0.2.0 — published 2026-12-16T15:53:39Z, annotated
-  tag `9d77a1073ed098d30b212ba9949e3c975bc4c22d` → commit
-  `0ea158ec71e8a2897fc2f492134d84897babd5b8`. Assets: `nrea-windows-x86_64.exe`,
-  `nrea-linux-x86_64`, `nrea-macos-x86_64` and a `.sha256` for each. Release workflow run
-  49838076975 succeeded; `ci` (49837633535), `secret-scan` (49837633465) and `dogfood`
-  (49838077018) are green on `0ea158e`.
-- **Previous release: v0.1.0.** https://github.com/dolev159/Nrea/releases/tag/v0.1.0 — published
-  2026-12-16T14:26:44Z, tag commit `d9c475cc2090a166c9b006a3b441d55d41865ab3`; same three
-  binaries + `.sha256`; release workflow run 49819283575 succeeded.
-- **v0.3.0 candidate: `b574537`** (`docs: record v0.3.0 release state and refresh evidence`, also
-  `origin/main` and this branch). **NOT YET A VERIFIED RELEASE**: at check time there is no remote
-  `v0.3.0` tag and `gh release view v0.3.0` returns "release not found" (GitHub API tag ref 404).
-  `ci` run 49840829378 on `b574537` completed success at 2026-12-16T16:05:04Z (`rust` and
-  `schemas-and-secrets` jobs success); `secret-scan` run 49840829524 succeeded. `00ad85c` (cycle 5
-  merge) has green `ci` 49840341708, `secret-scan` 49840341765 and `dogfood` 49840342075.
-- **Version caveat:** `Cargo.toml` workspace version is still `0.2.0` at `b574537`, and a binary
-  built from this tree reports `nrea 0.2.0`. A `v0.3.0` tag should not be published until the
-  version is bumped and CI is green for that exact commit.
+- **Latest verified published release: v0.3.0.**
+  https://github.com/dolev159/Nrea/releases/tag/v0.3.0 — published 2026-12-16T16:07:29Z, tag
+  commit `ce950a2` (workspace version bumped to `0.3.0`); `ci` run 49841361603, `secret-scan`
+  run 49841361630 and `dogfood` green; release workflow run 49841739667 succeeded (preflight
+  green-CI gate, Windows/Linux/macOS builds, publish). Assets: `nrea-windows-x86_64.exe`,
+  `nrea-linux-x86_64`, `nrea-macos-x86_64` and a `.sha256` for each; verified with
+  `scripts/verify-release.ps1` and `scripts/verify-release.sh` (hashes in
+  `docs/release-verification.md`). Windows and Linux binaries smoke-tested (`nrea 0.3.0`).
+- **Previous releases:** **v0.2.0** (`0ea158e`, release workflow run 49838076975) and **v0.1.0**
+  (`d9c475c`, release workflow run 49819283575), each with the same three binaries + checksums.
+- **Development branch after v0.3.0:** `feat/protection-cycle7` (cycle 6 merged to `main` at
+  `18a1b5b`: native PE/ELF metadata auditing, Android/iOS/Python/Web adapters, chunked asset
+  encryption, AI failure classification, QA/release verification tooling; CI green on `18a1b5b`).
+  Cycle 7 is in progress (Mach-O, planner, architecture analyzer, regression benchmarks, security
+  review round 7); not yet tagged.
 
 ## Build and local verification
 
@@ -59,7 +55,7 @@ Every GitHub release provides x86_64 assets:
 
 Download URL pattern:
 `https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>` (use the verified tag, e.g.
-`v0.2.0`; do not assume `v0.3.0` until the release is live).
+`v0.3.0`).
 
 1. Download the binary and its `.sha256` from the GitHub release page (or `scripts/install.ps1` /
    `scripts/install.sh`, which verify the checksum before installing).
@@ -76,7 +72,7 @@ Download URL pattern:
    ./nrea --version
    ./nrea doctor
    ```
-   Expected for v0.2.0: `nrea 0.2.0`; `doctor` reports the platform and external tool status
+   Expected for v0.3.0: `nrea 0.3.0`; `doctor` reports the platform and external tool status
    (missing tools as UNKNOWN/SKIPPED).
 4. Quick smoke scan (from a checkout with `fixtures/generic-release`, or any release directory):
    ```sh
@@ -103,14 +99,13 @@ Status labels match `docs/support-matrix.md`:
   Unity 6000.7.0f1 batchmode, GUI not clicked interactively), Java/JAR + `javac -g:none`,
   Electron/ASAR adapter (Experimental, synthetic ASAR, Electron runtime not installed), Unreal
   `.pak` adapter (Experimental, synthetic pak v8, no real Unreal project tested), Godot PCK
-  (Supported for auditing, synthetic PCK v2 fixture, no real Godot export tested), native
-  executable exposure auditing (Experimental: debug-symbol/metadata presence only; no
-  disassembly or binary rewriting), signed asset distribution metadata and AES-256-GCM
-  encryption at rest.
+  (Supported for auditing, synthetic PCK v2 fixture, no real Godot export tested), native PE/ELF
+  metadata auditing (Supported on fixture binaries; Mach-O added on the cycle-7 development branch),
+  Android APK / iOS IPA / Python / Web Shield adapters (Experimental, synthetic fixtures),
+  chunked AES-256-GCM asset encryption at rest, and signed asset distribution metadata.
 - **Not implemented:** binary rewriting/virtualization, packers, anti-debug/anti-VM, prompt
-  injection, DRM bypass, kernel components, Sigstore transparency-log integration, Android/Python
-  platform adapters (Android fixture work is in progress on a development branch at check time;
-  no committed adapter or acceptance evidence).
+  injection, DRM bypass, kernel components, Sigstore transparency-log integration, and real
+  editor/toolchain validation for the experimental platform adapters.
 
 ## Known limitations (honest list)
 
@@ -144,10 +139,12 @@ Status labels match `docs/support-matrix.md`:
 - **Peak memory:** MEASURED via `sysinfo` sampling when a command is provided; NOT MEASURED for
   non-executable fixtures such as `generic-release`.
 - **Install scripts default tag:** `scripts/install.ps1` and `scripts/install.sh` default to
-  `v0.1.0`; pass `-Version v0.2.0` / `--version v0.2.0` explicitly until the defaults are updated.
+  `v0.3.0` (current release); pass `-Version` / `--version` explicitly to install another tag.
 
 ## Gate status
 
 `RELEASE-GATES.md` records G01–G27 PASS with evidence for the release line (scope notes above)
 and executable-protection gates G1–G10. Do not mark any gate PASS for a new tag without evidence
-on that exact commit; in particular the `v0.3.0` tag/release is not yet verified.
+on that exact commit. v0.3.0 is verified live (green CI on `ce950a2`, release workflow
+49841739667 green, assets + checksums verified); cycle 6 (`18a1b5b`) and cycle 7 changes remain
+untagged until their own verification and release gates pass.

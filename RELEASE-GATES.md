@@ -41,8 +41,10 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
   GitHub Actions `release`: green on tag `v0.2.0` (run 49838076975); assets Windows/Linux/macOS with
   SHA-256 checksums at https://github.com/dolev159/Nrea/releases/tag/v0.2.0 .
 - GitHub Actions `ci` + `secret-scan` + `dogfood`: green on `main` `00ad85c` (cycle 5 merge);
-  release v0.3.0 published from the green-CI tag with Windows/Linux/macOS binaries + SHA-256
-  checksums at https://github.com/dolev159/Nrea/releases/tag/v0.3.0 .
+  release workflow run 49841739667 succeeded on tag `v0.3.0` (green-CI preflight passed); Windows/
+  Linux/macOS binaries + SHA-256 checksums verified live with `scripts/verify-release.ps1`/`.sh`
+  at https://github.com/dolev159/Nrea/releases/tag/v0.3.0 . Cycle 6 merge `18a1b5b` has green
+  `ci` 49843790358, `secret-scan` 49843790359 and `dogfood` 49843790353.
 
 ## Executable-protection gates (branch feat/executable-protection, 2026-12-16)
 

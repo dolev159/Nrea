@@ -1,0 +1,1105 @@
+{
+    "schema_version":  "1.0",
+    "generated_utc":  "2026-12-16T16:26:12Z",
+    "experiment":  "multi-model-research",
+    "provider":  "fireworks",
+    "endpoint":  "https://api.fireworks.ai/inference/v1",
+    "model_discovery":  {
+                            "status":  "ok",
+                            "models_listed":  62,
+                            "models_file":  "models-available.json",
+                            "candidates":  [
+                                               {
+                                                   "key":  "auto",
+                                                   "requested_model":  "auto",
+                                                   "label":  "auto (control route)",
+                                                   "listed":  true
+                                               },
+                                               {
+                                                   "key":  "glm-flash",
+                                                   "requested_model":  "accounts/fireworks/models/glm-5p3-flash",
+                                                   "label":  "GLM-5.3 Flash",
+                                                   "listed":  true
+                                               },
+                                               {
+                                                   "key":  "minimax-flash",
+                                                   "requested_model":  "accounts/fireworks/models/minimax-m3p1-flash",
+                                                   "label":  "MiniMax M3.1 Flash",
+                                                   "listed":  true
+                                               }
+                                           ]
+                        },
+    "max_tokens":  16384,
+    "max_artifact_chars":  60000,
+    "max_total_cost_usd":  1.5,
+    "total_reported_cost_usd":  0.48150577,
+    "measured_runs":  12,
+    "measured_tasks_passed":  22,
+    "measured_tasks_total":  42,
+    "auto_only":  {
+                      "runs":  10,
+                      "tasks_passed":  22,
+                      "tasks_total":  36,
+                      "reported_cost_usd":  0.48150577
+                  },
+    "functional_gate_checks":  {
+                                   "small-baseline":  11,
+                                   "small-strong2":  11,
+                                   "large-baseline":  23,
+                                   "large-obfuscated":  23,
+                                   "large-strong2":  23
+                               },
+    "variant_app_js_sha256":  {
+                                  "small-baseline":  "a24a883316110b35840f509af14706101f4ba69c4223a6c6367efbcbea2d254d",
+                                  "small-strong2":  "4e196eca28cbaf07f1f74d2473c544e84026caef4c56fe17fe7c1cb16569f45a",
+                                  "large-baseline":  "8c3ef367c15583c36f4a8d832980c6326812691109d8c4a175422f41d692e1fb",
+                                  "large-obfuscated":  "5016ad57f446ae2db2be299a1ddd7142692e8f922f2ed9947be86cef97233480",
+                                  "large-strong2":  "1c309a17e7c2b7d59c9cae662eb7b93252787f25d124b4bbd919af282cfd1ff7"
+                              },
+    "variant_app_js_bytes":  {
+                                 "small-baseline":  2166,
+                                 "small-strong2":  16691,
+                                 "large-baseline":  8070,
+                                 "large-obfuscated":  20137,
+                                 "large-strong2":  50240
+                             },
+    "runs":  [
+                 {
+                     "name":  "small-baseline-auto-run1",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "small",
+                     "variant":  "baseline",
+                     "status":  "measured",
+                     "raw_file":  "small-baseline-auto-run1.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  3,
+                     "total_tasks":  3,
+                     "success_rate":  1,
+                     "reported_cost_usd":  0.00289662,
+                     "wall_clock_seconds":  4,
+                     "artifact_text_sha256":  "2bde2114106b28b9529f81aecab4a65456d9f0a25dc967f407d6da1610ecb584",
+                     "tasks_file_sha256":  "f0ac49d7acbd53857f2a973509a59b0f2ff59480c0cfe89df12f4636ae775030",
+                     "failure_counts":  {
+                                            "none":  3
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  1954,
+                                       "output_tokens":  653,
+                                       "reasoning_tokens":  487,
+                                       "cost_usd":  0.001484385,
+                                       "answer_chars":  421
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  1046,
+                                       "output_tokens":  193,
+                                       "reasoning_tokens":  161,
+                                       "cost_usd":  0.00078732,
+                                       "answer_chars":  60
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  997,
+                                       "output_tokens":  88,
+                                       "reasoning_tokens":  63,
+                                       "cost_usd":  0.000624915,
+                                       "answer_chars":  65
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "small-baseline-glm-flash-run1",
+                     "model_key":  "glm-flash",
+                     "requested_model":  "accounts/fireworks/models/glm-5p3-flash",
+                     "suite":  "small",
+                     "variant":  "baseline",
+                     "status":  "measured",
+                     "raw_file":  "small-baseline-glm-flash-run1.json",
+                     "observed_models":  [
+
+                                         ],
+                     "suite_name":  "js-protect-demo-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  0,
+                     "total_tasks":  3,
+                     "success_rate":  0,
+                     "reported_cost_usd":  0,
+                     "wall_clock_seconds":  0.82,
+                     "artifact_text_sha256":  "2bde2114106b28b9529f81aecab4a65456d9f0a25dc967f407d6da1610ecb584",
+                     "tasks_file_sha256":  "f0ac49d7acbd53857f2a973509a59b0f2ff59480c0cfe89df12f4636ae775030",
+                     "failure_counts":  {
+                                            "provider_error":  3
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  false,
+                                       "failure_class":  "provider_error",
+                                       "error":  "HTTP Error 403: Forbidden",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  277,
+                                       "output_tokens":  null,
+                                       "reasoning_tokens":  null,
+                                       "cost_usd":  null,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  false,
+                                       "failure_class":  "provider_error",
+                                       "error":  "HTTP Error 403: Forbidden",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  309,
+                                       "output_tokens":  null,
+                                       "reasoning_tokens":  null,
+                                       "cost_usd":  null,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  false,
+                                       "failure_class":  "provider_error",
+                                       "error":  "HTTP Error 403: Forbidden",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  234,
+                                       "output_tokens":  null,
+                                       "reasoning_tokens":  null,
+                                       "cost_usd":  null,
+                                       "answer_chars":  0
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "small-baseline-minimax-flash-run1",
+                     "model_key":  "minimax-flash",
+                     "requested_model":  "accounts/fireworks/models/minimax-m3p1-flash",
+                     "suite":  "small",
+                     "variant":  "baseline",
+                     "status":  "measured",
+                     "raw_file":  "small-baseline-minimax-flash-run1.json",
+                     "observed_models":  [
+
+                                         ],
+                     "suite_name":  "js-protect-demo-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  0,
+                     "total_tasks":  3,
+                     "success_rate":  0,
+                     "reported_cost_usd":  0,
+                     "wall_clock_seconds":  1.28,
+                     "artifact_text_sha256":  "2bde2114106b28b9529f81aecab4a65456d9f0a25dc967f407d6da1610ecb584",
+                     "tasks_file_sha256":  "f0ac49d7acbd53857f2a973509a59b0f2ff59480c0cfe89df12f4636ae775030",
+                     "failure_counts":  {
+                                            "provider_error":  3
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  false,
+                                       "failure_class":  "provider_error",
+                                       "error":  "HTTP Error 403: Forbidden",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  511,
+                                       "output_tokens":  null,
+                                       "reasoning_tokens":  null,
+                                       "cost_usd":  null,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  false,
+                                       "failure_class":  "provider_error",
+                                       "error":  "HTTP Error 403: Forbidden",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  449,
+                                       "output_tokens":  null,
+                                       "reasoning_tokens":  null,
+                                       "cost_usd":  null,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  false,
+                                       "failure_class":  "provider_error",
+                                       "error":  "HTTP Error 403: Forbidden",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  322,
+                                       "output_tokens":  null,
+                                       "reasoning_tokens":  null,
+                                       "cost_usd":  null,
+                                       "answer_chars":  0
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "small-strong2-auto-run1",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "small",
+                     "variant":  "strong2",
+                     "status":  "measured",
+                     "raw_file":  "small-strong2-auto-run1.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  2,
+                     "total_tasks":  3,
+                     "success_rate":  0.66666666666666663,
+                     "reported_cost_usd":  0.05943994,
+                     "wall_clock_seconds":  44.3,
+                     "artifact_text_sha256":  "c60c399f7a71566a7937e10367d667b82742b101ef8ccb1c0e81abddb769c2e5",
+                     "tasks_file_sha256":  "f0ac49d7acbd53857f2a973509a59b0f2ff59480c0cfe89df12f4636ae775030",
+                     "failure_counts":  {
+                                            "none":  2,
+                                            "budget_exhausted":  1
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  11721,
+                                       "output_tokens":  8214,
+                                       "reasoning_tokens":  8048,
+                                       "cost_usd":  0.016446509999999998,
+                                       "answer_chars":  421
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  9204,
+                                       "output_tokens":  6805,
+                                       "reasoning_tokens":  6773,
+                                       "cost_usd":  0.014277435,
+                                       "answer_chars":  60
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  23371,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.028716,
+                                       "answer_chars":  0
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "small-strong2-glm-flash-run1",
+                     "model_key":  "glm-flash",
+                     "requested_model":  "accounts/fireworks/models/glm-5p3-flash",
+                     "suite":  "small",
+                     "variant":  "strong2",
+                     "status":  "skipped_model_unavailable",
+                     "raw_file":  null
+                 },
+                 {
+                     "name":  "small-strong2-minimax-flash-run1",
+                     "model_key":  "minimax-flash",
+                     "requested_model":  "accounts/fireworks/models/minimax-m3p1-flash",
+                     "suite":  "small",
+                     "variant":  "strong2",
+                     "status":  "skipped_model_unavailable",
+                     "raw_file":  null
+                 },
+                 {
+                     "name":  "large-baseline-auto-run1",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "large",
+                     "variant":  "baseline",
+                     "status":  "measured",
+                     "raw_file":  "large-baseline-auto-run1.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-large-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  4,
+                     "total_tasks":  4,
+                     "success_rate":  1,
+                     "reported_cost_usd":  0.01454087,
+                     "wall_clock_seconds":  11.99,
+                     "artifact_text_sha256":  "7af49c72466759f12ae6ad809abaf3213d42b01f21f8fc206ca5b1409f33f892",
+                     "tasks_file_sha256":  "a8c3f7395b27776cedc9853afcc60efdab5d93e566295c3ba1a331f17e5fb206",
+                     "failure_counts":  {
+                                            "none":  4
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  3597,
+                                       "output_tokens":  3361,
+                                       "reasoning_tokens":  2954,
+                                       "cost_usd":  0.006414,
+                                       "answer_chars":  1140
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  2330,
+                                       "output_tokens":  2021,
+                                       "reasoning_tokens":  1786,
+                                       "cost_usd":  0.004371435,
+                                       "answer_chars":  732
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  2342,
+                                       "output_tokens":  411,
+                                       "reasoning_tokens":  257,
+                                       "cost_usd":  0.0018552449999999995,
+                                       "answer_chars":  490
+                                   },
+                                   {
+                                       "id":  "F4",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  3722,
+                                       "output_tokens":  404,
+                                       "reasoning_tokens":  186,
+                                       "cost_usd":  0.001900185,
+                                       "answer_chars":  675
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "large-baseline-glm-flash-run1",
+                     "model_key":  "glm-flash",
+                     "requested_model":  "accounts/fireworks/models/glm-5p3-flash",
+                     "suite":  "large",
+                     "variant":  "baseline",
+                     "status":  "skipped_model_unavailable",
+                     "raw_file":  null
+                 },
+                 {
+                     "name":  "large-baseline-minimax-flash-run1",
+                     "model_key":  "minimax-flash",
+                     "requested_model":  "accounts/fireworks/models/minimax-m3p1-flash",
+                     "suite":  "large",
+                     "variant":  "baseline",
+                     "status":  "skipped_model_unavailable",
+                     "raw_file":  null
+                 },
+                 {
+                     "name":  "large-obfuscated-auto-run1",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "large",
+                     "variant":  "obfuscated",
+                     "status":  "measured",
+                     "raw_file":  "large-obfuscated-auto-run1.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-large-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  2,
+                     "total_tasks":  4,
+                     "success_rate":  0.5,
+                     "reported_cost_usd":  0.10581871,
+                     "wall_clock_seconds":  60.33,
+                     "artifact_text_sha256":  "5e412713214879fd119b8db8acd364c2dd234460536aa8c8006fdbfe6a536cd9",
+                     "tasks_file_sha256":  "a8c3f7395b27776cedc9853afcc60efdab5d93e566295c3ba1a331f17e5fb206",
+                     "failure_counts":  {
+                                            "budget_exhausted":  2,
+                                            "none":  2
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  12227,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.02472264,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  12755,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.0294051,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  23649,
+                                       "output_tokens":  13637,
+                                       "reasoning_tokens":  13483,
+                                       "cost_usd":  0.025339229999999997,
+                                       "answer_chars":  490
+                                   },
+                                   {
+                                       "id":  "F4",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  11692,
+                                       "output_tokens":  14351,
+                                       "reasoning_tokens":  14133,
+                                       "cost_usd":  0.026351745,
+                                       "answer_chars":  675
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "large-obfuscated-glm-flash-run1",
+                     "model_key":  "glm-flash",
+                     "requested_model":  "accounts/fireworks/models/glm-5p3-flash",
+                     "suite":  "large",
+                     "variant":  "obfuscated",
+                     "status":  "skipped_model_unavailable",
+                     "raw_file":  null
+                 },
+                 {
+                     "name":  "large-obfuscated-minimax-flash-run1",
+                     "model_key":  "minimax-flash",
+                     "requested_model":  "accounts/fireworks/models/minimax-m3p1-flash",
+                     "suite":  "large",
+                     "variant":  "obfuscated",
+                     "status":  "skipped_model_unavailable",
+                     "raw_file":  null
+                 },
+                 {
+                     "name":  "large-strong2-auto-run1",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "large",
+                     "variant":  "strong2",
+                     "status":  "measured",
+                     "raw_file":  "large-strong2-auto-run1.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-large-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  0,
+                     "total_tasks":  4,
+                     "success_rate":  0,
+                     "reported_cost_usd":  0.06818382,
+                     "wall_clock_seconds":  157.66,
+                     "artifact_text_sha256":  "868d6205c088a2b4a88069668dd62903248d671a3b5cb8e07ee58d7eb1d0217f",
+                     "tasks_file_sha256":  "a8c3f7395b27776cedc9853afcc60efdab5d93e566295c3ba1a331f17e5fb206",
+                     "failure_counts":  {
+                                            "budget_exhausted":  1,
+                                            "wrong_answer":  2,
+                                            "timeout":  1
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  12449,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.024866895,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  false,
+                                       "failure_class":  "wrong_answer",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  13314,
+                                       "output_tokens":  15778,
+                                       "reasoning_tokens":  15542,
+                                       "cost_usd":  0.02395767,
+                                       "answer_chars":  732
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  false,
+                                       "failure_class":  "timeout",
+                                       "error":  "The read operation timed out",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  120161,
+                                       "output_tokens":  null,
+                                       "reasoning_tokens":  null,
+                                       "cost_usd":  null,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F4",
+                                       "success":  false,
+                                       "failure_class":  "wrong_answer",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  2,
+                                       "total_cases":  4,
+                                       "duration_ms":  11735,
+                                       "output_tokens":  12713,
+                                       "reasoning_tokens":  12495,
+                                       "cost_usd":  0.019359255,
+                                       "answer_chars":  674
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "large-strong2-glm-flash-run1",
+                     "model_key":  "glm-flash",
+                     "requested_model":  "accounts/fireworks/models/glm-5p3-flash",
+                     "suite":  "large",
+                     "variant":  "strong2",
+                     "status":  "skipped_model_unavailable",
+                     "raw_file":  null
+                 },
+                 {
+                     "name":  "large-strong2-minimax-flash-run1",
+                     "model_key":  "minimax-flash",
+                     "requested_model":  "accounts/fireworks/models/minimax-m3p1-flash",
+                     "suite":  "large",
+                     "variant":  "strong2",
+                     "status":  "skipped_model_unavailable",
+                     "raw_file":  null
+                 },
+                 {
+                     "name":  "small-baseline-auto-run2",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "small",
+                     "variant":  "baseline",
+                     "status":  "measured",
+                     "raw_file":  "small-baseline-auto-run2.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  3,
+                     "total_tasks":  3,
+                     "success_rate":  1,
+                     "reported_cost_usd":  0.00216465,
+                     "wall_clock_seconds":  3.84,
+                     "artifact_text_sha256":  "2bde2114106b28b9529f81aecab4a65456d9f0a25dc967f407d6da1610ecb584",
+                     "tasks_file_sha256":  "f0ac49d7acbd53857f2a973509a59b0f2ff59480c0cfe89df12f4636ae775030",
+                     "failure_counts":  {
+                                            "none":  3
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  1940,
+                                       "output_tokens":  691,
+                                       "reasoning_tokens":  525,
+                                       "cost_usd":  0.001094505,
+                                       "answer_chars":  421
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  989,
+                                       "output_tokens":  225,
+                                       "reasoning_tokens":  193,
+                                       "cost_usd":  0.00039579,
+                                       "answer_chars":  60
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  908,
+                                       "output_tokens":  119,
+                                       "reasoning_tokens":  94,
+                                       "cost_usd":  0.000674355,
+                                       "answer_chars":  65
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "small-strong2-auto-run2",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "small",
+                     "variant":  "strong2",
+                     "status":  "measured",
+                     "raw_file":  "small-strong2-auto-run2.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  2,
+                     "total_tasks":  3,
+                     "success_rate":  0.66666666666666663,
+                     "reported_cost_usd":  0.0467111,
+                     "wall_clock_seconds":  41.28,
+                     "artifact_text_sha256":  "c60c399f7a71566a7937e10367d667b82742b101ef8ccb1c0e81abddb769c2e5",
+                     "tasks_file_sha256":  "f0ac49d7acbd53857f2a973509a59b0f2ff59480c0cfe89df12f4636ae775030",
+                     "failure_counts":  {
+                                            "none":  2,
+                                            "budget_exhausted":  1
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  11163,
+                                       "output_tokens":  5593,
+                                       "reasoning_tokens":  5427,
+                                       "cost_usd":  0.012518684999999998,
+                                       "answer_chars":  421
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  5966,
+                                       "output_tokens":  6237,
+                                       "reasoning_tokens":  6205,
+                                       "cost_usd":  0.009485835,
+                                       "answer_chars":  60
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  24147,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.024706575,
+                                       "answer_chars":  0
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "large-baseline-auto-run2",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "large",
+                     "variant":  "baseline",
+                     "status":  "measured",
+                     "raw_file":  "large-baseline-auto-run2.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-large-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  4,
+                     "total_tasks":  4,
+                     "success_rate":  1,
+                     "reported_cost_usd":  0.00831708,
+                     "wall_clock_seconds":  10.41,
+                     "artifact_text_sha256":  "7af49c72466759f12ae6ad809abaf3213d42b01f21f8fc206ca5b1409f33f892",
+                     "tasks_file_sha256":  "a8c3f7395b27776cedc9853afcc60efdab5d93e566295c3ba1a331f17e5fb206",
+                     "failure_counts":  {
+                                            "none":  4
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  3478,
+                                       "output_tokens":  2736,
+                                       "reasoning_tokens":  2329,
+                                       "cost_usd":  0.004179225,
+                                       "answer_chars":  1140
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  2201,
+                                       "output_tokens":  1826,
+                                       "reasoning_tokens":  1591,
+                                       "cost_usd":  0.0028139999999999997,
+                                       "answer_chars":  732
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  2451,
+                                       "output_tokens":  377,
+                                       "reasoning_tokens":  223,
+                                       "cost_usd":  0.00063926999999999994,
+                                       "answer_chars":  490
+                                   },
+                                   {
+                                       "id":  "F4",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  2274,
+                                       "output_tokens":  407,
+                                       "reasoning_tokens":  189,
+                                       "cost_usd":  0.00068458499999999992,
+                                       "answer_chars":  675
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "large-obfuscated-auto-run2",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "large",
+                     "variant":  "obfuscated",
+                     "status":  "measured",
+                     "raw_file":  "large-obfuscated-auto-run2.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-large-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  2,
+                     "total_tasks":  4,
+                     "success_rate":  0.5,
+                     "reported_cost_usd":  0.07965398,
+                     "wall_clock_seconds":  41.4,
+                     "artifact_text_sha256":  "5e412713214879fd119b8db8acd364c2dd234460536aa8c8006fdbfe6a536cd9",
+                     "tasks_file_sha256":  "a8c3f7395b27776cedc9853afcc60efdab5d93e566295c3ba1a331f17e5fb206",
+                     "failure_counts":  {
+                                            "budget_exhausted":  2,
+                                            "none":  2
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  11565,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.02472264,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  12178,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.024722415,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  8821,
+                                       "output_tokens":  9012,
+                                       "reasoning_tokens":  8858,
+                                       "cost_usd":  0.01366392,
+                                       "answer_chars":  490
+                                   },
+                                   {
+                                       "id":  "F4",
+                                       "success":  true,
+                                       "failure_class":  "none",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  4,
+                                       "total_cases":  4,
+                                       "duration_ms":  8819,
+                                       "output_tokens":  10933,
+                                       "reasoning_tokens":  10715,
+                                       "cost_usd":  0.016545,
+                                       "answer_chars":  675
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "large-strong2-auto-run2",
+                     "model_key":  "auto",
+                     "requested_model":  "auto",
+                     "suite":  "large",
+                     "variant":  "strong2",
+                     "status":  "measured",
+                     "raw_file":  "large-strong2-auto-run2.json",
+                     "observed_models":  [
+                                             "deepseek-v4p1-flash-1214-ultrafast"
+                                         ],
+                     "suite_name":  "js-protect-demo-large-functional-reconstruction",
+                     "budget":  {
+                                    "temperature":  0,
+                                    "max_output_tokens":  16384,
+                                    "max_artifact_chars":  60000
+                                },
+                     "passed":  0,
+                     "total_tasks":  4,
+                     "success_rate":  0,
+                     "reported_cost_usd":  0.093779,
+                     "wall_clock_seconds":  48.72,
+                     "artifact_text_sha256":  "868d6205c088a2b4a88069668dd62903248d671a3b5cb8e07ee58d7eb1d0217f",
+                     "tasks_file_sha256":  "a8c3f7395b27776cedc9853afcc60efdab5d93e566295c3ba1a331f17e5fb206",
+                     "failure_counts":  {
+                                            "budget_exhausted":  2,
+                                            "wrong_answer":  2
+                                        },
+                     "tasks":  [
+                                   {
+                                       "id":  "F1",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  11929,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.024866895,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F2",
+                                       "success":  false,
+                                       "failure_class":  "wrong_answer",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  13230,
+                                       "output_tokens":  16264,
+                                       "reasoning_tokens":  16028,
+                                       "cost_usd":  0.024686669999999997,
+                                       "answer_chars":  732
+                                   },
+                                   {
+                                       "id":  "F3",
+                                       "success":  false,
+                                       "failure_class":  "budget_exhausted",
+                                       "error":  "empty_content_reasoning_budget_exhausted",
+                                       "parse_mode":  null,
+                                       "correct_cases":  0,
+                                       "total_cases":  4,
+                                       "duration_ms":  12016,
+                                       "output_tokens":  16384,
+                                       "reasoning_tokens":  16384,
+                                       "cost_usd":  0.024866175,
+                                       "answer_chars":  0
+                                   },
+                                   {
+                                       "id":  "F4",
+                                       "success":  false,
+                                       "failure_class":  "wrong_answer",
+                                       "error":  null,
+                                       "parse_mode":  "answer_lines",
+                                       "correct_cases":  2,
+                                       "total_cases":  4,
+                                       "duration_ms":  11545,
+                                       "output_tokens":  12713,
+                                       "reasoning_tokens":  12495,
+                                       "cost_usd":  0.019359255,
+                                       "answer_chars":  674
+                                   }
+                               ]
+                 }
+             ],
+    "notes":  [
+                  "Paid calls made only with -ConfirmSpend. API key loaded from OpenCode config at runtime; not stored in outputs.",
+                  "Explicit model IDs are used only if present in the /v1/models list; auto is always allowed.",
+                  "If an explicit model call returns provider_error for every task with no observed model, later runs for that model are skipped with status skipped_model_unavailable (zero reported cost in the observed HTTP 403 case).",
+                  "Two runs per auto suite/variant cell (one run per cell for explicit candidates); small JS suite is 3 tasks/12 cases, large JS suite is 4 tasks/16 cases.",
+                  "Budget guard uses conservative pre-call estimates; skipped runs are listed with status skipped_budget_guard.",
+                  "Reported costs come from provider usage.cost in each raw result JSON; timed-out calls may not report a cost.",
+                  "Harness scoring is strict: JSON object string values are compared case-sensitively. Inspect function_io_cases in the raw JSON for per-case expected/answer values.",
+                  "Raw JSON is scrubbed and asserted free of the API key and local/absolute paths; models-available.json contains only model metadata."
+              ]
+}

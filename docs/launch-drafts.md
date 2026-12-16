@@ -3,7 +3,7 @@
 These are drafts only. Do not publish without explicit owner approval. Do not use fake accounts,
 fake stars, spam, or artificial engagement. Claims checked against `docs/benchmark-results.md`,
 `docs/support-matrix.md` and `docs/release-candidate.md` on 2026-12-16 UTC. Latest verified
-published release is v0.2.0; v0.3.0 is not yet a verified release.
+published release is v0.3.0; cycle 6/7 changes remain untagged development work.
 
 ## Hacker News (Show HN)
 

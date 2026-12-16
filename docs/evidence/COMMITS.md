@@ -1,10 +1,14 @@
 # Commits made with the coding agent
 
-28 of 33 commits carry a `Coding-Agent:` trailer.
+32 of 37 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `8f91365` | 2026-12-16 | feat: add Mach-O auditing, policy planner, architecture analyzer, regression suite and cycle 7 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `18a1b5b` | 2026-12-16 | merge: protection R&D cycle 6 (native PE/ELF, iOS/Android/Python/Web auditing, chunked asset encryption, AI failure classification) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7ecd302` | 2026-12-16 | docs: format native test and refresh cycle 6 evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e049788` | 2026-12-16 | feat: add native/iOS/Android/Python/Web auditing, chunked asset encryption and AI failure classification | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ce950a2` | 2026-12-16 | chore: bump workspace version to 0.3.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b574537` | 2026-12-16 | docs: record v0.3.0 release state and refresh evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `00ad85c` | 2026-12-16 | merge: protection R&D cycle 5 (Unreal/Godot auditing, server isolation, LLM budget research, security round 6) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `bf0ce98` | 2026-12-16 | docs: refresh Godot evidence and Nexus log for cycle 5 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

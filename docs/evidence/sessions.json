@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 576,
-    "tokens_in": 1653502,
-    "tokens_out": 656456,
+    "assistant_messages": 648,
+    "tokens_in": 2264879,
+    "tokens_out": 724306,
     "files_changed": 0
   },
   {
@@ -777,6 +777,84 @@
     "assistant_messages": 22,
     "tokens_in": 54440,
     "tokens_out": 32240,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d805ba2aeffeLkq6CZJXFTrsJh",
+    "created_utc": "2026-12-16 16:16",
+    "title": "Security review round 7",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 51,
+    "tokens_in": 544483,
+    "tokens_out": 90232,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d805ba2aeffdltefhk4pEeWlBx",
+    "created_utc": "2026-12-16 16:16",
+    "title": "Mach-O metadata auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 47,
+    "tokens_in": 411546,
+    "tokens_out": 123027,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d805ba2acffe9g70xzJgTbU4yq",
+    "created_utc": "2026-12-16 16:16",
+    "title": "Policy protection planner",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 41,
+    "tokens_in": 492083,
+    "tokens_out": 120560,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d805ba2a5ffdLYkjikVxZ0akLy",
+    "created_utc": "2026-12-16 16:16",
+    "title": "Architecture analyzer adapter",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 30,
+    "tokens_in": 390423,
+    "tokens_out": 103013,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d805ba2a4ffe3ez4eWMJaM9i71",
+    "created_utc": "2026-12-16 16:16",
+    "title": "Regression benchmark suite",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 32,
+    "tokens_in": 314839,
+    "tokens_out": 96786,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d805ba2a5ffe8PNY6j4zD05wMn",
+    "created_utc": "2026-12-16 16:16",
+    "title": "Multi-model AI Shield research",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 303359,
+    "tokens_out": 67068,
     "files_changed": 0
   }
 ]

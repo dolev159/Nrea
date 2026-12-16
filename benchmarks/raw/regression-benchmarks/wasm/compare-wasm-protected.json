@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.3.0"
+  },
+  "generated_utc": "2026-12-16T16:23:20Z",
+  "left_label": "release",
+  "right_label": "wasm-protected",
+  "left_files": 4,
+  "right_files": 4,
+  "left_bytes": 3104,
+  "right_bytes": 3104,
+  "bytes_delta": 0,
+  "left_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 2,
+    "info": 0,
+    "total": 2
+  },
+  "right_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "info": 0,
+    "total": 1
+  },
+  "removed_files": [],
+  "added_files": [],
+  "changed_files": [],
+  "findings_resolved": 0,
+  "findings_remaining": 1,
+  "notes": [
+    "Comparison is based on file hashes and policy scan results; it does not prove functional equivalence. Run functional tests separately."
+  ]
+}

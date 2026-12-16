@@ -1,0 +1,433 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "64bf335b55326fdd1e9becae815ae99ca32dd573663ba6a6befc0f7be8b6e4cb",
+  "planner": {
+    "name": "nrea-plan",
+    "version": "0.3.0"
+  },
+  "source": {
+    "root_label": "release",
+    "report_schema_version": "1.0",
+    "report_profile": "standard",
+    "report_generated_utc": "2026-12-16T16:21:22Z"
+  },
+  "policy": {
+    "profile": "standard",
+    "description": "Balanced: staged removal/archival with nrea protect, hardening guidance, server-side isolation, manifest verification, and functional benchmark."
+  },
+  "platform": {
+    "selected": "python",
+    "detected": "python",
+    "source": "auto",
+    "signals": [
+      "path:ext:.py",
+      "path:marker:python"
+    ]
+  },
+  "summary": {
+    "risk_level": "high",
+    "findings_total": 9,
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 7,
+      "medium": 1,
+      "low": 1,
+      "info": 0,
+      "total": 9
+    },
+    "findings_by_rule": [
+      {
+        "rule_id": "NREA-CFG-001",
+        "count": 3
+      },
+      {
+        "rule_id": "NREA-DOC-001",
+        "count": 1
+      },
+      {
+        "rule_id": "NREA-INT-001",
+        "count": 1
+      },
+      {
+        "rule_id": "NREA-SEC-004",
+        "count": 1
+      },
+      {
+        "rule_id": "NREA-SRC-001",
+        "count": 3
+      }
+    ],
+    "actions_total": 14,
+    "actions_by_priority": {
+      "P0": 7,
+      "P1": 4,
+      "P2": 3,
+      "P3": 0
+    },
+    "actions_by_category": [
+      {
+        "category": "remove",
+        "count": 7
+      },
+      {
+        "category": "build-config",
+        "count": 1
+      },
+      {
+        "category": "server-isolation",
+        "count": 1
+      },
+      {
+        "category": "verify",
+        "count": 2
+      },
+      {
+        "category": "benchmark",
+        "count": 1
+      },
+      {
+        "category": "manual-review",
+        "count": 2
+      }
+    ],
+    "automated_actions": 10
+  },
+  "actions": [
+    {
+      "id": "ACT-6b25ec00811a",
+      "priority": "P0",
+      "category": "remove",
+      "title": "Remove development configuration from the release",
+      "targets": [
+        ".env"
+      ],
+      "rule_ids": [
+        "NREA-CFG-001"
+      ],
+      "rationale": "Ship only production configuration with no secrets or internal endpoints. nrea protect removes dev config files from a staged copy.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-e09cd9e0b4e0",
+      "priority": "P0",
+      "category": "remove",
+      "title": "Remove development configuration from the release",
+      "targets": [
+        "config/dev.json"
+      ],
+      "rule_ids": [
+        "NREA-CFG-001"
+      ],
+      "rationale": "Ship only production configuration with no secrets or internal endpoints. nrea protect removes dev config files from a staged copy.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-ded8f466ec82",
+      "priority": "P0",
+      "category": "remove",
+      "title": "Remove development configuration from the release",
+      "targets": [
+        "config/local.env"
+      ],
+      "rule_ids": [
+        "NREA-CFG-001"
+      ],
+      "rationale": "Ship only production configuration with no secrets or internal endpoints. nrea protect removes dev config files from a staged copy.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-c719b3958d0d",
+      "priority": "P0",
+      "category": "remove",
+      "title": "Remove shipped source files from the release",
+      "targets": [
+        "app.py"
+      ],
+      "rule_ids": [
+        "NREA-SRC-001"
+      ],
+      "rationale": "Keep source in the private repository and ship only compiled/minified runtime artifacts. nrea protect removes source files from a staged copy; the original release directory is never modified.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-64cafe5dc8a4",
+      "priority": "P0",
+      "category": "remove",
+      "title": "Remove shipped source files from the release",
+      "targets": [
+        "src/pricing_engine.py"
+      ],
+      "rule_ids": [
+        "NREA-SRC-001"
+      ],
+      "rationale": "Keep source in the private repository and ship only compiled/minified runtime artifacts. nrea protect removes source files from a staged copy; the original release directory is never modified.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-120a6e24a180",
+      "priority": "P0",
+      "category": "remove",
+      "title": "Remove shipped source files from the release",
+      "targets": [
+        "tests/test_pricing.py"
+      ],
+      "rule_ids": [
+        "NREA-SRC-001"
+      ],
+      "rationale": "Keep source in the private repository and ship only compiled/minified runtime artifacts. nrea protect removes source files from a staged copy; the original release directory is never modified.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-441b6775f995",
+      "priority": "P0",
+      "category": "manual-review",
+      "title": "Rotate exposed secret material and remove it from the release",
+      "targets": [
+        ".env"
+      ],
+      "rule_ids": [
+        "NREA-SEC-004"
+      ],
+      "rationale": "Treat this value as compromised: rotate/revoke it immediately, remove the file or value from the release, and load secrets server-side at runtime. nrea protect can remove the file from a staged copy but cannot revoke a leaked credential.",
+      "command": null,
+      "snippet": null,
+      "reversible": false,
+      "automated_by_nrea": false
+    },
+    {
+      "id": "ACT-de7f0c84200c",
+      "priority": "P1",
+      "category": "remove",
+      "title": "Remove internal documentation from the release",
+      "targets": [
+        "docs/design-notes.md"
+      ],
+      "rule_ids": [
+        "NREA-DOC-001"
+      ],
+      "rationale": "Internal design/developer notes reveal business rules to human and AI analysts; keep them in the private repository. nrea protect removes internal docs from a staged copy.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-3dab42013115",
+      "priority": "P1",
+      "category": "build-config",
+      "title": "Ship a minimal Python release without sources, tests, dev configs, or docs",
+      "targets": [
+        ".",
+        ".env",
+        "app.py",
+        "config/dev.json",
+        "config/local.env",
+        "docs/design-notes.md",
+        "src/pricing_engine.py",
+        "tests/test_pricing.py"
+      ],
+      "rule_ids": [
+        "NREA-CFG-001",
+        "NREA-DOC-001",
+        "NREA-INT-001",
+        "NREA-SEC-004",
+        "NREA-SRC-001"
+      ],
+      "rationale": "Exclude .py sources, tests, dev configs, internal docs, and build metadata; .pyc bytecode is decompilable and retains identifiers and source paths, so keep authoritative logic server-side. nrea protect removes loose source/config/doc files from staged copies.",
+      "command": null,
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": false
+    },
+    {
+      "id": "ACT-8a67be6b99af",
+      "priority": "P1",
+      "category": "server-isolation",
+      "title": "Move secrets out of the client and rotate exposed values",
+      "targets": [
+        ".env"
+      ],
+      "rule_ids": [
+        "NREA-SEC-004"
+      ],
+      "rationale": "Remove secret values from client artifacts, inject secrets server-side at runtime, and rotate every exposed credential. nrea protect can remove files from a staged copy but cannot revoke a leaked secret.",
+      "command": null,
+      "snippet": null,
+      "reversible": false,
+      "automated_by_nrea": false
+    },
+    {
+      "id": "ACT-2415f36dff4a",
+      "priority": "P1",
+      "category": "verify",
+      "title": "Verify staged release manifest and signatures",
+      "targets": [
+        "nrea-manifest.json"
+      ],
+      "rule_ids": [],
+      "rationale": "Verify file hashes, missing/unexpected files, and signature trust on the staged output after protection. Supply a trusted --public-key to establish signature trust; validity alone is not trust.",
+      "command": "nrea verify <staged-dir>",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-2b4b4eb133b2",
+      "priority": "P2",
+      "category": "verify",
+      "title": "Generate and sign an integrity manifest",
+      "targets": [
+        "nrea-manifest.json"
+      ],
+      "rule_ids": [
+        "NREA-INT-001"
+      ],
+      "rationale": "No nrea-manifest.json was found at the release root. Stage the release with nrea protect to write a deterministic SHA-256 manifest; hardened policy signs it with Ed25519 and requires a trusted public key for verification.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-0643f0760cac",
+      "priority": "P2",
+      "category": "benchmark",
+      "title": "Measure functional compatibility and timing on the staged release",
+      "targets": [
+        "<staged-dir>"
+      ],
+      "rule_ids": [],
+      "rationale": "Run a functional smoke test (for example a --self-test entry point) and measure size and timing on the staged output before shipping. Hardening and obfuscation can break runtime behavior.",
+      "command": "nrea benchmark <staged-dir> --command \"<self-test-command>\" --json <benchmark.json>",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-28cc74904a4d",
+      "priority": "P2",
+      "category": "manual-review",
+      "title": "Scan the Python release with the Python adapter after each build",
+      "targets": [
+        ".",
+        ".env",
+        "app.py",
+        "config/dev.json",
+        "config/local.env",
+        "docs/design-notes.md",
+        "src/pricing_engine.py",
+        "tests/test_pricing.py"
+      ],
+      "rule_ids": [
+        "NREA-CFG-001",
+        "NREA-DOC-001",
+        "NREA-INT-001",
+        "NREA-SEC-004",
+        "NREA-SRC-001"
+      ],
+      "rationale": "The Python adapter (experimental) inspects bounded .pyc headers and strings read-only without executing or disassembling code. Re-run the adapter after every build.",
+      "command": "node integrations/python/scan-python.mjs <release-dir> --json <python-scan.json>",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": false
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in exposure scanner (nrea scan)",
+      "status": "supported",
+      "detail": "Produced the input findings. The planner only reads the scan report."
+    },
+    {
+      "id": "staged-protection",
+      "name": "Staged protection (nrea protect)",
+      "status": "supported",
+      "detail": "Copies runtime files to a new output, removes/archives exposure files, writes a deterministic SHA-256 manifest, and never modifies the source artifact."
+    },
+    {
+      "id": "executable-hardening-js",
+      "name": "JavaScript hardening (nrea harden js-terser / js-obfuscator)",
+      "status": "supported",
+      "detail": "Transforms JS runtime bundles in a staged copy using external Terser or javascript-obfuscator; requires the tool on PATH or --tool-dir. Raises reconstruction effort only."
+    },
+    {
+      "id": "executable-hardening-dotnet",
+      "name": ".NET hardening (nrea harden dotnet-obfuscar)",
+      "status": "supported",
+      "detail": "Transforms managed assemblies in a staged copy using external Obfuscar; requires Obfuscar on PATH or --tool-dir. Incompatible with single-file publish."
+    },
+    {
+      "id": "manifest-signing",
+      "name": "Deterministic manifest, Ed25519 signing, and verification",
+      "status": "supported",
+      "detail": "nrea protect writes and optionally signs nrea-manifest.json; nrea verify checks file hashes and signature validity, with trust only when a trusted public key is supplied."
+    },
+    {
+      "id": "functional-benchmark",
+      "name": "Functional compatibility and benchmark (nrea benchmark)",
+      "status": "supported",
+      "detail": "Runs a caller-provided smoke-test command and measures size, timing, and peak memory on the staged output."
+    },
+    {
+      "id": "server-isolation",
+      "name": "Server-side isolation guidance",
+      "status": "supported",
+      "detail": "Reference demo and docs in fixtures/server-isolation-demo/ and docs/server-isolation.md; moving logic or secrets to a server is a product/architecture change not automated by NREA."
+    },
+    {
+      "id": "platform-auditing-python",
+      "name": "Python release auditing",
+      "status": "experimental",
+      "detail": "Python adapter integrations/python/scan-python.mjs; synthetic fixture, read-only, no package rewriting."
+    },
+    {
+      "id": "binary-and-archive-rewriting",
+      "name": "Native binary and archive rewriting",
+      "status": "unsupported",
+      "detail": "NREA never rewrites native binaries or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK); rebuild them with the platform toolchain."
+    },
+    {
+      "id": "runtime-anti-tamper",
+      "name": "Runtime anti-debug, anti-tamper, or absolute client protection",
+      "status": "unsupported",
+      "detail": "NREA provides exposure reduction and tamper evidence only; client-side protection cannot make software impossible to analyze."
+    }
+  ],
+  "limitations": [
+    "This plan is advisory: nrea plan reads a scan report and never modifies, executes, or protects artifacts.",
+    "Actions marked automated_by_nrea require you to run the listed command; nrea plan executes no commands automatically.",
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior; keep secrets and authoritative business decisions server-side.",
+    "NREA does not rewrite native binaries, add packers, or virtualize code; stripping native debug symbols requires rebuilding with your compiler/linker.",
+    "External hardening adapters require the corresponding tool on PATH or --tool-dir; missing tools fail explicitly and are never reported as clean.",
+    "Server-side isolation is an architecture/product change; the plan only points to docs/server-isolation.md and the reference demo.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Python bytecode is not secrecy and can be decompiled; NREA does not rewrite Python packages."
+  ],
+  "next_commands": [
+    "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+    "nrea protect <release-dir> --output <staged-dir> --profile standard",
+    "node integrations/python/scan-python.mjs <release-dir> --json <python-scan.json>",
+    "nrea verify <staged-dir>",
+    "nrea benchmark <staged-dir> --command \"<self-test-command>\" --json <benchmark.json>",
+    "nrea compare <release-dir> <staged-dir> --json <compare.json>"
+  ]
+}

@@ -5,14 +5,14 @@
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1
-#   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.2.0
+#   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.3.0
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
 #
 # Exit codes: 0 all checks passed, 1 any check failed.
 [CmdletBinding()]
 param(
-    [string]$Version = "v0.2.0",
+    [string]$Version = "v0.3.0",
     [string]$WorkDir = "",
     [switch]$KeepDownloads,
     [switch]$SkipSmoke,
@@ -231,6 +231,7 @@ try {
     $rows = @()
     $computed = @{}
     $smokeStatus = @{}
+    $verifiedBinaries = @{}
     $versionNumber = $tag.TrimStart("v")
     $isWindowsHost = ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT)
 
@@ -273,6 +274,7 @@ try {
             $failures += "Checksum validation failed for ${binary}: $($_.Exception.Message)"
         }
         $smokeStatus[$binary] = "-"
+        $verifiedBinaries[$binary] = ($shaStatus -eq "MATCH" -and $bytes -eq $assetByName[$binary].Size)
         $rows += [PSCustomObject]@{ Asset = $binary; Bytes = $bytes; "SHA-256" = $shaStatus; Smoke = "-" }
 
         $shaBytes = (Get-Item -LiteralPath $checksumPath).Length
@@ -291,6 +293,10 @@ try {
     } elseif (-not (Test-Path -LiteralPath (Join-Path $downloadDir "nrea-windows-x86_64.exe") -PathType Leaf)) {
         $smokeSummary = "FAIL (binary missing)"
         $failures += "Windows smoke test cannot run: downloaded binary missing."
+    } elseif (-not $verifiedBinaries.ContainsKey("nrea-windows-x86_64.exe") -or -not $verifiedBinaries["nrea-windows-x86_64.exe"]) {
+        $smokeSummary = "SKIPPED (checksum not verified)"
+        $failures += "Windows smoke test refused: downloaded binary did not pass SHA-256/size verification."
+        Write-Host "Windows smoke checks refused: checksum/size verification did not pass; binary was not executed."
     } else {
         $winExe = Join-Path $downloadDir "nrea-windows-x86_64.exe"
         $smokeDir = Join-Path $workDirPath "smoke"

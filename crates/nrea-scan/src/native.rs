@@ -1,20 +1,22 @@
-//! Built-in native binary (PE/ELF) metadata auditing.
+//! Built-in native binary (PE/ELF/Mach-O) metadata auditing.
 //!
-//! NREA inspects native executables and libraries read-only with strict
-//! bounds and reports metadata-level debug exposure:
-//! - debug sections in PE/ELF images (`NREA-NATIVE-001`),
+//! NREA inspects native executables, libraries, bundles, and object files
+//! read-only with strict bounds and reports metadata-level debug exposure:
+//! - debug sections in PE/ELF/Mach-O images (`NREA-NATIVE-001`),
 //! - embedded debug file references: PE CodeView PDB paths and ELF
 //!   `.gnu_debuglink` names (`NREA-NATIVE-002`; directory components are
 //!   never echoed in evidence),
 //! - PE COFF symbol tables (`NREA-NATIVE-003`),
-//! - ELF `.symtab` symbol tables (`NREA-NATIVE-004`).
+//! - ELF `.symtab` symbol tables (`NREA-NATIVE-004`),
+//! - Mach-O `LC_SYMTAB` symbol tables (`NREA-NATIVE-005`).
 //!
-//! Binaries are never executed, disassembled, decompiled, unpacked, or
-//! rewritten. Only headers, section tables, PE debug-directory CodeView
-//! records, and the ELF section-name table (plus `.gnu_debuglink` content)
-//! are read, each through bounded reads. Corrupt, truncated, oversized,
-//! unsupported (Mach-O), or internally inconsistent native candidates fail
-//! closed and mark the scan incomplete.
+//! Binaries are never executed, disassembled, decompiled, unpacked, signed,
+//! or rewritten. Only headers, section tables, PE debug-directory CodeView
+//! records, the ELF section-name table (plus `.gnu_debuglink` content), and
+//! Mach-O load commands/section headers/symbol-table metadata are read, each
+//! through bounded reads. Corrupt, truncated, oversized, unsupported, or
+//! internally inconsistent native candidates fail closed and mark the scan
+//! incomplete.
 
 use nrea_core::model::{Finding, Severity};
 use std::fs::File;
@@ -39,6 +41,14 @@ pub const MAX_DEBUGLINK_SECTION_BYTES: u64 = 4096;
 pub const MAX_ELF_SHENTSIZE: u16 = 256;
 /// Hard cap on PE optional header bytes read.
 pub const MAX_PE_OPTIONAL_HEADER_READ: usize = 4096;
+/// Hard cap on Mach-O load commands inspected per image/slice.
+pub const MAX_MACHO_LOAD_COMMANDS: usize = 4096;
+/// Hard cap on Mach-O sections inspected per image/slice.
+pub const MAX_MACHO_SECTIONS: usize = 4096;
+/// Hard cap on Mach-O load-command bytes read per image/slice.
+pub const MAX_MACHO_LOAD_COMMAND_BYTES: usize = 4 * 1024 * 1024;
+/// Hard cap on architecture slices inspected in a fat/universal Mach-O.
+pub const MAX_MACHO_FAT_ARCHS: usize = 32;
 /// Cap on displayed section-name characters in evidence.
 pub const MAX_SECTION_NAME_CHARS: usize = 64;
 /// Cap on displayed debug file-name characters in evidence.
@@ -52,14 +62,15 @@ const SHT_STRTAB: u32 = 3;
 const SHT_NOBITS: u32 = 8;
 const IMAGE_DEBUG_TYPE_CODEVIEW: u32 = 2;
 
-const REMEDIATION_DEBUG_SECTIONS: &str = "Rebuild release binaries without debug information (for example `gcc -O2 -s` or `strip --strip-debug`) and archive symbols privately in a symbol store. See docs/native-hardening.md. NREA reports exposure only and does not rewrite binaries.";
+const REMEDIATION_DEBUG_SECTIONS: &str = "Rebuild release binaries without debug information (for example `gcc -O2 -s`, `strip --strip-debug`, or `strip -S`/`dsymutil`-less Xcode release builds) and archive symbols privately in a symbol store. See docs/native-hardening.md. NREA reports exposure only and does not rewrite binaries.";
 const REMEDIATION_DEBUG_PATH: &str = "Remove embedded PDB/debug file references from release binaries (omit MSVC `/DEBUG`/`/Zi` in release links, strip debug sections, or use `/PDBALTPATH` only when the reference is intentional). Keep symbol files in a private symbol store outside the public artifact.";
-const REMEDIATION_SYMBOLS: &str = "Strip the symbol table from release binaries (omit MSVC `/DEBUG` or link with `-s`/`strip`) and archive symbols privately. Symbols raise reverse-engineering effort when removed but do not make native code unreadable.";
+const REMEDIATION_SYMBOLS: &str = "Strip the symbol table from release binaries (omit MSVC `/DEBUG`, link with `-s`/`strip`, or strip Mach-O binaries with `strip -S`/`strip -x` and keep dSYMs private) and archive symbols privately. Symbols raise reverse-engineering effort when removed but do not make native code unreadable.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeKind {
     Pe,
     Elf,
+    MachO,
 }
 
 impl NativeKind {
@@ -67,6 +78,7 @@ impl NativeKind {
         match self {
             NativeKind::Pe => "PE",
             NativeKind::Elf => "ELF",
+            NativeKind::MachO => "Mach-O",
         }
     }
 }
@@ -85,6 +97,10 @@ pub struct NativeAudit {
     pub debug_refs: usize,
     pub has_symbol_table: bool,
     pub build_id: bool,
+    /// True when a Mach-O `LC_CODE_SIGNATURE` load command is present.
+    pub has_code_signature: bool,
+    /// Number of successfully inspected architecture slices for a fat Mach-O.
+    pub fat_slices: usize,
 }
 
 impl NativeAudit {
@@ -100,6 +116,8 @@ impl NativeAudit {
             debug_refs: 0,
             has_symbol_table: false,
             build_id: false,
+            has_code_signature: false,
+            fat_slices: 0,
         }
     }
 }
@@ -120,6 +138,8 @@ pub fn is_native_candidate(path: &str) -> bool {
         || file.ends_with(".so")
         || file.ends_with(".dylib")
         || file.ends_with(".macho")
+        || file.ends_with(".bundle")
+        || file.ends_with(".o")
     {
         return true;
     }
@@ -249,6 +269,14 @@ fn is_debug_section_name(lower: &str) -> bool {
         || lower == ".stab"
         || lower == ".stabstr"
         || lower == ".pdb"
+}
+
+fn is_macho_debug_section_name(lower: &str) -> bool {
+    lower.starts_with("__debug")
+        || lower.starts_with("__zdebug")
+        || lower.starts_with(".debug")
+        || lower.starts_with(".zdebug")
+        || lower == "__dwarf"
 }
 
 fn section_list(names: &[String]) -> String {
@@ -685,7 +713,7 @@ fn parse_pe(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, St
     for s in &sections {
         if is_debug_section_name(&s.name.to_ascii_lowercase()) {
             debug_section_names.push(s.name.clone());
-            debug_section_bytes += s.raw_size as u64;
+            debug_section_bytes = debug_section_bytes.saturating_add(s.raw_size as u64);
         }
     }
     audit.debug_sections = debug_section_names.len();
@@ -1053,7 +1081,7 @@ fn parse_elf(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, S
     for s in &sections {
         if is_debug_section_name(&s.name.to_ascii_lowercase()) {
             debug_section_names.push(s.name.clone());
-            debug_section_bytes += s.size;
+            debug_section_bytes = debug_section_bytes.saturating_add(s.size);
         }
     }
     audit.debug_sections = debug_section_names.len();
@@ -1215,10 +1243,683 @@ fn parse_elf(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, S
     Ok(audit)
 }
 
-/// Audit a native PE/ELF file on disk. Returns an error when the file is
-/// empty, over the size limit, unreadable, uses an unsupported format
-/// (Mach-O), or fails header validation; per-image inconsistencies and
-/// bounds are recorded in `NativeAudit.notes` and set `incomplete`/`truncated`.
+// ---------------------------------------------------------------------------
+// Mach-O metadata parsing (thin and fat/universal, 32/64-bit, LE/BE)
+// ---------------------------------------------------------------------------
+
+const MACHO_HEADER_32_SIZE: usize = 28;
+const MACHO_HEADER_64_SIZE: usize = 32;
+const MACHO_MAX_KNOWN_FILETYPE: u32 = 12;
+const LC_SEGMENT: u32 = 0x1;
+const LC_SYMTAB: u32 = 0x2;
+const LC_SEGMENT_64: u32 = 0x19;
+const LC_UUID: u32 = 0x1b;
+const LC_CODE_SIGNATURE: u32 = 0x1d;
+const S_ZEROFILL: u32 = 0x1;
+const S_GB_ZEROFILL: u32 = 0xc;
+const S_THREAD_LOCAL_ZEROFILL: u32 = 0x12;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MachoFlavor {
+    Thin { is64: bool, be: bool },
+    Fat { is64: bool, be: bool },
+}
+
+fn macho_magic(probe: &[u8]) -> Option<MachoFlavor> {
+    match probe {
+        [0xce, 0xfa, 0xed, 0xfe] => Some(MachoFlavor::Thin {
+            is64: false,
+            be: false,
+        }),
+        [0xcf, 0xfa, 0xed, 0xfe] => Some(MachoFlavor::Thin {
+            is64: true,
+            be: false,
+        }),
+        [0xfe, 0xed, 0xfa, 0xce] => Some(MachoFlavor::Thin {
+            is64: false,
+            be: true,
+        }),
+        [0xfe, 0xed, 0xfa, 0xcf] => Some(MachoFlavor::Thin {
+            is64: true,
+            be: true,
+        }),
+        [0xca, 0xfe, 0xba, 0xbe] => Some(MachoFlavor::Fat {
+            is64: false,
+            be: true,
+        }),
+        [0xbe, 0xba, 0xfe, 0xca] => Some(MachoFlavor::Fat {
+            is64: false,
+            be: false,
+        }),
+        [0xca, 0xfe, 0xba, 0xbf] => Some(MachoFlavor::Fat {
+            is64: true,
+            be: true,
+        }),
+        [0xbf, 0xba, 0xfe, 0xca] => Some(MachoFlavor::Fat {
+            is64: true,
+            be: false,
+        }),
+        _ => None,
+    }
+}
+
+#[derive(Debug, Clone)]
+struct MachoSymtabInfo {
+    nsyms: u32,
+    nlist_size: u64,
+    table_bytes: u64,
+    strsize: u64,
+}
+
+#[derive(Debug, Default)]
+struct MachoSliceAudit {
+    sections: usize,
+    debug_section_names: Vec<String>,
+    debug_section_bytes: u64,
+    symtab: Option<MachoSymtabInfo>,
+    build_id: bool,
+    has_code_signature: bool,
+    truncated: bool,
+    incomplete: bool,
+    notes: Vec<String>,
+    slice_index: Option<usize>,
+}
+
+fn macho_slice_read(
+    file: &mut File,
+    base: u64,
+    rel_off: u64,
+    len: usize,
+    slice_len: u64,
+    file_len: u64,
+) -> Result<Vec<u8>, String> {
+    let end = rel_off
+        .checked_add(len as u64)
+        .ok_or_else(|| "Mach-O offset overflow".to_string())?;
+    if end > slice_len {
+        return Err(format!(
+            "truncated Mach-O data: expected {len} bytes at slice offset {rel_off}, slice length {slice_len}"
+        ));
+    }
+    let abs = base
+        .checked_add(rel_off)
+        .ok_or_else(|| "Mach-O absolute offset overflow".to_string())?;
+    read_at(file, abs, len, file_len)
+}
+
+fn parse_macho_slice(
+    file: &mut File,
+    base: u64,
+    slice_len: u64,
+    is64: bool,
+    be: bool,
+    file_len: u64,
+) -> Result<MachoSliceAudit, String> {
+    let header_size = if is64 {
+        MACHO_HEADER_64_SIZE
+    } else {
+        MACHO_HEADER_32_SIZE
+    };
+    if slice_len < header_size as u64 {
+        return Err(format!(
+            "truncated Mach-O header: expected {header_size} bytes, slice length {slice_len}"
+        ));
+    }
+    let h = macho_slice_read(file, base, 0, header_size, slice_len, file_len)?;
+    let filetype = read_u32(&h, 12, be)
+        .ok_or_else(|| "malformed Mach-O header: missing filetype".to_string())?;
+    let ncmds = read_u32(&h, 16, be)
+        .ok_or_else(|| "malformed Mach-O header: missing load command count".to_string())?;
+    let sizeofcmds = read_u32(&h, 20, be)
+        .ok_or_else(|| "malformed Mach-O header: missing load command size".to_string())?;
+    let _flags =
+        read_u32(&h, 24, be).ok_or_else(|| "malformed Mach-O header: missing flags".to_string())?;
+    if filetype == 0 {
+        return Err("malformed Mach-O header: filetype 0 is invalid".into());
+    }
+    let header_end = header_size as u64;
+    let cmds_end = header_end
+        .checked_add(sizeofcmds as u64)
+        .ok_or_else(|| "Mach-O load command range overflow".to_string())?;
+    if cmds_end > slice_len {
+        return Err(format!(
+            "truncated Mach-O load commands: header declares {sizeofcmds} bytes at offset {header_end}, slice length {slice_len}"
+        ));
+    }
+    let mut audit = MachoSliceAudit::default();
+    if filetype > MACHO_MAX_KNOWN_FILETYPE {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "Mach-O header declares unrecognized filetype {filetype}"
+        ));
+    }
+    let mut capped_commands = false;
+    let mut command_limit = ncmds as usize;
+    if command_limit > MAX_MACHO_LOAD_COMMANDS {
+        audit.truncated = true;
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "Mach-O declares {ncmds} load commands; inspection capped at {MAX_MACHO_LOAD_COMMANDS}"
+        ));
+        command_limit = MAX_MACHO_LOAD_COMMANDS;
+        capped_commands = true;
+    }
+    let declared_cmd_bytes = sizeofcmds as usize;
+    let read_len = declared_cmd_bytes.min(MAX_MACHO_LOAD_COMMAND_BYTES);
+    if declared_cmd_bytes > MAX_MACHO_LOAD_COMMAND_BYTES {
+        audit.truncated = true;
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "Mach-O load commands size {sizeofcmds} bytes exceeds limit {MAX_MACHO_LOAD_COMMAND_BYTES} bytes; commands beyond the limit were not read"
+        ));
+        capped_commands = true;
+    }
+    let cmds = if read_len > 0 {
+        macho_slice_read(file, base, header_end, read_len, slice_len, file_len)?
+    } else {
+        Vec::new()
+    };
+    let mut cursor = 0usize;
+    let mut parsed_cmds = 0usize;
+    let mut section_budget = MAX_MACHO_SECTIONS;
+    let mut stopped = false;
+    for i in 0..command_limit {
+        if cursor
+            .checked_add(8)
+            .map(|end| end > read_len)
+            .unwrap_or(true)
+        {
+            if !capped_commands || cursor < read_len {
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "Mach-O load command #{i} lies beyond the inspected command bytes"
+                ));
+            }
+            stopped = true;
+            break;
+        }
+        let cmd = read_u32(&cmds, cursor, be)
+            .ok_or_else(|| "malformed Mach-O load command header".to_string())?;
+        let cmdsize = read_u32(&cmds, cursor + 4, be)
+            .ok_or_else(|| "malformed Mach-O load command size".to_string())?;
+        if cmdsize < 8 || !cmdsize.is_multiple_of(4) {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "Mach-O load command #{i} has invalid size {cmdsize}"
+            ));
+            stopped = true;
+            break;
+        }
+        let cmdsize_usize = cmdsize as usize;
+        let cmd_end = cursor
+            .checked_add(cmdsize_usize)
+            .ok_or_else(|| "Mach-O load command size overflow".to_string())?;
+        if cmd_end as u64 > sizeofcmds as u64 {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "Mach-O load command #{i} (cmd 0x{cmd:x}) size {cmdsize} exceeds declared load-command bytes {sizeofcmds}"
+            ));
+            stopped = true;
+            break;
+        }
+        if cmd_end > read_len {
+            if !capped_commands {
+                audit.truncated = true;
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "Mach-O load command #{i} (cmd 0x{cmd:x}) lies beyond the inspected command bytes"
+                ));
+            }
+            stopped = true;
+            break;
+        }
+        let body = &cmds[cursor..cmd_end];
+        match cmd {
+            LC_SEGMENT | LC_SEGMENT_64 => {
+                let is_seg64 = cmd == LC_SEGMENT_64;
+                let seg_header_size = if is_seg64 { 72usize } else { 56usize };
+                let sect_size = if is_seg64 { 80usize } else { 68usize };
+                if body.len() < seg_header_size {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "Mach-O load command #{i} (segment) is shorter than {seg_header_size} bytes"
+                    ));
+                    stopped = true;
+                    break;
+                }
+                let seg_raw = String::from_utf8_lossy(trim_nul(&body[8..24])).into_owned();
+                let seg_lower = seg_raw.to_ascii_lowercase();
+                let seg_name = sanitize_section_name(&seg_raw);
+                let (fileoff, filesize, nsects) = if is_seg64 {
+                    (
+                        read_u64(body, 40, be)
+                            .ok_or_else(|| "malformed Mach-O segment command".to_string())?,
+                        read_u64(body, 48, be)
+                            .ok_or_else(|| "malformed Mach-O segment command".to_string())?,
+                        read_u32(body, 64, be)
+                            .ok_or_else(|| "malformed Mach-O segment command".to_string())?,
+                    )
+                } else {
+                    (
+                        read_u32(body, 32, be)
+                            .ok_or_else(|| "malformed Mach-O segment command".to_string())?
+                            as u64,
+                        read_u32(body, 36, be)
+                            .ok_or_else(|| "malformed Mach-O segment command".to_string())?
+                            as u64,
+                        read_u32(body, 48, be)
+                            .ok_or_else(|| "malformed Mach-O segment command".to_string())?,
+                    )
+                };
+                if filesize > 0 {
+                    let seg_end = fileoff.checked_add(filesize);
+                    if seg_end.map(|end| end > slice_len).unwrap_or(true) {
+                        audit.incomplete = true;
+                        audit.notes.push(format!(
+                            "Mach-O segment '{seg_name}' file range (offset {fileoff}, size {filesize}) lies outside slice length {slice_len}"
+                        ));
+                    }
+                }
+                let max_fit = (body.len() - seg_header_size) / sect_size;
+                let declared_nsects = nsects as usize;
+                if declared_nsects > max_fit {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "Mach-O segment '{seg_name}' declares {nsects} sections that do not fit in its load command"
+                    ));
+                }
+                let mut inspect_count = declared_nsects.min(max_fit);
+                if inspect_count > section_budget {
+                    audit.truncated = true;
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "Mach-O declares more than {MAX_MACHO_SECTIONS} sections; inspection capped at {MAX_MACHO_SECTIONS}"
+                    ));
+                    inspect_count = section_budget;
+                }
+                section_budget -= inspect_count;
+                audit.sections += inspect_count;
+                for j in 0..inspect_count {
+                    let s_off = seg_header_size + j * sect_size;
+                    let s = &body[s_off..s_off + sect_size];
+                    let sect_raw = String::from_utf8_lossy(trim_nul(&s[0..16])).into_owned();
+                    let sect_seg_raw = String::from_utf8_lossy(trim_nul(&s[16..32])).into_owned();
+                    let sect_name = sanitize_section_name(&sect_raw);
+                    let name_lower = sect_raw.to_ascii_lowercase();
+                    let sect_seg_lower = sect_seg_raw.to_ascii_lowercase();
+                    let (size, offset, flags) = if is_seg64 {
+                        (
+                            read_u64(s, 40, be)
+                                .ok_or_else(|| "malformed Mach-O section header".to_string())?,
+                            read_u32(s, 48, be)
+                                .ok_or_else(|| "malformed Mach-O section header".to_string())?
+                                as u64,
+                            read_u32(s, 64, be)
+                                .ok_or_else(|| "malformed Mach-O section header".to_string())?,
+                        )
+                    } else {
+                        (
+                            read_u32(s, 36, be)
+                                .ok_or_else(|| "malformed Mach-O section header".to_string())?
+                                as u64,
+                            read_u32(s, 40, be)
+                                .ok_or_else(|| "malformed Mach-O section header".to_string())?
+                                as u64,
+                            read_u32(s, 56, be)
+                                .ok_or_else(|| "malformed Mach-O section header".to_string())?,
+                        )
+                    };
+                    let section_type = flags & 0xff;
+                    let zerofill = matches!(
+                        section_type,
+                        S_ZEROFILL | S_GB_ZEROFILL | S_THREAD_LOCAL_ZEROFILL
+                    );
+                    if !zerofill && size > 0 {
+                        let end = offset.checked_add(size);
+                        if end.map(|e| e > slice_len).unwrap_or(true) {
+                            audit.incomplete = true;
+                            audit.notes.push(format!(
+                                "Mach-O section '{sect_name}' data range (offset {offset}, size {size}) lies outside slice length {slice_len}"
+                            ));
+                        }
+                    }
+                    if seg_lower == "__dwarf"
+                        || sect_seg_lower == "__dwarf"
+                        || is_macho_debug_section_name(&name_lower)
+                    {
+                        audit.debug_section_names.push(sect_name);
+                        audit.debug_section_bytes = audit.debug_section_bytes.saturating_add(size);
+                    }
+                }
+            }
+            LC_SYMTAB => {
+                if body.len() < 24 {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "Mach-O load command #{i} (LC_SYMTAB) is shorter than 24 bytes"
+                    ));
+                    stopped = true;
+                    break;
+                }
+                let symoff = read_u32(body, 8, be)
+                    .ok_or_else(|| "malformed Mach-O LC_SYMTAB".to_string())?
+                    as u64;
+                let nsyms = read_u32(body, 12, be)
+                    .ok_or_else(|| "malformed Mach-O LC_SYMTAB".to_string())?;
+                let stroff = read_u32(body, 16, be)
+                    .ok_or_else(|| "malformed Mach-O LC_SYMTAB".to_string())?
+                    as u64;
+                let strsize = read_u32(body, 20, be)
+                    .ok_or_else(|| "malformed Mach-O LC_SYMTAB".to_string())?;
+                let nlist_size = if is64 { 16u64 } else { 12u64 };
+                let table_bytes = (nsyms as u64).checked_mul(nlist_size);
+                if nsyms > 0 {
+                    match table_bytes {
+                        Some(bytes) => {
+                            let end = symoff.checked_add(bytes);
+                            if end.map(|e| e > slice_len).unwrap_or(true) {
+                                audit.incomplete = true;
+                                audit.notes.push(format!(
+                                    "Mach-O LC_SYMTAB symbol range (offset {symoff}, {nsyms} symbols, {bytes} bytes) lies outside slice length {slice_len}"
+                                ));
+                            }
+                        }
+                        None => {
+                            audit.incomplete = true;
+                            audit
+                                .notes
+                                .push("Mach-O LC_SYMTAB symbol table size overflow".into());
+                        }
+                    }
+                }
+                if strsize > 0 {
+                    let end = stroff.checked_add(strsize as u64);
+                    if end.map(|e| e > slice_len).unwrap_or(true) {
+                        audit.incomplete = true;
+                        audit.notes.push(format!(
+                            "Mach-O LC_SYMTAB string table range (offset {stroff}, size {strsize}) lies outside slice length {slice_len}"
+                        ));
+                    }
+                }
+                if nsyms > 0 {
+                    let info = MachoSymtabInfo {
+                        nsyms,
+                        nlist_size,
+                        table_bytes: table_bytes.unwrap_or(0),
+                        strsize: strsize as u64,
+                    };
+                    match &mut audit.symtab {
+                        Some(existing) => {
+                            existing.nsyms = existing.nsyms.saturating_add(info.nsyms);
+                            existing.table_bytes =
+                                existing.table_bytes.saturating_add(info.table_bytes);
+                            existing.strsize = existing.strsize.saturating_add(info.strsize);
+                            existing.nlist_size = info.nlist_size;
+                        }
+                        None => audit.symtab = Some(info),
+                    }
+                }
+            }
+            LC_UUID => {
+                if body.len() < 24 {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "Mach-O load command #{i} (LC_UUID) is shorter than 24 bytes"
+                    ));
+                } else {
+                    audit.build_id = true;
+                }
+            }
+            LC_CODE_SIGNATURE => {
+                if body.len() < 16 {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "Mach-O load command #{i} (LC_CODE_SIGNATURE) is shorter than 16 bytes"
+                    ));
+                } else {
+                    let dataoff = read_u32(body, 8, be)
+                        .ok_or_else(|| "malformed Mach-O LC_CODE_SIGNATURE".to_string())?
+                        as u64;
+                    let datasize = read_u32(body, 12, be)
+                        .ok_or_else(|| "malformed Mach-O LC_CODE_SIGNATURE".to_string())?
+                        as u64;
+                    if datasize > 0 {
+                        let end = dataoff.checked_add(datasize);
+                        if end.map(|e| e > slice_len).unwrap_or(true) {
+                            audit.incomplete = true;
+                            audit.notes.push(format!(
+                                "Mach-O LC_CODE_SIGNATURE range (offset {dataoff}, size {datasize}) lies outside slice length {slice_len}"
+                            ));
+                        }
+                    }
+                    audit.has_code_signature = true;
+                }
+            }
+            _ => {}
+        }
+        parsed_cmds += 1;
+        cursor = cmd_end;
+    }
+    if !stopped
+        && !capped_commands
+        && parsed_cmds == ncmds as usize
+        && cursor as u64 != sizeofcmds as u64
+    {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "Mach-O load commands cover {cursor} of {sizeofcmds} declared bytes"
+        ));
+    }
+    Ok(audit)
+}
+
+fn build_macho_audit(
+    rel: &str,
+    slices: &[MachoSliceAudit],
+    is_fat: bool,
+    mut audit: NativeAudit,
+) -> NativeAudit {
+    let mut debug_names: Vec<String> = Vec::new();
+    let mut debug_bytes: u64 = 0;
+    let mut symtab_nsyms: u64 = 0;
+    let mut symtab_table_bytes: u64 = 0;
+    let mut symtab_strsize: u64 = 0;
+    let mut symtab_nlist_size: u64 = 0;
+    let mut symtab_slices: usize = 0;
+    for (idx, slice) in slices.iter().enumerate() {
+        audit.truncated = audit.truncated || slice.truncated;
+        audit.incomplete = audit.incomplete || slice.incomplete;
+        let slice_label = slice.slice_index.unwrap_or(idx);
+        for note in &slice.notes {
+            if is_fat {
+                audit
+                    .notes
+                    .push(format!("Mach-O slice #{slice_label}: {note}"));
+            } else {
+                audit.notes.push(note.clone());
+            }
+        }
+        audit.sections += slice.sections;
+        audit.build_id = audit.build_id || slice.build_id;
+        audit.has_code_signature = audit.has_code_signature || slice.has_code_signature;
+        debug_names.extend(slice.debug_section_names.iter().cloned());
+        debug_bytes = debug_bytes.saturating_add(slice.debug_section_bytes);
+        if let Some(sym) = &slice.symtab {
+            symtab_slices += 1;
+            symtab_nsyms = symtab_nsyms.saturating_add(sym.nsyms as u64);
+            symtab_table_bytes = symtab_table_bytes.saturating_add(sym.table_bytes);
+            symtab_strsize = symtab_strsize.saturating_add(sym.strsize);
+            symtab_nlist_size = sym.nlist_size;
+        }
+    }
+    if is_fat {
+        audit.fat_slices = slices.len();
+    }
+    audit.debug_sections = debug_names.len();
+    let subject = if is_fat {
+        format!("Mach-O universal binary ({} slice(s))", slices.len())
+    } else {
+        "Mach-O image".to_string()
+    };
+    if !debug_names.is_empty() {
+        audit.findings.push(native_finding(
+            "NREA-NATIVE-001",
+            "Debug sections present in Mach-O binary",
+            Severity::Medium,
+            rel,
+            format!(
+                "{subject} contains {} debug section(s) ({debug_bytes} bytes total): {}.",
+                debug_names.len(),
+                section_list(&debug_names)
+            ),
+            REMEDIATION_DEBUG_SECTIONS,
+        ));
+    }
+    if symtab_slices > 0 {
+        audit.has_symbol_table = true;
+        let slice_note = if is_fat && symtab_slices > 1 {
+            format!(" across {symtab_slices} slice(s)")
+        } else {
+            String::new()
+        };
+        audit.findings.push(native_finding(
+            "NREA-NATIVE-005",
+            "Mach-O symbol table present (unstripped symbols)",
+            Severity::Medium,
+            rel,
+            format!(
+                "Mach-O LC_SYMTAB declares {symtab_nsyms} symbol(s){slice_note} ({symtab_table_bytes} bytes at {symtab_nlist_size} bytes per entry) and a {symtab_strsize}-byte string table; symbol names are not read."
+            ),
+            REMEDIATION_SYMBOLS,
+        ));
+    }
+    sort_findings(&mut audit.findings);
+    audit
+}
+
+fn parse_macho_thin(
+    rel: &str,
+    file: &mut File,
+    file_len: u64,
+    is64: bool,
+    be: bool,
+) -> Result<NativeAudit, String> {
+    let slice = parse_macho_slice(file, 0, file_len, is64, be, file_len)?;
+    let audit = NativeAudit::new(NativeKind::MachO);
+    Ok(build_macho_audit(rel, &[slice], false, audit))
+}
+
+fn parse_fat_macho(
+    rel: &str,
+    file: &mut File,
+    file_len: u64,
+    is64_fat: bool,
+    be: bool,
+) -> Result<NativeAudit, String> {
+    if file_len < 8 {
+        return Err("truncated fat Mach-O header: shorter than 8 bytes".into());
+    }
+    let hdr = read_at(file, 0, 8, file_len)?;
+    let nfat = read_u32(&hdr, 4, be)
+        .ok_or_else(|| "malformed fat Mach-O header: missing slice count".to_string())?;
+    if nfat == 0 {
+        return Err("malformed fat Mach-O: zero architecture slices declared".into());
+    }
+    let entry_size: u64 = if is64_fat { 32 } else { 20 };
+    let declared_bytes = (nfat as u64)
+        .checked_mul(entry_size)
+        .ok_or_else(|| "fat Mach-O architecture table size overflow".to_string())?;
+    let table_end = 8u64
+        .checked_add(declared_bytes)
+        .ok_or_else(|| "fat Mach-O architecture table offset overflow".to_string())?;
+    if table_end > file_len {
+        return Err(format!(
+            "truncated fat Mach-O architecture table: {nfat} slice(s) of {entry_size} bytes lie outside file length {file_len}"
+        ));
+    }
+    let mut audit = NativeAudit::new(NativeKind::MachO);
+    let inspect = (nfat as usize).min(MAX_MACHO_FAT_ARCHS);
+    if nfat as usize > MAX_MACHO_FAT_ARCHS {
+        audit.truncated = true;
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "fat Mach-O declares {nfat} architecture slices; inspection capped at {MAX_MACHO_FAT_ARCHS}"
+        ));
+    }
+    let table_len = inspect * entry_size as usize;
+    let table = read_at(file, 8, table_len, file_len)?;
+    let mut slices: Vec<MachoSliceAudit> = Vec::new();
+    for i in 0..inspect {
+        let e = &table[i * entry_size as usize..(i + 1) * entry_size as usize];
+        let cputype =
+            read_u32(e, 0, be).ok_or_else(|| "malformed fat Mach-O slice entry".to_string())?;
+        let (offset, size) = if is64_fat {
+            (
+                read_u64(e, 8, be).ok_or_else(|| "malformed fat Mach-O slice entry".to_string())?,
+                read_u64(e, 16, be)
+                    .ok_or_else(|| "malformed fat Mach-O slice entry".to_string())?,
+            )
+        } else {
+            (
+                read_u32(e, 8, be).ok_or_else(|| "malformed fat Mach-O slice entry".to_string())?
+                    as u64,
+                read_u32(e, 12, be).ok_or_else(|| "malformed fat Mach-O slice entry".to_string())?
+                    as u64,
+            )
+        };
+        let slice_end = offset.checked_add(size);
+        if size == 0 || slice_end.map(|end| end > file_len).unwrap_or(true) {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "fat Mach-O slice #{i} (cputype 0x{cputype:x}) range (offset {offset}, size {size}) lies outside file length {file_len}"
+            ));
+            continue;
+        }
+        if offset < table_end {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "fat Mach-O slice #{i} (cputype 0x{cputype:x}) starts inside the fat header table (offset {offset}, table ends at {table_end})"
+            ));
+            continue;
+        }
+        let probe = read_at(file, offset, 4, file_len)?;
+        let (slice_is64, slice_be) = match macho_magic(&probe) {
+            Some(MachoFlavor::Thin { is64, be }) => (is64, be),
+            Some(MachoFlavor::Fat { .. }) => {
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "fat Mach-O slice #{i} (cputype 0x{cputype:x}) is itself a fat/universal header; nested fat slices are not inspected"
+                ));
+                continue;
+            }
+            None => {
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "fat Mach-O slice #{i} (cputype 0x{cputype:x}) does not start with a Mach-O magic"
+                ));
+                continue;
+            }
+        };
+        match parse_macho_slice(file, offset, size, slice_is64, slice_be, file_len) {
+            Ok(mut slice) => {
+                slice.slice_index = Some(i);
+                slices.push(slice);
+            }
+            Err(e) => {
+                audit.incomplete = true;
+                audit
+                    .notes
+                    .push(format!("fat Mach-O slice #{i} could not be inspected: {e}"));
+            }
+        }
+    }
+    Ok(build_macho_audit(rel, &slices, true, audit))
+}
+
+/// Audit a native PE/ELF/Mach-O file on disk. Returns an error when the file
+/// is empty, over the size limit, unreadable, or fails header validation;
+/// per-image inconsistencies and bounds are recorded in `NativeAudit.notes`
+/// and set `incomplete`/`truncated`.
 pub fn scan_native_file(native_rel: &str, native_abs: &Path) -> Result<NativeAudit, String> {
     let mut file = File::open(native_abs).map_err(|e| format!("open native binary: {e}"))?;
     let metadata = file
@@ -1244,25 +1945,18 @@ pub fn scan_native_file(native_rel: &str, native_abs: &Path) -> Result<NativeAud
     if probe.starts_with(b"\x7fELF") {
         return parse_elf(native_rel, &mut file, file_len);
     }
-    if probe_len >= 4 {
-        let mach_o = matches!(
-            probe.as_slice(),
-            [0xfe, 0xed, 0xfa, 0xce]
-                | [0xfe, 0xed, 0xfa, 0xcf]
-                | [0xce, 0xfa, 0xed, 0xfe]
-                | [0xcf, 0xfa, 0xed, 0xfe]
-                | [0xca, 0xfe, 0xba, 0xbe]
-                | [0xbe, 0xba, 0xfe, 0xca]
-        );
-        if mach_o {
-            return Err(
-                "Mach-O binaries are not inspected by the bounded native metadata parser (planned/unsupported)"
-                    .into(),
-            );
-        }
+    if let Some(flavor) = macho_magic(&probe) {
+        return match flavor {
+            MachoFlavor::Thin { is64, be } => {
+                parse_macho_thin(native_rel, &mut file, file_len, is64, be)
+            }
+            MachoFlavor::Fat { is64, be } => {
+                parse_fat_macho(native_rel, &mut file, file_len, is64, be)
+            }
+        };
     }
     Err(format!(
-        "not a readable PE/ELF native binary: unrecognized magic bytes {probe:02x?}"
+        "not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes {probe:02x?}"
     ))
 }
 
@@ -1596,6 +2290,306 @@ mod tests {
         )
     }
 
+    struct TestMachOSection {
+        name: &'static str,
+        size: u32,
+        zerofill: bool,
+    }
+
+    struct TestMachOSegment {
+        name: &'static str,
+        sections: Vec<TestMachOSection>,
+    }
+
+    fn macho_sec(name: &'static str, size: u32) -> TestMachOSection {
+        TestMachOSection {
+            name,
+            size,
+            zerofill: false,
+        }
+    }
+
+    fn macho_seg(name: &'static str, sections: Vec<TestMachOSection>) -> TestMachOSegment {
+        TestMachOSegment { name, sections }
+    }
+
+    struct TestMachoCfg {
+        is64: bool,
+        be: bool,
+        filetype: u32,
+        segments: Vec<TestMachOSegment>,
+        symtab: Option<(u32, u32)>,
+        uuid: bool,
+        code_signature: bool,
+        ncmds_override: Option<u32>,
+        sizeofcmds_override: Option<u32>,
+        symoff_override: Option<u32>,
+        section_offset_override: Option<u32>,
+    }
+
+    fn write_name16(buf: &mut [u8], off: usize, name: &str) {
+        let bytes = name.as_bytes();
+        let n = bytes.len().min(16);
+        buf[off..off + n].copy_from_slice(&bytes[..n]);
+    }
+
+    fn build_test_macho(cfg: &TestMachoCfg) -> Vec<u8> {
+        let header_size = if cfg.is64 { 32usize } else { 28usize };
+        let seg_header = if cfg.is64 { 72usize } else { 56usize };
+        let sect_size = if cfg.is64 { 80usize } else { 68usize };
+        let mut cmd_sizes: Vec<usize> = Vec::new();
+        for seg in &cfg.segments {
+            cmd_sizes.push(seg_header + seg.sections.len() * sect_size);
+        }
+        if cfg.symtab.is_some() {
+            cmd_sizes.push(24);
+        }
+        if cfg.uuid {
+            cmd_sizes.push(24);
+        }
+        if cfg.code_signature {
+            cmd_sizes.push(16);
+        }
+        let ncmds = cmd_sizes.len() as u32;
+        let sizeofcmds: usize = cmd_sizes.iter().sum();
+        let data_start = align_up(header_size + sizeofcmds, 16);
+        let mut places: Vec<Vec<(u32, bool)>> = Vec::new();
+        let mut seg_ranges: Vec<(u32, u32)> = Vec::new();
+        let mut cursor = data_start;
+        for seg in &cfg.segments {
+            let mut seg_places = Vec::new();
+            let mut min_off: Option<u32> = None;
+            let mut max_end: u32 = 0;
+            for sec in &seg.sections {
+                if sec.zerofill || sec.size == 0 {
+                    seg_places.push((0, sec.zerofill));
+                } else {
+                    let off = cursor as u32;
+                    cursor += sec.size as usize;
+                    seg_places.push((off, false));
+                    min_off = Some(match min_off {
+                        Some(m) => m.min(off),
+                        None => off,
+                    });
+                    max_end = max_end.max(off + sec.size);
+                }
+            }
+            let range = match min_off {
+                Some(min) => (min, max_end - min),
+                None => (0, 0),
+            };
+            seg_ranges.push(range);
+            places.push(seg_places);
+        }
+        let nlist_size = if cfg.is64 { 16usize } else { 12usize };
+        let (symoff, nsyms, stroff, strsize) = if let Some((n, s)) = cfg.symtab {
+            let so = cursor;
+            cursor += n as usize * nlist_size;
+            let sto = cursor;
+            cursor += s as usize;
+            (so as u32, n, sto as u32, s)
+        } else {
+            (0, 0, 0, 0)
+        };
+        let (cs_off, cs_size) = if cfg.code_signature {
+            let o = cursor;
+            cursor += 16;
+            (o as u32, 16u32)
+        } else {
+            (0, 0)
+        };
+        let mut out = vec![0u8; cursor];
+        let magic: [u8; 4] = match (cfg.is64, cfg.be) {
+            (false, false) => [0xce, 0xfa, 0xed, 0xfe],
+            (true, false) => [0xcf, 0xfa, 0xed, 0xfe],
+            (false, true) => [0xfe, 0xed, 0xfa, 0xce],
+            (true, true) => [0xfe, 0xed, 0xfa, 0xcf],
+        };
+        out[0..4].copy_from_slice(&magic);
+        put_u32e(&mut out, 4, 0x0100_0007, cfg.be);
+        put_u32e(&mut out, 8, 3, cfg.be);
+        put_u32e(&mut out, 12, cfg.filetype, cfg.be);
+        put_u32e(&mut out, 16, cfg.ncmds_override.unwrap_or(ncmds), cfg.be);
+        put_u32e(
+            &mut out,
+            20,
+            cfg.sizeofcmds_override.unwrap_or(sizeofcmds as u32),
+            cfg.be,
+        );
+        put_u32e(&mut out, 24, 0, cfg.be);
+        if cfg.is64 {
+            put_u32e(&mut out, 28, 0, cfg.be);
+        }
+        let mut off = header_size;
+        for (si, seg) in cfg.segments.iter().enumerate() {
+            let cmd = if cfg.is64 { LC_SEGMENT_64 } else { LC_SEGMENT };
+            put_u32e(&mut out, off, cmd, cfg.be);
+            put_u32e(&mut out, off + 4, cmd_sizes[si] as u32, cfg.be);
+            write_name16(&mut out, off + 8, seg.name);
+            let (fileoff, filesize) = seg_ranges[si];
+            if cfg.is64 {
+                put_u64e(&mut out, off + 40, fileoff as u64, cfg.be);
+                put_u64e(&mut out, off + 48, filesize as u64, cfg.be);
+                put_u32e(&mut out, off + 64, seg.sections.len() as u32, cfg.be);
+            } else {
+                put_u32e(&mut out, off + 32, fileoff, cfg.be);
+                put_u32e(&mut out, off + 36, filesize, cfg.be);
+                put_u32e(&mut out, off + 48, seg.sections.len() as u32, cfg.be);
+            }
+            let mut so = off + seg_header;
+            for (ci, sec) in seg.sections.iter().enumerate() {
+                let (mut sec_off, zerofill) = places[si][ci];
+                if si == 0 && ci == 0 {
+                    if let Some(ov) = cfg.section_offset_override {
+                        sec_off = ov;
+                    }
+                }
+                write_name16(&mut out, so, sec.name);
+                write_name16(&mut out, so + 16, seg.name);
+                if cfg.is64 {
+                    put_u64e(&mut out, so + 40, sec.size as u64, cfg.be);
+                    put_u32e(&mut out, so + 48, sec_off, cfg.be);
+                    put_u32e(
+                        &mut out,
+                        so + 64,
+                        if zerofill { S_ZEROFILL } else { 0 },
+                        cfg.be,
+                    );
+                } else {
+                    put_u32e(&mut out, so + 36, sec.size, cfg.be);
+                    put_u32e(&mut out, so + 40, sec_off, cfg.be);
+                    put_u32e(
+                        &mut out,
+                        so + 56,
+                        if zerofill { S_ZEROFILL } else { 0 },
+                        cfg.be,
+                    );
+                }
+                so += sect_size;
+            }
+            off += cmd_sizes[si];
+        }
+        if cfg.symtab.is_some() {
+            put_u32e(&mut out, off, LC_SYMTAB, cfg.be);
+            put_u32e(&mut out, off + 4, 24, cfg.be);
+            put_u32e(
+                &mut out,
+                off + 8,
+                cfg.symoff_override.unwrap_or(symoff),
+                cfg.be,
+            );
+            put_u32e(&mut out, off + 12, nsyms, cfg.be);
+            put_u32e(&mut out, off + 16, stroff, cfg.be);
+            put_u32e(&mut out, off + 20, strsize, cfg.be);
+            off += 24;
+        }
+        if cfg.uuid {
+            put_u32e(&mut out, off, LC_UUID, cfg.be);
+            put_u32e(&mut out, off + 4, 24, cfg.be);
+            for (k, b) in out[off + 8..off + 24].iter_mut().enumerate() {
+                *b = k as u8;
+            }
+            off += 24;
+        }
+        if cfg.code_signature {
+            put_u32e(&mut out, off, LC_CODE_SIGNATURE, cfg.be);
+            put_u32e(&mut out, off + 4, 16, cfg.be);
+            put_u32e(&mut out, off + 8, cs_off, cfg.be);
+            put_u32e(&mut out, off + 12, cs_size, cfg.be);
+            off += 16;
+        }
+        debug_assert_eq!(off, header_size + sizeofcmds);
+        out
+    }
+
+    fn build_test_fat(slices: &[(u32, Vec<u8>)], is64_fat: bool, be: bool) -> Vec<u8> {
+        let entry_size = if is64_fat { 32usize } else { 20usize };
+        let table_end = 8 + slices.len() * entry_size;
+        let first_off = align_up(table_end, 0x1000);
+        let mut offsets = Vec::new();
+        let mut cur = first_off;
+        for (_, bytes) in slices {
+            offsets.push(cur);
+            cur = align_up(cur + bytes.len(), 0x1000);
+        }
+        let total = offsets
+            .iter()
+            .zip(slices.iter())
+            .map(|(o, (_, b))| *o + b.len())
+            .max()
+            .unwrap_or(table_end);
+        let mut out = vec![0u8; total];
+        let magic: [u8; 4] = match (is64_fat, be) {
+            (false, true) => [0xca, 0xfe, 0xba, 0xbe],
+            (false, false) => [0xbe, 0xba, 0xfe, 0xca],
+            (true, true) => [0xca, 0xfe, 0xba, 0xbf],
+            (true, false) => [0xbf, 0xba, 0xfe, 0xca],
+        };
+        out[0..4].copy_from_slice(&magic);
+        put_u32e(&mut out, 4, slices.len() as u32, be);
+        for (i, (cpu, bytes)) in slices.iter().enumerate() {
+            let e = 8 + i * entry_size;
+            put_u32e(&mut out, e, *cpu, be);
+            put_u32e(&mut out, e + 4, 3, be);
+            if is64_fat {
+                put_u64e(&mut out, e + 8, offsets[i] as u64, be);
+                put_u64e(&mut out, e + 16, bytes.len() as u64, be);
+                put_u32e(&mut out, e + 24, 12, be);
+                put_u32e(&mut out, e + 28, 0, be);
+            } else {
+                put_u32e(&mut out, e + 8, offsets[i] as u32, be);
+                put_u32e(&mut out, e + 12, bytes.len() as u32, be);
+                put_u32e(&mut out, e + 16, 12, be);
+            }
+            out[offsets[i]..offsets[i] + bytes.len()].copy_from_slice(bytes);
+        }
+        out
+    }
+
+    fn macho_debug_cfg() -> TestMachoCfg {
+        TestMachoCfg {
+            is64: true,
+            be: false,
+            filetype: 2,
+            segments: vec![
+                macho_seg("__TEXT", vec![macho_sec("__text", 64)]),
+                macho_seg(
+                    "__DWARF",
+                    vec![
+                        macho_sec("__debug_info", 128),
+                        macho_sec("__debug_line", 64),
+                    ],
+                ),
+            ],
+            symtab: Some((3, 48)),
+            uuid: true,
+            code_signature: true,
+            ncmds_override: None,
+            sizeofcmds_override: None,
+            symoff_override: None,
+            section_offset_override: None,
+        }
+    }
+
+    fn macho_clean_cfg() -> TestMachoCfg {
+        TestMachoCfg {
+            is64: true,
+            be: false,
+            filetype: 2,
+            segments: vec![
+                macho_seg("__TEXT", vec![macho_sec("__text", 64)]),
+                macho_seg("__DATA", vec![macho_sec("__data", 32)]),
+            ],
+            symtab: None,
+            uuid: true,
+            code_signature: true,
+            ncmds_override: None,
+            sizeofcmds_override: None,
+            symoff_override: None,
+            section_offset_override: None,
+        }
+    }
+
     #[test]
     fn native_candidate_extensions() {
         for yes in [
@@ -1608,6 +2602,9 @@ mod tests {
             "bin/app.elf",
             "bin/a.out",
             "lib/libfoo.dylib",
+            "lib/libfoo.macho",
+            "plugins/plugin.bundle",
+            "obj/module.o",
         ] {
             assert!(is_native_candidate(yes), "expected native candidate: {yes}");
         }
@@ -2019,10 +3016,457 @@ mod tests {
     }
 
     #[test]
-    fn mach_o_is_reported_as_unsupported() {
+    fn truncated_macho_header_fails_closed() {
         let err =
             audit_bytes("macho", "lib.dylib", &[0xcf, 0xfa, 0xed, 0xfe, 0, 0, 0, 0]).unwrap_err();
         assert!(err.contains("Mach-O"), "{err}");
+        assert!(err.contains("truncated Mach-O header"), "{err}");
+    }
+
+    #[test]
+    fn macho_debug_binary_reports_debug_sections_and_symtab() {
+        let bytes = build_test_macho(&macho_debug_cfg());
+        let audit = audit_bytes("macho-debug", "app.macho", &bytes).unwrap();
+        assert_eq!(audit.kind, NativeKind::MachO);
+        assert_eq!(audit.sections, 3);
+        assert_eq!(audit.debug_sections, 2);
+        assert_eq!(audit.debug_refs, 0);
+        assert!(audit.has_symbol_table);
+        assert!(audit.build_id);
+        assert!(audit.has_code_signature);
+        assert_eq!(audit.fat_slices, 0);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        let rules: Vec<&str> = audit.findings.iter().map(|f| f.rule_id.as_str()).collect();
+        assert_eq!(rules, vec!["NREA-NATIVE-001", "NREA-NATIVE-005"]);
+        let debug = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-NATIVE-001")
+            .unwrap();
+        assert_eq!(debug.severity, Severity::Medium);
+        assert_eq!(debug.path, "app.macho");
+        assert!(
+            debug.evidence.contains("__debug_info"),
+            "{}",
+            debug.evidence
+        );
+        assert!(
+            debug.evidence.contains("__debug_line"),
+            "{}",
+            debug.evidence
+        );
+        assert!(
+            debug.evidence.contains("2 debug section(s)"),
+            "{}",
+            debug.evidence
+        );
+        assert!(
+            debug.evidence.contains("192 bytes total"),
+            "{}",
+            debug.evidence
+        );
+        let syms = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-NATIVE-005")
+            .unwrap();
+        assert_eq!(syms.severity, Severity::Medium);
+        assert!(syms.evidence.contains("3 symbol(s)"), "{}", syms.evidence);
+        assert!(
+            syms.evidence.contains("48 bytes at 16 bytes per entry"),
+            "{}",
+            syms.evidence
+        );
+        assert!(
+            syms.evidence.contains("48-byte string table"),
+            "{}",
+            syms.evidence
+        );
+    }
+
+    #[test]
+    fn macho_clean_stripped_has_no_findings() {
+        let bytes = build_test_macho(&macho_clean_cfg());
+        let audit = audit_bytes("macho-clean", "clean.dylib", &bytes).unwrap();
+        assert!(audit.findings.is_empty(), "findings: {:?}", audit.findings);
+        assert_eq!(audit.kind, NativeKind::MachO);
+        assert_eq!(audit.sections, 2);
+        assert_eq!(audit.debug_sections, 0);
+        assert!(!audit.has_symbol_table);
+        assert!(audit.build_id);
+        assert!(audit.has_code_signature);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+
+        let mut zero = macho_clean_cfg();
+        zero.symtab = Some((0, 0));
+        let audit = audit_bytes("macho-zero-sym", "zero.macho", &build_test_macho(&zero)).unwrap();
+        assert!(audit.findings.is_empty(), "findings: {:?}", audit.findings);
+        assert!(!audit.has_symbol_table);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+    }
+
+    #[test]
+    fn macho_32bit_big_endian_and_fat_universal_are_supported() {
+        let mut cfg = macho_debug_cfg();
+        cfg.is64 = false;
+        cfg.be = true;
+        cfg.segments = vec![
+            macho_seg("__TEXT", vec![macho_sec("__text", 16)]),
+            macho_seg("__DWARF", vec![macho_sec("__debug_info", 40)]),
+        ];
+        cfg.symtab = Some((2, 16));
+        let audit = audit_bytes("macho32be", "be.o", &build_test_macho(&cfg)).unwrap();
+        assert_eq!(audit.kind, NativeKind::MachO);
+        assert_eq!(audit.debug_sections, 1);
+        assert!(audit.has_symbol_table);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        let rules: Vec<&str> = audit.findings.iter().map(|f| f.rule_id.as_str()).collect();
+        assert_eq!(rules, vec!["NREA-NATIVE-001", "NREA-NATIVE-005"]);
+        let syms = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-NATIVE-005")
+            .unwrap();
+        assert!(
+            syms.evidence.contains("24 bytes at 12 bytes per entry"),
+            "{}",
+            syms.evidence
+        );
+        assert!(
+            syms.evidence.contains("16-byte string table"),
+            "{}",
+            syms.evidence
+        );
+
+        let debug_slice = build_test_macho(&macho_debug_cfg());
+        let clean_slice = build_test_macho(&macho_clean_cfg());
+        let fat = build_test_fat(
+            &[(0x0100_0007, debug_slice), (0x0100_000c, clean_slice)],
+            false,
+            true,
+        );
+        let audit = audit_bytes("macho-fat", "universal.macho", &fat).unwrap();
+        assert_eq!(audit.kind, NativeKind::MachO);
+        assert_eq!(audit.fat_slices, 2);
+        assert!(audit.has_symbol_table);
+        assert!(audit.build_id);
+        assert!(audit.has_code_signature);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        let rules: Vec<&str> = audit.findings.iter().map(|f| f.rule_id.as_str()).collect();
+        assert_eq!(rules, vec!["NREA-NATIVE-001", "NREA-NATIVE-005"]);
+        let debug = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-NATIVE-001")
+            .unwrap();
+        assert!(
+            debug.evidence.contains("universal binary (2 slice(s))"),
+            "{}",
+            debug.evidence
+        );
+
+        let clean_fat = build_test_fat(
+            &[(0x0100_000c, build_test_macho(&macho_clean_cfg()))],
+            true,
+            false,
+        );
+        let audit = audit_bytes("macho-fat64", "clean-fat.macho", &clean_fat).unwrap();
+        assert_eq!(audit.fat_slices, 1);
+        assert!(audit.findings.is_empty(), "findings: {:?}", audit.findings);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+    }
+
+    #[test]
+    fn macho_caps_and_inconsistent_metadata_mark_truncated_and_incomplete() {
+        let n = MAX_MACHO_LOAD_COMMANDS + 1;
+        let mut many = vec![0u8; 32 + n * 8];
+        many[0..4].copy_from_slice(&[0xcf, 0xfa, 0xed, 0xfe]);
+        put_u32e(&mut many, 12, 2, false);
+        put_u32e(&mut many, 16, n as u32, false);
+        put_u32e(&mut many, 20, (n * 8) as u32, false);
+        for i in 0..n {
+            let o = 32 + i * 8;
+            put_u32e(&mut many, o, 0x7fff, false);
+            put_u32e(&mut many, o + 4, 8, false);
+        }
+        let audit = audit_bytes("macho-many-cmds", "many.macho", &many).unwrap();
+        assert!(audit.truncated);
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("inspection capped at 4096")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let sections: Vec<TestMachOSection> = (0..MAX_MACHO_SECTIONS + 1)
+            .map(|_| macho_sec("s", 0))
+            .collect();
+        let mut cfg = macho_clean_cfg();
+        cfg.segments = vec![macho_seg("__TEXT", sections)];
+        cfg.symtab = None;
+        cfg.uuid = false;
+        cfg.code_signature = false;
+        let audit = audit_bytes(
+            "macho-many-sections",
+            "many-sections.macho",
+            &build_test_macho(&cfg),
+        )
+        .unwrap();
+        assert!(audit.truncated);
+        assert!(audit.incomplete);
+        assert_eq!(audit.sections, MAX_MACHO_SECTIONS);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("inspection capped")),
+            "notes: {:?}",
+            audit.notes
+        );
+
+        let mut bad_size = build_test_macho(&macho_debug_cfg());
+        put_u32e(&mut bad_size, 20, 0xffff_ffff, false);
+        let err = audit_bytes("macho-cmds-trunc", "trunc.macho", &bad_size).unwrap_err();
+        assert!(err.contains("truncated Mach-O load commands"), "{err}");
+
+        let mut bad_cmd = build_test_macho(&macho_debug_cfg());
+        put_u32e(&mut bad_cmd, 32 + 4, 6, false);
+        let audit = audit_bytes("macho-bad-cmd", "bad-cmd.macho", &bad_cmd).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("invalid size 6")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit.findings.is_empty());
+
+        let mut bad_sym = macho_debug_cfg();
+        bad_sym.symoff_override = Some(0x00ff_ffff);
+        let audit = audit_bytes(
+            "macho-bad-sym",
+            "bad-sym.macho",
+            &build_test_macho(&bad_sym),
+        )
+        .unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("LC_SYMTAB symbol range")),
+            "notes: {:?}",
+            audit.notes
+        );
+        assert!(audit
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "NREA-NATIVE-005"));
+
+        let mut bad_sec = macho_clean_cfg();
+        bad_sec.section_offset_override = Some(0x7fff_ffff);
+        let audit = audit_bytes(
+            "macho-bad-sec",
+            "bad-sec.macho",
+            &build_test_macho(&bad_sec),
+        )
+        .unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("section '__text' data range")),
+            "notes: {:?}",
+            audit.notes
+        );
+
+        let mut extra = build_test_macho(&macho_clean_cfg());
+        let declared = read_u32(&extra, 20, false).unwrap();
+        put_u32e(&mut extra, 20, declared + 4, false);
+        extra.extend_from_slice(&[0u8; 4]);
+        let audit = audit_bytes("macho-cmds-gap", "gap.macho", &extra).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("load commands cover")),
+            "notes: {:?}",
+            audit.notes
+        );
+
+        let mut unknown_ft = macho_clean_cfg();
+        unknown_ft.filetype = 99;
+        let audit = audit_bytes(
+            "macho-unknown-ft",
+            "unknown-ft.macho",
+            &build_test_macho(&unknown_ft),
+        )
+        .unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("unrecognized filetype 99")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn macho_corrupt_and_fat_errors_fail_closed_without_panics() {
+        let mut zero_type = build_test_macho(&macho_clean_cfg());
+        put_u32e(&mut zero_type, 12, 0, false);
+        let err = audit_bytes("macho-ft0", "ft0.macho", &zero_type).unwrap_err();
+        assert!(err.contains("filetype 0"), "{err}");
+
+        let mut zero_fat = vec![0u8; 8];
+        zero_fat[0..4].copy_from_slice(&[0xca, 0xfe, 0xba, 0xbe]);
+        let err = audit_bytes("fat-zero", "zero.macho", &zero_fat).unwrap_err();
+        assert!(err.contains("zero architecture slices"), "{err}");
+
+        let mut short_fat = vec![0u8; 8];
+        short_fat[0..4].copy_from_slice(&[0xca, 0xfe, 0xba, 0xbe]);
+        short_fat[4..8].copy_from_slice(&1u32.to_be_bytes());
+        let err = audit_bytes("fat-short", "short.macho", &short_fat).unwrap_err();
+        assert!(
+            err.contains("truncated fat Mach-O architecture table"),
+            "{err}"
+        );
+
+        let mut bad_slice = vec![0u8; 64];
+        bad_slice[0..4].copy_from_slice(&[0xca, 0xfe, 0xba, 0xbe]);
+        bad_slice[4..8].copy_from_slice(&1u32.to_be_bytes());
+        bad_slice[8..12].copy_from_slice(&0x0100_0007u32.to_be_bytes());
+        bad_slice[12..16].copy_from_slice(&3u32.to_be_bytes());
+        bad_slice[16..20].copy_from_slice(&0x1000u32.to_be_bytes());
+        bad_slice[20..24].copy_from_slice(&0x100u32.to_be_bytes());
+        bad_slice[24..28].copy_from_slice(&12u32.to_be_bytes());
+        let audit = audit_bytes("fat-bad-slice", "bad-slice.macho", &bad_slice).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("lies outside file length")),
+            "notes: {:?}",
+            audit.notes
+        );
+
+        let mut outer = vec![0u8; 0x1000 + 16];
+        outer[0..4].copy_from_slice(&[0xca, 0xfe, 0xba, 0xbe]);
+        outer[4..8].copy_from_slice(&1u32.to_be_bytes());
+        outer[8..12].copy_from_slice(&0x0100_0007u32.to_be_bytes());
+        outer[12..16].copy_from_slice(&3u32.to_be_bytes());
+        outer[16..20].copy_from_slice(&0x1000u32.to_be_bytes());
+        outer[20..24].copy_from_slice(&16u32.to_be_bytes());
+        outer[24..28].copy_from_slice(&12u32.to_be_bytes());
+        outer[0x1000..0x1004].copy_from_slice(&[0xca, 0xfe, 0xba, 0xbe]);
+        outer[0x1004..0x1008].copy_from_slice(&1u32.to_be_bytes());
+        let audit = audit_bytes("fat-nested", "nested.macho", &outer).unwrap();
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|note| note.contains("nested fat slices")),
+            "notes: {:?}",
+            audit.notes
+        );
+
+        let valid = build_test_macho(&macho_debug_cfg());
+        for end in (0..=valid.len()).step_by(29) {
+            let _ = audit_bytes("macho-mut", "mut.macho", &valid[..end]);
+        }
+        let magics: [[u8; 4]; 4] = [
+            [0xce, 0xfa, 0xed, 0xfe],
+            [0xcf, 0xfa, 0xed, 0xfe],
+            [0xfe, 0xed, 0xfa, 0xce],
+            [0xfe, 0xed, 0xfa, 0xcf],
+        ];
+        let mut state: u64 = 0xA076_1D64_78BD_642F;
+        for round in 0..80usize {
+            let mut next = || {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                (state >> 33) as u8
+            };
+            let mut data: Vec<u8> = (0..valid.len()).map(|_| next()).collect();
+            data[..4].copy_from_slice(&magics[round % magics.len()]);
+            let _ = audit_bytes("macho-fuzz", "fuzz.macho", &data);
+        }
+    }
+
+    #[test]
+    fn macho_section_names_are_sanitized_and_zerofill_is_bounded() {
+        let mut cfg = macho_clean_cfg();
+        cfg.symtab = None;
+        cfg.uuid = false;
+        cfg.code_signature = false;
+        cfg.segments = vec![macho_seg(
+            "__DWARF",
+            vec![
+                TestMachOSection {
+                    name: "__debug/../x",
+                    size: 16,
+                    zerofill: false,
+                },
+                TestMachOSection {
+                    name: "__debug\x01line",
+                    size: 8,
+                    zerofill: false,
+                },
+                TestMachOSection {
+                    name: "__debug_zf",
+                    size: 64,
+                    zerofill: true,
+                },
+            ],
+        )];
+        let audit = audit_bytes("macho-names", "names.macho", &build_test_macho(&cfg)).unwrap();
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+        assert_eq!(audit.debug_sections, 3);
+        let debug = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-NATIVE-001")
+            .unwrap();
+        assert!(debug.evidence.contains("__debug..x"), "{}", debug.evidence);
+        assert!(!debug.evidence.contains('/'), "{}", debug.evidence);
+        assert!(!debug.evidence.contains('\\'), "{}", debug.evidence);
+        assert!(
+            !debug.evidence.chars().any(|c| c.is_control()),
+            "{}",
+            debug.evidence
+        );
+        assert!(
+            debug.evidence.contains("88 bytes total"),
+            "{}",
+            debug.evidence
+        );
+        let text = format!("{:?}", audit);
+        assert!(!text.contains("../"), "{text}");
+
+        let mut dot = macho_clean_cfg();
+        dot.symtab = None;
+        dot.segments = vec![macho_seg("__TEXT", vec![macho_sec(".debug_info", 24)])];
+        let audit = audit_bytes("macho-dotdebug", "dot.macho", &build_test_macho(&dot)).unwrap();
+        assert!(audit
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "NREA-NATIVE-001" && f.evidence.contains(".debug_info")));
     }
 
     #[test]

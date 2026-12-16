@@ -1,4 +1,4 @@
-//! Integration checks for native binary (PE/ELF) metadata auditing.
+//! Integration checks for native binary (PE/ELF/Mach-O) metadata auditing.
 //!
 //! Uses the committed first-party synthetic fixture in `fixtures/native-audit-demo/`
 //! (no compiler required) plus temporary corrupt native candidates generated in
@@ -47,6 +47,15 @@ fn fixture_release() -> PathBuf {
         .join("..")
         .join("fixtures")
         .join("native-audit-demo")
+        .join("release")
+}
+
+fn macho_fixture_release() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("fixtures")
+        .join("macho-audit-demo")
         .join("release")
 }
 
@@ -603,4 +612,463 @@ fn corrupt_native_candidate_next_to_valid_binary_keeps_valid_findings() {
         "limitations: {:?}",
         limitations(&report)
     );
+}
+
+#[test]
+fn macho_fixture_baseline_reports_debug_and_symbols_and_stripped_is_clean() {
+    let tmp = TempDir::new("macho-scan");
+    let release = macho_fixture_release();
+    let baseline = release.join("baseline");
+    let stripped = release.join("stripped");
+    for rel in [
+        "baseline/macho/native-audit-debug.macho",
+        "baseline/macho/native-audit-symbols.macho",
+        "baseline/macho/native-audit-debug.dylib",
+        "baseline/macho/native-audit-fat.macho",
+        "stripped/macho/native-audit-stripped.macho",
+        "stripped/macho/native-audit-stripped.dylib",
+    ] {
+        assert!(
+            release.join(rel).is_file(),
+            "committed Mach-O fixture missing: {rel}"
+        );
+    }
+
+    let baseline_json = tmp.path.join("scan-baseline.json");
+    let out = run(&[
+        "scan",
+        baseline.to_str().unwrap(),
+        "--json",
+        baseline_json.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "Mach-O findings are Medium and the default gate fails on High. stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let report = load_json(&baseline_json);
+    assert_eq!(report["root_label"], "baseline");
+    assert_eq!(report["completeness"]["complete"], true);
+
+    for (rule, path) in [
+        ("NREA-NATIVE-001", "macho/native-audit-debug.macho"),
+        ("NREA-NATIVE-005", "macho/native-audit-debug.macho"),
+        ("NREA-NATIVE-005", "macho/native-audit-symbols.macho"),
+        ("NREA-NATIVE-001", "macho/native-audit-debug.dylib"),
+        ("NREA-NATIVE-005", "macho/native-audit-debug.dylib"),
+        ("NREA-NATIVE-001", "macho/native-audit-fat.macho"),
+        ("NREA-NATIVE-005", "macho/native-audit-fat.macho"),
+    ] {
+        assert!(
+            has_finding(&report, rule, path),
+            "missing {rule} for {path}; findings: {:?}",
+            findings(&report)
+        );
+    }
+    assert!(!has_finding(
+        &report,
+        "NREA-NATIVE-001",
+        "macho/native-audit-symbols.macho"
+    ));
+
+    let native: Vec<&Value> = findings(&report)
+        .into_iter()
+        .filter(|f| f["rule_id"].as_str().unwrap().starts_with("NREA-NATIVE-"))
+        .collect();
+    assert_eq!(native.len(), 7, "native findings: {native:?}");
+    for f in &native {
+        assert_eq!(f["severity"], "medium");
+        assert_eq!(f["category"], "debug-symbol-exposure");
+    }
+    let debug = native
+        .iter()
+        .find(|f| {
+            f["rule_id"] == "NREA-NATIVE-001" && f["path"] == "macho/native-audit-debug.macho"
+        })
+        .unwrap();
+    let evidence = debug["evidence"].as_str().unwrap();
+    assert!(evidence.contains("__debug_info"), "{evidence}");
+    assert!(evidence.contains("__debug_line"), "{evidence}");
+    assert!(evidence.contains("__debug_abbrev"), "{evidence}");
+    assert!(evidence.contains("3 debug section(s)"), "{evidence}");
+    assert!(evidence.contains("224 bytes total"), "{evidence}");
+    let syms = native
+        .iter()
+        .find(|f| {
+            f["rule_id"] == "NREA-NATIVE-005" && f["path"] == "macho/native-audit-debug.macho"
+        })
+        .unwrap();
+    let evidence = syms["evidence"].as_str().unwrap();
+    assert!(evidence.contains("3 symbol(s)"), "{evidence}");
+    assert!(evidence.contains("16 bytes per entry"), "{evidence}");
+    assert!(evidence.contains("symbol names are not read"), "{evidence}");
+    let fat_debug = native
+        .iter()
+        .find(|f| f["rule_id"] == "NREA-NATIVE-001" && f["path"] == "macho/native-audit-fat.macho")
+        .unwrap();
+    assert!(
+        fat_debug["evidence"]
+            .as_str()
+            .unwrap()
+            .contains("universal binary (2 slice(s))"),
+        "{}",
+        fat_debug["evidence"]
+    );
+
+    assert_eq!(
+        report["summary"]["total"], 8,
+        "summary: {}",
+        report["summary"]
+    );
+    assert_eq!(report["summary"]["high"], 0);
+    assert_eq!(report["summary"]["medium"], 7);
+    assert_eq!(report["summary"]["low"], 1);
+    let detail = native_capability_detail(&report);
+    assert!(
+        detail.contains("Inspected 4 native binary/binaries (0 PE, 0 ELF, 4 Mach-O; 0 could not be inspected) with 7 native metadata finding(s)"),
+        "{detail}"
+    );
+    assert!(
+        limitations(&report)
+            .iter()
+            .any(|l| l.contains("Native binary (PE/ELF) auditing is read-only and bounded")),
+        "limitations: {:?}",
+        limitations(&report)
+    );
+    assert!(
+        limitations(&report)
+            .iter()
+            .any(|l| l.contains("Mach-O metadata auditing is read-only and bounded")),
+        "limitations: {:?}",
+        limitations(&report)
+    );
+    assert!(
+        !strings(&report, "notes")
+            .iter()
+            .any(|n| n.contains("could not be inspected")),
+        "notes: {:?}",
+        strings(&report, "notes")
+    );
+    let assets = report["assets"].as_array().unwrap();
+    assert!(assets
+        .iter()
+        .any(|a| a["path"] == "macho/native-audit-debug.macho" && a["size"].as_u64().unwrap() > 0));
+    assert_no_local_paths(&report);
+
+    let stripped_json = tmp.path.join("scan-stripped.json");
+    let out = run(&[
+        "scan",
+        stripped.to_str().unwrap(),
+        "--json",
+        stripped_json.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let report = load_json(&stripped_json);
+    assert_eq!(report["root_label"], "stripped");
+    assert_eq!(report["completeness"]["complete"], true);
+    assert!(
+        findings(&report)
+            .iter()
+            .all(|f| !f["rule_id"].as_str().unwrap().starts_with("NREA-NATIVE-")),
+        "stripped Mach-O binaries must not produce native findings: {:?}",
+        findings(&report)
+    );
+    assert_eq!(
+        report["summary"]["total"], 1,
+        "summary: {}",
+        report["summary"]
+    );
+    assert_eq!(report["summary"]["low"], 1);
+    let detail = native_capability_detail(&report);
+    assert!(
+        detail.contains("Inspected 2 native binary/binaries (0 PE, 0 ELF, 2 Mach-O; 0 could not be inspected) with 0 native metadata finding(s)"),
+        "{detail}"
+    );
+    assert_no_local_paths(&report);
+}
+
+#[test]
+fn macho_synthetic_fixtures_cover_32bit_big_endian_object_and_bundle() {
+    let tmp = TempDir::new("macho-synthetic");
+    let synthetic = macho_fixture_release().join("synthetic");
+    assert!(synthetic.join("native-audit-object.o").is_file());
+    assert!(synthetic.join("native-audit-bundle.bundle").is_file());
+    let json_out = tmp.path.join("scan.json");
+    let out = run(&[
+        "scan",
+        synthetic.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let report = load_json(&json_out);
+    assert_eq!(report["completeness"]["complete"], true);
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-001",
+        "native-audit-object.o"
+    ));
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-005",
+        "native-audit-object.o"
+    ));
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-001",
+        "native-audit-bundle.bundle"
+    ));
+    assert!(!has_finding(
+        &report,
+        "NREA-NATIVE-005",
+        "native-audit-bundle.bundle"
+    ));
+    let obj_debug = findings(&report)
+        .into_iter()
+        .find(|f| f["rule_id"] == "NREA-NATIVE-001" && f["path"] == "native-audit-object.o")
+        .unwrap();
+    let evidence = obj_debug["evidence"].as_str().unwrap();
+    assert!(evidence.contains("__debug_info"), "{evidence}");
+    assert!(evidence.contains("__debug_line"), "{evidence}");
+    assert!(evidence.contains("60 bytes total"), "{evidence}");
+    let obj_syms = findings(&report)
+        .into_iter()
+        .find(|f| f["rule_id"] == "NREA-NATIVE-005" && f["path"] == "native-audit-object.o")
+        .unwrap();
+    let evidence = obj_syms["evidence"].as_str().unwrap();
+    assert!(evidence.contains("4 symbol(s)"), "{evidence}");
+    assert!(evidence.contains("12 bytes per entry"), "{evidence}");
+    let bundle_debug = findings(&report)
+        .into_iter()
+        .find(|f| f["rule_id"] == "NREA-NATIVE-001" && f["path"] == "native-audit-bundle.bundle")
+        .unwrap();
+    assert!(bundle_debug["evidence"]
+        .as_str()
+        .unwrap()
+        .contains("__debug_line"));
+    assert_eq!(
+        report["summary"]["total"], 4,
+        "summary: {}",
+        report["summary"]
+    );
+    assert_eq!(report["summary"]["medium"], 3);
+    let detail = native_capability_detail(&report);
+    assert!(
+        detail.contains("Inspected 2 native binary/binaries (0 PE, 0 ELF, 2 Mach-O; 0 could not be inspected) with 3 native metadata finding(s)"),
+        "{detail}"
+    );
+    assert_no_local_paths(&report);
+}
+
+#[test]
+fn macho_corrupt_and_truncated_candidates_mark_scan_incomplete() {
+    let tmp = TempDir::new("macho-corrupt");
+    let release = tmp.path.join("release");
+    fs::create_dir_all(&release).unwrap();
+    let clean =
+        fs::read(macho_fixture_release().join("stripped/macho/native-audit-stripped.macho"))
+            .unwrap();
+    fs::write(release.join("valid.macho"), &clean).unwrap();
+    fs::write(
+        release.join("truncated.macho"),
+        [0xcf, 0xfa, 0xed, 0xfe, 0, 0, 0, 0],
+    )
+    .unwrap();
+    let mut bad_cmd = clean.clone();
+    assert!(bad_cmd.len() > 40);
+    bad_cmd[36..40].copy_from_slice(&6u32.to_le_bytes());
+    fs::write(release.join("badcmd.dylib"), &bad_cmd).unwrap();
+    let mut bad_fat = vec![0u8; 64];
+    bad_fat[0..4].copy_from_slice(&[0xca, 0xfe, 0xba, 0xbe]);
+    bad_fat[4..8].copy_from_slice(&1u32.to_be_bytes());
+    bad_fat[8..12].copy_from_slice(&0x0100_0007u32.to_be_bytes());
+    bad_fat[12..16].copy_from_slice(&3u32.to_be_bytes());
+    bad_fat[16..20].copy_from_slice(&0x1000u32.to_be_bytes());
+    bad_fat[20..24].copy_from_slice(&0x100u32.to_be_bytes());
+    bad_fat[24..28].copy_from_slice(&12u32.to_be_bytes());
+    fs::write(release.join("badfat.macho"), &bad_fat).unwrap();
+    fs::write(
+        release.join("plain.dylib"),
+        b"plain text with .dylib suffix",
+    )
+    .unwrap();
+    fs::write(release.join("notmacho.o"), b"plain text with .o suffix").unwrap();
+    let json_out = tmp.path.join("scan.json");
+
+    let out = run(&[
+        "scan",
+        release.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "no high finding exists; corrupt Mach-O candidates are reported via completeness. stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("WARNING: scan was incomplete"),
+        "stdout: {stdout}"
+    );
+    let report = load_json(&json_out);
+    assert_eq!(report["completeness"]["complete"], false);
+    let notes = strings(&report, "notes");
+    for name in ["truncated.macho", "plain.dylib", "notmacho.o"] {
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.contains(name) && n.contains("could not be inspected")),
+            "missing failure note for {name}: {notes:?}"
+        );
+    }
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.contains("truncated.macho") && n.contains("Mach-O")),
+        "notes: {notes:?}"
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.contains("badcmd.dylib") && n.contains("invalid size 6")),
+        "notes: {notes:?}"
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.contains("badfat.macho") && n.contains("lies outside file length")),
+        "notes: {notes:?}"
+    );
+    assert!(
+        findings(&report)
+            .iter()
+            .all(|f| !f["rule_id"].as_str().unwrap().starts_with("NREA-NATIVE-")),
+        "unreadable/corrupt Mach-O candidates must not invent findings: {:?}",
+        findings(&report)
+    );
+    let detail = native_capability_detail(&report);
+    assert!(
+        detail.contains("Inspected 3 native binary/binaries (0 PE, 0 ELF, 3 Mach-O; 3 could not be inspected) with 0 native metadata finding(s)"),
+        "{detail}"
+    );
+    assert!(
+        limitations(&report)
+            .iter()
+            .any(|l| l.contains("3 native binary/binaries could not be inspected")),
+        "limitations: {:?}",
+        limitations(&report)
+    );
+    assert_no_local_paths(&report);
+}
+
+#[test]
+fn macho_protect_preserves_bytes_and_reports_findings_honestly() {
+    let tmp = TempDir::new("macho-protect");
+    let release = macho_fixture_release().join("baseline");
+    let rels = [
+        "macho/native-audit-debug.macho",
+        "macho/native-audit-symbols.macho",
+        "macho/native-audit-debug.dylib",
+        "macho/native-audit-fat.macho",
+    ];
+    let originals: Vec<Vec<u8>> = rels
+        .iter()
+        .map(|rel| fs::read(release.join(rel)).unwrap())
+        .collect();
+    let output = tmp.path.join("protected");
+    let protect_json = tmp.path.join("protect.json");
+    let verify_json = tmp.path.join("verify.json");
+    let scan_protected = tmp.path.join("scan-protected.json");
+
+    let out = run(&[
+        "protect",
+        release.to_str().unwrap(),
+        "--output",
+        output.to_str().unwrap(),
+        "--json",
+        protect_json.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "Mach-O findings are Medium; protect still preserves binaries. stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let protect = load_json(&protect_json);
+    for (rel, original) in rels.iter().zip(originals.iter()) {
+        assert_eq!(
+            &fs::read(output.join(rel)).unwrap(),
+            original,
+            "protect must not rewrite Mach-O binary {rel}"
+        );
+    }
+    assert!(output.join("nrea-manifest.json").is_file());
+    let after = &protect["after_findings"];
+    assert_eq!(after["total"], 7, "after_findings: {after}");
+    assert_eq!(after["high"], 0, "after_findings: {after}");
+    assert_eq!(after["medium"], 7, "after_findings: {after}");
+    assert_eq!(after["low"], 0, "after_findings: {after}");
+
+    let out = run(&[
+        "scan",
+        output.to_str().unwrap(),
+        "--json",
+        scan_protected.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let report = load_json(&scan_protected);
+    assert_eq!(report["completeness"]["complete"], true);
+    let native: Vec<&Value> = findings(&report)
+        .into_iter()
+        .filter(|f| f["rule_id"].as_str().unwrap().starts_with("NREA-NATIVE-"))
+        .collect();
+    assert_eq!(native.len(), 7, "protected Mach-O findings: {native:?}");
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-001",
+        "macho/native-audit-debug.macho"
+    ));
+    assert!(has_finding(
+        &report,
+        "NREA-NATIVE-005",
+        "macho/native-audit-fat.macho"
+    ));
+
+    let out = run(&[
+        "verify",
+        output.to_str().unwrap(),
+        "--json",
+        verify_json.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let verify = load_json(&verify_json);
+    assert_eq!(verify["ok"], true);
+    assert!(verify["files_verified"].as_u64().unwrap() >= 4);
+
+    for (rel, original) in rels.iter().zip(originals.iter()) {
+        assert_eq!(
+            &fs::read(release.join(rel)).unwrap(),
+            original,
+            "original Mach-O fixture {rel} must never be modified"
+        );
+    }
+    assert_no_local_paths(&report);
 }

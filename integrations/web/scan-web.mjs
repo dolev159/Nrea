@@ -295,14 +295,32 @@ function countMatches(text, re) {
 }
 
 function countInternalComments(text) {
-  const commentRe = /(^|[\s;{}])(?:\/\/[^\r\n]*|\/\*[\s\S]*?\*\/)/gm;
   const markerRe = /\b(?:TODO|FIXME|HACK|XXX)\b|INTERNAL[- ](?:NOTE|ONLY)/i;
   let count = 0;
-  let match;
-  while ((match = commentRe.exec(text)) !== null) {
-    if (markerRe.test(match[0])) count += 1;
-    if (count >= 1000) break;
-    if (match[0].length === 0) commentRe.lastIndex += 1;
+  let i = 0;
+  while (i < text.length && count < 1000) {
+    if (text.charCodeAt(i) !== 47) {
+      i += 1;
+      continue;
+    }
+    const prev = i === 0 ? "" : text[i - 1];
+    const boundary = i === 0 || /[\s;{}]/.test(prev);
+    const next = text.charCodeAt(i + 1);
+    if (boundary && next === 47) {
+      const start = i;
+      i += 2;
+      while (i < text.length && text[i] !== "\n" && text[i] !== "\r") i += 1;
+      if (markerRe.test(text.slice(start, i))) count += 1;
+      continue;
+    }
+    if (boundary && next === 42) {
+      const end = text.indexOf("*/", i + 2);
+      if (end === -1) break;
+      if (markerRe.test(text.slice(i, end + 2))) count += 1;
+      i = end + 2;
+      continue;
+    }
+    i += 1;
   }
   return count;
 }
@@ -426,17 +444,33 @@ function readHtmlAttr(attrs, name) {
   return match[1] ?? match[2] ?? match[3] ?? "";
 }
 
+function isTagBoundary(ch) {
+  return ch === "" || ch === ">" || ch === "/" || /\s/.test(ch);
+}
+
 export function analyzeHtml(text) {
+  const lower = text.toLowerCase();
   let scriptTags = 0;
   let externalScripts = 0;
   let externalWithoutIntegrity = 0;
   let inlineScripts = 0;
-  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
-  let match;
-  while ((match = scriptRe.exec(text)) !== null && scriptTags < 500) {
+  let cursor = 0;
+  while (scriptTags < 500) {
+    const idx = lower.indexOf("<script", cursor);
+    if (idx === -1) break;
+    if (!isTagBoundary(lower[idx + 7] || "")) {
+      cursor = idx + 7;
+      continue;
+    }
+    const gt = text.indexOf(">", idx + 7);
+    if (gt === -1) break;
+    const attrs = text.slice(idx + 7, gt);
+    const close = lower.indexOf("</script", gt + 1);
+    if (close === -1) break;
+    const body = text.slice(gt + 1, close);
+    const closeGt = text.indexOf(">", close + 8);
+    cursor = closeGt === -1 ? lower.length : closeGt + 1;
     scriptTags += 1;
-    const attrs = match[1] || "";
-    const body = match[2] || "";
     const src = readHtmlAttr(attrs, "src");
     const integrity = readHtmlAttr(attrs, "integrity");
     if (src && /^(?:https?:)?\/\//i.test(src.trim())) {
@@ -447,11 +481,20 @@ export function analyzeHtml(text) {
     }
   }
   let cspMetaPresent = false;
-  const metaRe = /<meta\b([^>]*)>/gi;
   let metaCount = 0;
-  while ((match = metaRe.exec(text)) !== null && metaCount < 200) {
+  cursor = 0;
+  while (metaCount < 200) {
+    const idx = lower.indexOf("<meta", cursor);
+    if (idx === -1) break;
+    if (!isTagBoundary(lower[idx + 5] || "")) {
+      cursor = idx + 5;
+      continue;
+    }
+    const gt = text.indexOf(">", idx + 5);
+    if (gt === -1) break;
+    cursor = gt + 1;
     metaCount += 1;
-    const attrs = match[1] || "";
+    const attrs = text.slice(idx + 5, gt);
     const httpEquiv = readHtmlAttr(attrs, "http-equiv");
     const content = readHtmlAttr(attrs, "content");
     if (

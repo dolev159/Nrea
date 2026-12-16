@@ -1,4 +1,4 @@
-﻿{
+{
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic iOS-style IPA fixture; adapter is experimental; no real Xcode/codesign build, real IPA, provisioning profile or device was tested.",

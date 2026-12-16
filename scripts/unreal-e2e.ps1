@@ -55,7 +55,7 @@ function Invoke-Capture {
         if ($tempRoot) {
             $clean = $clean -replace [regex]::Escape([string]$tempRoot), '<TEMP>'
         }
-        Set-Content -Path $OutFile -Value $clean -Encoding utf8
+        [System.IO.File]::WriteAllText($OutFile, $clean, (New-Object System.Text.UTF8Encoding($false)))
     }
     $output | ForEach-Object { Write-Host "$_" }
     if ($AllowedExitCodes -notcontains $code) {
@@ -183,7 +183,7 @@ $summary = [ordered]@{
     temp_dirs = "none created by e2e; adapter parses pak in memory; tests remove their temp dirs"
 }
 $summaryPath = Join-Path $rawDir "summary.json"
-($summary | ConvertTo-Json -Depth 8) | Set-Content -Path $summaryPath -Encoding utf8
+[System.IO.File]::WriteAllText($summaryPath, (($summary | ConvertTo-Json -Depth 8) + "`n"), (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "adapter release-tree findings: $($pakReport.summary.total) (high $($pakReport.summary.high), medium $($pakReport.summary.medium), info $($pakReport.summary.info))"
 Write-Host "adapter single-pak findings: $($singleReport.summary.total) (high $($singleReport.summary.high), medium $($singleReport.summary.medium), info $($singleReport.summary.info))"
 Write-Host "core findings on fixture tree: $($coreReport.summary.total) (high $($coreReport.summary.high), medium $($coreReport.summary.medium), low $($coreReport.summary.low))"

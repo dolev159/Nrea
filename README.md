@@ -189,7 +189,9 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **Python release auditing (experimental)** | Shipped `.py` source, `__pycache__`/`.pyc` inventory, bounded `.pyc` header/string inspection for embedded source paths (redacted), dev configs/docs/tests and redacted secret markers; no bytecode decompilation or rewriting. |
 | **iOS IPA auditing (experimental)** | Bounded ZIP + XML/binary plist + provisioning-profile inspection: development/expired provisioning, get-task-allow/file-sharing/ATS flags, dSYM/source/map/config/docs/secret exposures, native binary metadata; redacted values; no Mach-O disassembly or signing verification. |
 | **Web Shield bundle auditing (experimental)** | Production web bundle checks: source maps and `sourcesContent`, `sourceMappingURL`, shipped TS/JSX/Vue sources, dev build markers, secrets (redacted), client-side pricing/entitlement architecture advisory; bounded in-memory scan, no rewriting. |
-| **Native PE/ELF metadata auditing** | Built-in bounded PE/ELF parser: debug sections, PE CodeView PDB reference (basename only), COFF symbol table, ELF `.symtab`/`.gnu_debuglink`; fail-closed corrupt/unsupported; no disassembly/decompilation or binary rewriting. |
+| **Native PE/ELF/Mach-O metadata auditing** | Built-in bounded parser: PE debug sections/CodeView PDB (basename only)/COFF symbols, ELF `.debug*`/`.symtab`/`.gnu_debuglink`, Mach-O thin/fat 32/64-bit `__DWARF`/`__debug*` sections and `LC_SYMTAB`; fail-closed corrupt/unsupported; no disassembly/decompilation or binary rewriting. |
+| **Policy protection planner (`nrea plan`)** | Turns a scan report + policy + detected platform into a deterministic JSON/Markdown action plan with priorities, reversible/automated flags, platform-specific build/hardening guidance and server-isolation recommendations. Advisory only; never executes commands or rewrites artifacts. |
+| **Secure Architecture analyzer (experimental)** | Multi-language static heuristics (JS/TS, Python, Java/Kotlin, C#, Swift) for client-side pricing/licensing/secret/gating logic and server-authority evidence; heuristic, not semantic proof. |
 | **Reversible staging** | Private archive for selected symbols/maps/assets, explicit action log and unchanged original output. |
 | **Executable-code hardening (`nrea harden`)** | JavaScript Terser/javascript-obfuscator and .NET Obfuscar adapters in a staged copy; private mapping archive; manifest + optional signature; missing tools fail explicitly. |
 | **Integrity + signatures** | Deterministic SHA-256 manifest, optional Ed25519 signing, trusted-key verification and tamper detection. |
@@ -221,7 +223,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | Python | **Experimental** - `.py`/`.pyc` release auditing verified on synthetic fixture; no bytecode decompilation; `.pyc` remains recoverable |
 | iOS IPA | **Experimental** - bounded ZIP + plist/provisioning audit verified on synthetic fixture; no Mach-O disassembly or signing verification; not tested on real Xcode output |
 | Web bundles | **Experimental** - production bundle/source-map/dev-marker/architecture audit verified on synthetic fixture; heuristic checks, no rewriting |
-| Native binaries | **Supported (auditing)** - bounded PE/ELF metadata parser verified on real MSVC/GCC fixture binaries; Mach-O planned; no disassembly or binary rewriting |
+| Native binaries | **Supported (auditing)** - bounded PE/ELF/Mach-O metadata parser verified on real MSVC/GCC fixtures and synthetic Mach-O thin/fat fixtures; no macOS execution; no disassembly or binary rewriting |
 | Asset protection | **Supported** — asset inventory/classification, private archiving, signed asset distribution metadata |
 | macOS | **Build published; runtime validation experimental** |
 | Kotlin, Swift and other platforms | **Planned / not yet verified** |
