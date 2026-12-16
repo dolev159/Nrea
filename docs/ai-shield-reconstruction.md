@@ -148,6 +148,18 @@ Schema note: `schemas/ai-benchmark.schema.json` validates the deterministic orac
 change was needed. `python scripts/validate-schemas.py` remains green (54 checked, 0 failed on the
 current raw evidence).
 
+## Offline / tool-assisted evaluation
+
+`scripts/evaluate-offline.py` scores precomputed reconstruction text/artifacts (for example local
+authorized decompiler or disassembler output transcribed into the `ANSWER` format) with the same
+deterministic parser, scorer, oracle, and failure classes, without network or paid provider calls.
+It writes raw JSON compatible with `scripts/summarize-ai-runs.py` and records bounded input
+handling, answer/artifact hashes, tool metadata, and `MEASURED` labels. A `MEASURED` label means
+the provided precomputed text was scored locally, not that real-world protection was proven.
+Usage, manifest format, bounds, synthetic sample run, and limitations are in
+[tool-assisted-evaluation.md](tool-assisted-evaluation.md). Tests:
+`python scripts/test_offline_eval.py`.
+
 ## Limits
 
 - Obfuscation is not an absolute boundary: a model may simulate minified/obfuscated code, and a

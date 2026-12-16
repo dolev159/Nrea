@@ -1,0 +1,8 @@
+# Only Cargo workspace sources are needed by the Dockerfile builder stage.
+# Everything else (including .git, secrets, local state, docs, fixtures, and
+# prebuilt binaries) is excluded from the build context.
+*
+!Cargo.toml
+!Cargo.lock
+!crates
+!crates/**

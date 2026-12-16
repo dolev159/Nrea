@@ -34,6 +34,8 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod completions;
+
 const EXIT_OK: u8 = 0;
 const EXIT_GATE: u8 = 1;
 const EXIT_ERROR: u8 = 2;
@@ -263,6 +265,12 @@ enum Commands {
     Ai {
         #[command(subcommand)]
         command: AiCommands,
+    },
+    /// Print a shell completion script to stdout
+    Completions {
+        /// Target shell: bash | zsh | fish | powershell
+        #[arg(value_enum)]
+        shell: completions::Shell,
     },
 }
 
@@ -1953,6 +1961,10 @@ fn run(cli: Cli) -> Result<u8, String> {
                 output,
             } => cmd_ai_report(&input, &scan, &output),
         },
+        Commands::Completions { shell } => {
+            print!("{}", completions::render(shell));
+            Ok(EXIT_OK)
+        }
     }
 }
 

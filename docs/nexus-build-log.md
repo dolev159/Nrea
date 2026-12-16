@@ -206,6 +206,18 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   19 pass/1 skip, Java 19, Python 16, cross-check 3/3); web/android/tauri/unity-il2cpp e2e refreshed;
   commit `27a0d6f` on `feat/protection-cycle11`.
 
+### 2026-12-16 - Protection R&D cycle 12 (branch feat/protection-cycle12)
+- CLI shell completions (`nrea completions bash|zsh|fish|powershell`, 5 integration tests,
+  `docs/cli-reference.md`); developer/CI packaging (`Dockerfile`, `.dockerignore`,
+  `.pre-commit-hooks.yaml`, read-only bash/PowerShell hooks, optional GitHub Action SARIF support,
+  `docs/ci-integration.md`; Docker image/SARIF upload NOT TESTED locally); docs index/FAQ/leaderboard
+  and `docs/SUBMISSION.md` write-up; AI Shield offline/tool-assisted evaluation mode
+  (`scripts/evaluate-offline.py`, 8 tests, `docs/tool-assisted-evaluation.md`); large-build
+  performance benchmark (`scripts/large-build-benchmark.ps1`, 64 MiB/873-file synthetic tree:
+  scan 2,714.582 ms, protect 4,859.616 ms, verify 83.987 ms; `docs/large-build-benchmark.md`).
+- `verify-all.ps1`: 41 steps, 40 passed, 0 failed, 1 opt-in e2e skip; schema checked=112 failed=0;
+  secret scan clean; commit `7c574f8` on `feat/protection-cycle12`.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

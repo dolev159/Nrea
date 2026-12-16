@@ -237,6 +237,8 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 
 [Read the full, test-linked support matrix](docs/support-matrix.md).
 
+**Docs:** [Documentation index](docs/index.md) · [FAQ](docs/FAQ.md) · [Evidence-linked leaderboard](docs/leaderboard.md) · [Submission write-up](docs/SUBMISSION.md) · [CLI reference](docs/cli-reference.md) · [CI integration](docs/ci-integration.md) · [Tool-assisted evaluation](docs/tool-assisted-evaluation.md)
+
 ## 🧠 Our approach
 
 ```text

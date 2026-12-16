@@ -1,5 +1,5 @@
 name: "Nrea Release Scan"
-description: "Run the Nrea CLI on a release directory, enforce a severity threshold, and upload the JSON report. Local/reusable action, not published to the Marketplace."
+description: "Run the Nrea CLI on a release directory, enforce a severity threshold, upload the JSON report, and optionally emit/upload a SARIF report. Local/reusable action, not published to the Marketplace."
 inputs:
   path:
     description: "Release directory to scan."
@@ -17,6 +17,14 @@ inputs:
     description: "Lowest severity that fails the job: info, low, medium, high, or critical."
     required: false
     default: "high"
+  sarif:
+    description: "Set to \"true\" to also write a SARIF 2.1.0 report and upload it with github/codeql-action/upload-sarif. Requires the caller to grant security-events: write."
+    required: false
+    default: "false"
+  sarif-output:
+    description: "Path of the SARIF report to write and upload when sarif is \"true\"."
+    required: false
+    default: "nrea-report.sarif"
 
 runs:
   using: "composite"
@@ -53,13 +61,24 @@ runs:
         NREA_PROFILE: ${{ inputs.profile }}
         NREA_OUTPUT: ${{ inputs.output }}
         NREA_FAIL_ON_SEVERITY: ${{ inputs.fail-on-severity }}
+        NREA_SARIF: ${{ inputs.sarif }}
+        NREA_SARIF_OUTPUT: ${{ inputs.sarif-output }}
       run: |
         set -euo pipefail
         mkdir -p "$(dirname "$NREA_OUTPUT")"
-        nrea scan "$NREA_SCAN_PATH" \
-          --profile "$NREA_PROFILE" \
-          --json "$NREA_OUTPUT" \
-          --fail-on "$NREA_FAIL_ON_SEVERITY"
+        if [ "$NREA_SARIF" = "true" ]; then
+          mkdir -p "$(dirname "$NREA_SARIF_OUTPUT")"
+          nrea scan "$NREA_SCAN_PATH" \
+            --profile "$NREA_PROFILE" \
+            --json "$NREA_OUTPUT" \
+            --sarif "$NREA_SARIF_OUTPUT" \
+            --fail-on "$NREA_FAIL_ON_SEVERITY"
+        else
+          nrea scan "$NREA_SCAN_PATH" \
+            --profile "$NREA_PROFILE" \
+            --json "$NREA_OUTPUT" \
+            --fail-on "$NREA_FAIL_ON_SEVERITY"
+        fi
 
     - name: Upload Nrea report
       if: always()
@@ -69,3 +88,10 @@ runs:
         path: ${{ inputs.output }}
         if-no-files-found: warn
         overwrite: true
+
+    - name: Upload Nrea SARIF report
+      if: ${{ always() && inputs.sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif-output }}
+        category: nrea

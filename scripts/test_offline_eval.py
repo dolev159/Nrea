@@ -1,0 +1,634 @@
+#!/usr/bin/env python3
+"""Tests for scripts/evaluate-offline.py (stdlib unittest only, no network).
+
+Run from the repository root:
+    python scripts/test_offline_eval.py
+"""
+import hashlib
+import importlib.util
+import io
+import json
+import tempfile
+import unittest
+import urllib.request
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts" / "evaluate-offline.py"
+SUMMARIZER_SCRIPT = ROOT / "scripts" / "summarize-ai-runs.py"
+
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+EVALUATOR = load_module("nrea_evaluate_offline", SCRIPT)
+SUMMARIZER = load_module("nrea_summarize_for_offline_tests", SUMMARIZER_SCRIPT)
+HARNESS = EVALUATOR.HARNESS
+
+
+QUOTE_TASK = {
+    "id": "F1",
+    "description": "Compute computeQuote output.",
+    "type": "function_io",
+    "call": "computeQuote",
+    "cases": [
+        {
+            "id": "q1",
+            "input": [12, "pro", False, 30],
+            "expected": '{"seats":12,"subtotalCents":58800,"discountCents":11760,"totalCents":47040,"discountBps":2000}',
+        },
+        {
+            "id": "q2",
+            "input": [3, "starter", False, 0],
+            "expected": '{"seats":3,"subtotalCents":14700,"discountCents":0,"totalCents":14700,"discountBps":0}',
+        },
+    ],
+}
+
+BOOL_TASK = {
+    "id": "F3",
+    "description": "Compute isEntitled output.",
+    "type": "function_io",
+    "call": "isEntitled",
+    "cases": [
+        {"id": "e1", "input": ["pro", "audit.export"], "expected": "true"},
+        {"id": "e2", "input": ["starter", "audit.export"], "expected": "false"},
+    ],
+}
+
+QUOTE_ANSWER = (
+    'ANSWER q1: {"seats":12,"subtotalCents":58800,"discountCents":11760,'
+    '"totalCents":47040,"discountBps":2000}\n'
+    'ANSWER q2: {"seats":3,"subtotalCents":14700,"discountCents":0,'
+    '"totalCents":14700,"discountBps":0}\n'
+)
+BOOL_ANSWER = "ANSWER e1: true\nANSWER e2: false\n"
+
+
+def write_fixture(root, files):
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    for rel, content in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, bytes):
+            path.write_bytes(content)
+        else:
+            path.write_text(content, encoding="utf-8")
+    return root
+
+
+def write_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def stable_output(out):
+    """Drop wall-clock fields for determinism comparisons."""
+    copy = json.loads(json.dumps(out))
+    copy.pop("generated_utc", None)
+    copy.pop("wall_clock_seconds", None)
+    return copy
+
+
+class OfflineEvaluationTests(unittest.TestCase):
+    def make_suite(self, tmp_path, tasks=None, name="offline-test-suite"):
+        tasks_file = Path(tmp_path) / "tasks.json"
+        write_json(tasks_file, {"name": name, "tasks": tasks or [QUOTE_TASK, BOOL_TASK]})
+        return tasks_file
+
+    def test_manifest_evaluation_records_hashes_metadata_and_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            tasks_file = self.make_suite(tmp_path)
+            artifacts = write_fixture(
+                tmp_path / "artifacts",
+                {
+                    "decompiled/F1.cs": "// decompiled output\n",
+                    "notes.txt": "tool-assisted sample\n",
+                },
+            )
+            manifest = {
+                "schema_version": "1.0",
+                "variant": "baseline",
+                "tool": {"name": "mock-tool", "version": "1.0", "mode": "decompile"},
+                "answers": {
+                    "F1": QUOTE_ANSWER,
+                    "F3": {"text": BOOL_ANSWER, "source": "answers/F3.txt"},
+                },
+            }
+            answers_file = write_json(tmp_path / "answers.json", manifest)
+            out = EVALUATOR.evaluate(
+                tasks_file,
+                answers_path=answers_file,
+                artifacts_dir=artifacts,
+            )
+            self.assertEqual(out["schema_version"], "1.0")
+            self.assertEqual(out["provider"], "offline")
+            self.assertEqual(out["model"], "mock-tool 1.0")
+            self.assertEqual(out["mode"], "offline-tool-assisted")
+            self.assertEqual(out["variant"], "baseline")
+            self.assertEqual(out["measurement"], "MEASURED")
+            self.assertEqual(out["reported_cost_usd"], 0.0)
+            self.assertEqual(out["observed_models"], [])
+            self.assertEqual(out["total_tasks"], 2)
+            self.assertEqual(out["passed"], 2)
+            self.assertEqual(out["success_rate"], 1.0)
+            self.assertEqual(out["failure_summary"]["total_tasks"], 2)
+            self.assertEqual(out["failure_summary"]["passed"], 2)
+            self.assertEqual(out["failure_summary"]["counts"]["none"], 2)
+            self.assertEqual(out["tool"]["name"], "mock-tool")
+            self.assertEqual(
+                out["answers_manifest_sha256"],
+                hashlib.sha256(answers_file.read_bytes()).hexdigest(),
+            )
+            self.assertEqual(
+                out["tasks_file_sha256"],
+                hashlib.sha256(tasks_file.read_bytes()).hexdigest(),
+            )
+
+            first, second = out["results"]
+            self.assertEqual(first["id"], "F1")
+            self.assertEqual(first["task_type"], "function_io")
+            self.assertTrue(first["success"])
+            self.assertEqual(first["failure_class"], "none")
+            self.assertEqual(first["measurement"], "MEASURED")
+            self.assertEqual(first["parse_mode"], "answer_lines")
+            self.assertIsNone(first["verdict"])
+            self.assertEqual(len(first["function_io_cases"]), 2)
+            self.assertTrue(all(case["correct"] for case in first["function_io_cases"]))
+            self.assertEqual(first["answer"], QUOTE_ANSWER)
+            self.assertEqual(first["answer_sha256"], HARNESS.sha256_text(QUOTE_ANSWER))
+            self.assertEqual(first["answer_chars"], len(QUOTE_ANSWER))
+            self.assertEqual(first["answer_source"], "manifest")
+            self.assertFalse(first["answer_truncated"])
+            self.assertIsNone(first["error"])
+            self.assertIsNone(first["finish_reason"])
+            self.assertEqual(first["usage"]["completion_tokens"], 0)
+            self.assertEqual(
+                first["task_sha256"],
+                HARNESS.sha256_text(
+                    json.dumps(QUOTE_TASK, sort_keys=True, separators=(",", ":"))
+                ),
+            )
+            self.assertEqual(second["answer_source"], "F3.txt")
+            self.assertTrue(second["success"])
+
+            meta = out["precomputed_artifacts"]
+            self.assertTrue(meta["provided"])
+            self.assertEqual(meta["file_count"], 2)
+            self.assertEqual(
+                [row["path"] for row in meta["files"]],
+                ["decompiled/F1.cs", "notes.txt"],
+            )
+            self.assertFalse(meta["truncated"])
+            expected_lines = []
+            for rel in ("decompiled/F1.cs", "notes.txt"):
+                data = (artifacts / rel).read_bytes()
+                expected_lines.append(
+                    f"{rel}\0{len(data)}\0{hashlib.sha256(data).hexdigest()}\n"
+                )
+            self.assertEqual(
+                meta["aggregate_sha256"],
+                hashlib.sha256("".join(expected_lines).encode("utf-8")).hexdigest(),
+            )
+            serialized = json.dumps(out)
+            self.assertNotIn(str(tmp_path), serialized)
+            self.assertNotIn(tmp_path.as_posix(), serialized)
+            self.assertTrue(any("no network" in note for note in out["notes"]))
+            self.assertTrue(any("does not prove" in note for note in out["notes"]))
+
+    def test_deterministic_scoring_and_failure_classes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            tasks = [
+                QUOTE_TASK,
+                BOOL_TASK,
+                {
+                    "id": "F9",
+                    "description": "Missing task answer.",
+                    "type": "function_io",
+                    "cases": [{"id": "x1", "input": [1], "expected": "1"}],
+                },
+            ]
+            tasks_file = self.make_suite(tmp_path, tasks=tasks)
+            manifest = {
+                "answers": {
+                    # All cases present, one wrong -> wrong_answer.
+                    "F1": (
+                        'ANSWER q1: {"seats":12,"subtotalCents":58800,"discountCents":11760,'
+                        '"totalCents":47041,"discountBps":2000}\n'
+                        'ANSWER q2: {"seats":3,"subtotalCents":14700,"discountCents":0,'
+                        '"totalCents":14700,"discountBps":0}\n'
+                    ),
+                    # One case missing -> parse_error.
+                    "F3": "ANSWER e1: true\n",
+                    # F9 intentionally absent -> input_error parse_error.
+                }
+            }
+            answers_file = write_json(tmp_path / "answers.json", manifest)
+            out1 = EVALUATOR.evaluate(tasks_file, answers_path=answers_file)
+            out2 = EVALUATOR.evaluate(tasks_file, answers_path=answers_file)
+            self.assertEqual(stable_output(out1), stable_output(out2))
+            results = {row["id"]: row for row in out1["results"]}
+            self.assertFalse(results["F1"]["success"])
+            self.assertEqual(results["F1"]["failure_class"], "wrong_answer")
+            self.assertEqual(results["F1"]["measurement"], "MEASURED")
+            self.assertEqual(results["F1"]["parse_mode"], "answer_lines")
+            self.assertEqual(
+                [c["correct"] for c in results["F1"]["function_io_cases"]], [False, True]
+            )
+            self.assertFalse(results["F3"]["success"])
+            self.assertEqual(results["F3"]["failure_class"], "parse_error")
+            self.assertEqual(results["F3"]["measurement"], "MEASURED")
+            self.assertFalse(results["F9"]["success"])
+            self.assertEqual(results["F9"]["failure_class"], "parse_error")
+            self.assertEqual(results["F9"]["error"], "missing_answer")
+            self.assertEqual(results["F9"]["error_type"], "OfflineInputError")
+            self.assertEqual(results["F9"]["measurement"], "ERROR")
+            self.assertEqual(len(results["F9"]["function_io_cases"]), 1)
+            self.assertIsNone(results["F9"]["function_io_cases"][0]["answer_value"])
+            self.assertEqual(out1["passed"], 0)
+            self.assertEqual(out1["total_tasks"], 3)
+            self.assertEqual(
+                out1["failure_summary"]["by_task"],
+                {
+                    "F1": {"wrong_answer": 1},
+                    "F3": {"parse_error": 1},
+                    "F9": {"parse_error": 1},
+                },
+            )
+            self.assertEqual(out1["failure_summary"]["counts"]["wrong_answer"], 1)
+            self.assertEqual(out1["failure_summary"]["counts"]["parse_error"], 2)
+
+            # UNKNOWN with all cases present is wrong_answer, not parse_error.
+            manifest_unknown = {
+                "answers": {
+                    "F1": "ANSWER q1: UNKNOWN\nANSWER q2: UNKNOWN\n",
+                    "F3": BOOL_ANSWER,
+                    "F9": "ANSWER x1: 1\n",
+                }
+            }
+            answers_unknown = write_json(tmp_path / "answers-unknown.json", manifest_unknown)
+            out_unknown = EVALUATOR.evaluate(tasks_file, answers_path=answers_unknown)
+            unknown_results = {row["id"]: row for row in out_unknown["results"]}
+            self.assertEqual(unknown_results["F1"]["failure_class"], "wrong_answer")
+            self.assertTrue(unknown_results["F3"]["success"])
+            self.assertTrue(unknown_results["F9"]["success"])
+
+    def test_answers_dir_mode_bounds_and_malformed_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            tasks = [
+                QUOTE_TASK,
+                BOOL_TASK,
+                {
+                    "id": "F9",
+                    "description": "Missing file.",
+                    "type": "function_io",
+                    "cases": [{"id": "x1", "input": [1], "expected": "1"}],
+                },
+                {
+                    "id": "../evil",
+                    "description": "Unsafe id.",
+                    "type": "function_io",
+                    "cases": [{"id": "x1", "input": [1], "expected": "1"}],
+                },
+            ]
+            tasks_file = self.make_suite(tmp_path, tasks=tasks)
+            answers_dir = tmp_path / "answers"
+            write_fixture(
+                answers_dir,
+                {
+                    "F1.txt": QUOTE_ANSWER,
+                    # Invalid UTF-8 bytes on a separate line must not crash parsing.
+                    "F3.md": b"\xff\xfe\n" + BOOL_ANSWER.encode("utf-8"),
+                },
+            )
+            out = EVALUATOR.evaluate(tasks_file, answers_dir=answers_dir)
+            results = {row["id"]: row for row in out["results"]}
+            self.assertTrue(results["F1"]["success"])
+            self.assertEqual(results["F1"]["answer_source"], "F1.txt")
+            self.assertFalse(results["F1"]["answer_truncated"])
+            self.assertTrue(results["F3"]["success"])
+            self.assertEqual(results["F3"]["answer_source"], "F3.md")
+            self.assertEqual(results["F9"]["error"], "missing_answer")
+            self.assertEqual(results["F9"]["measurement"], "ERROR")
+            self.assertEqual(results["../evil"]["error"], "unsafe_task_id")
+            self.assertEqual(results["../evil"]["failure_class"], "parse_error")
+
+            # Character bound: tiny max_answer_chars truncates and records it.
+            bounded = EVALUATOR.evaluate(
+                tasks_file, answers_dir=answers_dir, max_answer_chars=10
+            )
+            bounded_results = {row["id"]: row for row in bounded["results"]}
+            self.assertTrue(bounded_results["F1"]["answer_truncated"])
+            self.assertEqual(bounded_results["F1"]["answer_chars"], 10)
+            self.assertFalse(bounded_results["F1"]["success"])
+            self.assertEqual(bounded_results["F1"]["failure_class"], "parse_error")
+            self.assertEqual(bounded["budget"]["max_artifact_chars"], 10)
+
+            # Zero bound is accepted and yields empty truncated answers.
+            zero = EVALUATOR.evaluate(
+                tasks_file, answers_dir=answers_dir, max_answer_chars=0
+            )
+            zero_results = {row["id"]: row for row in zero["results"]}
+            self.assertEqual(zero_results["F1"]["answer_chars"], 0)
+            self.assertTrue(zero_results["F1"]["answer_truncated"])
+            with self.assertRaises(ValueError):
+                EVALUATOR.evaluate(
+                    tasks_file, answers_dir=answers_dir, max_answer_chars=-1
+                )
+
+            # Non-string answer values become bounded input errors, not crashes.
+            manifest = {"answers": {"F1": ["not", "a", "string"], "F3": 123}}
+            answers_file = write_json(tmp_path / "bad-values.json", manifest)
+            bad = EVALUATOR.evaluate(tasks_file, answers_path=answers_file)
+            bad_results = {row["id"]: row for row in bad["results"]}
+            self.assertEqual(bad_results["F1"]["error"], "invalid_answer_value")
+            self.assertEqual(bad_results["F1"]["measurement"], "ERROR")
+            self.assertEqual(bad_results["F3"]["failure_class"], "parse_error")
+
+    def test_malformed_inputs_fail_cleanly_without_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            tasks_file = self.make_suite(tmp_path)
+            out_file = tmp_path / "out" / "raw.json"
+
+            # Invalid JSON manifest.
+            bad_json = tmp_path / "bad.json"
+            bad_json.write_text("{not json", encoding="utf-8")
+            err = io.StringIO()
+            with redirect_stderr(err):
+                rc = EVALUATOR.main(
+                    ["--tasks", str(tasks_file), "--answers", str(bad_json), "--out", str(out_file)]
+                )
+            self.assertEqual(rc, 2)
+            self.assertIn("invalid JSON", err.getvalue())
+            self.assertFalse(out_file.exists())
+
+            # Manifest missing 'answers' object.
+            no_answers = write_json(tmp_path / "no-answers.json", {"variant": "x"})
+            err = io.StringIO()
+            with redirect_stderr(err):
+                rc = EVALUATOR.main(
+                    ["--tasks", str(tasks_file), "--answers", str(no_answers), "--out", str(out_file)]
+                )
+            self.assertEqual(rc, 2)
+            self.assertIn("answers", err.getvalue())
+            self.assertFalse(out_file.exists())
+
+            # Oversized manifest is rejected by the byte bound.
+            big_manifest = write_json(
+                tmp_path / "big.json",
+                {"answers": {"F1": "x" * 200, "F3": "y"}},
+            )
+            with mock.patch.object(EVALUATOR, "MAX_MANIFEST_BYTES", 100):
+                err = io.StringIO()
+                with redirect_stderr(err):
+                    rc = EVALUATOR.main(
+                        [
+                            "--tasks",
+                            str(tasks_file),
+                            "--answers",
+                            str(big_manifest),
+                            "--out",
+                            str(out_file),
+                        ]
+                    )
+            self.assertEqual(rc, 2)
+            self.assertIn("exceeds", err.getvalue())
+            self.assertFalse(out_file.exists())
+
+            # Oversized tasks file is rejected by the byte bound.
+            with mock.patch.object(EVALUATOR, "MAX_TASKS_BYTES", 10):
+                with self.assertRaises(ValueError):
+                    EVALUATOR.evaluate(tasks_file, answers_path=bad_json)
+
+            # Duplicate task ids are rejected.
+            dup_tasks = tmp_path / "dup-tasks.json"
+            write_json(
+                dup_tasks,
+                {"name": "dup", "tasks": [QUOTE_TASK, QUOTE_TASK]},
+            )
+            with self.assertRaises(ValueError):
+                EVALUATOR.evaluate(dup_tasks, answers_path=no_answers)
+
+            # Verdict task without --release is rejected.
+            verdict_tasks = tmp_path / "verdict-tasks.json"
+            write_json(
+                verdict_tasks,
+                {
+                    "name": "verdict",
+                    "tasks": [
+                        {
+                            "id": "T1",
+                            "description": "marker",
+                            "type": "marker",
+                            "marker": "MOCK_MARKER",
+                            "expected_contains": ["MOCK_MARKER"],
+                        }
+                    ],
+                },
+            )
+            manifest = write_json(
+                tmp_path / "verdict-answers.json",
+                {"answers": {"T1": "VERDICT: PRESENT\nMOCK_MARKER"}},
+            )
+            with self.assertRaises(ValueError):
+                EVALUATOR.evaluate(verdict_tasks, answers_path=manifest)
+
+    def test_artifact_metadata_bounds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts = write_fixture(
+                Path(tmp) / "artifacts",
+                {
+                    "a.txt": "aaaa",
+                    "b.txt": "bbbbbbbb",
+                    "c.txt": "cc",
+                },
+            )
+            meta = EVALUATOR.collect_artifacts_metadata(
+                artifacts, max_files=10, max_file_bytes=5, max_total_bytes=4
+            )
+            rows = {row["path"]: row for row in meta["files"]}
+            self.assertIsNotNone(rows["a.txt"]["sha256"])
+            self.assertNotIn("skipped_reason", rows["a.txt"])
+            self.assertIsNone(rows["b.txt"]["sha256"])
+            self.assertEqual(rows["b.txt"]["skipped_reason"], "file_too_large")
+            self.assertIsNone(rows["c.txt"]["sha256"])
+            self.assertEqual(rows["c.txt"]["skipped_reason"], "total_byte_limit")
+            self.assertEqual(meta["total_bytes_hashed"], 4)
+            self.assertFalse(meta["truncated"])
+            limited = EVALUATOR.collect_artifacts_metadata(artifacts, max_files=1)
+            self.assertTrue(limited["truncated"])
+            self.assertEqual(limited["file_count"], 1)
+            with self.assertRaises(ValueError):
+                EVALUATOR.collect_artifacts_metadata(Path(tmp) / "missing")
+
+    def test_verdict_task_oracle_with_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            release = write_fixture(
+                tmp_path / "release", {"notes.txt": "MOCK_MARKER appears here\n"}
+            )
+            tasks_file = tmp_path / "tasks.json"
+            write_json(
+                tasks_file,
+                {
+                    "name": "verdict-suite",
+                    "tasks": [
+                        {
+                            "id": "T1",
+                            "description": "Recover marker",
+                            "type": "marker",
+                            "marker": "MOCK_MARKER",
+                            "expected_contains": ["MOCK_MARKER"],
+                        },
+                        {
+                            "id": "T2",
+                            "description": "Missing marker",
+                            "type": "marker",
+                            "marker": "MISSING_MARKER",
+                            "expected_contains": ["MISSING_MARKER"],
+                        },
+                    ],
+                },
+            )
+            answers_file = write_json(
+                tmp_path / "answers.json",
+                {
+                    "answers": {
+                        "T1": "VERDICT: PRESENT\nMOCK_MARKER in notes.txt",
+                        "T2": "VERDICT: ABSENT\nnot found",
+                    }
+                },
+            )
+            out = EVALUATOR.evaluate(
+                tasks_file, answers_path=answers_file, release_dir=release
+            )
+            first, second = out["results"]
+            self.assertTrue(first["ground_truth_present"])
+            self.assertTrue(first["success"])
+            self.assertEqual(first["verdict"], "PRESENT")
+            self.assertEqual(first["failure_class"], "none")
+            self.assertFalse(second["ground_truth_present"])
+            self.assertTrue(second["success"])
+            self.assertEqual(second["verdict"], "ABSENT")
+            self.assertEqual(out["passed"], 2)
+            self.assertEqual(out["release"], "release")
+
+    def test_summarizer_compatibility(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            tasks_file = self.make_suite(tmp_path)
+            manifest = write_json(
+                tmp_path / "answers.json",
+                {
+                    "variant": "baseline",
+                    "tool": "mock-tool 1.0",
+                    "answers": {
+                        "F1": QUOTE_ANSWER,
+                        "F3": "ANSWER e1: true\nANSWER e2: true\n",
+                    },
+                },
+            )
+            raw_dir = tmp_path / "raw"
+            out_file = raw_dir / "offline-baseline.json"
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                rc = EVALUATOR.main(
+                    [
+                        "--tasks",
+                        str(tasks_file),
+                        "--answers",
+                        str(manifest),
+                        "--out",
+                        str(out_file),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            self.assertTrue(out_file.is_file())
+
+            err = io.StringIO()
+            with redirect_stderr(err):
+                summary = SUMMARIZER.summarize(str(raw_dir))
+            self.assertEqual(err.getvalue(), "")
+            self.assertEqual(summary["overall"]["runs"], 1)
+            self.assertEqual(summary["overall"]["skipped_files"], [])
+            self.assertEqual(summary["overall"]["total_tasks"], 2)
+            self.assertEqual(summary["overall"]["passed"], 1)
+            self.assertEqual(summary["overall"]["failed"], 1)
+            self.assertEqual(summary["overall"]["cases_total"], 4)
+            self.assertEqual(summary["overall"]["cases_passed"], 3)
+            self.assertEqual(summary["overall"]["cases_failed"], 1)
+            self.assertEqual(summary["overall"]["case_success_rate"], 0.75)
+            self.assertEqual(summary["overall"]["providers"], ["offline"])
+            self.assertEqual(summary["overall"]["models"], ["mock-tool 1.0"])
+            self.assertEqual(summary["overall"]["reported_cost_usd"], 0.0)
+            self.assertEqual(
+                summary["overall"]["failure_counts"],
+                {
+                    "none": 1,
+                    "budget_exhausted": 0,
+                    "timeout": 0,
+                    "wrong_answer": 1,
+                    "parse_error": 0,
+                    "provider_error": 0,
+                    "other": 0,
+                },
+            )
+            self.assertEqual(summary["overall"]["per_task"]["F1"]["passed"], 1)
+            self.assertEqual(summary["overall"]["per_task"]["F3"]["failed"], 1)
+            self.assertEqual(
+                summary["overall"]["per_task"]["F3"]["failure_counts"]["wrong_answer"], 1
+            )
+            run = summary["runs"][0]
+            self.assertEqual(run["variant"], "baseline")
+            self.assertEqual(run["failure_class_source"], "recorded")
+            self.assertEqual(run["provider"], "offline")
+            self.assertIsNone(run["max_tokens"])
+            self.assertEqual(run["results"][0]["failure_class"], "none")
+            self.assertEqual(run["results"][1]["failure_class"], "wrong_answer")
+            self.assertEqual(summary["statistics"]["method"], "clopper-pearson-exact")
+            self.assertIn(
+                "variant=baseline;provider=offline;model=mock-tool 1.0;max_tokens=unknown",
+                summary["groups"],
+            )
+            markdown = SUMMARIZER.render_markdown(summary)
+            self.assertIn("Failure classes", markdown)
+            self.assertIn("offline-baseline.json", markdown)
+            self.assertIn("3/4", markdown)
+            summary_text = json.dumps(summary)
+            self.assertNotIn(str(tmp_path), summary_text)
+            self.assertNotIn(tmp_path.as_posix(), summary_text)
+            self.assertNotIn(str(tmp_path), markdown)
+            self.assertNotIn(tmp_path.as_posix(), markdown)
+
+    def test_evaluation_makes_no_network_calls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            tasks_file = self.make_suite(tmp_path)
+            manifest = write_json(
+                tmp_path / "answers.json",
+                {"answers": {"F1": QUOTE_ANSWER, "F3": BOOL_ANSWER}},
+            )
+            with mock.patch.object(
+                urllib.request,
+                "urlopen",
+                side_effect=AssertionError("network call attempted"),
+            ):
+                out = EVALUATOR.evaluate(tasks_file, answers_path=manifest)
+            self.assertEqual(out["passed"], 2)
+            self.assertEqual(out["reported_cost_usd"], 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -40,3 +40,21 @@ jobs:
           profile: hardened
           output: nrea-generic-report.json
           fail-on-severity: high
+
+  scan-generic-release-sarif:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan generic release fixture and upload SARIF
+        uses: ./integrations/github-actions
+        with:
+          path: fixtures/generic-release
+          profile: hardened
+          output: nrea-generic-sarif-report.json
+          sarif: "true"
+          sarif-output: nrea-generic-report.sarif
+          fail-on-severity: high
