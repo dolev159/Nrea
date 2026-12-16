@@ -379,3 +379,19 @@
   8,574,212 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 22:34 UTC ? cycle 30 (branch feat/protection-cycle30)
+- Baseline: main `6ac38c6` (cycle 29 merge; CI green).
+- Strict UTF-8 JSON loaders: policy files, CLI JSON loader (`--baseline`, report inputs) and AI
+  task files reject invalid UTF-8 instead of lossy replacement; core unit + CLI integration tests
+  for invalid-UTF-8 policy/baseline; CLI reference updated.
+- Security review round 28 (`docs/security-review-round28.md`): no High/Medium; R28-1..R28-2 Low
+  fixed: suffix schema pattern covers C0/C1/DEL controls and uses [\s\S] for ECMA parity;
+  fractional-number limitation documented; omitted policy sections now inherit declared profile
+  defaults via RawPolicy deserialization (core + CLI tests); docs index round 28; link check
+  429 local links/23 anchors/0 broken.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 30 committed at `4d6c8f0`; evidence refreshed at 22:39 UTC (131 sessions, 32,670,485 in /
+  8,645,798 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
