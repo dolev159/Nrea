@@ -1875,6 +1875,9 @@ fn run(cli: Cli) -> Result<u8, String> {
         no_config,
         command,
     } = cli;
+    if no_config && config_path.is_some() {
+        return Err("--config cannot be combined with --no-config".into());
+    }
     let config = if config_path.is_some() || (command_uses_config(&command) && !no_config) {
         Config::load(config_path.as_deref())?
     } else {

@@ -8,6 +8,7 @@
 #   - Unreal IoStore adapter scans (unencrypted fixture vs encrypted/corrupt controls)
 #   - Tauri v2 adapter scans (cycle-10: insecure vs hardened synthetic fixture trees)
 #   - Unity IL2CPP metadata adapter scans (cycle-10: clean, leaky and corrupt-magic controls)
+#   - Unity AssetBundle (UnityFS) adapter scans (fixture directory, single uncompressed bundle, single LZ4 placeholder)
 #   - Web Shield release-bundle adapter scans (cycle-13: fixture release, clean control, single bundle)
 #   - Secure Architecture adapter scans (cycle-13: insecure vs secure synthetic source trees)
 #   - Asset Vault streaming encrypt/decrypt/keyring/rotate wall-clock timings + SHA checks
@@ -66,7 +67,7 @@ if ($Runs -lt 1 -or $Runs -gt 50) {
 
 $allScenarioNames = @(
     'js-small', 'js-large', 'wasm', 'dotnet', 'native-audit', 'python',
-    'electron-fuses', 'android-dex', 'unreal-iostore', 'tauri-v2', 'unity-il2cpp',
+    'electron-fuses', 'android-dex', 'unreal-iostore', 'tauri-v2', 'unity-il2cpp', 'unity-assetbundle',
     'web-shield', 'secure-architecture',
     'asset-vault', 'ai-statistics'
 )
@@ -999,6 +1000,52 @@ function Invoke-Il2CppFixtureSelfTest {
     return [ordered]@{
         command = "node --test $testRel"
         execution = 'temp copy of fixtures/unity-demo/il2cpp with LF-normalized text fixture files and integrations/unity (binary global-metadata.dat untouched)'
+        exit_code = [int]$res.ExitCode
+        passed_tests = $passed
+        expected_tests = $ExpectedPass
+        passed = [bool]$ok
+        evidence = $EvidenceName
+    }
+}
+
+function Invoke-UnityAssetBundleFixtureSelfTest {
+    param(
+        [string]$RawDir,
+        [int]$ExpectedPass = 7,
+        [string]$EvidenceName = 'fixture-test.txt'
+    )
+    # Only fixtures/unity-demo/assetbundles and integrations/unity are copied (the full
+    # unity-demo tree contains large local Library/Builds output). Only .mjs text files
+    # are LF-normalized in the temp copy so the deterministic builder byte-comparison
+    # matches on a Windows autocrlf worktree; committed .bundle binaries stay byte-exact.
+    $tmpRoot = Join-Path $script:WorkDir 'fixture-selftest-unity-assetbundle'
+    $destFixture = Join-Path $tmpRoot 'fixtures\unity-demo\assetbundles'
+    $destFixtureParent = Split-Path -Parent $destFixture
+    New-Item -ItemType Directory -Force -Path $destFixtureParent | Out-Null
+    Copy-Item -LiteralPath (Join-Path $script:Root 'fixtures\unity-demo\assetbundles') -Destination $destFixture -Recurse -Force
+    $destIntegParent = Join-Path $tmpRoot 'integrations'
+    New-Item -ItemType Directory -Force -Path $destIntegParent | Out-Null
+    Copy-Item -LiteralPath (Join-Path $script:Root 'integrations\unity') -Destination (Join-Path $destIntegParent 'unity') -Recurse -Force
+    foreach ($file in @(Get-ChildItem -LiteralPath $tmpRoot -Recurse -File)) {
+        if ($file.Extension -ne '.mjs') { continue }
+        $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
+        $out = New-Object System.Collections.Generic.List[byte]
+        for ($bi = 0; $bi -lt $bytes.Length; $bi++) {
+            if ($bytes[$bi] -eq 13 -and ($bi + 1) -lt $bytes.Length -and $bytes[$bi + 1] -eq 10) { continue }
+            $out.Add($bytes[$bi])
+        }
+        [System.IO.File]::WriteAllBytes($file.FullName, $out.ToArray())
+    }
+    $testRel = 'fixtures/unity-demo/assetbundles/test-fixture.mjs'
+    $res = Invoke-Capture -FilePath 'node' -Arguments @('--test', $testRel) -WorkingDirectory $tmpRoot
+    $text = $res.Output
+    if ($text.Length -gt 0 -and -not $text.EndsWith("`n")) { $text += "`n" }
+    Write-Utf8NoBom -Path (Join-Path $RawDir $EvidenceName) -Text (Scrub-Text $text)
+    $passed = Get-TestPassCount -Text $res.Output
+    $ok = ($res.ExitCode -eq 0 -and $null -ne $passed -and [int]$passed -eq $ExpectedPass)
+    return [ordered]@{
+        command = "node --test $testRel"
+        execution = 'temp copy of fixtures/unity-demo/assetbundles and integrations/unity with LF-normalized .mjs files (committed .bundle binaries byte-exact)'
         exit_code = [int]$res.ExitCode
         passed_tests = $passed
         expected_tests = $ExpectedPass
@@ -2286,6 +2333,74 @@ try {
                 }
             }
 
+            'unity-assetbundle' {
+                $scenarioObj.kind = 'adapter-scan'
+                $scenarioObj.fixture = 'fixtures/unity-demo/assetbundles'
+                $scenarioObj.reference_variant = 'fixture-release'
+                $scenarioObj.expected_checks = 6
+                $abDir = Join-Path $script:Root 'fixtures\unity-demo\assetbundles'
+                $pricingSrc = Join-Path $abDir 'pricing-uncompressed.bundle'
+                $lz4Src = Join-Path $abDir 'lz4-compressed-info.bundle'
+                $abBuilder = Join-Path $abDir 'build-bundles.mjs'
+                $abFixtureTest = Join-Path $abDir 'test-fixture.mjs'
+                $abAdapter = Join-Path $script:Root 'integrations\unity\scan-unityfs.mjs'
+                if (-not (Test-Path -LiteralPath $abDir) -or -not (Test-Path -LiteralPath $pricingSrc) -or -not (Test-Path -LiteralPath $lz4Src) -or -not (Test-Path -LiteralPath $abBuilder) -or -not (Test-Path -LiteralPath $abFixtureTest) -or -not (Test-Path -LiteralPath $abAdapter)) {
+                    $skipReason = 'fixtures/unity-demo/assetbundles fixtures/builder/test or integrations/unity/scan-unityfs.mjs missing'
+                } elseif (-not $hasNode) {
+                    $skipReason = 'node not found on PATH'
+                } else {
+                    $script:UsedTools.node = $true
+                    $scenarioObj.notes = @(
+                        'Synthetic UnityFS AssetBundle fixtures (6 deterministic bundles: uncompressed pricing, format-8 catalog-at-end, LZ4/LZMA placeholder-flagged, encrypted-flag and ratio-suspicious); LZ4/LZMA placeholders are not real compressed streams and no real Unity assets or Unity runtime are involved.',
+                        'The experimental Unity AssetBundle adapter does bounded metadata parsing only, including pure-JS LZ4/LZ4HC blocks-info decompression in memory; data blocks are never read, decompressed or decrypted and fixtures are never rewritten. Findings/gate exits are deterministic; timings are noisy single-machine samples.',
+                        'Directory scan expects 7 findings (0 high, 3 medium, 4 info; gate exit 0 at --fail-on high): NREA-UNITYFS-001=2 (pricing-uncompressed, catalog-atend-v8), NREA-UNITYFS-002=4 (lz4 placeholder -> blocks-info-decompression-failed, lzma placeholder -> blocks-info-compressed, encrypted-flag -> bundle-encrypted, lz4-ratio-suspicious -> decompression-failed), NREA-UNITYFS-004=1 (medium, ratio-suspicious). Single pricing bundle expects 1 medium NREA-UNITYFS-001; single LZ4 placeholder expects 1 info NREA-UNITYFS-002 (partial/uninspected, placeholder not real LZ4).'
+                    )
+                    $fixtureStage = Join-Path $script:WorkDir 'unity-assetbundle-fixture'
+                    $uncompressedStage = Join-Path $script:WorkDir 'unity-assetbundle-single-uncompressed'
+                    $lz4Stage = Join-Path $script:WorkDir 'unity-assetbundle-single-lz4-placeholder'
+                    New-Item -ItemType Directory -Force -Path $fixtureStage, $uncompressedStage, $lz4Stage | Out-Null
+                    Copy-Item -Path (Join-Path $abDir '*') -Destination $fixtureStage -Recurse -Force
+                    Copy-Item -LiteralPath $pricingSrc -Destination (Join-Path $uncompressedStage 'pricing-uncompressed.bundle') -Force
+                    Copy-Item -LiteralPath $lz4Src -Destination (Join-Path $lz4Stage 'lz4-compressed-info.bundle') -Force
+                    $ft = Invoke-UnityAssetBundleFixtureSelfTest -RawDir $rawDir -ExpectedPass 7
+                    $scenarioObj.fixture_self_test = $ft
+                    [void]$commands.Add('node --test fixtures/unity-demo/assetbundles/test-fixture.mjs  # run in temp copy with LF-normalized .mjs files (bundles byte-exact)')
+                    if (-not $ft.passed) { [void]$scenarioFailures.Add("fixture self-test failed: exit=$($ft.exit_code) pass=$($ft.passed_tests)/$($ft.expected_tests)") }
+                    $fixtureRules = [ordered]@{
+                        'NREA-UNITYFS-001' = 2; 'NREA-UNITYFS-002' = 4; 'NREA-UNITYFS-004' = 1
+                    }
+                    [void]$commands.Add('node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-fixture --json adapter-fixture-release.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/unity-assetbundle-fixture --command `"node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-fixture --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-fixture-release.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'fixture-release'; Role = 'baseline'
+                        TargetPath = $fixtureStage; ArtifactDir = $fixtureStage
+                        AdapterScript = 'integrations/unity/scan-unityfs.mjs'; AdapterLabel = 'unity-assetbundle'
+                        DisplayCommand = 'node integrations/unity/scan-unityfs.mjs <artifact> --fail-on none'
+                        ExpectedGateExit = 0; ExpectedFindingsTotal = 7; ExpectedByRule = $fixtureRules; Runs = $Runs
+                    }
+                    $uncompressedRules = [ordered]@{ 'NREA-UNITYFS-001' = 1 }
+                    [void]$commands.Add('node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-uncompressed/pricing-uncompressed.bundle --json adapter-single-uncompressed.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/unity-assetbundle-single-uncompressed --command `"node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-uncompressed/pricing-uncompressed.bundle --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-single-uncompressed.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'single-uncompressed'; Role = 'single-bundle'
+                        TargetPath = (Join-Path $uncompressedStage 'pricing-uncompressed.bundle'); ArtifactDir = $uncompressedStage
+                        AdapterScript = 'integrations/unity/scan-unityfs.mjs'; AdapterLabel = 'unity-assetbundle'
+                        DisplayCommand = 'node integrations/unity/scan-unityfs.mjs <artifact>/pricing-uncompressed.bundle --fail-on none'
+                        ExpectedGateExit = 0; ExpectedFindingsTotal = 1; ExpectedByRule = $uncompressedRules; Runs = $Runs
+                    }
+                    $lz4Rules = [ordered]@{ 'NREA-UNITYFS-002' = 1 }
+                    [void]$commands.Add('node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-lz4-placeholder/lz4-compressed-info.bundle --json adapter-single-lz4-placeholder.json --fail-on high')
+                    [void]$commands.Add("nrea benchmark <WORK>/unity-assetbundle-single-lz4-placeholder --command `"node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-lz4-placeholder/lz4-compressed-info.bundle --json <WORK>/bench-report.json --fail-on none`" --runs $Runs --json benchmark-single-lz4-placeholder.json")
+                    Add-AdapterVariantOutcome -VariantResults $variantResults -ScenarioFailures $scenarioFailures -RawDir $rawDir -Spec @{
+                        RawDir = $rawDir; Name = 'single-lz4-placeholder'; Role = 'single-bundle'
+                        TargetPath = (Join-Path $lz4Stage 'lz4-compressed-info.bundle'); ArtifactDir = $lz4Stage
+                        AdapterScript = 'integrations/unity/scan-unityfs.mjs'; AdapterLabel = 'unity-assetbundle'
+                        DisplayCommand = 'node integrations/unity/scan-unityfs.mjs <artifact>/lz4-compressed-info.bundle --fail-on none'
+                        ExpectedGateExit = 0; ExpectedFindingsTotal = 1; ExpectedByRule = $lz4Rules; Runs = $Runs
+                    }
+                }
+            }
+
             'web-shield' {
                 $scenarioObj.kind = 'adapter-scan'
                 $scenarioObj.fixture = 'fixtures/web-demo/release'
@@ -3047,6 +3162,7 @@ try {
     if ($script:AdapterVersions.Contains('unreal-pak')) { $toolchains.unreal_pak_adapter = [string]$script:AdapterVersions['unreal-pak'] }
     if ($script:AdapterVersions.Contains('tauri-v2')) { $toolchains.tauri_v2_adapter = [string]$script:AdapterVersions['tauri-v2'] }
     if ($script:AdapterVersions.Contains('unity-il2cpp')) { $toolchains.unity_il2cpp_adapter = [string]$script:AdapterVersions['unity-il2cpp'] }
+    if ($script:AdapterVersions.Contains('unity-assetbundle')) { $toolchains.unity_assetbundle_adapter = [string]$script:AdapterVersions['unity-assetbundle'] }
     if ($script:AdapterVersions.Contains('web-shield')) { $toolchains.web_shield_adapter = [string]$script:AdapterVersions['web-shield'] }
     if ($script:AdapterVersions.Contains('secure-architecture')) { $toolchains.secure_architecture_adapter = [string]$script:AdapterVersions['secure-architecture'] }
     if ($script:UsedTools.ai_summarizer) { $toolchains.ai_summarizer = 'summarize-ai-runs schema 1.0' }
@@ -3116,8 +3232,9 @@ try {
             'Functional checks and scan findings are deterministic; timing and memory are single-machine samples, not a speedup or penalty claim.',
             'nrea protect copies runtime files byte-identically and writes a manifest unless files are removed; js-terser/js-obfuscator variants rewrite app.js via nrea harden.',
             'The python protected tree has no runnable entry point because nrea protect removes .py source files (including app.py); its functional/runtime/memory result is NOT MEASURED rather than a pass.',
-            'electron-fuses, android-dex, unreal-iostore, tauri-v2 and unity-il2cpp scan synthetic first-party fixture artifacts/controls with the experimental optional Node adapters; adapter gate exit codes and findings counts are asserted as functional checks and timings use nrea benchmark (wall-clock + 5 ms working-set sampling).',
+            'electron-fuses, android-dex, unreal-iostore, tauri-v2, unity-il2cpp and unity-assetbundle scan synthetic first-party fixture artifacts/controls with the experimental optional Node adapters; adapter gate exit codes and findings counts are asserted as functional checks and timings use nrea benchmark (wall-clock + 5 ms working-set sampling).',
             'tauri-v2 scans synthetic insecure/hardened Tauri v2 source/release trees; unity-il2cpp scans synthetic clean/leaky IL2CPP metadata trees plus a temp-generated corrupt-magic metadata control that must fail closed (NREA-IL2CPP-004). These are metadata/static heuristic adapter scans only, not real Tauri or Unity runtime/IL2CPP builds.',
+            'unity-assetbundle scans the synthetic 6-bundle UnityFS fixture directory plus single pricing-uncompressed and lz4-compressed-info placeholder bundles; LZ4/LZMA placeholders are not real streams, the adapter does bounded metadata parsing with pure-JS LZ4/LZ4HC blocks-info decompression, data blocks are never read/decompressed/decrypted and fixtures are never rewritten. Findings/gate exits are deterministic; timings are single-machine samples.',
             'web-shield scans the synthetic web release fixture (plus a temp-generated clean control release and the fixture minified single bundle); secure-architecture scans the synthetic insecure/secure source trees. Both are experimental static heuristic Node adapters; adapter gate exits, findings totals and rule counts are asserted on both gate and benchmark reports.',
             'asset-vault encrypt/decrypt/keyring/rotate timings are wall-clock Stopwatch measurements around each nrea assets subprocess (memory NOT MEASURED); throwaway keys live only in the removed temp work directory and raw evidence contains only public key_id values, SHA-256 digests and sizes.',
             'ai-statistics runs the deterministic scripts/summarize-ai-runs.py on existing local raw JSON only (no provider/network calls); output hashes are compared across timed runs (min 2, default -Runs capped at 10); timing is wall-clock Stopwatch, memory NOT MEASURED.',

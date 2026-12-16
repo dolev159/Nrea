@@ -35,6 +35,7 @@ SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 HTML_ANCHOR_RE = re.compile(r"""<a\s+[^>]*(?:name|id)=["']([^"']+)["']""", re.IGNORECASE)
 MAX_SLUG_INPUT = 4096
+MAX_ANCHOR_FILE_BYTES = 2 * 1024 * 1024
 
 
 def strip_inline_code(line: str) -> str:
@@ -69,7 +70,9 @@ def strip_inline_code(line: str) -> str:
 
 
 def slugify(text: str) -> str:
-    text = text[:MAX_SLUG_INPUT].replace("`", "").replace("*", "").lower()
+    text = text[:MAX_SLUG_INPUT]
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = text.replace("`", "").replace("*", "").lower()
     out = []
     for ch in text:
         if ch == " ":
@@ -88,7 +91,8 @@ def anchors_for(path: Path, cache: dict[Path, set[str]]) -> set[str]:
         return cache[path]
     anchors: set[str] = set()
     if path.suffix.lower() == ".md" and path.is_file():
-        text = path.read_text(encoding="utf-8", errors="replace")
+        with path.open("r", encoding="utf-8", errors="replace") as handle:
+            text = handle.read(MAX_ANCHOR_FILE_BYTES)
         in_fence = False
         counts: dict[str, int] = {}
         for line in text.splitlines():
@@ -160,6 +164,11 @@ def main() -> int:
                 file_part, _, anchor = target.partition("#")
                 file_part = unquote(file_part)
                 anchor = unquote(anchor)
+                if "\x00" in file_part or "\x00" in anchor:
+                    broken.append(
+                        f"{path.relative_to(ROOT)}:{number}: target contains NUL byte {target}"
+                    )
+                    continue
                 if file_part:
                     if file_part.startswith(("\\\\", "//")):
                         broken.append(
@@ -168,7 +177,7 @@ def main() -> int:
                         continue
                     try:
                         resolved = (path.parent / file_part).resolve()
-                    except (OSError, RuntimeError):
+                    except (OSError, RuntimeError, ValueError):
                         broken.append(
                             f"{path.relative_to(ROOT)}:{number}: cannot resolve target {target}"
                         )
@@ -180,7 +189,11 @@ def main() -> int:
                             f"{path.relative_to(ROOT)}:{number}: target escapes repository root {target}"
                         )
                         continue
-                    if not resolved.exists():
+                    try:
+                        exists = resolved.exists()
+                    except (OSError, ValueError):
+                        exists = False
+                    if not exists:
                         broken.append(f"{path.relative_to(ROOT)}:{number}: missing target {target}")
                         continue
                     local_links += 1

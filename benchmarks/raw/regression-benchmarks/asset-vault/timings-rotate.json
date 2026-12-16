@@ -2,15 +2,15 @@
     "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)",
     "runs":  5,
     "raw_run_ms":  [
-                       33,
+                       35,
+                       36,
+                       35,
                        40,
-                       38,
-                       42,
-                       37
+                       35
                    ],
-    "min_ms":  33,
-    "median_ms":  38,
-    "max_ms":  42,
+    "min_ms":  35,
+    "median_ms":  35,
+    "max_ms":  40,
     "passed_exit_code_runs":  5,
     "checks":  [
                    {
@@ -36,8 +36,8 @@
                ],
     "details":  {
                     "operation":  "rotate",
-                    "old_key_id":  "62dfa1316833a659",
-                    "new_key_id":  "9828f742406a9faf",
+                    "old_key_id":  "30f295a90b23ef44",
+                    "new_key_id":  "147f804b8f563a08",
                     "key_ids_differ":  true,
                     "input_format":  "stream",
                     "format":  "stream",
