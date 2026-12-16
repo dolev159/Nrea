@@ -1,0 +1,11 @@
+# Secrets and local agent settings (Nexus writes the Fireworks key here)
+.claude/settings.local.json
+.nexus-state/
+.env
+.env.*
+*.key
+node_modules/
+dist/
+build/
+__pycache__/
+.venv/
