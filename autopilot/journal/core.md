@@ -184,3 +184,20 @@
   7,690,788 out, 74/79 tagged commits); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (docs/site polish, final submission artifacts).
+
+## 2026-12-16 20:55 UTC — cycle 18 (branch feat/protection-cycle18)
+- Baseline: main `58b6e80` (cycle 17 merge; CI green).
+- Added `scripts/check-docs-links.py` (stdlib-only local Markdown link/anchor checker across
+  README/CONTRIBUTING/SECURITY/docs; skips external URLs/code blocks/inline code; GitHub-style
+  heading slugs + HTML anchors; 413 local links / 22 anchors / 0 broken). Integrated as mandatory
+  step in `verify-all.ps1` and `verify-all.sh` (harness 42 steps: 41 pass 1 skip); docs/testing
+  updated; docs/index links security review rounds 11-16.
+- Security review round 16 (`docs/security-review-round16.md`): no High/Medium/Critical; R15-1..R15-4
+  verified fixed; one Low R16-1 (doc/evidence drift) fixed: unity-assetbundle-auditing NREA 0.8.0
+  measurement + punctuation; evidence regenerated on cycle 18 (includes snapshot 58b6e80 + docs
+  commit).
+- Full verify-all PASS (42 steps: 41 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 18 committed at `a2b569a`; evidence refreshed at 20:59 UTC (118 sessions, 29,734,622 in /
+  7,783,335 out, 77/82 tagged commits); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
