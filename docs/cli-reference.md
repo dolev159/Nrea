@@ -136,7 +136,8 @@ example `init`, `doctor`, `report`, `completions`, and asset encryption/key
 commands) do not read it. `nrea init` is unaffected by config values.
 
 Config files are validated fail-closed before use: the file must be a regular
-UTF-8 file (symlinks/reparse points are rejected) of at most 65,536 bytes, JSON must parse without duplicate object keys, `schema_version` must
+UTF-8 file (symlinks/reparse points on any existing path component are rejected; metadata is
+checked before opening and re-checked on the opened handle) of at most 65,536 bytes, JSON must parse without duplicate object keys, `schema_version` must
 match, unknown fields are rejected, `profile` and `fail_on` must be exact
 lowercase schema values (no surrounding whitespace), optional fields must not
 be JSON `null`, and `policy` must not be empty. An explicit `--config` path is
@@ -158,7 +159,8 @@ location, or `--no-config` alone to disable auto-discovery (`--config` and
 as base-branch files. CLI flags always override config values.
 
 Policy files (`nrea.policy.json` or `--policy <FILE>`) are validated fail-closed
-as well: they must be regular files (symlinks/reparse points are rejected), valid
+as well: they must be regular files (symlinks/reparse points on any existing path
+component are rejected; metadata is re-checked on the opened handle), valid
 UTF-8 JSON without duplicate object keys (invalid UTF-8 and duplicate keys are
 rejected, not replaced/last-wins),
 top-level `schema_version`, `name`, and `profile` are required (omitted nested

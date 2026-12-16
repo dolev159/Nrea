@@ -6,6 +6,16 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 33 (development branch)
+- Hardened manifest, signature, provenance, and Ed25519 key JSON loaders: strict UTF-8 and
+  duplicate JSON object key rejection via `nrea_core::json::parse_unique_json` (previously
+  `from_slice`/lossy text accepted duplicate keys/last-wins); docs remain aligned.
+- Security review round 31 (`docs/security-review-round31.md`) remediation: R31-1 config/policy
+  reject symlink/reparse points on every existing path component with opened-handle metadata
+  re-check (parent junction integration test); R31-2 `nrea plan` scan-report input uses
+  `parse_unique_json` (duplicate-key test); R31-3 config checks metadata/regular-file before open
+  and propagates explicit-path metadata errors; docs index round 31.
+
 ### Added — protection cycle 32 (development branch)
 - Config and policy loaders now reject symlink/reparse-point files fail-closed (auto-discovered
   `nrea.config.json`, explicit `--config`, and policy files; policy also requires a regular file);

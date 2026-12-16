@@ -79,6 +79,33 @@ pub fn path_label(root: &Path) -> String {
         .unwrap_or_else(|| "artifact".to_string())
 }
 
+/// Reject symlink/reparse points on every existing component of `path`.
+pub fn reject_link_components(path: &Path) -> NreaResult<()> {
+    let mut current = PathBuf::new();
+    for component in path.components() {
+        current.push(component.as_os_str());
+        match fs::symlink_metadata(&current) {
+            Ok(meta) => {
+                if is_link_or_reparse(&meta) {
+                    return Err(format!(
+                        "path '{}' contains a symlink or reparse point at '{}'",
+                        path.display(),
+                        current.display()
+                    ));
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
+            Err(e) => {
+                return Err(format!(
+                    "cannot stat path component '{}': {e}",
+                    current.display()
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Detect symlinks and Windows reparse points (junctions, mount points).
 #[cfg(windows)]
 pub fn is_link_or_reparse(meta: &fs::Metadata) -> bool {

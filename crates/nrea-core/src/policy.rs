@@ -1,4 +1,4 @@
-use crate::fsutil::{is_link_or_reparse, NreaResult};
+use crate::fsutil::{is_link_or_reparse, reject_link_components, NreaResult};
 use crate::json::{parse_unique_json, UniqueValue};
 use crate::model::Severity;
 use crate::POLICY_SCHEMA_VERSION;
@@ -482,6 +482,7 @@ impl Policy {
     pub fn load(path: &Path) -> NreaResult<Self> {
         use std::io::Read;
         const MAX_POLICY_BYTES: u64 = 1024 * 1024;
+        reject_link_components(path).map_err(|e| format!("policy {}: {e}", path.display()))?;
         let meta = fs::symlink_metadata(path)
             .map_err(|e| format!("read policy {}: {e}", path.display()))?;
         if is_link_or_reparse(&meta) {
@@ -495,6 +496,12 @@ impl Policy {
         }
         let file =
             fs::File::open(path).map_err(|e| format!("read policy {}: {e}", path.display()))?;
+        let opened_meta = file
+            .metadata()
+            .map_err(|e| format!("stat policy {}: {e}", path.display()))?;
+        if !opened_meta.is_file() {
+            return Err(format!("policy {} is not a regular file", path.display()));
+        }
         let mut bytes = Vec::new();
         file.take(MAX_POLICY_BYTES + 1)
             .read_to_end(&mut bytes)

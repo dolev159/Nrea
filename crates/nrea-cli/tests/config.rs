@@ -640,6 +640,61 @@ fn symlink_config_and_policy_are_rejected_when_supported() {
             stderr(&out)
         );
     }
+
+    let real_dir = t.path.join("real-cfg-dir");
+    fs::create_dir_all(&real_dir).unwrap();
+    fs::write(
+        real_dir.join("policy.json"),
+        Policy::for_profile(Profile::Standard).to_pretty_json(),
+    )
+    .unwrap();
+    fs::write(
+        real_dir.join("cfg.json"),
+        r#"{"schema_version":"1.0","profile":"audit"}"#,
+    )
+    .unwrap();
+    let dir_link = t.path.join("linked-cfg-dir");
+    #[cfg(unix)]
+    let dir_link_created = std::os::unix::fs::symlink(&real_dir, &dir_link).is_ok();
+    #[cfg(windows)]
+    let dir_link_created = std::process::Command::new("cmd")
+        .args([
+            "/C",
+            "mklink",
+            "/J",
+            dir_link.to_str().unwrap(),
+            real_dir.to_str().unwrap(),
+        ])
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    if dir_link_created {
+        let out = run(&[
+            "scan",
+            rel.to_str().unwrap(),
+            "--policy",
+            dir_link.join("policy.json").to_str().unwrap(),
+        ]);
+        assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("symlink or reparse point"),
+            "{}",
+            stderr(&out)
+        );
+        let out = run(&[
+            "--config",
+            dir_link.join("cfg.json").to_str().unwrap(),
+            "scan",
+            rel.to_str().unwrap(),
+        ]);
+        assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("symlink or reparse point"),
+            "{}",
+            stderr(&out)
+        );
+        let _ = fs::remove_dir(&dir_link);
+    }
 }
 #[test]
 fn duplicate_json_keys_fail_closed_for_policy_and_config() {
