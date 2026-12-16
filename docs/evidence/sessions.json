@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 697,
-    "tokens_in": 2946393,
-    "tokens_out": 769663,
+    "assistant_messages": 758,
+    "tokens_in": 3069941,
+    "tokens_out": 816225,
     "files_changed": 0
   },
   {
@@ -1011,6 +1011,84 @@
     "assistant_messages": 36,
     "tokens_in": 238760,
     "tokens_out": 84372,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fdd9bc3ffdbNWA96PemO1kgE",
+    "created_utc": "2026-12-16 18:34",
+    "title": "Security review round 8",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 84,
+    "tokens_in": 438507,
+    "tokens_out": 118306,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fdd9bc2ffeYadMAH3dtKEkzY",
+    "created_utc": "2026-12-16 18:34",
+    "title": "Unity AssetBundle auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 40,
+    "tokens_in": 198263,
+    "tokens_out": 69649,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fdd9bc1ffdMbBQB7CBWHowts",
+    "created_utc": "2026-12-16 18:34",
+    "title": "Planner integration cycle8",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 53,
+    "tokens_in": 295145,
+    "tokens_out": 109781,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fdd9bbaffe5ZvFBYNah5Fh0v",
+    "created_utc": "2026-12-16 18:34",
+    "title": "App-side manifest verifiers SDK",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 50,
+    "tokens_in": 242968,
+    "tokens_out": 120938,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fdd9bbaffdXimm9FElzH4dXg",
+    "created_utc": "2026-12-16 18:34",
+    "title": "Regression suite expansion",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 68,
+    "tokens_in": 389000,
+    "tokens_out": 153154,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fdd9bb9ffeFUAn8u3lc2jbfF",
+    "created_utc": "2026-12-16 18:34",
+    "title": "Java reconstruction benchmark",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 32,
+    "tokens_in": 111993,
+    "tokens_out": 37716,
     "files_changed": 0
   }
 ]

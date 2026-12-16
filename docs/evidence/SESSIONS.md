@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 18:33 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 18:49 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **78**, of which **78** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 16,523,248 in, 4,941,760 out.
+- Sessions: **84**, of which **84** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 18,322,672 in, 5,597,866 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 697 | 2,946,393 | 769,663 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 758 | 3,069,941 | 816,225 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -87,3 +87,9 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 18:24 | `ses_d7fe6ea29ffeuLbmWiY7lx9kea` | Asset Vault key rotation | nexus-fireworks/auto | 34 | 136,395 | 41,634 | 0 |
 | 2026-12-16 18:24 | `ses_d7fe6ea28ffeHwnjQkwiwEFnBT` | AI Shield statistics methodology | nexus-fireworks/auto | 26 | 114,148 | 25,123 | 0 |
 | 2026-12-16 18:24 | `ses_d7fe6ea29ffdmQOwSYtH7d7I40` | Native export metadata auditing | nexus-fireworks/auto | 36 | 238,760 | 84,372 | 0 |
+| 2026-12-16 18:34 | `ses_d7fdd9bc3ffdbNWA96PemO1kgE` | Security review round 8 | nexus-fireworks/auto | 84 | 438,507 | 118,306 | 0 |
+| 2026-12-16 18:34 | `ses_d7fdd9bc2ffeYadMAH3dtKEkzY` | Unity AssetBundle auditing | nexus-fireworks/auto | 40 | 198,263 | 69,649 | 0 |
+| 2026-12-16 18:34 | `ses_d7fdd9bc1ffdMbBQB7CBWHowts` | Planner integration cycle8 | nexus-fireworks/auto | 53 | 295,145 | 109,781 | 0 |
+| 2026-12-16 18:34 | `ses_d7fdd9bbaffe5ZvFBYNah5Fh0v` | App-side manifest verifiers SDK | nexus-fireworks/auto | 50 | 242,968 | 120,938 | 0 |
+| 2026-12-16 18:34 | `ses_d7fdd9bbaffdXimm9FElzH4dXg` | Regression suite expansion | nexus-fireworks/auto | 68 | 389,000 | 153,154 | 0 |
+| 2026-12-16 18:34 | `ses_d7fdd9bb9ffeFUAn8u3lc2jbfF` | Java reconstruction benchmark | nexus-fireworks/auto | 32 | 111,993 | 37,716 | 0 |
