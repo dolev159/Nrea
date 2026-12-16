@@ -1,0 +1,174 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "Synthetic UnityFS AssetBundle fixture; adapter is experimental; no real Unity Editor/runtime build output or real Unity asset was tested. Compressed/encrypted-flag fixtures are synthetic metadata variants, not real compression or encryption.",
+    "generated_utc":  "2026-12-16T18:36:57Z",
+    "fixture_bundles":  [
+                            {
+                                "file":  "catalog-atend-v8.bundle",
+                                "bytes":  324,
+                                "sha256":  "7f1614ee652a0168f190d6cf8e9427128c3a752e80b0bdda789037a314dc66f2",
+                                "rebuild_idempotent":  true
+                            },
+                            {
+                                "file":  "encrypted-flag.bundle",
+                                "bytes":  177,
+                                "sha256":  "222acad01d5fe09740915e4087e5bbf68d1c008946b784253e08c25d3e7d123c",
+                                "rebuild_idempotent":  true
+                            },
+                            {
+                                "file":  "lz4-compressed-info.bundle",
+                                "bytes":  214,
+                                "sha256":  "d03b7192db4796093fcffc06c9abba8a4178468b1ca952b57e7f1d36ba26ca08",
+                                "rebuild_idempotent":  true
+                            },
+                            {
+                                "file":  "lz4-ratio-suspicious.bundle",
+                                "bytes":  96,
+                                "sha256":  "ae2f505e4bb50a3828d7637c3a9aeadb91ac0e199404d08295f295276937348c",
+                                "rebuild_idempotent":  true
+                            },
+                            {
+                                "file":  "lzma-compressed-info.bundle",
+                                "bytes":  177,
+                                "sha256":  "b30ba0115229247bad5b5f7d7e7480e7a980868253bb039cb4a917cdd19b4b22",
+                                "rebuild_idempotent":  true
+                            },
+                            {
+                                "file":  "pricing-uncompressed.bundle",
+                                "bytes":  373,
+                                "sha256":  "62ae7178fbf11aab54d3b69e8fede40bce9b94a553ec01f5baaa39aabec05498",
+                                "rebuild_idempotent":  true
+                            }
+                        ],
+    "fixture_self_test":  {
+                              "passed":  7,
+                              "failed":  0,
+                              "file":  "fixtures/unity-demo/assetbundles/test-fixture.mjs"
+                          },
+    "adapter_tests":  {
+                          "passed":  17,
+                          "failed":  0,
+                          "file":  "integrations/unity/scan-unityfs.test.mjs"
+                      },
+    "adapter_dir_scan":  {
+                             "tool":  "nrea-unity-assetbundle-adapter",
+                             "version":  "0.1.0",
+                             "experimental":  true,
+                             "root_label":  "assetbundles",
+                             "target_kind":  "assetbundle-directory",
+                             "bundles_found":  6,
+                             "bundles_scanned":  6,
+                             "bundles_truncated":  false,
+                             "complete_bundles":  2,
+                             "partial_bundles":  4,
+                             "findings_total":  7,
+                             "summary":  {
+                                             "critical":  0,
+                                             "high":  0,
+                                             "medium":  3,
+                                             "low":  0,
+                                             "info":  4,
+                                             "total":  7
+                                         },
+                             "findings_by_rule":  {
+                                                      "NREA-UNITYFS-001":  2,
+                                                      "NREA-UNITYFS-002":  4,
+                                                      "NREA-UNITYFS-004":  1
+                                                  },
+                             "gate":  {
+                                          "fail_on":  "high",
+                                          "exit_code":  0
+                                      }
+                         },
+    "adapter_dir_gate_medium":  {
+                                    "findings_total":  7,
+                                    "summary":  {
+                                                    "critical":  0,
+                                                    "high":  0,
+                                                    "medium":  3,
+                                                    "low":  0,
+                                                    "info":  4,
+                                                    "total":  7
+                                                },
+                                    "gate":  {
+                                                 "fail_on":  "medium",
+                                                 "exit_code":  1
+                                             }
+                                },
+    "adapter_single_uncompressed":  {
+                                        "target_kind":  "assetbundle-file",
+                                        "root_label":  "pricing-uncompressed.bundle",
+                                        "format_version":  7,
+                                        "unity_version":  "2022.3.15f1",
+                                        "unity_revision":  "2022.3.15f1-synthetic",
+                                        "compression":  "none",
+                                        "encryption_status":  "unencrypted",
+                                        "block_count":  1,
+                                        "node_count":  3,
+                                        "node_paths":  [
+                                                           "assets/pricing.bundle",
+                                                           "CAB-3f9a1c7d2e8b4a60",
+                                                           "assets/pricing.resS"
+                                                       ],
+                                        "findings_total":  1,
+                                        "summary":  {
+                                                        "critical":  0,
+                                                        "high":  0,
+                                                        "medium":  1,
+                                                        "low":  0,
+                                                        "info":  0,
+                                                        "total":  1
+                                                    },
+                                        "gate":  {
+                                                     "fail_on":  "high",
+                                                     "exit_code":  0
+                                                 }
+                                    },
+    "adapter_single_lz4_partial":  {
+                                       "target_kind":  "assetbundle-file",
+                                       "root_label":  "lz4-compressed-info.bundle",
+                                       "format_version":  8,
+                                       "compression":  "lz4",
+                                       "blocks_info_readable":  false,
+                                       "complete":  false,
+                                       "limited_reasons":  [
+                                                               "blocks-info-compressed"
+                                                           ],
+                                       "findings_total":  1,
+                                       "summary":  {
+                                                       "critical":  0,
+                                                       "high":  0,
+                                                       "medium":  0,
+                                                       "low":  0,
+                                                       "info":  1,
+                                                       "total":  1
+                                                   },
+                                       "gate":  {
+                                                    "fail_on":  "high",
+                                                    "exit_code":  0
+                                                }
+                                   },
+    "core_scan_fixture_dir":  {
+                                  "tool":  "nrea",
+                                  "version":  "0.4.0",
+                                  "profile":  "standard",
+                                  "root_label":  "assetbundles",
+                                  "files_scanned":  8,
+                                  "total_bytes":  17317,
+                                  "findings_total":  1,
+                                  "summary":  {
+                                                  "critical":  0,
+                                                  "high":  0,
+                                                  "medium":  0,
+                                                  "low":  1,
+                                                  "info":  0,
+                                                  "total":  1
+                                              },
+                                  "findings_by_rule":  {
+                                                           "NREA-INT-001":  1
+                                                       },
+                                  "exit_code":  0
+                              },
+    "temp_dirs":  "none created by e2e; adapter parses UnityFS header/blocks-info metadata in memory; tests remove their temp dirs; leftover nrea-unityfs-test-* temp dirs after tests: 0"
+}

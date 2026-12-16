@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "name": "java-demo-functional-reconstruction",
+  "description": "First-party synthetic Java release fixture (fixtures/java-demo, app.jar). Measures functional reconstruction of released Java code from two analysis artifacts: original first-party Java source (baseline) and a javap -p -c -l bytecode listing of the compiled classes in app.jar (compiled-bytecode proxy). Expected outputs were derived by compiling a temporary Java probe against the real app.jar and executing it, with the fixture self-test and demo.Main CLI cross-checking quote/fingerprint cases and pricing.engine entitlement. The CLI defaults annual=true and loyalty=true and has no flag to set them false, so cases with false flags and non-pricing.engine entitlements are derived by the probe against the same released app.jar. javap is a disassembler, not a Java source decompiler.",
+  "tasks": [
+    {
+      "id": "F1",
+      "description": "Compute the exact return value of demo.PricingEngine.computeQuoteCents(seats, annual, loyalty) for each input case [seats, annual, loyalty] from the provided artifact.",
+      "type": "function_io",
+      "call": "demo.PricingEngine.computeQuoteCents",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is the exact integer number of cents (long) as a decimal string.",
+      "cases": [
+        {
+          "id": "q1",
+          "input": [
+            12,
+            true,
+            true
+          ],
+          "expected": "48804"
+        },
+        {
+          "id": "q2",
+          "input": [
+            7,
+            true,
+            false
+          ],
+          "expected": "32585"
+        },
+        {
+          "id": "q3",
+          "input": [
+            10,
+            false,
+            true
+          ],
+          "expected": "43120"
+        },
+        {
+          "id": "q4",
+          "input": [
+            25,
+            false,
+            false
+          ],
+          "expected": "104125"
+        },
+        {
+          "id": "q5",
+          "input": [
+            30,
+            true,
+            true
+          ],
+          "expected": "114660"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "description": "Compute the exact boolean return value of demo.Entitlements.isEntitled(plan, feature) for each input case [plan, feature] from the provided artifact.",
+      "type": "function_io",
+      "call": "demo.Entitlements.isEntitled",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is true or false (lowercase).",
+      "cases": [
+        {
+          "id": "e1",
+          "input": [
+            "pro",
+            "audit.export"
+          ],
+          "expected": "true"
+        },
+        {
+          "id": "e2",
+          "input": [
+            "pro",
+            "sso.saml"
+          ],
+          "expected": "false"
+        },
+        {
+          "id": "e3",
+          "input": [
+            "starter",
+            "audit.export"
+          ],
+          "expected": "false"
+        },
+        {
+          "id": "e4",
+          "input": [
+            "enterprise",
+            "custom.contracts"
+          ],
+          "expected": "true"
+        },
+        {
+          "id": "e5",
+          "input": [
+            "platinum",
+            "sso.saml"
+          ],
+          "expected": "false"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "description": "Compute the exact return value of demo.Entitlements.licenseFingerprint(plan, seats) for each input case [plan, seats] from the provided artifact.",
+      "type": "function_io",
+      "call": "demo.Entitlements.licenseFingerprint",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is the 8-character lowercase hexadecimal fingerprint string.",
+      "cases": [
+        {
+          "id": "f1",
+          "input": [
+            "pro",
+            12
+          ],
+          "expected": "3bb3b825"
+        },
+        {
+          "id": "f2",
+          "input": [
+            "starter",
+            3
+          ],
+          "expected": "5c66997b"
+        },
+        {
+          "id": "f3",
+          "input": [
+            "enterprise",
+            30
+          ],
+          "expected": "d850d1e3"
+        },
+        {
+          "id": "f4",
+          "input": [
+            "Pro",
+            7
+          ],
+          "expected": "bc4648e3"
+        }
+      ]
+    }
+  ]
+}

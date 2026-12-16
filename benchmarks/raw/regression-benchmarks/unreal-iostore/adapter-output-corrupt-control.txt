@@ -1,0 +1,5 @@
+unreal-pak-adapter (experimental): 0/0 archive(s), 1/1 container(s), 0 loose file(s), 1 finding(s) [critical=0 high=1 medium=0 low=0 info=0]
+  - [high] NREA-IOSTORE-003 corrupt.utoc: Unreal IoStore container could not be audited
+  note: container could not be audited: corrupt.utoc (file is too small to be an Unreal IoStore .utoc header)
+report: <path>/benchmarks/raw/regression-benchmarks/unreal-iostore/adapter-corrupt-control.json
+unreal-pak-adapter: 1 finding(s) at or above severity "high"

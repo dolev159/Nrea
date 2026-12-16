@@ -1,0 +1,86 @@
+{
+    "schema_version":  "1.0",
+    "generated_utc":  "2026-12-16T18:44:19Z",
+    "overall":  "PASS",
+    "platform":  "Microsoft Windows NT 10.0.19045.0",
+    "toolchains":  {
+                       "nrea":  "nrea 0.5.0",
+                       "java":  "openjdk version \"21.0.10\" 2026-01-20 LTS",
+                       "javac":  "javac 21.0.10",
+                       "python":  "Python 3.12.10",
+                       "cryptography":  "48.0.1",
+                       "node":  "v24.14.1",
+                       "dotnet":  "10.0.300"
+                   },
+    "suites":  [
+                   {
+                       "name":  "javascript-existing",
+                       "status":  "PASS",
+                       "exit_code":  0,
+                       "passed":  15,
+                       "failed":  0,
+                       "duration_seconds":  4.44,
+                       "log_file":  "javascript.log"
+                   },
+                   {
+                       "name":  "dotnet-existing",
+                       "status":  "PASS",
+                       "exit_code":  0,
+                       "passed":  3,
+                       "failed":  0,
+                       "duration_seconds":  8.77,
+                       "log_file":  "dotnet.log"
+                   },
+                   {
+                       "name":  "java-new",
+                       "status":  "PASS",
+                       "exit_code":  0,
+                       "passed":  19,
+                       "failed":  0,
+                       "duration_seconds":  6.36,
+                       "log_file":  "java.log"
+                   },
+                   {
+                       "name":  "python-new",
+                       "status":  "PASS",
+                       "exit_code":  0,
+                       "passed":  16,
+                       "failed":  0,
+                       "duration_seconds":  3.03,
+                       "log_file":  "python.log"
+                   }
+               ],
+    "cross_check":  [
+                        {
+                            "verifier":  "javascript",
+                            "status":  "PASS",
+                            "valid_exit":  0,
+                            "valid_ok":  true,
+                            "valid_trusted":  true,
+                            "tampered_exit":  1,
+                            "tampered_ok":  false
+                        },
+                        {
+                            "verifier":  "java",
+                            "status":  "PASS",
+                            "valid_exit":  0,
+                            "valid_ok":  true,
+                            "valid_trusted":  true,
+                            "tampered_exit":  1,
+                            "tampered_ok":  false
+                        },
+                        {
+                            "verifier":  "python",
+                            "status":  "PASS",
+                            "valid_exit":  0,
+                            "valid_ok":  true,
+                            "valid_trusted":  true,
+                            "tampered_exit":  1,
+                            "tampered_ok":  false
+                        }
+                    ],
+    "notes":  [
+                  "All fixtures and keys were throwaway and created in a temporary directory; temp directory removed.",
+                  "Evidence sanitized: paths replaced, hex keys/hashes redacted, no secret material included."
+              ]
+}

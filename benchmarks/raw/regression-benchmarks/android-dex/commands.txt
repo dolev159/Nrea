@@ -1,0 +1,6 @@
+node --test fixtures/android-demo/test-fixture.mjs
+node <WORK>/make-controls.mjs android-clean fixtures/android-demo/build-apk.mjs <WORK>/android-control/clean-control.apk
+node integrations/android/scan-apk.mjs <WORK>/android-fixture/input/nrea-android-demo.apk --json adapter-fixture-apk.json --fail-on high
+nrea benchmark <WORK>/android-fixture --command "node integrations/android/scan-apk.mjs <WORK>/android-fixture/input/nrea-android-demo.apk --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-fixture-apk.json
+node integrations/android/scan-apk.mjs <WORK>/android-control/clean-control.apk --json adapter-stripped-control.json --fail-on high
+nrea benchmark <WORK>/android-control --command "node integrations/android/scan-apk.mjs <WORK>/android-control/clean-control.apk --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-stripped-control.json

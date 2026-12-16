@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
-  "plan_id": "dc8c53fba2e8b2fa38788f9936f82a587e184150f0fdd811bafa9c614504acb0",
+  "plan_id": "40692dd64d0cd3bccce2c511e7c1826d123d027de57aaee62bd113fa93a220fa",
   "planner": {
     "name": "nrea-plan",
-    "version": "0.3.0"
+    "version": "0.5.0"
   },
   "source": {
     "root_label": "release",
     "report_schema_version": "1.0",
     "report_profile": "unknown",
-    "report_generated_utc": "2026-12-16T16:21:22Z"
+    "report_generated_utc": "2026-12-16T18:37:17Z"
   },
   "policy": {
     "profile": "standard",
@@ -36,14 +36,14 @@
   },
   "summary": {
     "risk_level": "high",
-    "findings_total": 15,
+    "findings_total": 18,
     "findings_by_severity": {
       "critical": 0,
-      "high": 6,
-      "medium": 5,
+      "high": 7,
+      "medium": 7,
       "low": 0,
       "info": 4,
-      "total": 15
+      "total": 18
     },
     "findings_by_rule": [
       {
@@ -97,12 +97,24 @@
       {
         "rule_id": "NREA-APK-017",
         "count": 1
+      },
+      {
+        "rule_id": "NREA-DEX-001",
+        "count": 1
+      },
+      {
+        "rule_id": "NREA-DEX-002",
+        "count": 1
+      },
+      {
+        "rule_id": "NREA-DEX-003",
+        "count": 1
       }
     ],
-    "actions_total": 20,
+    "actions_total": 24,
     "actions_by_priority": {
-      "P0": 6,
-      "P1": 8,
+      "P0": 7,
+      "P1": 11,
       "P2": 2,
       "P3": 4
     },
@@ -117,15 +129,15 @@
       },
       {
         "category": "strip-debug",
-        "count": 2
+        "count": 4
       },
       {
         "category": "build-config",
-        "count": 5
+        "count": 6
       },
       {
         "category": "server-isolation",
-        "count": 1
+        "count": 2
       },
       {
         "category": "verify",
@@ -229,6 +241,23 @@
       "automated_by_nrea": false
     },
     {
+      "id": "ACT-a3c8e29ab07a",
+      "priority": "P0",
+      "category": "build-config",
+      "title": "Remove absolute source/build paths from Android release DEX",
+      "targets": [
+        "nrea-android-demo.apk!classes.dex"
+      ],
+      "rule_ids": [
+        "NREA-DEX-003"
+      ],
+      "rationale": "DEX string-table entries contain absolute source/build path patterns. Remove path constants from source and CI, normalize build paths, strip debug metadata with R8/ProGuard -g:none, and verify the release DEX; keep authoritative logic and secrets server-side. NREA audits DEX metadata read-only and does not rewrite APKs or DEX.",
+      "command": null,
+      "snippet": "# R8/ProGuard release config\n-g:none\n# Normalize CI build paths and avoid embedding absolute source paths in strings/constants.",
+      "reversible": true,
+      "automated_by_nrea": false
+    },
+    {
       "id": "ACT-f7ef47600e46",
       "priority": "P0",
       "category": "manual-review",
@@ -280,6 +309,40 @@
       "automated_by_nrea": false
     },
     {
+      "id": "ACT-39c7430673bd",
+      "priority": "P1",
+      "category": "strip-debug",
+      "title": "Strip DEX debug info with R8/ProGuard release settings",
+      "targets": [
+        "nrea-android-demo.apk!classes.dex"
+      ],
+      "rule_ids": [
+        "NREA-DEX-001"
+      ],
+      "rationale": "DEX retains debug_info_item pointers for methods with code. Rebuild the release with R8/ProGuard (minifyEnabled true) and debug stripping (-g:none; avoid keeping SourceFile/LineNumberTable/LocalVariable* unless required for crash retracing), keep mapping.txt private, and verify the release DEX with the Android adapter. NREA audits APK/DEX read-only and does not rewrite APKs or DEX.",
+      "command": null,
+      "snippet": "android {\n  buildTypes {\n    release {\n      minifyEnabled true\n      shrinkResources true\n      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'\n    }\n  }\n}\n# proguard-rules.pro: -g:none (omit SourceFile/LineNumberTable/LocalVariable* from -keepattributes unless required for retracing)",
+      "reversible": true,
+      "automated_by_nrea": false
+    },
+    {
+      "id": "ACT-de660bd1d72e",
+      "priority": "P1",
+      "category": "strip-debug",
+      "title": "Strip DEX source-file metadata with R8/ProGuard release settings",
+      "targets": [
+        "nrea-android-demo.apk!classes.dex"
+      ],
+      "rule_ids": [
+        "NREA-DEX-002"
+      ],
+      "rationale": "DEX class definitions retain source_file_idx metadata. Rebuild the release with R8/ProGuard debug stripping (-g:none or omit SourceFile from -keepattributes unless crash retracing requires it), upload mapping files privately, and verify the release DEX with the Android adapter. NREA does not rewrite APKs or DEX.",
+      "command": null,
+      "snippet": "# proguard-rules.pro / R8 release config\n-g:none\n# Do not keep SourceFile unless crash retracing requires it; upload mapping.txt privately.",
+      "reversible": true,
+      "automated_by_nrea": false
+    },
+    {
       "id": "ACT-6b18906d7875",
       "priority": "P1",
       "category": "build-config",
@@ -314,10 +377,10 @@
       "automated_by_nrea": false
     },
     {
-      "id": "ACT-f88536cd2dfc",
+      "id": "ACT-1314d2af15d9",
       "priority": "P1",
       "category": "build-config",
-      "title": "Harden Android release builds (manifest, R8/ProGuard, native stripping)",
+      "title": "Harden Android release builds (manifest, R8/ProGuard, DEX metadata, native stripping)",
       "targets": [
         ".",
         "nrea-android-demo.apk",
@@ -327,6 +390,7 @@
         "nrea-android-demo.apk!assets/docs/internal-notes.md",
         "nrea-android-demo.apk!assets/src/PricingEngine.java",
         "nrea-android-demo.apk!assets/web/app.js.map",
+        "nrea-android-demo.apk!classes.dex",
         "nrea-android-demo.apk!proguard/mapping.txt"
       ],
       "rule_ids": [
@@ -342,9 +406,12 @@
         "NREA-APK-013",
         "NREA-APK-014",
         "NREA-APK-015",
-        "NREA-APK-017"
+        "NREA-APK-017",
+        "NREA-DEX-001",
+        "NREA-DEX-002",
+        "NREA-DEX-003"
       ],
-      "rationale": "Build release variants with debuggable disabled, cleartext traffic disabled, R8/ProGuard shrinking and obfuscation enabled, native .so libraries stripped, and never ship proguard/mapping.txt. NREA reports exposures only; it does not rewrite APKs or inspect DEX debug info.",
+      "rationale": "Build release variants with debuggable disabled, cleartext traffic disabled, R8/ProGuard shrinking and obfuscation enabled with debug/source metadata stripped (-g:none; avoid keeping SourceFile/LineNumberTable/LocalVariable* unless required for crash retracing), native .so libraries stripped, and never ship proguard/mapping.txt. NREA reports exposures only; it does not rewrite APKs or DEX and does not decompile bytecode.",
       "command": null,
       "snippet": "android:debuggable=\"false\"\nandroid:usesCleartextTraffic=\"false\"\nminifyEnabled true\nshrinkResources true\n-g:none   # proguard-rules.pro debug-info hygiene\nstrip --strip-unneeded <lib.so>   # or link native code with -s",
       "reversible": true,
@@ -362,6 +429,33 @@
         "NREA-APK-015"
       ],
       "rationale": "Set android:exported=\"false\" on components that do not need external access and enforce permissions and input validation on exported components.",
+      "command": null,
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": false
+    },
+    {
+      "id": "ACT-79abcc17246e",
+      "priority": "P1",
+      "category": "server-isolation",
+      "title": "Keep authoritative logic and secrets server-side (DEX metadata is inspectable)",
+      "targets": [
+        "nrea-android-demo.apk",
+        "nrea-android-demo.apk!AndroidManifest.xml",
+        "nrea-android-demo.apk!assets/config/dev.json",
+        "nrea-android-demo.apk!assets/config/local.env",
+        "nrea-android-demo.apk!assets/docs/internal-notes.md",
+        "nrea-android-demo.apk!assets/src/PricingEngine.java",
+        "nrea-android-demo.apk!assets/web/app.js.map",
+        "nrea-android-demo.apk!classes.dex",
+        "nrea-android-demo.apk!proguard/mapping.txt"
+      ],
+      "rule_ids": [
+        "NREA-DEX-001",
+        "NREA-DEX-002",
+        "NREA-DEX-003"
+      ],
+      "rationale": "DEX debug/source/path metadata can be inspected by the Android adapter and bytecode remains disassemblable/decompilable. Stripping metadata raises effort only; keep licensing, pricing, entitlement, and secrets on a server you control and treat client checks as tamper evidence only. See docs/server-isolation.md.",
       "command": null,
       "snippet": null,
       "reversible": true,
@@ -415,7 +509,7 @@
       "automated_by_nrea": true
     },
     {
-      "id": "ACT-8abdc01097d6",
+      "id": "ACT-759325a64e9e",
       "priority": "P2",
       "category": "manual-review",
       "title": "Scan the APK with the Android adapter after each build",
@@ -428,6 +522,7 @@
         "nrea-android-demo.apk!assets/docs/internal-notes.md",
         "nrea-android-demo.apk!assets/src/PricingEngine.java",
         "nrea-android-demo.apk!assets/web/app.js.map",
+        "nrea-android-demo.apk!classes.dex",
         "nrea-android-demo.apk!proguard/mapping.txt"
       ],
       "rule_ids": [
@@ -443,9 +538,12 @@
         "NREA-APK-013",
         "NREA-APK-014",
         "NREA-APK-015",
-        "NREA-APK-017"
+        "NREA-APK-017",
+        "NREA-DEX-001",
+        "NREA-DEX-002",
+        "NREA-DEX-003"
       ],
-      "rationale": "The Android adapter (experimental) inspects APK/AAB archives and binary AndroidManifest read-only; NREA does not rewrite APKs or analyze DEX. Re-run the adapter after every build.",
+      "rationale": "The Android adapter (experimental) inspects APK/AAB archives, binary AndroidManifest, and classes*.dex metadata read-only (NREA-DEX-001..004); NREA does not disassemble/decompile bytecode, verify signing, or rewrite APKs or DEX. Re-run the adapter after every build.",
       "command": "node integrations/android/scan-apk.mjs <release-dir> --json <apk-scan.json>",
       "snippet": null,
       "reversible": true,
@@ -558,6 +656,12 @@
       "detail": "Runs a caller-provided smoke-test command and measures size, timing, and peak memory on the staged output."
     },
     {
+      "id": "asset-encryption-at-rest",
+      "name": "Asset encryption at rest and key rotation (nrea assets)",
+      "status": "supported",
+      "detail": "nrea assets keygen/encrypt/decrypt/rotate use AES-256-GCM chunked streaming, keyring decryption (--keyring, up to 64 keys), and copy-then-swap re-encryption without a plaintext temporary file; nrea assets manifest/verify cover asset integrity and optional Ed25519 signatures. At-rest protection only: decrypted client assets remain extractable at runtime, and rotation does not revoke the old key."
+    },
+    {
       "id": "server-isolation",
       "name": "Server-side isolation guidance",
       "status": "supported",
@@ -565,15 +669,15 @@
     },
     {
       "id": "platform-auditing-android",
-      "name": "Android APK release auditing",
+      "name": "Android APK/DEX release auditing",
       "status": "experimental",
-      "detail": "APK auditing adapter integrations/android/scan-apk.mjs; synthetic APK fixture, read-only, no DEX analysis or APK rewriting."
+      "detail": "APK and DEX metadata adapter integrations/android/scan-apk.mjs (NREA-DEX-001..004); synthetic APK fixture, read-only, no bytecode disassembly/decompilation, signing verification, or APK/DEX rewriting."
     },
     {
       "id": "binary-and-archive-rewriting",
-      "name": "Native binary and archive rewriting",
+      "name": "Native binary, fuse, DEX, and archive rewriting",
       "status": "unsupported",
-      "detail": "NREA never rewrites native binaries or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK); rebuild them with the platform toolchain."
+      "detail": "NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain."
     },
     {
       "id": "runtime-anti-tamper",
@@ -590,7 +694,7 @@
     "External hardening adapters require the corresponding tool on PATH or --tool-dir; missing tools fail explicitly and are never reported as clean.",
     "Server-side isolation is an architecture/product change; the plan only points to docs/server-isolation.md and the reference demo.",
     "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
-    "Android APK auditing is experimental (synthetic fixture); no DEX/bytecode analysis, signing verification, or APK rewriting."
+    "Android APK/DEX metadata auditing is experimental (synthetic fixture); no bytecode disassembly/decompilation, signing verification, or APK/DEX rewriting. DEX metadata removal requires an R8/ProGuard release rebuild."
   ],
   "next_commands": [
     "node integrations/android/scan-apk.mjs <release-dir> --json <apk-scan.json>",

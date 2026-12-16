@@ -19,7 +19,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { verifyArtifact } from "./verify-manifest.mjs";
+import { canonicalManifestBytes, verifyArtifact } from "./verify-manifest.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -150,15 +150,140 @@ test("tampered signature fails", { skip: !hasNrea }, () => {
   assert.ok(report.issues.some((i) => i.kind === "signature_invalid"));
 });
 
-test("tampered manifest bytes fail signature verification", { skip: !hasNrea }, () => {
+test("tampered canonical manifest fields fail signature verification", { skip: !hasNrea }, () => {
   const dir = copyFixture("tampered-manifest");
   const manifestPath = path.join(dir, "nrea-manifest.json");
-  // Add harmless trailing whitespace: file hashes still match, but raw bytes differ from signed bytes.
-  writeFileSync(manifestPath, `${readFileSync(manifestPath, "utf8")}\n`);
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const first = manifest.files[0].sha256;
+  manifest.files[0].sha256 = `${first[0] === "0" ? "1" : "0"}${first.slice(1)}`;
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   const report = verifyArtifact(dir, { publicKey: publicKeyHex, requireSignature: true });
   assert.equal(report.ok, false);
   assert.equal(report.signature_ok, false);
   assert.ok(report.issues.some((i) => i.kind === "signature_invalid"));
+  assert.ok(report.issues.some((i) => i.kind === "modified"));
+});
+
+test("reformatted and reordered manifest verifies over canonical bytes", { skip: !hasNrea }, () => {
+  const dir = copyFixture("reformatted-manifest");
+  const manifestPath = path.join(dir, "nrea-manifest.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const reordered = {
+    files: [...manifest.files].reverse(),
+    extra_unknown_field: { ignored: true },
+    total_bytes: 0,
+    file_count: 0,
+    algorithm: "sha256",
+    schema_version: "1.0"
+  };
+  writeFileSync(manifestPath, JSON.stringify(reordered));
+  const report = verifyArtifact(dir, { publicKey: publicKeyHex, requireSignature: true });
+  assert.equal(report.ok, true);
+  assert.equal(report.signature_ok, true);
+  assert.equal(report.signature_trusted, true);
+  assert.equal(report.files_verified, 2);
+  assert.deepEqual(report.issues, []);
+  // Real nrea verify agrees: canonicalization recomputes counts and sorts files.
+  runNrea(["verify", dir, "--public-key", publicKeyFile, "--require-signature"]);
+});
+
+test("invalid manifest canonical fields are rejected", { skip: !hasNrea }, () => {
+  const cases = [
+    { name: "missing-file-count", mutate: (m) => delete m.file_count },
+    { name: "missing-total-bytes", mutate: (m) => delete m.total_bytes },
+    { name: "string-file-count", mutate: (m) => { m.file_count = "2"; } },
+    { name: "negative-total-bytes", mutate: (m) => { m.total_bytes = -1; } },
+    { name: "uppercase-sha256", mutate: (m) => { m.files[0].sha256 = m.files[0].sha256.toUpperCase(); } }
+  ];
+  for (const c of cases) {
+    const dir = copyFixture(`invalid-${c.name}`);
+    const manifestPath = path.join(dir, "nrea-manifest.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    c.mutate(manifest);
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    const report = verifyArtifact(dir);
+    assert.equal(report.ok, false, c.name);
+    assert.equal(report.manifest_ok, false, c.name);
+    assert.ok(report.issues.some((i) => i.kind === "manifest_invalid"), c.name);
+  }
+
+  const dupDir = copyFixture("invalid-duplicate-key");
+  const dupPath = path.join(dupDir, "nrea-manifest.json");
+  const dupText = readFileSync(dupPath, "utf8").replace(
+    '"algorithm": "sha256",',
+    '"algorithm": "sha256",\n  "algorithm": "sha256",'
+  );
+  writeFileSync(dupPath, dupText);
+  const dupReport = verifyArtifact(dupDir);
+  assert.equal(dupReport.ok, false);
+  assert.equal(dupReport.manifest_ok, false);
+  assert.ok(dupReport.issues.some((i) => i.kind === "manifest_invalid" && i.detail.includes("duplicate")));
+
+  const floatDir = copyFixture("invalid-float");
+  const floatPath = path.join(floatDir, "nrea-manifest.json");
+  const floatText = readFileSync(floatPath, "utf8").replace('"file_count": 2', '"file_count": 2.0');
+  writeFileSync(floatPath, floatText);
+  const floatReport = verifyArtifact(floatDir);
+  assert.equal(floatReport.ok, false);
+  assert.equal(floatReport.manifest_ok, false);
+  assert.ok(floatReport.issues.some((i) => i.kind === "manifest_invalid"));
+});
+
+test("malformed signature envelope fails closed", { skip: !hasNrea }, () => {
+  const dir = copyFixture("malformed-sig");
+  writeFileSync(path.join(dir, "nrea-manifest.sig.json"), "{not json");
+  const report = verifyArtifact(dir, { publicKey: publicKeyHex, requireSignature: true });
+  assert.equal(report.ok, false);
+  assert.equal(report.signature_ok, false);
+  assert.ok(report.issues.some((i) => i.kind === "signature_invalid"));
+
+  const dir2 = copyFixture("sig-missing-schema");
+  const sigPath = path.join(dir2, "nrea-manifest.sig.json");
+  const env = JSON.parse(readFileSync(sigPath, "utf8"));
+  delete env.schema_version;
+  writeFileSync(sigPath, `${JSON.stringify(env, null, 2)}\n`);
+  const report2 = verifyArtifact(dir2, { publicKey: publicKeyHex, requireSignature: true });
+  assert.equal(report2.ok, false);
+  assert.equal(report2.signature_ok, false);
+  assert.ok(report2.issues.some((i) => i.kind === "signature_invalid"));
+});
+
+test("canonicalManifestBytes matches nrea output including unicode paths", { skip: !hasNrea }, () => {
+  const sub = path.join(tmpRoot, "unicode-case");
+  const srcDir = path.join(sub, "src");
+  mkdirSync(path.join(srcDir, "nested"), { recursive: true });
+  writeFileSync(path.join(srcDir, "app.txt"), "hello nrea\n");
+  writeFileSync(path.join(srcDir, "a-z.txt"), "z\n");
+  writeFileSync(path.join(srcDir, "a-\u00e9.txt"), "e\n");
+  writeFileSync(path.join(srcDir, "unicode-\u00e9.txt"), "unicode\n");
+  writeFileSync(path.join(srcDir, "nested", "data.bin"), Buffer.from([0, 1, 2, 3, 250, 251]));
+  const keyFile = path.join(sub, "signing-key.json");
+  const pubFile = path.join(sub, "public-key.json");
+  runNrea(["keygen", "--out", keyFile, "--public-out", pubFile]);
+  const pubHex = JSON.parse(readFileSync(pubFile, "utf8")).public_key;
+  const artifact = path.join(sub, "artifact");
+  runNrea(["protect", srcDir, "--output", artifact, "--sign-key", keyFile]);
+  const raw = readFileSync(path.join(artifact, "nrea-manifest.json"));
+  const parsed = JSON.parse(raw.toString("utf8"));
+  assert.ok(canonicalManifestBytes(parsed).equals(raw));
+  const report = verifyArtifact(artifact, { publicKey: pubHex, requireSignature: true });
+  assert.equal(report.ok, true);
+  assert.equal(report.files_expected, 5);
+  assert.equal(report.files_verified, 5);
+  assert.equal(report.signature_trusted, true);
+
+  // serde_json-style escaping (lower-case \u00xx) and UTF-8 byte sort order.
+  const synthetic = canonicalManifestBytes({
+    files: [
+      { path: "a-\u00e9.txt", size: 1, sha256: "0".repeat(64) },
+      { path: "a-z.txt", size: 2, sha256: "1".repeat(64) },
+      { path: "a-\u0001.txt", size: 3, sha256: "2".repeat(64) }
+    ]
+  }).toString("utf8");
+  assert.ok(synthetic.includes('"path": "a-\\u0001.txt"'));
+  assert.ok(synthetic.indexOf('"path": "a-z.txt"') < synthetic.indexOf('"path": "a-\u00e9.txt"'));
+  assert.ok(synthetic.includes('"file_count": 3,'));
+  assert.ok(synthetic.includes('"total_bytes": 6,'));
 });
 
 test("unsigned artifact fails with --require-signature and passes without it", { skip: !hasNrea }, () => {

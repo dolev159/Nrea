@@ -164,6 +164,15 @@ build day. Success is measured by verified behavior and honest evidence, not tok
 - `verify-all.ps1`: 31 steps, 30 passed, 0 failed, 1 opt-in e2e skip; `cargo test --workspace`
   all green; schema validation checked=102 failed=0; secret scan clean.
 
+### 2026-12-16 — v0.5.0 released + Protection R&D cycle 9 (branch feat/protection-cycle9)
+- v0.5.0 tag `da58ca3` published; release workflow 49873825180 green; assets + SHA-256 verified
+  live (`scripts/verify-release.ps1`: Windows smoke `nrea 0.5.0`; hashes in
+  `docs/release-verification.md`).
+- Cycle 9: Unity AssetBundle (UnityFS) auditing (17+7 tests, 7 findings on synthetic fixture);
+  Java source vs `javap` functional reconstruction benchmark (3 runs each, source 2/3 tasks and
+  javap 2/3 tasks, F3 budget-exhausted on both, total cost $0.17060089); official Buildathon rules
+  and submission guide integrated into checklist and demo script.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

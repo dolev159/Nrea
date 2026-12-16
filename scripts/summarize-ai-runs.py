@@ -314,6 +314,11 @@ def _number(value):
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
+        try:
+            if not math.isfinite(float(value)):
+                return None
+        except (OverflowError, ValueError):
+            return None
         return value
     return None
 

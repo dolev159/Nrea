@@ -27,3 +27,6 @@ auth.json
 # autopilot runtime
 autopilot/logs/
 autopilot/STOP
+# Unreal fixture binary intermediates must remain tracked and byte-stable
+!fixtures/unreal-demo/release/Game/Intermediate/Build/
+!fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch

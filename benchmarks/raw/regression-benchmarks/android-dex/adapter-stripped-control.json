@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-android-apk-adapter",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T18:40:35Z",
+  "experimental": true,
+  "root_label": "clean-control.apk",
+  "target_kind": "apk-archive",
+  "capabilities": [
+    {
+      "id": "android-apk-archive-audit",
+      "name": "Android APK/AAB archive exposure audit",
+      "status": "experimental",
+      "detail": "Bounded classic-ZIP central-directory, manifest (AXML/plain XML), text and native metadata checks in memory; no extraction to disk, execution or rewriting."
+    },
+    {
+      "id": "android-dex-metadata",
+      "name": "Android DEX metadata audit",
+      "status": "experimental",
+      "detail": "Bounded classes*.dex header/map/string/class/code metadata checks (debug_info, source_file_idx, redacted absolute build paths, multi-dex counters) for DEX 035-040; metadata and string scan only, no disassembly, decompilation or execution."
+    }
+  ],
+  "limits": {
+    "maxArchives": 16,
+    "maxSearchDepth": 4,
+    "maxEntries": 50000,
+    "maxEntryBytes": 16777216,
+    "maxTotalInspectedBytes": 67108864,
+    "maxCompressionRatio": 100,
+    "maxTextFiles": 200,
+    "maxTextBytes": 262144,
+    "maxTotalTextBytes": 2097152,
+    "maxManifestBytes": 2097152,
+    "maxArchiveBytes": 268435456,
+    "maxCentralDirectoryBytes": 67108864,
+    "maxPathLength": 512,
+    "maxDexFiles": 32,
+    "maxDexBytes": 67108864,
+    "maxDexStrings": 200000,
+    "maxDexTypes": 200000,
+    "maxDexClasses": 100000,
+    "maxDexMethods": 500000,
+    "maxDexStringBytes": 4096,
+    "maxDexTotalStringBytes": 4194304,
+    "maxDexReportedItems": 16
+  },
+  "archives_found": 1,
+  "archives_scanned": 1,
+  "archives_truncated": false,
+  "archives": [
+    {
+      "path": "clean-control.apk",
+      "bytes": 823,
+      "sha256": "06aaf5a4568742a01bf05c2db098f0f8cc7b97cd97784977ca1ed1816d690dcb",
+      "entries_total": 2,
+      "entries_scanned": 2,
+      "entries_truncated": false,
+      "entries_encrypted": 0,
+      "entries_unsupported_compression": 0,
+      "entries_duplicate": 0,
+      "entries_uninspected": 0,
+      "entries_read_errors": 0,
+      "entries_ratio_limited": 0,
+      "entries_size_limited": 0,
+      "entries_budget_limited": 0,
+      "manifest": {
+        "present": true,
+        "format": "plain-xml",
+        "parsed": true,
+        "error": null,
+        "package": "com.example.clean",
+        "debuggable": null,
+        "allow_backup": null,
+        "uses_cleartext_traffic": null,
+        "exported_components": [],
+        "exported_components_truncated": false
+      },
+      "dex": {
+        "present": true,
+        "multi_dex": false,
+        "files_total": 1,
+        "files_scanned": 1,
+        "files_uninspected": 0,
+        "files_truncated": false,
+        "parse_errors": 0,
+        "classes": 1,
+        "methods": 1,
+        "methods_with_code": 1,
+        "methods_with_debug_info": 0,
+        "source_file_classes": 0,
+        "absolute_path_count": 0,
+        "kotlin_metadata_files": 0,
+        "files": [
+          {
+            "path": "classes.dex",
+            "bytes": 416,
+            "parsed": true,
+            "error": null,
+            "version": "035",
+            "file_size": 416,
+            "checksum_valid": true,
+            "signature_valid": true,
+            "map_list_entries": 10,
+            "string_count": 4,
+            "strings_scanned": 4,
+            "strings_skipped_oversized": 0,
+            "type_count": 3,
+            "class_count": 1,
+            "method_count": 1,
+            "methods_with_code": 1,
+            "methods_with_debug_info": 0,
+            "source_file_classes": 0,
+            "source_files": [],
+            "source_files_truncated": false,
+            "absolute_path_count": 0,
+            "absolute_paths": [],
+            "absolute_paths_truncated": false,
+            "kotlin_metadata": false,
+            "limited_reasons": [],
+            "complete": true
+          }
+        ]
+      },
+      "native_libs": {
+        "count": 0,
+        "inspected": 0,
+        "abis": [],
+        "bytes": 0,
+        "elf_valid": 0,
+        "debug_markers": []
+      },
+      "text": {
+        "files_scanned": 0,
+        "bytes_scanned": 0,
+        "skipped_size_limit": 0,
+        "skipped_file_budget": 0,
+        "skipped_byte_budget": 0,
+        "skipped_read_error": 0
+      }
+    }
+  ],
+  "findings": [],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "notes": []
+}

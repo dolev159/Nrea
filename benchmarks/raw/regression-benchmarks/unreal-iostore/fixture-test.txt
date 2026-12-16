@@ -1,0 +1,15 @@
+✔ committed Game-Windows.pak exists and lists the expected synthetic entries (6.3395ms)
+✔ committed archive entry names are clean relative paths (2.6711ms)
+✔ archive bytes contain no local absolute paths (0.8974ms)
+✔ rebuilding pak-src reproduces the committed archive bytes (9.6788ms)
+✔ committed Game-Windows.utoc/.ucas form a parseable synthetic IoStore pair (2.8404ms)
+✔ IoStore fixture bytes contain no local absolute paths and rebuild deterministically (3.2061ms)
+✔ fixture release tree produces the expected adapter findings (45.7275ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 211.1207

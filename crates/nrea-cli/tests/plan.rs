@@ -173,6 +173,64 @@ fn assert_no_absolute_paths(text: &str, forbidden: &[String]) {
     assert!(!text.contains("/Users/"), "output leaked macOS user path");
 }
 
+fn plan_report_deterministic(
+    t: &TempDir,
+    root: &Path,
+    name: &str,
+    report_json: &str,
+    policy: &str,
+) -> (Value, String) {
+    let scan = t.path.join(format!("{name}-scan.json"));
+    write_file(&scan, report_json);
+    let out_a = t.path.join(format!("{name}-plan-a.json"));
+    let out_b = t.path.join(format!("{name}-plan-b.json"));
+    let md = t.path.join(format!("{name}-plan.md"));
+    let out = run(&[
+        "plan",
+        scan.to_str().unwrap(),
+        "--policy",
+        policy,
+        "--platform",
+        "auto",
+        "--json",
+        out_a.to_str().unwrap(),
+        "--markdown",
+        md.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "plan failed for {name}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let out_b_run = run(&[
+        "plan",
+        scan.to_str().unwrap(),
+        "--policy",
+        policy,
+        "--platform",
+        "auto",
+        "--json",
+        out_b.to_str().unwrap(),
+    ]);
+    assert_eq!(out_b_run.status.code(), Some(0));
+    let bytes_a = fs::read(&out_a).unwrap();
+    let bytes_b = fs::read(&out_b).unwrap();
+    assert_eq!(bytes_a, bytes_b, "plan output must be byte-identical");
+    let plan = load_json(&out_a);
+    assert_plan_shape(&plan);
+    let text = String::from_utf8(bytes_a).unwrap();
+    let md_text = fs::read_to_string(&md).unwrap();
+    let forbidden = vec![
+        t.path.to_string_lossy().to_string(),
+        root.to_string_lossy().to_string(),
+        root.to_string_lossy().replace('\\', "/"),
+    ];
+    assert_no_absolute_paths(&text, &forbidden);
+    assert_no_absolute_paths(&md_text, &forbidden);
+    (plan, md_text)
+}
+
 #[test]
 fn plan_from_real_fixture_scans_is_deterministic_and_read_only() {
     let root = repo_root();
@@ -545,4 +603,412 @@ fn plan_output_does_not_echo_evidence_or_paths() {
         })
         .unwrap();
     assert_eq!(src_action["targets"][0], "app.js");
+}
+
+#[test]
+fn plan_cycle8_adapter_reports_map_new_rules_and_platforms() {
+    let t = TempDir::new("cycle8");
+    let root = repo_root();
+
+    let electron = r#"{
+  "schema_version": "1.0",
+  "tool": { "name": "nrea-electron-fuse-adapter", "version": "test" },
+  "generated_utc": "2026-12-16T00:00:00Z",
+  "root_label": "electron-release",
+  "findings": [
+    { "id": "NREA-EFUSE-001:resources/electron.exe", "rule_id": "NREA-EFUSE-001", "title": "Synthetic", "severity": "high", "category": "electron-fuse", "path": "resources/electron.exe", "origin": "nrea-electron-fuse-adapter", "evidence": "Synthetic", "remediation": "Disable at package time" },
+    { "id": "NREA-EFUSE-005:resources/electron.exe", "rule_id": "NREA-EFUSE-005", "title": "Synthetic", "severity": "medium", "category": "electron-fuse", "path": "resources/electron.exe", "origin": "nrea-electron-fuse-adapter", "evidence": "Synthetic", "remediation": "Enable at package time" },
+    { "id": "NREA-EFUSE-010:resources/electron.exe", "rule_id": "NREA-EFUSE-010", "title": "Synthetic", "severity": "high", "category": "electron-fuse", "path": "resources/electron.exe", "origin": "nrea-electron-fuse-adapter", "evidence": "Synthetic", "remediation": "Repackage" },
+    { "id": "NREA-EFUSE-013:resources/electron.exe", "rule_id": "NREA-EFUSE-013", "title": "Synthetic", "severity": "high", "category": "electron-fuse", "path": "resources/electron.exe", "origin": "nrea-electron-fuse-adapter", "evidence": "Synthetic", "remediation": "Inspect" }
+  ],
+  "summary": { "critical": 0, "high": 3, "medium": 1, "low": 0, "info": 0, "total": 4 }
+}"#;
+    let (electron_plan, electron_md) =
+        plan_report_deterministic(&t, &root, "electron", electron, "standard");
+    assert_eq!(electron_plan["platform"]["selected"], "electron");
+    assert_eq!(electron_plan["platform"]["detected"], "electron");
+    let actions = electron_plan["actions"].as_array().unwrap();
+    let has_action = |plan: &Value, rule: &str, category: &str, automated: bool| {
+        plan["actions"].as_array().unwrap().iter().any(|a| {
+            a["category"] == category
+                && a["automated_by_nrea"] == automated
+                && a["rule_ids"].as_array().unwrap().iter().any(|r| r == rule)
+        })
+    };
+    assert!(has_action(
+        &electron_plan,
+        "NREA-EFUSE-001",
+        "build-config",
+        false
+    ));
+    assert!(has_action(
+        &electron_plan,
+        "NREA-EFUSE-010",
+        "build-config",
+        false
+    ));
+    assert!(has_action(
+        &electron_plan,
+        "NREA-EFUSE-013",
+        "manual-review",
+        false
+    ));
+    let fuse_action = actions
+        .iter()
+        .find(|a| {
+            a["category"] == "build-config"
+                && a["rule_ids"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|r| r == "NREA-EFUSE-001")
+        })
+        .unwrap();
+    assert!(fuse_action["snippet"]
+        .as_str()
+        .unwrap_or("")
+        .contains("FuseV1Options"));
+    assert!(fuse_action["rationale"]
+        .as_str()
+        .unwrap_or("")
+        .contains("code signing"));
+    assert!(electron_plan["next_commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c
+            .as_str()
+            .unwrap_or("")
+            .contains("integrations/electron/scan-fuses.mjs")));
+    assert!(electron_plan["next_commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c
+            .as_str()
+            .unwrap_or("")
+            .contains("integrations/electron/scan-asar.mjs")));
+    assert!(actions.iter().all(|a| {
+        if a["rule_ids"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r.as_str().unwrap_or("").starts_with("NREA-EFUSE-"))
+        {
+            a["automated_by_nrea"] == false
+        } else {
+            true
+        }
+    }));
+    assert!(electron_md.contains("Electron fuses"));
+
+    let android = r#"{
+  "schema_version": "1.0",
+  "tool": { "name": "nrea-android-apk-adapter", "version": "test" },
+  "generated_utc": "2026-12-16T00:00:00Z",
+  "root_label": "android-release",
+  "findings": [
+    { "id": "NREA-DEX-001:app.apk!classes.dex", "rule_id": "NREA-DEX-001", "title": "Synthetic", "severity": "high", "category": "debug-metadata-exposure", "path": "app.apk!classes.dex", "origin": "nrea-android-apk-adapter", "evidence": "Synthetic", "remediation": "Strip debug info" },
+    { "id": "NREA-DEX-002:app.apk!classes.dex", "rule_id": "NREA-DEX-002", "title": "Synthetic", "severity": "medium", "category": "source-metadata-exposure", "path": "app.apk!classes.dex", "origin": "nrea-android-apk-adapter", "evidence": "Synthetic", "remediation": "Strip source metadata" },
+    { "id": "NREA-DEX-003:app.apk!classes.dex", "rule_id": "NREA-DEX-003", "title": "Synthetic", "severity": "high", "category": "build-path-exposure", "path": "app.apk!classes.dex", "origin": "nrea-android-apk-adapter", "evidence": "Synthetic", "remediation": "Remove build paths" },
+    { "id": "NREA-DEX-004:app.apk!classes.dex", "rule_id": "NREA-DEX-004", "title": "Synthetic", "severity": "high", "category": "audit-coverage", "path": "app.apk!classes.dex", "origin": "nrea-android-apk-adapter", "evidence": "Synthetic", "remediation": "Re-inspect" }
+  ],
+  "summary": { "critical": 0, "high": 3, "medium": 1, "low": 0, "info": 0, "total": 4 }
+}"#;
+    let (android_plan, _) =
+        plan_report_deterministic(&t, &root, "android-dex", android, "standard");
+    assert_eq!(android_plan["platform"]["selected"], "android");
+    assert_eq!(android_plan["platform"]["detected"], "android");
+    assert!(has_action(
+        &android_plan,
+        "NREA-DEX-001",
+        "strip-debug",
+        false
+    ));
+    assert!(has_action(
+        &android_plan,
+        "NREA-DEX-003",
+        "build-config",
+        false
+    ));
+    assert!(has_action(
+        &android_plan,
+        "NREA-DEX-004",
+        "manual-review",
+        false
+    ));
+    assert!(has_action(
+        &android_plan,
+        "NREA-DEX-001",
+        "server-isolation",
+        false
+    ));
+    let dex_action = android_plan["actions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| {
+            a["category"] == "strip-debug"
+                && a["rule_ids"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|r| r == "NREA-DEX-001")
+        })
+        .unwrap();
+    assert!(dex_action["snippet"]
+        .as_str()
+        .unwrap_or("")
+        .contains("minifyEnabled true"));
+    assert!(dex_action["snippet"]
+        .as_str()
+        .unwrap_or("")
+        .contains("-g:none"));
+    assert!(android_plan["next_commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c
+            .as_str()
+            .unwrap_or("")
+            .contains("integrations/android/scan-apk.mjs")));
+
+    let unreal = r#"{
+  "schema_version": "1.0",
+  "tool": { "name": "nrea-unreal-pak-adapter", "version": "test" },
+  "generated_utc": "2026-12-16T00:00:00Z",
+  "root_label": "unreal-release",
+  "findings": [
+    { "id": "NREA-IOSTORE-001:Game/Content/Paks/Game-Windows.utoc", "rule_id": "NREA-IOSTORE-001", "title": "Synthetic", "severity": "medium", "category": "container-exposure", "path": "Game/Content/Paks/Game-Windows.utoc", "origin": "nrea-unreal-pak-adapter", "evidence": "Synthetic", "remediation": "Review encryption" },
+    { "id": "NREA-IOSTORE-002:Game/Content/Paks/Game-Windows.utoc", "rule_id": "NREA-IOSTORE-002", "title": "Synthetic", "severity": "info", "category": "container-encryption", "path": "Game/Content/Paks/Game-Windows.utoc", "origin": "nrea-unreal-pak-adapter", "evidence": "Synthetic", "remediation": "Verify key handling" },
+    { "id": "NREA-IOSTORE-003:Game/Content/Paks/Game-Windows.utoc", "rule_id": "NREA-IOSTORE-003", "title": "Synthetic", "severity": "high", "category": "audit-coverage", "path": "Game/Content/Paks/Game-Windows.utoc", "origin": "nrea-unreal-pak-adapter", "evidence": "Synthetic", "remediation": "Rebuild or validate" }
+  ],
+  "summary": { "critical": 0, "high": 1, "medium": 1, "low": 0, "info": 1, "total": 3 }
+}"#;
+    let (unreal_plan, _) =
+        plan_report_deterministic(&t, &root, "unreal-iostore", unreal, "standard");
+    assert_eq!(unreal_plan["platform"]["selected"], "unreal");
+    assert_eq!(unreal_plan["platform"]["detected"], "unreal");
+    assert!(has_action(
+        &unreal_plan,
+        "NREA-IOSTORE-001",
+        "build-config",
+        false
+    ));
+    assert!(has_action(
+        &unreal_plan,
+        "NREA-IOSTORE-002",
+        "manual-review",
+        false
+    ));
+    assert!(has_action(
+        &unreal_plan,
+        "NREA-IOSTORE-003",
+        "manual-review",
+        false
+    ));
+    let io_action = unreal_plan["actions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| {
+            a["category"] == "build-config"
+                && a["rule_ids"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|r| r == "NREA-IOSTORE-001")
+        })
+        .unwrap();
+    assert!(io_action["rationale"]
+        .as_str()
+        .unwrap_or("")
+        .contains("encryption"));
+    assert!(io_action["rationale"]
+        .as_str()
+        .unwrap_or("")
+        .contains("server"));
+    assert!(unreal_plan["next_commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c
+            .as_str()
+            .unwrap_or("")
+            .contains("integrations/unreal/scan-unreal.mjs")));
+
+    let architecture = r#"{
+  "schema_version": "1.0",
+  "tool": { "name": "nrea-architecture-adapter", "version": "test" },
+  "generated_utc": "2026-12-16T00:00:00Z",
+  "root_label": "architecture-release",
+  "assets": [
+    { "path": "client/pricing.js" },
+    { "path": "assets/private-design.dat" },
+    { "path": "package.json" }
+  ],
+  "findings": [
+    { "id": "NREA-ARCHA-001:client/pricing.js", "rule_id": "NREA-ARCHA-001", "title": "Synthetic", "severity": "high", "category": "client-side-business-logic", "path": "client/pricing.js", "origin": "nrea-architecture-adapter", "evidence": "Synthetic", "remediation": "Move server-side" },
+    { "id": "NREA-ARCHA-002:client/licensing.js", "rule_id": "NREA-ARCHA-002", "title": "Synthetic", "severity": "high", "category": "client-side-licensing-authority", "path": "client/licensing.js", "origin": "nrea-architecture-adapter", "evidence": "Synthetic", "remediation": "Move server-side" },
+    { "id": "NREA-ARCHA-003:client/config.js", "rule_id": "NREA-ARCHA-003", "title": "Synthetic", "severity": "high", "category": "embedded-secret-material", "path": "client/config.js", "origin": "nrea-architecture-adapter", "evidence": "Synthetic", "remediation": "Rotate" },
+    { "id": "NREA-ARCHA-004:client/feature-gate.js", "rule_id": "NREA-ARCHA-004", "title": "Synthetic", "severity": "high", "category": "client-side-feature-gating", "path": "client/feature-gate.js", "origin": "nrea-architecture-adapter", "evidence": "Synthetic", "remediation": "Enforce server-side" },
+    { "id": "NREA-ARCHA-005:client/min.js", "rule_id": "NREA-ARCHA-005", "title": "Synthetic", "severity": "low", "category": "client-side-obfuscation-note", "path": "client/min.js", "origin": "nrea-architecture-adapter", "evidence": "Synthetic", "remediation": "Do not rely on obfuscation" },
+    { "id": "NREA-ARCHA-006:server/quote-server.js", "rule_id": "NREA-ARCHA-006", "title": "Synthetic", "severity": "info", "category": "server-authority-evidence", "path": "server/quote-server.js", "origin": "nrea-architecture-adapter", "evidence": "Synthetic", "remediation": "Verify enforcement" },
+    { "id": "NREA-ASSET-001:assets/private-design.dat", "rule_id": "NREA-ASSET-001", "title": "Synthetic", "severity": "medium", "category": "asset-exposure", "path": "assets/private-design.dat", "origin": "builtin-scanner", "evidence": "Synthetic", "remediation": "Archive or encrypt" }
+  ],
+  "summary": { "critical": 0, "high": 4, "medium": 1, "low": 1, "info": 1, "total": 7 }
+}"#;
+    let (arch_plan, _) =
+        plan_report_deterministic(&t, &root, "architecture-asset", architecture, "standard");
+    assert!(has_action(
+        &arch_plan,
+        "NREA-ARCHA-001",
+        "server-isolation",
+        false
+    ));
+    assert!(has_action(
+        &arch_plan,
+        "NREA-ARCHA-002",
+        "server-isolation",
+        false
+    ));
+    assert!(has_action(
+        &arch_plan,
+        "NREA-ARCHA-003",
+        "manual-review",
+        false
+    ));
+    assert!(has_action(
+        &arch_plan,
+        "NREA-ARCHA-004",
+        "server-isolation",
+        false
+    ));
+    assert!(has_action(
+        &arch_plan,
+        "NREA-ARCHA-005",
+        "manual-review",
+        false
+    ));
+    assert!(has_action(
+        &arch_plan,
+        "NREA-ARCHA-006",
+        "manual-review",
+        false
+    ));
+    let secret_action = arch_plan["actions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| {
+            a["category"] == "manual-review"
+                && a["rule_ids"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|r| r == "NREA-ARCHA-003")
+        })
+        .unwrap();
+    assert_eq!(secret_action["priority"], "P0");
+    let keyring_action = arch_plan["actions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| {
+            a["category"] == "build-config"
+                && a["title"].as_str().unwrap_or("").contains("key rotation")
+        })
+        .unwrap();
+    assert_eq!(keyring_action["automated_by_nrea"], false);
+    let snippet = keyring_action["snippet"].as_str().unwrap_or("");
+    for needle in [
+        "nrea assets keygen",
+        "nrea assets encrypt",
+        "nrea assets rotate",
+        "--keyring",
+        "nrea assets manifest",
+        "nrea assets verify",
+    ] {
+        assert!(snippet.contains(needle), "snippet missing {needle}");
+    }
+    assert!(arch_plan["limitations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|l| l.as_str().unwrap_or("").contains("copy-then-swap")));
+}
+
+#[test]
+fn plan_real_native_exports_scan_maps_advisory_actions() {
+    let root = repo_root();
+    let fixture = root
+        .join("fixtures")
+        .join("native-exports-demo")
+        .join("release")
+        .join("baseline");
+    assert!(fixture.is_dir(), "missing fixture {}", fixture.display());
+    let t = TempDir::new("native-exports");
+    let scan_out = t.path.join("scan.json");
+    let scan = run(&[
+        "scan",
+        fixture.to_str().unwrap(),
+        "--json",
+        scan_out.to_str().unwrap(),
+    ]);
+    assert!(
+        scan.status.code() == Some(0) || scan.status.code() == Some(1),
+        "scan failed: {}",
+        String::from_utf8_lossy(&scan.stderr)
+    );
+    assert!(scan_out.is_file());
+    let plan_out = t.path.join("plan.json");
+    let plan_md = t.path.join("plan.md");
+    let out = run(&[
+        "plan",
+        scan_out.to_str().unwrap(),
+        "--policy",
+        "standard",
+        "--platform",
+        "auto",
+        "--json",
+        plan_out.to_str().unwrap(),
+        "--markdown",
+        plan_md.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "plan failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let plan = load_json(&plan_out);
+    assert_plan_shape(&plan);
+    assert_eq!(plan["platform"]["selected"], "native");
+    assert_eq!(plan["platform"]["detected"], "native");
+    for rule in ["NREA-NATIVE-006", "NREA-NATIVE-007"] {
+        let action = plan["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| {
+                a["category"] == "build-config"
+                    && a["title"].as_str().unwrap_or("").contains("exported")
+                    && a["rule_ids"].as_array().unwrap().iter().any(|r| r == rule)
+            })
+            .unwrap_or_else(|| panic!("missing exported-symbol action for {rule}"));
+        assert_eq!(action["automated_by_nrea"], false);
+        assert_eq!(action["priority"], "P2");
+        assert!(action["snippet"]
+            .as_str()
+            .unwrap_or("")
+            .contains("-fvisibility=hidden"));
+        assert!(action["command"].is_null());
+    }
+    let text = fs::read_to_string(&plan_out).unwrap();
+    let forbidden = vec![
+        t.path.to_string_lossy().to_string(),
+        root.to_string_lossy().to_string(),
+        root.to_string_lossy().replace('\\', "/"),
+    ];
+    assert_no_absolute_paths(&text, &forbidden);
 }

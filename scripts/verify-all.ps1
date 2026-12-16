@@ -355,6 +355,7 @@ try {
         @{ Name = 'python test: scripts/test_run_ai_benchmark.py'; Script = 'scripts/test_run_ai_benchmark.py'; Args = @('scripts/test_run_ai_benchmark.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_summarize_ai_runs.py'; Script = 'scripts/test_summarize_ai_runs.py'; Args = @('scripts/test_summarize_ai_runs.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_dotnet_reconstruct_prep.py'; Script = 'scripts/test_dotnet_reconstruct_prep.py'; Args = @('scripts/test_dotnet_reconstruct_prep.py'); Optional = $false },
+        @{ Name = 'python test: scripts/test_java_reconstruct_prep.py'; Script = 'scripts/test_java_reconstruct_prep.py'; Args = @('scripts/test_java_reconstruct_prep.py'); Optional = $true },
         @{ Name = 'python test: benchmarks/human/test_human_harness.py'; Script = 'benchmarks/human/test_human_harness.py'; Args = @('benchmarks/human/test_human_harness.py'); Optional = $false },
         @{ Name = 'python test: scripts/human-benchmark.py --self-test'; Script = 'scripts/human-benchmark.py'; Args = @('scripts/human-benchmark.py', '--self-test'); Optional = $false }
     )
@@ -397,6 +398,8 @@ try {
             @{ Name = 'node test: integrations/ios/scan-ipa.test.mjs'; Args = @('--test', 'integrations/ios/scan-ipa.test.mjs') },
             @{ Name = 'node test: fixtures/ios-demo/test-fixture.mjs'; Args = @('--test', 'fixtures/ios-demo/test-fixture.mjs') },
             @{ Name = 'node test: integrations/web/scan-web.test.mjs'; Args = @('--test', 'integrations/web/scan-web.test.mjs') },
+            @{ Name = 'node test: integrations/unity/scan-unityfs.test.mjs'; Args = @('--test', 'integrations/unity/scan-unityfs.test.mjs') },
+            @{ Name = 'node test: fixtures/unity-demo/assetbundles/test-fixture.mjs'; Args = @('fixtures/unity-demo/assetbundles/test-fixture.mjs') },
             @{ Name = 'node test: integrations/architecture/scan-architecture.test.mjs'; Args = @('--test', 'integrations/architecture/scan-architecture.test.mjs') },
             @{ Name = 'node test: fixtures/web-demo/fixture-self-test.mjs'; Args = @('fixtures/web-demo/fixture-self-test.mjs') },
             @{ Name = 'node test: fixtures/architecture-demo/fixture-self-test.mjs'; Args = @('fixtures/architecture-demo/fixture-self-test.mjs') }
@@ -437,6 +440,20 @@ try {
         }
     }
 
+    $nativeSelfTest = Join-Path $script:RepoRoot 'fixtures/native-audit-demo/self-test.ps1'
+    if (Test-Path -LiteralPath $nativeSelfTest) {
+        $psHost = Find-Executable @('powershell', 'pwsh')
+        if ($psHost) {
+            Invoke-Step -Name 'fixture self-test: native-audit-demo' -FilePath $psHost `
+                -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $nativeSelfTest) `
+                -Display 'powershell fixtures/native-audit-demo/self-test.ps1'
+        } else {
+            Add-Skip 'fixture self-test: native-audit-demo' 'PowerShell host not found'
+        }
+    } else {
+        Add-Skip 'fixture self-test: native-audit-demo' 'missing fixtures/native-audit-demo/self-test.ps1 (optional)'
+    }
+
     # ------------------------------------------------------------------
     # 9) Optional end-to-end suites
     # ------------------------------------------------------------------
@@ -453,7 +470,9 @@ try {
         'scripts/architecture-e2e.ps1',
         'scripts/native-audit-e2e.ps1',
         'scripts/macho-audit-e2e.ps1',
-        'scripts/native-exports-e2e.ps1'
+        'scripts/native-exports-e2e.ps1',
+        'scripts/unity-assetbundle-e2e.ps1',
+        'scripts/verifier-sdk-tests.ps1'
     )
     if (-not $RunE2E) {
         Add-Skip 'e2e suites' ('not run by default; pass -RunE2E to run sequentially: ' + ($e2eScripts -join ', '))

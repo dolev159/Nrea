@@ -584,9 +584,19 @@ def call_anthropic(api_key, model, system, user, max_tokens):
         "messages": [{"role": "user", "content": user}],
     }
     data = post_json(url, headers, payload)
-    text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+    if not isinstance(data, dict):
+        raise ValueError("provider response is not a JSON object")
+    content = data.get("content")
+    if not isinstance(content, list):
+        content = []
+    text = "".join(
+        b.get("text", "")
+        for b in content
+        if isinstance(b, dict) and b.get("type") == "text" and isinstance(b.get("text", ""), str)
+    )
     finish_reason = data.get("stop_reason")
-    usage = data.get("usage", {})
+    raw_usage = data.get("usage")
+    usage = raw_usage if isinstance(raw_usage, dict) else {}
     return text, {
         "input_tokens": usage.get("input_tokens"),
         "output_tokens": usage.get("output_tokens"),
@@ -606,11 +616,24 @@ def call_google(api_key, model, system, user, max_tokens):
         "generationConfig": {"temperature": 0, "maxOutputTokens": max_tokens},
     }
     data = post_json(url, headers, payload)
-    candidate = data["candidates"][0]
-    parts = candidate["content"].get("parts", [])
-    text = "".join(p.get("text", "") for p in parts)
+    if not isinstance(data, dict):
+        raise ValueError("provider response is not a JSON object")
+    candidates = data.get("candidates")
+    if not isinstance(candidates, list) or not candidates or not isinstance(candidates[0], dict):
+        raise ValueError("provider response has no valid candidates")
+    candidate = candidates[0]
+    content = candidate.get("content")
+    parts = content.get("parts", []) if isinstance(content, dict) else []
+    if not isinstance(parts, list):
+        parts = []
+    text = "".join(
+        p.get("text", "")
+        for p in parts
+        if isinstance(p, dict) and isinstance(p.get("text", ""), str)
+    )
     finish_reason = candidate.get("finishReason")
-    usage = data.get("usageMetadata", {})
+    raw_usage = data.get("usageMetadata")
+    usage = raw_usage if isinstance(raw_usage, dict) else {}
     return text, {
         "input_tokens": usage.get("promptTokenCount"),
         "output_tokens": usage.get("candidatesTokenCount"),
@@ -685,6 +708,9 @@ def main():
             urllib.error.URLError,
             KeyError,
             IndexError,
+            TypeError,
+            ValueError,
+            AttributeError,
             TimeoutError,
             OSError,
             json.JSONDecodeError,

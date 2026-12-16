@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.3.0"
+    "version": "0.5.0"
   },
-  "generated_utc": "2026-12-16T16:23:14Z",
+  "generated_utc": "2026-12-16T18:40:11Z",
   "artifact_label": "js-small-obfuscated",
   "artifact_files": 3,
   "artifact_bytes": 8598,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
+      97,
+      80,
+      86,
+      80,
+      89,
       73,
-      69,
-      81,
-      83,
-      68,
-      67,
-      63,
-      64,
-      75,
-      62
+      85,
+      82,
+      95,
+      92
     ],
-    "min_ms": 62,
-    "median_ms": 69,
-    "max_ms": 83,
+    "min_ms": 73,
+    "median_ms": 86,
+    "max_ms": 97,
     "measurement": "MEASURED"
   },
-  "startup_ms": 62.0,
+  "startup_ms": 73.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 52688,
+  "memory_peak_kb": 52784,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

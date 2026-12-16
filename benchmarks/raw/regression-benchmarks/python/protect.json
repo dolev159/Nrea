@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.3.0"
+    "version": "0.5.0"
   },
-  "generated_utc": "2026-12-16T16:23:26Z",
+  "generated_utc": "2026-12-16T18:40:28Z",
   "source_label": "python-release",
   "output_label": "python-protected",
   "profile": "standard",

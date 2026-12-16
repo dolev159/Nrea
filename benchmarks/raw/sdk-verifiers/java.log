@@ -1,0 +1,21 @@
+PASS: valid signed artifact (unicode paths) verifies and is trusted with key hex
+PASS: valid signed artifact verifies with JSON public key file
+PASS: valid signature without trusted key is cryptographically ok but untrusted
+PASS: modified file is detected
+PASS: missing file is detected
+PASS: unexpected file detected; root nrea-* metadata ignored
+PASS: wrong trusted key fails
+PASS: tampered signature fails
+PASS: canonical manifest bytes match nrea signing (reformatted manifest verifies)
+PASS: semantically altered manifest fails signature verification
+PASS: unsigned artifact fails with require-signature and passes without
+PASS: path traversal and unsafe manifest paths are rejected
+PASS: malformed signature JSON fails
+PASS: malformed manifest JSON fails
+PASS: unsupported signature algorithm fails
+PASS: invalid trusted key spec fails closed
+PASS: --manifest/--signature detached overrides work
+PASS: CLI exit codes 0/1/2 and JSON report
+PASS: java NreaManifestVerifier.java single-file source launch works
+SUMMARY: 19 passed, 0 failed
+
