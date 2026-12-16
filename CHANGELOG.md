@@ -3,7 +3,26 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [Unreleased] — cycle 11 development branch
+## [Unreleased] — cycles 11-12 development branch
+
+### Added — protection cycle 12
+- CLI shell completions: `nrea completions <bash|zsh|fish|powershell>` generated from the clap
+  command tree (5 integration tests, `docs/cli-reference.md`).
+- Developer/CI packaging: multi-stage `Dockerfile` + `.dockerignore`, `.pre-commit-hooks.yaml`
+  with read-only bash/PowerShell hook scripts, and optional SARIF emission/upload in the GitHub
+  composite action (`sarif`, `sarif-output`); `docs/ci-integration.md` documents honest limits
+  (Docker image and GitHub SARIF upload NOT TESTED locally).
+- Judge/user docs: `docs/index.md`, `docs/FAQ.md`, evidence-linked `docs/leaderboard.md`, and
+  complete draft submission write-up `docs/SUBMISSION.md`.
+- AI Shield offline/tool-assisted evaluation mode: `scripts/evaluate-offline.py` evaluates
+  precomputed reconstruction text/artifacts locally against existing tasks with the same
+  scoring/failure-class logic and summarizer-compatible raw JSON (no network/LLM calls; 8 tests;
+  `docs/tool-assisted-evaluation.md`).
+- Large-build performance benchmark: `scripts/large-build-benchmark.ps1` generates a bounded
+  synthetic release tree and measures scan/protect/verify wall-clock and sampled memory with raw
+  evidence under `benchmarks/raw/large-build-benchmark/` and `docs/large-build-benchmark.md`;
+  64 MiB/873-file synthetic tree medians: scan 2,714.582 ms, protect 4,859.616 ms, verify
+  83.987 ms; sampled memory 10,712 / 11,872 / 7,088 KiB (synthetic, single-machine, noisy).
 
 ### Added — protection cycle 11
 - Web Shield advisories: HTML link SRI (`NREA-WEB-017`), integrity-without-crossorigin

@@ -4,6 +4,9 @@ Deadline: **Mon Dec 21, 2026, 07:59 UTC**. Build window: **Dec 14–20, 2026**.
 Submission platform: **HackerSquad**.
 **Status: NOT SUBMITTED.** Nothing has been submitted or published to HackerSquad yet; the
 remaining owner actions below are open and explicitly marked NOT DONE.
+Complete draft submission write-up grounded in repository evidence: [`docs/SUBMISSION.md`](SUBMISSION.md)
+(project overview, what was built, Nexus usage, demo commands/results, limitations, disclosure,
+private proof reminder and demo video checklist).
 
 Rules checked on 2026-12-16 against the official buildathon page, rules page and submission guide
 (`https://ultra-fast-buildathon.fireworks.ai/`, `/rules`, `/what-to-submit`; recorded in
@@ -13,7 +16,7 @@ meaningful Fireworks Nexus usage with private usage proof; demo video with a hum
 ineligible); track **Indie**; coding agent **OpenCode** with model option **Nexus Auto**
 (`nexus-fireworks/auto`).
 
-Official submission materials required:
+Official submission materials required (draft in `docs/SUBMISSION.md`):
 - Project overview (intended user, problem, approach) + public GitHub repository.
 - Demo video on HackerSquad covering: (1) the problem, (2) walkthrough of what was built and how
   Fireworks Nexus was used with the coding agent/model option, (3) a working demo with a real
@@ -38,11 +41,12 @@ Official submission materials required:
       (`nexus-fireworks/auto`), track Indie — `docs/AI-DISCLOSURE.md`.
 - [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (includes the non-Nexus setup/scaffolding
       note for Claude Code).
-- [x] **Meaningful Nexus usage evidence** (generated 2026-12-16 19:38 UTC):
-      - `docs/evidence/SESSIONS.md`: 99 sessions, all 99 ran only on `nexus-fireworks/*`;
-        21,823,667 input tokens and 6,539,011 output tokens. Private full session records are
-        available to judges on request; the public summary is `docs/evidence/SESSIONS.md` +
-        `docs/evidence/sessions.json`.
+- [x] **Meaningful Nexus usage evidence** (current count read fresh from `docs/evidence/SESSIONS.md`,
+      generated 2026-12-16 19:38 UTC):
+      - `docs/evidence/SESSIONS.md`: **99 sessions**, all **99** ran only on `nexus-fireworks/*`;
+        **21,823,667** input tokens and **6,539,011** output tokens (99 session rows; mirrored in
+        `docs/evidence/sessions.json` and summarized in `docs/SUBMISSION.md`). Private full session
+        records are available to judges on request.
       - `docs/evidence/COMMITS.md`: commits carrying the `Coding-Agent: OpenCode (Fireworks Nexus,
         nexus-fireworks/auto)` trailer.
       - `docs/NEXUS-LOG.md`: per-task Nexus usage log with commit hashes.
@@ -138,17 +142,22 @@ Official submission materials required:
 ## Pending owner actions — NOT DONE
 
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
-      voiceover is prohibited. Script: `docs/demo-video-script.md` (updated to reflect measured
-      Nexus Auto LLM runs, honest limits, v0.7.0 release and server-side authority).
-- [ ] **Final project overview / submission write-up** — NOT DONE in HackerSquad. Draft material
-      exists in `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval
-      required before posting anywhere).
+      voiceover is prohibited. Script: `docs/demo-video-script.md`; requirements and recording
+      checklist in `docs/SUBMISSION.md` §8 (updated to reflect measured Nexus Auto LLM runs, honest
+      limits, v0.7.0 release and server-side authority).
+- [ ] **Final project overview / submission write-up** — draft complete in `docs/SUBMISSION.md`
+      (grounded in repository evidence); NOT DONE in HackerSquad. Earlier launch material remains in
+      `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval required
+      before posting anywhere).
 - [ ] **Redacted Nexus dashboard screenshot** — NOT DONE. Capture the dashboard showing models,
       usage and estimated savings; hide email, API keys and billing details. Add the short note
-      from `docs/nexus-dashboard-note.md`. Submitted privately with the entry, not committed.
+      from `docs/nexus-dashboard-note.md` (use the current 2026-12-16 19:38 UTC counts from
+      `docs/evidence/SESSIONS.md`: 99 sessions, 21,823,667 input / 6,539,011 output tokens; older
+      16:03 UTC notes show an earlier 49-session snapshot). Submitted privately with the entry, not
+      committed; reminder in `docs/SUBMISSION.md` §7.
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
-      final submission commit (the checked-in evidence was generated 2026-12-16 19:38 UTC and
-      committed on `feat/protection-cycle11`/main).
+      final submission commit (the checked-in evidence was generated 2026-12-16 19:38 UTC with 99
+      sessions and committed on `feat/protection-cycle11`/main).
 - [x] **v0.7.0 tag / release verification** — DONE: version bumped to `0.7.0` (`3c465f9`), CI
       green, tag pushed, release workflow 49883501720 green, live assets + SHA-256 verified by
       `scripts/verify-release.ps1` (Windows smoke `nrea 0.7.0`); v0.6.0 also verified live at
@@ -163,7 +172,9 @@ Official submission materials required:
 ## Notes for reviewers
 
 - All claims above are either verified live (GitHub API/release/tag/CI queries on 2026-12-16 UTC)
-  or point to committed evidence in this repository.
+  or point to committed evidence in this repository. The consolidated submission write-up is
+  `docs/SUBMISSION.md`; current session counts come from `docs/evidence/SESSIONS.md` (generated
+  2026-12-16 19:38 UTC: 99 sessions, 21,823,667 input / 6,539,011 output tokens).
 - Honest gaps are listed in `docs/benchmark-results.md` and `docs/release-candidate.md`: human
   software-understanding benchmark NOT MEASURED; macOS binary published but not runtime-verified;
   external tools other than gitleaks not installed (UNKNOWN/SKIPPED); Unreal/Electron adapters

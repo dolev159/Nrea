@@ -33,3 +33,18 @@
   6,539,011 out, 53/58 tagged commits); NEXUS-LOG/build-log updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; then continue backlog
   (T29 AI Shield tool-assisted mode, T30 CLI polish, T31 Docker/hook/SARIF, etc.).
+
+## 2026-12-16 19:40 UTC — cycle 12 (branch feat/protection-cycle12)
+- Baseline: main `2ca6099` (cycle 11 merge; CI/secret-scan/dogfood in progress; no version bump).
+- Plan: 6 parallel local-only workstreams: (1) CLI shell completions + docs/tests,
+  (2) Dockerfile + pre-commit hook + GitHub Action SARIF support/docs, (3) docs index/FAQ/leaderboard,
+  (4) docs/SUBMISSION.md submission write-up, (5) AI Shield offline/tool-assisted evaluation mode,
+  (6) large-build performance benchmark + measured doc. No web tools; no paid LLM calls.
+- Progress: CLI completions (5 tests), Docker/pre-commit/SARIF action (local hook/SARIF checks;
+  Docker/SARIF upload NOT TESTED), docs index/FAQ/leaderboard (296 links/17 anchors), SUBMISSION.md,
+  offline evaluation mode (8 tests), large-build benchmark (64 MiB/873 files: scan 2,714.582 ms,
+  protect 4,859.616 ms, verify 83.987 ms; memory 10,712/11,872/7,088 KiB).
+- Full `verify-all.ps1` PASS (41 steps: 40 pass, 1 skip); schema checked=112 failed=0; secret scan
+  clean.
+- Next: commit cycle 12, refresh evidence/NEXUS-LOG/SUBMISSION counts, merge to main and push;
+  verify CI green.

@@ -74,12 +74,13 @@ fails still exits non-zero.
 |---|---|
 | AI benchmark harness | `python scripts/test_run_ai_benchmark.py` |
 | AI run summary (optional path) | `python scripts/test_summarize_ai_runs.py` |
+| AI Shield offline evaluation (optional path) | `python scripts/test_offline_eval.py` |
 | .NET reconstruction prep | `python scripts/test_dotnet_reconstruct_prep.py` |
 | Java reconstruction prep (optional path) | `python scripts/test_java_reconstruct_prep.py` |
 | Human benchmark harness | `python benchmarks/human/test_human_harness.py` |
 | Human benchmark self-test | `python scripts/human-benchmark.py --self-test` |
 
-`scripts/test_summarize_ai_runs.py` is skipped if not present. The other files are mandatory
+`scripts/test_summarize_ai_runs.py` and `scripts/test_offline_eval.py` are skipped if not present. The other files are mandatory
 (`FAIL` if missing); their tests use the Python standard library only and make no network calls.
 
 ### 3. Node adapter and fixture tests (optional toolchain)
@@ -171,6 +172,7 @@ cargo build --release -p nrea-cli
 # Python tooling tests (stdlib only)
 python scripts/test_run_ai_benchmark.py
 python scripts/test_summarize_ai_runs.py
+python scripts/test_offline_eval.py
 python scripts/test_dotnet_reconstruct_prep.py
 python benchmarks/human/test_human_harness.py
 python scripts/human-benchmark.py --self-test

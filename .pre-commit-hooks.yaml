@@ -1,0 +1,7 @@
+- id: nrea-scan
+  name: NREA read-only scan
+  description: Run the NREA CLI scan in read-only mode and fail when findings meet or exceed the configured severity.
+  entry: scripts/pre-commit-nrea.sh
+  language: script
+  pass_filenames: false
+  always_run: true

@@ -1,0 +1,902 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.7.0"
+  },
+  "generated_utc": "2026-12-16T19:41:06Z",
+  "source_label": "release",
+  "output_label": "protected-run3",
+  "profile": "standard",
+  "dry_run": false,
+  "actions": [
+    {
+      "id": "archive:assets/private-proprietary.bin",
+      "kind": "archive",
+      "path": "assets/private-proprietary.bin",
+      "status": "applied",
+      "purpose": "Archive policy-classified sensitive assets outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/assets/private-proprietary.bin",
+      "detail": "Triggered by NREA-ASSET-001 (medium) — Sensitive assets should be delivered through authenticated access control, not shipped publicly. Verify the app still runs without this asset. [archived 503316 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0000.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0000.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0000.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 395555 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0001.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0001.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0001.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 350896 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0002.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0002.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0002.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 293476 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0003.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0003.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0003.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 267956 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0004.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0004.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0004.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 373225 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0005.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0005.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0005.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 274336 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0006.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0006.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0006.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 357275 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0007.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0007.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0007.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 373225 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0008.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0008.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0008.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 405125 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0009.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0009.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0009.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 385985 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0010.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0010.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0010.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 290286 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0011.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0011.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0011.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 350896 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0012.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0012.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0012.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 258387 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0013.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0013.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0013.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 344516 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0014.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0014.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0014.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 405125 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/symbols/symbols-0015.pdb",
+      "kind": "archive",
+      "path": "debug/symbols/symbols-0015.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/debug/symbols/symbols-0015.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 242445 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0000.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0000.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0000.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 86853 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0001.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0001.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0001.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 109843 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0002.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0002.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0002.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 68120 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0003.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0003.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0003.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 102180 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0004.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0004.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0004.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 87704 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0005.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0005.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0005.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 74080 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0006.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0006.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0006.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 86853 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0007.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0007.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0007.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 98774 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0008.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0008.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0008.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 108992 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0009.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0009.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0009.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 108140 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0010.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0010.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0010.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 88556 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0011.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0011.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0011.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 68120 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0012.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0012.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0012.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 68971 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0013.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0013.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0013.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 74932 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0014.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0014.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0014.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 97922 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0015.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0015.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0015.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 65565 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0016.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0016.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0016.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 81744 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0017.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0017.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0017.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 104734 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0018.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0018.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0018.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 104734 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0019.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0019.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0019.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 76635 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0020.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0020.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0020.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 79189 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0021.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0021.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0021.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 108140 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0022.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0022.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0022.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 69823 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0023.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0023.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0023.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 61308 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0024.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0024.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0024.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 77486 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0025.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0025.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0025.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 72377 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0026.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0026.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0026.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 72377 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0027.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0027.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0027.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 60456 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0028.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0028.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0028.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 62159 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0029.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0029.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0029.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 92813 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0030.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0030.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0030.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 81744 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0031.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0031.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0031.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 78338 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0032.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0032.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0032.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 101328 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0033.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0033.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0033.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 81744 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0034.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0034.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0034.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 80892 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0035.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0035.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0035.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 74932 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0036.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0036.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0036.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 68971 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0037.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0037.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0037.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 98774 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0038.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0038.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0038.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 92813 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0039.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0039.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0039.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 65565 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0040.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0040.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0040.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 75783 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0041.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0041.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0041.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 82595 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0042.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0042.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0042.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 72377 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0043.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0043.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0043.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 98774 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0044.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0044.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0044.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 76635 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0045.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0045.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0045.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 100477 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0046.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0046.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0046.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 100477 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0047.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0047.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0047.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 109843 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0048.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0048.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0048.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 79189 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0049.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0049.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0049.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 102180 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0050.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0050.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0050.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 61308 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0051.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0051.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0051.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 109843 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0052.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0052.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0052.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 68971 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0053.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0053.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0053.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 80041 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0054.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0054.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0054.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 74932 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0055.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0055.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0055.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 90259 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0056.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0056.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0056.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 98774 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0057.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0057.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0057.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 66417 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0058.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0058.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0058.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 83447 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g00/chunk-0059.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g00/chunk-0059.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g00/chunk-0059.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 74080 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g01/chunk-0060.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g01/chunk-0060.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g01/chunk-0060.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 61308 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g01/chunk-0061.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g01/chunk-0061.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g01/chunk-0061.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 85150 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g01/chunk-0062.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g01/chunk-0062.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g01/chunk-0062.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 95368 bytes outside public output]"
+    },
+    {
+      "id": "archive:dist/assets/chunks/g01/chunk-0063.js.map",
+      "kind": "archive",
+      "path": "dist/assets/chunks/g01/chunk-0063.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-run3-private/dist/assets/chunks/g01/chunk-0063.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 75800 bytes outside public output]"
+    },
+    {
+      "id": "remove:.gitignore",
+      "kind": "remove",
+      "path": ".gitignore",
+      "status": "applied",
+      "purpose": "Remove editor/OS/packaging metadata from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-META-001 (low) — Metadata is not runtime material and can leak build or developer details. [removed from staged release]"
+    },
+    {
+      "id": "remove:config/settings.Development.json",
+      "kind": "remove",
+      "path": "config/settings.Development.json",
+      "status": "applied",
+      "purpose": "Remove development configuration from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-CFG-001 (high) — Ship only production configuration; dev configs are excluded from the staged release. [removed from staged release]"
+    },
+    {
+      "id": "remove:docs/design-notes.md",
+      "kind": "remove",
+      "path": "docs/design-notes.md",
+      "status": "applied",
+      "purpose": "Remove internal documentation from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-DOC-001 (medium) — Internal design/developer notes stay in the private repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:src/main.ts",
+      "kind": "remove",
+      "path": "src/main.ts",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "write_manifest:nrea-manifest.json",
+      "kind": "write_manifest",
+      "path": "nrea-manifest.json",
+      "status": "applied",
+      "purpose": "Write deterministic SHA-256 manifest for the staged release",
+      "reversible": true,
+      "destination": "nrea-manifest.json",
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [788 files]"
+    }
+  ],
+  "files_copied": 788,
+  "files_removed": 4,
+  "files_archived": 81,
+  "bytes_copied": 55867764,
+  "before_findings": {
+    "critical": 0,
+    "high": 66,
+    "medium": 18,
+    "low": 2,
+    "info": 0,
+    "total": 86
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "manifest_written": true,
+  "manifest_signed": false,
+  "private_archive_dir": "protected-run3-private",
+  "rollback": "Original artifact is unchanged. To roll back, discard the staged output and re-run protect from the original artifact.",
+  "notes": [
+    "Original source artifact is never modified; rollback is simply re-running from the original artifact.",
+    "Archived files are written outside the public output directory."
+  ]
+}

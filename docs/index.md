@@ -1,0 +1,150 @@
+# NREA documentation index
+
+NREA is an open-source, local-first release security toolkit for auditing release artifacts, staging
+cleaner copies, verifying integrity and provenance, and measuring what AI analysts can recover. This
+page is the navigation map for the repository documentation; it links only to existing files and
+evidence. For status definitions, see the [capability and platform support matrix](support-matrix.md).
+
+## Start here
+
+- [README](../README.md) — project overview, quick start, measured headline results, and limitations.
+- [Installing NREA](installation.md) — release assets, checksum verification, source builds, and
+  troubleshooting.
+- [FAQ](FAQ.md) — practical answers about scan/protect/verify, AI Shield honesty, platforms,
+  server-side authority, privacy, limitations, and contributing.
+- [Benchmark leaderboard](leaderboard.md) — evidence-linked summary of MEASURED and NOT MEASURED
+  results.
+- [Release candidate workflow](release-candidate.md) — signed release workflow and verified release
+  record.
+- [Architecture](architecture.md) — workspace layout, trust boundaries, data flow, and defensive
+  boundaries.
+- [Testing and verification](testing.md) — `verify-all` harnesses, individual suites, and evidence
+  hygiene.
+- [Public roadmap](roadmap.md) — current priorities, research gaps, and non-goals.
+
+## Capabilities and platforms
+
+- [Capability and platform support matrix](support-matrix.md) — Supported / Experimental / Planned /
+  Unsupported statuses with acceptance evidence.
+- [Protection planner (`nrea plan`)](protection-planner.md) — deterministic, read-only advisory plans
+  from scan reports; never executes commands or modifies artifacts.
+- [Server isolation](server-isolation.md) — why client-side protection is not a trust boundary and the
+  reference server/thin-client demo.
+- [Asset protection and signed distribution metadata](asset-protection.md) — asset classification,
+  private archiving, signed manifests, and AES-256-GCM encryption at rest.
+- [Application-side manifest verifier SDK](sdk-verifiers.md) — JavaScript, .NET, Java, and Python
+  verifiers sharing the canonical manifest format.
+- [Release provenance and attestation](provenance.md) — local signed in-toto/SLSA-style provenance
+  with Ed25519 and trusted-key verification.
+- [Optional external tools](external-tools.md) — gitleaks, syft, osv-scanner, trivy, and cosign
+  capability handling; missing tools are reported `UNKNOWN`/`SKIPPED`, never clean.
+- [Threat model](threat-model.md) — assets, adversaries, and defensive scope.
+
+### Platform adapters and integrations
+
+| Platform / format | Status | Documentation |
+| --- | --- | --- |
+| Java / JAR / WAR | Supported for read-only auditing; no archive rewriting | [Java release auditing](java-auditing.md) |
+| Electron / ASAR and fuses | Experimental; synthetic fixtures only | [Electron/ASAR and fuse auditing](electron-auditing.md) |
+| Tauri v2 | Experimental; synthetic fixtures only | [Tauri v2 release auditing](tauri-auditing.md) |
+| Android APK / DEX | Experimental; synthetic fixtures only | [Android APK release auditing](android-auditing.md) |
+| iOS IPA | Experimental; synthetic fixtures only | [iOS IPA release auditing](ios-auditing.md) |
+| Python releases | Experimental; synthetic fixture only | [Python release auditing](python-auditing.md) |
+| Web Shield bundles | Experimental; synthetic fixture only | [Web release-bundle auditing](web-auditing.md) |
+| Unreal Engine `.pak` / IoStore | Experimental; synthetic fixtures only | [Unreal Engine release auditing](unreal-auditing.md) |
+| Godot PCK | Supported for auditing (synthetic PCK v2 fixture); no PCK rewriting/decryption | [Godot release auditing](godot-auditing.md) |
+| Unity IL2CPP metadata | Experimental; synthetic fixtures only | [Unity IL2CPP metadata auditing](unity-il2cpp-auditing.md) |
+| Unity AssetBundle (UnityFS) | Experimental; synthetic fixtures only | [Unity AssetBundle metadata auditing](unity-assetbundle-auditing.md) |
+| Native PE / ELF / Mach-O metadata | Supported for metadata auditing; no disassembly or rewriting | [Native binary auditing](native-auditing.md) |
+| Secure Architecture analyzer | Experimental; synthetic multi-language fixture | [Secure Architecture assessment](architecture-assessment.md) |
+| Unity build integration | Verified on Unity 6000.7.0f1 Mono; IL2CPP verified on 6000.6.11f1 | [Unity IL2CPP build evidence](unity-il2cpp.md) |
+
+### Hardening and research notes
+
+- [JavaScript hardening research](js-hardening-research.md) — opt-in stronger obfuscation profiles
+  and their measured limits.
+- [.NET deployment hardening](dotnet-hardening.md) — single-file, trimmed, and Native AOT variants.
+- [Unity build hardening](unity-hardening.md) — managed stripping and engine-code stripping evidence.
+- [Native build hardening](native-hardening.md) — GCC flags, stripping, and symbol visibility evidence.
+- [Java build hardening](java-hardening.md) — `javac -g:none` evidence.
+- [WebAssembly protection](wasm-protection.md) — WAT-disassembly reconstruction benchmark.
+
+## Benchmarks, AI Shield, and evidence
+
+- [Benchmark results](benchmark-results.md) — full MEASURED results, raw-evidence references, and
+  NOT MEASURED gaps.
+- [Benchmark leaderboard](leaderboard.md) — ranked exposure-reduction and hardening summaries with
+  explicit labels.
+- [Benchmark methodology](benchmark-methodology.md) — fixtures, labels, oracle, LLM harness, and
+  failure classes.
+- [Statistical methods](statistical-methods.md) — task/case denominators, failure classes,
+  Clopper-Pearson intervals, and required-trials caveats.
+- [AI Shield functional reconstruction](ai-shield-reconstruction.md) — `function_io` task design,
+  scoring, and budget-exhaustion interpretation.
+- [Human software-understanding benchmark](human-benchmark.md) — harness and protocol; status
+  **NOT MEASURED**.
+- [Regression benchmarks](regression-benchmarks.md) — functional, timing, memory, and adapter
+  regression suite.
+- [Large JavaScript benchmark](js-large-benchmark.md) — larger synthetic JS fixture evidence.
+- [LLM reasoning-budget research](llm-budget-research.md) — 16k vs 32k token budget results and
+  caveats.
+- [Higher-budget Java sweep](higher-budget-sweep.md) — source vs `javap` at 32,768 tokens.
+- [Multi-model / route generalization research](multi-model-research.md) — single-route limitation;
+  cross-model generalization **NOT MEASURED**.
+- [.NET decompiler-assisted reconstruction](dotnet-reconstruction.md) — ILSpy + Nexus Auto evidence.
+- [Java source vs `javap` reconstruction](java-reconstruction.md) — 16k-token baseline results.
+- [Raw benchmark evidence](../benchmarks/raw/) — committed JSON and reports per fixture.
+- [Rendered dashboards](../benchmarks/results/) — standalone HTML evidence dashboards.
+- [OpenCode sessions evidence](evidence/SESSIONS.md) and [machine-readable sessions](evidence/sessions.json)
+  — generated by `python tools/evidence.py`.
+- [Coding-agent commits evidence](evidence/COMMITS.md) — commits carrying the coding-agent trailer.
+
+## Security reviews and assurance
+
+- [Security self-review record](security-review.md) — internal maintainer self-review; not an
+  independent third-party audit.
+- [Security review round 2](security-review-round2.md)
+- [Security review round 3](security-review-round3.md)
+- [Security review round 4](security-review-round4.md)
+- [Security review round 5](security-review-round5.md)
+- [Security review round 6](security-review-round6.md)
+- [Security review round 7](security-review-round7.md)
+- [Security review round 8](security-review-round8.md)
+- [Security review round 9](security-review-round9.md)
+- [Security review round 10](security-review-round10.md)
+- [Supply-chain hardening](supply-chain-hardening.md) — pinned GitHub Actions, least-privilege
+  permissions, and green-CI release preflight.
+- [Protection audit](protection-audit.md) — protection claims and evidence audit.
+- [Competitive analysis](competitive-analysis.md) and [honest competitor comparison](competitor-comparison.md)
+  — positioning with sources and limitations.
+- [Release gates](../RELEASE-GATES.md), [security policy](../SECURITY.md), and
+  [status](../STATUS.md).
+
+## Release, verification, and buildathon records
+
+- [Release verification](release-verification.md) — reproducible checks for published release assets
+  and checksums.
+- [Release candidate record](release-candidate.md) — current verified release and honest limitations.
+- [Linux release candidate record](release-candidate-linux.md) — WSL2 Ubuntu 24.04 verification.
+- [Submission checklist](SUBMISSION-CHECKLIST.md) — Fireworks Ultra-fast Buildathon requirements and
+  pending owner actions.
+- [AI assistance disclosure](AI-DISCLOSURE.md) — OpenCode + Fireworks Nexus Auto usage and the
+  non-Nexus scaffolding note.
+- [Nexus build log](nexus-build-log.md), [NEXUS-LOG](NEXUS-LOG.md), and
+  [Nexus dashboard note](nexus-dashboard-note.md).
+- [Demo video script](demo-video-script.md) — draft script; the submission checklist records the
+  video as **NOT DONE**.
+- [Launch drafts](launch-drafts.md) — drafts only, **NOT PUBLISHED**.
+- [Generic release fixture](fixtures-generic-release.md) and
+  [JavaScript demo fixture](fixtures-javascript-demo.md) — first-party synthetic fixtures.
+- [Research literature](research/software-protection-literature.md) and
+  [Firecrawl deep research](research/firecrawl-deep-research.md).
+
+## Project, license, and contributing
+
+- [MIT License](../LICENSE)
+- [Contributing guide](../CONTRIBUTING.md)
+- [Code of Conduct](../CODE_OF_CONDUCT.md)
+- [Third-party notices](../THIRD_PARTY_NOTICES.md)
+- [Security policy](../SECURITY.md)
+- [Changelog](../CHANGELOG.md)
