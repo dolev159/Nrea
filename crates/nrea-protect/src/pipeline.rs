@@ -219,7 +219,6 @@ pub fn protect_release(
     opts: &ProtectOptions,
 ) -> Result<ProtectOutcome, String> {
     policy.validate()?;
-    let before_scan = scan_directory(root, policy)?;
     let source_canon = root
         .canonicalize()
         .map_err(|e| format!("canonicalize source {}: {e}", root.display()))?;
@@ -227,12 +226,25 @@ pub fn protect_release(
     if !source_meta.is_dir() {
         return Err(format!("source is not a directory: {}", root.display()));
     }
+    // Validate all write boundaries before scanning (external adapters may be expensive)
+    // and before creating any directories.
     if opts.output == root || path_is_inside(&opts.output, &source_canon) {
         return Err("output directory must not be the source or inside the source artifact".into());
     }
     if path_is_inside(&source_canon, &opts.output) {
         return Err("output directory must not contain the source artifact".into());
     }
+    if let Some(pd) = &opts.private_dir {
+        if absolutize(pd).starts_with(absolutize(&opts.output)) {
+            return Err(
+                "private archive directory must be outside the public output directory".into(),
+            );
+        }
+        if path_is_inside(pd, &source_canon) || path_is_inside(&source_canon, pd) {
+            return Err("private archive directory must be outside the source artifact".into());
+        }
+    }
+    let before_scan = scan_directory(root, policy)?;
 
     let mut actions = plan_actions(root, policy, &before_scan)?;
     let source_label = path_label(root);
@@ -364,6 +376,11 @@ pub fn protect_release(
             return Err(
                 "private archive directory must be outside the public output directory".into(),
             );
+        }
+        if path_is_inside(&private_dir, &source_canon)
+            || path_is_inside(&source_canon, &private_dir)
+        {
+            return Err("private archive directory must be outside the source artifact".into());
         }
         if private_dir.exists() {
             let is_dir = private_dir.is_dir();

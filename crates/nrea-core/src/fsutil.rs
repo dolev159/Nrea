@@ -2,7 +2,10 @@ use sha2::{Digest, Sha256};
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+static TEMP_FILE_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 pub type NreaResult<T> = Result<T, String>;
 
@@ -168,7 +171,7 @@ pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
     let mut result = WalkResult::default();
     let mut stack: Vec<(PathBuf, String, usize)> = vec![(root_canon.clone(), String::new(), 0)];
     while let Some((dir, rel_dir, depth)) = stack.pop() {
-        result.directories += 1;
+        result.directories = result.directories.saturating_add(1);
         let rd = fs::read_dir(&dir).map_err(|e| format!("read_dir {}: {e}", dir.display()))?;
         let mut entries: Vec<fs::DirEntry> = Vec::new();
         for e in rd {
@@ -213,7 +216,8 @@ pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
                     });
                     continue;
                 }
-                if depth + 1 > opts.max_depth {
+                let next_depth = depth.saturating_add(1);
+                if next_depth > opts.max_depth {
                     result.skipped.push(SkippedEntry {
                         path: rel,
                         reason: format!("max depth {} exceeded", opts.max_depth),
@@ -221,7 +225,7 @@ pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
                     result.truncated = true;
                     continue;
                 }
-                subdirs.push((abs, rel, depth + 1));
+                subdirs.push((abs, rel, next_depth));
             } else if meta.is_file() {
                 if result.files.len() >= opts.max_files {
                     result.skipped.push(SkippedEntry {
@@ -232,7 +236,11 @@ pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
                     break;
                 }
                 let size = meta.len();
-                if result.total_bytes + size > opts.max_total_bytes {
+                let exceeds_total = match result.total_bytes.checked_add(size) {
+                    Some(total) => total > opts.max_total_bytes,
+                    None => true,
+                };
+                if exceeds_total {
                     result.skipped.push(SkippedEntry {
                         path: rel,
                         reason: format!("max total bytes {} exceeded", opts.max_total_bytes),
@@ -281,6 +289,50 @@ pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
     Ok(result)
 }
 
+/// Validate one normal path component against ambiguous/unsafe platform forms.
+fn validate_rel_component(name: &str, rel: &str) -> NreaResult<()> {
+    if name.is_empty() || name == "." || name == ".." {
+        return Err(format!("unsafe path component in: {rel}"));
+    }
+    if name.chars().any(|c| c == '\0' || c.is_control()) {
+        return Err(format!("control character in path: {rel}"));
+    }
+    // Apply Windows-ambiguity checks on every platform so manifests produced on
+    // Linux/macOS verify identically on Windows (cross-platform path safety).
+    // Reject backslashes, NTFS alternate data streams, and drive-relative syntax.
+    if name.contains('\\') || name.contains(':') {
+        return Err(format!(
+            "unsafe separator or colon in path component: {rel}"
+        ));
+    }
+    // Win32 strips trailing dots and spaces from non-verbatim components,
+    // so "foo." / ".. " can alias other names or escape upward.
+    if name.ends_with('.') || name.ends_with(' ') {
+        return Err(format!("trailing dot or space in path component: {rel}"));
+    }
+    let trimmed = name.trim_end_matches(['.', ' ']);
+    if trimmed.is_empty() || trimmed == "." || trimmed == ".." {
+        return Err(format!("Windows-ambiguous path component in: {rel}"));
+    }
+    if is_windows_reserved_name(name) {
+        return Err(format!("Windows reserved device name in path: {rel}"));
+    }
+    Ok(())
+}
+
+fn is_windows_reserved_name(name: &str) -> bool {
+    let base = name.split('.').next().unwrap_or(name);
+    let base = base.trim_end_matches(' ').to_ascii_uppercase();
+    if matches!(base.as_str(), "CON" | "PRN" | "AUX" | "NUL") {
+        return true;
+    }
+    let bytes = base.as_bytes();
+    bytes.len() == 4
+        && (base.starts_with("COM") || base.starts_with("LPT"))
+        && bytes[3].is_ascii_digit()
+        && bytes[3] != b'0'
+}
+
 /// Validate that a relative path contains only normal components (no `..`, no root, no prefix).
 pub fn validate_rel(rel: &str) -> NreaResult<PathBuf> {
     if rel.is_empty() {
@@ -291,11 +343,22 @@ pub fn validate_rel(rel: &str) -> NreaResult<PathBuf> {
         return Err(format!("absolute path not allowed: {rel}"));
     }
     let mut out = PathBuf::new();
+    let mut normal_components = 0usize;
     for c in p.components() {
         match c {
-            Component::Normal(s) => out.push(s),
+            Component::Normal(s) => {
+                let name = s
+                    .to_str()
+                    .ok_or_else(|| format!("non-unicode path component in: {rel}"))?;
+                validate_rel_component(name, rel)?;
+                out.push(s);
+                normal_components += 1;
+            }
             _ => return Err(format!("unsafe path component in: {rel}")),
         }
+    }
+    if normal_components == 0 {
+        return Err(format!("empty relative path: {rel}"));
     }
     Ok(out)
 }
@@ -342,10 +405,6 @@ pub fn copy_file_within(
 ) -> NreaResult<u64> {
     let rel_path = validate_rel(rel)?;
     let dest = dest_root_canon.join(&rel_path);
-    if let Some(parent) = dest.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
-        ensure_within(dest_root_canon, parent)?;
-    }
     let meta = fs::symlink_metadata(src).map_err(|e| format!("stat {}: {e}", src.display()))?;
     if is_link_or_reparse(&meta) || !meta.is_file() {
         return Err(format!(
@@ -355,6 +414,23 @@ pub fn copy_file_within(
     }
     if meta.len() > max_bytes {
         return Err(format!("file exceeds byte limit: {}", rel));
+    }
+    // Verify containment before creating anything, then re-check after creation.
+    if let Some(parent) = dest.parent() {
+        ensure_within(dest_root_canon, parent)?;
+        fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+        ensure_within(dest_root_canon, parent)?;
+    }
+    // Never follow an existing symlink/junction at the destination: File::create
+    // would otherwise overwrite a file outside the staging boundary.
+    if let Ok(existing) = fs::symlink_metadata(&dest) {
+        if is_link_or_reparse(&existing) || !existing.is_file() {
+            return Err(format!(
+                "refusing to overwrite non-regular destination: {}",
+                dest.display()
+            ));
+        }
+        ensure_within(dest_root_canon, &dest)?;
     }
     let mut input = File::open(src).map_err(|e| format!("open {}: {e}", src.display()))?;
     let mut output = File::create(&dest).map_err(|e| format!("create {}: {e}", dest.display()))?;
@@ -369,6 +445,8 @@ pub fn copy_file_within(
         }
         copied += n as u64;
         if copied > max_bytes {
+            drop(output);
+            let _ = fs::remove_file(&dest);
             return Err(format!("file exceeds byte limit while copying: {rel}"));
         }
         output
@@ -382,12 +460,15 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> NreaResult<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
     }
+    let seq = TEMP_FILE_COUNTER.fetch_add(1, Ordering::Relaxed);
     let tmp = path.with_extension(format!(
-        "tmp-{}",
+        "tmp-{}-{}-{}",
+        std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .unwrap_or(0),
+        seq
     ));
     fs::write(&tmp, bytes).map_err(|e| format!("write {}: {e}", tmp.display()))?;
     fs::rename(&tmp, path).map_err(|e| {
@@ -412,5 +493,127 @@ mod tests {
         assert!(validate_rel("/abs/path").is_err());
         assert!(validate_rel("a/../../b").is_err());
         assert!(validate_rel("a/b.txt").is_ok());
+    }
+
+    #[test]
+    fn rejects_prefixes_roots_and_empty_components() {
+        for bad in [
+            "",
+            ".",
+            "..",
+            "a/../b",
+            "a/./../b",
+            "/etc/passwd",
+            "\\Windows\\System32",
+            "//server/share/file",
+            "\\\\server\\share\\file",
+            "C:\\Windows\\win.ini",
+            "C:relative",
+            "\\\\?\\C:\\temp\\x",
+            "\\\\.\\pipe\\name",
+        ] {
+            assert!(validate_rel(bad).is_err(), "expected rejection: {bad:?}");
+        }
+        assert!(validate_rel("a/b.txt").is_ok());
+        assert!(validate_rel("a/./b.txt").is_ok());
+        assert!(validate_rel("folder/文件 с пробелом.txt").is_ok());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn rejects_windows_ambiguous_components() {
+        for bad in [
+            "foo.",
+            "foo ",
+            "dir./file.txt",
+            "dir /file.txt",
+            "...",
+            ".. ",
+            ". .",
+            "file:stream",
+            "dir/file:stream",
+            "CON",
+            "con.txt",
+            "NUL",
+            "COM1",
+            "LPT9.log",
+            "a\u{0000}b",
+            "line\nbreak",
+        ] {
+            assert!(validate_rel(bad).is_err(), "expected rejection: {bad:?}");
+        }
+        assert!(validate_rel("dir\\sub\\file.txt").is_ok());
+        assert!(validate_rel("console.txt").is_ok());
+        assert!(validate_rel("COM10.txt").is_ok());
+    }
+
+    #[test]
+    fn format_utc_handles_extreme_values() {
+        let s = format_utc(u64::MAX);
+        assert!(s.ends_with('Z'));
+        assert!(s.len() > 10);
+    }
+
+    #[test]
+    fn ensure_within_rejects_escape_and_missing_ancestors() {
+        let root = std::env::temp_dir();
+        let root_canon = root.canonicalize().unwrap();
+        let inside = root_canon.join("nrea-ensure-inside.txt");
+        assert!(ensure_within(&root_canon, &inside).is_ok());
+        let escaped = root_canon.join("..").join("nrea-ensure-outside.txt");
+        assert!(ensure_within(&root_canon, &escaped).is_err());
+        // A path that climbs above a non-existing ancestor must not resolve.
+        let fake_root = root_canon.join("nrea-nonexistent-root-xyz");
+        let climbing = fake_root.join("..").join("..").join("escape.txt");
+        assert!(ensure_within(&fake_root, &climbing).is_err());
+    }
+
+    #[test]
+    fn copy_file_within_enforces_limit_and_relative_paths() {
+        let base = std::env::temp_dir().join(format!(
+            "nrea-core-copy-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        let dest = base.join("dest");
+        fs::create_dir_all(&dest).unwrap();
+        let dest_canon = dest.canonicalize().unwrap();
+        let src = base.join("src.txt");
+        fs::write(&src, b"0123456789").unwrap();
+
+        assert!(copy_file_within(&src, &dest_canon, "../escape.txt", 100).is_err());
+        assert!(copy_file_within(&src, &dest_canon, "a/b.txt", 5).is_err());
+        let copied = copy_file_within(&src, &dest_canon, "a/b.txt", 10).unwrap();
+        assert_eq!(copied, 10);
+        assert_eq!(fs::read(dest_canon.join("a/b.txt")).unwrap(), b"0123456789");
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn walk_respects_limits_without_overflow() {
+        let base = std::env::temp_dir().join(format!(
+            "nrea-core-walk-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        fs::create_dir_all(base.join("a/b/c")).unwrap();
+        fs::write(base.join("a/b/c/file.txt"), b"hello").unwrap();
+        let opts = WalkOptions {
+            max_depth: 1,
+            max_files: 10,
+            max_total_bytes: u64::MAX,
+            compute_hashes: false,
+            exclude_dirs: vec![],
+        };
+        let res = walk(&base, &opts).unwrap();
+        assert!(res.truncated);
+        assert!(res.skipped.iter().any(|s| s.reason.contains("max depth")));
+        let _ = fs::remove_dir_all(&base);
     }
 }

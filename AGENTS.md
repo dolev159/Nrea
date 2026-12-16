@@ -32,12 +32,12 @@ traceable. Follow these rules on every task.
   model `Nexus Auto`, the task in a few words, and the commit hash.
 - Do not edit `docs/evidence/*` by hand; the script writes them.
 
-## Releases and pushes (owner authorization)
-- The owner authorizes pushing to `main` and publishing GitHub releases without asking first,
-  on the condition that all checks pass and the secret scan is clean.
-- Commit and push after every completed step.
-- Publish the next version only from a commit whose GitHub Actions `ci` workflow is green: verify
-  with `gh run list` / `gh run watch <run-id> --exit-status` before tagging or creating a release.
+## Branches, merges and releases (owner authorization — newest instruction wins)
+- Use development branches for new work; do not weaken, delete, or skip tests.
+- Do **not** merge to `main` and do **not** publish releases or push to shared branches without
+  explicit owner authorization. Earlier blanket push/release authorization is superseded.
+- Commit verified work on the development branch; leave a concise resumable checkpoint.
+- Never publish a release except from a commit whose GitHub Actions `ci` workflow is green.
 
 ## Scope
 - Work only inside this repository.

@@ -3,6 +3,39 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [0.2.0] — 2026-12-16
+
+### Added
+- Peak-memory measurement in `nrea benchmark` functional runs (`sysinfo` 0.40.5, 5 ms sampling,
+  labelled MEASURED; honest NOT MEASURED when no command/sampling unavailable).
+- LLM benchmark results integrated into the HTML dashboard (`report --llm-dir`, `--llm-baseline`,
+  `--llm-protected`) with per-task verdict/answer/error tables and cost/models.
+- Three independent LLM benchmark runs per variant (Nexus Auto): baseline 22/22 every run;
+  protected 19/22 every run (zero variance in pass counts), total reported cost $0.14214.
+- Human benchmark harness (`scripts/human-benchmark.py`, offline facilitator guide, 11 tests,
+  self-test mode, aggregation); no fabricated human results; status remains NOT MEASURED.
+- Install scripts for Windows/Linux/macOS with SHA-256 verification (`scripts/install.ps1`,
+  `scripts/install.sh`) and `docs/installation.md`; tested against real v0.1.0 release assets.
+- CI dogfooding workflow (`.github/workflows/dogfood.yml`) running NREA on fixtures and uploading
+  dashboards/JSON artifacts.
+- Unity 6000.6.11f1 second-version verification (batchmode Windows Standalone player, separate
+  evidence under `benchmarks/raw/unity-demo-6000.6/`); `scripts/unity-e2e.ps1` now supports
+  `-EvidenceName` and `-CopyToTemp`.
+- Public roadmap, code of conduct, security self-review record, issue templates, release workflow.
+- Core robustness: iterative DP glob matcher (no exponential `**`), overflow-safe walk/compare math,
+  cross-platform strict path validation (colon/backslash/trailing dot-space/reserved names),
+  atomic-write collision resistance, bounded manifest/provenance/tasks/JSON reads, concurrent pipe
+  draining in external tool runner, private temp dir for gitleaks reports, `..`-safe report paths,
+  reject private archive inside source, reject custom metadata prefix (fixed metadata names).
+
+### Fixed
+- External tool runner could deadlock on >64 KiB stdout/stderr; now drains concurrently with 4 MiB cap.
+- `protect --private-dir` inside source artifact is now refused before any write.
+- Empty/oversized manifests now produce explicit `manifest_invalid` issues.
+- Path traversal segments from untrusted gitleaks output are stripped to safe basenames.
+- `compare` byte delta overflow hardened.
+- Linux clippy `needless_bool` on `is_link_or_reparse`; CI green on Windows and Linux.
+
 ## [0.1.0] — 2026-12-16
 
 ### Added

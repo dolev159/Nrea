@@ -1,0 +1,48 @@
+# Security self-review record (2026-12-16)
+
+Scope: NREA 0.1.x Rust workspace, CLI, generated reports, integrations, and benchmark harnesses.
+This is an internal maintainer self-review with automated tests, not an independent third-party audit.
+
+## Threat-relevant surfaces reviewed
+
+| Surface | Risks checked | Controls / tests |
+|---|---|---|
+| Filesystem traversal | Symlink/junction escape, unbounded recursion, disk-root scans, file-count/byte exhaustion | `nrea-core::fsutil::walk` bounded + reparse-point refusal; `bounded_walk_truncates_and_symlinks_are_not_followed`, `security_extra::nested_junction_or_symlink_is_skipped_and_not_copied` |
+| Staging writes | Output inside source, non-empty output overwrite, private archive inside public output, traversal via relative paths | `validate_rel`, `ensure_within`, `absolutize`; `protect_refuses_unsafe_outputs`, `security_extra::depth_limits_and_output_traversal`; truncated walk validated before creating dirs |
+| Manifest verification | Tampered manifest/file, missing/unexpected files, malformed trusted key fail-open | `tampering_is_detected`, `security_extra::manifest_and_signature_edge_cases` (malformed key now exits 1 with `signature_trusted: false`), `signatures_and_trusted_keys` |
+| Provenance | Statement/manifest digest mismatch, wrong trusted key, missing provenance when required | `crates/nrea-cli/tests/provenance.rs` (4 tests), nrea-integrity unit tests |
+| External tool execution | Shell injection, unbounded runtime, orphan processes, secret leakage in evidence, absolute path leakage | `tools::run_with_timeout` (no shell, stdin null, kill on timeout), gitleaks redaction + relative paths + temp report deletion, `nrea-scan::tools::tests::timeout_kills_long_process` |
+| Report generation | HTML/JS injection, external resource loading, schema drift | `esc()` on all dynamic values; `html_output_escapes_dynamic_content`, nrea-report XSS + no-external-URL tests; `scripts/validate-schemas.py` |
+| Policy parsing | Malformed JSON, invalid limits/prefixes, panic on weird input | `Policy::validate`, `malformed_inputs_fail_cleanly`, `fuzz_like` randomized tests |
+| Secrets in repo | Keys/tokens/paths committed to public repo | `tools/secret_scan.py` pre-commit/pre-push/CI, `.githooks`, `.gitignore`; raw report sanitization (no absolute paths) |
+| LLM harness | Sending non-owned code, prompt injection, unreported failures | Fixtures only, explicit `--confirm-spend`, no hidden prompts, ground-truth verdict scoring, raw answers/errors committed, failures counted |
+
+## Defects found and fixed during development
+
+1. **Malformed trusted public key failed open** — `verify --public-key <invalid>` returned `ok: true`
+   and exit 0 while listing a `signature_invalid` issue. Fixed in `nrea-integrity::manifest`:
+   trusted-key load failure marks signature failure and overall verification fails (exit 1).
+2. **Empty output directory left after refused truncated walk** — `protect` created the destination
+   before detecting walk truncation. Fixed by validating the walk before any directory creation.
+3. **Non-JSON `.map` files false-flagged as source maps** — Mono runtime XML `settings.map` files in
+   Unity builds were archived. Fixed: only JSON source maps with `sources`/`mappings`/`sections` are
+   flagged; regression test added; Unity evidence regenerated.
+4. **Absolute paths in public reports** — external tool capability details, archive destinations, and
+   benchmark command labels could include absolute user/temp paths. Fixed to tool names, relative
+   labels, and basenames; raw evidence regenerated and secret-scanned.
+5. **Linux clippy failure** — platform-specific `is_link_or_reparse` triggered `needless_bool` on
+   non-Windows; rewritten with cfg-specific implementations; CI green.
+
+## Residual risks and limitations (documented, not hidden)
+
+- Client-side verification is tamper evidence, not an unbypassable boundary; an attacker controlling
+  the client can patch checks. Use signed manifests + trusted public keys and server-side
+  authoritative decisions.
+- Built-in secret scanning is pattern-based; external gitleaks may add false positives (use
+  `scan.ignore_globs` deliberately and review suppression notes).
+- Local provenance is signed JSON, not a transparency-log service; key custody is the user's
+  responsibility. Never ship private signing keys; `.gitignore`/secret scan help but are not a vault.
+- Reports are generated locally from bounded reads; extremely large files are not content-scanned.
+- Third-party tools (gitleaks, syft, osv-scanner, trivy, cosign) are optional and not audited by NREA.
+- No independent external security audit or fuzzing campaign with coverage-guided fuzzers has been
+  performed yet; `fuzz_like` tests are deterministic property/randomized checks.

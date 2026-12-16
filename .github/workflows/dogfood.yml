@@ -1,0 +1,120 @@
+name: dogfood
+
+on:
+  push:
+    paths:
+      - 'crates/**'
+      - 'fixtures/**'
+      - 'benchmarks/**'
+      - '.github/workflows/dogfood.yml'
+  pull_request:
+    paths:
+      - 'crates/**'
+      - 'fixtures/**'
+      - 'benchmarks/**'
+      - '.github/workflows/dogfood.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OUT_DIR: ${{ github.workspace }}/dogfood-out
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build release binary
+        run: cargo build --release -p nrea-cli --locked
+
+      - name: Run NREA on first-party fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          NREA="$GITHUB_WORKSPACE/target/release/nrea"
+          rm -rf "$OUT_DIR"
+          mkdir -p "$OUT_DIR"
+
+          run_scan() {
+            local dir="$1"
+            local out="$2"
+            local code=0
+            set +e
+            "$NREA" scan "$dir" --json "$out/scan.json" --sarif "$out/scan.sarif"
+            code=$?
+            set -e
+            if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then
+              echo "scan failed with exit code $code for $dir" >&2
+              exit "$code"
+            fi
+            echo "scan exit code $code (1 = policy findings gate, allowed)"
+          }
+
+          run_fixture() {
+            local fixture="$1"
+            local src="$GITHUB_WORKSPACE/fixtures/$fixture"
+            local out="$OUT_DIR/$fixture"
+            local protected="$out/protected"
+            mkdir -p "$out"
+
+            echo "=== $fixture: scan ==="
+            run_scan "$src" "$out"
+
+            echo "=== $fixture: protect ==="
+            "$NREA" protect "$src" --output "$protected" --json "$out/protect.json"
+
+            echo "=== $fixture: verify ==="
+            "$NREA" verify "$protected" --json "$out/verify.json"
+
+            echo "=== $fixture: compare ==="
+            "$NREA" compare "$src" "$protected" --json "$out/compare.json"
+
+            echo "=== $fixture: benchmark ==="
+            if [ "$fixture" = "javascript-demo" ]; then
+              "$NREA" benchmark "$src" --command "node $src/app.js" --runs 5 --json "$out/benchmark-baseline.json"
+              "$NREA" benchmark "$protected" --command "node $protected/app.js" --runs 5 --json "$out/benchmark-protected.json"
+            else
+              "$NREA" benchmark "$protected" --runs 1 --json "$out/benchmark-protected.json"
+            fi
+
+            echo "=== $fixture: AI Shield benchmark (baseline vs protected) ==="
+            "$NREA" ai benchmark "$src" --protected "$protected" \
+              --tasks "$GITHUB_WORKSPACE/benchmarks/tasks/$fixture.json" \
+              --json "$out/ai-benchmark.json"
+
+            echo "=== $fixture: HTML dashboard ==="
+            "$NREA" report \
+              --input "$out/scan.json" \
+              --format html \
+              --output "$out/dashboard.html" \
+              --protect "$out/protect.json" \
+              --compare "$out/compare.json" \
+              --verify "$out/verify.json" \
+              --benchmark "$out/benchmark-protected.json" \
+              --ai "$out/ai-benchmark.json"
+          }
+
+          run_fixture generic-release
+          run_fixture javascript-demo
+
+          echo "=== generated dashboard and JSON artifacts ==="
+          find "$OUT_DIR" -maxdepth 2 -type f \( -name '*.html' -o -name '*.json' \) | sort
+
+      - name: Upload dashboards and JSON artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nrea-dogfood
+          path: |
+            dogfood-out/**/*.html
+            dogfood-out/**/*.json
+          if-no-files-found: error
+          retention-days: 14

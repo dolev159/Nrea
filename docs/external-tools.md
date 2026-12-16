@@ -6,6 +6,15 @@ optional: they run only when the tool is found on `PATH` and
 every external adapter is reported as `skipped` (not clean) and no external
 process is started.
 
+Known limitation: external tools scan the target root with their own traversal
+rules; NREA policy limits (`max_depth`, `max_files`, `max_total_bytes`) and
+symlink rules are enforced by NREA's built-in scanner and traversal, not by the
+external tool process. Each external run is bounded by a 60 s timeout, output
+capture is capped at 4 MiB per stream, and gitleaks writes its JSON report into
+a fresh private temp directory (0700 on Unix) that is deleted immediately after
+a bounded, symlink-checked read. Tool output paths containing `..` are reduced
+to a safe basename before they enter reports.
+
 Missing, skipped, timed-out, or failed tools are reported honestly in the scan
 report `capabilities` list as `unknown` or `skipped` with a detail that says
 "UNKNOWN, not clean" / "SKIPPED, not clean". A missing tool is never reported

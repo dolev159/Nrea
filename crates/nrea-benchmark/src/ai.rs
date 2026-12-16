@@ -35,6 +35,15 @@ pub struct TaskFile {
 }
 
 pub fn load_tasks(path: &Path) -> Result<TaskFile, String> {
+    const MAX_TASKS_FILE_BYTES: u64 = 2 * 1024 * 1024;
+    const MAX_TASKS: usize = 1000;
+    let meta = fs::metadata(path).map_err(|e| format!("read tasks {}: {e}", path.display()))?;
+    if meta.len() > MAX_TASKS_FILE_BYTES {
+        return Err(format!(
+            "tasks file exceeds size limit ({MAX_TASKS_FILE_BYTES} bytes): {}",
+            path.display()
+        ));
+    }
     let text =
         fs::read_to_string(path).map_err(|e| format!("read tasks {}: {e}", path.display()))?;
     let tf: TaskFile =
@@ -43,6 +52,12 @@ pub fn load_tasks(path: &Path) -> Result<TaskFile, String> {
         return Err(format!(
             "unsupported task file schema_version {}",
             tf.schema_version
+        ));
+    }
+    if tf.tasks.len() > MAX_TASKS {
+        return Err(format!(
+            "tasks file contains {} tasks (limit {MAX_TASKS})",
+            tf.tasks.len()
         ));
     }
     Ok(tf)

@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 151,
-    "tokens_in": 412670,
-    "tokens_out": 226826,
+    "assistant_messages": 187,
+    "tokens_in": 485924,
+    "tokens_out": 265084,
     "files_changed": 0
   },
   {
@@ -153,6 +153,97 @@
     "assistant_messages": 15,
     "tokens_in": 68601,
     "tokens_out": 27858,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c12ffeU5OQmokbfluSld",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Memory measurement in benchmark",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 27,
+    "tokens_in": 71845,
+    "tokens_out": 17918,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c13ffermFH1apDT7Bx35",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Dashboard LLM benchmark section",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 16,
+    "tokens_in": 65056,
+    "tokens_out": 23421,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c0fffe3mVX80kBh3FMS2",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Core fuzz-like robustness tests",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 22,
+    "tokens_in": 156962,
+    "tokens_out": 51432,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c02ffeNjBXZ6CVA2WeYC",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Install scripts and dogfood workflow",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 128112,
+    "tokens_out": 53746,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c03ffe6aON1YMpFhxgiZ",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Unity 6000.6 second version test",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 22,
+    "tokens_in": 73293,
+    "tokens_out": 25129,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c00ffe9wnTz3N5tU7itT",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Human benchmark harness",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 25,
+    "tokens_in": 95830,
+    "tokens_out": 57256,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80b5754effegN0nQOO2ZCDHbU",
+    "created_utc": "2026-12-16 14:38",
+    "title": "autopilot smoke test",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 1,
+    "tokens_in": 2437,
+    "tokens_out": 3,
     "files_changed": 0
   }
 ]

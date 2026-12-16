@@ -318,6 +318,16 @@ impl Policy {
     }
 
     pub fn load(path: &Path) -> NreaResult<Self> {
+        const MAX_POLICY_BYTES: u64 = 1024 * 1024;
+        let meta =
+            fs::metadata(path).map_err(|e| format!("read policy {}: {e}", path.display()))?;
+        if meta.len() > MAX_POLICY_BYTES {
+            return Err(format!(
+                "policy file exceeds {} bytes: {}",
+                MAX_POLICY_BYTES,
+                path.display()
+            ));
+        }
         let text =
             fs::read_to_string(path).map_err(|e| format!("read policy {}: {e}", path.display()))?;
         let p: Policy = serde_json::from_str(&text)
@@ -339,17 +349,35 @@ impl Policy {
         if self.limits.max_files == 0 || self.limits.max_files > 1_000_000 {
             return Err("limits.max_files must be between 1 and 1000000".into());
         }
-        if self.limits.max_file_read_bytes == 0 {
-            return Err("limits.max_file_read_bytes must be greater than 0".into());
-        }
-        if self.protect.metadata_prefix.is_empty() {
-            return Err("protect.metadata_prefix must not be empty".into());
-        }
-        if self.protect.metadata_prefix.contains('/')
-            || self.protect.metadata_prefix.contains('\\')
-            || self.protect.metadata_prefix.contains("..")
+        const MAX_TOTAL_BYTES_CEILING: u64 = 1 << 40; // 1 TiB
+        if self.limits.max_total_bytes == 0 || self.limits.max_total_bytes > MAX_TOTAL_BYTES_CEILING
         {
-            return Err("protect.metadata_prefix must be a plain file prefix".into());
+            return Err("limits.max_total_bytes must be between 1 and 1099511627776".into());
+        }
+        const MAX_FILE_READ_BYTES_CEILING: u64 = 1 << 30; // 1 GiB
+        if self.limits.max_file_read_bytes == 0
+            || self.limits.max_file_read_bytes > MAX_FILE_READ_BYTES_CEILING
+        {
+            return Err("limits.max_file_read_bytes must be between 1 and 1073741824".into());
+        }
+        if self.protect.metadata_prefix != crate::METADATA_PREFIX {
+            return Err(format!(
+                "protect.metadata_prefix must be '{}' in this version (metadata filenames are fixed)",
+                crate::METADATA_PREFIX
+            ));
+        }
+        if self.protect.private_dir_suffix.is_empty()
+            || self.protect.private_dir_suffix.contains("..")
+            || self.protect.private_dir_suffix.chars().any(|c| {
+                c.is_control() || matches!(c, '/' | '\\' | ':' | '<' | '>' | '"' | '|' | '?' | '*')
+            })
+            || self.protect.private_dir_suffix.ends_with('.')
+            || self.protect.private_dir_suffix.ends_with(' ')
+        {
+            return Err(
+                "protect.private_dir_suffix must be a plain directory-name suffix (no separators, '..', control or Windows-invalid characters)"
+                    .into(),
+            );
         }
         Ok(())
     }
@@ -391,5 +419,71 @@ mod tests {
         let mut p = Policy::for_profile(Profile::Standard);
         p.protect.metadata_prefix = "../evil".into();
         assert!(p.validate().is_err());
+        let mut p = Policy::for_profile(Profile::Standard);
+        p.protect.metadata_prefix = "custom-".into();
+        assert!(p.validate().is_err());
+    }
+
+    #[test]
+    fn rejects_zero_and_huge_limits() {
+        for (field, bad) in [
+            ("max_depth", 0usize),
+            ("max_depth", usize::MAX),
+            ("max_files", 0usize),
+            ("max_files", usize::MAX),
+        ] {
+            let mut p = Policy::for_profile(Profile::Standard);
+            match field {
+                "max_depth" => p.limits.max_depth = bad,
+                "max_files" => p.limits.max_files = bad,
+                _ => unreachable!(),
+            }
+            assert!(p.validate().is_err(), "{field} should reject {bad}");
+        }
+        for bad in [0u64, u64::MAX] {
+            let mut p = Policy::for_profile(Profile::Standard);
+            p.limits.max_total_bytes = bad;
+            assert!(p.validate().is_err());
+            let mut p = Policy::for_profile(Profile::Standard);
+            p.limits.max_file_read_bytes = bad;
+            assert!(p.validate().is_err());
+        }
+    }
+
+    #[test]
+    fn rejects_unsafe_metadata_prefix_and_private_suffix() {
+        for bad in [
+            "",
+            ".",
+            "..",
+            "../evil",
+            "a/b",
+            "a\\b",
+            "nrea:stream",
+            "bad\u{0000}prefix",
+            "bad\nprefix",
+            "bad*prefix",
+        ] {
+            let mut p = Policy::for_profile(Profile::Standard);
+            p.protect.metadata_prefix = bad.into();
+            assert!(p.validate().is_err(), "prefix {bad:?} should be rejected");
+        }
+        for bad in [
+            "",
+            "..",
+            "/abs",
+            "a/b",
+            "a\\b",
+            "-private:",
+            "-private.",
+            "-private ",
+            "x*y",
+        ] {
+            let mut p = Policy::for_profile(Profile::Standard);
+            p.protect.private_dir_suffix = bad.into();
+            assert!(p.validate().is_err(), "suffix {bad:?} should be rejected");
+        }
+        let p = Policy::for_profile(Profile::Standard);
+        p.validate().unwrap();
     }
 }

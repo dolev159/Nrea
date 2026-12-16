@@ -1,0 +1,262 @@
+# Installing NREA
+
+NREA is a single command-line binary. It has **no external runtime dependencies** — no .NET,
+Node.js, Python, Docker, or background service is required to run it. Optional integrations
+(gitleaks, syft, osv-scanner, trivy, cosign) are detected only if present on `PATH`; when they are
+missing, NREA reports them as `UNKNOWN` or `SKIPPED` (never as clean) and does not treat them as errors.
+
+## Supported release assets
+
+Prebuilt binaries are published on the
+[GitHub Releases page](https://github.com/dolev159/Nrea/releases) for x86_64 only:
+
+| Platform | Asset | Checksum asset |
+|---|---|---|
+| Windows x86_64 | `nrea-windows-x86_64.exe` | `nrea-windows-x86_64.exe.sha256` |
+| Linux x86_64 | `nrea-linux-x86_64` | `nrea-linux-x86_64.sha256` |
+| macOS x86_64 | `nrea-macos-x86_64` | `nrea-macos-x86_64.sha256` |
+
+Download URL pattern:
+
+```
+https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>
+```
+
+The current release tag is `v0.1.0`. Windows and Linux (WSL2 Ubuntu 24.04) are verified. The macOS
+asset is published, but macOS workflows are experimental and have not been verified on macOS.
+Prebuilt `arm64`/`aarch64` assets are not published; the install scripts reject unsupported
+platforms with a clear error. On an unsupported architecture, build from source instead.
+
+## Windows
+
+Run the installer from a PowerShell 5+ prompt in the repository checkout:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
+```
+
+This downloads `nrea-windows-x86_64.exe` and its `.sha256` over TLS 1.2, verifies the SHA-256
+checksum, installs `nrea.exe` to `%LOCALAPPDATA%\Nrea\bin`, runs `nrea --version`, and prints
+instructions for adding the directory to `PATH`. It does **not** edit your `PATH` automatically.
+
+Options:
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `-Version` | `v0.1.0` | Release tag to download (with or without a leading `v`) |
+| `-InstallDir` | `$env:LOCALAPPDATA\Nrea\bin` | Destination directory |
+| `-Force` | off | Replace an existing `nrea.exe` in `-InstallDir` |
+| `-LocalBinary` | none | Install a local `.exe` instead of downloading |
+| `-LocalChecksum` | none | Explicit `.sha256` file for `-LocalBinary` (otherwise `<LocalBinary>.sha256` is used if present) |
+
+Examples:
+
+```powershell
+# Specific version, custom directory, replace an existing install
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v0.1.0 -InstallDir "$env:TEMP\nrea-bin" -Force
+
+# Offline / from-source install: verifies nrea.exe.sha256 if it sits next to the binary
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -LocalBinary .\target\release\nrea.exe -InstallDir "$env:TEMP\nrea-bin"
+
+# Explicit local checksum file
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -LocalBinary .\target\release\nrea.exe -LocalChecksum .\nrea.exe.sha256 -InstallDir "$env:TEMP\nrea-bin"
+```
+
+The downloaded binary is never executed unless its SHA-256 matches the release `.sha256` file. A
+mismatch aborts with an error and installs nothing. In local mode, if no `.sha256` file is found
+next to the local binary, the script warns and installs it unverified.
+
+Add the install directory to your user `PATH` (the installer prints the exact commands for your
+directory), then open a new terminal:
+
+```powershell
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+[Environment]::SetEnvironmentVariable('Path', $userPath + ';' + (Join-Path $env:LOCALAPPDATA 'Nrea\bin'), 'User')
+```
+
+## Linux and macOS
+
+Run the shell installer from the repository checkout:
+
+```sh
+sh scripts/install.sh
+```
+
+It detects Linux x86_64 (`nrea-linux-x86_64`) or macOS x86_64 (`nrea-macos-x86_64`), downloads the
+binary and `.sha256` with `curl` (falling back to `wget`), verifies with `sha256sum` on Linux or
+`shasum -a 256` on macOS, installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`, marks it
+executable, runs `nrea --version`, and prints `PATH` instructions. It never runs the binary before
+the checksum matches.
+
+Options:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--version <tag>` | `v0.1.0` | Release tag to download (with or without a leading `v`) |
+| `--install-dir <dir>` | `$NREA_INSTALL_DIR` or `$HOME/.local/bin` | Destination directory |
+| `--local-binary <path>` | none | Install a local Linux/macOS binary instead of downloading |
+| `--local-checksum <path>` | `<local-binary>.sha256` if present | Explicit `.sha256` file for `--local-binary` |
+| `-h`, `--help` | | Show usage |
+
+Examples:
+
+```sh
+# Specific version and directory
+sh scripts/install.sh --version v0.1.0 --install-dir /tmp/nrea-install-test
+
+# Default directory via environment variable
+NREA_INSTALL_DIR="$HOME/.local/bin" sh scripts/install.sh
+
+# Offline / from-source install (verifies <binary>.sha256 if present)
+sh scripts/install.sh --local-binary ./target/release/nrea --install-dir "$HOME/.local/bin"
+
+# Explicit local checksum file
+sh scripts/install.sh --local-binary ./target/release/nrea --local-checksum ./nrea.sha256 --install-dir "$HOME/.local/bin"
+```
+
+The shell installer replaces an existing `nrea` binary in the destination directory using a staged
+copy and `mv`. Unsupported operating systems and architectures (including `arm64`/`aarch64`) fail
+with a clear error before downloading.
+
+Add the install directory to `PATH` if it is not already there (the installer prints the exact
+line):
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Put that line in your shell profile (for example `~/.bashrc` or `~/.zshrc`) to make it persistent.
+
+## From source
+
+Requirements: Rust 1.80+ (tested with Rust 1.100) and Cargo. No other runtime is needed to run NREA.
+
+```sh
+git clone https://github.com/dolev159/Nrea.git
+cd Nrea
+cargo build --release -p nrea-cli
+```
+
+The binary is written to:
+
+- Windows: `target\release\nrea.exe`
+- Linux/macOS: `target/release/nrea`
+
+Run it directly:
+
+```sh
+# Linux/macOS
+./target/release/nrea --version
+./target/release/nrea doctor
+
+# Windows PowerShell
+.\target\release\nrea.exe --version
+.\target\release\nrea.exe doctor
+```
+
+To put the source build on `PATH`, install it with the local-binary mode of the installer above
+(`-LocalBinary` / `--local-binary`). Source builds do not have a release `.sha256` file unless you
+generate one; local mode verifies one if present and otherwise warns that it is installing an
+unverified local binary.
+
+Optional checks from a source checkout:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+## Verify checksums manually
+
+Every release asset has a matching `.sha256` file containing the lowercase SHA-256 hex digest
+followed by the asset filename. The install scripts enforce this automatically; to verify a manual
+download:
+
+Linux:
+
+```sh
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v0.1.0/nrea-linux-x86_64
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v0.1.0/nrea-linux-x86_64.sha256
+sha256sum -c nrea-linux-x86_64.sha256
+install -m 0755 nrea-linux-x86_64 "$HOME/.local/bin/nrea"
+```
+
+macOS:
+
+```sh
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v0.1.0/nrea-macos-x86_64
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v0.1.0/nrea-macos-x86_64.sha256
+shasum -a 256 -c nrea-macos-x86_64.sha256
+install -m 0755 nrea-macos-x86_64 "$HOME/.local/bin/nrea"
+```
+
+Windows PowerShell:
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+$base = "https://github.com/dolev159/Nrea/releases/download/v0.1.0"
+$asset = "nrea-windows-x86_64.exe"
+Invoke-WebRequest -UseBasicParsing "$base/$asset" -OutFile $asset
+Invoke-WebRequest -UseBasicParsing "$base/$asset.sha256" -OutFile "$asset.sha256"
+$expected = ((Get-Content "$asset.sha256" -Raw).Trim() -split '\s+')[0].ToLower()
+$actual = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLower()
+if ($actual -ne $expected) { throw "SHA-256 mismatch: expected $expected, got $actual" }
+"OK $actual"
+```
+
+If the checksum does not match, do not run the file. Delete it and download again from the
+official release URL, or build from source.
+
+## Verify the installation
+
+```sh
+nrea --version   # nrea 0.1.0
+nrea doctor      # environment and optional-tool report
+```
+
+Exit codes for NREA commands: `0` ok, `1` policy or verification gate failed, `2` usage or I/O
+error. For example, `nrea scan` exits `1` when findings meet the policy gate; that is an expected
+result, not a crash. Use `nrea scan <dir> --json scan.json` to inspect findings.
+
+## Uninstall
+
+Windows (default install directory):
+
+```powershell
+$bin = Join-Path $env:LOCALAPPDATA "Nrea\bin"
+Remove-Item (Join-Path $bin "nrea.exe") -Force
+# Optional: remove the now-empty directory
+if ((Test-Path $bin) -and -not (Get-ChildItem $bin)) { Remove-Item $bin -Force }
+# Optional: remove the directory from your user PATH if you added it
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$newPath = (($userPath -split ';') | Where-Object { $_ -and ($_.TrimEnd('\') -ne $bin.TrimEnd('\')) }) -join ';'
+[Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+```
+
+Linux/macOS (default install directory):
+
+```sh
+rm -f "${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea"
+# Optional: remove the export PATH line you added to your shell profile
+```
+
+If you installed to a custom directory, remove `<install-dir>/nrea` (or `<install-dir>\nrea.exe`)
+and any `PATH` entry you added for it. Policies, signing keys, reports, and protected output
+created by NREA live wherever you wrote them and are not removed by uninstalling the binary.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `unsupported architecture: arm64` / `aarch64` | Only x86_64 release binaries are published. Use an x86_64 machine or build from source. |
+| `SHA-256 mismatch ... Nothing was installed` | The download or local binary does not match the checksum file. Delete the download and retry from the official release, or point `-LocalChecksum`/`--local-checksum` at the checksum for the trusted build. Do not bypass verification. |
+| `nrea.exe already exists ... Re-run with -Force` | Windows installer refuses to overwrite by default. Add `-Force`. The shell installer replaces an existing `nrea` atomically. |
+| `Download failed` / TLS errors on Windows PowerShell 5 | The script enables TLS 1.2, but a proxy or firewall may still block GitHub. Check connectivity/proxy settings or install offline with `-LocalBinary`. |
+| `curl or wget is required` / `sha256sum` / `shasum` missing | Install a standard download tool and checksum utility, or use local-binary mode with an existing binary. |
+| `nrea: command not found` after install | The installers print `PATH` instructions but do not edit your profile. Add the directory to `PATH` and open a new terminal. |
+| PowerShell refuses to run the script (`ExecutionPolicy`) | Run it for this process only: `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1` (or `Set-ExecutionPolicy -Scope Process Bypass`). |
+| `nrea scan` exits with code `1` | Policy findings met the gate (`fail_on`). This is expected for exposed releases; inspect the JSON report. Exit code `2` means a usage or I/O error. |
+| `nrea doctor` or reports show optional tools as `MISSING` / `UNKNOWN` / `SKIPPED` | Optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) are not installed. This is not an error and NREA works without them; missing tools are never reported as clean. |
+| `node` missing when benchmarking the JavaScript fixture | Node.js is only needed to execute the fixture's `app.js` as a benchmark command. NREA itself does not require Node.js. |
+| macOS binary untested / will not launch | macOS support is experimental and not verified on macOS. Build from source and report issues, or use Linux/Windows x86_64. |

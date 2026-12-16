@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T14:06:40Z",
+  "generated_utc": "2026-12-16T14:48:16Z",
   "root_label": "javascript-demo",
   "summary": {
     "architecture_advisories": 0,

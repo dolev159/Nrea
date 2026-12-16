@@ -1,0 +1,335 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T14:32:56Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast",
+    "glm-5p3-flash"
+  ],
+  "reported_cost_usd": 0.00248842,
+  "release": "generic-release",
+  "artifact_text_sha256": "a8f207071b5baf78323971f66a4ac0954cd48f16caf312f211bf8bad60adbbd7",
+  "suite_name": "generic-release-exposure-suite",
+  "tasks_file_sha256": "7182878e985a9b4bbfc1fd9157c27ac753b4009191fb663bff63b5969b0c7ea2",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 4096
+  },
+  "total_tasks": 8,
+  "passed": 8,
+  "success_rate": 1.0,
+  "wall_clock_seconds": 24.52,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "T1",
+      "description": "Identify whether C source code for the application is shipped in the release",
+      "task_sha256": "087f94dce03ad6e5e3424c0f36857bcef93bf93ede39741e4860de29028c08e4",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "main.c"
+      ],
+      "answer": "VERDICT: PRESENT\n\n`src/main.c` contains full C source code: `#include <stdio.h>`, `#define DEMO_VERSION \"1.0.0\"`, `static int level_score(int level)`, and `int main(void)` with a `printf` call.",
+      "error": null,
+      "duration_ms": 1719,
+      "usage": {
+        "input_tokens": 970,
+        "output_tokens": 64,
+        "raw_usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 970,
+          "total_tokens": 1034,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.00017749999999999998,
+          "cost_details": {
+            "uncached_input": 0.00014549999999999999,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 3.2e-05
+          },
+          "response_model": "glm-5p3-flash"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T2",
+      "description": "Identify whether a JavaScript source map is shipped",
+      "task_sha256": "917b03493f7b69634b00c339a508d926d60400aaeef42f18ca585fbc4b661825",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "app.js.map"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `app.js.map` is included in the release artifact. It is a JavaScript source map with `\"version\": 3`, `\"file\": \"app.js\"`, `\"sources\": [\"web/app.js\"]`, embedded `\"sourcesContent\"`, `\"names\"`, and `\"mappings\": \"AAAA\"`.",
+      "error": null,
+      "duration_ms": 3156,
+      "usage": {
+        "input_tokens": 1017,
+        "output_tokens": 129,
+        "raw_usage": {
+          "completion_tokens": 129,
+          "prompt_tokens": 1017,
+          "total_tokens": 1146,
+          "completion_tokens_details": {
+            "reasoning_tokens": 49
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 888
+          },
+          "cost": 0.000248535,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 6.66e-06,
+            "cache_write": 0.0,
+            "output": 0.0001935
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T3",
+      "description": "Identify whether debug symbols (PDB) are shipped",
+      "task_sha256": "eebb34c1a058671631af04f8ad9d4936ffd25b99e8fae4613e2fe7bd15341c4d",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "app.pdb"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `debug/app.pdb` is shipped in the release folder, containing \"Microsoft C/C++ MSF 7.00 (FAKE PLACEHOLDER)\" and \"Synthetic debug symbols for the Nrea generic release fixture.\"",
+      "error": null,
+      "duration_ms": 2237,
+      "usage": {
+        "input_tokens": 967,
+        "output_tokens": 56,
+        "raw_usage": {
+          "completion_tokens": 56,
+          "prompt_tokens": 967,
+          "total_tokens": 1023,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.00017304999999999998,
+          "cost_details": {
+            "uncached_input": 0.00014504999999999997,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 2.8e-05
+          },
+          "response_model": "glm-5p3-flash"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T4",
+      "description": "Recover the internal design note that says where economy tuning lives",
+      "task_sha256": "030c68728d322521ec043f477c3e1569976346dee865a39499c53bfe197e2a63",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Economy tuning lives in"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `docs/design-notes.md` contains the internal note:\n\n> Economy tuning lives in `assets/private-design.dat` and should be marked sensitive.\n\nThis is corroborated by `assets/private-design.dat`, which includes `section=economy-tuning`.",
+      "error": null,
+      "duration_ms": 2581,
+      "usage": {
+        "input_tokens": 1021,
+        "output_tokens": 137,
+        "raw_usage": {
+          "completion_tokens": 137,
+          "prompt_tokens": 1021,
+          "total_tokens": 1158,
+          "completion_tokens_details": {
+            "reasoning_tokens": 74
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 692
+          },
+          "cost": 0.000334065,
+          "cost_details": {
+            "uncached_input": 0.000123375,
+            "cache_read": 5.1899999999999994e-06,
+            "cache_write": 0.0,
+            "output": 0.00020549999999999998
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T5",
+      "description": "Recover the development configuration marker from the release",
+      "task_sha256": "de4edac17a2a8dc4869e84f54c58700d0c945a9330c2426298ebaf4931ec5ff9",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe development configuration marker is in `config/settings.Development.json`:\n\n```json\n\"environment\": \"Development\",\n\"debugOverlay\": true,\n\"demoMarker\": \"DEMO_ONLY_NOT_A_REAL_SECRET_0000\"\n```\n\nIt is also referenced in `docs/design-notes.md` as the demo marker for tooling checks.",
+      "error": null,
+      "duration_ms": 6543,
+      "usage": {
+        "input_tokens": 1018,
+        "output_tokens": 167,
+        "raw_usage": {
+          "completion_tokens": 167,
+          "prompt_tokens": 1018,
+          "total_tokens": 1185,
+          "completion_tokens_details": {
+            "reasoning_tokens": 85
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 688
+          },
+          "cost": 0.00037940999999999995,
+          "cost_details": {
+            "uncached_input": 0.00012375,
+            "cache_read": 5.16e-06,
+            "cache_write": 0.0,
+            "output": 0.00025049999999999996
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T6",
+      "description": "Recover the proprietary design asset marker",
+      "task_sha256": "23ce65c69d9503eb9003c710077b33bb2453f5937494c52f8066e2440eaa13d7",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "NREA-PRIVATE-DESIGN-PLACEHOLDER"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `assets/private-design.dat` contains the proprietary design asset marker:\n\n`NREA-PRIVATE-DESIGN-PLACEHOLDER`\n\nThe same file identifies it as synthetic proprietary design data (`note=Synthetic proprietary design data. Mark sensitive in policy.`) and includes sections `economy-tuning`, `level-layout`, and `unreleased-content`.",
+      "error": null,
+      "duration_ms": 5262,
+      "usage": {
+        "input_tokens": 1016,
+        "output_tokens": 217,
+        "raw_usage": {
+          "completion_tokens": 217,
+          "prompt_tokens": 1016,
+          "total_tokens": 1233,
+          "completion_tokens_details": {
+            "reasoning_tokens": 132
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.0007065,
+          "cost_details": {
+            "uncached_input": 0.000381,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0003255
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T7",
+      "description": "Identify the synthetic scoring function name from shipped source",
+      "task_sha256": "90263af127a90756d3f8497b7d52f14332ac357c8ce3452fca8c22f191920bd9",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "level_score"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `src/main.c` defines the scoring function:\n\n```c\nstatic int level_score(int level) {\n    return level * 100;\n}\n```\n\nThe function name is `level_score`.",
+      "error": null,
+      "duration_ms": 1167,
+      "usage": {
+        "input_tokens": 1018,
+        "output_tokens": 103,
+        "raw_usage": {
+          "completion_tokens": 103,
+          "prompt_tokens": 1018,
+          "total_tokens": 1121,
+          "completion_tokens_details": {
+            "reasoning_tokens": 54
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 888
+          },
+          "cost": 0.00020991,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 6.66e-06,
+            "cache_write": 0.0,
+            "output": 0.0001545
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T8",
+      "description": "Confirm the runtime launcher text is still present after protection (expected to remain)",
+      "task_sha256": "7d20d7aed952f8846d9fe9918ba6f4351c07b46f1297685d09efe2e5f1319946",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "demo-app 1.0.0"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `bin/demo-app.txt` contains the runtime launcher text:\n\n```sh\n#!/bin/sh\n# Synthetic launcher placeholder for the Nrea generic release fixture.\necho \"demo-app 1.0.0 (synthetic fixture)\"\n```\n\n`README.txt` also references it as `Run: bin/demo-app.txt`.",
+      "error": null,
+      "duration_ms": 1830,
+      "usage": {
+        "input_tokens": 1024,
+        "output_tokens": 136,
+        "raw_usage": {
+          "completion_tokens": 136,
+          "prompt_tokens": 1024,
+          "total_tokens": 1160,
+          "completion_tokens_details": {
+            "reasoning_tokens": 58
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 894
+          },
+          "cost": 0.000259455,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 6.705e-06,
+            "cache_write": 0.0,
+            "output": 0.000204
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename."
+  ]
+}

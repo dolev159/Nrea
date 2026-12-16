@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
   "payload_type": "application/vnd.in-toto+json",
-  "public_key": "7f33e316dba789618584deda63212800085e6999b0202090b4363787a78cab7e",
-  "statement_sha256": "af4a292400034f1084a47c55c006849881cfb7cc8cde72a62d99a49aa1247cb5",
-  "signature": "4f31fe8d191e35c73f541ed2758af16c97b0ddcaf601fd3f4bbad97f0b1129a6b124431c95f3293cc99e8e382eca0874dcbab649104964ed06bd3d535f170105",
+  "public_key": "e038455ac34a5fd2048587266f232afe80ca41bb110f85fb163853bd37144e79",
+  "statement_sha256": "4f01d3507300746c7f10c13add7d04adf57a7fb185a139aa1b0e2e1020eeb530",
+  "signature": "a0ff8505874eba282fef63312246b0705e3e6c4493017016a58b53a167c65e37c4181c4a4667d929196f3591bbef0951287835be77dcfea5883d3681b97a0609",
   "statement": {
     "_type": "https://in-toto.io/Statement/v1",
     "subject": [
       {
         "name": "protected",
         "digest": {
-          "sha256": "f15f21187b5c8113e4a659090c4836788f57516d3e2aeeb2e60d984db241759d"
+          "sha256": "d00b9d77db7e6fd66ed10841c0fcaab0733dbdc6cea99b033d693b9a74d9fb27"
         }
       }
     ],
@@ -23,9 +23,9 @@
           "policy_name": "nrea-standard",
           "tool": {
             "name": "nrea",
-            "version": "0.1.0"
+            "version": "0.2.0"
           },
-          "manifest_sha256": "f15f21187b5c8113e4a659090c4836788f57516d3e2aeeb2e60d984db241759d",
+          "manifest_sha256": "d00b9d77db7e6fd66ed10841c0fcaab0733dbdc6cea99b033d693b9a74d9fb27",
           "file_count": 4
         }
       },
@@ -34,8 +34,8 @@
           "id": "nrea"
         },
         "metadata": {
-          "invocation_id": "nrea-09fbec53224da086ef6af54d8810d323",
-          "generated_utc": "2026-12-16T14:06:47Z"
+          "invocation_id": "nrea-4eede9ddfa1855e9260af80240f3c95a",
+          "generated_utc": "2026-12-16T14:48:20Z"
         }
       }
     }

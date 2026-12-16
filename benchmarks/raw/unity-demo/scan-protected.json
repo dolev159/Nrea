@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T14:21:27Z",
+  "generated_utc": "2026-12-16T14:48:57Z",
   "root_label": "protected",
   "profile": "standard",
   "policy_name": "unity-demo-standard",
@@ -1041,7 +1041,7 @@
       "path": "NreaUnityDemo_Data/boot.config",
       "sensitivity": "unknown",
       "size": 182,
-      "sha256": "81e5434c6ff9ac52173a5c82c3035fd268aa091684cc3a5e1ac3cecf400eb9ff",
+      "sha256": "29293e480ed77b1643f4f4b1e38cb494258938962118039871b34b28c1db9eab",
       "reason": "no asset classification rule matched"
     },
     {

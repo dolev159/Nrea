@@ -2,13 +2,13 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T14:21:42Z",
+  "generated_utc": "2026-12-16T14:49:14Z",
   "artifact_label": "Windows64",
   "artifact_files": 165,
   "artifact_bytes": 95943354,
-  "artifact_sha256": "a61800f4b0d9f7070d4f7ee33274174a680cd2a0990415f1954748035331b170",
+  "artifact_sha256": "6a20a249851e15e2fa4ca3d4ff6203d1cd55738f10185dd6982cf1e29b2f4583",
   "functional": {
     "command": "NreaUnityDemo.exe -batchmode -nographics --self-test",
     "runs": 5,
@@ -22,23 +22,23 @@
       0
     ],
     "raw_run_ms": [
-      3569,
-      2739,
-      2700,
-      2674,
-      2620
+      2717,
+      2626,
+      2439,
+      2438,
+      2460
     ],
-    "min_ms": 2620,
-    "median_ms": 2700,
-    "max_ms": 3569,
+    "min_ms": 2438,
+    "median_ms": 2460,
+    "max_ms": 2717,
     "measurement": "MEASURED"
   },
-  "startup_ms": 2620.0,
+  "startup_ms": 2438.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": null,
-  "memory_measurement": "NOT MEASURED",
+  "memory_peak_kb": 110664,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
-    "Peak memory is NOT MEASURED (no portable sampler is built into this version).",
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
     "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
   ]
 }

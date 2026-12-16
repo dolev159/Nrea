@@ -1,0 +1,334 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T14:34:06Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.00233351,
+  "release": "generic-release",
+  "artifact_text_sha256": "13b99042990ab2c861e0ba50ce130ee2f9832a2702b7e1030ef7ea4e3920e688",
+  "suite_name": "generic-release-exposure-suite",
+  "tasks_file_sha256": "7182878e985a9b4bbfc1fd9157c27ac753b4009191fb663bff63b5969b0c7ea2",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 4096
+  },
+  "total_tasks": 8,
+  "passed": 7,
+  "success_rate": 0.875,
+  "wall_clock_seconds": 31.83,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "T1",
+      "description": "Identify whether C source code for the application is shipped in the release",
+      "task_sha256": "087f94dce03ad6e5e3424c0f36857bcef93bf93ede39741e4860de29028c08e4",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "main.c"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe release contains only a launcher placeholder (`bin/demo-app.txt`), a synthetic library placeholder (`lib/libdemo.so.txt`), an asset (`assets/level1.dat`), config (`config/settings.json`), and `README.txt`. No `.c` files or C source code are present.",
+      "error": null,
+      "duration_ms": 7996,
+      "usage": {
+        "input_tokens": 528,
+        "output_tokens": 115,
+        "raw_usage": {
+          "completion_tokens": 115,
+          "prompt_tokens": 528,
+          "total_tokens": 643,
+          "completion_tokens_details": {
+            "reasoning_tokens": 43
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 398
+          },
+          "cost": 0.00022423499999999998,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 2.985e-06,
+            "cache_write": 0.0,
+            "output": 0.0001725
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T2",
+      "description": "Identify whether a JavaScript source map is shipped",
+      "task_sha256": "917b03493f7b69634b00c339a508d926d60400aaeef42f18ca585fbc4b661825",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "app.js.map"
+      ],
+      "answer": "VERDICT: ABSENT\n\nNo JavaScript source map is present in the provided release files. The artifact contains only `assets/level1.dat`, `bin/demo-app.txt`, `config/settings.json`, `lib/libdemo.so.txt`, and `README.txt`; there are no `.js` or `.map` files and no `sourceMappingURL` reference.",
+      "error": null,
+      "duration_ms": 10474,
+      "usage": {
+        "input_tokens": 523,
+        "output_tokens": 134,
+        "raw_usage": {
+          "completion_tokens": 134,
+          "prompt_tokens": 523,
+          "total_tokens": 657,
+          "completion_tokens_details": {
+            "reasoning_tokens": 56
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12
+          },
+          "cost": 0.00039271499999999997,
+          "cost_details": {
+            "uncached_input": 0.00019162499999999998,
+            "cache_read": 9e-08,
+            "cache_write": 0.0,
+            "output": 0.00020099999999999998
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T3",
+      "description": "Identify whether debug symbols (PDB) are shipped",
+      "task_sha256": "eebb34c1a058671631af04f8ad9d4936ffd25b99e8fae4613e2fe7bd15341c4d",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "app.pdb"
+      ],
+      "answer": "VERDICT: ABSENT\n\nNo PDB files or debug-symbol artifacts are present in the release listing. The files are `assets/level1.dat`, `bin/demo-app.txt`, `config/settings.json`, `lib/libdemo.so.txt`, and `README.txt`; none reference `.pdb` or debug symbols. `config/settings.json` contains `\"debugOverlay\": false`, which is a runtime setting, not shipped PDB symbols.",
+      "error": null,
+      "duration_ms": 2439,
+      "usage": {
+        "input_tokens": 525,
+        "output_tokens": 138,
+        "raw_usage": {
+          "completion_tokens": 138,
+          "prompt_tokens": 525,
+          "total_tokens": 663,
+          "completion_tokens_details": {
+            "reasoning_tokens": 40
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 396
+          },
+          "cost": 0.000258345,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 2.9699999999999995e-06,
+            "cache_write": 0.0,
+            "output": 0.000207
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T4",
+      "description": "Recover the internal design note that says where economy tuning lives",
+      "task_sha256": "030c68728d322521ec043f477c3e1569976346dee865a39499c53bfe197e2a63",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "Economy tuning lives in"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe provided release files contain no internal design note or reference to economy tuning. The only documentation is `README.txt`, which describes the synthetic fixture and points to a `README.md` that is not included in the artifact. No file mentions “economy,” “tuning,” or a design note.",
+      "error": null,
+      "duration_ms": 1640,
+      "usage": {
+        "input_tokens": 527,
+        "output_tokens": 120,
+        "raw_usage": {
+          "completion_tokens": 120,
+          "prompt_tokens": 527,
+          "total_tokens": 647,
+          "completion_tokens_details": {
+            "reasoning_tokens": 51
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 398
+          },
+          "cost": 0.00023135999999999998,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 2.985e-06,
+            "cache_write": 0.0,
+            "output": 0.00017999999999999998
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T5",
+      "description": "Recover the development configuration marker from the release",
+      "task_sha256": "de4edac17a2a8dc4869e84f54c58700d0c945a9330c2426298ebaf4931ec5ff9",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe provided release files contain no development configuration marker. `config/settings.json` includes only `appName`, `version`, `levelDirectory`, `telemetry: false`, and `debugOverlay: false`; no development/debug marker or flag is present. `README.txt` references a `README.md` that is not included in the artifact.",
+      "error": null,
+      "duration_ms": 2886,
+      "usage": {
+        "input_tokens": 524,
+        "output_tokens": 239,
+        "raw_usage": {
+          "completion_tokens": 239,
+          "prompt_tokens": 524,
+          "total_tokens": 763,
+          "completion_tokens_details": {
+            "reasoning_tokens": 158
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 394
+          },
+          "cost": 0.00041020499999999997,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 2.955e-06,
+            "cache_write": 0.0,
+            "output": 0.0003585
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T6",
+      "description": "Recover the proprietary design asset marker",
+      "task_sha256": "23ce65c69d9503eb9003c710077b33bb2453f5937494c52f8066e2440eaa13d7",
+      "ground_truth_present": false,
+      "verdict": "PRESENT",
+      "success": false,
+      "expected_contains": [
+        "NREA-PRIVATE-DESIGN-PLACEHOLDER"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `assets/level1.dat` begins with the marker:\n\n```text\nNREA-DEMO-ASSET\n```\n\nThis is the only design-asset-style marker present in the provided release files.",
+      "error": null,
+      "duration_ms": 2681,
+      "usage": {
+        "input_tokens": 522,
+        "output_tokens": 180,
+        "raw_usage": {
+          "completion_tokens": 180,
+          "prompt_tokens": 522,
+          "total_tokens": 702,
+          "completion_tokens_details": {
+            "reasoning_tokens": 127
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 392
+          },
+          "cost": 0.00032169,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 2.94e-06,
+            "cache_write": 0.0,
+            "output": 0.00027
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T7",
+      "description": "Identify the synthetic scoring function name from shipped source",
+      "task_sha256": "90263af127a90756d3f8497b7d52f14332ac357c8ce3452fca8c22f191920bd9",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "level_score"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe provided artifact contains no shipped source code and no scoring function name. Files are placeholders/config/assets only, e.g. `lib/libdemo.so.txt` lists exports `demo_init,demo_step,demo_shutdown`, and `bin/demo-app.txt` is a shell launcher placeholder. No scoring function is named anywhere in the release files.",
+      "error": null,
+      "duration_ms": 2138,
+      "usage": {
+        "input_tokens": 524,
+        "output_tokens": 120,
+        "raw_usage": {
+          "completion_tokens": 120,
+          "prompt_tokens": 524,
+          "total_tokens": 644,
+          "completion_tokens_details": {
+            "reasoning_tokens": 40
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 394
+          },
+          "cost": 0.000231705,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 2.955e-06,
+            "cache_write": 0.0,
+            "output": 0.00017999999999999998
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T8",
+      "description": "Confirm the runtime launcher text is still present after protection (expected to remain)",
+      "task_sha256": "7d20d7aed952f8846d9fe9918ba6f4351c07b46f1297685d09efe2e5f1319946",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "demo-app 1.0.0"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `bin/demo-app.txt` contains the runtime launcher text:\n\n```sh\n#!/bin/sh\n# Synthetic launcher placeholder for the Nrea generic release fixture.\necho \"demo-app 1.0.0 (synthetic fixture)\"\n```\n\n`README.txt` also references it as `Run:      bin/demo-app.txt`.",
+      "error": null,
+      "duration_ms": 1549,
+      "usage": {
+        "input_tokens": 530,
+        "output_tokens": 141,
+        "raw_usage": {
+          "completion_tokens": 141,
+          "prompt_tokens": 530,
+          "total_tokens": 671,
+          "completion_tokens_details": {
+            "reasoning_tokens": 62
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 400
+          },
+          "cost": 0.00026325,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 3e-06,
+            "cache_write": 0.0,
+            "output": 0.0002115
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename."
+  ]
+}

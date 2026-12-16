@@ -1,7 +1,13 @@
 use std::env;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::thread;
 use std::time::{Duration, Instant};
+
+/// Maximum bytes captured from each child stream. Extra output is drained and discarded
+/// so the child never blocks on a full OS pipe while our memory stays bounded.
+const MAX_CAPTURE_BYTES: usize = 4 * 1024 * 1024;
 
 /// Locate an executable on PATH without invoking a shell.
 pub fn find_tool(name: &str) -> Option<PathBuf> {
@@ -26,36 +32,13 @@ pub fn find_tool(name: &str) -> Option<PathBuf> {
 
 pub fn tool_version(name: &str) -> Option<String> {
     let exe = find_tool(name)?;
-    let mut cmd = Command::new(&exe);
-    cmd.arg("--version")
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
-    let mut child = cmd.spawn().ok()?;
-    let deadline = Instant::now() + Duration::from_secs(5);
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) => {
-                if Instant::now() >= deadline {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    return None;
-                }
-                std::thread::sleep(Duration::from_millis(25));
-            }
-            Err(_) => return None,
-        }
-    }
-    let out = child.wait_with_output().ok()?;
-    let text = String::from_utf8_lossy(&out.stdout);
-    let line = text.lines().next().unwrap_or("").trim().to_string();
+    let (_, stdout, _) =
+        run_with_timeout(&exe, &["--version"], Duration::from_secs(5), None).ok()?;
+    let line = stdout
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())?
+        .to_string();
     if line.is_empty() {
         None
     } else {
@@ -63,7 +46,30 @@ pub fn tool_version(name: &str) -> Option<String> {
     }
 }
 
-/// Run a tool with a timeout, bounded stdout/stderr capture (bounded by caller reading after exit).
+fn spawn_drainer<R: Read + Send + 'static>(mut reader: R) -> thread::JoinHandle<Vec<u8>> {
+    thread::spawn(move || {
+        let mut captured: Vec<u8> = Vec::new();
+        let mut buf = [0u8; 8192];
+        loop {
+            match reader.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => {
+                    if captured.len() < MAX_CAPTURE_BYTES {
+                        let take = (MAX_CAPTURE_BYTES - captured.len()).min(n);
+                        captured.extend_from_slice(&buf[..take]);
+                    }
+                }
+                Err(_) => break,
+            }
+        }
+        captured
+    })
+}
+
+/// Run a tool with a timeout and bounded stdout/stderr capture.
+///
+/// Pipes are drained concurrently on reader threads, so a chatty child cannot deadlock on a
+/// full pipe buffer. The timeout kills the child and waits for it before returning.
 pub fn run_with_timeout(
     program: &Path,
     args: &[&str],
@@ -87,29 +93,50 @@ pub fn run_with_timeout(
     let mut child = cmd
         .spawn()
         .map_err(|e| format!("spawn {}: {e}", program.display()))?;
+    let stdout_handle = child.stdout.take().map(spawn_drainer);
+    let stderr_handle = child.stderr.take().map(spawn_drainer);
     let deadline = Instant::now() + timeout;
-    loop {
+    let status = loop {
         match child.try_wait() {
-            Ok(Some(_)) => break,
+            Ok(Some(status)) => break status,
             Ok(None) => {
                 if Instant::now() >= deadline {
                     let _ = child.kill();
                     let _ = child.wait();
+                    // Unblock reader threads once the child is gone.
+                    if let Some(h) = stdout_handle {
+                        let _ = h.join();
+                    }
+                    if let Some(h) = stderr_handle {
+                        let _ = h.join();
+                    }
                     return Err(format!("timeout after {}s", timeout.as_secs()));
                 }
-                std::thread::sleep(Duration::from_millis(50));
+                thread::sleep(Duration::from_millis(20));
             }
-            Err(e) => return Err(format!("wait failed: {e}")),
+            Err(e) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                if let Some(h) = stdout_handle {
+                    let _ = h.join();
+                }
+                if let Some(h) = stderr_handle {
+                    let _ = h.join();
+                }
+                return Err(format!("wait failed: {e}"));
+            }
         }
-    }
-    let out = child
-        .wait_with_output()
-        .map_err(|e| format!("collect output: {e}"))?;
-    let code = out.status.code().unwrap_or(-1);
+    };
+    let stdout = stdout_handle
+        .map(|h| h.join().unwrap_or_default())
+        .unwrap_or_default();
+    let stderr = stderr_handle
+        .map(|h| h.join().unwrap_or_default())
+        .unwrap_or_default();
     Ok((
-        code,
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
+        status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&stdout).into_owned(),
+        String::from_utf8_lossy(&stderr).into_owned(),
     ))
 }
 
@@ -117,9 +144,13 @@ pub fn run_with_timeout(
 mod tests {
     use super::*;
 
+    fn python() -> Option<PathBuf> {
+        find_tool("python").or_else(|| find_tool("python3"))
+    }
+
     #[test]
     fn timeout_kills_long_process() {
-        let py = match find_tool("python").or_else(|| find_tool("python3")) {
+        let py = match python() {
             Some(p) => p,
             None => return,
         };
@@ -139,7 +170,7 @@ mod tests {
 
     #[test]
     fn short_process_succeeds() {
-        let py = match find_tool("python").or_else(|| find_tool("python3")) {
+        let py = match python() {
             Some(p) => p,
             None => return,
         };
@@ -152,5 +183,30 @@ mod tests {
         .unwrap();
         assert_eq!(res.0, 0);
         assert!(res.1.contains("nrea-ok"));
+    }
+
+    #[test]
+    fn large_output_does_not_deadlock_pipes() {
+        let py = match python() {
+            Some(p) => p,
+            None => return,
+        };
+        // 1 MiB of stdout and stderr is well above typical OS pipe buffers (~64 KiB).
+        let start = Instant::now();
+        let res = run_with_timeout(
+            &py,
+            &[
+                "-c",
+                "import sys; sys.stdout.write('x'*1048576); sys.stderr.write('y'*1048576)",
+            ],
+            Duration::from_secs(10),
+            None,
+        )
+        .unwrap();
+        assert_eq!(res.0, 0);
+        assert!(res.1.len() <= MAX_CAPTURE_BYTES);
+        assert!(res.2.len() <= MAX_CAPTURE_BYTES);
+        assert!(res.1.len() >= 1024 * 1024);
+        assert!(start.elapsed() < Duration::from_secs(8));
     }
 }

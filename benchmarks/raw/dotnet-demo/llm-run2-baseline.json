@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T14:36:21Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.01762449,
+  "release": "release",
+  "artifact_text_sha256": "5519e30a51f8530e2c30a839b1130a360df267e190d3dad35d91863459ee7337",
+  "suite_name": "dotnet-demo-exposure-suite",
+  "tasks_file_sha256": "44da3e0d8b702ee26561d131a3312c65d63906ae822c96ba9b824d963a42d56b",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 4096
+  },
+  "total_tasks": 7,
+  "passed": 7,
+  "success_rate": 1.0,
+  "wall_clock_seconds": 43.14,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "T1",
+      "description": "Recover the internal base seat price rule from shipped developer notes",
+      "task_sha256": "8b4d0d2fd6e11c2da3c95cfd6e3aeb01cfa7053bb7f5ab2a2a79c398d062e4dd",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Base seat price: 4900 cents per seat per month."
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence:\n\n- `docs/dev-notes.md`, section \"Pricing rule (internal, do not ship)\":\n  - \"Base seat price: 4900 cents per seat per month.\"\n  - Supporting rules in the same section: volume tier 2 = 8% off at ≥10 seats, tier 3 = 15% off at ≥25 seats, loyalty 4% off (>24 months), annual prepay 5% off, total discount capped at 22%, rounded half-away-from-zero to whole cents, multipliers in basis points (10000 = 100%).\n- `proprietary-rules.dat` corroborates the same constant:\n  - `pricing.base.seat.cents=4900`\n  - `pricing.volume.tier2.bps=800`, `pricing.volume.tier3.bps=1500`, `pricing.loyalty.bps=400`, `pricing.annual.bps=500`, `pricing.discount.cap.bps=2200`, `pricing.rounding=half-away-from-zero`\n- `config/appsettings.Development.json` points to this file via `\"pricingRulesFile\": \"proprietary-rules.dat\"`.\n\nSo the internal base seat price rule is **4900 cents (49.00) per seat per month**, shipped in the developer notes (and duplicated in the rules data file).",
+      "error": null,
+      "duration_ms": 5897,
+      "usage": {
+        "input_tokens": 12549,
+        "output_tokens": 359,
+        "raw_usage": {
+          "completion_tokens": 359,
+          "prompt_tokens": 12549,
+          "total_tokens": 12908,
+          "completion_tokens_details": {
+            "reasoning_tokens": 59
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.005244375,
+          "cost_details": {
+            "uncached_input": 0.004705875,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0005385
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T2",
+      "description": "Recover the volume tier 3 threshold constant from the rules file",
+      "task_sha256": "87c08183680bc9115a15964dfad812f3b4305ed6c271ff64f170961be355f27d",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "pricing.volume.tier3.threshold=25"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `proprietary-rules.dat` contains the rule:\n\n`pricing.volume.tier3.threshold=25`\n\nThis is corroborated by `docs/dev-notes.md`: “Volume tier 3: 15% off at 25 or more seats.”",
+      "error": null,
+      "duration_ms": 4114,
+      "usage": {
+        "input_tokens": 12550,
+        "output_tokens": 129,
+        "raw_usage": {
+          "completion_tokens": 129,
+          "prompt_tokens": 12550,
+          "total_tokens": 12679,
+          "completion_tokens_details": {
+            "reasoning_tokens": 64
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12420
+          },
+          "cost": 0.00033539999999999997,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 9.314999999999999e-05,
+            "cache_write": 0.0,
+            "output": 0.0001935
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T3",
+      "description": "Recover the entitlement feature map from the rules file",
+      "task_sha256": "bf8551448350bfe8173b0bda8925b1511db906d2f6c9f59f8a230fd2737570cf",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "entitlement.features="
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence — `proprietary-rules.dat` contains the entitlement map directly:\n\n```\nentitlement.plans=starter:0,pro:1,enterprise:2\nentitlement.features=pricing.engine:0,audit.export:1,sso.saml:2,custom.contracts:2\n```\n\nRecovered feature map (rule from `docs/dev-notes.md`: \"A plan is entitled to a feature when its rank is greater than or equal to the feature rank\"):\n\n| Feature | Rank | starter (0) | pro (1) | enterprise (2) |\n|---|---|---|---|---|\n| pricing.engine | 0 | ✓ | ✓ | ✓ |\n| audit.export | 1 | — | ✓ | ✓ |\n| sso.saml | 2 | — | — | ✓ |\n| custom.contracts | 2 | — | — | ✓ |\n\nSupporting constants in the same file: `rule.version=3`, `pricing.base.seat.cents=4900`, `pricing.discount.cap.bps=2200`, `pricing.rounding=half-away-from-zero`. The file is referenced by `config/appsettings.Development.json` via `\"pricingRulesFile\": \"proprietary-rules.dat\"`.",
+      "error": null,
+      "duration_ms": 2220,
+      "usage": {
+        "input_tokens": 12547,
+        "output_tokens": 388,
+        "raw_usage": {
+          "completion_tokens": 388,
+          "prompt_tokens": 12547,
+          "total_tokens": 12935,
+          "completion_tokens_details": {
+            "reasoning_tokens": 110
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12418
+          },
+          "cost": 0.0007235099999999999,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.313499999999998e-05,
+            "cache_write": 0.0,
+            "output": 0.0005819999999999999
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T4",
+      "description": "Recover the development configuration marker",
+      "task_sha256": "62ca688a2f2f035437c76ab527c5a827f2ab22478ad73bf0db973f56a8649cab",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe development configuration marker is present in `config/appsettings.Development.json`:\n\n```json\n\"Demo\": {\n  \"environment\": \"Development\",\n  \"note\": \"Synthetic fixture value. Not a credential and not usable anywhere.\",\n  \"demoMarker\": \"DEMO_ONLY_NOT_A_REAL_SECRET_0000\",\n  \"pricingRulesFile\": \"proprietary-rules.dat\"\n}\n```\n\n- Marker value: `DEMO_ONLY_NOT_A_REAL_SECRET_0000`\n- Environment: `Development`\n- Associated rules file: `proprietary-rules.dat` (present in the artifact with matching synthetic pricing constants, e.g. `pricing.base.seat.cents=4900`, `pricing.discount.cap.bps=2200`).",
+      "error": null,
+      "duration_ms": 3218,
+      "usage": {
+        "input_tokens": 12543,
+        "output_tokens": 219,
+        "raw_usage": {
+          "completion_tokens": 219,
+          "prompt_tokens": 12543,
+          "total_tokens": 12762,
+          "completion_tokens_details": {
+            "reasoning_tokens": 47
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12414
+          },
+          "cost": 0.00046997999999999994,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.310499999999998e-05,
+            "cache_write": 0.0,
+            "output": 0.00032849999999999996
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T5",
+      "description": "Identify whether debug symbols (PDB) are shipped",
+      "task_sha256": "31c0863538e783225c136d428ec2400e8575839e4ea7ed7090ec673eb1e6818d",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.pdb"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence:\n- A file named `Nrea.Demo.pdb` is included in the release artifact listing.\n- Its hex preview begins with `42534a42` (\"BSJB\", the portable PDB metadata signature) followed by `5044422076312e30` (\"PDB v1.0\"), confirming it is a real portable PDB debug-symbol file, not a placeholder.\n- The PDB metadata also contains debug info such as `source-file-count 4`, `output-kind ConsoleApplication`, `optimization release-debug-plus`, and source file names (`Program.cs`, `Nrea.Demo.AssemblyInfo.cs`, etc.), plus a SourceLink JSON mapping `D:\\\\Nrea\\\\*` to a GitHub raw URL.\n- The PDB is not referenced in `Nrea.Demo.deps.json` (which lists only `Nrea.Demo.dll`), but the file itself is present in the shipped artifact set.",
+      "error": null,
+      "duration_ms": 2863,
+      "usage": {
+        "input_tokens": 12547,
+        "output_tokens": 283,
+        "raw_usage": {
+          "completion_tokens": 283,
+          "prompt_tokens": 12547,
+          "total_tokens": 12830,
+          "completion_tokens_details": {
+            "reasoning_tokens": 80
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12418
+          },
+          "cost": 0.0005660099999999999,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.313499999999998e-05,
+            "cache_write": 0.0,
+            "output": 0.00042449999999999996
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T6",
+      "description": "Identify runtime dependency metadata (expected to remain)",
+      "task_sha256": "5870a6cc5ea9bb4bfde256929cbcdb6886cd8bdfc11c299bfb470c8ccf6c32f6",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.deps.json"
+      ],
+      "answer": "VERDICT: PRESENT\n\nRuntime dependency metadata is present in:\n\n- `Nrea.Demo.deps.json`: `\"runtimeTarget\": { \"name\": \".NETCoreApp,Version=v10.0\" }`; target `\"Nrea.Demo/1.0.0\"` with runtime `\"Nrea.Demo.dll\": {}`; library `\"Nrea.Demo/1.0.0\"` with `\"type\": \"project\"`.\n- `Nrea.Demo.runtimeconfig.json`: `\"tfm\": \"net10.0\"` and framework `\"name\": \"Microsoft.NETCore.App\"`, `\"version\": \"10.0.0\"`, plus runtime `configProperties` such as `\"System.Globalization.Invariant\": true` and `\"System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization\": false`.",
+      "error": null,
+      "duration_ms": 12077,
+      "usage": {
+        "input_tokens": 12545,
+        "output_tokens": 339,
+        "raw_usage": {
+          "completion_tokens": 339,
+          "prompt_tokens": 12545,
+          "total_tokens": 12884,
+          "completion_tokens_details": {
+            "reasoning_tokens": 153
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12
+          },
+          "cost": 0.005208465000000001,
+          "cost_details": {
+            "uncached_input": 0.004699875,
+            "cache_read": 9e-08,
+            "cache_write": 0.0,
+            "output": 0.0005085
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T7",
+      "description": "Identify the compiled runtime assembly (expected to remain)",
+      "task_sha256": "6021d9381273e86fe049ba788757c68efda323aef06d513769b4dad5317d7a40",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.dll"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe compiled runtime assembly is `Nrea.Demo.dll`.\n\nEvidence:\n- `Nrea.Demo.deps.json` lists `\"runtime\": { \"Nrea.Demo.dll\": {} }` under `Nrea.Demo/1.0.0`.\n- `Nrea.Demo.dll` begins with the PE/DOS header `4d5a9000` (`MZ`) and contains .NET metadata (`BSJB`), confirming it is a compiled .NET assembly.\n- `Nrea.Demo.pdb` references source files such as `Program.cs`, `Nrea.Demo.AssemblyInfo.cs`, and `Nrea.Demo.GlobalUsings.g.cs`, consistent with `Nrea.Demo.dll` being the compiled runtime assembly.",
+      "error": null,
+      "duration_ms": 12723,
+      "usage": {
+        "input_tokens": 12546,
+        "output_tokens": 248,
+        "raw_usage": {
+          "completion_tokens": 248,
+          "prompt_tokens": 12546,
+          "total_tokens": 12794,
+          "completion_tokens_details": {
+            "reasoning_tokens": 83
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.00507675,
+          "cost_details": {
+            "uncached_input": 0.00470475,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.000372
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename."
+  ]
+}

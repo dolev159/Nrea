@@ -10,47 +10,66 @@ pub fn glob_match(pattern: &str, path: &str) -> bool {
     match_segments(&pat, &pth)
 }
 
+/// Iterative segment matcher (dynamic programming) so patterns with many
+/// `**` segments cannot trigger exponential recursion or stack overflow.
 fn match_segments(pat: &[&str], pth: &[&str]) -> bool {
-    if pat.is_empty() {
-        return pth.is_empty();
-    }
-    if pat[0] == "**" {
-        // Match zero segments, or consume one segment and stay on "**".
-        if match_segments(&pat[1..], pth) {
-            return true;
+    let m = pth.len();
+    // prev[j] == pattern prefix processed so far matches pth[0..j].
+    let mut prev = vec![false; m + 1];
+    prev[0] = true;
+    for seg in pat {
+        let mut cur = vec![false; m + 1];
+        if *seg == "**" {
+            // `**` matches zero segments (prev[j]) or consumes one segment
+            // and keeps matching (cur[j - 1]).
+            cur[0] = prev[0];
+            for j in 1..=m {
+                cur[j] = prev[j] || cur[j - 1];
+            }
+        } else {
+            for j in 1..=m {
+                cur[j] = prev[j - 1] && segment_match(seg, pth[j - 1]);
+            }
         }
-        return !pth.is_empty() && match_segments(pat, &pth[1..]);
+        prev = cur;
     }
-    if pth.is_empty() {
-        return false;
-    }
-    if segment_match(pat[0], pth[0]) {
-        match_segments(&pat[1..], &pth[1..])
-    } else {
-        false
-    }
+    prev[m]
 }
 
+/// Single-segment matcher supporting `*` and `?` over Unicode scalar values.
+/// Uses the classic linear-memory greedy wildcard algorithm.
 fn segment_match(pat: &str, text: &str) -> bool {
+    if pat == "*" {
+        return true;
+    }
+    if !pat.contains('*') && !pat.contains('?') {
+        return pat == text;
+    }
     let p: Vec<char> = pat.chars().collect();
     let t: Vec<char> = text.chars().collect();
-    let mut dp = vec![vec![false; t.len() + 1]; p.len() + 1];
-    dp[0][0] = true;
-    for i in 1..=p.len() {
-        if p[i - 1] == '*' {
-            dp[i][0] = dp[i - 1][0];
+    let (mut pi, mut ti) = (0usize, 0usize);
+    let mut star: Option<usize> = None;
+    let mut star_ti = 0usize;
+    while ti < t.len() {
+        if pi < p.len() && (p[pi] == '?' || p[pi] == t[ti]) {
+            pi += 1;
+            ti += 1;
+        } else if pi < p.len() && p[pi] == '*' {
+            star = Some(pi);
+            star_ti = ti;
+            pi += 1;
+        } else if let Some(s) = star {
+            star_ti += 1;
+            ti = star_ti;
+            pi = s + 1;
+        } else {
+            return false;
         }
     }
-    for i in 1..=p.len() {
-        for j in 1..=t.len() {
-            dp[i][j] = match p[i - 1] {
-                '*' => dp[i - 1][j] || dp[i][j - 1],
-                '?' => dp[i - 1][j - 1],
-                c => dp[i - 1][j - 1] && c == t[j - 1],
-            };
-        }
+    while pi < p.len() && p[pi] == '*' {
+        pi += 1;
     }
-    dp[p.len()][t.len()]
+    pi == p.len()
 }
 
 pub fn glob_match_ci(pattern: &str, path: &str) -> bool {
@@ -82,5 +101,50 @@ mod tests {
         assert!(glob_match_ci("**/Docs/Dev-Notes.md", "docs/dev-notes.md"));
         assert!(glob_match("a/?/c", "a/b/c"));
         assert!(!glob_match("a/?/c", "a/bb/c"));
+    }
+
+    #[test]
+    fn star_star_and_empty_edges() {
+        assert!(glob_match("**", ""));
+        assert!(glob_match("**", "a"));
+        assert!(glob_match("**", "a/b/c"));
+        assert!(glob_match("**/**", "a/b/c"));
+        assert!(glob_match("a/**/b", "a/b"));
+        assert!(glob_match("a/**/b", "a/x/b"));
+        assert!(glob_match("a/**/b", "a/x/y/b"));
+        assert!(!glob_match("a/**/b", "a/x/c"));
+        assert!(glob_match("*", "anything"));
+        assert!(!glob_match("*", "a/b"));
+        assert!(!glob_match("*", ""));
+        assert!(glob_match("", ""));
+        assert!(!glob_match("", "a"));
+        assert!(glob_match("a//b", "a/b"));
+        assert!(glob_match("a/*/b", "a/文件/b"));
+        assert!(glob_match("a/?/b", "a/文/b"));
+    }
+
+    #[test]
+    fn many_globstars_do_not_explode() {
+        let pattern = vec!["**"; 24].join("/");
+        let path = (0..24)
+            .map(|i| format!("s{i}"))
+            .collect::<Vec<_>>()
+            .join("/");
+        assert!(glob_match(&pattern, &path));
+        let pattern = format!("{pattern}/target");
+        assert!(glob_match(&pattern, "target"));
+        assert!(glob_match(&pattern, &format!("{path}/target")));
+        assert!(!glob_match(&pattern, "other"));
+    }
+
+    #[test]
+    fn many_stars_in_one_segment() {
+        assert!(glob_match("a**b", "ab"));
+        assert!(glob_match("a**b", "axxxb"));
+        assert!(glob_match("*a*b*c*", "zzza1b2c3"));
+        assert!(!glob_match("*a*b*c*", "zzza1b2"));
+        assert!(glob_match("**********", "anything"));
+        assert!(glob_match("??????????", "0123456789"));
+        assert!(!glob_match("??????????", "012345678"));
     }
 }

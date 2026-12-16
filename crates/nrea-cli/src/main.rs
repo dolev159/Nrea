@@ -20,6 +20,7 @@ use nrea_scan::scan_directory;
 use nrea_scan::tools::{find_tool, tool_version};
 use serde_json::json;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -190,6 +191,15 @@ enum Commands {
         benchmark: Option<PathBuf>,
         #[arg(long)]
         ai: Option<PathBuf>,
+        /// Directory containing llm-baseline.json and llm-protected.json (each loaded if present)
+        #[arg(long)]
+        llm_dir: Option<PathBuf>,
+        /// Path to an LLM baseline benchmark JSON (overrides --llm-dir baseline)
+        #[arg(long)]
+        llm_baseline: Option<PathBuf>,
+        /// Path to an LLM protected benchmark JSON (overrides --llm-dir protected)
+        #[arg(long)]
+        llm_protected: Option<PathBuf>,
     },
     /// NREA AI Shield: AI-oriented exposure assessment and reconstruction benchmarks
     Ai {
@@ -287,7 +297,19 @@ fn print_json<T: serde::Serialize>(value: &T) -> Result<(), String> {
 }
 
 fn load_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
-    let text = fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    const MAX_JSON_INPUT_BYTES: u64 = 64 * 1024 * 1024;
+    let file = fs::File::open(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let mut bytes = Vec::new();
+    file.take(MAX_JSON_INPUT_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("read {}: {e}", path.display()))?;
+    if bytes.len() as u64 > MAX_JSON_INPUT_BYTES {
+        return Err(format!(
+            "JSON input exceeds size limit ({MAX_JSON_INPUT_BYTES} bytes): {}",
+            path.display()
+        ));
+    }
+    let text = String::from_utf8_lossy(&bytes);
     serde_json::from_str(&text).map_err(|e| format!("parse {}: {e}", path.display()))
 }
 
@@ -730,6 +752,58 @@ fn cmd_sbom(
     Ok(EXIT_OK)
 }
 
+fn resolve_llm_path(
+    dir: &Option<PathBuf>,
+    explicit: &Option<PathBuf>,
+    file_name: &str,
+) -> Result<Option<PathBuf>, String> {
+    if let Some(p) = explicit {
+        if !p.is_file() {
+            return Err(format!("LLM benchmark file not found: {}", p.display()));
+        }
+        return Ok(Some(p.clone()));
+    }
+    if let Some(d) = dir {
+        let candidate = d.join(file_name);
+        if candidate.is_file() {
+            return Ok(Some(candidate));
+        }
+    }
+    Ok(None)
+}
+
+fn load_llm_bundle(
+    llm_dir: &Option<PathBuf>,
+    llm_baseline: &Option<PathBuf>,
+    llm_protected: &Option<PathBuf>,
+) -> Result<Option<serde_json::Value>, String> {
+    if let Some(d) = llm_dir {
+        if !d.is_dir() {
+            return Err(format!(
+                "LLM benchmark directory not found: {}",
+                d.display()
+            ));
+        }
+    }
+    let baseline_path = resolve_llm_path(llm_dir, llm_baseline, "llm-baseline.json")?;
+    let protected_path = resolve_llm_path(llm_dir, llm_protected, "llm-protected.json")?;
+    let baseline: Option<serde_json::Value> = match &baseline_path {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    let protected: Option<serde_json::Value> = match &protected_path {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    if baseline.is_none() && protected.is_none() {
+        return Ok(None);
+    }
+    Ok(Some(json!({
+        "baseline": baseline,
+        "protected": protected
+    })))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn cmd_report(
     input: &Path,
@@ -740,6 +814,9 @@ fn cmd_report(
     verify: &Option<PathBuf>,
     benchmark: &Option<PathBuf>,
     ai: &Option<PathBuf>,
+    llm_dir: &Option<PathBuf>,
+    llm_baseline: &Option<PathBuf>,
+    llm_protected: &Option<PathBuf>,
 ) -> Result<u8, String> {
     let scan: ScanReport = load_json(input)?;
     let protect_r: Option<ProtectReport> = match protect {
@@ -762,6 +839,7 @@ fn cmd_report(
         Some(p) => Some(load_json(p)?),
         None => None,
     };
+    let llm_v = load_llm_bundle(llm_dir, llm_baseline, llm_protected)?;
     let text = match format {
         "html" => {
             let extras = DashboardExtras {
@@ -772,6 +850,7 @@ fn cmd_report(
                 functional: bench_r.as_ref().and_then(|b| b.functional.as_ref()),
                 ai_benchmark: ai_v.as_ref(),
                 human_benchmark: None,
+                llm: llm_v.as_ref(),
                 sbom_status: None,
                 provenance_status: None,
             };
@@ -1189,8 +1268,21 @@ fn run(cli: Cli) -> Result<u8, String> {
             verify,
             benchmark,
             ai,
+            llm_dir,
+            llm_baseline,
+            llm_protected,
         } => cmd_report(
-            &input, &format, &output, &protect, &compare, &verify, &benchmark, &ai,
+            &input,
+            &format,
+            &output,
+            &protect,
+            &compare,
+            &verify,
+            &benchmark,
+            &ai,
+            &llm_dir,
+            &llm_baseline,
+            &llm_protected,
         ),
         Commands::Ai { command } => match command {
             AiCommands::Scan {

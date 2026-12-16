@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T14:06:42Z",
+  "generated_utc": "2026-12-16T14:48:18Z",
   "root_label": "release",
   "profile": "standard",
   "policy_name": "nrea-standard",
   "policy_schema_version": "1.0",
   "files_scanned": 8,
   "directories_scanned": 3,
-  "total_bytes": 190204,
+  "total_bytes": 190208,
   "findings": [
     {
       "id": "NREA-CFG-001:config/appsettings.Development.json",
@@ -32,7 +32,7 @@
       "category": "debug-symbol-exposure",
       "path": "Nrea.Demo.pdb",
       "origin": "builtin-scanner",
-      "evidence": "Debug symbol file present (12772-byte); symbols ease function and variable reconstruction.",
+      "evidence": "Debug symbol file present (12776-byte); symbols ease function and variable reconstruction.",
       "remediation": "Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
     },
     {
@@ -111,21 +111,21 @@
       "path": "Nrea.Demo.dll",
       "sensitivity": "unknown",
       "size": 12288,
-      "sha256": "3c17946d4fb71a00254dcdaa4cbff2608caccb3f3352148ccd8091a57f86d471",
+      "sha256": "ea14872a4fa5b419b7581bf1c9e01a6137833b48a125a673beb5b2ade25c8b19",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "Nrea.Demo.exe",
       "sensitivity": "unknown",
       "size": 162304,
-      "sha256": "e04f79587fe36dad3945854de820595bf1fdc3656a5ef0da19b60fb8b29c3a9a",
+      "sha256": "33880b367b51fdcffd1e98786ff343a3b61d38b6694098f0d2fa1226e560d829",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "Nrea.Demo.pdb",
       "sensitivity": "unknown",
-      "size": 12772,
-      "sha256": "ade8a52753ab74689c169ac3f0cddafda8e822afa64d80d05b7374ec9385563f",
+      "size": 12776,
+      "sha256": "14bf2d824e6e5ff409b239c3354fbf571a0addc81c029aec32cd30b65d2e6a49",
       "reason": "no asset classification rule matched"
     },
     {
@@ -162,7 +162,7 @@
       "id": "exposure-scan",
       "name": "Built-in IP exposure scanner",
       "status": "supported",
-      "detail": "Scanned 8 files (190204 bytes) with 7 findings."
+      "detail": "Scanned 8 files (190208 bytes) with 7 findings."
     },
     {
       "id": "asset-inventory",

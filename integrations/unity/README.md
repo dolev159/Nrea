@@ -1,6 +1,6 @@
 # NREA Shield - Unity Editor integration
 
-> **Verified in batchmode on Unity 6000.7.0f1** (Windows Standalone 64, Mono2x, `BuildPipeline.BuildPlayer`) on 2026-12-16 with the first-party synthetic fixture in `fixtures/unity-demo/`. The Editor assembly compiles with zero errors and zero warnings, `NreaBuildHook` writes `nrea-build-metadata.json` and runs its post-build `nrea scan`, and the full NREA pipeline (`scan`, `protect`, `verify`, `benchmark`) ran on the built player. The `NreaWindow` GUI was compiled in the Editor assembly but not clicked interactively in batchmode. Other Unity versions (including 2022.3, the declared minimum) have not been independently verified.
+> **Verified in batchmode on Unity 6000.7.0f1 and 6000.6.11f1** (Windows Standalone 64, Mono2x, `BuildPipeline.BuildPlayer`) on 2026-12-16 with the first-party synthetic fixture in `fixtures/unity-demo/`. The Editor assembly compiles with zero errors and zero warnings, `NreaBuildHook` writes `nrea-build-metadata.json` and runs its post-build `nrea scan`, and the full NREA pipeline (`scan`, `protect`, `verify`, `benchmark`) ran on the built player. The `NreaWindow` GUI was compiled in the Editor assembly but not clicked interactively in batchmode. Other Unity versions (including 2022.3, the declared minimum) have not been independently verified. See **Verified end-to-end run (Unity 6000.6.11f1)** below for the differences observed on the older editor.
 
 UPM package `com.nrea.shield` (`0.1.0`) that wraps the external `nrea` CLI for the Unity Editor:
 
@@ -32,7 +32,7 @@ The package has no dependencies beyond Unity's built-in Editor assemblies (`Unit
 
 ## Requirements
 
-- Unity 2022.3 or newer (uses `NamedBuildTarget` / `UnityEditor.Build.Reporting`). Verified on Unity 6000.7.0f1 with Windows Standalone Build Support installed.
+- Unity 2022.3 or newer (uses `NamedBuildTarget` / `UnityEditor.Build.Reporting`). Verified on Unity 6000.7.0f1 and 6000.6.11f1 with Windows Standalone Build Support installed.
 - The `nrea` CLI binary, either on `PATH`, set via the `NREA_BIN` environment variable, or configured in the window's **CLI & build hook settings** section (stored in `EditorPrefs`).
 
 ## Usage
@@ -120,6 +120,45 @@ Measured results on 2026-12-16:
 
 Raw evidence: `benchmarks/raw/unity-demo/` (`scan-baseline.json`, `protect-dryrun.json`, `protect.json`, `verify.json`, `compare.json`, `scan-protected.json`, `verify-tampered.json`, `benchmark-baseline.json`, `benchmark-protected.json`, `unity-build-metadata.json`, `unity-hook-scan-report.json`) and dashboard `benchmarks/results/unity-demo-dashboard.html`.
 
+## Verified end-to-end run (Unity 6000.6.11f1)
+
+On 2026-12-16 the same fixture was also verified on the second installed editor, Unity 6000.6.11f1, without modifying `fixtures/unity-demo/` in place and without overwriting the 6000.7.0f1 evidence. `scripts/unity-e2e.ps1` accepts `-EvidenceName <name>` (or the `NREA_UNITY_EVIDENCE` environment variable; default `unity-demo`) and `-CopyToTemp`, which copies `Assets/`, `Packages/`, `ProjectSettings/`, `nrea.policy.json` and `.gitignore` to a temporary directory outside the repository, rewrites `Packages/manifest.json` so `com.nrea.shield` points at the absolute local package path (`file:<repo>/integrations/unity`), removes the stale `packages-lock.json`, sets `ProjectSettings/ProjectVersion.txt` to the selected editor version, and drops built-in module entries that the selected editor does not ship.
+
+Command (from the repository root):
+
+```powershell
+$env:NREA_UNITY_PATH = "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe"
+powershell -ExecutionPolicy Bypass -File scripts/unity-e2e.ps1 -EvidenceName unity-demo-6000.6 -CopyToTemp
+```
+
+Differences and compatibility notes for Unity 6000.6.11f1:
+
+- The fixture manifest (authored for 6000.7.0f1) lists three built-in modules that 6000.6.11f1 does not ship: `com.unity.modules.localizationruntime`, `com.unity.modules.smartstrings`, `com.unity.modules.spritemask`. A first attempt with the unmodified manifest exited 1 with `An error occurred while resolving packages: Project has invalid dependencies` for those three packages. In the temporary copy only, those three missing module entries are removed from `Packages/manifest.json` (recorded in `unity-build-log-summary.json` under `removedBuiltInModules`). The fixture in the repository is unchanged.
+- The fixture's `ProjectSettings/ProjectVersion.txt` says `6000.7.0f1`; in the temporary copy only it is set to `m_EditorVersion: 6000.6.11f1`.
+- In the copied evidence, `unity-build-metadata.json` has `outputPath` and `buildFolder` rewritten to repository-relative labels (`Builds/Windows64/NreaUnityDemo.exe`, `Builds/Windows64`), and the build log summary redacts the temporary project path to `<project>`. No Windows user-profile path appears in the new evidence.
+- The Editor assembly again compiled with 0 errors and 0 compiler warnings (`warning CS` count 0). Unity's `BuildSummary` reported `warnings=1`; the log shows this is `NreaBuildHook`'s `Debug.LogWarning` for its post-build scan exiting 1, not a compiler warning.
+
+Measured results on 2026-12-16 (Unity 6000.6.11f1):
+
+| Step | Result |
+|---|---|
+| Unity batchmode build | exit 0, build result `Succeeded`, errors=0, warnings=1 (hook scan warning, no compiler warnings), 96,289,672 bytes |
+| Hook metadata | `unityVersion 6000.6.11f1`, `StandaloneWindows64`, `Mono2x`, `totalSizeBytes 96289672`, `totalErrors 0`, `totalWarnings 0`, `totalTimeSeconds 0` |
+| Hook post-build scan | report written (`nrea-report.json`); scan exited 1 with 4 findings (3 high, 1 low): 3 `NREA-EXT-GITLEAKS` high findings in `MonoBleedingEdge/etc/mono/{2.0,4.0,4.5}/machine.config` and 1 `NREA-INT-001` low. The hook logs the failure as a warning and the build still succeeds. |
+| Player self-test (baseline) | exit 0, `NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199` |
+| Baseline scan (fixture policy) | 155 files, 1 finding (low `NREA-INT-001`: no NREA integrity manifest) |
+| Protect (standard) | copied 153 files (96,289,672 bytes), removed 0, archived 0, findings 1 -> 0 |
+| Verify (protected) | OK, 153/153 files verified |
+| Player self-test (protected) | exit 0, `NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199` |
+| Compare | files 153 -> 153, bytes 96289672 -> 96289672, findings 1 -> 0 |
+| Protected scan | 155 files, 0 findings |
+| Tampered verify | failed as expected (exit 1, 1 modified file `NreaUnityDemo_Data/Managed/Assembly-CSharp.dll`) |
+| Benchmark baseline | 5/5 functional passed, median 2695 ms (min 2548, max 2899) |
+| Benchmark protected | 5/5 functional passed, median 2815 ms (min 2589, max 3021) |
+| HTML dashboard | written to `benchmarks/results/unity-demo-6000.6-dashboard.html` |
+
+Raw evidence: `benchmarks/raw/unity-demo-6000.6/` (`unity-build-metadata.json`, `unity-build-log-summary.json`, `unity-hook-scan-report.json`, `self-test.json`, `scan-baseline.json`, `protect-dryrun.json`, `protect.json`, `verify.json`, `compare.json`, `scan-protected.json`, `verify-tampered.json`, `benchmark-baseline.json`, `benchmark-protected.json`) and dashboard `benchmarks/results/unity-demo-6000.6-dashboard.html`.
+
 ## CI invocation
 
 The Editor integration is optional in CI; the build step can run the CLI directly on the Unity build output:
@@ -136,7 +175,8 @@ If the build hook is enabled in the Editor build machine's `EditorPrefs` (or via
 
 ## Limitations
 
-- Verified only on Unity 6000.7.0f1 (Windows 11, Windows Standalone 64, Mono2x, batchmode). Unity 6000.6.11f1 is installed on the verification machine but was not used for the recorded run; older versions are untested.
+- Verified only on Unity 6000.7.0f1 and 6000.6.11f1 (Windows 11, Windows Standalone 64, Mono2x, batchmode). Older versions (including 2022.3, the declared minimum) are untested.
+- The fixture's `Packages/manifest.json` references three built-in modules that exist in 6000.7.0f1 but not in 6000.6.11f1 (`localizationruntime`, `smartstrings`, `spritemask`); opening the fixture directly on 6000.6.11f1 requires removing those entries. The E2E script does this automatically only in its `-CopyToTemp` copy.
 - `NreaWindow` was compiled inside the Editor assembly but its IMGUI buttons were not exercised interactively in batchmode; the CLI invocation path it shares with `NreaBuildHook` was exercised by the hook scan and the E2E script.
 - Uses the Nrea CLI flags `--profile`, `--json`, `--output` (protect) and `--fail-on` as implemented by this repository's `crates/nrea-cli`; adjust the argument arrays in `NreaWindow.cs` / `NreaBuildHook.cs` if the CLI changes.
 - `Verify` has no profile flag in the CLI; it checks the staged protected copy's manifest and signature (if any).

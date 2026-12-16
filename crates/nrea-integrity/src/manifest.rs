@@ -1,6 +1,7 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
-    path_label, sha256_bytes, sha256_file, utc_now, walk, write_atomic, WalkOptions,
+    is_link_or_reparse, path_label, sha256_bytes, sha256_file, utc_now, walk, write_atomic,
+    WalkOptions,
 };
 use nrea_core::model::{
     FileRecord, Manifest, SignatureEnvelope, ToolInfo, VerificationIssue, VerificationReport,
@@ -13,6 +14,20 @@ use rand_core::OsRng;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+
+const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
+const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
+
+fn read_regular_bounded(path: &Path, max: u64, label: &str) -> Result<Vec<u8>, String> {
+    let meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
+    if is_link_or_reparse(&meta) || !meta.is_file() {
+        return Err(format!("{label} is not a regular file"));
+    }
+    if meta.len() > max {
+        return Err(format!("{label} exceeds size limit ({max} bytes)"));
+    }
+    fs::read(path).map_err(|e| format!("cannot read {label}: {e}"))
+}
 
 pub struct KeyMaterial {
     pub public_key: String,
@@ -254,180 +269,196 @@ pub fn verify_directory(
         });
     } else {
         manifest_present = true;
-        let manifest_bytes = match fs::read(&manifest_path) {
-            Ok(b) => b,
-            Err(e) => {
+        let manifest_bytes =
+            match read_regular_bounded(&manifest_path, MAX_MANIFEST_BYTES, "manifest") {
+                Ok(b) => Some(b),
+                Err(e) => {
+                    issues.push(VerificationIssue {
+                        kind: "manifest_invalid".into(),
+                        path: MANIFEST_FILE.into(),
+                        detail: e,
+                    });
+                    None
+                }
+            };
+        if let Some(manifest_bytes) = manifest_bytes {
+            if manifest_bytes.is_empty() {
                 issues.push(VerificationIssue {
                     kind: "manifest_invalid".into(),
                     path: MANIFEST_FILE.into(),
-                    detail: format!("cannot read manifest: {e}"),
+                    detail: "manifest file is empty".into(),
                 });
-                Vec::new()
             }
-        };
-        if !manifest_bytes.is_empty() {
-            match serde_json::from_slice::<Manifest>(&manifest_bytes) {
-                Err(e) => issues.push(VerificationIssue {
-                    kind: "manifest_invalid".into(),
-                    path: MANIFEST_FILE.into(),
-                    detail: format!("cannot parse manifest: {e}"),
-                }),
-                Ok(manifest) => {
-                    if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
-                        issues.push(VerificationIssue {
-                            kind: "manifest_invalid".into(),
-                            path: MANIFEST_FILE.into(),
-                            detail: format!(
-                                "unsupported manifest schema_version {}",
-                                manifest.schema_version
-                            ),
-                        });
-                    }
-                    if manifest.algorithm != "sha256" {
-                        issues.push(VerificationIssue {
-                            kind: "manifest_invalid".into(),
-                            path: MANIFEST_FILE.into(),
-                            detail: format!(
-                                "unsupported manifest algorithm {}",
-                                manifest.algorithm
-                            ),
-                        });
-                    }
-                    let mut expected: BTreeMap<String, FileRecord> = BTreeMap::new();
-                    for rec in &manifest.files {
-                        expected.insert(rec.path.clone(), rec.clone());
-                    }
-                    files_expected = expected.len();
-                    let mut present: BTreeMap<String, (u64, String)> = BTreeMap::new();
-                    for f in &walked.files {
-                        if is_metadata_file(&f.rel, metadata_prefix) {
-                            continue;
+            if !manifest_bytes.is_empty() {
+                match serde_json::from_slice::<Manifest>(&manifest_bytes) {
+                    Err(e) => issues.push(VerificationIssue {
+                        kind: "manifest_invalid".into(),
+                        path: MANIFEST_FILE.into(),
+                        detail: format!("cannot parse manifest: {e}"),
+                    }),
+                    Ok(manifest) => {
+                        if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
+                            issues.push(VerificationIssue {
+                                kind: "manifest_invalid".into(),
+                                path: MANIFEST_FILE.into(),
+                                detail: format!(
+                                    "unsupported manifest schema_version {}",
+                                    manifest.schema_version
+                                ),
+                            });
                         }
-                        let sha = match &f.sha256 {
-                            Some(h) => h.clone(),
-                            None => match sha256_file(&f.abs) {
-                                Ok((h, _)) => h,
-                                Err(e) => {
+                        if manifest.algorithm != "sha256" {
+                            issues.push(VerificationIssue {
+                                kind: "manifest_invalid".into(),
+                                path: MANIFEST_FILE.into(),
+                                detail: format!(
+                                    "unsupported manifest algorithm {}",
+                                    manifest.algorithm
+                                ),
+                            });
+                        }
+                        let mut expected: BTreeMap<String, FileRecord> = BTreeMap::new();
+                        for rec in &manifest.files {
+                            expected.insert(rec.path.clone(), rec.clone());
+                        }
+                        files_expected = expected.len();
+                        let mut present: BTreeMap<String, (u64, String)> = BTreeMap::new();
+                        for f in &walked.files {
+                            if is_metadata_file(&f.rel, metadata_prefix) {
+                                continue;
+                            }
+                            let sha = match &f.sha256 {
+                                Some(h) => h.clone(),
+                                None => match sha256_file(&f.abs) {
+                                    Ok((h, _)) => h,
+                                    Err(e) => {
+                                        issues.push(VerificationIssue {
+                                            kind: "missing".into(),
+                                            path: f.rel.clone(),
+                                            detail: format!("unreadable file: {e}"),
+                                        });
+                                        continue;
+                                    }
+                                },
+                            };
+                            present.insert(f.rel.clone(), (f.size, sha));
+                        }
+                        for (path, rec) in &expected {
+                            match present.get(path) {
+                                None => {
+                                    files_missing += 1;
                                     issues.push(VerificationIssue {
                                         kind: "missing".into(),
-                                        path: f.rel.clone(),
-                                        detail: format!("unreadable file: {e}"),
-                                    });
-                                    continue;
-                                }
-                            },
-                        };
-                        present.insert(f.rel.clone(), (f.size, sha));
-                    }
-                    for (path, rec) in &expected {
-                        match present.get(path) {
-                            None => {
-                                files_missing += 1;
-                                issues.push(VerificationIssue {
-                                    kind: "missing".into(),
-                                    path: path.clone(),
-                                    detail: "file listed in manifest is missing from artifact"
-                                        .into(),
-                                });
-                            }
-                            Some((size, sha)) => {
-                                if *size != rec.size || *sha != rec.sha256 {
-                                    files_modified += 1;
-                                    issues.push(VerificationIssue {
-                                        kind: "modified".into(),
                                         path: path.clone(),
-                                        detail: format!(
+                                        detail: "file listed in manifest is missing from artifact"
+                                            .into(),
+                                    });
+                                }
+                                Some((size, sha)) => {
+                                    if *size != rec.size || *sha != rec.sha256 {
+                                        files_modified += 1;
+                                        issues.push(VerificationIssue {
+                                            kind: "modified".into(),
+                                            path: path.clone(),
+                                            detail: format!(
                                             "expected sha256 {} ({} bytes), found {} ({} bytes)",
                                             rec.sha256, rec.size, sha, size
                                         ),
-                                    });
-                                } else {
-                                    files_verified += 1;
-                                }
-                            }
-                        }
-                    }
-                    for path in present.keys() {
-                        if !expected.contains_key(path) {
-                            files_unexpected += 1;
-                            issues.push(VerificationIssue {
-                                kind: "unexpected".into(),
-                                path: path.clone(),
-                                detail: "file is not listed in the manifest".into(),
-                            });
-                        }
-                    }
-                    manifest_ok = issues.iter().all(|i| i.kind != "manifest_invalid");
-                    if manifest_ok {
-                        // Signature verification.
-                        let mut trusted_load_failed = false;
-                        let trusted = match public_key_spec {
-                            Some(spec) => match load_public_key(spec) {
-                                Ok(k) => Some(k),
-                                Err(e) => {
-                                    trusted_load_failed = true;
-                                    issues.push(VerificationIssue {
-                                        kind: "signature_invalid".into(),
-                                        path: SIGNATURE_FILE.into(),
-                                        detail: format!("cannot load trusted public key: {e}"),
-                                    });
-                                    signature_trusted = Some(false);
-                                    None
-                                }
-                            },
-                            None => None,
-                        };
-                        if sig_path.is_file() {
-                            signature_present = true;
-                            match fs::read_to_string(&sig_path)
-                                .map_err(|e| format!("read signature: {e}"))
-                                .and_then(|t| {
-                                    serde_json::from_str::<SignatureEnvelope>(&t)
-                                        .map_err(|e| format!("parse signature: {e}"))
-                                }) {
-                                Err(e) => {
-                                    signature_ok = Some(false);
-                                    issues.push(VerificationIssue {
-                                        kind: "signature_invalid".into(),
-                                        path: SIGNATURE_FILE.into(),
-                                        detail: e,
-                                    });
-                                }
-                                Ok(env) => {
-                                    let canonical = canonical_manifest_bytes(&manifest)
-                                        .map_err(|e| format!("canonical manifest: {e}"))?;
-                                    // Verify against the canonical manifest bytes as signed.
-                                    match verify_manifest_bytes(&canonical, &env, trusted.as_ref())
-                                    {
-                                        Ok(()) => {
-                                            signature_ok = Some(true);
-                                            if trusted.is_some() {
-                                                signature_trusted = Some(true);
-                                            } else if !trusted_load_failed {
-                                                signature_trusted = None;
-                                                notes.push("Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust.".into());
-                                            }
-                                        }
-                                        Err(e) => {
-                                            signature_ok = Some(false);
-                                            issues.push(VerificationIssue {
-                                                kind: "signature_invalid".into(),
-                                                path: SIGNATURE_FILE.into(),
-                                                detail: e,
-                                            });
-                                        }
+                                        });
+                                    } else {
+                                        files_verified += 1;
                                     }
                                 }
                             }
-                        } else {
-                            if require_signature {
+                        }
+                        for path in present.keys() {
+                            if !expected.contains_key(path) {
+                                files_unexpected += 1;
                                 issues.push(VerificationIssue {
+                                    kind: "unexpected".into(),
+                                    path: path.clone(),
+                                    detail: "file is not listed in the manifest".into(),
+                                });
+                            }
+                        }
+                        manifest_ok = issues.iter().all(|i| i.kind != "manifest_invalid");
+                        if manifest_ok {
+                            // Signature verification.
+                            let mut trusted_load_failed = false;
+                            let trusted = match public_key_spec {
+                                Some(spec) => match load_public_key(spec) {
+                                    Ok(k) => Some(k),
+                                    Err(e) => {
+                                        trusted_load_failed = true;
+                                        issues.push(VerificationIssue {
+                                            kind: "signature_invalid".into(),
+                                            path: SIGNATURE_FILE.into(),
+                                            detail: format!("cannot load trusted public key: {e}"),
+                                        });
+                                        signature_trusted = Some(false);
+                                        None
+                                    }
+                                },
+                                None => None,
+                            };
+                            if sig_path.is_file() {
+                                signature_present = true;
+                                match read_regular_bounded(
+                                    &sig_path,
+                                    MAX_SIGNATURE_BYTES,
+                                    "signature",
+                                )
+                                .and_then(|bytes| {
+                                    serde_json::from_slice::<SignatureEnvelope>(&bytes)
+                                        .map_err(|e| format!("parse signature: {e}"))
+                                }) {
+                                    Err(e) => {
+                                        signature_ok = Some(false);
+                                        issues.push(VerificationIssue {
+                                            kind: "signature_invalid".into(),
+                                            path: SIGNATURE_FILE.into(),
+                                            detail: e,
+                                        });
+                                    }
+                                    Ok(env) => {
+                                        let canonical = canonical_manifest_bytes(&manifest)
+                                            .map_err(|e| format!("canonical manifest: {e}"))?;
+                                        // Verify against the canonical manifest bytes as signed.
+                                        match verify_manifest_bytes(
+                                            &canonical,
+                                            &env,
+                                            trusted.as_ref(),
+                                        ) {
+                                            Ok(()) => {
+                                                signature_ok = Some(true);
+                                                if trusted.is_some() {
+                                                    signature_trusted = Some(true);
+                                                } else if !trusted_load_failed {
+                                                    signature_trusted = None;
+                                                    notes.push("Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust.".into());
+                                                }
+                                            }
+                                            Err(e) => {
+                                                signature_ok = Some(false);
+                                                issues.push(VerificationIssue {
+                                                    kind: "signature_invalid".into(),
+                                                    path: SIGNATURE_FILE.into(),
+                                                    detail: e,
+                                                });
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                if require_signature {
+                                    issues.push(VerificationIssue {
                                     kind: "unsigned".into(),
                                     path: SIGNATURE_FILE.into(),
                                     detail: "policy requires a signed manifest but no signature file was found".into(),
                                 });
-                            } else {
-                                notes.push("Manifest is unsigned; integrity only (no authenticity). Use protect --sign-key to sign.".into());
+                                } else {
+                                    notes.push("Manifest is unsigned; integrity only (no authenticity). Use protect --sign-key to sign.".into());
+                                }
                             }
                         }
                     }

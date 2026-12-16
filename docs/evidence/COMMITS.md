@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-8 of 12 commits carry a `Coding-Agent:` trailer.
+11 of 15 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `7903651` | 2026-12-16 | docs: add public roadmap and code of conduct | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `38c4ea3` | 2026-12-16 | docs: authorize releases and pushes from green-CI commits in agent rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `62bff4a` | 2026-12-16 | docs: record green CI, v0.1.0 release assets and final Nexus evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `372e901` | 2026-12-16 | fix: satisfy clippy needless_bool for non-Windows is_link_or_reparse | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d9c475c` | 2026-12-16 | ci: make release workflow idempotent on existing tag releases | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e91b291` | 2026-12-16 | docs: log second-wave verification session and refresh evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

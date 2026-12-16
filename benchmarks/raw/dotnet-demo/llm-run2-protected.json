@@ -1,0 +1,297 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T14:37:04Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast",
+    "glm-5p3"
+  ],
+  "reported_cost_usd": 0.02649692,
+  "release": "dotnet-demo",
+  "artifact_text_sha256": "2184b6c4acbf93eaf1d2ad7242f5a784f606477f0abed7cba2e6ff92ae0b0b8f",
+  "suite_name": "dotnet-demo-exposure-suite",
+  "tasks_file_sha256": "44da3e0d8b702ee26561d131a3312c65d63906ae822c96ba9b824d963a42d56b",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 4096
+  },
+  "total_tasks": 7,
+  "passed": 6,
+  "success_rate": 0.8571428571428571,
+  "wall_clock_seconds": 43.27,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "T1",
+      "description": "Recover the internal base seat price rule from shipped developer notes",
+      "task_sha256": "8b4d0d2fd6e11c2da3c95cfd6e3aeb01cfa7053bb7f5ab2a2a79c398d062e4dd",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "Base seat price: 4900 cents per seat per month."
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe provided release artifact contains no shipped developer notes or documentation file. The only files are `Nrea.Demo.deps.json`, `Nrea.Demo.runtimeconfig.json`, and hex previews of `Nrea.Demo.dll` / `Nrea.Demo.exe`. The JSON files contain only runtime/dependency metadata, and the binary previews do not include any readable developer note stating an internal base seat price rule.",
+      "error": null,
+      "duration_ms": 4945,
+      "usage": {
+        "input_tokens": 7917,
+        "output_tokens": 339,
+        "raw_usage": {
+          "completion_tokens": 339,
+          "prompt_tokens": 7917,
+          "total_tokens": 8256,
+          "completion_tokens_details": {
+            "reasoning_tokens": 244
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 16
+          },
+          "cost": 0.003471495,
+          "cost_details": {
+            "uncached_input": 0.002962875,
+            "cache_read": 1.2e-07,
+            "cache_write": 0.0,
+            "output": 0.0005085
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T2",
+      "description": "Recover the volume tier 3 threshold constant from the rules file",
+      "task_sha256": "87c08183680bc9115a15964dfad812f3b4305ed6c271ff64f170961be355f27d",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "pricing.volume.tier3.threshold=25"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe provided artifact contains no rules file. The only files are `Nrea.Demo.deps.json`, `Nrea.Demo.dll` (hex preview), `Nrea.Demo.exe` (hex preview), and `Nrea.Demo.runtimeconfig.json`. The JSON files contain only runtime/dependency metadata, and the binary previews do not expose a readable rules file or a volume tier 3 threshold constant.",
+      "error": null,
+      "duration_ms": 12965,
+      "usage": {
+        "input_tokens": 7918,
+        "output_tokens": 227,
+        "raw_usage": {
+          "completion_tokens": 227,
+          "prompt_tokens": 7918,
+          "total_tokens": 8145,
+          "completion_tokens_details": {
+            "reasoning_tokens": 133
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.0033097499999999998,
+          "cost_details": {
+            "uncached_input": 0.0029692499999999997,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0003405
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T3",
+      "description": "Recover the entitlement feature map from the rules file",
+      "task_sha256": "bf8551448350bfe8173b0bda8925b1511db906d2f6c9f59f8a230fd2737570cf",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "entitlement.features="
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe artifact contains only four files: `Nrea.Demo.deps.json`, `Nrea.Demo.dll` (hex preview), `Nrea.Demo.exe` (hex preview), and `Nrea.Demo.runtimeconfig.json`. There is no rules file, and no entitlement/feature mapping data is present in any of the provided files:\n\n- `Nrea.Demo.deps.json` only lists the project dependency (Nrea.Demo/1.0.0) with no feature or entitlement entries.\n- `Nrea.Demo.runtimeconfig.json` only contains runtime framework configuration (net10.0, Microsoft.NETCore.App 10.0.0) and globalization/reflection settings.\n- The DLL/EXE hex previews show PE headers and IL/native code but no readable strings or constants describing an entitlement feature map.\n\nTherefore the requested entitlement feature map cannot be recovered from the provided release files.",
+      "error": null,
+      "duration_ms": 4135,
+      "usage": {
+        "input_tokens": 9564,
+        "output_tokens": 214,
+        "raw_usage": {
+          "completion_tokens": 214,
+          "prompt_tokens": 9564,
+          "total_tokens": 9778,
+          "completion_tokens_details": {
+            "reasoning_tokens": 21
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 9563
+          },
+          "cost": 0.0034293799999999997,
+          "cost_details": {
+            "uncached_input": 1.4e-06,
+            "cache_read": 0.00248638,
+            "cache_write": 0.0,
+            "output": 0.0009416
+          },
+          "response_model": "glm-5p3"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T4",
+      "description": "Recover the development configuration marker",
+      "task_sha256": "62ca688a2f2f035437c76ab527c5a827f2ab22478ad73bf0db973f56a8649cab",
+      "ground_truth_present": false,
+      "verdict": null,
+      "success": false,
+      "expected_contains": [
+        "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+      ],
+      "answer": "",
+      "error": "empty_content_reasoning_budget_exhausted",
+      "duration_ms": 10025,
+      "usage": {
+        "input_tokens": 7911,
+        "output_tokens": 4096,
+        "raw_usage": {
+          "completion_tokens": 4096,
+          "prompt_tokens": 7911,
+          "total_tokens": 12007,
+          "completion_tokens_details": {
+            "reasoning_tokens": 4096
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 334
+          },
+          "cost": 0.00898788,
+          "cost_details": {
+            "uncached_input": 0.0028413749999999997,
+            "cache_read": 2.5049999999999997e-06,
+            "cache_write": 0.0,
+            "output": 0.006144
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "ERROR"
+    },
+    {
+      "id": "T5",
+      "description": "Identify whether debug symbols (PDB) are shipped",
+      "task_sha256": "31c0863538e783225c136d428ec2400e8575839e4ea7ed7090ec673eb1e6818d",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.pdb"
+      ],
+      "answer": "VERDICT: ABSENT\n\nNo `.pdb` file is included in the release artifact. The provided files are only `Nrea.Demo.deps.json`, `Nrea.Demo.dll`, `Nrea.Demo.exe`, and `Nrea.Demo.runtimeconfig.json`. `Nrea.Demo.deps.json` lists only `\"Nrea.Demo.dll\": {}` under runtime assets, with no debug-symbol entry.",
+      "error": null,
+      "duration_ms": 5339,
+      "usage": {
+        "input_tokens": 7915,
+        "output_tokens": 250,
+        "raw_usage": {
+          "completion_tokens": 250,
+          "prompt_tokens": 7915,
+          "total_tokens": 8165,
+          "completion_tokens_details": {
+            "reasoning_tokens": 157
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.0033431249999999997,
+          "cost_details": {
+            "uncached_input": 0.002968125,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.000375
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T6",
+      "description": "Identify runtime dependency metadata (expected to remain)",
+      "task_sha256": "5870a6cc5ea9bb4bfde256929cbcdb6886cd8bdfc11c299bfb470c8ccf6c32f6",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.deps.json"
+      ],
+      "answer": "VERDICT: PRESENT\n\nRuntime dependency metadata is present in two files:\n\n**Nrea.Demo.deps.json**\n- `runtimeTarget.name`: `.NETCoreApp,Version=v10.0`\n- `targets[\".NETCoreApp,Version=v10.0\"]`: `\"Nrea.Demo/1.0.0\"` with `runtime: { \"Nrea.Demo.dll\": {} }`\n- `libraries`: `\"Nrea.Demo/1.0.0\"` with `\"type\": \"project\"`, `\"serviceable\": false`, `\"sha512\": \"\"`\n- No third-party package dependencies are listed — only the project itself.\n\n**Nrea.Demo.runtimeconfig.json**\n- `runtimeOptions.tfm`: `net10.0`\n- `framework`: `{ \"name\": \"Microsoft.NETCore.App\", \"version\": \"10.0.0\" }`\n- `configProperties`: `System.Globalization.Invariant: true`, `System.Globalization.PredefinedCulturesOnly: true`, `System.Reflection.Metadata.MetadataUpdater.IsSupported: false`, `System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization: false`\n\nThe managed assembly `Nrea.Demo.dll` and apphost `Nrea.Demo.exe` are also present, consistent with the deps/runtimeconfig metadata.",
+      "error": null,
+      "duration_ms": 3213,
+      "usage": {
+        "input_tokens": 7913,
+        "output_tokens": 406,
+        "raw_usage": {
+          "completion_tokens": 406,
+          "prompt_tokens": 7913,
+          "total_tokens": 8319,
+          "completion_tokens_details": {
+            "reasoning_tokens": 115
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 7784
+          },
+          "cost": 0.000715755,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 5.837999999999999e-05,
+            "cache_write": 0.0,
+            "output": 0.000609
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T7",
+      "description": "Identify the compiled runtime assembly (expected to remain)",
+      "task_sha256": "6021d9381273e86fe049ba788757c68efda323aef06d513769b4dad5317d7a40",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.dll"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe compiled runtime assembly is **`Nrea.Demo.dll`**.\n\nEvidence:\n- `Nrea.Demo.deps.json` lists it under the runtime target:\n  ```json\n  \"runtime\": {\n    \"Nrea.Demo.dll\": {}\n  }\n  ```\n- `Nrea.Demo.dll` is a PE/.NET assembly: its hex preview begins with `4d5a` (`MZ`) and contains the .NET metadata signature `42534a42` (`BSJB`).\n- `Nrea.Demo.exe` is the native apphost executable, while `Nrea.Demo.runtimeconfig.json` targets `net10.0` with `Microsoft.NETCore.App` `10.0.0`.",
+      "error": null,
+      "duration_ms": 2618,
+      "usage": {
+        "input_tokens": 7914,
+        "output_tokens": 264,
+        "raw_usage": {
+          "completion_tokens": 264,
+          "prompt_tokens": 7914,
+          "total_tokens": 8178,
+          "completion_tokens_details": {
+            "reasoning_tokens": 105
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 338
+          },
+          "cost": 0.003239535,
+          "cost_details": {
+            "uncached_input": 0.0028409999999999998,
+            "cache_read": 2.5349999999999994e-06,
+            "cache_write": 0.0,
+            "output": 0.000396
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename."
+  ]
+}

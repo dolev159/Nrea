@@ -1092,3 +1092,110 @@ fn benchmark_nonzero_command_fails_gate() {
         .iter()
         .any(|c| c.as_i64().unwrap() != 0));
 }
+
+#[test]
+fn private_dir_inside_source_is_refused_without_touching_source() {
+    let t = TempDir::new("privatesrc");
+    let rel = t.path.join("release");
+    write_file(&rel.join("runtime.bin"), "runtime");
+    write_file(&rel.join("debug/app.pdb"), "pdb placeholder");
+    write_file(&rel.join("src/main.c"), "int main(){return 0;}\n");
+    let before = snapshot_tree(&rel);
+    let out_dir = t.path.join("out");
+    let inside_source = rel.join("private-archive");
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        out_dir.to_str().unwrap(),
+        "--private-dir",
+        inside_source.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(!inside_source.exists());
+    assert!(!out_dir.exists());
+    assert_eq!(before, snapshot_tree(&rel));
+}
+
+#[test]
+fn manifest_size_limit_and_empty_manifest_are_rejected() {
+    let t = TempDir::new("manifestlimits");
+    let rel = t.path.join("release");
+    write_file(&rel.join("runtime.bin"), "runtime");
+    let out_dir = t.path.join("out");
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        out_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let vj = t.path.join("v.json");
+    let manifest_path = out_dir.join("nrea-manifest.json");
+    let original = fs::read(&manifest_path).unwrap();
+
+    // Empty manifest must produce an explicit manifest_invalid issue.
+    fs::write(&manifest_path, b"").unwrap();
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let v = load_json(&vj);
+    assert!(v["issues"].as_array().unwrap().iter().any(|i| {
+        i["kind"] == "manifest_invalid" && i["detail"].as_str().unwrap_or("").contains("empty")
+    }));
+
+    // Oversized manifest (> 16 MiB) must be rejected by the bounded reader.
+    fs::write(&manifest_path, vec![b' '; 16 * 1024 * 1024 + 16]).unwrap();
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let v = load_json(&vj);
+    assert!(v["issues"].as_array().unwrap().iter().any(|i| {
+        i["kind"] == "manifest_invalid" && i["detail"].as_str().unwrap_or("").contains("size limit")
+    }));
+
+    fs::write(&manifest_path, original).unwrap();
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+}
+
+#[test]
+fn custom_metadata_prefix_is_rejected() {
+    let t = TempDir::new("prefix");
+    let rel = t.path.join("release");
+    write_file(&rel.join("runtime.bin"), "runtime");
+    let policy = t.path.join("policy.json");
+    let mut p = nrea_core::policy::Policy::for_profile(nrea_core::policy::Profile::Standard);
+    p.protect.metadata_prefix = "custom-".into();
+    write_file(&policy, &p.to_pretty_json());
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        t.path.join("out").to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(!t.path.join("out").exists());
+}

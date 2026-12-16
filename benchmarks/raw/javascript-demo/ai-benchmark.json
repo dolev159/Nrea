@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T14:06:39Z",
+  "generated_utc": "2026-12-16T14:48:15Z",
   "suite_name": "javascript-demo-exposure-suite",
   "tasks_file_sha256": "39d0382e17ad57133c950adc2534a91373245fc6d2454782cccc6fe513c7d699",
   "baseline_label": "javascript-demo",

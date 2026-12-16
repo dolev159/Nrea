@@ -830,7 +830,14 @@ fn compare_benchmark_ai_sbom_doctor_init_report() {
     let br = load_json(&bench_json);
     assert_eq!(br["functional"]["passed"], 2);
     assert_eq!(br["functional"]["measurement"], "MEASURED");
-    assert_eq!(br["memory_measurement"], "NOT MEASURED");
+    if br["memory_peak_kb"].is_number() {
+        assert!(br["memory_measurement"]
+            .as_str()
+            .unwrap()
+            .starts_with("MEASURED"));
+    } else {
+        assert_eq!(br["memory_measurement"], "NOT MEASURED");
+    }
 
     // AI Shield tasks + benchmark + scan
     let tasks_path = t.path.join("tasks.json");
