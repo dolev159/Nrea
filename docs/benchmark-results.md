@@ -350,6 +350,27 @@ integration tests. Raw `benchmarks/raw/godot-demo/`, docs `docs/godot-auditing.m
 tested with real Godot editor/export output; no PCK decryption/rewriting; `NREA-SEC-004` JSON-quoted
 key syntax gap noted in docs.
 
+### Tauri v2 release auditing (Experimental, MEASURED on synthetic fixtures)
+
+`integrations/tauri/scan-tauri.mjs` (Node stdlib bounded config/capabilities/frontend scanner,
+16 adapter + 6 fixture tests) on `fixtures/tauri-demo`: insecure fixture (18 files, 5,808 bytes,
+2 configs, 1 capability) 35 findings (1 critical, 16 high, 8 medium, 6 low, 4 info; exit 1 at
+`--fail-on high`); hardened fixture (5 files, 2,527 bytes) 0 findings (exit 0); core `nrea scan`
+on temp copies insecure 10 findings (5 high, 3 medium, 2 low) vs hardened 1 low (missing manifest).
+Raw `benchmarks/raw/tauri-demo/`, docs `docs/tauri-auditing.md`. Honest: static/config heuristics
+only; no real Tauri CLI/runtime build tested; no updater-signature verification; no rewriting.
+
+### Unity IL2CPP metadata auditing (Experimental, MEASURED on synthetic fixtures)
+
+`integrations/unity/scan-il2cpp.mjs` (Node stdlib bounded `global-metadata.dat` parser versions
+27/29/31; 20 adapter + 5 fixture tests) on `fixtures/unity-demo/il2cpp/` (13 synthetic files,
+2,669 bytes): clean fixture 3 info findings (`NREA-IL2CPP-001/002/003`, exit 0 at high); exposed
+fixture 5 findings (1 high `005`, 1 medium `006`, 3 info, exit 1); corrupt/unsupported-version
+temp files fail closed (`NREA-IL2CPP-004` high, 3/3). Raw
+`benchmarks/raw/unity-demo-il2cpp-audit/`, docs `docs/unity-il2cpp-auditing.md`. Honest: synthetic
+fixture only; metadata magic verified `0xFAB11BAF`; no real IL2CPP build inspected; no
+disassembly/decompilation/decryption or rewriting; IL2CPP metadata is readable by design.
+
 ### Unity AssetBundle (UnityFS) auditing (Experimental, MEASURED on synthetic fixture)
 
 `integrations/unity/scan-unityfs.mjs` (Node stdlib bounded header/blocks-info metadata parser;
@@ -461,9 +482,21 @@ protection signal. Total cost $0.17060089. Raw `benchmarks/raw/java-reconstructi
 `docs/java-reconstruction.md`. Honest: `javap` is not a full decompiler; no Java obfuscator/R8
 tested; single model route; small synthetic fixture.
 
+### Higher-budget Java reconstruction sweep (MEASURED, Nexus Auto)
+
+Follow-up at `--max-tokens 32768` on the Java source and `javap` artifacts (3 runs each, 6 new
+runs): **18/18 tasks and 84/84 cases passed** with `failure_class=none`; F3 `licenseFingerprint`
+passed 6/6 runs (24/24 cases, exact hex) using 17,898–27,682 output/reasoning tokens, proving the
+16,384-token F3 failures were budget-limited, not semantic. Source 9/9 tasks (42/42 cases, CI
+[0.6637, 1.0000] tasks, $0.10716232); javap 9/9 tasks (42/42 cases, same CI, $0.12908752); total
+cost **$0.23624984** (under $0.60 cap; 65,536 not run). 2 javap F1 calls observed model `glm-5p3`,
+the other 16 `deepseek-v4p1-flash-1214-ultrafast`. Raw
+`benchmarks/raw/higher-budget-sweep/`, docs `docs/higher-budget-sweep.md`. Honest: budget changes
+the result; `javap` is not a full decompiler; single/few model routes; small synthetic fixture.
+
 ### Statistical AI Shield reporting (MEASURED)
 
-`scripts/summarize-ai-runs.py` (stdlib-only; 13 tests + 27 harness tests) reports task/case
+`scripts/summarize-ai-runs.py` (stdlib-only; 14 tests + 27 harness tests) reports task/case
 denominators, failure classes, costs and exact Clopper-Pearson confidence intervals. Verified
 examples: `0/12` two-sided 95% CI `[0.000000, 0.264648]`, one-sided 95% upper `0.220922`; `12/12`
 one-sided lower `0.779078`; `0/298` upper `0.010002`; `0/299` upper `0.009969`; required

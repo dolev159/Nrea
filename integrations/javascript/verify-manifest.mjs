@@ -14,9 +14,12 @@
 
 import { createHash, createPublicKey, verify as cryptoVerify } from "node:crypto";
 import {
+  closeSync,
   existsSync,
   lstatSync,
+  openSync,
   readFileSync,
+  readSync,
   readdirSync,
   realpathSync,
   statSync
@@ -35,6 +38,12 @@ const HEX128 = /^[0-9a-f]{128}$/i;
 const SHA256_LOWER = /^[0-9a-f]{64}$/;
 const MAX_JSON_DEPTH = 64;
 const MAX_PATH_LENGTH = 4096;
+const MAX_MANIFEST_BYTES = 16 * 1024 * 1024;
+const MAX_SIGNATURE_BYTES = 64 * 1024;
+const MAX_FILES = 100000;
+const MAX_ISSUES = 10000;
+const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 16 * 1024 * 1024 * 1024;
 
 const USAGE = `Usage: node verify-manifest.mjs <artifact-dir> [options]
 
@@ -53,6 +62,29 @@ export function isMetadataFile(relPath) {
 
 function sha256Hex(data) {
   return createHash("sha256").update(data).digest("hex");
+}
+
+export function hashFileBounded(abs, maxBytes) {
+  const st = lstatSync(abs);
+  if (st.isSymbolicLink()) throw new Error("refusing symlink");
+  if (!st.isFile()) throw new Error("not a regular file");
+  if (st.size > maxBytes) throw new Error(`file exceeds ${maxBytes}-byte bound`);
+  const fd = openSync(abs, "r");
+  try {
+    const hash = createHash("sha256");
+    const buf = Buffer.allocUnsafe(1024 * 1024);
+    let total = 0;
+    for (;;) {
+      const n = readSync(fd, buf, 0, buf.length, null);
+      if (n === 0) break;
+      total += n;
+      if (total > maxBytes) throw new Error(`file exceeds ${maxBytes}-byte bound`);
+      hash.update(buf.subarray(0, n));
+    }
+    return { size: total, sha256: hash.digest("hex") };
+  } finally {
+    closeSync(fd);
+  }
 }
 
 class JsonNumber {
@@ -466,6 +498,12 @@ function parseManifest(manifestBytes, issues) {
     issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest files must be an array"));
     return null;
   }
+  if (filesRaw.length > MAX_FILES) {
+    issues.push(
+      makeIssue("manifest_invalid", MANIFEST_FILE, `manifest lists more than ${MAX_FILES} files`)
+    );
+    return null;
+  }
   const seen = new Set();
   const files = [];
   for (let i = 0; i < filesRaw.length; i += 1) {
@@ -545,18 +583,17 @@ function walkFiles(root) {
       if (entry.isDirectory()) {
         if (entry.name === ".git" && !relPrefix) continue;
         visit(abs, rel);
-      } else if (entry.isFile() || entry.isSymbolicLink()) {
-        let st;
+      } else if (entry.isSymbolicLink()) {
+        // Refuse to follow symlinks; only regular files under the artifact root are verified.
+        continue;
+      } else if (entry.isFile()) {
         try {
-          st = lstatSync(abs);
-          if (st.isSymbolicLink()) {
-            // Only include symlinks that resolve to regular files.
-            if (!statSync(abs).isFile()) continue;
-          }
+          if (lstatSync(abs).isSymbolicLink()) continue;
         } catch {
           continue;
         }
         if (isMetadataFile(rel)) continue;
+        if (out.length >= MAX_FILES) throw new Error(`artifact contains more than ${MAX_FILES} files`);
         out.push(rel);
       }
     }
@@ -589,6 +626,13 @@ export function verifyArtifact(artifactDir, opts = {}) {
 
   const requireSignature = Boolean(opts.requireSignature);
   const issues = [];
+  const rawIssuePush = issues.push.bind(issues);
+  Object.defineProperty(issues, "push", {
+    value: (item) => {
+      if (issues.length < MAX_ISSUES) rawIssuePush(item);
+    },
+    enumerable: false
+  });
   const notes = [];
   let filesExpected = 0;
   let filesVerified = 0;
@@ -608,8 +652,16 @@ export function verifyArtifact(artifactDir, opts = {}) {
   let manifest = null;
   let canonicalBytes = null;
 
-  if (!existsSync(manifestPath) || !statSync(manifestPath).isFile()) {
-    issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest file is missing"));
+  let manifestLstat = null;
+  try {
+    manifestLstat = lstatSync(manifestPath);
+  } catch {
+    manifestLstat = null;
+  }
+  if (!manifestLstat || manifestLstat.isSymbolicLink() || !manifestLstat.isFile()) {
+    issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest file is missing or not a regular file"));
+  } else if (manifestLstat.size > MAX_MANIFEST_BYTES) {
+    issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `manifest exceeds ${MAX_MANIFEST_BYTES} bytes`));
   } else {
     manifestPresent = true;
     try {
@@ -651,16 +703,22 @@ export function verifyArtifact(artifactDir, opts = {}) {
     } catch (e) {
       issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `cannot walk artifact: ${e.message}`));
     }
+    let totalBytes = 0;
     for (const rel of walked) {
       const abs = path.join(root, ...rel.split("/"));
-      let data;
+      let actual;
       try {
-        data = readFileSync(abs);
+        actual = hashFileBounded(abs, MAX_FILE_BYTES);
       } catch (e) {
         issues.push(makeIssue("missing", rel, `unreadable file: ${e.message}`));
         continue;
       }
-      present.set(rel, { size: data.length, sha256: sha256Hex(data) });
+      totalBytes += actual.size;
+      if (totalBytes > MAX_TOTAL_BYTES) {
+        issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `artifact exceeds ${MAX_TOTAL_BYTES} total bytes`));
+        break;
+      }
+      present.set(rel, actual);
     }
 
     for (const [rel, rec] of expected) {
@@ -706,7 +764,13 @@ export function verifyArtifact(artifactDir, opts = {}) {
     }
   }
 
-  if (existsSync(sigPath) && statSync(sigPath).isFile()) {
+  let sigLstat = null;
+  try {
+    sigLstat = lstatSync(sigPath);
+  } catch {
+    sigLstat = null;
+  }
+  if (sigLstat && !sigLstat.isSymbolicLink() && sigLstat.isFile()) {
     signaturePresent = true;
     const fail = (detail) => {
       signatureOk = false;
@@ -722,6 +786,9 @@ export function verifyArtifact(artifactDir, opts = {}) {
       let env = null;
       let parseError = null;
       try {
+        if (sigLstat.size > MAX_SIGNATURE_BYTES) {
+          throw new Error(`signature exceeds ${MAX_SIGNATURE_BYTES} bytes`);
+        }
         env = parseJsonStrict(readFileSync(sigPath));
       } catch (e) {
         parseError = e;

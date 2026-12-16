@@ -71,7 +71,10 @@ the full preparation without modifying the fixture:
    therefore derived by the probe against the same released `app.jar`.
 
 4. Writes the two analysis artifact directories (analysis text only; no
-   provenance or expected values inside them) and provenance/metrics:
+   provenance files) and provenance/metrics. Note that the artifacts naturally contain
+   fixture self-test literals that are present in the real JAR/source (for example `48804`
+   in `Main.java`/`javap.txt` and self-test entitlement booleans); the task suite adds
+   extra non-self-test cases to reduce shortcutting (see limitations below):
 
    - `benchmarks/raw/java-reconstruction/source/` — `PricingEngine.java`,
      `Entitlements.java`, `Main.java`.

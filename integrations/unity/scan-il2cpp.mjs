@@ -1,0 +1,1502 @@
+#!/usr/bin/env node
+// NREA optional Unity IL2CPP metadata auditing adapter (experimental).
+//
+// Scans a Unity IL2CPP release directory (or a single global-metadata.dat) and
+// reports bounded, metadata-only facts about global-metadata.dat and the player
+// layout. Nothing is extracted, decompiled, disassembled, executed or rewritten,
+// and no native binary (GameAssembly*/UnityPlayer*/UnityFramework) is opened or
+// parsed.
+//
+// Format facts were derived from public documentation and public format
+// descriptions (no third-party code is vendored or imported):
+// - Perfare/Il2CppDumper, Il2CppDumper/Il2Cpp/Metadata.cs and MetadataClass.cs:
+//   https://github.com/Perfare/Il2CppDumper
+// - djkaty/Il2CppInspector, Il2CppInspector.Common/IL2CPP/Il2CppConstants.cs
+//   (MetadataSignature = 0xFAB11BAF) and Metadata.cs:
+//   https://github.com/djkaty/Il2CppInspector
+// - Unity Manual, "IL2CPP scripting back end" (Unity 6):
+//   https://docs.unity3d.com/6000.0/Documentation/Manual/il2cpp.html
+//
+// NOTE ON MAGIC: public format sources (Il2CppDumper Metadata.cs and
+// Il2CppInspector Il2CppConstants.cs, accessed 2026-12-16) both use the
+// little-endian header sanity/magic value 0xFAB11BAF (bytes AF 1B B1 FA) for
+// global-metadata.dat, not 0xAF1B88CA. This adapter verifies 0xFAB11BAF.
+//
+// Supported global-metadata.dat versions: 27, 29 and 31 only. Those versions
+// share a 64-word (256-byte) header layout; field offsets/sizes differ in
+// meaning around the attribute and runtime tables, but the header word count is
+// identical. Older/newer versions (for example 24, 30, 32+) are unsupported and
+// fail closed (NREA-IL2CPP-004), never silently clean. Metadata with a missing
+// magic (which may be corrupt, truncated or modified/encrypted by third-party
+// tooling) also fails closed; no decryption is attempted.
+//
+// Bounds: metadata files larger than --max-metadata-bytes (default 512 MiB) are
+// not hashed or opened. Only the 256-byte header, a bounded string table
+// (--max-string-table-bytes, default 4 MiB), a bounded string-literal table and
+// bounded string-literal data (4 MiB each) and a bounded image-definition table
+// (--max-images) are read. Other definition tables are bounds-checked from the
+// header but not parsed. Directory traversal is bounded by --max-search-depth
+// and --max-entries-visited. Exceeding a bound fails closed (NREA-IL2CPP-004 or
+// NREA-IL2CPP-008).
+//
+// Privacy: reports contain relative, sanitized paths only. String-table samples
+// are limited to identifier-like names; string-literal samples are capped,
+// truncated and redacted when they look path-like, email-like or secret-like.
+// The sample redaction is a best-effort heuristic, not a secret scanner.
+//
+// Usage:
+//   node integrations/unity/scan-il2cpp.mjs <dir|global-metadata.dat> [options]
+//
+// Exit codes: 0 pass, 1 findings at/above threshold, 2 usage or IO error.
+
+import { createHash } from "node:crypto";
+import {
+  closeSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readSync,
+  readdirSync,
+  statSync,
+  writeFileSync
+} from "node:fs";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+const ADAPTER_NAME = "nrea-unity-il2cpp-adapter";
+const ADAPTER_VERSION = "0.1.0";
+const DEFAULT_FAIL_ON = "high";
+
+export const IL2CPP_METADATA_MAGIC = 0xfab11baf;
+export const SUPPORTED_METADATA_VERSIONS = Object.freeze([27, 29, 31]);
+export const METADATA_HEADER_SIZE = 256;
+export const IMAGE_DEFINITION_SIZE = 40;
+export const STRING_LITERAL_ENTRY_SIZE = 8;
+
+export const DEFAULT_LIMITS = Object.freeze({
+  maxMetadataFiles: 8,
+  maxSearchDepth: 8,
+  maxEntriesVisited: 50000,
+  maxMetadataBytes: 512 * 1024 * 1024,
+  maxStringTableBytes: 4 * 1024 * 1024,
+  maxStringLiteralTableBytes: 4 * 1024 * 1024,
+  maxStringLiteralDataBytes: 4 * 1024 * 1024,
+  maxStringLiterals: 100000,
+  maxImages: 4096,
+  maxReportedPaths: 16,
+  maxIdentifierSamples: 8,
+  maxLiteralSamples: 5,
+  maxSampleLength: 80,
+  maxLiteralReadBytes: 256
+});
+
+const SEVERITY_RANK = Object.freeze({ info: 0, low: 1, medium: 2, high: 3, critical: 4 });
+
+const USAGE = `Usage: node scan-il2cpp.mjs <dir|global-metadata.dat> [options]
+
+Options:
+  --json <file>                        Write the JSON report to this path
+  --fail-on <level>                    info | low | medium | high | critical | none (default: ${DEFAULT_FAIL_ON})
+  --max-metadata-files <n>             Maximum global-metadata.dat files scanned (default: ${DEFAULT_LIMITS.maxMetadataFiles})
+  --max-search-depth <n>               Directory recursion depth for discovery (default: ${DEFAULT_LIMITS.maxSearchDepth})
+  --max-entries-visited <n>            Maximum directory entries visited per walk (default: ${DEFAULT_LIMITS.maxEntriesVisited})
+  --max-metadata-bytes <n>             Maximum metadata file size in bytes before skipping (default: ${DEFAULT_LIMITS.maxMetadataBytes})
+  --max-string-table-bytes <n>         Maximum metadata string table bytes read (default: ${DEFAULT_LIMITS.maxStringTableBytes})
+  --max-string-literal-table-bytes <n> Maximum string-literal table bytes read (default: ${DEFAULT_LIMITS.maxStringLiteralTableBytes})
+  --max-string-literal-data-bytes <n>  Maximum string-literal data bytes declared/read (default: ${DEFAULT_LIMITS.maxStringLiteralDataBytes})
+  --max-string-literals <n>            Maximum string-literal entries parsed (default: ${DEFAULT_LIMITS.maxStringLiterals})
+  --max-images <n>                     Maximum image definitions parsed (default: ${DEFAULT_LIMITS.maxImages})
+  --max-reported-paths <n>             Maximum path samples listed per layout (default: ${DEFAULT_LIMITS.maxReportedPaths})
+  --max-identifier-samples <n>         Maximum identifier samples listed (default: ${DEFAULT_LIMITS.maxIdentifierSamples})
+  --max-literal-samples <n>            Maximum string-literal samples listed (default: ${DEFAULT_LIMITS.maxLiteralSamples})
+  -h, --help                           Show this help
+
+Exit codes: 0 pass, 1 findings at/above threshold, 2 usage or IO error.
+`;
+
+export class Il2CppMetadataError extends Error {
+  constructor(message, details = {}) {
+    super(message);
+    this.name = "Il2CppMetadataError";
+    this.details = details;
+  }
+}
+
+function toPosix(value) {
+  return String(value).split(path.sep).join("/");
+}
+
+export function normalizeEntry(raw) {
+  let value = String(raw).replace(/\\/g, "/");
+  value = value.replace(/^[A-Za-z]:/, "").replace(/[\x00-\x1f\x7f]/g, "?");
+  const segments = value
+    .split("/")
+    .filter((seg) => seg !== "" && seg !== "." && seg !== "..")
+    .map((seg) => seg.replace(/:/g, "_"));
+  return segments.length > 0 ? segments.join("/") : "unknown";
+}
+
+function sanitizeLabel(raw, maxLength = 160) {
+  const text = normalizeEntry(raw).replace(/\s+/g, " ").trim();
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, Math.max(1, maxLength - 3))}...`;
+}
+
+function sanitizeText(raw, maxLength = 200) {
+  const text = String(raw)
+    .replace(/[\x00-\x1f\x7f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > maxLength ? `${text.slice(0, Math.max(1, maxLength - 3))}...` : text;
+}
+
+function isSecretLike(text) {
+  if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text)) return true;
+  if (/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/.test(text)) return true;
+  if (/\b(?:sk|pk|rk|ghp|gho|ghu|ghs|ghr|xox[abprs])[_-][A-Za-z0-9_-]{8,}\b/i.test(text)) return true;
+  if (/\bBearer\s+[A-Za-z0-9._~+/-]{16,}\b/i.test(text)) return true;
+  if (/(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token|private[_-]?key|credential|connection[_-]?string)/i.test(text)) {
+    return true;
+  }
+  if (/[A-Za-z0-9+/=_-]{32,}/.test(text)) return true;
+  return false;
+}
+
+function isPathLike(text) {
+  if (/^[A-Za-z]:[\\/]/.test(text)) return true;
+  if (/^\\\\/.test(text)) return true;
+  if (/^(?:\/home\/|\/Users\/|\/root\/|\/tmp\/|\/var\/|\/etc\/|\/opt\/|~[\\/]|file:\/\/)/.test(text)) return true;
+  if (/(?:^|[\s"'=])(?:\/home\/|\/Users\/|\/root\/|[A-Za-z]:[\\/])/.test(text)) return true;
+  return false;
+}
+
+function isEmailLike(text) {
+  return /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/.test(text);
+}
+
+export function sanitizeLiteral(raw, maxLength = DEFAULT_LIMITS.maxSampleLength) {
+  const text = String(raw);
+  if (isPathLike(text)) return { value: "[redacted-path]", redacted: true, truncated: false };
+  if (isSecretLike(text)) return { value: "[redacted-secret-like]", redacted: true, truncated: false };
+  if (isEmailLike(text)) return { value: "[redacted-email]", redacted: true, truncated: false };
+  const clean = text
+    .replace(/[\x00-\x1f\x7f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (clean.length > maxLength) {
+    return {
+      value: `${clean.slice(0, Math.max(1, maxLength - 3))}...`,
+      redacted: false,
+      truncated: true
+    };
+  }
+  return { value: clean, redacted: false, truncated: false };
+}
+
+function isSafeIdentifier(text) {
+  if (typeof text !== "string" || text.length === 0 || text.length > 64) return false;
+  if (!/^[A-Za-z_][A-Za-z0-9_.+`]*$/.test(text)) return false;
+  if (isPathLike(text) || isSecretLike(text) || isEmailLike(text)) return false;
+  return true;
+}
+
+function sanitizeImageName(raw, maxLength = 96) {
+  if (typeof raw !== "string" || raw.length === 0) return "[empty-identifier]";
+  if (isPathLike(raw) || isSecretLike(raw) || isEmailLike(raw)) return "[redacted-identifier]";
+  if (!/^[A-Za-z0-9_][A-Za-z0-9_.+`-]*$/.test(raw)) return "[unprintable-identifier]";
+  return raw.length > maxLength ? `${raw.slice(0, maxLength - 3)}...` : raw;
+}
+
+function validateLimits(limits) {
+  const positive = [
+    "maxMetadataFiles",
+    "maxEntriesVisited",
+    "maxMetadataBytes",
+    "maxStringTableBytes",
+    "maxStringLiteralTableBytes",
+    "maxStringLiteralDataBytes",
+    "maxStringLiterals",
+    "maxImages",
+    "maxReportedPaths",
+    "maxIdentifierSamples",
+    "maxLiteralSamples",
+    "maxSampleLength",
+    "maxLiteralReadBytes"
+  ];
+  for (const key of positive) {
+    if (!Number.isInteger(limits[key]) || limits[key] <= 0) {
+      throw new Error(`limit ${key} must be a positive integer`);
+    }
+  }
+  if (!Number.isInteger(limits.maxSearchDepth) || limits.maxSearchDepth < 0) {
+    throw new Error("limit maxSearchDepth must be a non-negative integer");
+  }
+  if (limits.maxSearchDepth > 16) throw new Error("limit maxSearchDepth must be at most 16");
+  if (limits.maxMetadataFiles > 64) throw new Error("limit maxMetadataFiles must be at most 64");
+  if (limits.maxReportedPaths > 256) throw new Error("limit maxReportedPaths must be at most 256");
+  if (limits.maxIdentifierSamples > 64) throw new Error("limit maxIdentifierSamples must be at most 64");
+  if (limits.maxLiteralSamples > 64) throw new Error("limit maxLiteralSamples must be at most 64");
+  if (limits.maxSampleLength > 256) throw new Error("limit maxSampleLength must be at most 256");
+  if (limits.maxLiteralReadBytes > 1024) throw new Error("limit maxLiteralReadBytes must be at most 1024");
+  const maxSection = 64 * 1024 * 1024;
+  for (const key of ["maxStringTableBytes", "maxStringLiteralTableBytes", "maxStringLiteralDataBytes"]) {
+    if (limits[key] > maxSection) throw new Error(`limit ${key} must be at most ${maxSection}`);
+  }
+  if (limits.maxMetadataBytes > 2 * 1024 * 1024 * 1024) {
+    throw new Error("limit maxMetadataBytes must be at most 2147483648");
+  }
+}
+
+function readExact(fd, offset, length) {
+  if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 0) {
+    throw new Il2CppMetadataError("read range is invalid", { reason: "corrupt" });
+  }
+  if (length === 0) return Buffer.alloc(0);
+  const buf = Buffer.alloc(length);
+  let read = 0;
+  while (read < length) {
+    const n = readSync(fd, buf, read, length - read, offset + read);
+    if (n <= 0) break;
+    read += n;
+  }
+  if (read !== length) {
+    throw new Il2CppMetadataError("unexpected end of metadata file", { reason: "truncated" });
+  }
+  return buf;
+}
+
+// Header word pairs (offset word index, size word index) for versions 27, 29
+// and 31. Each supported version has a 64-word (256-byte) header.
+export function headerPairsForVersion(version) {
+  if (!SUPPORTED_METADATA_VERSIONS.includes(version)) return null;
+  const pairs = [
+    ["string_literal_table", 2, 3],
+    ["string_literal_data", 4, 5],
+    ["string_table", 6, 7],
+    ["events", 8, 9],
+    ["properties", 10, 11],
+    ["methods", 12, 13],
+    ["parameter_default_values", 14, 15],
+    ["field_default_values", 16, 17],
+    ["field_and_parameter_default_value_data", 18, 19],
+    ["field_marshaled_sizes", 20, 21],
+    ["parameters", 22, 23],
+    ["fields", 24, 25],
+    ["generic_parameters", 26, 27],
+    ["generic_parameter_constraints", 28, 29],
+    ["generic_containers", 30, 31],
+    ["nested_types", 32, 33],
+    ["interfaces", 34, 35],
+    ["vtable_methods", 36, 37],
+    ["interface_offsets", 38, 39],
+    ["type_definitions", 40, 41],
+    ["images", 42, 43],
+    ["assemblies", 44, 45],
+    ["field_refs", 46, 47],
+    ["referenced_assemblies", 48, 49]
+  ];
+  if (version === 27) {
+    pairs.push(
+      ["attributes_info", 50, 51],
+      ["attribute_types", 52, 53],
+      ["unresolved_virtual_call_parameter_types", 54, 55],
+      ["unresolved_virtual_call_parameter_ranges", 56, 57],
+      ["windows_runtime_type_names", 58, 59],
+      ["windows_runtime_strings", 60, 61],
+      ["exported_type_definitions", 62, 63]
+    );
+  } else {
+    pairs.push(
+      ["attribute_data", 50, 51],
+      ["attribute_data_ranges", 52, 53],
+      ["unresolved_virtual_call_parameter_types", 54, 55],
+      ["unresolved_virtual_call_parameter_ranges", 56, 57],
+      ["windows_runtime_type_names", 58, 59],
+      ["windows_runtime_strings", 60, 61],
+      ["exported_type_definitions", 62, 63]
+    );
+  }
+  return pairs.map(([name, offsetWord, sizeWord]) => ({ name, offsetWord, sizeWord }));
+}
+
+function decodeUtf8Strict(buf, message) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+  } catch {
+    throw new Il2CppMetadataError(message, { reason: "corrupt" });
+  }
+}
+
+// Exported for tests and fixture self-tests: parse the bounded header, string
+// table, string-literal table/data (bounded) and image definitions (bounded).
+// Throws Il2CppMetadataError on any structural problem (fail closed).
+export function readIl2CppMetadata(filePath, options = {}) {
+  const limits = { ...DEFAULT_LIMITS, ...(options.limits || {}) };
+  validateLimits(limits);
+  const abs = path.resolve(filePath);
+  let st;
+  try {
+    st = statSync(abs);
+  } catch {
+    throw new Il2CppMetadataError("metadata file could not be stat'ed", { reason: "io-error" });
+  }
+  if (!st.isFile()) {
+    throw new Il2CppMetadataError("metadata target is not a regular file", { reason: "io-error" });
+  }
+  if (st.size > limits.maxMetadataBytes) {
+    throw new Il2CppMetadataError(
+      `metadata size ${st.size} bytes exceeds maxMetadataBytes ${limits.maxMetadataBytes}; it was not opened or hashed`,
+      { reason: "bounds-exceeded", bytes: st.size }
+    );
+  }
+  if (st.size < 8) {
+    throw new Il2CppMetadataError(
+      `metadata file is too small (${st.size} bytes) to contain a magic value and version`,
+      { reason: "truncated", bytes: st.size }
+    );
+  }
+
+  let fd;
+  try {
+    fd = openSync(abs, "r");
+  } catch {
+    throw new Il2CppMetadataError("metadata file could not be opened", { reason: "io-error", bytes: st.size });
+  }
+
+  try {
+    const prefix = readExact(fd, 0, 8);
+    const magic = prefix.readUInt32LE(0);
+    const magicHex = `0x${magic.toString(16).padStart(8, "0")}`;
+    const version = prefix.readInt32LE(4);
+    if (magic !== IL2CPP_METADATA_MAGIC) {
+      throw new Il2CppMetadataError(
+        `metadata magic 0xFAB11BAF not found (observed ${magicHex}); file is corrupt, truncated, or modified/encrypted by non-standard tooling`,
+        { reason: "bad-magic", magic_hex: magicHex, metadata_version: version, bytes: st.size }
+      );
+    }
+    if (!SUPPORTED_METADATA_VERSIONS.includes(version)) {
+      throw new Il2CppMetadataError(
+        `unsupported metadata version ${version} (supported: ${SUPPORTED_METADATA_VERSIONS.join(", ")})`,
+        {
+          reason: "unsupported-version",
+          magic_hex: magicHex,
+          metadata_version: version,
+          supported_version: false,
+          bytes: st.size
+        }
+      );
+    }
+    if (st.size < METADATA_HEADER_SIZE) {
+      throw new Il2CppMetadataError(
+        `metadata file is truncated: ${st.size} bytes is smaller than the ${METADATA_HEADER_SIZE}-byte header for version ${version}`,
+        {
+          reason: "truncated",
+          magic_hex: magicHex,
+          metadata_version: version,
+          supported_version: true,
+          bytes: st.size
+        }
+      );
+    }
+
+    const headerBuf = readExact(fd, 0, METADATA_HEADER_SIZE);
+    const pairs = headerPairsForVersion(version);
+    const sections = {};
+    for (const pair of pairs) {
+      const offset = headerBuf.readUInt32LE(pair.offsetWord * 4);
+      const size = headerBuf.readInt32LE(pair.sizeWord * 4);
+      if (size < 0) {
+        throw new Il2CppMetadataError(
+          `metadata section ${pair.name} declares a negative size (${size})`,
+          {
+            reason: "corrupt",
+            magic_hex: magicHex,
+            metadata_version: version,
+            supported_version: true,
+            bytes: st.size
+          }
+        );
+      }
+      if (size > 0) {
+        if (offset < METADATA_HEADER_SIZE) {
+          throw new Il2CppMetadataError(
+            `metadata section ${pair.name} offset ${offset} overlaps the ${METADATA_HEADER_SIZE}-byte header`,
+            {
+              reason: "corrupt",
+              magic_hex: magicHex,
+              metadata_version: version,
+              supported_version: true,
+              bytes: st.size
+            }
+          );
+        }
+        if (!Number.isSafeInteger(offset + size) || offset + size > st.size) {
+          throw new Il2CppMetadataError(
+            `metadata section ${pair.name} range ${offset}+${size} extends beyond file size ${st.size} (truncated or corrupt)`,
+            {
+              reason: "truncated",
+              magic_hex: magicHex,
+              metadata_version: version,
+              supported_version: true,
+              bytes: st.size
+            }
+          );
+        }
+      } else if (offset > st.size) {
+        throw new Il2CppMetadataError(
+          `metadata section ${pair.name} offset ${offset} is beyond file size ${st.size}`,
+          {
+            reason: "corrupt",
+            magic_hex: magicHex,
+            metadata_version: version,
+            supported_version: true,
+            bytes: st.size
+          }
+        );
+      }
+      sections[pair.name] = { offset, size };
+    }
+
+    const fail = (message, reason = "corrupt") => {
+      throw new Il2CppMetadataError(message, {
+        reason,
+        magic_hex: magicHex,
+        metadata_version: version,
+        supported_version: true,
+        bytes: st.size
+      });
+    };
+
+    // Generated metadata writes the first header block directly after the
+    // header; public format descriptions use stringLiteralOffset to verify the
+    // header size and sub-version.
+    if (sections.string_literal_table.offset !== METADATA_HEADER_SIZE) {
+      fail(
+        `string literal table offset ${sections.string_literal_table.offset} does not match the ${METADATA_HEADER_SIZE}-byte header size (corrupt, reordered or modified metadata)`
+      );
+    }
+
+    const slTable = sections.string_literal_table;
+    const slData = sections.string_literal_data;
+    const strTable = sections.string_table;
+    const imgSection = sections.images;
+
+    if (strTable.size > limits.maxStringTableBytes) {
+      fail(
+        `string table size ${strTable.size} exceeds maxStringTableBytes ${limits.maxStringTableBytes}`,
+        "bounds-exceeded"
+      );
+    }
+    if (slTable.size > limits.maxStringLiteralTableBytes) {
+      fail(
+        `string literal table size ${slTable.size} exceeds maxStringLiteralTableBytes ${limits.maxStringLiteralTableBytes}`,
+        "bounds-exceeded"
+      );
+    }
+    if (slData.size > limits.maxStringLiteralDataBytes) {
+      fail(
+        `string literal data size ${slData.size} exceeds maxStringLiteralDataBytes ${limits.maxStringLiteralDataBytes}`,
+        "bounds-exceeded"
+      );
+    }
+    if (slTable.size % STRING_LITERAL_ENTRY_SIZE !== 0) {
+      fail(
+        `string literal table size ${slTable.size} is not a multiple of ${STRING_LITERAL_ENTRY_SIZE} bytes`
+      );
+    }
+    const stringLiteralCount = slTable.size / STRING_LITERAL_ENTRY_SIZE;
+    if (stringLiteralCount > limits.maxStringLiterals) {
+      fail(
+        `string literal count ${stringLiteralCount} exceeds maxStringLiterals ${limits.maxStringLiterals}`,
+        "bounds-exceeded"
+      );
+    }
+    if (imgSection.size % IMAGE_DEFINITION_SIZE !== 0) {
+      fail(`image definition table size ${imgSection.size} is not a multiple of ${IMAGE_DEFINITION_SIZE} bytes`);
+    }
+    const imageCount = imgSection.size / IMAGE_DEFINITION_SIZE;
+    if (imageCount > limits.maxImages) {
+      fail(`image count ${imageCount} exceeds maxImages ${limits.maxImages}`, "bounds-exceeded");
+    }
+
+    // String table (NUL-terminated UTF-8). Name indexes are byte offsets from
+    // the start of this table.
+    const strings = new Map();
+    let stringCount = 0;
+    if (strTable.size > 0) {
+      const strBuf = readExact(fd, strTable.offset, strTable.size);
+      if (strBuf[strBuf.length - 1] !== 0) {
+        fail("string table is not NUL-terminated");
+      }
+      let pos = 0;
+      while (pos < strBuf.length) {
+        const nul = strBuf.indexOf(0, pos);
+        if (nul < 0) fail("string table contains an unterminated string");
+        const text = decodeUtf8Strict(
+          strBuf.subarray(pos, nul),
+          "string table contains invalid UTF-8"
+        );
+        strings.set(pos, text);
+        stringCount += 1;
+        pos = nul + 1;
+      }
+    }
+
+    // String literal table (8-byte entries: uint32 length, int32 dataIndex).
+    const literalEntries = [];
+    let literalTotalBytes = 0;
+    if (slTable.size > 0) {
+      const slTableBuf = readExact(fd, slTable.offset, slTable.size);
+      for (let i = 0; i < stringLiteralCount; i += 1) {
+        const base = i * STRING_LITERAL_ENTRY_SIZE;
+        const length = slTableBuf.readUInt32LE(base);
+        const dataIndex = slTableBuf.readInt32LE(base + 4);
+        if (dataIndex < 0 || !Number.isSafeInteger(dataIndex + length) || dataIndex + length > slData.size) {
+          fail(
+            `string literal ${i} range ${dataIndex}+${length} exceeds string literal data size ${slData.size}`
+          );
+        }
+        literalEntries.push({ length, dataIndex });
+        literalTotalBytes += length;
+        if (!Number.isSafeInteger(literalTotalBytes)) {
+          fail("string literal total bytes exceed safe integer range");
+        }
+      }
+    }
+
+    // Image definitions (40-byte entries for versions 27/29/31; nameIndex is a
+    // byte offset into the string table, token is expected to be 1).
+    const imageNamesSample = [];
+    let imageTypeCountTotal = 0;
+    if (imageCount > 0) {
+      const imgBuf = readExact(fd, imgSection.offset, imgSection.size);
+      for (let i = 0; i < imageCount; i += 1) {
+        const base = i * IMAGE_DEFINITION_SIZE;
+        const nameIndex = imgBuf.readUInt32LE(base);
+        const typeCount = imgBuf.readUInt32LE(base + 12);
+        const token = imgBuf.readUInt32LE(base + 28);
+        if (token !== 1) {
+          fail(`image ${i} token ${token} failed integrity sanity check (expected 1)`);
+        }
+        const rawName = strings.get(nameIndex);
+        if (rawName === undefined) {
+          fail(`image ${i} name index ${nameIndex} does not point to a string-table entry start`);
+        }
+        imageTypeCountTotal += typeCount;
+        if (!Number.isSafeInteger(imageTypeCountTotal)) {
+          fail("image type count total exceeds safe integer range");
+        }
+        if (imageNamesSample.length < limits.maxIdentifierSamples) {
+          imageNamesSample.push(sanitizeImageName(rawName));
+        }
+      }
+    }
+
+    // Bounded identifier sample from the string table.
+    const identifierSample = [];
+    const seenIdentifiers = new Set();
+    for (const text of strings.values()) {
+      if (identifierSample.length >= limits.maxIdentifierSamples) break;
+      if (!isSafeIdentifier(text) || seenIdentifiers.has(text)) continue;
+      seenIdentifiers.add(text);
+      identifierSample.push(text);
+    }
+
+    // Bounded, sanitized string-literal sample.
+    const literalSample = [];
+    let literalSampleRedacted = 0;
+    let literalSampleTruncated = 0;
+    if (literalEntries.length > 0 && limits.maxLiteralSamples > 0) {
+      for (const entry of literalEntries) {
+        if (literalSample.length >= limits.maxLiteralSamples) break;
+        if (entry.length === 0) {
+          literalSample.push("");
+          continue;
+        }
+        const readLength = Math.min(entry.length, limits.maxLiteralReadBytes);
+        const rawBytes = readExact(fd, slData.offset + entry.dataIndex, readLength);
+        const rawText = rawBytes.toString("utf8");
+        const sanitized = sanitizeLiteral(rawText, limits.maxSampleLength);
+        const wasTruncated = sanitized.truncated || entry.length > readLength;
+        if (sanitized.redacted) literalSampleRedacted += 1;
+        if (wasTruncated) literalSampleTruncated += 1;
+        literalSample.push(wasTruncated && !sanitized.redacted && !sanitized.value.endsWith("...")
+          ? `${sanitized.value}...`
+          : sanitized.value);
+      }
+    }
+
+    const sectionSummary = {};
+    for (const pair of pairs) {
+      sectionSummary[pair.name] = { ...sections[pair.name] };
+    }
+
+    return {
+      bytes: st.size,
+      magic_hex: magicHex,
+      metadata_version: version,
+      supported_version: true,
+      header_size: METADATA_HEADER_SIZE,
+      header_valid: true,
+      complete: true,
+      limited_reasons: [],
+      string_count: stringCount,
+      string_table_bytes: strTable.size,
+      string_literal_count: stringLiteralCount,
+      string_literal_total_bytes: literalTotalBytes,
+      string_literal_data_bytes: slData.size,
+      image_count: imageCount,
+      image_type_count_total: imageTypeCountTotal,
+      image_names_sample: imageNamesSample,
+      identifier_sample: identifierSample,
+      string_literal_sample: literalSample,
+      string_literal_sample_redacted: literalSampleRedacted,
+      string_literal_sample_truncated: literalSampleTruncated,
+      sections: sectionSummary,
+      error: null
+    };
+  } finally {
+    try {
+      closeSync(fd);
+    } catch {
+      // ignore close errors
+    }
+  }
+}
+
+function sha256File(filePath) {
+  return new Promise((resolve, reject) => {
+    const hash = createHash("sha256");
+    const stream = createReadStream(filePath);
+    stream.on("error", reject);
+    stream.on("data", (chunk) => hash.update(chunk));
+    stream.on("end", () => resolve(hashDigest(hash)));
+  });
+}
+
+function hashDigest(hash) {
+  return hash.digest("hex");
+}
+
+function makeFinding(ruleId, severity, title, category, findingPath, evidence, remediation) {
+  return {
+    id: `${ruleId}:${findingPath}`,
+    rule_id: ruleId,
+    title,
+    severity,
+    category,
+    path: findingPath,
+    origin: ADAPTER_NAME,
+    evidence,
+    remediation
+  };
+}
+
+function emptyMetadataRecord(label) {
+  return {
+    path: label,
+    bytes: 0,
+    sha256: null,
+    magic_hex: null,
+    metadata_version: null,
+    supported_version: null,
+    header_size: null,
+    header_valid: false,
+    complete: false,
+    limited_reasons: [],
+    string_count: null,
+    string_table_bytes: null,
+    string_literal_count: null,
+    string_literal_total_bytes: null,
+    string_literal_data_bytes: null,
+    image_count: null,
+    image_type_count_total: null,
+    image_names_sample: [],
+    identifier_sample: [],
+    string_literal_sample: [],
+    string_literal_sample_redacted: 0,
+    string_literal_sample_truncated: 0,
+    sections: null,
+    error: null
+  };
+}
+
+async function scanMetadata(candidate, limits) {
+  const record = emptyMetadataRecord(candidate.label);
+  const findings = [];
+  const notes = [];
+
+  let st;
+  try {
+    st = statSync(candidate.abs);
+  } catch {
+    record.error = "metadata file could not be stat'ed";
+    record.limited_reasons.push("io-error");
+    notes.push(`metadata could not be audited: ${candidate.label} (metadata file could not be stat'ed)`);
+    findings.push(
+      makeFinding(
+        "NREA-IL2CPP-004",
+        "high",
+        "IL2CPP global-metadata.dat could not be audited",
+        "audit-coverage",
+        candidate.label,
+        "Metadata file was not audited (fail-closed): metadata file could not be stat'ed. No metadata or exposure claim is made.",
+        "Re-run the audit on an intact global-metadata.dat within the configured --max-* bounds, or inspect the build pipeline that produced the player."
+      )
+    );
+    return { metadata: record, findings, notes };
+  }
+  record.bytes = st.size;
+
+  const failClosed = (message, reason) => {
+    record.error = message;
+    record.limited_reasons = [reason];
+    record.complete = false;
+    notes.push(`metadata could not be audited: ${candidate.label} (${message})`);
+    findings.push(
+      makeFinding(
+        "NREA-IL2CPP-004",
+        "high",
+        "IL2CPP global-metadata.dat could not be audited",
+        "audit-coverage",
+        candidate.label,
+        `Metadata was not audited (fail-closed): ${message}. No metadata or exposure claim is made for this file.`,
+        "Audit an intact, unmodified Unity IL2CPP global-metadata.dat for a supported metadata version (27, 29 or 31) within the configured --max-* bounds. Unsupported, corrupt, truncated, oversized or third-party modified/encrypted metadata is reported as uninspected, not clean; no decryption is attempted."
+      )
+    );
+    return { metadata: record, findings, notes };
+  };
+
+  if (st.size > limits.maxMetadataBytes) {
+    record.error = "metadata exceeds maxMetadataBytes limit";
+    record.limited_reasons = ["bounds-exceeded"];
+    notes.push(
+      `metadata skipped (${st.size} bytes exceeds maxMetadataBytes ${limits.maxMetadataBytes}): ${candidate.label}`
+    );
+    findings.push(
+      makeFinding(
+        "NREA-IL2CPP-004",
+        "high",
+        "IL2CPP global-metadata.dat could not be audited",
+        "audit-coverage",
+        candidate.label,
+        `Metadata size ${st.size} bytes exceeds maxMetadataBytes ${limits.maxMetadataBytes}; it was not opened or hashed and no metadata or exposure claim is made.`,
+        "Audit a smaller metadata file or raise --max-metadata-bytes deliberately; the file was not inspected."
+      )
+    );
+    return { metadata: record, findings, notes };
+  }
+
+  try {
+    record.sha256 = await sha256File(candidate.abs);
+  } catch {
+    return failClosed("metadata file could not be hashed", "io-error");
+  }
+
+  let parsed;
+  try {
+    parsed = readIl2CppMetadata(candidate.abs, { limits });
+  } catch (err) {
+    if (err instanceof Il2CppMetadataError) {
+      const details = err.details || {};
+      if (typeof details.magic_hex === "string") record.magic_hex = details.magic_hex;
+      if (typeof details.metadata_version === "number") record.metadata_version = details.metadata_version;
+      if (typeof details.supported_version === "boolean") record.supported_version = details.supported_version;
+      if (details.reason === "unsupported-version") record.supported_version = false;
+      return failClosed(err.message, details.reason || "corrupt");
+    }
+    return failClosed("metadata could not be read or parsed", "read-error");
+  }
+
+  for (const key of Object.keys(parsed)) {
+    record[key] = parsed[key];
+  }
+
+  const imageSample =
+    record.image_names_sample.length > 0 ? record.image_names_sample.join(", ") : "(none)";
+  const identifierSample =
+    record.identifier_sample.length > 0 ? record.identifier_sample.join(", ") : "(none)";
+  const literalSample =
+    record.string_literal_sample.length > 0 ? record.string_literal_sample.join(" | ") : "(none)";
+
+  findings.push(
+    makeFinding(
+      "NREA-IL2CPP-001",
+      "info",
+      "Readable IL2CPP global-metadata.dat (plain metadata)",
+      "metadata-exposure",
+      candidate.label,
+      `Unity IL2CPP global-metadata.dat is present and readable: metadata version ${record.metadata_version}, ` +
+        `${record.bytes} bytes, SHA-256 ${record.sha256}. The header magic and section bounds are valid and the ` +
+        `metadata is not encrypted or obfuscated by a non-standard scheme that this adapter can detect. ` +
+        `IL2CPP metadata is readable by design; this is not by itself a vulnerability or a protection claim.`,
+      "Treat global-metadata.dat as client-visible: keep authoritative game logic, pricing/business rules and secrets on a server you control. Metadata encryption/obfuscation tools exist but their client-side keys and decryption routines are extractable; do not rely on metadata secrecy as DRM."
+    )
+  );
+
+  findings.push(
+    makeFinding(
+      "NREA-IL2CPP-002",
+      "info",
+      "IL2CPP metadata summary",
+      "metadata-summary",
+      candidate.label,
+      `Metadata version ${record.metadata_version} (supported subset 27/29/31): ` +
+        `${record.string_count} string(s) (${record.string_table_bytes} bytes), ` +
+        `${record.string_literal_count} string literal(s) (${record.string_literal_total_bytes} bytes, ` +
+        `${record.string_literal_data_bytes} data bytes), ${record.image_count} image(s) ` +
+        `(${record.image_type_count_total} declared type(s)). ` +
+        `Image name sample (sanitized): ${imageSample}. Identifier sample (sanitized): ${identifierSample}. ` +
+        `Only header, string, string-literal and image tables were parsed; other definition tables were bounds-checked only.`,
+      "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
+    )
+  );
+
+  if (record.string_literal_count > 0) {
+    findings.push(
+      makeFinding(
+        "NREA-IL2CPP-003",
+        "info",
+        "Readable string literals in IL2CPP metadata",
+        "string-literal-exposure",
+        candidate.label,
+        `${record.string_literal_count} string literal(s) (${record.string_literal_total_bytes} bytes) are readable in global-metadata.dat. ` +
+          `Bounded sanitized sample (${record.string_literal_sample.length} of ${record.string_literal_count}, redacted ${record.string_literal_sample_redacted}, truncated ${record.string_literal_sample_truncated}): ${literalSample}. ` +
+          `Raw literal values are not logged when they look path-like, email-like or secret-like; redaction is heuristic.`,
+        "Do not ship secrets, credentials, internal URLs or authoritative business rules in client string literals. Move authoritative logic and secret material to a server you control; client strings are extractable from a shipped player."
+      )
+    );
+  } else {
+    notes.push(`metadata ${candidate.label}: string literal table is empty`);
+  }
+
+  return { metadata: record, findings, notes };
+}
+
+function emptyLayoutRecord(label) {
+  return {
+    path: label,
+    inspected: true,
+    complete: true,
+    truncated: false,
+    truncation_reasons: [],
+    entries_visited: 0,
+    depth_limit_reached: false,
+    native_binaries: [],
+    has_game_assembly: false,
+    has_unity_player: false,
+    has_unity_framework: false,
+    managed_dirs: [],
+    managed_dll_count: 0,
+    managed_dll_sample: [],
+    debug_symbol_count: 0,
+    debug_symbol_sample: [],
+    debug_symbol_dir_count: 0,
+    debug_symbol_dir_sample: [],
+    backup_folders: [],
+    il2cpp_output_dirs: [],
+    source_file_count: 0,
+    source_file_sample: [],
+    source_exposure: false,
+    il2cpp_resources_present: false,
+    il2cpp_resources_dir: null,
+    il2cpp_resources_file_count: 0,
+    il2cpp_resources_bytes: 0,
+    error: null
+  };
+}
+
+function pushSample(list, value, cap) {
+  if (list.length < cap) list.push(value);
+}
+
+function inspectLayout(rootAbs, label, limits) {
+  const record = emptyLayoutRecord(label);
+  const reasons = new Set();
+  const budget = { visited: 0 };
+  const nativeNames = new Set(["gameassembly.dll", "gameassembly.so", "gameassembly.dylib", "unityplayer.dll", "unityframework"]);
+  const managedDirPrefixes = [];
+  const backupPrefixes = [];
+  const il2cppOutputPrefixes = [];
+
+  const isUnderAnyPrefix = (relLower, prefixes) =>
+    prefixes.some((prefix) => relLower === prefix || relLower.startsWith(`${prefix}/`));
+
+  const walk = (dirAbs, relPrefix, depth) => {
+    let entries;
+    try {
+      entries = readdirSync(dirAbs, { withFileTypes: true });
+    } catch {
+      reasons.add("unreadable-directory");
+      return;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
+    for (const dirent of entries) {
+      if (budget.visited >= limits.maxEntriesVisited) {
+        reasons.add("max-entries-visited");
+        return;
+      }
+      budget.visited += 1;
+      if (dirent.isSymbolicLink()) continue;
+      const abs = path.join(dirAbs, dirent.name);
+      const rel = relPrefix ? `${relPrefix}/${dirent.name}` : dirent.name;
+      const relLabel = sanitizeLabel(rel);
+      const lowerName = dirent.name.toLowerCase();
+      const lowerRel = rel.toLowerCase();
+
+      if (dirent.isDirectory()) {
+        if (lowerName === ".git") continue;
+        if (lowerName.includes("backupthisfolder") || lowerName.includes("dontshipitwithyourgame")) {
+          pushSample(record.backup_folders, relLabel, limits.maxReportedPaths);
+          backupPrefixes.push(lowerRel);
+          record.source_exposure = true;
+        }
+        if (lowerName === "il2cppoutput") {
+          pushSample(record.il2cpp_output_dirs, relLabel, limits.maxReportedPaths);
+          il2cppOutputPrefixes.push(lowerRel);
+          record.source_exposure = true;
+        }
+        if (lowerName === "unityframework.framework") {
+          pushSample(record.native_binaries, `${relLabel}/`, limits.maxReportedPaths);
+          record.has_unity_framework = true;
+        }
+        if (lowerName === "managed") {
+          const parentName = relPrefix ? relPrefix.split("/").pop().toLowerCase() : "";
+          if (parentName.endsWith("_data")) {
+            pushSample(record.managed_dirs, relLabel, limits.maxReportedPaths);
+            managedDirPrefixes.push(lowerRel);
+          }
+        }
+        if (lowerName === "resources") {
+          const parentName = relPrefix ? relPrefix.split("/").pop().toLowerCase() : "";
+          if (parentName === "il2cpp_data") {
+            record.il2cpp_resources_present = true;
+            record.il2cpp_resources_dir = relLabel;
+          }
+        }
+        if (lowerName.endsWith(".dsym")) {
+          record.debug_symbol_dir_count += 1;
+          pushSample(record.debug_symbol_dir_sample, relLabel, limits.maxReportedPaths);
+          // Do not descend into symbol bundles; their presence is the exposure.
+          continue;
+        }
+        if (depth + 1 > limits.maxSearchDepth) {
+          record.depth_limit_reached = true;
+          reasons.add("max-search-depth");
+          continue;
+        }
+        walk(abs, rel, depth + 1);
+        continue;
+      }
+
+      if (!dirent.isFile()) continue;
+
+      if (lowerName === "global-metadata.dat") continue;
+      if (nativeNames.has(lowerName)) {
+        pushSample(record.native_binaries, relLabel, limits.maxReportedPaths);
+        if (lowerName.startsWith("gameassembly")) record.has_game_assembly = true;
+        if (lowerName === "unityplayer.dll") record.has_unity_player = true;
+        if (lowerName === "unityframework") record.has_unity_framework = true;
+        continue;
+      }
+      if (lowerName.endsWith(".pdb") || lowerName.endsWith(".debug")) {
+        record.debug_symbol_count += 1;
+        pushSample(record.debug_symbol_sample, relLabel, limits.maxReportedPaths);
+        continue;
+      }
+      if (lowerName.endsWith(".cpp") || lowerName.endsWith(".c") || lowerName.endsWith(".h")) {
+        const inBackup = isUnderAnyPrefix(lowerRel, backupPrefixes);
+        const inOutput = isUnderAnyPrefix(lowerRel, il2cppOutputPrefixes);
+        if (inBackup || inOutput) {
+          record.source_file_count += 1;
+          record.source_exposure = true;
+          pushSample(record.source_file_sample, relLabel, limits.maxReportedPaths);
+        }
+        continue;
+      }
+      if (lowerName.endsWith(".dll") && isUnderAnyPrefix(lowerRel, managedDirPrefixes)) {
+        record.managed_dll_count += 1;
+        pushSample(record.managed_dll_sample, relLabel, limits.maxReportedPaths);
+        continue;
+      }
+      if (lowerRel.includes("il2cpp_data/resources/")) {
+        record.il2cpp_resources_present = true;
+        record.il2cpp_resources_file_count += 1;
+        try {
+          record.il2cpp_resources_bytes += statSync(abs).size;
+        } catch {
+          // ignore unreadable file sizes; the count is still recorded
+        }
+      }
+    }
+  };
+
+  walk(rootAbs, "", 0);
+  record.entries_visited = budget.visited;
+  record.truncation_reasons = [...reasons].sort();
+  record.truncated = record.truncation_reasons.length > 0;
+  record.complete = !record.truncated;
+  return record;
+}
+
+function layoutFindings(layout, hasMetadata, limits) {
+  const findings = [];
+  if (layout.source_exposure || layout.debug_symbol_count > 0 || layout.debug_symbol_dir_count > 0) {
+    const severity = layout.source_exposure ? "high" : "medium";
+    const parts = [];
+    if (layout.debug_symbol_count > 0) {
+      parts.push(
+        `${layout.debug_symbol_count} debug symbol file(s) (${layout.debug_symbol_sample.slice(0, 6).join(", ")}${layout.debug_symbol_count > 6 ? ", ..." : ""})`
+      );
+    }
+    if (layout.debug_symbol_dir_count > 0) {
+      parts.push(
+        `${layout.debug_symbol_dir_count} .dSYM symbol bundle(s) (${layout.debug_symbol_dir_sample.slice(0, 6).join(", ")}${layout.debug_symbol_dir_count > 6 ? ", ..." : ""})`
+      );
+    }
+    if (layout.backup_folders.length > 0) {
+      parts.push(
+        `Unity IL2CPP backup folder(s) present (${layout.backup_folders.slice(0, 6).join(", ")}${layout.backup_folders.length > 6 ? ", ..." : ""})`
+      );
+    }
+    if (layout.il2cpp_output_dirs.length > 0) {
+      parts.push(
+        `il2cppOutput folder(s) present (${layout.il2cpp_output_dirs.slice(0, 6).join(", ")}${layout.il2cpp_output_dirs.length > 6 ? ", ..." : ""})`
+      );
+    }
+    if (layout.source_file_count > 0) {
+      parts.push(
+        `${layout.source_file_count} generated source file(s) (${layout.source_file_sample.slice(0, 6).join(", ")}${layout.source_file_count > 6 ? ", ..." : ""})`
+      );
+    }
+    findings.push(
+      makeFinding(
+        "NREA-IL2CPP-005",
+        severity,
+        "Debug symbols or generated IL2CPP sources shipped in release layout",
+        "debug-source-exposure",
+        layout.path,
+        `Release layout contains ${parts.join("; ")}. ` +
+          `These artifacts can expose managed method/type names, generated C++ logic and file paths; ` +
+          `source files are reported with high severity and symbol files alone with medium severity.`,
+        "Remove Unity's *_BackUpThisFolder_ButDontShipItWithYourGame folder, generated il2cppOutput C/C++ sources and .pdb/.debug/.dSYM symbols from shipped release directories. Rebuild with release settings and strip symbols; do not ship debug symbols or generated sources."
+      )
+    );
+  }
+
+  const il2cppDetected = hasMetadata || layout.has_game_assembly || layout.has_unity_framework;
+  if (layout.managed_dll_count > 0 && il2cppDetected) {
+    findings.push(
+      makeFinding(
+        "NREA-IL2CPP-006",
+        "medium",
+        "Managed assemblies present alongside IL2CPP artifacts",
+        "mixed-scripting-layout",
+        layout.path,
+        `${layout.managed_dll_count} managed DLL(s) found under ${layout.managed_dirs.slice(0, 4).join(", ") || "a Managed folder"} ` +
+          `(${layout.managed_dll_sample.slice(0, 6).join(", ")}${layout.managed_dll_count > 6 ? ", ..." : ""}) ` +
+          `while IL2CPP metadata or native IL2CPP binaries are also present. ` +
+          `Managed DLLs are directly inspectable with .NET metadata readers.`,
+        "Verify the build uses a consistent IL2CPP player and remove leftover Managed/*.dll assemblies from the shipped release directory if the player does not need them. Keep authoritative logic and secrets server-side."
+      )
+    );
+  }
+
+  if (layout.truncated) {
+    findings.push(
+      makeFinding(
+        "NREA-IL2CPP-008",
+        "medium",
+        "IL2CPP release layout inspection incomplete (bounds reached)",
+        "audit-coverage",
+        layout.path,
+        `Release layout inspection was incomplete (fail-closed): ${layout.truncation_reasons.join(", ")} ` +
+          `(entries visited ${layout.entries_visited}, maxEntriesVisited ${limits.maxEntriesVisited}, ` +
+          `maxSearchDepth ${limits.maxSearchDepth}). Missing findings do not mean the layout is clean.`,
+        "Re-run the audit with higher --max-search-depth / --max-entries-visited deliberately on the release directory, or narrow the target to one player directory."
+      )
+    );
+  }
+  return findings;
+}
+
+function discoverMetadataFiles(targetAbs, limits) {
+  const found = [];
+  const reasons = new Set();
+  const budget = { visited: 0 };
+  const walk = (dirAbs, relPrefix, depth) => {
+    let entries;
+    try {
+      entries = readdirSync(dirAbs, { withFileTypes: true });
+    } catch {
+      reasons.add("unreadable-directory");
+      return;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
+    for (const dirent of entries) {
+      if (budget.visited >= limits.maxEntriesVisited) {
+        reasons.add("max-entries-visited");
+        return;
+      }
+      budget.visited += 1;
+      if (dirent.isSymbolicLink()) continue;
+      const abs = path.join(dirAbs, dirent.name);
+      const rel = relPrefix ? `${relPrefix}/${dirent.name}` : dirent.name;
+      if (dirent.isDirectory()) {
+        if (dirent.name.toLowerCase() === ".git") continue;
+        if (depth + 1 > limits.maxSearchDepth) {
+          reasons.add("max-search-depth");
+          continue;
+        }
+        walk(abs, rel, depth + 1);
+      } else if (dirent.isFile() && dirent.name.toLowerCase() === "global-metadata.dat") {
+        found.push({ abs, rel, label: sanitizeLabel(rel) });
+      }
+    }
+  };
+  walk(targetAbs, "", 0);
+  found.sort((a, b) => a.label.localeCompare(b.label, "en"));
+  return { found, truncation_reasons: [...reasons].sort(), entries_visited: budget.visited };
+}
+
+function releaseRootForMetadata(rel) {
+  const segments = rel.split("/");
+  const idx = segments.findIndex((seg) => seg.toLowerCase() === "il2cpp_data");
+  if (idx > 0 && segments[idx - 1].toLowerCase().endsWith("_data")) {
+    return {
+      rootRel: segments.slice(0, idx - 1).join("/"),
+      dataDirRel: segments.slice(0, idx).join("/")
+    };
+  }
+  if (idx === 0) {
+    return { rootRel: "", dataDirRel: "il2cpp_data" };
+  }
+  const dir = segments.slice(0, -1).join("/");
+  return { rootRel: dir, dataDirRel: null };
+}
+
+export function summarizeFindings(findings) {
+  const summary = { critical: 0, high: 0, medium: 0, low: 0, info: 0, total: findings.length };
+  for (const finding of findings) {
+    if (Object.prototype.hasOwnProperty.call(summary, finding.severity)) {
+      summary[finding.severity] += 1;
+    }
+  }
+  return summary;
+}
+
+export function countAtOrAbove(findings, failOn) {
+  if (failOn === "none") return 0;
+  const threshold = SEVERITY_RANK[failOn];
+  return findings.filter((finding) => SEVERITY_RANK[finding.severity] >= threshold).length;
+}
+
+export async function scanRelease(targetInput, options = {}) {
+  const limits = { ...DEFAULT_LIMITS, ...(options.limits || {}) };
+  validateLimits(limits);
+  const target = path.resolve(targetInput);
+  if (!existsSync(target)) throw new Error(`target not found: ${targetInput}`);
+  const targetStat = statSync(target);
+  if (!targetStat.isDirectory() && !targetStat.isFile()) {
+    throw new Error("target must be a directory or a global-metadata.dat file");
+  }
+
+  const rootLabel = sanitizeLabel(path.basename(target));
+  const findings = [];
+  const notes = [];
+  const metadataRecords = [];
+  const layouts = [];
+  const incompleteByPath = new Map();
+  const addIncomplete = (findingPath, reason) => {
+    if (!incompleteByPath.has(findingPath)) incompleteByPath.set(findingPath, new Set());
+    incompleteByPath.get(findingPath).add(reason);
+  };
+
+  let targetKind;
+  let metadataFound = 0;
+  let metadataScanned = 0;
+  let metadataTruncated = false;
+
+  if (targetStat.isFile()) {
+    targetKind = "metadata-file";
+    metadataFound = 1;
+    const candidate = { abs: target, rel: path.basename(target), label: sanitizeLabel(path.basename(target)) };
+    const result = await scanMetadata(candidate, limits);
+    metadataScanned = 1;
+    metadataRecords.push(result.metadata);
+    findings.push(...result.findings);
+    notes.push(...result.notes);
+    notes.push("single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected");
+  } else {
+    targetKind = "release-directory";
+    const discovery = discoverMetadataFiles(target, limits);
+    for (const reason of discovery.truncation_reasons) addIncomplete(rootLabel, reason);
+    if (discovery.truncation_reasons.length > 0) {
+      notes.push(`metadata discovery was incomplete: ${discovery.truncation_reasons.join(", ")}`);
+    }
+    metadataFound = discovery.found.length;
+    const selected = discovery.found.slice(0, limits.maxMetadataFiles);
+    if (metadataFound > selected.length) {
+      metadataTruncated = true;
+      addIncomplete(rootLabel, "max-metadata-files");
+      notes.push(
+        `metadata file limit reached: scanned ${selected.length} of ${metadataFound} global-metadata.dat file(s) ` +
+          `(--max-metadata-files ${limits.maxMetadataFiles})`
+      );
+    }
+
+    const rootGroups = new Map();
+    for (const candidate of selected) {
+      const mapping = releaseRootForMetadata(candidate.rel);
+      const key = mapping.rootRel;
+      if (!rootGroups.has(key)) {
+        rootGroups.set(key, { rootRel: key, dataDirRel: mapping.dataDirRel, candidates: [] });
+      }
+      if (!rootGroups.get(key).dataDirRel && mapping.dataDirRel) {
+        rootGroups.get(key).dataDirRel = mapping.dataDirRel;
+      }
+      rootGroups.get(key).candidates.push(candidate);
+    }
+
+    for (const candidate of selected) {
+      const result = await scanMetadata(candidate, limits);
+      metadataScanned += 1;
+      metadataRecords.push(result.metadata);
+      findings.push(...result.findings);
+      notes.push(...result.notes);
+    }
+
+    if (selected.length === 0) {
+      const layout = inspectLayout(target, rootLabel, limits);
+      layouts.push(layout);
+      const hasManaged = layout.managed_dll_count > 0;
+      findings.push(
+        makeFinding(
+          "NREA-IL2CPP-007",
+          "low",
+          "No IL2CPP global-metadata.dat found (layout uninspected)",
+          "audit-coverage",
+          rootLabel,
+          `No global-metadata.dat was found under the target within --max-search-depth ${limits.maxSearchDepth} ` +
+            `and --max-entries-visited ${limits.maxEntriesVisited}; IL2CPP metadata was not inspected (fail-closed, not a clean result). ` +
+            `Layout entries visited: ${layout.entries_visited}; native binaries found: ${layout.native_binaries.length > 0 ? layout.native_binaries.join(", ") : "(none)"}; ` +
+            `managed DLL count: ${layout.managed_dll_count}${hasManaged ? " (appears to be a Mono or mixed layout, not an IL2CPP metadata layout)" : ""}.`,
+          "Point the adapter at a Unity IL2CPP release directory containing <Player>_Data/il2cpp_data/Metadata/global-metadata.dat (or at the metadata file itself), or verify the player uses the IL2CPP scripting backend."
+        )
+      );
+      notes.push("no global-metadata.dat found under target directory");
+      findings.push(...layoutFindings(layout, false, limits));
+    } else {
+      for (const [rootRel, group] of rootGroups) {
+        const rootAbs = rootRel ? path.join(target, ...rootRel.split("/")) : target;
+        const layoutLabel = rootRel ? sanitizeLabel(rootRel) : rootLabel;
+        const layout = inspectLayout(rootAbs, layoutLabel, limits);
+        layouts.push(layout);
+        findings.push(...layoutFindings(layout, group.candidates.length > 0, limits));
+        if (layout.depth_limit_reached) {
+          notes.push(`layout ${layoutLabel}: search depth limit ${limits.maxSearchDepth} reached; deeper entries were not inspected`);
+        }
+      }
+    }
+  }
+
+  // Deduplicate NREA-IL2CPP-008 findings emitted by layoutFindings and add any
+  // discovery-level incompleteness for the same path.
+  const deduped = [];
+  const seenIds = new Set();
+  for (const finding of findings) {
+    if (finding.rule_id === "NREA-IL2CPP-008") {
+      const extra = incompleteByPath.get(finding.path);
+      if (extra && extra.size > 0) {
+        const merged = new Set([...extra]);
+        finding.evidence += ` Additional discovery bounds: ${[...merged].join(", ")}.`;
+        incompleteByPath.delete(finding.path);
+      }
+    }
+    if (seenIds.has(finding.id)) continue;
+    seenIds.add(finding.id);
+    deduped.push(finding);
+  }
+  for (const [findingPath, reasons] of incompleteByPath) {
+    const id = `NREA-IL2CPP-008:${findingPath}`;
+    if (seenIds.has(id)) continue;
+    seenIds.add(id);
+    deduped.push(
+      makeFinding(
+        "NREA-IL2CPP-008",
+        "medium",
+        "IL2CPP release layout inspection incomplete (bounds reached)",
+        "audit-coverage",
+        findingPath,
+        `Discovery/inspection was incomplete (fail-closed): ${[...reasons].join(", ")}. ` +
+          `Missing findings do not mean the target is clean.`,
+        "Re-run the audit with higher --max-search-depth / --max-entries-visited / --max-metadata-files deliberately, or narrow the target to one player directory."
+      )
+    );
+  }
+
+  deduped.sort(
+    (a, b) => a.path.localeCompare(b.path, "en") || a.rule_id.localeCompare(b.rule_id, "en")
+  );
+
+  return {
+    schema_version: "1.0",
+    tool: { name: ADAPTER_NAME, version: ADAPTER_VERSION },
+    generated_utc: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    experimental: true,
+    root_label: rootLabel,
+    target_kind: targetKind,
+    limits: { ...limits },
+    metadata_files_found: metadataFound,
+    metadata_files_scanned: metadataScanned,
+    metadata_files_truncated: metadataTruncated,
+    layouts,
+    metadata: metadataRecords,
+    findings: deduped,
+    summary: summarizeFindings(deduped),
+    notes
+  };
+}
+
+function parsePositiveInt(value, flag, allowZero = false) {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 0 || (!allowZero && n === 0)) {
+    throw new Error(`${flag} expects a ${allowZero ? "non-negative" : "positive"} integer`);
+  }
+  return n;
+}
+
+function parseCliArgs(argv) {
+  const opts = {
+    target: null,
+    json: null,
+    failOn: DEFAULT_FAIL_ON,
+    limits: {},
+    help: false
+  };
+  const limitFlags = {
+    "--max-metadata-files": ["maxMetadataFiles", false],
+    "--max-search-depth": ["maxSearchDepth", true],
+    "--max-entries-visited": ["maxEntriesVisited", false],
+    "--max-metadata-bytes": ["maxMetadataBytes", false],
+    "--max-string-table-bytes": ["maxStringTableBytes", false],
+    "--max-string-literal-table-bytes": ["maxStringLiteralTableBytes", false],
+    "--max-string-literal-data-bytes": ["maxStringLiteralDataBytes", false],
+    "--max-string-literals": ["maxStringLiterals", false],
+    "--max-images": ["maxImages", false],
+    "--max-reported-paths": ["maxReportedPaths", false],
+    "--max-identifier-samples": ["maxIdentifierSamples", false],
+    "--max-literal-samples": ["maxLiteralSamples", false]
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    const takeValue = () => {
+      if (i + 1 >= argv.length) throw new Error(`missing value for ${arg}`);
+      i += 1;
+      return argv[i];
+    };
+    if (arg === "-h" || arg === "--help") {
+      opts.help = true;
+    } else if (arg === "--json") {
+      opts.json = takeValue();
+    } else if (arg === "--fail-on" || arg === "--fail-on-severity") {
+      opts.failOn = takeValue().trim().toLowerCase();
+    } else if (Object.prototype.hasOwnProperty.call(limitFlags, arg)) {
+      const [key, allowZero] = limitFlags[arg];
+      opts.limits[key] = parsePositiveInt(takeValue(), arg, allowZero);
+    } else if (arg.startsWith("-")) {
+      throw new Error(`unknown option ${arg}`);
+    } else if (opts.target === null) {
+      opts.target = arg;
+    } else {
+      throw new Error(`unexpected argument ${arg}`);
+    }
+  }
+  return opts;
+}
+
+export async function runCli(argv) {
+  let opts;
+  try {
+    opts = parseCliArgs(argv);
+  } catch (err) {
+    process.stderr.write(`scan-il2cpp: ${err.message}\n\n${USAGE}`);
+    return 2;
+  }
+  if (opts.help) {
+    process.stdout.write(USAGE);
+    return 0;
+  }
+  if (!opts.target) {
+    process.stderr.write(`scan-il2cpp: missing <dir|global-metadata.dat>\n\n${USAGE}`);
+    return 2;
+  }
+  if (opts.failOn !== "none" && !Object.prototype.hasOwnProperty.call(SEVERITY_RANK, opts.failOn)) {
+    process.stderr.write(
+      "scan-il2cpp: unknown --fail-on (expected: info, low, medium, high, critical, none)\n"
+    );
+    return 2;
+  }
+
+  try {
+    const report = await scanRelease(opts.target, { limits: opts.limits });
+    if (opts.json) {
+      const outPath = path.resolve(opts.json);
+      mkdirSync(path.dirname(outPath), { recursive: true });
+      writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+    }
+
+    const s = report.summary;
+    process.stdout.write(
+      `unity-il2cpp-adapter (experimental): ${report.metadata_files_scanned}/${report.metadata_files_found} metadata file(s), ` +
+        `${report.layouts.length} layout(s), ${s.total} finding(s) ` +
+        `[critical=${s.critical} high=${s.high} medium=${s.medium} low=${s.low} info=${s.info}]\n`
+    );
+    for (const meta of report.metadata) {
+      const state = meta.error
+        ? `error: ${meta.error}`
+        : `version=${meta.metadata_version} strings=${meta.string_count} literals=${meta.string_literal_count} images=${meta.image_count} complete`;
+      process.stdout.write(`  metadata ${meta.path}: ${state}\n`);
+    }
+    for (const layout of report.layouts) {
+      process.stdout.write(
+        `  layout ${layout.path}: entries=${layout.entries_visited} gameAssembly=${layout.has_game_assembly} ` +
+          `managedDlls=${layout.managed_dll_count} symbols=${layout.debug_symbol_count + layout.debug_symbol_dir_count} ` +
+          `sourceExposure=${layout.source_exposure} ${layout.complete ? "complete" : `partial (${layout.truncation_reasons.join(", ")})`}\n`
+      );
+    }
+    for (const finding of report.findings) {
+      process.stdout.write(`  - [${finding.severity}] ${finding.rule_id} ${finding.path}: ${finding.title}\n`);
+    }
+    for (const note of report.notes) process.stdout.write(`  note: ${note}\n`);
+    if (opts.json) process.stdout.write(`report: ${toPosix(opts.json)}\n`);
+
+    const failing = countAtOrAbove(report.findings, opts.failOn);
+    if (failing > 0) {
+      process.stderr.write(
+        `unity-il2cpp-adapter: ${failing} finding(s) at or above severity "${opts.failOn}"\n`
+      );
+      return 1;
+    }
+    return 0;
+  } catch (err) {
+    process.stderr.write(`unity-il2cpp-adapter: ${err.message}\n`);
+    return 2;
+  }
+}
+
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  const invoked = path.resolve(process.argv[1]);
+  const self = fileURLToPath(import.meta.url);
+  return process.platform === "win32"
+    ? invoked.toLowerCase() === self.toLowerCase()
+    : invoked === self;
+}
+
+if (isMainModule()) {
+  process.exitCode = await runCli(process.argv.slice(2));
+}

@@ -49,8 +49,7 @@ indentation and a trailing newline. The manifest file written by `nrea protect`
 is exactly those bytes, so for untouched manifests canonical bytes equal raw
 file bytes. If the manifest is merely reformatted (whitespace/key order), this
 verifier still verifies the signature over the canonical bytes, matching
-`nrea verify`. (The existing JavaScript verifier checks the raw manifest file
-bytes instead; both agree on manifests written by `nrea`.)
+`nrea verify`. The JavaScript, .NET, Java and Python verifiers all verify canonical manifest bytes consistently.
 
 ## CLI usage
 

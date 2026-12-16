@@ -251,11 +251,15 @@ else
   run_node_test "node test: fixtures/ios-demo/test-fixture.mjs" "fixtures/ios-demo/test-fixture.mjs"
   run_node_test "node test: integrations/web/scan-web.test.mjs" "integrations/web/scan-web.test.mjs"
   run_node_test "node test: integrations/unity/scan-unityfs.test.mjs" "integrations/unity/scan-unityfs.test.mjs"
-  if [ -f fixtures/unity-demo/assetbundles/test-fixture.mjs ]; then
-    run_step "node test: fixtures/unity-demo/assetbundles/test-fixture.mjs" node fixtures/unity-demo/assetbundles/test-fixture.mjs
-  else
-    record_skip "node test: fixtures/unity-demo/assetbundles/test-fixture.mjs" "missing fixture (optional)"
-  fi
+  run_node_test "node test: integrations/unity/scan-il2cpp.test.mjs" "integrations/unity/scan-il2cpp.test.mjs"
+  run_node_test "node test: integrations/tauri/scan-tauri.test.mjs" "integrations/tauri/scan-tauri.test.mjs"
+  for self_test in fixtures/unity-demo/assetbundles/test-fixture.mjs fixtures/unity-demo/il2cpp/test-fixture.mjs fixtures/tauri-demo/test-fixture.mjs; do
+    if [ -f "$self_test" ]; then
+      run_step "node test: $self_test" node "$self_test"
+    else
+      record_skip "node test: $self_test" "missing $self_test (optional)"
+    fi
+  done
   run_node_test "node test: integrations/architecture/scan-architecture.test.mjs" "integrations/architecture/scan-architecture.test.mjs"
 
   for self_test in fixtures/web-demo/fixture-self-test.mjs fixtures/architecture-demo/fixture-self-test.mjs; do
@@ -279,6 +283,21 @@ else
   else
     record_skip "node test: fixtures/godot-demo/self-test.mjs" "missing fixtures/godot-demo/self-test.mjs (optional)"
   fi
+
+  if [ -f fixtures/native-audit-demo/self-test.sh ]; then
+    run_step "fixture self-test: native-audit-demo (ELF)" bash fixtures/native-audit-demo/self-test.sh
+  else
+    record_skip "fixture self-test: native-audit-demo (ELF)" "missing fixtures/native-audit-demo/self-test.sh (optional)"
+  fi
+  if [ -f fixtures/native-exports-demo/self-test.py ]; then
+    if [ -n "$PYTHON_CMD" ]; then
+      run_step "fixture self-test: native-exports-demo" "$PYTHON_CMD" fixtures/native-exports-demo/self-test.py
+    else
+      record_skip "fixture self-test: native-exports-demo" "python not found on PATH"
+    fi
+  else
+    record_skip "fixture self-test: native-exports-demo" "missing fixtures/native-exports-demo/self-test.py (optional)"
+  fi
 fi
 
 # ------------------------------------------------------------------
@@ -286,7 +305,7 @@ fi
 # ------------------------------------------------------------------
 echo
 echo "=== End-to-end suites (optional, opt-in) ==="
-E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1 scripts/architecture-e2e.ps1 scripts/native-audit-e2e.ps1 scripts/macho-audit-e2e.ps1 scripts/native-exports-e2e.ps1 scripts/unity-assetbundle-e2e.ps1 scripts/verifier-sdk-tests.ps1"
+E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1 scripts/architecture-e2e.ps1 scripts/native-audit-e2e.ps1 scripts/macho-audit-e2e.ps1 scripts/native-exports-e2e.ps1 scripts/unity-assetbundle-e2e.ps1 scripts/unity-il2cpp-audit-e2e.ps1 scripts/tauri-e2e.ps1 scripts/verifier-sdk-tests.ps1"
 if [ "$RUN_E2E" -ne 1 ]; then
   record_skip "e2e suites" "not run by default; pass --run-e2e to run sequentially: $E2E_SCRIPTS"
 else

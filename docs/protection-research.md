@@ -451,8 +451,9 @@ above; "unknown" means not measured for NREA.
 5. Make `harden` enforce signed-manifest policy when requested and define composition with `protect`
    (either `harden` applies protect removals/archives or document a two-step `protect` → `harden`
    workflow); clean up staged output on failure/atomic publish.
-6. Align manifest signature verification across Rust/JS/.NET on raw manifest bytes (or document and
-   test canonicalization consistently).
+6. Align manifest signature verification across Rust/JS/.NET/Java/Python on raw manifest bytes (or
+   document and test canonicalization consistently). **Resolved cycle 10:** all verifiers now bind
+   canonical manifest bytes; see `docs/sdk-verifiers.md`.
 
 **P1 — Make the hardening adapters usable and honest:**
 7. Add Obfuscar configuration support for `Skip*`/`SkipGenerated`/`SkipSpecialName` and

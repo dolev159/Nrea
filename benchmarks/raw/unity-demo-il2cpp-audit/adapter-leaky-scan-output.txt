@@ -1,0 +1,10 @@
+unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 1 layout(s), 5 finding(s) [critical=0 high=1 medium=1 low=0 info=3]
+  metadata Demo_Data/il2cpp_data/Metadata/global-metadata.dat: version=31 strings=8 literals=5 images=2 complete
+  layout leaky: entries=15 gameAssembly=true managedDlls=1 symbols=2 sourceExposure=true complete
+  - [info] NREA-IL2CPP-001 Demo_Data/il2cpp_data/Metadata/global-metadata.dat: Readable IL2CPP global-metadata.dat (plain metadata)
+  - [info] NREA-IL2CPP-002 Demo_Data/il2cpp_data/Metadata/global-metadata.dat: IL2CPP metadata summary
+  - [info] NREA-IL2CPP-003 Demo_Data/il2cpp_data/Metadata/global-metadata.dat: Readable string literals in IL2CPP metadata
+  - [high] NREA-IL2CPP-005 leaky: Debug symbols or generated IL2CPP sources shipped in release layout
+  - [medium] NREA-IL2CPP-006 leaky: Managed assemblies present alongside IL2CPP artifacts
+report: benchmarks/raw/unity-demo-il2cpp-audit/adapter-leaky-scan.json
+unity-il2cpp-adapter: 1 finding(s) at or above severity "high"

@@ -1012,3 +1012,57 @@ fn plan_real_native_exports_scan_maps_advisory_actions() {
     ];
     assert_no_absolute_paths(&text, &forbidden);
 }
+
+#[test]
+fn plan_unityfs_adapter_report_maps_all_rules() {
+    let t = TempDir::new("unityfs");
+    let root = repo_root();
+    let unityfs = r#"{
+  "schema_version": "1.0",
+  "tool": { "name": "nrea-unity-assetbundle-adapter", "version": "test" },
+  "generated_utc": "2026-12-16T00:00:00Z",
+  "root_label": "unity-release",
+  "findings": [
+    { "id": "NREA-UNITYFS-001:bundles/a.bundle", "rule_id": "NREA-UNITYFS-001", "title": "Synthetic", "severity": "medium", "category": "bundle-exposure", "path": "bundles/a.bundle", "origin": "nrea-unity-assetbundle-adapter", "evidence": "Synthetic", "remediation": "Review packaging" },
+    { "id": "NREA-UNITYFS-002:bundles/b.bundle", "rule_id": "NREA-UNITYFS-002", "title": "Synthetic", "severity": "info", "category": "bundle-encryption", "path": "bundles/b.bundle", "origin": "nrea-unity-assetbundle-adapter", "evidence": "Synthetic", "remediation": "Verify key handling" },
+    { "id": "NREA-UNITYFS-003:bundles/c.bundle", "rule_id": "NREA-UNITYFS-003", "title": "Synthetic", "severity": "high", "category": "audit-coverage", "path": "bundles/c.bundle", "origin": "nrea-unity-assetbundle-adapter", "evidence": "Synthetic", "remediation": "Re-audit bundle" },
+    { "id": "NREA-UNITYFS-004:bundles/d.bundle", "rule_id": "NREA-UNITYFS-004", "title": "Synthetic", "severity": "medium", "category": "compression-bomb-suspicion", "path": "bundles/d.bundle", "origin": "nrea-unity-assetbundle-adapter", "evidence": "Synthetic", "remediation": "Inspect build pipeline" },
+    { "id": "NREA-UNITYFS-005:bundles/e.bundle", "rule_id": "NREA-UNITYFS-005", "title": "Synthetic", "severity": "medium", "category": "unsafe-path", "path": "bundles/e.bundle", "origin": "nrea-unity-assetbundle-adapter", "evidence": "Synthetic", "remediation": "Rebuild bundle" }
+  ],
+  "summary": { "critical": 0, "high": 1, "medium": 3, "low": 0, "info": 1, "total": 5 }
+}"#;
+    let (plan, _) = plan_report_deterministic(&t, &root, "unityfs", unityfs, "standard");
+    assert_eq!(plan["platform"]["selected"], "unity");
+    assert_eq!(plan["platform"]["detected"], "unity");
+    let expected = [
+        ("NREA-UNITYFS-001", "build-config"),
+        ("NREA-UNITYFS-002", "manual-review"),
+        ("NREA-UNITYFS-003", "manual-review"),
+        ("NREA-UNITYFS-004", "manual-review"),
+        ("NREA-UNITYFS-005", "build-config"),
+    ];
+    for (rule, category) in expected {
+        let action = plan["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| {
+                a["category"] == category
+                    && a["rule_ids"].as_array().unwrap().iter().any(|r| r == rule)
+                    && a["command"]
+                        .as_str()
+                        .unwrap_or("")
+                        .contains("integrations/unity/scan-unityfs.mjs")
+            })
+            .unwrap_or_else(|| panic!("missing {category} UnityFS action for {rule}"));
+        assert_eq!(action["automated_by_nrea"], false);
+        assert!(!action["rationale"]
+            .as_str()
+            .unwrap_or("")
+            .contains("No automated"));
+    }
+    assert!(plan["next_commands"].as_array().unwrap().iter().any(|c| c
+        .as_str()
+        .unwrap_or("")
+        .contains("integrations/unity/scan-unityfs.mjs")));
+}

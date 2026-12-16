@@ -5,6 +5,12 @@
 //   * Every listed file exists, matches the recorded size and SHA-256, and no unexpected files
 //     are present (root-level "nrea-*" metadata files are ignored).
 //   * Path traversal / absolute paths in manifest entries are rejected.
+//   * When nrea-manifest.sig.json is present, its manifest_sha256 and Ed25519 signature are
+//     checked against the canonical manifest bytes (matching nrea verify and the JS/Java/Python
+//     verifiers): serde_json pretty serialization of the Manifest struct with files sorted by
+//     path (UTF-8 byte order), file_count/total_bytes recomputed, fixed field order, 2-space
+//     indentation and a trailing "\n". A reformatted or reordered manifest therefore still
+//     verifies as long as its canonical form matches what was signed.
 //
 // Signature caveat (important):
 //   .NET 8 and .NET 10 do not ship a public Ed25519 verification API in
@@ -13,9 +19,9 @@
 //     the manifest, not who produced the manifest.
 //   - Authenticity use: pass trustedPublicKeyHex (64-char hex) AND an ed25519Verifier callback
 //     backed by a real Ed25519 implementation (for example NSec.Cryptography, libsodium, or a
-//     platform library). The callback receives (publicKey32, message, signature64) and returns
-//     true only when the signature is valid. If a trusted key is supplied without a verifier,
-//     verification fails closed with a "signature_unverifiable" issue.
+//     platform library). The callback receives (publicKey32, canonicalManifestBytes, signature64)
+//     and returns true only when the signature is valid. If a trusted key is supplied without a
+//     verifier, verification fails closed with a "signature_unverifiable" issue.
 //   - Alternatively, verify signatures with the NREA CLI (`nrea verify --public-key ...`) or
 //     the JavaScript verifier (integrations/javascript/verify-manifest.mjs, which uses Node's
 //     built-in Ed25519 support).
@@ -24,6 +30,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -69,11 +76,41 @@ namespace Nrea.Verifier
         public const string SignatureFileName = "nrea-manifest.sig.json";
         public const string MetadataPrefix = "nrea-";
 
+        private const int MaxJsonDepth = 64;
+        private const int MaxPathLength = 4096;
+
+        private static readonly UTF8Encoding Utf8NoBom =
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
         private sealed class ExpectedFile
         {
             public string Path = "";
             public long Size;
             public string Sha256 = "";
+        }
+
+        private sealed class ManifestFileRecord
+        {
+            public string Path = "";
+            public long Size;
+            public string Sha256 = "";
+        }
+
+        private sealed class ParsedManifest
+        {
+            public byte[] CanonicalBytes = Array.Empty<byte>();
+        }
+
+        private sealed class Utf8ByteComparer : IComparer<string>
+        {
+            public static readonly Utf8ByteComparer Instance = new Utf8ByteComparer();
+
+            public int Compare(string? x, string? y)
+            {
+                byte[] a = Utf8NoBom.GetBytes(x ?? "");
+                byte[] b = Utf8NoBom.GetBytes(y ?? "");
+                return a.AsSpan().SequenceCompareTo(b.AsSpan());
+            }
         }
 
         /// <summary>
@@ -86,7 +123,10 @@ namespace Nrea.Verifier
         /// <param name="requireSignature">When true, a missing nrea-manifest.sig.json fails verification.</param>
         /// <param name="ed25519Verifier">
         /// Optional Ed25519 verification callback: (publicKey32, message, signature64) => valid.
-        /// The message is the raw nrea-manifest.json file bytes.
+        /// The message is the canonical manifest bytes (the same bytes nrea verify signs:
+        /// serde_json pretty serialization with files sorted by path, file_count/total_bytes
+        /// recomputed, fixed field order, two-space indentation and a trailing newline), NOT the
+        /// raw nrea-manifest.json file bytes.
         /// </param>
         public static NreaVerificationResult VerifyManifest(
             string artifactDir,
@@ -133,12 +173,14 @@ namespace Nrea.Verifier
             }
 
             var expected = new Dictionary<string, ExpectedFile>(StringComparer.Ordinal);
+            ParsedManifest? parsed = null;
             if (manifestBytes != null)
             {
-                ParseManifest(result, manifestBytes, expected);
+                parsed = ParseManifest(result, manifestBytes, expected);
             }
+            byte[]? canonicalBytes = parsed?.CanonicalBytes;
 
-            if (result.ManifestOk)
+            if (result.ManifestOk && parsed != null)
             {
                 result.FilesExpected = expected.Count;
                 var present = new Dictionary<string, KeyValuePair<long, string>>(StringComparer.Ordinal);
@@ -162,7 +204,7 @@ namespace Nrea.Verifier
                     }
                 }
 
-                foreach (var kv in expected.OrderBy(k => k.Key, StringComparer.Ordinal))
+                foreach (var kv in expected.OrderBy(k => k.Key, Utf8ByteComparer.Instance))
                 {
                     var rec = kv.Value;
                     if (!present.TryGetValue(kv.Key, out var actual))
@@ -186,7 +228,7 @@ namespace Nrea.Verifier
                     }
                 }
 
-                foreach (var rel in present.Keys.OrderBy(k => k, StringComparer.Ordinal))
+                foreach (var rel in present.Keys.OrderBy(k => k, Utf8ByteComparer.Instance))
                 {
                     if (!expected.ContainsKey(rel))
                     {
@@ -200,7 +242,7 @@ namespace Nrea.Verifier
                 result,
                 root,
                 sigPath,
-                manifestBytes,
+                canonicalBytes,
                 trustedHex,
                 trustedError,
                 requireSignature,
@@ -224,7 +266,26 @@ namespace Nrea.Verifier
             return result;
         }
 
-        private static void ParseManifest(
+        /// <summary>
+        /// Parse and strictly validate manifest JSON bytes, then return the canonical manifest bytes
+        /// (the bytes signed by nrea protect --sign-key / checked by nrea verify).
+        /// Throws <see cref="FormatException"/> when the manifest is invalid.
+        /// </summary>
+        public static byte[] CanonicalManifestBytes(byte[] manifestBytes)
+        {
+            if (manifestBytes == null) throw new ArgumentNullException(nameof(manifestBytes));
+            var result = new NreaVerificationResult();
+            var expected = new Dictionary<string, ExpectedFile>(StringComparer.Ordinal);
+            var parsed = ParseManifest(result, manifestBytes, expected);
+            if (parsed == null)
+            {
+                string detail = result.Issues.Count > 0 ? result.Issues[0].Detail : "invalid manifest";
+                throw new FormatException(detail);
+            }
+            return parsed.CanonicalBytes;
+        }
+
+        private static ParsedManifest? ParseManifest(
             NreaVerificationResult result,
             byte[] manifestBytes,
             Dictionary<string, ExpectedFile> expected)
@@ -233,104 +294,369 @@ namespace Nrea.Verifier
             JsonDocument doc;
             try
             {
-                doc = JsonDocument.Parse(manifestBytes);
+                doc = ParseJsonStrict(manifestBytes);
             }
-            catch (Exception ex)
+            catch (FormatException ex)
             {
                 AddIssue(result, "manifest_invalid", ManifestFileName, "cannot parse manifest: " + ex.Message);
-                return;
+                return null;
             }
 
+            var records = new List<ManifestFileRecord>();
             using (doc)
             {
                 var rootEl = doc.RootElement;
                 if (rootEl.ValueKind != JsonValueKind.Object)
                 {
                     AddIssue(result, "manifest_invalid", ManifestFileName, "manifest must be a JSON object");
-                    return;
+                    return null;
                 }
 
-                if (!rootEl.TryGetProperty("schema_version", out var sv) ||
-                    sv.ValueKind != JsonValueKind.String || sv.GetString() != "1.0")
+                string schema;
+                string algorithm;
+                try
+                {
+                    schema = RequireString(rootEl, "schema_version");
+                    algorithm = RequireString(rootEl, "algorithm");
+                    RequireNonNegativeInteger(rootEl, "file_count");
+                    RequireNonNegativeInteger(rootEl, "total_bytes");
+                }
+                catch (FormatException ex)
+                {
+                    AddIssue(result, "manifest_invalid", ManifestFileName, ex.Message);
+                    return null;
+                }
+                if (schema != "1.0")
                 {
                     AddIssue(result, "manifest_invalid", ManifestFileName, "unsupported manifest schema_version");
                 }
-                if (!rootEl.TryGetProperty("algorithm", out var alg) ||
-                    alg.ValueKind != JsonValueKind.String || alg.GetString() != "sha256")
+                if (algorithm != "sha256")
                 {
                     AddIssue(result, "manifest_invalid", ManifestFileName, "unsupported manifest algorithm");
                 }
+
                 if (!rootEl.TryGetProperty("files", out var files) || files.ValueKind != JsonValueKind.Array)
                 {
                     AddIssue(result, "manifest_invalid", ManifestFileName, "manifest files must be an array");
+                    return null;
                 }
-                else
+
+                int index = 0;
+                foreach (var rec in files.EnumerateArray())
                 {
-                    int index = 0;
-                    foreach (var rec in files.EnumerateArray())
+                    int current = index++;
+                    if (rec.ValueKind != JsonValueKind.Object)
                     {
-                        if (rec.ValueKind != JsonValueKind.Object)
-                        {
-                            AddIssue(result, "manifest_invalid", ManifestFileName, "files[" + index + "] is not an object");
-                            index++;
-                            continue;
-                        }
-                        string? path = rec.TryGetProperty("path", out var pEl) && pEl.ValueKind == JsonValueKind.String
-                            ? pEl.GetString()
-                            : null;
-                        if (!IsSafeManifestPath(path))
-                        {
-                            AddIssue(
-                                result,
-                                "manifest_invalid",
-                                ManifestFileName,
-                                "files[" + index + "] has an unsafe or invalid path");
-                            index++;
-                            continue;
-                        }
-                        if (!rec.TryGetProperty("size", out var sizeEl) ||
-                            sizeEl.ValueKind != JsonValueKind.Number ||
-                            !sizeEl.TryGetInt64(out long size) ||
-                            size < 0)
-                        {
-                            AddIssue(result, "manifest_invalid", ManifestFileName, "files[" + index + "] (" + path + ") has an invalid size");
-                            index++;
-                            continue;
-                        }
-                        string? sha = rec.TryGetProperty("sha256", out var shaEl) && shaEl.ValueKind == JsonValueKind.String
-                            ? shaEl.GetString()
-                            : null;
-                        if (!IsHexOfLength(sha, 64))
-                        {
-                            AddIssue(result, "manifest_invalid", ManifestFileName, "files[" + index + "] (" + path + ") has an invalid sha256");
-                            index++;
-                            continue;
-                        }
-                        if (expected.ContainsKey(path!))
-                        {
-                            AddIssue(result, "manifest_invalid", ManifestFileName, "duplicate manifest entry for " + path);
-                            index++;
-                            continue;
-                        }
-                        expected[path!] = new ExpectedFile
-                        {
-                            Path = path!,
-                            Size = size,
-                            Sha256 = sha!.ToLowerInvariant()
-                        };
-                        index++;
+                        AddIssue(result, "manifest_invalid", ManifestFileName, "files[" + current + "] is not an object");
+                        continue;
                     }
+                    string? path = rec.TryGetProperty("path", out var pEl) && pEl.ValueKind == JsonValueKind.String
+                        ? pEl.GetString()
+                        : null;
+                    if (!IsSafeManifestPath(path))
+                    {
+                        AddIssue(
+                            result,
+                            "manifest_invalid",
+                            ManifestFileName,
+                            "files[" + current + "] has an unsafe or invalid path");
+                        continue;
+                    }
+                    if (!TryGetNonNegativeInteger(rec, "size", out long size))
+                    {
+                        AddIssue(result, "manifest_invalid", ManifestFileName, "files[" + current + "] (" + path + ") has an invalid size");
+                        continue;
+                    }
+                    string? sha = rec.TryGetProperty("sha256", out var shaEl) && shaEl.ValueKind == JsonValueKind.String
+                        ? shaEl.GetString()
+                        : null;
+                    if (!IsHexOfLength(sha, 64))
+                    {
+                        AddIssue(result, "manifest_invalid", ManifestFileName, "files[" + current + "] (" + path + ") has an invalid sha256");
+                        continue;
+                    }
+                    if (expected.ContainsKey(path!))
+                    {
+                        AddIssue(result, "manifest_invalid", ManifestFileName, "duplicate manifest entry for " + path);
+                        continue;
+                    }
+                    expected[path!] = new ExpectedFile
+                    {
+                        Path = path!,
+                        Size = size,
+                        Sha256 = sha!.ToLowerInvariant()
+                    };
+                    records.Add(new ManifestFileRecord
+                    {
+                        Path = path!,
+                        Size = size,
+                        Sha256 = sha!
+                    });
                 }
             }
 
-            result.ManifestOk = result.Issues.Count == issuesBefore;
+            if (result.Issues.Count != issuesBefore)
+            {
+                return null;
+            }
+
+            byte[] canonical;
+            try
+            {
+                canonical = CanonicalizeManifest(records);
+            }
+            catch (Exception ex) when (ex is FormatException || ex is OverflowException)
+            {
+                AddIssue(result, "manifest_invalid", ManifestFileName, "cannot canonicalize manifest: " + ex.Message);
+                return null;
+            }
+
+            result.ManifestOk = true;
+            return new ParsedManifest { CanonicalBytes = canonical };
+        }
+
+        private static JsonDocument ParseJsonStrict(byte[] bytes)
+        {
+            if (bytes.Length == 0)
+                throw new FormatException("empty JSON document");
+            if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+                throw new FormatException("unexpected UTF-8 BOM");
+            JsonDocument doc;
+            try
+            {
+                doc = JsonDocument.Parse(bytes, new JsonDocumentOptions
+                {
+                    MaxDepth = MaxJsonDepth,
+                    AllowTrailingCommas = false,
+                    CommentHandling = JsonCommentHandling.Disallow
+                });
+            }
+            catch (JsonException ex)
+            {
+                throw new FormatException(ex.Message);
+            }
+            try
+            {
+                ValidateJsonElement(doc.RootElement);
+            }
+            catch
+            {
+                doc.Dispose();
+                throw;
+            }
+            return doc;
+        }
+
+        private static void ValidateJsonElement(JsonElement el)
+        {
+            switch (el.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    var seen = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var prop in el.EnumerateObject())
+                    {
+                        string name;
+                        try
+                        {
+                            name = prop.Name;
+                        }
+                        catch (Exception ex) when (ex is InvalidOperationException || ex is JsonException || ex is ArgumentException)
+                        {
+                            throw new FormatException(ex.Message);
+                        }
+                        if (HasUnpairedSurrogate(name))
+                            throw new FormatException("unpaired surrogate in string");
+                        if (!seen.Add(name))
+                            throw new FormatException("duplicate object key");
+                        ValidateJsonElement(prop.Value);
+                    }
+                    break;
+                case JsonValueKind.Array:
+                    foreach (var item in el.EnumerateArray())
+                    {
+                        ValidateJsonElement(item);
+                    }
+                    break;
+                case JsonValueKind.String:
+                    string s;
+                    try
+                    {
+                        s = el.GetString() ?? "";
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException || ex is JsonException || ex is ArgumentException)
+                    {
+                        throw new FormatException(ex.Message);
+                    }
+                    if (HasUnpairedSurrogate(s))
+                        throw new FormatException("unpaired surrogate in string");
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        private static bool HasUnpairedSurrogate(string s)
+        {
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (char.IsHighSurrogate(c))
+                {
+                    if (i + 1 >= s.Length || !char.IsLowSurrogate(s[i + 1]))
+                        return true;
+                    i++;
+                }
+                else if (char.IsLowSurrogate(c))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static string RequireString(JsonElement obj, string name)
+        {
+            if (!obj.TryGetProperty(name, out var el) || el.ValueKind != JsonValueKind.String)
+                throw new FormatException("missing or non-string field: " + name);
+            return el.GetString() ?? "";
+        }
+
+        private static long RequireNonNegativeInteger(JsonElement obj, string name)
+        {
+            if (!obj.TryGetProperty(name, out var el) || el.ValueKind != JsonValueKind.Number)
+                throw new FormatException("missing or non-integer field: " + name);
+            if (!TryGetNonNegativeInteger(obj, name, out long value))
+                throw new FormatException("field is not a non-negative integer: " + name);
+            return value;
+        }
+
+        private static bool TryGetNonNegativeInteger(JsonElement obj, string name, out long value)
+        {
+            value = 0;
+            if (!obj.TryGetProperty(name, out var el) || el.ValueKind != JsonValueKind.Number)
+                return false;
+            string raw = el.GetRawText();
+            if (raw.Length == 0 || (raw.Length > 1 && raw[0] == '0'))
+                return false;
+            foreach (char c in raw)
+            {
+                if (c < '0' || c > '9')
+                    return false;
+            }
+            return long.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+        }
+
+        /// <summary>
+        /// Canonical manifest bytes matching nrea-integrity canonical_manifest_bytes:
+        /// serde_json::to_string_pretty of the Manifest struct with files sorted by path
+        /// (UTF-8 byte order), file_count and total_bytes recomputed, fixed field order,
+        /// two-space indentation and a trailing newline.
+        /// </summary>
+        private static byte[] CanonicalizeManifest(List<ManifestFileRecord> files)
+        {
+            var sorted = new List<ManifestFileRecord>(files);
+            sorted.Sort((a, b) => Utf8ByteComparer.Instance.Compare(a.Path, b.Path));
+            ulong totalBytes = 0;
+            foreach (var rec in sorted)
+            {
+                totalBytes = checked(totalBytes + (ulong)rec.Size);
+            }
+
+            var sb = new StringBuilder();
+            sb.Append("{\n");
+            sb.Append("  \"schema_version\": \"1.0\",\n");
+            sb.Append("  \"algorithm\": \"sha256\",\n");
+            sb.Append("  \"file_count\": ").Append(sorted.Count.ToString(CultureInfo.InvariantCulture)).Append(",\n");
+            sb.Append("  \"total_bytes\": ").Append(totalBytes.ToString(CultureInfo.InvariantCulture)).Append(",\n");
+            if (sorted.Count == 0)
+            {
+                sb.Append("  \"files\": []\n");
+            }
+            else
+            {
+                sb.Append("  \"files\": [\n");
+                for (int i = 0; i < sorted.Count; i++)
+                {
+                    var rec = sorted[i];
+                    sb.Append("    {\n");
+                    sb.Append("      \"path\": ");
+                    AppendJsonString(sb, rec.Path);
+                    sb.Append(",\n");
+                    sb.Append("      \"size\": ").Append(rec.Size.ToString(CultureInfo.InvariantCulture)).Append(",\n");
+                    sb.Append("      \"sha256\": ");
+                    AppendJsonString(sb, rec.Sha256);
+                    sb.Append("\n    }");
+                    if (i + 1 < sorted.Count)
+                        sb.Append(',');
+                    sb.Append('\n');
+                }
+                sb.Append("  ]\n");
+            }
+            sb.Append("}\n");
+            return Utf8NoBom.GetBytes(sb.ToString());
+        }
+
+        /// <summary>Escape a string like serde_json (minimal escapes, raw non-ASCII, lowercase \u00xx).</summary>
+        private static void AppendJsonString(StringBuilder sb, string value)
+        {
+            sb.Append('"');
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                switch (c)
+                {
+                    case '"':
+                        sb.Append("\\\"");
+                        break;
+                    case '\\':
+                        sb.Append("\\\\");
+                        break;
+                    case '\b':
+                        sb.Append("\\b");
+                        break;
+                    case '\f':
+                        sb.Append("\\f");
+                        break;
+                    case '\n':
+                        sb.Append("\\n");
+                        break;
+                    case '\r':
+                        sb.Append("\\r");
+                        break;
+                    case '\t':
+                        sb.Append("\\t");
+                        break;
+                    default:
+                        if (c < 0x20)
+                        {
+                            sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                        }
+                        else if (char.IsHighSurrogate(c))
+                        {
+                            if (i + 1 >= value.Length || !char.IsLowSurrogate(value[i + 1]))
+                                throw new FormatException("unpaired surrogate in string");
+                            sb.Append(c).Append(value[i + 1]);
+                            i++;
+                        }
+                        else if (char.IsLowSurrogate(c))
+                        {
+                            throw new FormatException("unpaired surrogate in string");
+                        }
+                        else
+                        {
+                            sb.Append(c);
+                        }
+                        break;
+                }
+            }
+            sb.Append('"');
         }
 
         private static void VerifySignature(
             NreaVerificationResult result,
             string root,
             string sigPath,
-            byte[]? manifestBytes,
+            byte[]? canonicalBytes,
             string? trustedHex,
             string? trustedError,
             bool requireSignature,
@@ -361,18 +687,18 @@ namespace Nrea.Verifier
             }
 
             result.SignaturePresent = true;
-            if (manifestBytes == null)
+            if (canonicalBytes == null)
             {
                 result.SignatureVerified = false;
                 if (trustedHex != null) result.SignatureTrusted = false;
-                AddIssue(result, "signature_invalid", SignatureFileName, "cannot verify signature without manifest bytes");
+                AddIssue(result, "signature_invalid", SignatureFileName, "cannot verify signature without a valid manifest");
                 return;
             }
 
             JsonDocument doc;
             try
             {
-                doc = JsonDocument.Parse(File.ReadAllText(sigPath, Encoding.UTF8));
+                doc = ParseJsonStrict(File.ReadAllBytes(sigPath));
             }
             catch (Exception ex)
             {
@@ -388,6 +714,11 @@ namespace Nrea.Verifier
                 if (env.ValueKind != JsonValueKind.Object)
                 {
                     FailSignature(result, trustedHex, "signature envelope must be a JSON object");
+                    return;
+                }
+                if (!env.TryGetProperty("schema_version", out var svEl) || svEl.ValueKind != JsonValueKind.String)
+                {
+                    FailSignature(result, trustedHex, "signature envelope has no schema_version");
                     return;
                 }
                 string? algorithm = GetString(env, "algorithm");
@@ -416,10 +747,10 @@ namespace Nrea.Verifier
                 }
 
                 string embeddedHex = publicKey!.ToLowerInvariant();
-                string actualHash = ToHex(SHA256.HashData(manifestBytes));
+                string actualHash = ToHex(SHA256.HashData(canonicalBytes));
                 if (!string.Equals(actualHash, manifestSha!.ToLowerInvariant(), StringComparison.Ordinal))
                 {
-                    FailSignature(result, trustedHex, "manifest_sha256 in signature envelope does not match manifest bytes");
+                    FailSignature(result, trustedHex, "manifest_sha256 in signature envelope does not match canonical manifest bytes");
                     return;
                 }
 
@@ -455,7 +786,7 @@ namespace Nrea.Verifier
                 {
                     valid = ed25519Verifier(
                         FromHex(embeddedHex),
-                        manifestBytes,
+                        canonicalBytes,
                         FromHex(signature!));
                 }
                 catch (Exception ex)
@@ -545,15 +876,36 @@ namespace Nrea.Verifier
         private static bool IsSafeManifestPath(string? p)
         {
             if (string.IsNullOrEmpty(p)) return false;
-            if (p!.IndexOf('\\') >= 0 || p.IndexOf('\0') >= 0) return false;
+            if (p!.Length > MaxPathLength) return false;
+            if (p.IndexOf('\\') >= 0 || p.IndexOf(':') >= 0) return false;
             if (p.StartsWith("/", StringComparison.Ordinal)) return false;
-            if (p.IndexOf(':') >= 0) return false;
+            foreach (char c in p)
+            {
+                if (c < 0x20 || c == 0x7f) return false;
+            }
             var parts = p.Split('/');
             foreach (var seg in parts)
             {
                 if (seg.Length == 0 || seg == "." || seg == "..") return false;
+                if (seg.EndsWith(".", StringComparison.Ordinal) || seg.EndsWith(" ", StringComparison.Ordinal)) return false;
+                if (IsWindowsReservedName(seg)) return false;
             }
             return true;
+        }
+
+        private static bool IsWindowsReservedName(string segment)
+        {
+            int dot = segment.IndexOf('.');
+            string baseName = dot >= 0 ? segment.Substring(0, dot) : segment;
+            baseName = baseName.TrimEnd(' ').ToUpperInvariant();
+            if (baseName == "CON" || baseName == "PRN" || baseName == "AUX" || baseName == "NUL") return true;
+            if (baseName.Length == 4 &&
+                (baseName.StartsWith("COM", StringComparison.Ordinal) || baseName.StartsWith("LPT", StringComparison.Ordinal)))
+            {
+                char d = baseName[3];
+                return d >= '1' && d <= '9';
+            }
+            return false;
         }
 
         private static bool IsHexOfLength(string? value, int length)

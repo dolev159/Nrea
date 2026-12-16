@@ -1,0 +1,192 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "Synthetic Tauri v2 source/release fixture trees; adapter is experimental; no real Tauri CLI build, binary, updater signature verification, or Tauri runtime was tested.",
+    "generated_utc":  "2026-12-16T18:56:08Z",
+    "fixtures":  {
+                     "insecure":  {
+                                      "path":  "fixtures/tauri-demo/insecure",
+                                      "files":  18,
+                                      "bytes":  5808
+                                  },
+                     "hardened":  {
+                                      "path":  "fixtures/tauri-demo/hardened",
+                                      "files":  5,
+                                      "bytes":  2527
+                                  }
+                 },
+    "tests":  {
+                  "fixture":  {
+                                  "total":  6,
+                                  "pass":  6,
+                                  "fail":  0
+                              },
+                  "adapter":  {
+                                  "total":  16,
+                                  "pass":  16,
+                                  "fail":  0
+                              }
+              },
+    "adapter":  {
+                    "tool":  "nrea-tauri-adapter",
+                    "version":  "0.1.0",
+                    "experimental":  true,
+                    "insecure":  {
+                                     "root_label":  "insecure",
+                                     "target_kind":  "tauri-project",
+                                     "layout":  "src-tauri",
+                                     "files_found":  18,
+                                     "files_audited":  18,
+                                     "bytes_audited":  5808,
+                                     "configs_found":  2,
+                                     "configs_parsed":  2,
+                                     "capabilities_found":  1,
+                                     "capabilities_parsed":  1,
+                                     "text":  {
+                                                  "files_scanned":  16,
+                                                  "bytes_scanned":  5565,
+                                                  "skipped_size_limit":  0,
+                                                  "skipped_file_budget":  0,
+                                                  "skipped_byte_budget":  0,
+                                                  "skipped_binary":  0,
+                                                  "skipped_read_error":  0
+                                              },
+                                     "findings_total":  35,
+                                     "summary":  {
+                                                     "critical":  1,
+                                                     "high":  16,
+                                                     "medium":  8,
+                                                     "low":  6,
+                                                     "info":  4,
+                                                     "total":  35
+                                                 },
+                                     "findings_by_rule":  {
+                                                              "NREA-TAURI-040":  1,
+                                                              "NREA-TAURI-041":  1,
+                                                              "NREA-TAURI-042":  2,
+                                                              "NREA-TAURI-060":  4,
+                                                              "NREA-TAURI-046":  1,
+                                                              "NREA-TAURI-043":  2,
+                                                              "NREA-TAURI-030":  1,
+                                                              "NREA-TAURI-031":  1,
+                                                              "NREA-TAURI-032":  1,
+                                                              "NREA-TAURI-033":  1,
+                                                              "NREA-TAURI-034":  1,
+                                                              "NREA-TAURI-035":  1,
+                                                              "NREA-TAURI-045":  2,
+                                                              "NREA-TAURI-047":  1,
+                                                              "NREA-TAURI-050":  1,
+                                                              "NREA-TAURI-049":  1,
+                                                              "NREA-TAURI-044":  1,
+                                                              "NREA-TAURI-001":  1,
+                                                              "NREA-TAURI-002":  1,
+                                                              "NREA-TAURI-006":  1,
+                                                              "NREA-TAURI-007":  1,
+                                                              "NREA-TAURI-008":  1,
+                                                              "NREA-TAURI-009":  1,
+                                                              "NREA-TAURI-010":  1,
+                                                              "NREA-TAURI-011":  1,
+                                                              "NREA-TAURI-012":  1,
+                                                              "NREA-TAURI-013":  1,
+                                                              "NREA-TAURI-014":  1,
+                                                              "NREA-TAURI-015":  1
+                                                          },
+                                     "gate":  {
+                                                  "fail_on":  "high",
+                                                  "exit_code":  1
+                                              }
+                                 },
+                    "hardened":  {
+                                     "root_label":  "hardened",
+                                     "target_kind":  "tauri-project",
+                                     "layout":  "src-tauri",
+                                     "files_found":  5,
+                                     "files_audited":  5,
+                                     "bytes_audited":  2527,
+                                     "configs_found":  1,
+                                     "configs_parsed":  1,
+                                     "capabilities_found":  1,
+                                     "capabilities_parsed":  1,
+                                     "text":  {
+                                                  "files_scanned":  5,
+                                                  "bytes_scanned":  2527,
+                                                  "skipped_size_limit":  0,
+                                                  "skipped_file_budget":  0,
+                                                  "skipped_byte_budget":  0,
+                                                  "skipped_binary":  0,
+                                                  "skipped_read_error":  0
+                                              },
+                                     "findings_total":  0,
+                                     "summary":  {
+                                                     "critical":  0,
+                                                     "high":  0,
+                                                     "medium":  0,
+                                                     "low":  0,
+                                                     "info":  0,
+                                                     "total":  0
+                                                 },
+                                     "findings_by_rule":  {
+
+                                                          },
+                                     "gate":  {
+                                                  "fail_on":  "high",
+                                                  "exit_code":  0
+                                              }
+                                 }
+                },
+    "core_scan":  {
+                      "note":  "nrea scan on temporary copies of the synthetic fixture trees; copies removed after the run.",
+                      "insecure":  {
+                                       "tool":  "nrea",
+                                       "version":  "0.5.0",
+                                       "profile":  "standard",
+                                       "root_label":  "tauri-insecure",
+                                       "files_scanned":  18,
+                                       "total_bytes":  5808,
+                                       "findings_total":  10,
+                                       "summary":  {
+                                                       "critical":  0,
+                                                       "high":  5,
+                                                       "medium":  3,
+                                                       "low":  2,
+                                                       "info":  0,
+                                                       "total":  10
+                                                   },
+                                       "findings_by_rule":  {
+                                                                "NREA-MAP-001":  1,
+                                                                "NREA-SRC-001":  2,
+                                                                "NREA-CFG-001":  2,
+                                                                "NREA-DBG-001":  1,
+                                                                "NREA-DOC-001":  2,
+                                                                "NREA-INT-001":  1,
+                                                                "NREA-ARCH-001":  1
+                                                            },
+                                       "exit_code":  1
+                                   },
+                      "hardened":  {
+                                       "tool":  "nrea",
+                                       "version":  "0.5.0",
+                                       "profile":  "standard",
+                                       "root_label":  "tauri-hardened",
+                                       "files_scanned":  5,
+                                       "total_bytes":  2527,
+                                       "findings_total":  1,
+                                       "summary":  {
+                                                       "critical":  0,
+                                                       "high":  0,
+                                                       "medium":  0,
+                                                       "low":  1,
+                                                       "info":  0,
+                                                       "total":  1
+                                                   },
+                                       "findings_by_rule":  {
+                                                                "NREA-INT-001":  1
+                                                            },
+                                       "exit_code":  0
+                                   }
+                  },
+    "hygiene":  {
+                    "temp_copy_removed":  true,
+                    "path_check":  "checked after summary write"
+                }
+}

@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sourceRoot": "",
+  "sources": ["app.ts"],
+  "sourcesContent": [
+    "// Synthetic TypeScript source embedded in a source map for the NREA Tauri fixture.\nexport interface DemoState {\n  tier: \"free\" | \"pro\";\n}\n\nexport function calculateDemoTotal(subtotal: number, isMember: boolean): number {\n  const discount = isMember ? Math.round(subtotal * 0.15) : 0;\n  return subtotal - discount;\n}\n"
+  ],
+  "names": [],
+  "mappings": "AAAA"
+}

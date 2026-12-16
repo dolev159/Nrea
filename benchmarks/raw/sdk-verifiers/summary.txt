@@ -1,12 +1,13 @@
 NREA verifier SDK tests
-generated_utc: 2026-12-16T18:44:19Z
+generated_utc: 2026-12-16T19:12:08Z
 overall: PASS
 platform: Microsoft Windows NT 10.0.19045.0
-toolchains: nrea=nrea 0.5.0; java=openjdk version "21.0.10" 2026-01-20 LTS; javac=javac 21.0.10; python=Python 3.12.10; cryptography=48.0.1; node=v24.14.1; dotnet=10.0.300
-suite javascript-existing: PASS (exit=0, passed=15, failed=0, 4.44s, log=javascript.log)
-suite dotnet-existing: PASS (exit=0, passed=3, failed=0, 8.77s, log=dotnet.log)
-suite java-new: PASS (exit=0, passed=19, failed=0, 6.36s, log=java.log)
-suite python-new: PASS (exit=0, passed=16, failed=0, 3.03s, log=python.log)
+toolchains: nrea=nrea 0.6.0; java=openjdk version "21.0.10" 2026-01-20 LTS; javac=javac 21.0.10; python=Python 3.12.10; cryptography=48.0.1; node=v24.14.1; dotnet=10.0.300
+suite javascript-existing: PASS (exit=0, passed=18, failed=0, 3.5s, log=javascript.log)
+suite dotnet-existing: PASS (exit=0, passed=6, failed=0, 3.42s, log=dotnet.log)
+suite dotnet-selftest: PASS (exit=0, passed=15, failed=0, 3.29s, log=dotnet-selftest.log)
+suite java-new: PASS (exit=0, passed=19, failed=0, 4.54s, log=java.log)
+suite python-new: PASS (exit=0, passed=16, failed=0, 2.21s, log=python.log)
 cross-check javascript: PASS (valid exit=0, tampered exit=1)
 cross-check java: PASS (valid exit=0, tampered exit=1)
 cross-check python: PASS (valid exit=0, tampered exit=1)

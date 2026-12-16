@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-unity-il2cpp-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T18:53:14Z",
+  "experimental": true,
+  "root_label": "truncated.dat",
+  "target_kind": "metadata-file",
+  "limits": {
+    "maxMetadataFiles": 8,
+    "maxSearchDepth": 8,
+    "maxEntriesVisited": 50000,
+    "maxMetadataBytes": 536870912,
+    "maxStringTableBytes": 4194304,
+    "maxStringLiteralTableBytes": 4194304,
+    "maxStringLiteralDataBytes": 4194304,
+    "maxStringLiterals": 100000,
+    "maxImages": 4096,
+    "maxReportedPaths": 16,
+    "maxIdentifierSamples": 8,
+    "maxLiteralSamples": 5,
+    "maxSampleLength": 80,
+    "maxLiteralReadBytes": 256
+  },
+  "metadata_files_found": 1,
+  "metadata_files_scanned": 1,
+  "metadata_files_truncated": false,
+  "layouts": [],
+  "metadata": [
+    {
+      "path": "truncated.dat",
+      "bytes": 120,
+      "sha256": "26cee3b7c4878c1d2420a7151b58219afc433073917a102536d370f02778d6b6",
+      "magic_hex": "0xfab11baf",
+      "metadata_version": 29,
+      "supported_version": true,
+      "header_size": null,
+      "header_valid": false,
+      "complete": false,
+      "limited_reasons": [
+        "truncated"
+      ],
+      "string_count": null,
+      "string_table_bytes": null,
+      "string_literal_count": null,
+      "string_literal_total_bytes": null,
+      "string_literal_data_bytes": null,
+      "image_count": null,
+      "image_type_count_total": null,
+      "image_names_sample": [],
+      "identifier_sample": [],
+      "string_literal_sample": [],
+      "string_literal_sample_redacted": 0,
+      "string_literal_sample_truncated": 0,
+      "sections": null,
+      "error": "metadata file is truncated: 120 bytes is smaller than the 256-byte header for version 29"
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-IL2CPP-004:truncated.dat",
+      "rule_id": "NREA-IL2CPP-004",
+      "title": "IL2CPP global-metadata.dat could not be audited",
+      "severity": "high",
+      "category": "audit-coverage",
+      "path": "truncated.dat",
+      "origin": "nrea-unity-il2cpp-adapter",
+      "evidence": "Metadata was not audited (fail-closed): metadata file is truncated: 120 bytes is smaller than the 256-byte header for version 29. No metadata or exposure claim is made for this file.",
+      "remediation": "Audit an intact, unmodified Unity IL2CPP global-metadata.dat for a supported metadata version (27, 29 or 31) within the configured --max-* bounds. Unsupported, corrupt, truncated, oversized or third-party modified/encrypted metadata is reported as uninspected, not clean; no decryption is attempted."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 1
+  },
+  "notes": [
+    "metadata could not be audited: truncated.dat (metadata file is truncated: 120 bytes is smaller than the 256-byte header for version 29)",
+    "single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected"
+  ]
+}

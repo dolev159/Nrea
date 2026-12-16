@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "nrea-tauri-demo-hardened",
+  "version": "0.1.0",
+  "identifier": "com.example.nrea.tauri-demo-hardened",
+  "build": {
+    "frontendDist": "../frontend"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "NREA Tauri Demo (hardened synthetic fixture)",
+        "width": 800,
+        "height": 600,
+        "devtools": false
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self'",
+        "img-src": "'self' asset: http://asset.localhost data:",
+        "connect-src": "ipc: http://ipc.localhost"
+      },
+      "freezePrototype": true,
+      "dangerousDisableAssetCspModification": false,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$APPCACHE/nrea-tauri-demo/**/*"]
+      },
+      "capabilities": ["main"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "DEMO_ONLY_PUBLIC_KEY_PLACEHOLDER_NOT_SECRET_0001",
+      "endpoints": [
+        "https://updates.example.invalid/{{target}}/{{arch}}/{{current_version}}"
+      ]
+    }
+  }
+}

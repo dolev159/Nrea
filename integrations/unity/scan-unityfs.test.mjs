@@ -418,6 +418,24 @@ test("directory discovery honors bundle extensions, depth and maxBundles", async
   assert.ok(empty.notes.some((n) => n.includes("no UnityFS bundle files found")));
 });
 
+test("bundle discovery is bounded before sorting with many candidates", async (t) => {
+  const dir = makeTemp(t);
+  for (let i = 0; i < 120; i += 1) {
+    const name = `candidate-${String(i).padStart(3, "0")}.bundle`;
+    writeBundle(dir, name, Buffer.from("NOT_UNITYFS", "utf8"));
+  }
+  const report = await scanRelease(dir, { limits: { maxBundles: 2 } });
+  assert.equal(report.bundles_found, 64);
+  assert.equal(report.bundles_scanned, 2);
+  assert.equal(report.bundles_truncated, true);
+  assert.deepEqual(
+    report.bundles.map((b) => b.path),
+    ["candidate-000.bundle", "candidate-001.bundle"]
+  );
+  assert.ok(report.notes.some((n) => n.includes("candidate cap reached")));
+  assert.ok(report.notes.some((n) => n.includes("bundle limit reached")));
+});
+
 test("CLI exit codes: pass, policy gate, usage error and JSON report", (t) => {
   const dir = makeTemp(t);
 

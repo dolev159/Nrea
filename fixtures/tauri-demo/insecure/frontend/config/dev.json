@@ -1,0 +1,6 @@
+{
+  "environment": "demo",
+  "apiBaseUrl": "https://demo.invalid/api",
+  "demoMarker": "DEMO_ONLY_NOT_A_REAL_SECRET_0001",
+  "note": "Synthetic dev config for the NREA Tauri fixture. Not a real credential."
+}

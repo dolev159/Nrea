@@ -1,0 +1,13 @@
+Γ£פ builder is deterministic for all supported metadata versions (1.7994ms)
+Γ£פ committed fixture files match the deterministic builder (1.1819ms)
+Γ£פ clean fixture metadata parses with expected counts and sanitized samples (2.4681ms)
+Γ£פ leaky fixture metadata uses version 31 and layout contains exposure placeholders (0.6163ms)
+Γ£פ emit-case variants are deterministic and structurally distinct (0.3358ms)
+Γה╣ tests 5
+Γה╣ suites 0
+Γה╣ pass 5
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 77.5593

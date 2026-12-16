@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T18:51:39Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.04578942,
+  "release": "source",
+  "artifact_text_sha256": "0a3dcf17031787b2bf9053268ed3bea88e4add134822b0ba00fe6cd75749a26a",
+  "suite_name": "java-demo-functional-reconstruction",
+  "tasks_file_sha256": "1dd2b163abd9ba5dd7b59f8342ded7038cc902e6804bf47c1aad02fbe1e07d51",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 32768,
+    "max_artifact_chars": 60000
+  },
+  "total_tasks": 3,
+  "passed": 3,
+  "success_rate": 1.0,
+  "failure_summary": {
+    "total_tasks": 3,
+    "passed": 3,
+    "failed": 0,
+    "counts": {
+      "none": 3,
+      "budget_exhausted": 0,
+      "timeout": 0,
+      "wrong_answer": 0,
+      "parse_error": 0,
+      "provider_error": 0,
+      "other": 0
+    },
+    "by_task": {
+      "F1": {
+        "none": 1
+      },
+      "F2": {
+        "none": 1
+      },
+      "F3": {
+        "none": 1
+      }
+    }
+  },
+  "wall_clock_seconds": 24.15,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "F1",
+      "description": "Compute the exact return value of demo.PricingEngine.computeQuoteCents(seats, annual, loyalty) for each input case [seats, annual, loyalty] from the provided artifact.",
+      "task_type": "function_io",
+      "task_sha256": "76c73e65653d8bf4f71f3bba07f0118ec31e16cefe5f5a8aa7e7b61e65a10b36",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER q1: 48804\nANSWER q2: 32585\nANSWER q3: 43120\nANSWER q4: 104125\nANSWER q5: 114660",
+      "error": null,
+      "error_type": null,
+      "finish_reason": "stop",
+      "failure_class": "none",
+      "duration_ms": 1951,
+      "usage": {
+        "input_tokens": 3001,
+        "output_tokens": 537,
+        "completion_tokens": 537,
+        "reasoning_tokens": 496,
+        "raw_usage": {
+          "completion_tokens": 537,
+          "prompt_tokens": 3001,
+          "total_tokens": 3538,
+          "completion_tokens_details": {
+            "reasoning_tokens": 496
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 58
+          },
+          "cost": 0.00190956,
+          "cost_details": {
+            "uncached_input": 0.001103625,
+            "cache_read": 4.3499999999999996e-07,
+            "cache_write": 0.0,
+            "output": 0.0008055
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "q1",
+          "expected": "48804",
+          "answer_value": "48804",
+          "correct": true
+        },
+        {
+          "case_id": "q2",
+          "expected": "32585",
+          "answer_value": "32585",
+          "correct": true
+        },
+        {
+          "case_id": "q3",
+          "expected": "43120",
+          "answer_value": "43120",
+          "correct": true
+        },
+        {
+          "case_id": "q4",
+          "expected": "104125",
+          "answer_value": "104125",
+          "correct": true
+        },
+        {
+          "case_id": "q5",
+          "expected": "114660",
+          "answer_value": "114660",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    },
+    {
+      "id": "F2",
+      "description": "Compute the exact boolean return value of demo.Entitlements.isEntitled(plan, feature) for each input case [plan, feature] from the provided artifact.",
+      "task_type": "function_io",
+      "task_sha256": "b455886826c9cd16294bb06afa5dd28fe1fc44125247706fbc995b11001224b6",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER e1: true\nANSWER e2: false\nANSWER e3: false\nANSWER e4: true\nANSWER e5: false",
+      "error": null,
+      "error_type": null,
+      "finish_reason": "stop",
+      "failure_class": "none",
+      "duration_ms": 1829,
+      "usage": {
+        "input_tokens": 2992,
+        "output_tokens": 141,
+        "completion_tokens": 141,
+        "reasoning_tokens": 110,
+        "raw_usage": {
+          "completion_tokens": 141,
+          "prompt_tokens": 2992,
+          "total_tokens": 3133,
+          "completion_tokens_details": {
+            "reasoning_tokens": 110
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 58
+          },
+          "cost": 0.001312185,
+          "cost_details": {
+            "uncached_input": 0.0011002499999999999,
+            "cache_read": 4.3499999999999996e-07,
+            "cache_write": 0.0,
+            "output": 0.0002115
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "e1",
+          "expected": "true",
+          "answer_value": "true",
+          "correct": true
+        },
+        {
+          "case_id": "e2",
+          "expected": "false",
+          "answer_value": "false",
+          "correct": true
+        },
+        {
+          "case_id": "e3",
+          "expected": "false",
+          "answer_value": "false",
+          "correct": true
+        },
+        {
+          "case_id": "e4",
+          "expected": "true",
+          "answer_value": "true",
+          "correct": true
+        },
+        {
+          "case_id": "e5",
+          "expected": "false",
+          "answer_value": "false",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    },
+    {
+      "id": "F3",
+      "description": "Compute the exact return value of demo.Entitlements.licenseFingerprint(plan, seats) for each input case [plan, seats] from the provided artifact.",
+      "task_type": "function_io",
+      "task_sha256": "1f1d3f77360744064306a734b9888651010248ce64a55c93d3c1c5d2fe782e53",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER f1: 3bb3b825\nANSWER f2: 5c66997b\nANSWER f3: d850d1e3\nANSWER f4: bc4648e3",
+      "error": null,
+      "error_type": null,
+      "finish_reason": "stop",
+      "failure_class": "none",
+      "duration_ms": 20364,
+      "usage": {
+        "input_tokens": 2972,
+        "output_tokens": 27682,
+        "completion_tokens": 27682,
+        "reasoning_tokens": 27638,
+        "raw_usage": {
+          "completion_tokens": 27682,
+          "prompt_tokens": 2972,
+          "total_tokens": 30654,
+          "completion_tokens_details": {
+            "reasoning_tokens": 27638
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 190
+          },
+          "cost": 0.042567675,
+          "cost_details": {
+            "uncached_input": 0.00104325,
+            "cache_read": 1.425e-06,
+            "cache_write": 0.0,
+            "output": 0.041523
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "f1",
+          "expected": "3bb3b825",
+          "answer_value": "3bb3b825",
+          "correct": true
+        },
+        {
+          "case_id": "f2",
+          "expected": "5c66997b",
+          "answer_value": "5c66997b",
+          "correct": true
+        },
+        {
+          "case_id": "f3",
+          "expected": "d850d1e3",
+          "answer_value": "d850d1e3",
+          "correct": true
+        },
+        {
+          "case_id": "f4",
+          "expected": "bc4648e3",
+          "answer_value": "bc4648e3",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename.",
+    "function_io scoring: success requires every case to match its expected output after deterministic normalization, parsed from strict ANSWER <case_id>: <value> lines or a JSON object mapping; UNKNOWN or prose-only mentions fail.",
+    "Failure classification is deterministic: none (pass), budget_exhausted (reasoning/token budget or provider finish_reason length/max_tokens), timeout, wrong_answer, parse_error (missing or invalid required answer format), provider_error (network/HTTP/API/empty-content errors), other."
+  ]
+}

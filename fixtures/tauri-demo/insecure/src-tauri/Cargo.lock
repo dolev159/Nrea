@@ -1,0 +1,6 @@
+# Synthetic placeholder lockfile for the NREA Tauri fixture. Not a real lockfile.
+version = 4
+
+[[package]]
+name = "nrea-tauri-demo-insecure"
+version = "0.1.0"

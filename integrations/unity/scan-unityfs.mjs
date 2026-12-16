@@ -903,10 +903,12 @@ async function scanBundle(bundle, limits) {
   return { bundle: record, findings, notes };
 }
 
-function discoverBundles(target, maxSearchDepth) {
+function discoverBundles(target, maxSearchDepth, maxBundles) {
   const found = [];
+  const maxCandidates = Math.max(64, maxBundles * 4);
+  let truncated = false;
   const walk = (dirAbs, relPrefix, depth) => {
-    if (depth > maxSearchDepth) return;
+    if (depth > maxSearchDepth || truncated) return;
     let entries;
     try {
       entries = readdirSync(dirAbs, { withFileTypes: true });
@@ -915,6 +917,7 @@ function discoverBundles(target, maxSearchDepth) {
     }
     entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
     for (const dirent of entries) {
+      if (truncated) return;
       if (dirent.isSymbolicLink()) continue;
       const abs = path.join(dirAbs, dirent.name);
       const rel = relPrefix ? `${relPrefix}/${dirent.name}` : dirent.name;
@@ -924,6 +927,10 @@ function discoverBundles(target, maxSearchDepth) {
       } else if (dirent.isFile()) {
         const lower = dirent.name.toLowerCase();
         if (BUNDLE_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+          if (found.length >= maxCandidates) {
+            truncated = true;
+            return;
+          }
           found.push({ abs, label: normalizeEntry(rel) });
         }
       }
@@ -931,7 +938,7 @@ function discoverBundles(target, maxSearchDepth) {
   };
   walk(target, "", 0);
   found.sort((a, b) => a.label.localeCompare(b.label, "en"));
-  return found;
+  return { found, truncated };
 }
 
 export function summarizeFindings(findings) {
@@ -962,9 +969,16 @@ export async function scanRelease(targetInput, options = {}) {
 
   let targetKind;
   let bundleFiles;
+  const notes = [];
   if (targetStat.isDirectory()) {
     targetKind = "assetbundle-directory";
-    bundleFiles = discoverBundles(target, limits.maxSearchDepth);
+    const discovered = discoverBundles(target, limits.maxSearchDepth, limits.maxBundles);
+    bundleFiles = discovered.found;
+    if (discovered.truncated) {
+      notes.push(
+        `bundle discovery candidate cap reached (${bundleFiles.length} candidates, max-bundles ${limits.maxBundles})`
+      );
+    }
   } else {
     targetKind = "assetbundle-file";
     bundleFiles = [{ abs: target, label: normalizeEntry(path.basename(target)) }];
@@ -972,10 +986,9 @@ export async function scanRelease(targetInput, options = {}) {
 
   const bundlesFound = bundleFiles.length;
   const selected = bundleFiles.slice(0, limits.maxBundles);
-  const bundlesTruncated = bundlesFound > selected.length;
+  const bundlesTruncated = bundlesFound > selected.length || notes.some((n) => n.includes("candidate cap reached"));
   const bundles = [];
   const findings = [];
-  const notes = [];
 
   if (bundlesTruncated) {
     notes.push(

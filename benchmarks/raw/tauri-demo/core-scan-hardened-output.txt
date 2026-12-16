@@ -1,0 +1,1 @@
+scanned 5 files (2527 bytes) in 'tauri-hardened': 1 findings (critical 0, high 0, medium 0, low 1, info 0)

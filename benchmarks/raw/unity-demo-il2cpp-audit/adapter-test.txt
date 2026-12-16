@@ -1,0 +1,28 @@
+Γ£פ classifiers sanitize paths/literals and header pairs cover the 256-byte header (1.8218ms)
+Γ£פ supported metadata versions 27, 29 and 31 parse with bounded counts and redacted samples (21.0808ms)
+Γ£פ clean fixture release directory is recognized and passes the default high gate (2.2968ms)
+Γ£פ leaky fixture reports source/debug exposure high and managed DLL alongside IL2CPP medium (2.7226ms)
+Γ£פ scanning the fixture parent directory discovers both layouts with relative paths (2.4339ms)
+Γ£פ unsupported metadata version fails closed with a high finding (2.0027ms)
+Γ£פ corrupt magic fails closed with a high finding (1.8987ms)
+Γ£פ truncated metadata fails closed with a high finding (7.0025ms)
+Γ£פ invalid section bounds and integrity sanity checks fail closed (7.5687ms)
+Γ£פ oversized metadata is skipped before hashing (1.1642ms)
+Γ£פ section count and size caps fail closed (3.5911ms)
+Γ£פ missing metadata directory fails closed low with an uninspected note (2.2049ms)
+Γ£פ symbols-only layout reports medium 005 and no source exposure (3.5169ms)
+Γ£פ directory traversal and metadata count bounds produce incomplete finding 008 (5.239ms)
+Γ£פ hostile names and secret-like literals are sanitized in the report (1.7982ms)
+Γ£פ single metadata file target notes that layout was not inspected (0.8821ms)
+Γ£פ metadata with zero string literals omits 003 and records a note (1.5513ms)
+Γ£פ CLI exit codes, JSON output and report hygiene (658.1685ms)
+Γ£פ readIl2CppMetadata exposes header/limits errors and summarizeFindings counts severities (0.6432ms)
+Γ£פ temporary test directories were removed (0.3166ms)
+Γה╣ tests 20
+Γה╣ suites 0
+Γה╣ pass 20
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 789.9102

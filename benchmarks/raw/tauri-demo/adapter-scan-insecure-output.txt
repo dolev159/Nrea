@@ -1,0 +1,42 @@
+tauri-adapter (experimental): 18 file(s), 2/2 config(s), 35 finding(s) [critical=1 high=16 medium=8 low=6 info=4]
+  - [high] NREA-TAURI-040 frontend/assets/app.js.map: Source map shipped in release tree
+  - [high] NREA-TAURI-041 frontend/assets/app.ts: Frontend source file shipped in release tree
+  - [high] NREA-TAURI-042 frontend/config/dev.json: Development configuration or environment file shipped
+  - [info] NREA-TAURI-060 frontend/config/dev.json: Synthetic fixture placeholder marker detected
+  - [medium] NREA-TAURI-046 frontend/debug/app.pdb: Debug symbol file shipped in release tree
+  - [medium] NREA-TAURI-043 frontend/docs/dev-notes.md: Internal documentation shipped in release tree
+  - [medium] NREA-TAURI-043 frontend/internal/roadmap-internal.md: Internal documentation shipped in release tree
+  - [high] NREA-TAURI-030 src-tauri/capabilities/default.json: Capability grants shell command execution
+  - [high] NREA-TAURI-031 src-tauri/capabilities/default.json: Capability grants filesystem permission with broad wildcard scope
+  - [high] NREA-TAURI-032 src-tauri/capabilities/default.json: Capability exposes IPC permissions to remote URLs
+  - [low] NREA-TAURI-033 src-tauri/capabilities/default.json: Capability includes the broad core:default permission set
+  - [medium] NREA-TAURI-034 src-tauri/capabilities/default.json: Capability includes broad plugin default permissions
+  - [low] NREA-TAURI-035 src-tauri/capabilities/default.json: Capability targets all windows/webviews with a wildcard
+  - [medium] NREA-TAURI-045 src-tauri/Cargo.lock: Cargo manifest or lockfile shipped in release tree
+  - [medium] NREA-TAURI-045 src-tauri/Cargo.toml: Cargo manifest or lockfile shipped in release tree
+  - [critical] NREA-TAURI-047 src-tauri/keys/updater-signing-key.placeholder: Private key material found in shipped text
+  - [high] NREA-TAURI-050 src-tauri/keys/updater-signing-key.placeholder: Key material filename shipped in release tree
+  - [info] NREA-TAURI-060 src-tauri/keys/updater-signing-key.placeholder: Synthetic fixture placeholder marker detected
+  - [high] NREA-TAURI-042 src-tauri/local.env: Development configuration or environment file shipped
+  - [high] NREA-TAURI-049 src-tauri/local.env: Secret-like assignment found in shipped text
+  - [info] NREA-TAURI-060 src-tauri/local.env: Synthetic fixture placeholder marker detected
+  - [high] NREA-TAURI-044 src-tauri/src/main.rs: Rust source file shipped in release tree
+  - [info] NREA-TAURI-060 src-tauri/src/main.rs: Synthetic fixture placeholder marker detected
+  - [high] NREA-TAURI-001 src-tauri/tauri.conf.json: withGlobalTauri exposes the Tauri API on window.__TAURI__
+  - [high] NREA-TAURI-002 src-tauri/tauri.conf.json: Content Security Policy is not configured
+  - [high] NREA-TAURI-006 src-tauri/tauri.conf.json: dangerousDisableAssetCspModification disables Tauri CSP injection
+  - [high] NREA-TAURI-007 src-tauri/tauri.conf.json: Asset protocol is enabled with a broad wildcard scope
+  - [high] NREA-TAURI-008 src-tauri/tauri.conf.json: Updater configured without a non-empty pubkey
+  - [high] NREA-TAURI-009 src-tauri/tauri.conf.json: Updater enables dangerous insecure transport
+  - [medium] NREA-TAURI-010 src-tauri/tauri.conf.json: Updater endpoint uses plain HTTP
+  - [medium] NREA-TAURI-011 src-tauri/tauri.conf.json: devtools Cargo feature enabled in build configuration
+  - [low] NREA-TAURI-012 src-tauri/tauri.conf.json: Window configuration explicitly enables devtools
+  - [low] NREA-TAURI-013 src-tauri/tauri.conf.json: devUrl present in configuration (advisory)
+  - [low] NREA-TAURI-014 src-tauri/tauri.conf.json: freezePrototype is not enabled
+  - [low] NREA-TAURI-015 src-tauri/tauri.conf.json: Default Tauri identifier in use
+  note: platform-specific config src-tauri/tauri.windows.conf.json merged with src-tauri/tauri.conf.json (RFC 7396 JSON Merge Patch) for semantic analysis
+  note: parsed 2 Tauri JSON configuration file(s)
+  note: parsed 1 Tauri capability file(s)
+  note: src-tauri project layout detected
+report: adapter-scan-insecure.json
+tauri-adapter: 17 finding(s) at or above severity "high"

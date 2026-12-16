@@ -1,9 +1,11 @@
 // Demo CLI for Nrea.Verifier.NreaVerifier (manifest integrity verification).
 // Usage: dotnet run --project NreaVerifierDemo -- <artifact-dir> [--require-signature] [--json]
 //
-// Note: .NET has no built-in Ed25519 API, so this demo verifies manifest/file integrity.
-// For signature authenticity use the NREA CLI (`nrea verify --public-key ...`) or the
-// JavaScript verifier, or pass an ed25519Verifier callback to NreaVerifier.VerifyManifest.
+// Note: .NET has no built-in Ed25519 API, so this demo verifies manifest/file integrity and
+// the signature envelope's manifest_sha256 against canonical manifest bytes, but does not
+// perform Ed25519 verification. For signature authenticity use the NREA CLI
+// (`nrea verify --public-key ...`) or the JavaScript verifier, or pass an ed25519Verifier
+// callback to NreaVerifier.VerifyManifest (the callback receives canonical manifest bytes).
 
 using System;
 using System.Text.Json;
