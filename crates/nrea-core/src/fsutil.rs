@@ -376,35 +376,53 @@ pub fn validate_rel(rel: &str) -> NreaResult<PathBuf> {
     Ok(out)
 }
 
-/// Canonicalize `candidate` (or its nearest existing ancestor) and require it to stay inside `root_canon`.
+/// Canonicalize `candidate` (or its nearest existing ancestor) and require it to stay inside
+/// `root_canon`. Any existing symlink/reparse point in the path is rejected (including dangling
+/// links), and relative candidates are resolved against the current directory first.
 pub fn ensure_within(root_canon: &Path, candidate: &Path) -> NreaResult<PathBuf> {
-    let mut cur = candidate.to_path_buf();
+    let abs = if candidate.is_absolute() {
+        candidate.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .map_err(|e| format!("current_dir: {e}"))?
+            .join(candidate)
+    };
+    let mut cur = abs;
     let mut tail: Vec<std::ffi::OsString> = Vec::new();
     loop {
-        if cur.exists() {
-            let canon = cur
-                .canonicalize()
-                .map_err(|e| format!("canonicalize {}: {e}", cur.display()))?;
-            if !canon.starts_with(root_canon) {
-                return Err(format!(
-                    "path escapes staging boundary: {}",
-                    candidate.display()
-                ));
-            }
-            let mut full = canon;
-            for t in tail.iter().rev() {
-                full.push(t);
-            }
-            return Ok(full);
-        }
-        match cur.file_name() {
-            Some(name) => {
-                tail.push(name.to_os_string());
-                if !cur.pop() {
-                    return Err(format!("cannot resolve path: {}", candidate.display()));
+        match fs::symlink_metadata(&cur) {
+            Ok(meta) => {
+                if is_link_or_reparse(&meta) {
+                    return Err(format!(
+                        "path contains a symlink or reparse point: {}",
+                        candidate.display()
+                    ));
                 }
+                let canon = cur
+                    .canonicalize()
+                    .map_err(|e| format!("canonicalize {}: {e}", cur.display()))?;
+                if !canon.starts_with(root_canon) {
+                    return Err(format!(
+                        "path escapes staging boundary: {}",
+                        candidate.display()
+                    ));
+                }
+                let mut full = canon;
+                for t in tail.iter().rev() {
+                    full.push(t);
+                }
+                return Ok(full);
             }
-            None => return Err(format!("cannot resolve path: {}", candidate.display())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => match cur.file_name() {
+                Some(name) => {
+                    tail.push(name.to_os_string());
+                    if !cur.pop() {
+                        return Err(format!("cannot resolve path: {}", candidate.display()));
+                    }
+                }
+                None => return Err(format!("cannot resolve path: {}", candidate.display())),
+            },
+            Err(e) => return Err(format!("stat {}: {e}", cur.display())),
         }
     }
 }

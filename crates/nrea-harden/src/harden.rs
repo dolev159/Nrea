@@ -592,7 +592,7 @@ pub fn harden_release(
             manifest_written: false,
             manifest_signed: false,
             mapping_archive: None,
-            rollback: "Dry-run performed zero output filesystem writes. Re-run without --dry-run to apply."
+            rollback: "Dry-run performed zero output/mapping filesystem writes (optional external scanner adapters may still use OS temp files). Re-run without --dry-run to apply."
                 .into(),
             notes,
         };
