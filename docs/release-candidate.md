@@ -53,6 +53,8 @@
   security review round 28 fixes.
   Cycle 31 (also untagged) adds an automated policy schema/loader drift test and security review
   round 29 fixes.
+  Cycle 32 (also untagged) rejects symlink/reparse-point config and policy files, duplicate JSON
+  keys, and adds security review round 30 fixes.
 
 ## Build and local verification
 

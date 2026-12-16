@@ -131,6 +131,7 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Security review round 27](security-review-round27.md)
 - [Security review round 28](security-review-round28.md)
 - [Security review round 29](security-review-round29.md)
+- [Security review round 30](security-review-round30.md)
 - [Supply-chain hardening](supply-chain-hardening.md) — pinned GitHub Actions, least-privilege
   permissions, and green-CI release preflight.
 - [Protection audit](protection-audit.md) — protection claims and evidence audit.

@@ -1,5 +1,6 @@
 //! Optional project config file for CLI defaults (`nrea.config.json`).
 
+use nrea_core::fsutil::is_link_or_reparse;
 use nrea_core::model::Severity;
 use nrea_core::policy::Profile;
 use serde::Deserialize;
@@ -34,7 +35,15 @@ impl Config {
             None => {
                 let candidate = PathBuf::from(CONFIG_FILE);
                 match fs::symlink_metadata(&candidate) {
-                    Ok(_) => candidate,
+                    Ok(meta) => {
+                        if is_link_or_reparse(&meta) {
+                            return Err(format!(
+                                "config {} must not be a symlink or reparse point",
+                                candidate.display()
+                            ));
+                        }
+                        candidate
+                    }
                     Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
                     Err(e) => {
                         return Err(format!("stat config {}: {e}", candidate.display()));
@@ -42,13 +51,23 @@ impl Config {
                 }
             }
         };
+        if explicit.is_some() {
+            if let Ok(meta) = fs::symlink_metadata(&path) {
+                if is_link_or_reparse(&meta) {
+                    return Err(format!(
+                        "config {} must not be a symlink or reparse point",
+                        path.display()
+                    ));
+                }
+            }
+        }
         let text = read_bounded(&path)?;
         let config = Self::parse(&text, &path)?;
         Ok(Some(config))
     }
 
     pub fn parse(text: &str, path: &Path) -> Result<Config, String> {
-        let value: serde_json::Value = serde_json::from_str(text)
+        let value: serde_json::Value = nrea_core::json::parse_unique_json(text)
             .map_err(|e| format!("parse config {}: {e}", path.display()))?;
         if let Some(object) = value.as_object() {
             for key in ["profile", "policy", "fail_on"] {

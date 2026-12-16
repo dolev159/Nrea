@@ -84,6 +84,10 @@
 - Post-release cycle 31 development branch: automated policy schema/loader drift unit test;
   security review round 29 fixes (explicit null policy sections rejected; partial sections merge
   missing fields from declared profile defaults with core + CLI tests; docs index round 29).
+- Post-release cycle 32 development branch: config/policy loaders reject symlink/reparse points;
+  security review round 30 fixes (duplicate JSON keys rejected at any depth via
+  `parse_unique_json` for policy/config/CLI/AI tasks; schema drift test strengthened for object
+  types, field types, enums, const and exact suffix pattern; docs index round 30).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

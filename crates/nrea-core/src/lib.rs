@@ -4,6 +4,7 @@
 
 pub mod fsutil;
 pub mod glob;
+pub mod json;
 pub mod model;
 pub mod policy;
 

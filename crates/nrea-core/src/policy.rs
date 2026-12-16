@@ -1,4 +1,5 @@
-use crate::fsutil::NreaResult;
+use crate::fsutil::{is_link_or_reparse, NreaResult};
+use crate::json::{parse_unique_json, UniqueValue};
 use crate::model::Severity;
 use crate::POLICY_SCHEMA_VERSION;
 use serde::de::DeserializeOwned;
@@ -342,27 +343,28 @@ struct RawPolicy {
     name: String,
     profile: Profile,
     #[serde(default, deserialize_with = "deserialize_present")]
-    limits: Option<serde_json::Value>,
+    limits: Option<UniqueValue>,
     #[serde(default, deserialize_with = "deserialize_present")]
-    scan: Option<serde_json::Value>,
+    scan: Option<UniqueValue>,
     #[serde(default, deserialize_with = "deserialize_present")]
-    protect: Option<serde_json::Value>,
+    protect: Option<UniqueValue>,
     #[serde(default, deserialize_with = "deserialize_present")]
-    assets: Option<serde_json::Value>,
+    assets: Option<UniqueValue>,
     #[serde(default, deserialize_with = "deserialize_present")]
-    architecture: Option<serde_json::Value>,
+    architecture: Option<UniqueValue>,
     #[serde(default, deserialize_with = "deserialize_present")]
-    verification: Option<serde_json::Value>,
+    verification: Option<UniqueValue>,
 }
 
-fn apply_section<'de, D, T>(base: T, provided: Option<serde_json::Value>) -> Result<T, D::Error>
+fn apply_section<'de, D, T>(base: T, provided: Option<UniqueValue>) -> Result<T, D::Error>
 where
     D: Deserializer<'de>,
     T: Serialize + DeserializeOwned,
 {
-    let Some(value) = provided else {
+    let Some(provided) = provided else {
         return Ok(base);
     };
+    let value = provided.0;
     let provided_obj = value.as_object().ok_or_else(|| {
         serde::de::Error::custom(
             "policy section must be a JSON object (null/array/scalar rejected)",
@@ -480,6 +482,17 @@ impl Policy {
     pub fn load(path: &Path) -> NreaResult<Self> {
         use std::io::Read;
         const MAX_POLICY_BYTES: u64 = 1024 * 1024;
+        let meta = fs::symlink_metadata(path)
+            .map_err(|e| format!("read policy {}: {e}", path.display()))?;
+        if is_link_or_reparse(&meta) {
+            return Err(format!(
+                "policy {} must not be a symlink or reparse point",
+                path.display()
+            ));
+        }
+        if !meta.is_file() {
+            return Err(format!("policy {} is not a regular file", path.display()));
+        }
         let file =
             fs::File::open(path).map_err(|e| format!("read policy {}: {e}", path.display()))?;
         let mut bytes = Vec::new();
@@ -495,7 +508,9 @@ impl Policy {
         }
         let text = String::from_utf8(bytes)
             .map_err(|_| format!("policy {} is not valid UTF-8", path.display()))?;
-        let p: Policy = serde_json::from_str(&text)
+        let value = parse_unique_json(&text)
+            .map_err(|e| format!("parse policy {}: {e}", path.display()))?;
+        let p: Policy = serde_json::from_value(value)
             .map_err(|e| format!("parse policy {}: {e}", path.display()))?;
         p.validate()?;
         Ok(p)
@@ -753,6 +768,30 @@ mod tests {
     }
 
     #[test]
+    fn rejects_duplicate_keys_in_policy_sections() {
+        assert!(serde_json::from_str::<Policy>(
+            r#"{"schema_version":"1.0","name":"dup","profile":"standard","verification":{"fail_on":"high","fail_on":"medium"}}"#
+        )
+        .is_err());
+        let path = std::env::temp_dir().join(format!(
+            "nrea-policy-dup-key-{}-{}.json",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        fs::write(
+            &path,
+            r#"{"schema_version":"1.0","name":"dup","profile":"standard","scan":{"secret_scan":true,"secret_scan":false}}"#,
+        )
+        .unwrap();
+        let err = Policy::load(&path).unwrap_err();
+        let _ = fs::remove_file(&path);
+        assert!(err.contains("duplicate JSON object key"), "{err}");
+    }
+
+    #[test]
     fn policy_schema_matches_loader_contract() {
         let schema_path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
@@ -761,6 +800,7 @@ mod tests {
             .join("policy.schema.json");
         let schema: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(&schema_path).unwrap()).unwrap();
+        assert_eq!(schema["type"], "object");
         assert_eq!(schema["additionalProperties"], false);
         let required: Vec<&str> = schema["required"]
             .as_array()
@@ -770,6 +810,15 @@ mod tests {
             .collect();
         assert_eq!(required, ["schema_version", "name", "profile"]);
         let props = schema["properties"].as_object().unwrap();
+        assert_eq!(props["schema_version"]["const"], "1.0");
+        assert_eq!(props["name"]["type"], "string");
+        let profiles: Vec<&str> = props["profile"]["enum"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        assert_eq!(profiles, ["audit", "standard", "hardened", "custom"]);
         let serialized = serde_json::to_value(Policy::for_profile(Profile::Standard)).unwrap();
         let mut schema_keys: Vec<&String> = props.keys().collect();
         schema_keys.sort();
@@ -785,6 +834,7 @@ mod tests {
             "architecture",
             "verification",
         ] {
+            assert_eq!(props[section]["type"], "object", "{section} type");
             assert_eq!(
                 props[section]["additionalProperties"], false,
                 "{section} must reject unknown fields"
@@ -812,16 +862,81 @@ mod tests {
             limits["max_file_read_bytes"]["maximum"].as_u64(),
             Some(1_073_741_824)
         );
+        for field in [
+            "max_depth",
+            "max_files",
+            "max_total_bytes",
+            "max_file_read_bytes",
+        ] {
+            assert_eq!(limits[field]["type"], "integer", "limits.{field}");
+        }
+        let scan = &props["scan"]["properties"];
+        for field in [
+            "deny_source_extensions",
+            "deny_source_globs",
+            "debug_symbol_extensions",
+            "debug_symbol_globs",
+            "source_map_extensions",
+            "dev_config_globs",
+            "internal_doc_globs",
+            "sensitive_metadata_globs",
+            "excluded_dirs",
+            "architecture_keywords",
+            "ignore_globs",
+        ] {
+            assert_eq!(scan[field]["type"], "array", "scan.{field}");
+            assert_eq!(scan[field]["items"]["type"], "string", "scan.{field} items");
+        }
+        for field in ["secret_scan", "check_manifest"] {
+            assert_eq!(scan[field]["type"], "boolean", "scan.{field}");
+        }
+        let protect = &props["protect"]["properties"];
+        for field in [
+            "archive_debug_symbols",
+            "archive_source_maps",
+            "remove_source_files",
+            "remove_dev_configs",
+            "remove_internal_docs",
+            "remove_sensitive_metadata",
+            "archive_sensitive_assets",
+            "write_manifest",
+            "sign_manifest",
+        ] {
+            assert_eq!(protect[field]["type"], "boolean", "protect.{field}");
+        }
+        assert_eq!(protect["remove_prohibited_globs"]["type"], "array");
         assert_eq!(
-            props["protect"]["properties"]["metadata_prefix"]["const"],
-            crate::METADATA_PREFIX
+            protect["remove_prohibited_globs"]["items"]["type"],
+            "string"
         );
-        let pattern = props["protect"]["properties"]["private_dir_suffix"]["pattern"]
-            .as_str()
-            .unwrap();
-        assert!(pattern.contains("\\u0000-\\u001f"));
-        assert!(pattern.contains("\\u007f-\\u009f"));
-        assert!(pattern.contains("[\\s\\S]"));
+        assert_eq!(protect["metadata_prefix"]["const"], crate::METADATA_PREFIX);
+        assert_eq!(protect["private_dir_suffix"]["type"], "string");
+        let pattern = protect["private_dir_suffix"]["pattern"].as_str().unwrap();
+        assert_eq!(
+            pattern,
+            r#"^(?![\s\S]*\.\.)(?![\s\S]*[/\\:*?"<>|\u0000-\u001f\u007f-\u009f])[\s\S]*[^. ]$"#
+        );
+        let assets = &props["assets"]["properties"];
+        for field in ["sensitive_globs", "internal_globs", "public_globs"] {
+            assert_eq!(assets[field]["type"], "array", "assets.{field}");
+            assert_eq!(
+                assets[field]["items"]["type"], "string",
+                "assets.{field} items"
+            );
+        }
+        let architecture = &props["architecture"]["properties"];
+        assert_eq!(architecture["keywords"]["type"], "array");
+        assert_eq!(architecture["keywords"]["items"]["type"], "string");
+        assert_eq!(architecture["recommendation"]["type"], "string");
+        let verification = &props["verification"]["properties"];
+        let fail_on: Vec<&str> = verification["fail_on"]["enum"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        assert_eq!(fail_on, ["critical", "high", "medium", "low", "info"]);
+        assert_eq!(verification["require_signature"]["type"], "boolean");
     }
 
     #[test]

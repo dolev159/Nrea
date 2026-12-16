@@ -586,3 +586,94 @@ fn partial_hardened_policy_keeps_signature_requirement() {
         stderr(&out)
     );
 }
+#[test]
+fn symlink_config_and_policy_are_rejected_when_supported() {
+    let t = TempDir::new("symlink-config");
+    let rel = t.path.join("release");
+    make_release(&rel);
+    let real_config = t.path.join("real-config.json");
+    fs::write(
+        &real_config,
+        r#"{"schema_version":"1.0","profile":"audit"}"#,
+    )
+    .unwrap();
+    let link_config = t.path.join("nrea.config.json");
+    #[cfg(unix)]
+    let config_link_created = std::os::unix::fs::symlink(&real_config, &link_config).is_ok();
+    #[cfg(windows)]
+    let config_link_created =
+        std::os::windows::fs::symlink_file(&real_config, &link_config).is_ok();
+    if config_link_created {
+        let out = run_in(&t.path, &["scan", rel.to_str().unwrap()]);
+        assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("symlink or reparse point"),
+            "{}",
+            stderr(&out)
+        );
+        fs::remove_file(&link_config).unwrap();
+    }
+
+    let real_policy = t.path.join("real-policy.json");
+    fs::write(
+        &real_policy,
+        Policy::for_profile(Profile::Standard).to_pretty_json(),
+    )
+    .unwrap();
+    let link_policy = t.path.join("link-policy.json");
+    #[cfg(unix)]
+    let policy_link_created = std::os::unix::fs::symlink(&real_policy, &link_policy).is_ok();
+    #[cfg(windows)]
+    let policy_link_created =
+        std::os::windows::fs::symlink_file(&real_policy, &link_policy).is_ok();
+    if policy_link_created {
+        let out = run(&[
+            "scan",
+            rel.to_str().unwrap(),
+            "--policy",
+            link_policy.to_str().unwrap(),
+        ]);
+        assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("symlink or reparse point"),
+            "{}",
+            stderr(&out)
+        );
+    }
+}
+#[test]
+fn duplicate_json_keys_fail_closed_for_policy_and_config() {
+    let t = TempDir::new("dup-keys");
+    let rel = t.path.join("release");
+    make_release(&rel);
+    let policy = t.path.join("dup-policy.json");
+    fs::write(
+        &policy,
+        r#"{"schema_version":"1.0","name":"dup","profile":"standard","verification":{"fail_on":"high","fail_on":"medium"}}"#,
+    )
+    .unwrap();
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate JSON object key"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(
+        t.path.join("nrea.config.json"),
+        r#"{"schema_version":"1.0","profile":"standard","profile":"audit"}"#,
+    )
+    .unwrap();
+    let out = run_in(&t.path, &["scan", rel.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate JSON object key"),
+        "{}",
+        stderr(&out)
+    );
+}
