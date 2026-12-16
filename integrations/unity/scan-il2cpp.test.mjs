@@ -1,0 +1,653 @@
+// Tests for the optional NREA Unity IL2CPP metadata/layout audit adapter.
+// Usage (from repo root): node --test integrations/unity/scan-il2cpp.test.mjs
+
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import process from "node:process";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  DEFAULT_LIMITS,
+  IL2CPP_METADATA_MAGIC,
+  Il2CppMetadataError,
+  METADATA_HEADER_SIZE,
+  countAtOrAbove,
+  headerPairsForVersion,
+  normalizeEntry,
+  readIl2CppMetadata,
+  sanitizeLiteral,
+  scanRelease,
+  summarizeFindings
+} from "./scan-il2cpp.mjs";
+import {
+  buildEmitCase,
+  buildMetadata,
+  DEFAULT_LITERALS,
+  DEFAULT_STRINGS
+} from "../../fixtures/unity-demo/il2cpp/build-fixtures.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(HERE, "..", "..");
+const FIXTURE_ROOT = path.join(REPO_ROOT, "fixtures", "unity-demo", "il2cpp");
+const CLEAN_DIR = path.join(FIXTURE_ROOT, "clean");
+const LEAKY_DIR = path.join(FIXTURE_ROOT, "leaky");
+const CLEAN_METADATA = path.join(CLEAN_DIR, "Demo_Data", "il2cpp_data", "Metadata", "global-metadata.dat");
+const SCAN_SCRIPT = path.join(HERE, "scan-il2cpp.mjs");
+const TEMP_PREFIX = "nrea-il2cpp-test-";
+
+const TEMP_DIRS = [];
+
+function makeTemp(t) {
+  const dir = mkdtempSync(path.join(tmpdir(), TEMP_PREFIX));
+  TEMP_DIRS.push(dir);
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function writeFixtureFile(root, rel, buffer) {
+  const abs = path.join(root, ...rel.split("/"));
+  mkdirSync(path.dirname(abs), { recursive: true });
+  writeFileSync(abs, buffer);
+  return abs;
+}
+
+function runCli(args) {
+  return spawnSync(process.execPath, [SCAN_SCRIPT, ...args], {
+    cwd: REPO_ROOT,
+    encoding: "utf8"
+  });
+}
+
+function ruleIds(report) {
+  return report.findings.map((finding) => finding.rule_id);
+}
+
+function findingByRule(report, ruleId) {
+  return report.findings.find((finding) => finding.rule_id === ruleId);
+}
+
+function assertNoAbsolutePaths(value, extraForbidden = []) {
+  const text = typeof value === "string" ? value : JSON.stringify(value);
+  assert.ok(!text.includes(REPO_ROOT), "report must not contain the repository absolute path");
+  assert.ok(!text.includes(tmpdir()), "report must not contain the temp directory path");
+  assert.ok(!/[A-Za-z]:[\\/]/.test(text), "report must not contain a Windows drive path");
+  for (const forbidden of extraForbidden) {
+    assert.ok(!text.includes(forbidden), `report must not contain forbidden value ${forbidden}`);
+  }
+}
+
+test("classifiers sanitize paths/literals and header pairs cover the 256-byte header", () => {
+  assert.equal(normalizeEntry("../../etc/passwd"), "etc/passwd");
+  const syntheticUserPath = ["C:", "Users", "demo", "secret.txt"].join("\\");
+  assert.equal(normalizeEntry(syntheticUserPath), "Users/demo/secret.txt");
+
+  const secretLike = ["pass", "word", "=", "SYNTHETIC_PLACEHOLDER"].join("");
+  const secretResult = sanitizeLiteral(secretLike);
+  assert.equal(secretResult.value, "[redacted-secret-like]");
+  assert.equal(secretResult.redacted, true);
+  assert.ok(!secretResult.value.includes("SYNTHETIC_PLACEHOLDER"));
+
+  const pathResult = sanitizeLiteral("/home/ci/build/Demo.cs");
+  assert.equal(pathResult.value, "[redacted-path]");
+  assert.equal(pathResult.redacted, true);
+
+  const winPathResult = sanitizeLiteral(syntheticUserPath);
+  assert.equal(winPathResult.value, "[redacted-path]");
+
+  const emailResult = sanitizeLiteral("demo-user@example.invalid");
+  assert.equal(emailResult.value, "[redacted-email]");
+
+  const controlResult = sanitizeLiteral("line1\nline2\t\x1b[31mred\x1b[0m");
+  assert.equal(controlResult.value, "line1 line2 [31mred [0m");
+  assert.ok(!/[\x00-\x1f\x7f]/.test(controlResult.value));
+
+  const longResult = sanitizeLiteral("long demo text ".repeat(20), 40);
+  assert.equal(longResult.truncated, true);
+  assert.ok(longResult.value.length <= 40);
+  assert.ok(longResult.value.endsWith("..."));
+
+  assert.equal(IL2CPP_METADATA_MAGIC, 0xfab11baf);
+  assert.equal(METADATA_HEADER_SIZE, 256);
+  for (const version of [27, 29, 31]) {
+    const pairs = headerPairsForVersion(version);
+    assert.equal(pairs.length, 31);
+    const words = new Set();
+    for (const pair of pairs) {
+      words.add(pair.offsetWord);
+      words.add(pair.sizeWord);
+    }
+    assert.equal(words.size, 62);
+    assert.equal(Math.max(...words), 63);
+    assert.equal(pairs[0].offsetWord, 2);
+  }
+  assert.equal(headerPairsForVersion(24), null);
+  assert.equal(headerPairsForVersion(32), null);
+});
+
+test("supported metadata versions 27, 29 and 31 parse with bounded counts and redacted samples", async (t) => {
+  for (const version of [27, 29, 31]) {
+    const dir = makeTemp(t);
+    const file = writeFixtureFile(dir, "global-metadata.dat", buildMetadata({ version }));
+    const report = await scanRelease(file);
+    assert.equal(report.target_kind, "metadata-file");
+    assert.equal(report.metadata.length, 1);
+    const meta = report.metadata[0];
+    assert.equal(meta.metadata_version, version);
+    assert.equal(meta.supported_version, true);
+    assert.equal(meta.header_valid, true);
+    assert.equal(meta.complete, true);
+    assert.equal(meta.magic_hex, "0xfab11baf");
+    assert.equal(meta.string_count, DEFAULT_STRINGS.length);
+    assert.equal(meta.string_literal_count, DEFAULT_LITERALS.length);
+    assert.equal(meta.image_count, 2);
+    assert.equal(meta.image_type_count_total, 3);
+    assert.deepEqual(meta.image_names_sample, ["Assembly-CSharp.dll", "UnityEngine.CoreModule.dll"]);
+    assert.ok(meta.identifier_sample.includes("DemoPricingEngine"));
+    assert.ok(meta.string_literal_sample.includes("[redacted-path]"));
+    assert.ok(meta.string_literal_sample.includes("[redacted-email]"));
+    assert.ok(meta.string_literal_sample.includes("quote12=3199"));
+    assert.equal(meta.string_literal_sample_redacted, 2);
+    assert.equal(meta.string_literal_sample_truncated, 0);
+    assert.ok(meta.sha256 && meta.sha256.length === 64);
+    assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
+    assert.equal(report.summary.high, 0);
+    assert.equal(report.summary.info, 3);
+    assert.equal(countAtOrAbove(report.findings, "high"), 0);
+    assertNoAbsolutePaths(report, ["/home/ci/build", "demo-user@example.invalid"]);
+  }
+});
+
+test("clean fixture release directory is recognized and passes the default high gate", async () => {
+  const report = await scanRelease(CLEAN_DIR);
+  assert.equal(report.target_kind, "release-directory");
+  assert.equal(report.root_label, "clean");
+  assert.equal(report.metadata_files_found, 1);
+  assert.equal(report.metadata_files_scanned, 1);
+  assert.equal(report.metadata_files_truncated, false);
+  assert.equal(report.metadata[0].path, "Demo_Data/il2cpp_data/Metadata/global-metadata.dat");
+  assert.equal(report.metadata[0].metadata_version, 29);
+  assert.equal(report.metadata[0].complete, true);
+  assert.equal(report.layouts.length, 1);
+  const layout = report.layouts[0];
+  assert.equal(layout.path, "clean");
+  assert.equal(layout.complete, true);
+  assert.equal(layout.has_game_assembly, true);
+  assert.equal(layout.has_unity_player, true);
+  assert.equal(layout.has_unity_framework, false);
+  assert.ok(layout.native_binaries.includes("GameAssembly.dll"));
+  assert.ok(layout.native_binaries.includes("UnityPlayer.dll"));
+  assert.equal(layout.managed_dll_count, 0);
+  assert.equal(layout.debug_symbol_count, 0);
+  assert.equal(layout.debug_symbol_dir_count, 0);
+  assert.equal(layout.source_exposure, false);
+  assert.equal(layout.il2cpp_resources_present, true);
+  assert.equal(layout.il2cpp_resources_file_count, 1);
+  assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
+  assert.equal(report.summary.info, 3);
+  assert.equal(report.summary.high, 0);
+  assert.equal(countAtOrAbove(report.findings, "high"), 0);
+  assert.equal(countAtOrAboveInfo(report), 3);
+  assertNoAbsolutePaths(report);
+});
+
+function countAtOrAboveInfo(report) {
+  return countAtOrAbove(report.findings, "info");
+}
+
+test("leaky fixture reports source/debug exposure high and managed DLL alongside IL2CPP medium", async () => {
+  const report = await scanRelease(LEAKY_DIR);
+  assert.equal(report.root_label, "leaky");
+  assert.equal(report.metadata_files_found, 1);
+  assert.equal(report.metadata[0].metadata_version, 31);
+  assert.equal(report.metadata[0].complete, true);
+  const layout = report.layouts[0];
+  assert.equal(layout.path, "leaky");
+  assert.equal(layout.has_game_assembly, true);
+  assert.equal(layout.source_exposure, true);
+  assert.equal(layout.debug_symbol_count, 2);
+  assert.equal(layout.backup_folders.length, 1);
+  assert.ok(layout.backup_folders[0].includes("BackUpThisFolder"));
+  assert.equal(layout.il2cpp_output_dirs.length, 1);
+  assert.equal(layout.source_file_count, 1);
+  assert.equal(layout.managed_dll_count, 1);
+  assert.deepEqual(layout.managed_dll_sample, ["Demo_Data/Managed/Assembly-CSharp.dll"]);
+  const finding005 = findingByRule(report, "NREA-IL2CPP-005");
+  assert.ok(finding005);
+  assert.equal(finding005.severity, "high");
+  assert.match(finding005.evidence, /backup folder/i);
+  assert.match(finding005.evidence, /generated source/i);
+  const finding006 = findingByRule(report, "NREA-IL2CPP-006");
+  assert.ok(finding006);
+  assert.equal(finding006.severity, "medium");
+  assert.equal(findingByRule(report, "NREA-IL2CPP-007"), undefined);
+  assert.equal(report.summary.high, 1);
+  assert.equal(report.summary.medium, 1);
+  assert.equal(countAtOrAbove(report.findings, "high"), 1);
+  assertNoAbsolutePaths(report);
+});
+
+test("scanning the fixture parent directory discovers both layouts with relative paths", async () => {
+  const report = await scanRelease(FIXTURE_ROOT);
+  assert.equal(report.root_label, "il2cpp");
+  assert.equal(report.metadata_files_found, 2);
+  assert.equal(report.metadata_files_scanned, 2);
+  assert.deepEqual(
+    report.metadata.map((meta) => meta.path),
+    [
+      "clean/Demo_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "leaky/Demo_Data/il2cpp_data/Metadata/global-metadata.dat"
+    ]
+  );
+  assert.deepEqual(report.layouts.map((layout) => layout.path), ["clean", "leaky"]);
+  assert.equal(findingByRule(report, "NREA-IL2CPP-007"), undefined);
+  assert.equal(report.summary.high, 1);
+  assert.equal(report.summary.medium, 1);
+  assert.equal(report.summary.info, 6);
+  assertNoAbsolutePaths(report);
+});
+
+test("unsupported metadata version fails closed with a high finding", async (t) => {
+  const dir = makeTemp(t);
+  const file = writeFixtureFile(dir, "global-metadata.dat", buildEmitCase("unsupported-version"));
+  const report = await scanRelease(file);
+  const meta = report.metadata[0];
+  assert.equal(meta.complete, false);
+  assert.equal(meta.supported_version, false);
+  assert.equal(meta.metadata_version, 24);
+  assert.equal(meta.magic_hex, "0xfab11baf");
+  assert.deepEqual(meta.limited_reasons, ["unsupported-version"]);
+  assert.match(meta.error, /unsupported metadata version 24/);
+  const finding = findingByRule(report, "NREA-IL2CPP-004");
+  assert.ok(finding);
+  assert.equal(finding.severity, "high");
+  assert.match(finding.evidence, /unsupported metadata version 24/);
+  assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"]);
+  assert.equal(report.summary.high, 1);
+  assert.equal(countAtOrAbove(report.findings, "high"), 1);
+  assertNoAbsolutePaths(report);
+});
+
+test("corrupt magic fails closed with a high finding", async (t) => {
+  const dir = makeTemp(t);
+  const file = writeFixtureFile(dir, "global-metadata.dat", buildEmitCase("corrupt-magic"));
+  const report = await scanRelease(file);
+  const meta = report.metadata[0];
+  assert.equal(meta.complete, false);
+  assert.equal(meta.header_valid, false);
+  assert.equal(meta.magic_hex, "0xdeadbeef");
+  assert.deepEqual(meta.limited_reasons, ["bad-magic"]);
+  assert.match(meta.error, /magic 0xFAB11BAF not found/);
+  const finding = findingByRule(report, "NREA-IL2CPP-004");
+  assert.ok(finding);
+  assert.equal(finding.severity, "high");
+  assert.match(finding.evidence, /fail-closed/i);
+  assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"]);
+  assertNoAbsolutePaths(report);
+});
+
+test("truncated metadata fails closed with a high finding", async (t) => {
+  const cases = [];
+  const dir = makeTemp(t);
+  cases.push(writeFixtureFile(dir, "short-header.dat", buildEmitCase("truncated")));
+  cases.push(writeFixtureFile(dir, "too-small.dat", Buffer.from([0xaf, 0x1b, 0xb1, 0xfa, 29, 0])));
+  const badSection = buildMetadata({ version: 29 });
+  badSection.writeInt32LE(badSection.length, 7 * 4); // string table extends past EOF
+  cases.push(writeFixtureFile(dir, "section-past-eof.dat", badSection));
+  const noMagic = buildMetadata({ version: 29 });
+  noMagic.writeInt32LE(29, 4);
+  cases.push(writeFixtureFile(dir, "too-small-for-version.dat", noMagic.subarray(0, 12)));
+
+  for (const file of cases) {
+    const report = await scanRelease(file);
+    const meta = report.metadata[0];
+    assert.equal(meta.complete, false, path.basename(file));
+    const f004 = findingByRule(report, "NREA-IL2CPP-004");
+    assert.ok(f004, path.basename(file));
+    assert.equal(f004.severity, "high");
+    assert.ok(["truncated", "corrupt"].includes(meta.limited_reasons[0]), path.basename(file));
+    assert.equal(report.summary.high, 1);
+  }
+});
+
+test("invalid section bounds and integrity sanity checks fail closed", async (t) => {
+  const dir = makeTemp(t);
+  const variants = [];
+
+  const offsetMismatch = buildMetadata({ version: 29 });
+  offsetMismatch.writeUInt32LE(260, 2 * 4);
+  variants.push(["offset-mismatch.dat", offsetMismatch, /does not match the 256-byte header/]);
+
+  const badTableSize = buildMetadata({ version: 29 });
+  badTableSize.writeUInt32LE(7, 3 * 4);
+  variants.push(["bad-table-size.dat", badTableSize, /not a multiple of 8/]);
+
+  const badLiteralRange = buildEmitCase("bad-literal-range");
+  variants.push(["bad-literal-range.dat", badLiteralRange, /exceeds string literal data size/]);
+
+  const badToken = buildMetadata({ version: 29 });
+  const badTokenImagesOffset = badToken.readUInt32LE(42 * 4);
+  badToken.writeUInt32LE(2, badTokenImagesOffset + 28);
+  variants.push(["bad-image-token.dat", badToken, /token 2 failed integrity sanity check/]);
+
+  const badNameIndex = buildMetadata({ version: 29 });
+  const badNameImagesOffset = badNameIndex.readUInt32LE(42 * 4);
+  badNameIndex.writeUInt32LE(0xfffffff0, badNameImagesOffset);
+  variants.push(["bad-image-name-index.dat", badNameIndex, /name index .* does not point/]);
+
+  const badUtf8 = buildMetadata({ version: 29 });
+  const badUtf8StringOffset = badUtf8.readUInt32LE(6 * 4);
+  badUtf8.writeUInt8(0xff, badUtf8StringOffset);
+  variants.push(["bad-utf8.dat", badUtf8, /invalid UTF-8/]);
+
+  const negativeSize = buildMetadata({ version: 29 });
+  negativeSize.writeInt32LE(-4, 5 * 4);
+  variants.push(["negative-size.dat", negativeSize, /negative size/]);
+
+  for (const [name, buffer, pattern] of variants) {
+    const file = writeFixtureFile(dir, name, buffer);
+    const report = await scanRelease(file);
+    const meta = report.metadata[0];
+    assert.equal(meta.complete, false, name);
+    assert.equal(meta.header_valid, false, name);
+    assert.match(meta.error, pattern, name);
+    const finding = findingByRule(report, "NREA-IL2CPP-004");
+    assert.ok(finding, name);
+    assert.equal(finding.severity, "high", name);
+    assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"], name);
+    assertNoAbsolutePaths(report);
+  }
+});
+
+test("oversized metadata is skipped before hashing", async (t) => {
+  const dir = makeTemp(t);
+  const file = writeFixtureFile(dir, "global-metadata.dat", buildMetadata({ version: 29 }));
+  const report = await scanRelease(file, { limits: { maxMetadataBytes: 100 } });
+  const meta = report.metadata[0];
+  assert.equal(meta.complete, false);
+  assert.equal(meta.sha256, null);
+  assert.ok(meta.bytes > 100);
+  assert.deepEqual(meta.limited_reasons, ["bounds-exceeded"]);
+  assert.match(meta.error, /exceeds maxMetadataBytes limit/);
+  const finding = findingByRule(report, "NREA-IL2CPP-004");
+  assert.ok(finding);
+  assert.equal(finding.severity, "high");
+  assert.match(finding.evidence, /was not opened or hashed/);
+  assertNoAbsolutePaths(report);
+});
+
+test("section count and size caps fail closed", async (t) => {
+  const dir = makeTemp(t);
+  const file = writeFixtureFile(dir, "global-metadata.dat", buildMetadata({ version: 29 }));
+  const cases = [
+    [{ maxStringTableBytes: 16 }, /exceeds maxStringTableBytes 16/],
+    [{ maxStringLiteralTableBytes: 16 }, /exceeds maxStringLiteralTableBytes 16/],
+    [{ maxStringLiteralDataBytes: 16 }, /exceeds maxStringLiteralDataBytes 16/],
+    [{ maxStringLiterals: 2 }, /exceeds maxStringLiterals 2/],
+    [{ maxImages: 1 }, /exceeds maxImages 1/]
+  ];
+  for (const [limits, pattern] of cases) {
+    const report = await scanRelease(file, { limits });
+    const meta = report.metadata[0];
+    assert.equal(meta.complete, false);
+    assert.match(meta.error, pattern);
+    assert.deepEqual(meta.limited_reasons, ["bounds-exceeded"]);
+    const finding = findingByRule(report, "NREA-IL2CPP-004");
+    assert.ok(finding);
+    assert.equal(finding.severity, "high");
+    assert.equal(report.summary.high, 1);
+  }
+});
+
+test("missing metadata directory fails closed low with an uninspected note", async (t) => {
+  const dir = makeTemp(t);
+  writeFixtureFile(dir, "GameAssembly.dll", Buffer.from("synthetic placeholder\n"));
+  const report = await scanRelease(dir);
+  assert.equal(report.target_kind, "release-directory");
+  assert.equal(report.metadata_files_found, 0);
+  assert.equal(report.metadata_files_scanned, 0);
+  assert.equal(report.metadata.length, 0);
+  assert.equal(report.layouts.length, 1);
+  assert.equal(report.layouts[0].path, path.basename(dir));
+  assert.equal(report.layouts[0].has_game_assembly, true);
+  const finding = findingByRule(report, "NREA-IL2CPP-007");
+  assert.ok(finding);
+  assert.equal(finding.severity, "low");
+  assert.match(finding.evidence, /fail-closed/);
+  assert.ok(report.notes.some((note) => note.includes("no global-metadata.dat found")));
+  assert.equal(report.summary.low, 1);
+  assert.equal(countAtOrAbove(report.findings, "high"), 0);
+  assert.equal(countAtOrAbove(report.findings, "low"), 1);
+  assertNoAbsolutePaths(report);
+
+  const monoDir = makeTemp(t);
+  writeFixtureFile(monoDir, "MonoDemo_Data/Managed/Assembly-CSharp.dll", Buffer.from("synthetic placeholder\n"));
+  const monoReport = await scanRelease(monoDir);
+  assert.equal(findingByRule(monoReport, "NREA-IL2CPP-007").severity, "low");
+  assert.equal(findingByRule(monoReport, "NREA-IL2CPP-006"), undefined);
+  assert.match(findingByRule(monoReport, "NREA-IL2CPP-007").evidence, /Mono or mixed layout/);
+  assert.ok(monoReport.notes.some((note) => note.includes("no global-metadata.dat found")));
+});
+
+test("symbols-only layout reports medium 005 and no source exposure", async (t) => {
+  const dir = makeTemp(t);
+  writeFixtureFile(dir, "GameAssembly.dll", Buffer.from("synthetic placeholder\n"));
+  writeFixtureFile(dir, "GameAssembly.pdb", Buffer.from("synthetic pdb placeholder\n"));
+  writeFixtureFile(dir, "Demo_Data/il2cpp_data/Metadata/global-metadata.dat", buildMetadata({ version: 29 }));
+  writeFixtureFile(dir, "Demo.dSYM/Contents/Info.plist", Buffer.from("synthetic dsym placeholder\n"));
+  const report = await scanRelease(dir);
+  const layout = report.layouts[0];
+  assert.equal(layout.debug_symbol_count, 1);
+  assert.equal(layout.debug_symbol_dir_count, 1);
+  assert.equal(layout.source_exposure, false);
+  const finding = findingByRule(report, "NREA-IL2CPP-005");
+  assert.ok(finding);
+  assert.equal(finding.severity, "medium");
+  assert.match(finding.evidence, /1 debug symbol file/);
+  assert.match(finding.evidence, /1 \.dSYM symbol bundle/);
+  assert.equal(countAtOrAbove(report.findings, "high"), 0);
+  assert.equal(countAtOrAbove(report.findings, "medium"), 1);
+  assertNoAbsolutePaths(report);
+});
+
+test("directory traversal and metadata count bounds produce incomplete finding 008", async (t) => {
+  const shallow = await scanRelease(CLEAN_DIR, { limits: { maxEntriesVisited: 2 } });
+  assert.equal(shallow.metadata_files_found, 0);
+  const shallow008 = findingByRule(shallow, "NREA-IL2CPP-008");
+  assert.ok(shallow008);
+  assert.equal(shallow008.severity, "medium");
+  assert.match(shallow008.evidence, /max-entries-visited/);
+  assert.ok(findingByRule(shallow, "NREA-IL2CPP-007"));
+  assert.equal(shallow.metadata_files_scanned, 0);
+
+  const depthLimited = await scanRelease(CLEAN_DIR, { limits: { maxSearchDepth: 1 } });
+  const depth008 = findingByRule(depthLimited, "NREA-IL2CPP-008");
+  assert.ok(depth008);
+  assert.equal(depth008.severity, "medium");
+  assert.match(depth008.evidence, /max-search-depth/);
+  assert.equal(depthLimited.metadata_files_found, 0);
+
+  const limitedFiles = await scanRelease(FIXTURE_ROOT, { limits: { maxMetadataFiles: 1 } });
+  assert.equal(limitedFiles.metadata_files_found, 2);
+  assert.equal(limitedFiles.metadata_files_scanned, 1);
+  assert.equal(limitedFiles.metadata_files_truncated, true);
+  const files008 = findingByRule(limitedFiles, "NREA-IL2CPP-008");
+  assert.ok(files008);
+  assert.equal(files008.severity, "medium");
+  assert.match(files008.evidence, /max-metadata-files/);
+  assert.ok(limitedFiles.notes.some((note) => note.includes("metadata file limit reached")));
+  assert.equal(countAtOrAbove(limitedFiles.findings, "high"), 0);
+  assert.equal(countAtOrAbove(limitedFiles.findings, "medium"), 1);
+
+  // A layout-only bounds hit (metadata still parsed) must also fail closed.
+  const dir = makeTemp(t);
+  writeFixtureFile(dir, "Demo_Data/il2cpp_data/Metadata/global-metadata.dat", buildMetadata({ version: 29 }));
+  writeFixtureFile(dir, "GameAssembly.dll", Buffer.from("synthetic placeholder\n"));
+  writeFixtureFile(dir, "GameAssembly.pdb", Buffer.from("synthetic pdb placeholder\n"));
+  writeFixtureFile(dir, "z1.txt", Buffer.from("synthetic extra\n"));
+  writeFixtureFile(dir, "z2.txt", Buffer.from("synthetic extra\n"));
+  const layoutLimited = await scanRelease(dir, { limits: { maxEntriesVisited: 6 } });
+  assert.equal(layoutLimited.metadata_files_scanned, 1);
+  assert.equal(layoutLimited.layouts[0].complete, false);
+  assert.ok(layoutLimited.layouts[0].truncation_reasons.includes("max-entries-visited"));
+  assert.ok(findingByRule(layoutLimited, "NREA-IL2CPP-008"));
+  assert.ok(findingByRule(layoutLimited, "NREA-IL2CPP-005"));
+});
+
+test("hostile names and secret-like literals are sanitized in the report", async (t) => {
+  const dir = makeTemp(t);
+  const secretLike = ["pass", "word", "=", "SYNTHETIC_PLACEHOLDER"].join("");
+  const windowsPath = ["C:", "Users", "victim", "secret.txt"].join("\\");
+  const hostileImageName = ["C:", "Users", "victim", "evil.dll"].join("\\");
+  const hostileStrings = [
+    "SafeType",
+    "SafeType.Run",
+    "\x1b[31mHostileName\x1b[0m",
+    hostileImageName,
+    "Assembly-CSharp.dll"
+  ];
+  const literals = [
+    secretLike,
+    windowsPath,
+    "/home/ci/build/secret.cs",
+    "long demo text ".repeat(20),
+    "line1\nline2\t\x1b[31mred\x1b[0m",
+    "demo-user@example.invalid"
+  ];
+  const buffer = buildMetadata({
+    version: 29,
+    strings: hostileStrings,
+    literals,
+    images: [{ name: hostileImageName, typeCount: 1 }, { name: "Assembly-CSharp.dll", typeCount: 1 }]
+  });
+  const file = writeFixtureFile(dir, "global-metadata.dat", buffer);
+  const report = await scanRelease(file, { limits: { maxLiteralSamples: 6 } });
+  const meta = report.metadata[0];
+  assert.equal(meta.complete, true);
+  assert.equal(meta.string_literal_count, literals.length);
+  assert.equal(meta.string_literal_sample_redacted, 4);
+  assert.equal(meta.string_literal_sample_truncated, 1);
+  assert.ok(meta.string_literal_sample.includes("[redacted-secret-like]"));
+  assert.ok(meta.string_literal_sample.includes("[redacted-path]"));
+  assert.ok(meta.string_literal_sample.includes("[redacted-email]"));
+  assert.ok(meta.string_literal_sample.some((value) => value.endsWith("...")));
+  assert.ok(meta.string_literal_sample.some((value) => value.startsWith("line1 line2")));
+  assert.deepEqual(meta.image_names_sample, ["[redacted-identifier]", "Assembly-CSharp.dll"]);
+  assert.ok(meta.identifier_sample.includes("SafeType"));
+  assert.ok(!meta.identifier_sample.some((value) => value.includes("HostileName")));
+  const text = JSON.stringify(report);
+  assert.ok(!text.includes("SYNTHETIC_PLACEHOLDER"));
+  assert.ok(!text.includes("victim"));
+  assert.ok(!text.includes("secret.txt"));
+  assert.ok(!text.includes("secret.cs"));
+  assert.ok(!text.includes("HostileName"));
+  assert.ok(!/[\x00-\x1f\x7f]/.test(JSON.stringify(meta.string_literal_sample)));
+  assertNoAbsolutePaths(report, ["/home/ci/build"]);
+});
+
+test("single metadata file target notes that layout was not inspected", async () => {
+  const report = await scanRelease(CLEAN_METADATA);
+  assert.equal(report.target_kind, "metadata-file");
+  assert.equal(report.root_label, "global-metadata.dat");
+  assert.equal(report.metadata.length, 1);
+  assert.equal(report.metadata[0].path, "global-metadata.dat");
+  assert.equal(report.layouts.length, 0);
+  assert.ok(report.notes.some((note) => note.includes("release layout") && note.includes("not inspected")));
+  assert.equal(findingByRule(report, "NREA-IL2CPP-007"), undefined);
+  assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
+  assertNoAbsolutePaths(report);
+});
+
+test("metadata with zero string literals omits 003 and records a note", async (t) => {
+  const dir = makeTemp(t);
+  const file = writeFixtureFile(dir, "global-metadata.dat", buildMetadata({ version: 27, literals: [] }));
+  const report = await scanRelease(file);
+  const meta = report.metadata[0];
+  assert.equal(meta.complete, true);
+  assert.equal(meta.metadata_version, 27);
+  assert.equal(meta.string_literal_count, 0);
+  assert.equal(meta.string_literal_total_bytes, 0);
+  assert.deepEqual(meta.string_literal_sample, []);
+  assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002"]);
+  assert.ok(report.notes.some((note) => note.includes("string literal table is empty")));
+});
+
+test("CLI exit codes, JSON output and report hygiene", async (t) => {
+  const dir = makeTemp(t);
+  const jsonPath = path.join(dir, "out", "clean-report.json");
+  const cleanRun = runCli([CLEAN_DIR, "--json", jsonPath, "--fail-on", "high"]);
+  assert.equal(cleanRun.status, 0, cleanRun.stderr);
+  assert.match(cleanRun.stdout, /unity-il2cpp-adapter \(experimental\): 1\/1 metadata file/);
+  const cleanReport = JSON.parse(readFileSync(jsonPath, "utf8"));
+  assert.equal(cleanReport.experimental, true);
+  assert.equal(cleanReport.root_label, "clean");
+  assert.equal(cleanReport.summary.high, 0);
+  assertNoAbsolutePaths(cleanReport);
+
+  const infoGate = runCli([CLEAN_DIR, "--fail-on", "info"]);
+  assert.equal(infoGate.status, 1);
+  assert.match(infoGate.stderr, /finding\(s\) at or above severity "info"/);
+
+  const leakyRun = runCli([LEAKY_DIR, "--fail-on", "high"]);
+  assert.equal(leakyRun.status, 1);
+  assert.match(leakyRun.stderr, /at or above severity "high"/);
+
+  const mediumRun = runCli([LEAKY_DIR, "--fail-on", "medium"]);
+  assert.equal(mediumRun.status, 1);
+
+  const corruptFile = writeFixtureFile(dir, "corrupt.dat", buildEmitCase("corrupt-magic"));
+  const corruptJson = path.join(dir, "corrupt.json");
+  const corruptRun = runCli([corruptFile, "--json", corruptJson, "--fail-on", "high"]);
+  assert.equal(corruptRun.status, 1);
+  const corruptReport = JSON.parse(readFileSync(corruptJson, "utf8"));
+  assert.equal(corruptReport.findings[0].rule_id, "NREA-IL2CPP-004");
+  assertNoAbsolutePaths(corruptReport);
+
+  const oversizedJson = path.join(dir, "oversized.json");
+  const oversizedRun = runCli([CLEAN_METADATA, "--json", oversizedJson, "--max-metadata-bytes", "100", "--fail-on", "high"]);
+  assert.equal(oversizedRun.status, 1);
+  const oversizedReport = JSON.parse(readFileSync(oversizedJson, "utf8"));
+  assert.equal(oversizedReport.metadata[0].sha256, null);
+  assert.match(oversizedReport.metadata[0].error, /exceeds maxMetadataBytes/);
+  assertNoAbsolutePaths(oversizedReport);
+
+  assert.equal(runCli(["--help"]).status, 0);
+  assert.equal(runCli([]).status, 2);
+  assert.equal(runCli([path.join(dir, "missing")]).status, 2);
+  assert.equal(runCli([CLEAN_DIR, "--bogus"]).status, 2);
+  assert.equal(runCli([CLEAN_DIR, "--fail-on", "bogus"]).status, 2);
+  assert.equal(runCli([CLEAN_DIR, "--max-search-depth"]).status, 2);
+  assert.equal(runCli([CLEAN_DIR, "--max-metadata-files", "0"]).status, 2);
+  assert.equal(runCli([CLEAN_DIR, "--max-string-table-bytes", "999999999"]).status, 2);
+});
+
+test("readIl2CppMetadata exposes header/limits errors and summarizeFindings counts severities", () => {
+  assert.throws(
+    () => readIl2CppMetadata(CLEAN_METADATA, { limits: { maxImages: 1 } }),
+    (err) => err instanceof Il2CppMetadataError && /exceeds maxImages 1/.test(err.message) && err.details.reason === "bounds-exceeded"
+  );
+  assert.equal(DEFAULT_LIMITS.maxMetadataBytes, 512 * 1024 * 1024);
+  const summary = summarizeFindings([
+    { severity: "high" },
+    { severity: "low" },
+    { severity: "low" },
+    { severity: "info" }
+  ]);
+  assert.deepEqual(summary, { critical: 0, high: 1, medium: 0, low: 2, info: 1, total: 4 });
+});
+
+test("temporary test directories were removed", () => {
+  assert.ok(TEMP_DIRS.length > 0);
+  for (const dir of TEMP_DIRS) {
+    assert.equal(existsSync(dir), false, `temp dir left behind: ${dir}`);
+  }
+});

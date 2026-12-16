@@ -823,6 +823,55 @@ class StatisticsTests(unittest.TestCase):
             self.assertIn("SKIP llm-bad.json", err.getvalue())
             self.assertEqual(list(summary["variants"]), ["baseline"])
 
+    def test_non_finite_costs_and_overflow_are_handled_without_invalid_json(self):
+        def reject_constant(token):
+            raise ValueError(f"non-standard JSON constant {token}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = Path(tmp) / "raw"
+            for name in ("llm-a.json", "llm-b.json"):
+                run = new_baseline_run()
+                run["reported_cost_usd"] = 1e308
+                write_json(fixture / name, run)
+            out_json = Path(tmp) / "out" / "summary.json"
+            out_md = Path(tmp) / "out" / "summary.md"
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                rc = SUMMARIZER.main(
+                    [
+                        "--input",
+                        str(fixture),
+                        "--json",
+                        str(out_json),
+                        "--markdown",
+                        str(out_md),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            text = out_json.read_text(encoding="utf-8")
+            parsed = json.loads(text, parse_constant=reject_constant)
+            self.assertIsNone(parsed["overall"]["reported_cost_usd"])
+            self.assertNotIn("Infinity", text)
+            markdown = out_md.read_text(encoding="utf-8")
+            self.assertIn("Reported cost USD: n/a", markdown)
+
+            nan_fixture = Path(tmp) / "raw-nan"
+            nan_run = new_baseline_run()
+            nan_run["reported_cost_usd"] = float("nan")
+            for result in nan_run["results"]:
+                result["usage"] = {"raw_usage": {"cost": float("inf")}}
+            write_json(nan_fixture / "llm-nan.json", nan_run)
+            nan_out = Path(tmp) / "out-nan.json"
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                rc_nan = SUMMARIZER.main(["--input", str(nan_fixture), "--json", str(nan_out)])
+            self.assertEqual(rc_nan, 0)
+            nan_text = nan_out.read_text(encoding="utf-8")
+            nan_parsed = json.loads(nan_text, parse_constant=reject_constant)
+            self.assertEqual(nan_parsed["overall"]["reported_cost_usd"], 0.0)
+            self.assertNotIn("NaN", nan_text)
+            self.assertNotIn("Infinity", nan_text)
+            self.assertIsNone(SUMMARIZER._finite_sum([1e308, 1e308]))
+            self.assertEqual(SUMMARIZER._finite_sum([]), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

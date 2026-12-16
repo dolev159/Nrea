@@ -353,9 +353,10 @@ The review above is preserved as the snapshot verdict on `8e6d882`/`da58ca3`. Fi
 | R8-8 | Fixed | Summarizer `_number` rejects non-finite `NaN`/`Infinity` values; verified `nan -> None`, `inf -> None`, `1.25 -> 1.25`; summarizer tests 13 pass. |
 
 Additional consistency fix: JS verifier now canonicalizes manifest bytes like `nrea verify`/Java/Python
-(15 tests, reformatted manifests pass, canonical field tampering fails; `.NET` existing verifier
-remains raw-byte/documented residual). SDK verifier suite passes JS 15, .NET demo 3, Java 19,
-Python 16, cross-checks 3/3.
+(15 tests, reformatted manifests pass, canonical field tampering fails). Follow-up cycle 10 fixed
+the .NET verifier canonicalization too (demo 6 tests + self-test 15 tests, real nrea keygen/protect
+cross-checks); SDK verifier suite passes JS 15, .NET demo 6, .NET self-test 15, Java 19, Python 16,
+cross-checks 3/3.
 
 ## Overall verdict
 

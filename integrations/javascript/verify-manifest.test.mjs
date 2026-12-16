@@ -11,6 +11,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   unlinkSync,
   writeFileSync
 } from "node:fs";
@@ -19,7 +20,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { canonicalManifestBytes, verifyArtifact } from "./verify-manifest.mjs";
+import { canonicalManifestBytes, hashFileBounded, verifyArtifact } from "./verify-manifest.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -310,6 +311,85 @@ test("manifest path traversal entries are rejected", { skip: !hasNrea }, () => {
   assert.equal(report.ok, false);
   assert.equal(report.manifest_ok, false);
   assert.ok(report.issues.some((i) => i.kind === "manifest_invalid" && i.detail.includes("unsafe")));
+});
+
+test("oversized manifest and signature files are rejected before parsing", { skip: !hasNrea }, () => {
+  const manifestDir = copyFixture("oversize-manifest");
+  writeFileSync(path.join(manifestDir, "nrea-manifest.json"), Buffer.alloc(16 * 1024 * 1024 + 1, 0x20));
+  const manifestReport = verifyArtifact(manifestDir, { publicKey: publicKeyHex, requireSignature: true });
+  assert.equal(manifestReport.ok, false);
+  assert.ok(
+    manifestReport.issues.some((i) => i.kind === "manifest_invalid" && i.detail.includes("exceeds")),
+    JSON.stringify(manifestReport.issues)
+  );
+
+  const sigDir = copyFixture("oversize-signature");
+  writeFileSync(path.join(sigDir, "nrea-manifest.sig.json"), Buffer.alloc(64 * 1024 + 1, 0x20));
+  const sigReport = verifyArtifact(sigDir, { publicKey: publicKeyHex, requireSignature: true });
+  assert.equal(sigReport.ok, false);
+  assert.ok(
+    sigReport.issues.some((i) => i.kind === "signature_invalid" && i.detail.includes("exceeds")),
+    JSON.stringify(sigReport.issues)
+  );
+});
+
+test("bounded file hashing rejects files over the byte limit", { skip: !hasNrea }, () => {
+  const file = path.join(tmpRoot, "bounded-file.bin");
+  writeFileSync(file, "0123456789");
+  assert.throws(() => hashFileBounded(file, 4), /exceeds 4-byte bound/);
+  assert.deepEqual(hashFileBounded(file, 10).size, 10);
+});
+
+test("linked directories are skipped by the artifact walk", { skip: !hasNrea }, (t) => {
+  const dir = copyFixture("linked-dir");
+  const outsideDir = path.join(tmpRoot, "outside-dir");
+  mkdirSync(outsideDir, { recursive: true });
+  writeFileSync(path.join(outsideDir, "extra.txt"), "not listed\n");
+  try {
+    symlinkSync(outsideDir, path.join(dir, "linked-dir"), process.platform === "win32" ? "junction" : "dir");
+  } catch (e) {
+    t.skip(`directory link creation unavailable: ${e.code || e.message}`);
+    return;
+  }
+  const report = verifyArtifact(dir, { publicKey: publicKeyHex, requireSignature: false });
+  assert.equal(report.ok, true, JSON.stringify(report.issues));
+  assert.ok(!report.issues.some((i) => i.path.startsWith("linked-dir")));
+});
+
+test("symlinked manifest, signature and artifact files are not followed", { skip: !hasNrea }, (t) => {
+  const manifestDir = copyFixture("symlink-manifest");
+  const realManifest = path.join(tmpRoot, "real-manifest.json");
+  writeFileSync(realManifest, readFileSync(path.join(manifestDir, "nrea-manifest.json")));
+  unlinkSync(path.join(manifestDir, "nrea-manifest.json"));
+  const sigDir = copyFixture("symlink-signature");
+  const realSig = path.join(tmpRoot, "real-signature.json");
+  writeFileSync(realSig, readFileSync(path.join(sigDir, "nrea-manifest.sig.json")));
+  unlinkSync(path.join(sigDir, "nrea-manifest.sig.json"));
+  const fileDir = copyFixture("symlink-file");
+  const outsideFile = path.join(tmpRoot, "outside-app.txt");
+  writeFileSync(outsideFile, "hello nrea\n");
+  unlinkSync(path.join(fileDir, "app.txt"));
+  try {
+    symlinkSync(realManifest, path.join(manifestDir, "nrea-manifest.json"), "file");
+    symlinkSync(realSig, path.join(sigDir, "nrea-manifest.sig.json"), "file");
+    symlinkSync(outsideFile, path.join(fileDir, "app.txt"), "file");
+  } catch (e) {
+    t.skip(`file symlink creation unavailable: ${e.code || e.message}`);
+    return;
+  }
+
+  const manifestReport = verifyArtifact(manifestDir, { publicKey: publicKeyHex, requireSignature: false });
+  assert.equal(manifestReport.ok, false);
+  assert.ok(manifestReport.issues.some((i) => i.kind === "manifest_invalid"));
+
+  const sigReport = verifyArtifact(sigDir, { publicKey: publicKeyHex, requireSignature: true });
+  assert.equal(sigReport.ok, false);
+  assert.equal(sigReport.signature_present, false);
+  assert.ok(sigReport.issues.some((i) => i.kind === "unsigned"));
+
+  const fileReport = verifyArtifact(fileDir, { publicKey: publicKeyHex, requireSignature: false });
+  assert.equal(fileReport.ok, false);
+  assert.ok(fileReport.issues.some((i) => i.kind === "missing" && i.path === "app.txt"));
 });
 
 test("CLI exit codes and JSON output", { skip: !hasNrea }, () => {

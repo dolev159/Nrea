@@ -1,0 +1,7 @@
+# Synthetic placeholder for the NREA Tauri fixture. NOT a real key or credential.
+# The lowercase demo-only header keeps the public-repo secret scanner from
+# mistaking this fixture for real key material; the NREA adapter detects it
+# case-insensitively and redacts the value.
+-----BEGIN demo-only-placeholder-private-key-----
+DEMO_ONLY_NOT_A_REAL_KEY_0001
+-----END demo-only-placeholder-private-key-----

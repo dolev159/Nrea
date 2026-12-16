@@ -1,0 +1,5 @@
+/* Synthetic built stylesheet for the hardened NREA Tauri fixture. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}

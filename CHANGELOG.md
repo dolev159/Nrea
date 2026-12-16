@@ -3,11 +3,37 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [0.7.0] — unreleased (cycle 10 development branch)
+
+### Added — protection cycle 10
+- Tauri v2 release auditing (Experimental): bounded config/capabilities/frontend scanner
+  (`NREA-TAURI-001..060`), 16 adapter + 6 fixture tests, insecure fixture 35 findings vs hardened
+  0; `integrations/tauri/`, `docs/tauri-auditing.md`.
+- Unity IL2CPP metadata auditing (Experimental): bounded `global-metadata.dat` parser versions
+  27/29/31 (`NREA-IL2CPP-001..006`), 20 adapter + 5 fixture tests, clean 3 info vs exposed 5
+  findings (1 high/1 medium/3 info), fail-closed corrupt/unsupported; `integrations/unity/scan-il2cpp.mjs`,
+  `docs/unity-il2cpp-auditing.md`.
+- Higher-budget Java reconstruction sweep at 32,768 tokens: 18/18 tasks and 84/84 cases passed,
+  F3 6/6 (16k failures were budget-limited), total cost $0.23624984; `scripts/higher-budget-sweep.ps1`,
+  `docs/higher-budget-sweep.md`.
+- .NET app-side verifier canonicalization: canonical manifest bytes matching nrea/JS/Java/Python,
+  strict parsing, demo 6 tests + self-test 15 tests, real nrea keygen/protect cross-checks; SDK
+  verifier suite PASS (JS 18 passed/1 skipped on Windows file-symlink privilege, .NET demo 6,
+  .NET self-test 15, Java 19, Python 16, cross-check 3/3).
+- CI supply-chain hardening: all GitHub Actions pinned to full commit SHAs with tag comments,
+  `persist-credentials: false` on checkouts, least-privilege permissions verified;
+  `docs/supply-chain-hardening.md`.
+- Security review round 9 remediation (R9-2..R9-7): planner `NREA-UNITYFS-001..005` mappings and
+  tests; JS verifier manifest/signature/file/issue bounds, streaming hashing, symlink fail-closed
+  handling and tests; corrected Java artifact disclosure; summarizer finite aggregate costs and
+  strict JSON (`allow_nan=False`); `verify-all` native-audit/native-exports self-tests and docs;
+  UnityFS bundle discovery candidate cap before sorting with bounded-discovery test.
+
 ## [0.6.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 9
 - Unity AssetBundle (UnityFS) auditing (Experimental): bounded header/blocks-info metadata parser
-  (`NREA-UNITYFS-001..004`), 17 adapter + 7 fixture tests, 6 synthetic bundles, 7 findings on
+  (`NREA-UNITYFS-001..005`), 17 adapter + 7 fixture tests, 6 synthetic bundles, 7 findings on
   fixture, fail-closed corrupt/unsupported; `integrations/unity/`, `docs/unity-assetbundle-auditing.md`.
 - Java source vs `javap` functional reconstruction benchmark: 3 tasks/14 cases, 3 runs each,
   source 2/3 tasks (10/14 cases) and javap 2/3 tasks (10/14 cases), F3 budget-exhausted on both,

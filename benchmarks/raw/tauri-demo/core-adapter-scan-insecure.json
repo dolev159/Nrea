@@ -1,0 +1,345 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.5.0"
+  },
+  "generated_utc": "2026-12-16T18:56:07Z",
+  "root_label": "tauri-insecure",
+  "profile": "standard",
+  "policy_name": "nrea-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 18,
+  "directories_scanned": 12,
+  "total_bytes": 5808,
+  "findings": [
+    {
+      "id": "NREA-MAP-001:frontend/assets/app.js.map",
+      "rule_id": "NREA-MAP-001",
+      "title": "Source map exposing embedded original source",
+      "severity": "high",
+      "category": "source-map-exposure",
+      "path": "frontend/assets/app.js.map",
+      "origin": "builtin-scanner",
+      "evidence": "Source map references original sources; sourcesContent entries: 1.",
+      "remediation": "Do not ship source maps publicly. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service."
+    },
+    {
+      "id": "NREA-SRC-001:frontend/assets/app.ts",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "frontend/assets/app.ts",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (453-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-CFG-001:frontend/config/dev.json",
+      "rule_id": "NREA-CFG-001",
+      "title": "Development configuration shipped in release artifact",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "frontend/config/dev.json",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration file present (209-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
+    },
+    {
+      "id": "NREA-CFG-001:src-tauri/local.env",
+      "rule_id": "NREA-CFG-001",
+      "title": "Development configuration shipped in release artifact",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "src-tauri/local.env",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration file present (246-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
+    },
+    {
+      "id": "NREA-SRC-001:src-tauri/src/main.rs",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "src-tauri/src/main.rs",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (356-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-DBG-001:frontend/debug/app.pdb",
+      "rule_id": "NREA-DBG-001",
+      "title": "Debug symbols shipped in release artifact",
+      "severity": "medium",
+      "category": "debug-symbol-exposure",
+      "path": "frontend/debug/app.pdb",
+      "origin": "builtin-scanner",
+      "evidence": "Debug symbol file present (84-byte); symbols ease function and variable reconstruction.",
+      "remediation": "Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
+    },
+    {
+      "id": "NREA-DOC-001:frontend/docs/dev-notes.md",
+      "rule_id": "NREA-DOC-001",
+      "title": "Internal design or developer notes shipped in release artifact",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "frontend/docs/dev-notes.md",
+      "origin": "builtin-scanner",
+      "evidence": "Internal document present (261-byte); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Keep internal notes in the private repository; remove them from the release staging output."
+    },
+    {
+      "id": "NREA-DOC-001:frontend/internal/roadmap-internal.md",
+      "rule_id": "NREA-DOC-001",
+      "title": "Internal design or developer notes shipped in release artifact",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "frontend/internal/roadmap-internal.md",
+      "origin": "builtin-scanner",
+      "evidence": "Internal document present (116-byte); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Keep internal notes in the private repository; remove them from the release staging output."
+    },
+    {
+      "id": "NREA-INT-001:.",
+      "rule_id": "NREA-INT-001",
+      "title": "No NREA integrity manifest found in release root",
+      "severity": "low",
+      "category": "integrity-missing",
+      "path": ".",
+      "origin": "builtin-scanner",
+      "evidence": "nrea-manifest.json was not found at the release root.",
+      "remediation": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+    },
+    {
+      "id": "NREA-ARCH-001:frontend/assets/app.ts",
+      "rule_id": "NREA-ARCH-001",
+      "title": "Possible client-side security or entitlement logic",
+      "severity": "low",
+      "category": "architecture-advisory",
+      "path": "frontend/assets/app.ts",
+      "origin": "builtin-scanner",
+      "evidence": "Policy keyword 'entitlement' found in file content; review whether this decision belongs on a trusted server.",
+      "remediation": "Move sensitive business decisions (licensing, entitlements, currency, authoritative state) to a server you control. Client-side checks can be inspected and modified; treat client integrity as tamper evidence, not proof of trust."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 5,
+    "medium": 3,
+    "low": 2,
+    "info": 0,
+    "total": 10
+  },
+  "assets": [
+    {
+      "path": "frontend/assets/app.css",
+      "sensitivity": "public",
+      "size": 121,
+      "sha256": "8b173742be7987f31aabdf195a0c3da7309d222daac9b4a1ac00612d5adaf4c1",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "frontend/assets/app.js",
+      "sensitivity": "unknown",
+      "size": 310,
+      "sha256": "bdebf9952bcd241f67434cee52e378925824adc4adba31e513d4d05e36c8dbe5",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "frontend/assets/app.js.map",
+      "sensitivity": "unknown",
+      "size": 485,
+      "sha256": "0552712e580877750892d0114b80333f12db6801b468ee343abd0f65a97ba71f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "frontend/assets/app.ts",
+      "sensitivity": "unknown",
+      "size": 453,
+      "sha256": "ac3c6b6944ab701770bf4c1408e3faac2230ee2f95fae4ce03e1a9e98574a5c9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "frontend/config/dev.json",
+      "sensitivity": "unknown",
+      "size": 209,
+      "sha256": "e5e6fbbc967c79da17ce4d9fd5e7fd63daf52f3aeb3547aee016719946588fa9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "frontend/debug/app.pdb",
+      "sensitivity": "unknown",
+      "size": 84,
+      "sha256": "4773b4228fc983dc384a007561323cb1aeccdde8bef5d12edad24949700b39d8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "frontend/docs/dev-notes.md",
+      "sensitivity": "public",
+      "size": 261,
+      "sha256": "734f697cbfab3f106b1840b58457559f967a98ed1c84cae3bf7f450a6791f55a",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "frontend/index.html",
+      "sensitivity": "public",
+      "size": 415,
+      "sha256": "d8c11944541a7d8f622a0cd7ff073e2a1d711826d6fb3935a0d69bb88236776b",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "frontend/internal/roadmap-internal.md",
+      "sensitivity": "public",
+      "size": 116,
+      "sha256": "9fbb2a1903818f9dbedc43a77a5f45448d664c5235a52939a43f1f538e53a7c3",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "sensitivity": "unknown",
+      "size": 159,
+      "sha256": "529acd0fff8bfedbeb4f0cb5298dc353c2f503d9619f493e145d1f8854de0bf1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "sensitivity": "unknown",
+      "size": 373,
+      "sha256": "be7fdf855c14aabd261316a1e450dc6972558b3c9ae50797eba7d97c3656c3b1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src-tauri/capabilities/default.json",
+      "sensitivity": "unknown",
+      "size": 521,
+      "sha256": "4d56f2cd32e67aebd652ff2e11a99728330b24b253c578054fca181216ccc989",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src-tauri/keys/updater-signing-key.placeholder",
+      "sensitivity": "unknown",
+      "size": 405,
+      "sha256": "5ceae90d1f2f1fe1d996ce594fd9693e2d741921f5a93b6acf34174cd0754f08",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src-tauri/local.env",
+      "sensitivity": "unknown",
+      "size": 246,
+      "sha256": "8ace6000c87ff002a993fd2ffa337d17883e3f7af8a11b1eae59216c345543ae",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src-tauri/resources/feature-flags.json",
+      "sensitivity": "unknown",
+      "size": 147,
+      "sha256": "b04583d07cb6d23662e05bf0001026d85fa6ce31700291b91579c569f4a1d5ae",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src-tauri/src/main.rs",
+      "sensitivity": "unknown",
+      "size": 356,
+      "sha256": "6b462732902d61497ae4725b1df624d092d457c8492fee64f75f29f8807eb6a4",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "sensitivity": "unknown",
+      "size": 1101,
+      "sha256": "e598c9dd4f334a57610bed63479cb709af389b636c08b12a3b0b7d6b640d8482",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src-tauri/tauri.windows.conf.json",
+      "sensitivity": "unknown",
+      "size": 46,
+      "sha256": "701ab66efcbe6c3305cbfa3339cea300e6d9d45fcafc7ac79639fed9a4e10670",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 18 files (5808 bytes) with 10 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 18 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "No .jar/.war archives present; entry-level Java archive inspection did not run for this release."
+    },
+    {
+      "id": "godot-pck-auditing",
+      "name": "Godot PCK archive auditing",
+      "status": "supported",
+      "detail": "No .pck archives present; Godot PCK entry-level inspection did not run for this release."
+    },
+    {
+      "id": "native-binary-metadata",
+      "name": "Native binary (PE/ELF/Mach-O) metadata auditing",
+      "status": "supported",
+      "detail": "No native PE/ELF/Mach-O binaries with recognized extensions (.exe/.dll/.sys/.so/.elf/.out/.dylib/.macho/.bundle/.o) present; bounded PE/ELF/Mach-O metadata inspection did not run for this release."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "supported",
+      "detail": "Executed (gitleaks 8.30.1): exit code 0, no leaks reported (0 findings)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "supported",
+      "detail": "Found on PATH (version osv-scanner version: 2.7.0); availability/version check only, full scan not run."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+    "Godot PCK (.pck) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4096 byte entry paths, 4 MiB per entry, 32 MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files.",
+    "Native binary (PE/ELF) auditing is read-only and bounded (max 256 MiB file, max 96 PE sections, max 4096 ELF sections, max 4 MiB ELF section-name table, 64 PE debug-directory entries, 4096 byte CodeView/debuglink path reads, max 10000 PE export names, max 4 MiB PE export directory, 256 byte export-name reads, max 20000 ELF .dynsym symbols, max 4 MiB ELF .dynstr, max 64 exported names reported); Mach-O metadata auditing is read-only and bounded (max 4096 load commands, max 4096 sections, max 4 MiB load-command bytes, max 32 fat slices). It inspects headers, section tables, PE debug-directory CodeView records, PE export-directory exported names, ELF .symtab/.dynsym/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, does not inspect the Mach-O exports trie, and does not detect packers or obfuscators. Extensionless native executables are not classified. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries with only undefined dynamic imports produce no native findings, while defined dynamic exports report Low advisories; stripped binaries remain executable and analyzable; rebuild releases without debug info and with a minimal exported API surface (see docs/native-hardening.md and docs/native-auditing.md)."
+  ]
+}

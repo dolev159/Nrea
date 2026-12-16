@@ -1,0 +1,7 @@
+unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 1 layout(s), 3 finding(s) [critical=0 high=0 medium=0 low=0 info=3]
+  metadata Demo_Data/il2cpp_data/Metadata/global-metadata.dat: version=29 strings=8 literals=5 images=2 complete
+  layout clean: entries=9 gameAssembly=true managedDlls=0 symbols=0 sourceExposure=false complete
+  - [info] NREA-IL2CPP-001 Demo_Data/il2cpp_data/Metadata/global-metadata.dat: Readable IL2CPP global-metadata.dat (plain metadata)
+  - [info] NREA-IL2CPP-002 Demo_Data/il2cpp_data/Metadata/global-metadata.dat: IL2CPP metadata summary
+  - [info] NREA-IL2CPP-003 Demo_Data/il2cpp_data/Metadata/global-metadata.dat: Readable string literals in IL2CPP metadata
+report: benchmarks/raw/unity-demo-il2cpp-audit/adapter-clean-scan.json

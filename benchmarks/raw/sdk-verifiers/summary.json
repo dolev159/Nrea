@@ -1,10 +1,10 @@
 {
     "schema_version":  "1.0",
-    "generated_utc":  "2026-12-16T18:44:19Z",
+    "generated_utc":  "2026-12-16T19:12:08Z",
     "overall":  "PASS",
     "platform":  "Microsoft Windows NT 10.0.19045.0",
     "toolchains":  {
-                       "nrea":  "nrea 0.5.0",
+                       "nrea":  "nrea 0.6.0",
                        "java":  "openjdk version \"21.0.10\" 2026-01-20 LTS",
                        "javac":  "javac 21.0.10",
                        "python":  "Python 3.12.10",
@@ -17,19 +17,28 @@
                        "name":  "javascript-existing",
                        "status":  "PASS",
                        "exit_code":  0,
-                       "passed":  15,
+                       "passed":  18,
                        "failed":  0,
-                       "duration_seconds":  4.44,
+                       "duration_seconds":  3.5,
                        "log_file":  "javascript.log"
                    },
                    {
                        "name":  "dotnet-existing",
                        "status":  "PASS",
                        "exit_code":  0,
-                       "passed":  3,
+                       "passed":  6,
                        "failed":  0,
-                       "duration_seconds":  8.77,
+                       "duration_seconds":  3.42,
                        "log_file":  "dotnet.log"
+                   },
+                   {
+                       "name":  "dotnet-selftest",
+                       "status":  "PASS",
+                       "exit_code":  0,
+                       "passed":  15,
+                       "failed":  0,
+                       "duration_seconds":  3.29,
+                       "log_file":  "dotnet-selftest.log"
                    },
                    {
                        "name":  "java-new",
@@ -37,7 +46,7 @@
                        "exit_code":  0,
                        "passed":  19,
                        "failed":  0,
-                       "duration_seconds":  6.36,
+                       "duration_seconds":  4.54,
                        "log_file":  "java.log"
                    },
                    {
@@ -46,7 +55,7 @@
                        "exit_code":  0,
                        "passed":  16,
                        "failed":  0,
-                       "duration_seconds":  3.03,
+                       "duration_seconds":  2.21,
                        "log_file":  "python.log"
                    }
                ],

@@ -92,6 +92,7 @@ closed.
 | Limit | Default | Behavior when exceeded / violated |
 |---|---|---|
 | Bundles scanned in a directory | 16 (`--max-bundles`) | Extra bundles skipped; `bundles_truncated: true` and a note |
+| Directory discovery candidates | `max(64, 4 × max-bundles)` | Discovery stops before sorting more candidates; `bundles_found` is a lower bound, `bundles_truncated: true`, and a candidate-cap note is recorded |
 | Directory recursion depth | 4 (`--max-search-depth`) | Deeper bundles not discovered |
 | Bundle file size | 512 MiB (`--max-bundle-bytes`) | Skipped before hashing; `sha256: null`, `NREA-UNITYFS-003` high |
 | Blocks-info bytes (compressed and declared uncompressed) | 16 MiB (`--max-blocks-info-bytes`) | `NREA-UNITYFS-003` high (fail closed) |

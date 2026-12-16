@@ -1199,6 +1199,7 @@ fn is_in_archive(f: &InputFinding) -> bool {
         || f.rule_id.starts_with("NREA-ASAR-")
         || f.rule_id.starts_with("NREA-PAK-")
         || f.rule_id.starts_with("NREA-IOSTORE-")
+        || f.rule_id.starts_with("NREA-UNITYFS-")
         || f.rule_id.starts_with("NREA-PCK-")
         || f.rule_id.starts_with("NREA-JAR-")
 }
@@ -1368,6 +1369,9 @@ fn map_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
     }
     if rule.starts_with("NREA-IOSTORE-") {
         return apply_audit_conversion(map_iostore_finding(f, policy), policy);
+    }
+    if rule.starts_with("NREA-UNITYFS-") {
+        return apply_audit_conversion(map_unityfs_finding(f, policy), policy);
     }
     if rule == "NREA-NATIVE-006" || rule == "NREA-NATIVE-007" {
         return apply_audit_conversion(map_native_exports_finding(f, policy), policy);
@@ -2010,6 +2014,71 @@ fn map_dex_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
     d
 }
 
+fn map_unityfs_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
+    let rule = f.rule_id.as_str();
+    let p = policy_bump(base_priority(f.severity), policy);
+    let mut d = match rule {
+        "NREA-UNITYFS-001" => DraftAction::new(
+            p,
+            "build-config",
+            "Review UnityFS bundle encryption/compression and keep authoritative assets server-side",
+            "The UnityFS bundle appears unencrypted/uncompressed (NREA-UNITYFS-001); bundle contents can be inspected without a decryption key. Review Unity AssetBundle encryption/compression and signing for the release, ship only client-safe content, and keep authoritative gameplay logic, economy rules and secrets server-side (a key shipped to clients is not secrecy). NREA audits UnityFS metadata read-only and does not decompress, decrypt, parse serialized assets or rewrite bundles.",
+        )
+        .snippet(
+            "# Review Unity AssetBundle packaging:\n# - Use UnityFS compression/encryption where appropriate and deliver keys from a server you control.\n# - Ship only client-safe assets; keep authoritative logic and secrets server-side.\n# - A key shipped to clients is not secrecy.",
+        )
+        .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
+        .automated(false),
+        "NREA-UNITYFS-002" => DraftAction::new(
+            p,
+            "manual-review",
+            "Verify UnityFS compressed/encrypted metadata and key handling",
+            "The UnityFS bundle uses compression or encryption flags; NREA reports compressed/encrypted blocks-info as partial/uninspected and does not decompress or decrypt it. Verify key handling is server-side, do not treat a client-shipped key as secrecy, and keep authoritative assets and logic server-side. NREA does not rewrite bundles.",
+        )
+        .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
+        .automated(false),
+        "NREA-UNITYFS-003" => DraftAction::new(
+            p,
+            "manual-review",
+            "Re-audit unreadable or unsupported UnityFS bundle (fail closed)",
+            "The UnityFS bundle could not be audited (NREA-UNITYFS-003); NREA fails closed and does not treat it as clean. Verify the bundle came from the expected build pipeline, re-export it, and re-run the read-only metadata audit. NREA does not decompress, decrypt, parse serialized assets or rewrite bundles.",
+        )
+        .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
+        .automated(false),
+        "NREA-UNITYFS-004" => DraftAction::new(
+            p,
+            "manual-review",
+            "Inspect UnityFS block compression ratio advisory",
+            "UnityFS blocks metadata exceeded the configured compression-ratio advisory bound. Inspect the bundle/export pipeline for unusually large expansion ratios or malformed headers before release; NREA does not decompress bundle data or rewrite UnityFS files.",
+        )
+        .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
+        .automated(false),
+        "NREA-UNITYFS-005" => DraftAction::new(
+            p,
+            "build-config",
+            "Fix unsafe UnityFS node paths and rebuild the AssetBundle",
+            "Node path(s) in the UnityFS directory are absolute, contain traversal/backslashes/control characters, or exceed maxPathLength (NREA-UNITYFS-005). Rebuild the AssetBundle with clean relative node paths and audit the build pipeline that produced the directory table; NREA does not rewrite bundles.",
+        )
+        .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
+        .automated(false),
+        _ => DraftAction::new(
+            p,
+            "manual-review",
+            &format!("Review UnityFS bundle finding for rule {rule}"),
+            format!(
+                "No specific UnityFS action mapping exists for rule {rule}; inspect the Unity adapter report, rebuild or validate the bundle, and keep authoritative logic server-side. NREA audits UnityFS metadata read-only and does not decompress, decrypt or rewrite bundles."
+            ),
+        )
+        .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
+        .automated(false),
+    };
+    if d.targets.is_empty() {
+        d.targets.insert(f.path.clone());
+    }
+    d.rule_ids.insert(rule.to_string());
+    d
+}
+
 fn map_iostore_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
     let rule = f.rule_id.as_str();
     let p = policy_bump(base_priority(f.severity), policy);
@@ -2208,6 +2277,7 @@ fn is_non_js_rule(rule_id: &str) -> bool {
         "NREA-EFUSE-",
         "NREA-DEX-",
         "NREA-IOSTORE-",
+        "NREA-UNITYFS-",
         "NREA-NATIVE-",
         "NREA-PAK-",
         "NREA-PCK-",
@@ -4017,6 +4087,119 @@ mod tests {
             &[],
         );
         assert_eq!(p, Platform::Unity);
+    }
+
+    #[test]
+    fn unityfs_rules_map_to_truthful_actions() {
+        let unityfs = plan(
+            &report(
+                vec![
+                    finding(
+                        "NREA-UNITYFS-001",
+                        "medium",
+                        "bundle-exposure",
+                        "bundles/a.bundle",
+                    ),
+                    finding(
+                        "NREA-UNITYFS-002",
+                        "info",
+                        "bundle-encryption",
+                        "bundles/b.bundle",
+                    ),
+                    finding(
+                        "NREA-UNITYFS-003",
+                        "high",
+                        "audit-coverage",
+                        "bundles/c.bundle",
+                    ),
+                    finding(
+                        "NREA-UNITYFS-004",
+                        "medium",
+                        "compression-bomb-suspicion",
+                        "bundles/d.bundle",
+                    ),
+                    finding(
+                        "NREA-UNITYFS-005",
+                        "medium",
+                        "unsafe-path",
+                        "bundles/e.bundle",
+                    ),
+                ],
+                vec![
+                    "bundles/a.bundle",
+                    "bundles/b.bundle",
+                    "bundles/c.bundle",
+                    "bundles/d.bundle",
+                    "bundles/e.bundle",
+                ],
+            ),
+            "standard",
+            "auto",
+        );
+        assert_eq!(unityfs.platform.selected, "unity");
+        let expected = [
+            ("NREA-UNITYFS-001", "build-config"),
+            ("NREA-UNITYFS-002", "manual-review"),
+            ("NREA-UNITYFS-003", "manual-review"),
+            ("NREA-UNITYFS-004", "manual-review"),
+            ("NREA-UNITYFS-005", "build-config"),
+        ];
+        for (rule, category) in expected {
+            assert!(is_non_js_rule(rule), "{rule} should not map to JS harden");
+            let actions = action_for(&unityfs, rule);
+            let action = actions
+                .iter()
+                .find(|a| {
+                    a.category == category
+                        && a.command
+                            .as_deref()
+                            .unwrap_or("")
+                            .contains("scan-unityfs.mjs")
+                })
+                .unwrap_or_else(|| panic!("missing {category} UnityFS action for {rule}"));
+            assert!(!action.automated_by_nrea, "{rule} must stay advisory");
+            assert!(
+                !action
+                    .rationale
+                    .contains("No automated NREA action mapping"),
+                "{rule} fell through to generic mapping: {}",
+                action.rationale
+            );
+            assert!(
+                !action
+                    .rationale
+                    .contains("No specific UnityFS action mapping"),
+                "{rule} fell through to generic UnityFS mapping: {}",
+                action.rationale
+            );
+        }
+        let corrupt = action_for(&unityfs, "NREA-UNITYFS-003");
+        let corrupt_action = corrupt
+            .iter()
+            .find(|a| {
+                a.category == "manual-review"
+                    && a.command
+                        .as_deref()
+                        .unwrap_or("")
+                        .contains("scan-unityfs.mjs")
+            })
+            .unwrap();
+        assert!(corrupt_action.rationale.contains("fails closed"));
+        let unsafe_path = action_for(&unityfs, "NREA-UNITYFS-005");
+        let unsafe_action = unsafe_path
+            .iter()
+            .find(|a| {
+                a.category == "build-config"
+                    && a.command
+                        .as_deref()
+                        .unwrap_or("")
+                        .contains("scan-unityfs.mjs")
+            })
+            .unwrap();
+        assert!(unsafe_action
+            .rationale
+            .contains("clean relative node paths"));
+        assert!(unsafe_action.rationale.contains("does not rewrite bundles"));
     }
 
     #[test]

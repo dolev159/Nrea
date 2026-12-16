@@ -1,0 +1,156 @@
+# Unity IL2CPP metadata auditing adapter (experimental)
+
+Status: **experimental, synthetic fixture only**. This adapter inspects `global-metadata.dat` and IL2CPP player layout with bounded, metadata-only parsing. **No real Unity IL2CPP build was inspected by this adapter in this task**; all measured results below come from the first-party synthetic fixture under `fixtures/unity-demo/il2cpp/`. The separate, real-build IL2CPP hardening evidence (Unity `6000.6.11f1`, Windows Standalone player, `nrea scan`/`protect`/`verify`/`benchmark`) is recorded in `docs/unity-il2cpp.md` and is not repeated or replaced here.
+
+Adapter: `integrations/unity/scan-il2cpp.mjs` (Node >= 22 stdlib, `nrea-unity-il2cpp-adapter` `0.1.0`). Fixtures: `fixtures/unity-demo/il2cpp/`. Tests: `integrations/unity/scan-il2cpp.test.mjs` (20 tests) and `fixtures/unity-demo/il2cpp/test-fixture.mjs` (5 tests). E2E: `scripts/unity-il2cpp-audit-e2e.ps1`. Evidence: `benchmarks/raw/unity-demo-il2cpp-audit/` and `benchmarks/results/unity-il2cpp-audit-dashboard.html`.
+
+## What the adapter does
+
+`scan-il2cpp.mjs <dir|global-metadata.dat>` accepts either a Unity IL2CPP release directory or a single `global-metadata.dat` file:
+
+- **Directory target:** discovers `global-metadata.dat` files (expected layout `<Player>_Data/il2cpp_data/Metadata/global-metadata.dat`, but any `global-metadata.dat` within the bounded search depth is a candidate), groups candidates by release root, and inspects each release root for:
+  - native IL2CPP/player binaries by filename only (`GameAssembly.dll`, `GameAssembly.so`, `GameAssembly.dylib`, `UnityPlayer.dll`, `UnityFramework`, `UnityFramework.framework` directory);
+  - `*_Data/Managed/*.dll` managed assemblies;
+  - debug symbols (`*.pdb`, `*.debug`, `*.dSYM` bundles);
+  - Unity's generated IL2CPP backup folder (`*_BackUpThisFolder_ButDontShipItWithYourGame`), `il2cppOutput` folders and generated `.cpp`/`.c`/`.h` files under them;
+  - `il2cpp_data/Resources` presence and file count/bytes.
+- **Single-file target:** audits only the metadata file and records a note that the release layout was not inspected.
+- **No extraction, execution, decompilation, disassembly or rewriting.** Native binaries are never opened or parsed. No native code, asset or metadata content is modified. Only bounded metadata bytes are read.
+
+### Metadata format subset
+
+Format facts were derived from public source/format descriptions (see sources at the end); no third-party code is vendored or imported.
+
+- **Magic:** `global-metadata.dat` starts with little-endian `0xFAB11BAF` (bytes `AF 1B B1 FA`), verified in both Perfare/Il2CppDumper (`Metadata.cs`) and djkaty/Il2CppInspector (`Il2CppConstants.MetadataSignature`). An earlier task note mentioned `0xAF1B88CA`; that value does not match these public format sources and is not accepted by this adapter.
+- **Supported versions:** `27`, `29`, `31` only. All three use a 64-word (256-byte) header. Older/newer versions (for example `24`, `30`, `32+`) are unsupported and fail closed with `NREA-IL2CPP-004` (high); they are never reported as clean.
+- **Header validation:** magic, version, 256-byte header size, every offset/size pair in the header (non-negative size, non-empty section must not overlap the header, `offset + size` must be within file size), `stringLiteralOffset == 256` (generated metadata writes the first block directly after the header; public format descriptions use this to verify header size/sub-version), string-literal table size divisible by 8, image table size divisible by 40, image `token == 1` sanity check, image `nameIndex` pointing to a string-table entry start, string table NUL-terminated and valid UTF-8, string-literal `dataIndex + length` within string-literal data size.
+- **Parsed tables:** string table (NUL-terminated UTF-8; name indexes are byte offsets), string-literal table (`uint32 length`, `int32 dataIndex` entries), bounded string-literal data sample, and image definitions (40-byte entries: `nameIndex`, `assemblyIndex`, `typeStart`, `typeCount`, ..., `token`, `customAttributeStart/Count`). `image_type_count_total` is the declared sum of image `typeCount` values, not a count of parsed type definitions.
+- **Bounds-checked only (not parsed):** events, properties, methods, parameters, fields, generic parameters/constraints/containers, nested types, interfaces, vtable methods, interface offsets, type definitions, assemblies, field refs, referenced assemblies, version-specific attribute/runtime/exported-type tables and default-value data. Their header ranges are validated against file size; their contents are not read.
+- **Fail-closed:** missing magic, unsupported version, corrupt or truncated header/sections, negative sizes, failed integrity checks, or any section exceeding a configured bound produce `NREA-IL2CPP-004` (high) and `complete: false`. A missing magic could also mean third-party modified/encrypted metadata; the adapter does not decrypt and does not claim the metadata is clean or encrypted, only that it was not audited.
+
+### Limits and CLI
+
+Defaults (all overridable with `--max-*` flags):
+
+| Limit | Default | Flag |
+|---|---|---|
+| Metadata files scanned per directory | 8 | `--max-metadata-files` |
+| Directory search depth | 8 | `--max-search-depth` |
+| Directory entries visited per walk | 50000 | `--max-entries-visited` |
+| Metadata file size before hashing/opening | 512 MiB | `--max-metadata-bytes` |
+| String table bytes read | 4 MiB | `--max-string-table-bytes` |
+| String-literal table bytes read | 4 MiB | `--max-string-literal-table-bytes` |
+| String-literal data bytes declared/read | 4 MiB | `--max-string-literal-data-bytes` |
+| String-literal entries parsed | 100000 | `--max-string-literals` |
+| Image definitions parsed | 4096 | `--max-images` |
+| Path samples listed per layout | 16 | `--max-reported-paths` |
+| Identifier samples listed | 8 | `--max-identifier-samples` |
+| String-literal samples listed | 5 | `--max-literal-samples` |
+| Sample string length / literal read bytes | 80 / 256 | fixed caps |
+
+Files larger than `--max-metadata-bytes` are not opened or hashed (`sha256: null`). Exceeding a metadata section bound fails closed with `NREA-IL2CPP-004`; hitting a directory traversal/metadata-count bound fails closed with `NREA-IL2CPP-008` (medium). Symlinks are skipped. `.dSYM` bundles are recorded and not descended into.
+
+CLI:
+
+```powershell
+node integrations/unity/scan-il2cpp.mjs <dir|global-metadata.dat> [--json <file>] [--fail-on info|low|medium|high|critical|none] [--max-* <n>]
+```
+
+Exit codes: `0` no findings at/above threshold (default `high`), `1` findings at/above threshold, `2` usage/IO error. Output is sanitized: relative POSIX-style paths only, no absolute/temp/repo paths. No full definition dump, no decompilation.
+
+### Privacy and sampling
+
+Reports never include raw absolute paths. Identifier samples come only from string-table entries matching a conservative identifier pattern and length cap; image names are sanitized. String-literal samples are capped, truncated and redacted when the decoded text looks path-like (`[redacted-path]`), email-like (`[redacted-email]`) or secret-like (`[redacted-secret-like]`). Raw literal values matching those heuristics are not echoed. Redaction is a best-effort heuristic, **not a secret scanner**; it can miss secrets or redact harmless strings. The raw metadata file itself is never rewritten.
+
+## Findings
+
+| Rule | Severity | Category | Meaning | Remediation |
+|---|---|---|---|---|
+| `NREA-IL2CPP-001` | info | metadata-exposure | Readable `global-metadata.dat` with valid header magic/bounds. IL2CPP metadata is readable by design; not by itself a vulnerability or protection claim. | Treat metadata as client-visible; keep authoritative logic/secrets server-side. Do not rely on metadata secrecy as DRM. |
+| `NREA-IL2CPP-002` | info | metadata-summary | Metadata version, string/string-literal/image counts and bounded sanitized samples. | Informational; understand what names/literals the player ships. |
+| `NREA-IL2CPP-003` | info | string-literal-exposure | Readable string literals exist in metadata (count, bounded sanitized sample, redaction/truncation counts). Omitted with a note when count is 0. | Do not ship secrets, credentials, internal URLs or authoritative business rules in client string literals. |
+| `NREA-IL2CPP-004` | high | audit-coverage | Metadata could not be audited (fail-closed): bad/missing magic, unsupported version, corrupt/truncated/oversized/inconsistent metadata or section bounds exceeded. | Audit an intact supported metadata version (27/29/31) within `--max-*` bounds. Modified/encrypted metadata is reported uninspected, not clean; no decryption is attempted. |
+| `NREA-IL2CPP-005` | high if source exposure, else medium | debug-source-exposure | Debug symbols (`*.pdb`, `*.debug`, `*.dSYM`) and/or generated IL2CPP backup/source artifacts (`*_BackUpThisFolder_ButDontShipItWithYourGame`, `il2cppOutput`, `.cpp`/`.c`/`.h` under them) are shipped in the release layout. | Remove backup folder/generated sources and debug symbols from shipped releases; build release without symbols. |
+| `NREA-IL2CPP-006` | medium | mixed-scripting-layout | Managed DLLs under `*_Data/Managed` are present alongside IL2CPP metadata/native artifacts. | Verify a consistent IL2CPP build; remove leftover `Managed/*.dll` from the release if not needed. |
+| `NREA-IL2CPP-007` | low | audit-coverage | No `global-metadata.dat` found under a directory target within bounds (layout uninspected, fail-closed note). Not triggered for a single-file target. | Point at a Unity IL2CPP release directory or `global-metadata.dat`; verify the IL2CPP backend is used. |
+| `NREA-IL2CPP-008` | medium | audit-coverage | Inspection incomplete because a traversal/metadata-file bound was reached (`max-entries-visited`, `max-search-depth`, `max-metadata-files`, unreadable directory). | Re-run with deliberate higher bounds or narrow the target; missing findings do not mean clean. |
+
+## Synthetic fixture
+
+`fixtures/unity-demo/il2cpp/` contains a deterministic builder (`build-fixtures.mjs`), a self-test (`test-fixture.mjs`), and 13 small generated files (2,669 bytes total, no real Unity binaries/assets/secrets):
+
+- `clean/`: metadata version 29 (672 bytes; 8 strings, 5 string literals, 2 images, 3 declared image types), placeholder `GameAssembly.dll` / `UnityPlayer.dll` (tiny text placeholders, not real PE files), `Demo_Data/boot.config`, `Demo_Data/il2cpp_data/Resources/mscorlib.dll-resources.dat`.
+- `leaky/`: metadata version 31 (672 bytes; same counts), native placeholders plus synthetic placeholder `GameAssembly.pdb`, backup-folder `GameAssembly.pdb`, `Demo_Data/Managed/Assembly-CSharp.dll` placeholder, and `Demo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp` placeholder.
+- Synthetic metadata strings include `DemoPricingEngine`, `DemoPricingEngine.ComputeQuote`, `DemoQuoteRequest`, `Assembly-CSharp.dll`; literals include safe demo text, a synthetic `/home/ci/build/DemoPricingEngine.cs` path and `demo-user@example.invalid` email to exercise redaction. No personal paths or real secrets.
+- `build-fixtures.mjs --emit-case <unsupported-version|corrupt-magic|truncated|bad-literal-range> <outfile>` creates deterministic fail-closed test cases in a temporary location.
+
+Fixture files are rebuilt idempotently (SHA-256 unchanged across two builds) and the `.gitignore` in that folder re-includes only the tiny synthetic `.pdb` placeholders (the parent Unity demo `.gitignore` ignores `*.pdb`).
+
+## Measured fixture results (2026-12-16)
+
+All numbers below are **MEASURED** from `scripts/unity-il2cpp-audit-e2e.ps1` on the synthetic fixture only; see `benchmarks/raw/unity-demo-il2cpp-audit/summary.json`. The core `nrea` commands used the existing release binary in `target/release/nrea.exe` (reported version `0.5.0`); the adapter is version `0.1.0`.
+
+| Measurement | Result |
+|---|---|
+| Fixture files / bytes | 13 files / 2,669 bytes; rebuild idempotent for all 13 (SHA-256 unchanged) |
+| Fixture self-test | 5 passed, 0 failed |
+| Adapter tests (`scan-il2cpp.test.mjs`) | 20 passed, 0 failed |
+| Clean fixture scan (`--fail-on high`) | 1/1 metadata file, 1 layout, 3 findings (0 high / 0 medium / 0 low / 3 info: `001`, `002`, `003`), exit `0`; metadata version 29, 8 strings, 5 string literals, 2 images, 3 declared types, 2 literal samples redacted; layout `clean` entries 9, `GameAssembly.dll`/`UnityPlayer.dll` present, 0 managed DLLs, 0 symbols, no source exposure, resources present |
+| Clean fixture scan (`--fail-on info`) | 3 info findings, exit `1` |
+| Leaky fixture scan (`--fail-on high`) | 1 metadata (version 31, 672 bytes), 1 layout (`leaky`, entries 15), 5 findings (1 high `005`, 1 medium `006`, 3 info), exit `1`; 2 debug symbol files, 1 backup folder, 1 `il2cppOutput` folder, 1 generated `.cpp`, 1 managed DLL |
+| Fixture parent directory scan (`--fail-on high`) | 2/2 metadata files, 2 layouts (`clean`, `leaky`), 8 findings (1 high / 1 medium / 6 info), exit `1` |
+| Single clean metadata file scan (`--fail-on high`) | 1 metadata file (version 29), 0 layouts, 3 info findings, layout-not-inspected note, exit `0` |
+| Fail-closed temp cases (`--fail-on high`) | 3/3 exit `1` with 1 high `NREA-IL2CPP-004` each: unsupported version 24 (magic `0xfab11baf`), corrupt magic `0xdeadbeef`, truncated 120-byte file (version 29) |
+| Core `nrea scan` on clean fixture dir | 5 files / 1,089 bytes, 1 finding (`NREA-INT-001` low: no integrity manifest), exit `0`; completeness `complete: false` because the two placeholder DLLs are not real PE binaries (expected for synthetic placeholders) |
+| Core `nrea report` dashboard | `benchmarks/results/unity-il2cpp-audit-dashboard.html` (29,360 bytes) generated from the core scan JSON |
+| Raw evidence | 21 files under `benchmarks/raw/unity-demo-il2cpp-audit/` plus the dashboard (22 evidence files total); evidence path hygiene passed (no user/drive/temp/repo absolute paths) |
+| Temp cleanup | no `nrea-il2cpp-test-*` or `nrea-il2cpp-e2e-*` temp directories left behind |
+
+Core scan output warning (`scan was incomplete`) is honest and unrelated to the adapter: `GameAssembly.dll` and `UnityPlayer.dll` in the fixture are text placeholders, so NREA's native PE/ELF/Mach-O scanner correctly marks them uninspected. The IL2CPP adapter never opens those files.
+
+## Honest limitations
+
+- **IL2CPP metadata is not secrecy.** `global-metadata.dat` is readable by design and IL2CPP compiles managed code to native code rather than hiding it. Metadata encryption/obfuscation tools exist, but client-side keys and decryption routines are extractable; do not claim protection from this adapter or from metadata encryption. Keep authoritative logic, pricing/business rules and secrets on a server you control. The existing `docs/unity-il2cpp.md` states the same conclusion for the real-build hardening evidence.
+- **No decompilation/disassembly/rewriting.** The adapter does not parse method bodies, type/method definition tables, attributes, generics or native binaries; it does not extract, decrypt, modify or execute anything. It cannot tell whether code is obfuscated, tampered with or vulnerable, and it does not scan string literals for real secrets (sample redaction is heuristic).
+- **Strict fail-closed parsing.** Only metadata versions 27, 29 and 31 are supported. The header sanity check `stringLiteralOffset == 256` follows generated-metadata layout descriptions; metadata repacked/reordered by a third-party tool may fail closed as `NREA-IL2CPP-004` even if a different parser could read it. Missing magic cannot distinguish corruption, truncation or third-party encryption; all fail closed as uninspected.
+- **Declared counts vs parsed content.** `image_type_count_total` is declared by image headers, not verified against type definitions. String-literal totals are computed from table entries; only a bounded sanitized sample is decoded. Other header section ranges are bounds-checked only.
+- **Layout heuristics.** Native binary detection is filename-based; managed DLLs are counted under `*_Data/Managed`; source exposure is limited to `.cpp`/`.c`/`.h` under Unity backup/`il2cppOutput` folders; symbols are `*.pdb`, `*.debug`, `*.dSYM`. Symlinks are skipped and traversal is depth/entry bounded; `.dSYM` bundles are not descended into. Missing findings at bounds mean uninspected (`NREA-IL2CPP-008`), not clean.
+- **Synthetic fixture only.** No real Unity IL2CPP build was run through this adapter yet. The real-build IL2CPP evidence in `docs/unity-il2cpp.md` (Unity `6000.6.11f1`, 233 as-built files, 2,168,570-byte `global-metadata.dat`, `GameAssembly.dll`, backup folder/PDB findings) was produced by the core NREA scanner and build hardening script, not by this adapter. Running this adapter on a real IL2CPP player is a natural next validation step; metadata version support may need adjustment if the real build uses a version outside 27/29/31.
+- **Recommendations:** use IL2CPP with Release compiler configuration, high managed stripping and `stripEngineCode`, exclude Unity's backup folder and symbols from releases, remove unnecessary `Managed/*.dll`, keep authoritative logic/secrets server-side, and treat any client metadata/obfuscation as tamper evidence at best. See `docs/unity-il2cpp.md` for the verified build hardening workflow.
+
+## Reproduction
+
+From the repository root:
+
+```powershell
+node fixtures/unity-demo/il2cpp/build-fixtures.mjs
+node --test fixtures/unity-demo/il2cpp/test-fixture.mjs
+node --test integrations/unity/scan-il2cpp.test.mjs
+
+node integrations/unity/scan-il2cpp.mjs fixtures/unity-demo/il2cpp/clean --fail-on high
+node integrations/unity/scan-il2cpp.mjs fixtures/unity-demo/il2cpp/leaky --fail-on high --json benchmarks/raw/unity-demo-il2cpp-audit/adapter-leaky-scan.json
+node integrations/unity/scan-il2cpp.mjs fixtures/unity-demo/il2cpp/clean/Demo_Data/il2cpp_data/Metadata/global-metadata.dat --fail-on high
+
+powershell -ExecutionPolicy Bypass -File scripts/unity-il2cpp-audit-e2e.ps1
+```
+
+The e2e script rebuilds fixtures twice (idempotence check), runs the fixture self-test and adapter tests, scans clean/leaky/parent/single-metadata fixtures, generates temporary unsupported-version/corrupt-magic/truncated cases and removes them, runs `nrea scan` + `nrea report` on the clean fixture directory, writes raw evidence and the dashboard, and rejects absolute/user/temp/repo paths in evidence.
+
+## Evidence files
+
+- `benchmarks/raw/unity-demo-il2cpp-audit/summary.json` — combined measured summary (`label: "MEASURED"`).
+- `benchmarks/raw/unity-demo-il2cpp-audit/fixture-test.txt`, `adapter-test.txt` — test output.
+- `benchmarks/raw/unity-demo-il2cpp-audit/adapter-clean-scan.json`, `adapter-clean-gate-info-scan.json`, `adapter-leaky-scan.json`, `adapter-fixture-root-scan.json`, `adapter-single-metadata-scan.json` — adapter reports.
+- `benchmarks/raw/unity-demo-il2cpp-audit/adapter-unsupported-version-scan.json`, `adapter-corrupt-magic-scan.json`, `adapter-truncated-scan.json` — fail-closed temp case reports.
+- `benchmarks/raw/unity-demo-il2cpp-audit/scan-fixture.json`, `core-scan-output.txt` — core `nrea scan` on the clean fixture directory.
+- `benchmarks/results/unity-il2cpp-audit-dashboard.html` — self-contained HTML dashboard generated by `nrea report`.
+
+## Sources (accessed 2026-12-16)
+
+- Perfare/Il2CppDumper, `Il2CppDumper/Il2Cpp/Metadata.cs` (magic `0xFAB11BAF`, supported versions, string/string-literal/image reading): https://github.com/Perfare/Il2CppDumper/blob/master/Il2CppDumper/Il2Cpp/Metadata.cs
+- Perfare/Il2CppDumper, `Il2CppDumper/Il2Cpp/MetadataClass.cs` (header field order and version-specific fields, string literal/image definition layouts): https://github.com/Perfare/Il2CppDumper/blob/master/Il2CppDumper/Il2Cpp/MetadataClass.cs
+- djkaty/Il2CppInspector, `Il2CppInspector.Common/IL2CPP/Il2CppConstants.cs` (`MetadataSignature = 0xFAB11BAF`): https://github.com/djkaty/Il2CppInspector/blob/master/Il2CppInspector.Common/IL2CPP/Il2CppConstants.cs
+- djkaty/Il2CppInspector, `Il2CppInspector.Common/IL2CPP/Metadata.cs` (header length/`stringLiteralOffset` sanity check, image token sanity check, string and string-literal reading): https://github.com/djkaty/Il2CppInspector/blob/master/Il2CppInspector.Common/IL2CPP/Metadata.cs
+- djkaty/Il2CppInspector `README.md` (version support table, public description of metadata formats and client-side encryption/obfuscation limits): https://github.com/djkaty/Il2CppInspector/blob/master/README.md
+- Unity Manual, "IL2CPP scripting back end" (Unity 6.0): https://docs.unity3d.com/6000.0/Documentation/Manual/il2cpp.html
+- Internal related evidence: `docs/unity-il2cpp.md` (verified real-build Unity IL2CPP hardening evidence, separate from this synthetic-fixture adapter).

@@ -1,0 +1,409 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "Synthetic Unity IL2CPP metadata/layout fixture; adapter is experimental; no real Unity Editor/runtime IL2CPP build, real GameAssembly binary, real debug symbol or real Unity asset was inspected by this adapter. Fixture metadata and placeholder files are first-party synthetic data.",
+    "generated_utc":  "2026-12-16T18:53:14Z",
+    "fixture_files":  [
+                          {
+                              "file":  "clean/Demo_Data/boot.config",
+                              "bytes":  32,
+                              "sha256":  "ce55811154d2286f147c9d025b8bd24a5f6d5c4b975fd122a41ae37eff83f4be",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "clean/Demo_Data/il2cpp_data/Metadata/global-metadata.dat",
+                              "bytes":  672,
+                              "sha256":  "b936ae2ba26ec677a889a6d96e92b5cc7bcc3c556647dbb8d74e9bf1fce8f74b",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "clean/Demo_Data/il2cpp_data/Resources/mscorlib.dll-resources.dat",
+                              "bytes":  150,
+                              "sha256":  "fe255c3187887a027886857898ac2c2f72a8f575082bb755740f6af1d8cc0dcf",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "clean/GameAssembly.dll",
+                              "bytes":  118,
+                              "sha256":  "1421823ac6cddc19a77cd6d1d2c572733eb80d7ce8589817e372f88fe29ce96b",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "clean/UnityPlayer.dll",
+                              "bytes":  117,
+                              "sha256":  "9aab0a31b9d96f56ef95c491e7dc039093701b33cf151ea5881e6d680792ca0f",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "leaky/Demo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb",
+                              "bytes":  145,
+                              "sha256":  "740cfdda1c2a0c4bb363250b58a18a389c0bd58ad28b79159072a1866768a773",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "leaky/Demo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp",
+                              "bytes":  118,
+                              "sha256":  "c851d4213ade3ca2f28ac2c8e015e043ed6d66e8b24b83cadb035c95706ee88a",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "leaky/Demo_Data/il2cpp_data/Metadata/global-metadata.dat",
+                              "bytes":  672,
+                              "sha256":  "67e4d0654bba2a3dd00243671bf2eb3e1d44ac54c8ef3e059ade9c91fe249611",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "leaky/Demo_Data/il2cpp_data/Resources/mscorlib.dll-resources.dat",
+                              "bytes":  150,
+                              "sha256":  "fe255c3187887a027886857898ac2c2f72a8f575082bb755740f6af1d8cc0dcf",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "leaky/Demo_Data/Managed/Assembly-CSharp.dll",
+                              "bytes":  129,
+                              "sha256":  "b11d4376d15784ff636342e049621c0301d020194fd1c561d8f9a9a04cc1ccb6",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "leaky/GameAssembly.dll",
+                              "bytes":  118,
+                              "sha256":  "1421823ac6cddc19a77cd6d1d2c572733eb80d7ce8589817e372f88fe29ce96b",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "leaky/GameAssembly.pdb",
+                              "bytes":  131,
+                              "sha256":  "e8a40589958ae27f05d6822138e788321fd86e06b8c51d1d5f449170e7695cbc",
+                              "rebuild_idempotent":  true
+                          },
+                          {
+                              "file":  "leaky/UnityPlayer.dll",
+                              "bytes":  117,
+                              "sha256":  "9aab0a31b9d96f56ef95c491e7dc039093701b33cf151ea5881e6d680792ca0f",
+                              "rebuild_idempotent":  true
+                          }
+                      ],
+    "fixture_self_test":  {
+                              "passed":  5,
+                              "failed":  0,
+                              "file":  "fixtures/unity-demo/il2cpp/test-fixture.mjs"
+                          },
+    "adapter_tests":  {
+                          "passed":  20,
+                          "failed":  0,
+                          "file":  "integrations/unity/scan-il2cpp.test.mjs"
+                      },
+    "adapter_clean_scan":  {
+                               "tool":  "nrea-unity-il2cpp-adapter",
+                               "version":  "0.1.0",
+                               "experimental":  true,
+                               "root_label":  "clean",
+                               "target_kind":  "release-directory",
+                               "metadata_files_found":  1,
+                               "metadata_files_scanned":  1,
+                               "metadata":  {
+                                                "path":  "Demo_Data/il2cpp_data/Metadata/global-metadata.dat",
+                                                "bytes":  672,
+                                                "sha256":  "b936ae2ba26ec677a889a6d96e92b5cc7bcc3c556647dbb8d74e9bf1fce8f74b",
+                                                "magic_hex":  "0xfab11baf",
+                                                "metadata_version":  29,
+                                                "complete":  true,
+                                                "string_count":  8,
+                                                "string_literal_count":  5,
+                                                "string_literal_total_bytes":  124,
+                                                "image_count":  2,
+                                                "image_type_count_total":  3,
+                                                "image_names_sample":  [
+                                                                           "Assembly-CSharp.dll",
+                                                                           "UnityEngine.CoreModule.dll"
+                                                                       ],
+                                                "identifier_sample":  [
+                                                                          "DemoPricingEngine",
+                                                                          "DemoPricingEngine.ComputeQuote",
+                                                                          "DemoPricingEngine+Quote",
+                                                                          "ComputeQuote",
+                                                                          "DemoQuoteRequest",
+                                                                          "DemoPricingEngine.cs",
+                                                                          "UnityEngine.CoreModule.dll"
+                                                                      ],
+                                                "string_literal_sample":  [
+                                                                              "NREA-DEMO-PRICING-ENGINE",
+                                                                              "quote12=3199",
+                                                                              "[redacted-path]",
+                                                                              "[redacted-email]",
+                                                                              "Demo pricing table: 12% tier"
+                                                                          ],
+                                                "string_literal_sample_redacted":  2,
+                                                "string_literal_sample_truncated":  0
+                                            },
+                               "layout":  {
+                                              "path":  "clean",
+                                              "complete":  true,
+                                              "native_binaries":  [
+                                                                      "GameAssembly.dll",
+                                                                      "UnityPlayer.dll"
+                                                                  ],
+                                              "has_game_assembly":  true,
+                                              "has_unity_player":  true,
+                                              "managed_dll_count":  0,
+                                              "debug_symbol_count":  0,
+                                              "debug_symbol_dir_count":  0,
+                                              "source_exposure":  false,
+                                              "il2cpp_resources_present":  true,
+                                              "il2cpp_resources_file_count":  1
+                                          },
+                               "findings_total":  3,
+                               "summary":  {
+                                               "critical":  0,
+                                               "high":  0,
+                                               "medium":  0,
+                                               "low":  0,
+                                               "info":  3,
+                                               "total":  3
+                                           },
+                               "findings_by_rule":  {
+                                                        "NREA-IL2CPP-001":  1,
+                                                        "NREA-IL2CPP-002":  1,
+                                                        "NREA-IL2CPP-003":  1
+                                                    },
+                               "gate":  {
+                                            "fail_on":  "high",
+                                            "exit_code":  0
+                                        }
+                           },
+    "adapter_clean_gate_info":  {
+                                    "findings_total":  3,
+                                    "summary":  {
+                                                    "critical":  0,
+                                                    "high":  0,
+                                                    "medium":  0,
+                                                    "low":  0,
+                                                    "info":  3,
+                                                    "total":  3
+                                                },
+                                    "gate":  {
+                                                 "fail_on":  "info",
+                                                 "exit_code":  1
+                                             }
+                                },
+    "adapter_leaky_scan":  {
+                               "root_label":  "leaky",
+                               "metadata_version":  31,
+                               "metadata_complete":  true,
+                               "layout":  {
+                                              "path":  "leaky",
+                                              "complete":  true,
+                                              "has_game_assembly":  true,
+                                              "managed_dll_count":  1,
+                                              "managed_dll_sample":  [
+                                                                         "Demo_Data/Managed/Assembly-CSharp.dll"
+                                                                     ],
+                                              "debug_symbol_count":  2,
+                                              "debug_symbol_sample":  [
+                                                                          "Demo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb",
+                                                                          "GameAssembly.pdb"
+                                                                      ],
+                                              "backup_folders":  [
+                                                                     "Demo_BackUpThisFolder_ButDontShipItWithYourGame"
+                                                                 ],
+                                              "il2cpp_output_dirs":  [
+                                                                         "Demo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput"
+                                                                     ],
+                                              "source_file_count":  1,
+                                              "source_file_sample":  [
+                                                                         "Demo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp"
+                                                                     ],
+                                              "source_exposure":  true
+                                          },
+                               "findings_total":  5,
+                               "summary":  {
+                                               "critical":  0,
+                                               "high":  1,
+                                               "medium":  1,
+                                               "low":  0,
+                                               "info":  3,
+                                               "total":  5
+                                           },
+                               "findings_by_rule":  {
+                                                        "NREA-IL2CPP-001":  1,
+                                                        "NREA-IL2CPP-002":  1,
+                                                        "NREA-IL2CPP-003":  1,
+                                                        "NREA-IL2CPP-005":  1,
+                                                        "NREA-IL2CPP-006":  1
+                                                    },
+                               "gate":  {
+                                            "fail_on":  "high",
+                                            "exit_code":  1
+                                        }
+                           },
+    "adapter_fixture_root_scan":  {
+                                      "root_label":  "il2cpp",
+                                      "metadata_files_found":  2,
+                                      "metadata_files_scanned":  2,
+                                      "layouts":  [
+                                                      "clean",
+                                                      "leaky"
+                                                  ],
+                                      "metadata_paths":  [
+                                                             "clean/Demo_Data/il2cpp_data/Metadata/global-metadata.dat",
+                                                             "leaky/Demo_Data/il2cpp_data/Metadata/global-metadata.dat"
+                                                         ],
+                                      "findings_total":  8,
+                                      "summary":  {
+                                                      "critical":  0,
+                                                      "high":  1,
+                                                      "medium":  1,
+                                                      "low":  0,
+                                                      "info":  6,
+                                                      "total":  8
+                                                  },
+                                      "findings_by_rule":  {
+                                                               "NREA-IL2CPP-001":  2,
+                                                               "NREA-IL2CPP-002":  2,
+                                                               "NREA-IL2CPP-003":  2,
+                                                               "NREA-IL2CPP-005":  1,
+                                                               "NREA-IL2CPP-006":  1
+                                                           },
+                                      "gate":  {
+                                                   "fail_on":  "high",
+                                                   "exit_code":  1
+                                               }
+                                  },
+    "adapter_single_metadata":  {
+                                    "target_kind":  "metadata-file",
+                                    "root_label":  "global-metadata.dat",
+                                    "metadata_path":  "global-metadata.dat",
+                                    "metadata_version":  29,
+                                    "layouts_count":  0,
+                                    "layout_not_inspected_note":  true,
+                                    "findings_total":  3,
+                                    "summary":  {
+                                                    "critical":  0,
+                                                    "high":  0,
+                                                    "medium":  0,
+                                                    "low":  0,
+                                                    "info":  3,
+                                                    "total":  3
+                                                },
+                                    "findings_by_rule":  {
+                                                             "NREA-IL2CPP-001":  1,
+                                                             "NREA-IL2CPP-002":  1,
+                                                             "NREA-IL2CPP-003":  1
+                                                         },
+                                    "gate":  {
+                                                 "fail_on":  "high",
+                                                 "exit_code":  0
+                                             }
+                                },
+    "adapter_fail_closed_cases":  {
+                                      "unsupported-version":  {
+                                                                  "target_kind":  "metadata-file",
+                                                                  "root_label":  "unsupported.dat",
+                                                                  "metadata_path":  "unsupported.dat",
+                                                                  "metadata_version":  24,
+                                                                  "supported_version":  false,
+                                                                  "magic_hex":  "0xfab11baf",
+                                                                  "complete":  false,
+                                                                  "limited_reasons":  [
+                                                                                          "unsupported-version"
+                                                                                      ],
+                                                                  "error":  "unsupported metadata version 24 (supported: 27, 29, 31)",
+                                                                  "findings_total":  1,
+                                                                  "summary":  {
+                                                                                  "critical":  0,
+                                                                                  "high":  1,
+                                                                                  "medium":  0,
+                                                                                  "low":  0,
+                                                                                  "info":  0,
+                                                                                  "total":  1
+                                                                              },
+                                                                  "findings_by_rule":  {
+                                                                                           "NREA-IL2CPP-004":  1
+                                                                                       },
+                                                                  "gate":  {
+                                                                               "fail_on":  "high",
+                                                                               "exit_code":  1
+                                                                           }
+                                                              },
+                                      "corrupt-magic":  {
+                                                            "target_kind":  "metadata-file",
+                                                            "root_label":  "corrupt.dat",
+                                                            "metadata_path":  "corrupt.dat",
+                                                            "metadata_version":  29,
+                                                            "supported_version":  null,
+                                                            "magic_hex":  "0xdeadbeef",
+                                                            "complete":  false,
+                                                            "limited_reasons":  [
+                                                                                    "bad-magic"
+                                                                                ],
+                                                            "error":  "metadata magic 0xFAB11BAF not found (observed 0xdeadbeef); file is corrupt, truncated, or modified/encrypted by non-standard tooling",
+                                                            "findings_total":  1,
+                                                            "summary":  {
+                                                                            "critical":  0,
+                                                                            "high":  1,
+                                                                            "medium":  0,
+                                                                            "low":  0,
+                                                                            "info":  0,
+                                                                            "total":  1
+                                                                        },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-IL2CPP-004":  1
+                                                                                 },
+                                                            "gate":  {
+                                                                         "fail_on":  "high",
+                                                                         "exit_code":  1
+                                                                     }
+                                                        },
+                                      "truncated":  {
+                                                        "target_kind":  "metadata-file",
+                                                        "root_label":  "truncated.dat",
+                                                        "metadata_path":  "truncated.dat",
+                                                        "metadata_version":  29,
+                                                        "supported_version":  true,
+                                                        "magic_hex":  "0xfab11baf",
+                                                        "complete":  false,
+                                                        "limited_reasons":  [
+                                                                                "truncated"
+                                                                            ],
+                                                        "error":  "metadata file is truncated: 120 bytes is smaller than the 256-byte header for version 29",
+                                                        "findings_total":  1,
+                                                        "summary":  {
+                                                                        "critical":  0,
+                                                                        "high":  1,
+                                                                        "medium":  0,
+                                                                        "low":  0,
+                                                                        "info":  0,
+                                                                        "total":  1
+                                                                    },
+                                                        "findings_by_rule":  {
+                                                                                 "NREA-IL2CPP-004":  1
+                                                                             },
+                                                        "gate":  {
+                                                                     "fail_on":  "high",
+                                                                     "exit_code":  1
+                                                                 }
+                                                    }
+                                  },
+    "core_scan_fixture_dir":  {
+                                  "tool":  "nrea",
+                                  "version":  "0.5.0",
+                                  "profile":  "standard",
+                                  "root_label":  "clean",
+                                  "files_scanned":  5,
+                                  "total_bytes":  1089,
+                                  "findings_total":  1,
+                                  "summary":  {
+                                                  "critical":  0,
+                                                  "high":  0,
+                                                  "medium":  0,
+                                                  "low":  1,
+                                                  "info":  0,
+                                                  "total":  1
+                                              },
+                                  "findings_by_rule":  {
+                                                           "NREA-INT-001":  1
+                                                       },
+                                  "exit_code":  0
+                              },
+    "temp_dirs":  "adapter tests remove their nrea-il2cpp-test-* temp dirs; e2e creates one nrea-il2cpp-e2e-* temp dir for fail-closed cases and removes it before exit; leftover nrea-il2cpp-test-* after tests: 0; leftover nrea-il2cpp-e2e-* after cleanup: 0"
+}

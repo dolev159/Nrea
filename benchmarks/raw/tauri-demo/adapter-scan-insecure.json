@@ -1,0 +1,480 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-tauri-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T18:56:06Z",
+  "experimental": true,
+  "root_label": "insecure",
+  "target_kind": "tauri-project",
+  "layout": "src-tauri",
+  "limits": {
+    "maxFiles": 5000,
+    "maxSearchDepth": 8,
+    "maxConfigBytes": 262144,
+    "maxCapabilities": 64,
+    "maxTextFiles": 300,
+    "maxTextBytes": 524288,
+    "maxTotalTextBytes": 4194304
+  },
+  "files_found": 18,
+  "files_audited": 18,
+  "files_truncated": false,
+  "bytes_audited": 5808,
+  "configs_found": 2,
+  "configs_parsed": 2,
+  "capabilities_found": 1,
+  "capabilities_parsed": 1,
+  "text": {
+    "files_scanned": 16,
+    "bytes_scanned": 5565,
+    "skipped_size_limit": 0,
+    "skipped_file_budget": 0,
+    "skipped_byte_budget": 0,
+    "skipped_binary": 0,
+    "skipped_read_error": 0
+  },
+  "configs": [
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "format": "json",
+      "parsed": true,
+      "product_name": "nrea-tauri-demo-insecure",
+      "identifier": "com.tauri.dev",
+      "with_global_tauri": true,
+      "csp_present": false,
+      "updater_configured": true,
+      "updater_has_pubkey": false,
+      "asset_protocol_enabled": true,
+      "capabilities_count": 1
+    },
+    {
+      "path": "src-tauri/tauri.windows.conf.json",
+      "format": "json",
+      "parsed": true,
+      "product_name": "nrea-tauri-demo-insecure",
+      "identifier": "com.tauri.dev",
+      "with_global_tauri": true,
+      "csp_present": false,
+      "updater_configured": true,
+      "updater_has_pubkey": false,
+      "asset_protocol_enabled": true,
+      "capabilities_count": 1,
+      "overlay": true,
+      "merged_with": "src-tauri/tauri.conf.json"
+    }
+  ],
+  "capabilities": [
+    {
+      "path": "src-tauri/capabilities/default.json",
+      "format": "json",
+      "parsed": true,
+      "identifier": "default",
+      "permissions_count": 6,
+      "windows_count": 1,
+      "has_remote": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-TAURI-040:frontend/assets/app.js.map",
+      "rule_id": "NREA-TAURI-040",
+      "title": "Source map shipped in release tree",
+      "severity": "high",
+      "category": "exposure",
+      "path": "frontend/assets/app.js.map",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "JSON source map with 1 embedded sourcesContent entry (sources=1)",
+      "remediation": "Disable source map generation for production builds or exclude *.map files from frontendDist and bundle resources."
+    },
+    {
+      "id": "NREA-TAURI-041:frontend/assets/app.ts",
+      "rule_id": "NREA-TAURI-041",
+      "title": "Frontend source file shipped in release tree",
+      "severity": "high",
+      "category": "exposure",
+      "path": "frontend/assets/app.ts",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=453 bytes; extension=.ts",
+      "remediation": "Ship only transpiled/minified built assets; exclude .ts/.tsx/.jsx/.vue/.svelte sources from frontendDist and bundle resources."
+    },
+    {
+      "id": "NREA-TAURI-042:frontend/config/dev.json",
+      "rule_id": "NREA-TAURI-042",
+      "title": "Development configuration or environment file shipped",
+      "severity": "high",
+      "category": "exposure",
+      "path": "frontend/config/dev.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=209 bytes; dev/env-like file name",
+      "remediation": "Remove .env-like and dev config files from release trees and bundle resources; inject configuration at runtime or build time from CI secrets."
+    },
+    {
+      "id": "NREA-TAURI-060:frontend/config/dev.json",
+      "rule_id": "NREA-TAURI-060",
+      "title": "Synthetic fixture placeholder marker detected",
+      "severity": "info",
+      "category": "fixture",
+      "path": "frontend/config/dev.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "synthetic NREA fixture placeholder marker detected; value redacted (not a credential)",
+      "remediation": "Fixture-verification only; no action required."
+    },
+    {
+      "id": "NREA-TAURI-046:frontend/debug/app.pdb",
+      "rule_id": "NREA-TAURI-046",
+      "title": "Debug symbol file shipped in release tree",
+      "severity": "medium",
+      "category": "exposure",
+      "path": "frontend/debug/app.pdb",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=84 bytes; debug symbol extension/path",
+      "remediation": "Strip debug symbols and exclude .pdb/.debug/.dSYM artifacts from release distributions."
+    },
+    {
+      "id": "NREA-TAURI-043:frontend/docs/dev-notes.md",
+      "rule_id": "NREA-TAURI-043",
+      "title": "Internal documentation shipped in release tree",
+      "severity": "medium",
+      "category": "exposure",
+      "path": "frontend/docs/dev-notes.md",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=261 bytes; internal doc path/name",
+      "remediation": "Exclude internal notes and docs from frontendDist and bundle resources."
+    },
+    {
+      "id": "NREA-TAURI-043:frontend/internal/roadmap-internal.md",
+      "rule_id": "NREA-TAURI-043",
+      "title": "Internal documentation shipped in release tree",
+      "severity": "medium",
+      "category": "exposure",
+      "path": "frontend/internal/roadmap-internal.md",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=116 bytes; internal doc path/name",
+      "remediation": "Exclude internal notes and docs from frontendDist and bundle resources."
+    },
+    {
+      "id": "NREA-TAURI-030:src-tauri/capabilities/default.json",
+      "rule_id": "NREA-TAURI-030",
+      "title": "Capability grants shell command execution",
+      "severity": "high",
+      "category": "capability",
+      "path": "src-tauri/capabilities/default.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "capability \"default\" grants shell execution permission(s): shell:allow-execute",
+      "remediation": "Remove shell execute/spawn permissions from the webview; expose narrow Rust commands with explicit argument validation instead."
+    },
+    {
+      "id": "NREA-TAURI-031:src-tauri/capabilities/default.json",
+      "rule_id": "NREA-TAURI-031",
+      "title": "Capability grants filesystem permission with broad wildcard scope",
+      "severity": "high",
+      "category": "capability",
+      "path": "src-tauri/capabilities/default.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "capability \"default\" grants 1 filesystem permission(s) with 1 broad wildcard scope path(s)",
+      "remediation": "Narrow filesystem permissions to specific user-selected or app-owned paths; avoid **, **/*, $HOME/** and drive-wide scopes."
+    },
+    {
+      "id": "NREA-TAURI-032:src-tauri/capabilities/default.json",
+      "rule_id": "NREA-TAURI-032",
+      "title": "Capability exposes IPC permissions to remote URLs",
+      "severity": "high",
+      "category": "capability",
+      "path": "src-tauri/capabilities/default.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "capability \"default\" remote.urls has 2 remote pattern(s) (subdomain-wildcard, plain-http)",
+      "remediation": "Avoid remote capability URLs; if unavoidable, restrict to exact HTTPS origins and minimal permissions, never plain HTTP or wildcard hosts."
+    },
+    {
+      "id": "NREA-TAURI-033:src-tauri/capabilities/default.json",
+      "rule_id": "NREA-TAURI-033",
+      "title": "Capability includes the broad core:default permission set",
+      "severity": "low",
+      "category": "capability",
+      "path": "src-tauri/capabilities/default.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "capability \"default\" includes core:default",
+      "remediation": "Replace core:default with only the specific core permissions the window needs."
+    },
+    {
+      "id": "NREA-TAURI-034:src-tauri/capabilities/default.json",
+      "rule_id": "NREA-TAURI-034",
+      "title": "Capability includes broad plugin default permissions",
+      "severity": "medium",
+      "category": "capability",
+      "path": "src-tauri/capabilities/default.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "capability \"default\" includes: fs:default, http:default",
+      "remediation": "Replace plugin :default permission sets with the minimal individual allow-* permissions and scopes."
+    },
+    {
+      "id": "NREA-TAURI-035:src-tauri/capabilities/default.json",
+      "rule_id": "NREA-TAURI-035",
+      "title": "Capability targets all windows/webviews with a wildcard",
+      "severity": "low",
+      "category": "capability",
+      "path": "src-tauri/capabilities/default.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "capability \"default\" uses \"*\" in windows/webviews",
+      "remediation": "Bind capabilities to named window/webview labels instead of a wildcard."
+    },
+    {
+      "id": "NREA-TAURI-045:src-tauri/Cargo.lock",
+      "rule_id": "NREA-TAURI-045",
+      "title": "Cargo manifest or lockfile shipped in release tree",
+      "severity": "medium",
+      "category": "exposure",
+      "path": "src-tauri/Cargo.lock",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=159 bytes; Cargo manifest/lockfile",
+      "remediation": "Exclude Cargo.toml/Cargo.lock and src-tauri from release artifacts."
+    },
+    {
+      "id": "NREA-TAURI-045:src-tauri/Cargo.toml",
+      "rule_id": "NREA-TAURI-045",
+      "title": "Cargo manifest or lockfile shipped in release tree",
+      "severity": "medium",
+      "category": "exposure",
+      "path": "src-tauri/Cargo.toml",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=373 bytes; Cargo manifest/lockfile",
+      "remediation": "Exclude Cargo.toml/Cargo.lock and src-tauri from release artifacts."
+    },
+    {
+      "id": "NREA-TAURI-047:src-tauri/keys/updater-signing-key.placeholder",
+      "rule_id": "NREA-TAURI-047",
+      "title": "Private key material found in shipped text",
+      "severity": "critical",
+      "category": "secret",
+      "path": "src-tauri/keys/updater-signing-key.placeholder",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "PEM private-key header; value redacted",
+      "remediation": "Remove private keys from the release tree and rotate any exposed key. Store signing keys in a secret manager or environment variable only."
+    },
+    {
+      "id": "NREA-TAURI-050:src-tauri/keys/updater-signing-key.placeholder",
+      "rule_id": "NREA-TAURI-050",
+      "title": "Key material filename shipped in release tree",
+      "severity": "high",
+      "category": "secret",
+      "path": "src-tauri/keys/updater-signing-key.placeholder",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=405 bytes; key-like file name (content not echoed)",
+      "remediation": "Remove key material from release trees and rotate affected keys; keep updater signing keys outside the repository and build output."
+    },
+    {
+      "id": "NREA-TAURI-060:src-tauri/keys/updater-signing-key.placeholder",
+      "rule_id": "NREA-TAURI-060",
+      "title": "Synthetic fixture placeholder marker detected",
+      "severity": "info",
+      "category": "fixture",
+      "path": "src-tauri/keys/updater-signing-key.placeholder",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "synthetic NREA fixture placeholder marker detected; value redacted (not a credential)",
+      "remediation": "Fixture-verification only; no action required."
+    },
+    {
+      "id": "NREA-TAURI-042:src-tauri/local.env",
+      "rule_id": "NREA-TAURI-042",
+      "title": "Development configuration or environment file shipped",
+      "severity": "high",
+      "category": "exposure",
+      "path": "src-tauri/local.env",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=246 bytes; dev/env-like file name",
+      "remediation": "Remove .env-like and dev config files from release trees and bundle resources; inject configuration at runtime or build time from CI secrets."
+    },
+    {
+      "id": "NREA-TAURI-049:src-tauri/local.env",
+      "rule_id": "NREA-TAURI-049",
+      "title": "Secret-like assignment found in shipped text",
+      "severity": "high",
+      "category": "secret",
+      "path": "src-tauri/local.env",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "secret-like assignment; value redacted",
+      "remediation": "Remove secrets and signing-key values from shipped files; read them from environment variables or a secret manager at build/run time."
+    },
+    {
+      "id": "NREA-TAURI-060:src-tauri/local.env",
+      "rule_id": "NREA-TAURI-060",
+      "title": "Synthetic fixture placeholder marker detected",
+      "severity": "info",
+      "category": "fixture",
+      "path": "src-tauri/local.env",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "synthetic NREA fixture placeholder marker detected; value redacted (not a credential)",
+      "remediation": "Fixture-verification only; no action required."
+    },
+    {
+      "id": "NREA-TAURI-044:src-tauri/src/main.rs",
+      "rule_id": "NREA-TAURI-044",
+      "title": "Rust source file shipped in release tree",
+      "severity": "high",
+      "category": "exposure",
+      "path": "src-tauri/src/main.rs",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "size=356 bytes; Rust .rs source",
+      "remediation": "Do not ship src-tauri sources in release artifacts; publish only compiled binaries and installer bundles."
+    },
+    {
+      "id": "NREA-TAURI-060:src-tauri/src/main.rs",
+      "rule_id": "NREA-TAURI-060",
+      "title": "Synthetic fixture placeholder marker detected",
+      "severity": "info",
+      "category": "fixture",
+      "path": "src-tauri/src/main.rs",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "synthetic NREA fixture placeholder marker detected; value redacted (not a credential)",
+      "remediation": "Fixture-verification only; no action required."
+    },
+    {
+      "id": "NREA-TAURI-001:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-001",
+      "title": "withGlobalTauri exposes the Tauri API on window.__TAURI__",
+      "severity": "high",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "app.withGlobalTauri=true",
+      "remediation": "Set app.withGlobalTauri to false and import only the specific @tauri-apps/api modules the frontend needs."
+    },
+    {
+      "id": "NREA-TAURI-002:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-002",
+      "title": "Content Security Policy is not configured",
+      "severity": "high",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "app.security.csp missing/invalid (csp is null/absent)",
+      "remediation": "Set a restrictive app.security.csp (default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self') and avoid remote sources."
+    },
+    {
+      "id": "NREA-TAURI-006:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-006",
+      "title": "dangerousDisableAssetCspModification disables Tauri CSP injection",
+      "severity": "high",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "app.security.dangerousDisableAssetCspModification=true",
+      "remediation": "Set dangerousDisableAssetCspModification to false so Tauri can inject nonce/hash sources into the CSP."
+    },
+    {
+      "id": "NREA-TAURI-007:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-007",
+      "title": "Asset protocol is enabled with a broad wildcard scope",
+      "severity": "high",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "app.security.assetProtocol.enable=true with 1 broad wildcard scope pattern(s) (e.g. \"**\", \"**/*\", \"$HOME/**\")",
+      "remediation": "Disable the asset protocol if unused, or narrow scope to app-specific directories such as $APPCACHE/<app>/**/* and add deny rules."
+    },
+    {
+      "id": "NREA-TAURI-008:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-008",
+      "title": "Updater configured without a non-empty pubkey",
+      "severity": "high",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "updater configured (plugins.updater / bundle.createUpdaterArtifacts) but plugins.updater.pubkey is missing or empty",
+      "remediation": "Generate updater keys with the Tauri CLI and set plugins.updater.pubkey to the public key content (not a file path); keep the private key out of the repo and build."
+    },
+    {
+      "id": "NREA-TAURI-009:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-009",
+      "title": "Updater enables dangerous insecure transport",
+      "severity": "high",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "plugins.updater.dangerousInsecureTransportProtocol=true",
+      "remediation": "Remove dangerousInsecureTransportProtocol and serve updates only over HTTPS."
+    },
+    {
+      "id": "NREA-TAURI-010:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-010",
+      "title": "Updater endpoint uses plain HTTP",
+      "severity": "medium",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "1 updater endpoint(s) use the http:// scheme",
+      "remediation": "Use HTTPS endpoints for all updater URLs."
+    },
+    {
+      "id": "NREA-TAURI-011:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-011",
+      "title": "devtools Cargo feature enabled in build configuration",
+      "severity": "medium",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "build.features includes the devtools feature (enables the web inspector in release builds)",
+      "remediation": "Remove the devtools feature from build.features / Cargo features for release builds."
+    },
+    {
+      "id": "NREA-TAURI-012:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-012",
+      "title": "Window configuration explicitly enables devtools",
+      "severity": "low",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "1 app.windows entry/entries set devtools=true (effective in release only with the devtools feature)",
+      "remediation": "Set app.windows[].devtools to false for release configurations."
+    },
+    {
+      "id": "NREA-TAURI-013:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-013",
+      "title": "devUrl present in configuration (advisory)",
+      "severity": "low",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "build.devUrl configured (http://localhost); dev-only setting, review before shipping",
+      "remediation": "Keep devUrl only in development configuration; release builds should embed assets via frontendDist."
+    },
+    {
+      "id": "NREA-TAURI-014:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-014",
+      "title": "freezePrototype is not enabled",
+      "severity": "low",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "app.security.freezePrototype is not true",
+      "remediation": "Enable app.security.freezePrototype to harden the frontend against prototype pollution (test your frontend libraries first)."
+    },
+    {
+      "id": "NREA-TAURI-015:src-tauri/tauri.conf.json",
+      "rule_id": "NREA-TAURI-015",
+      "title": "Default Tauri identifier in use",
+      "severity": "low",
+      "category": "configuration",
+      "path": "src-tauri/tauri.conf.json",
+      "origin": "nrea-tauri-adapter",
+      "evidence": "identifier is the default com.tauri.dev (rejected by tauri build)",
+      "remediation": "Set a unique reverse-domain identifier such as com.example.app."
+    }
+  ],
+  "summary": {
+    "critical": 1,
+    "high": 16,
+    "medium": 8,
+    "low": 6,
+    "info": 4,
+    "total": 35
+  },
+  "notes": [
+    "platform-specific config src-tauri/tauri.windows.conf.json merged with src-tauri/tauri.conf.json (RFC 7396 JSON Merge Patch) for semantic analysis",
+    "parsed 2 Tauri JSON configuration file(s)",
+    "parsed 1 Tauri capability file(s)",
+    "src-tauri project layout detected"
+  ]
+}

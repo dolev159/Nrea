@@ -1,0 +1,4 @@
+# Synthetic placeholder debug-symbol fixtures for the experimental IL2CPP audit
+# adapter. The parent fixtures/unity-demo/.gitignore ignores *.pdb; re-include
+# only these tiny text placeholders (they are not real debug symbols).
+!GameAssembly.pdb

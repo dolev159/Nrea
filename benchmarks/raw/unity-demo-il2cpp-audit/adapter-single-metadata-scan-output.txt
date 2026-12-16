@@ -1,0 +1,7 @@
+unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 0 layout(s), 3 finding(s) [critical=0 high=0 medium=0 low=0 info=3]
+  metadata global-metadata.dat: version=29 strings=8 literals=5 images=2 complete
+  - [info] NREA-IL2CPP-001 global-metadata.dat: Readable IL2CPP global-metadata.dat (plain metadata)
+  - [info] NREA-IL2CPP-002 global-metadata.dat: IL2CPP metadata summary
+  - [info] NREA-IL2CPP-003 global-metadata.dat: Readable string literals in IL2CPP metadata
+  note: single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected
+report: benchmarks/raw/unity-demo-il2cpp-audit/adapter-single-metadata-scan.json

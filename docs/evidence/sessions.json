@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 758,
-    "tokens_in": 3069941,
-    "tokens_out": 816225,
+    "assistant_messages": 882,
+    "tokens_in": 3499681,
+    "tokens_out": 919685,
     "files_changed": 0
   },
   {
@@ -1089,6 +1089,84 @@
     "assistant_messages": 32,
     "tokens_in": 111993,
     "tokens_out": 37716,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fce7fbcffeONO7QwkBfsFS1q",
+    "created_utc": "2026-12-16 18:50",
+    "title": "Security review round 9",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 60,
+    "tokens_in": 453855,
+    "tokens_out": 95752,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fce7fbcffdX0gLKtaZIk0AHb",
+    "created_utc": "2026-12-16 18:50",
+    "title": "Fix .NET verifier canonicalization",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 35,
+    "tokens_in": 180904,
+    "tokens_out": 79051,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fce7fbbffdl1TjZLBTUR5QvG",
+    "created_utc": "2026-12-16 18:50",
+    "title": "CI workflow supply-chain hardening",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 13,
+    "tokens_in": 43626,
+    "tokens_out": 14133,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fce7fb3ffe3hp46uIJmcCCJZ",
+    "created_utc": "2026-12-16 18:50",
+    "title": "AI higher-budget research sweep",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 11,
+    "tokens_in": 87954,
+    "tokens_out": 21971,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fce7fb2ffeCsgLtDCm81BNjp",
+    "created_utc": "2026-12-16 18:50",
+    "title": "Unity IL2CPP metadata auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 34,
+    "tokens_in": 215123,
+    "tokens_out": 100828,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7fce7fb3ffdENad1q9PMkx4kb",
+    "created_utc": "2026-12-16 18:50",
+    "title": "Tauri release auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 36,
+    "tokens_in": 184593,
+    "tokens_out": 91403,
     "files_changed": 0
   }
 ]

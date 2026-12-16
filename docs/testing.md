@@ -106,7 +106,12 @@ run.
 | Web / architecture fixture self-tests | `node fixtures/web-demo/fixture-self-test.mjs`, `node fixtures/architecture-demo/fixture-self-test.mjs` |
 | Unity AssetBundle adapter (if present) | `node --test integrations/unity/scan-unityfs.test.mjs` |
 | Unity AssetBundle fixture (if present) | `node fixtures/unity-demo/assetbundles/test-fixture.mjs` |
-| Native audit fixture self-test | `powershell fixtures/native-audit-demo/self-test.ps1` (ELF checks via WSL) |
+| Unity IL2CPP metadata adapter (if present) | `node --test integrations/unity/scan-il2cpp.test.mjs` |
+| Unity IL2CPP metadata fixture (if present) | `node fixtures/unity-demo/il2cpp/test-fixture.mjs` |
+| Tauri v2 adapter (if present) | `node --test integrations/tauri/scan-tauri.test.mjs` |
+| Tauri v2 fixture (if present) | `node fixtures/tauri-demo/test-fixture.mjs` |
+| Native audit fixture self-test | `powershell fixtures/native-audit-demo/self-test.ps1` (Windows) or `bash fixtures/native-audit-demo/self-test.sh` (Linux/WSL); ELF checks |
+| Native exports fixture self-test | `python fixtures/native-exports-demo/self-test.py` |
 | WASM release fixture | `node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/release` |
 | WASM baseline fixture | `node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/baseline` |
 | Godot fixture self-test | `node fixtures/godot-demo/self-test.mjs` |
@@ -129,7 +134,9 @@ runs each script below that exists in the tree, sequentially, in this order:
 11. `scripts/macho-audit-e2e.ps1` (if present)
 12. `scripts/native-exports-e2e.ps1` (if present)
 13. `scripts/unity-assetbundle-e2e.ps1` (if present)
-14. `scripts/verifier-sdk-tests.ps1` (if present)
+14. `scripts/unity-il2cpp-audit-e2e.ps1` (if present)
+15. `scripts/tauri-e2e.ps1` (if present)
+16. `scripts/verifier-sdk-tests.ps1` (if present)
 
 Missing scripts are skipped with a note. The e2e scripts are PowerShell scripts written for Windows
 (`target\release\nrea.exe`); the bash harness runs them only when `pwsh` is available and otherwise
@@ -187,6 +194,11 @@ node --test integrations/javascript/verify-manifest.test.mjs
 node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/release
 node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/baseline
 node fixtures/godot-demo/self-test.mjs
+
+# Native fixture self-tests (Windows PowerShell / Linux-WSL bash / Python)
+powershell -ExecutionPolicy Bypass -File fixtures/native-audit-demo/self-test.ps1
+bash fixtures/native-audit-demo/self-test.sh
+python fixtures/native-exports-demo/self-test.py
 
 # End-to-end (from repo root, Windows PowerShell)
 powershell -ExecutionPolicy Bypass -File scripts\electron-e2e.ps1

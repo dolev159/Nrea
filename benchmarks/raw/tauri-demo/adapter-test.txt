@@ -1,0 +1,24 @@
+Γ£פ insecure fixture flags expected security and exposure rules (14.4475ms)
+Γ£פ hardened fixture has zero findings at every severity (1.6474ms)
+Γ£פ CSP variants are detected for string and object policies (3.2881ms)
+Γ£פ config parsing fails closed on malformed, oversized, unsupported and missing config (8.275ms)
+Γ£פ secret values are redacted from JSON reports and CLI output (3.2629ms)
+Γ£פ key material filenames and synthetic marker are reported without values (2.0474ms)
+Γ£פ capability checks cover shell, filesystem, remote, defaults, wildcard targets and inline (2.8464ms)
+Γ£פ updater checks: missing pubkey, insecure transport, http endpoint, clean config (1.8955ms)
+Γ£פ asset protocol scope checks: broad wildcard, narrow scope, requireLiteralLeadingDot (5.2467ms)
+Γ£פ source exposure rules cover maps, frontend sources, dev config, docs, Rust, Cargo and symbols (8.1732ms)
+Γ£פ hostile oversized and binary files are bounded and skipped (4.0473ms)
+Γ£פ path sanitization strips drive prefixes, traversal, control characters and colons (1.3635ms)
+Γ£פ CLI exit codes, report writing and usage errors (6.6739ms)
+Γ£פ report hygiene: schema fields, unique ids, summary consistency and no local paths (3.0445ms)
+Γ£פ single config file target and platform overlay merge (2.5647ms)
+Γ£פ temporary directories created by tests are removed (0.8277ms)
+Γה╣ tests 16
+Γה╣ suites 0
+Γה╣ pass 16
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 148.2449

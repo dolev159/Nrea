@@ -232,6 +232,25 @@ try {
     Write-EvidenceFile -Name "dotnet.log" -Text $dotnetText | Out-Null
     $suiteResults += [PSCustomObject]@{ name = "dotnet-existing"; status = $dotnetStatus; exit_code = $dotnetExit; passed = $dotnetPassed; failed = $dotnetFailed; duration_seconds = $dotnetDur; log_file = "dotnet.log" }
 
+    # 5b. .NET verifier self-test (canonical manifest bytes, real nrea output, Ed25519 callback via test verifier).
+    $t0 = Get-Date
+    if ($dotnetExe) {
+        $selfTestProject = "integrations/dotnet/NreaVerifierSelfTest/NreaVerifierSelfTest.csproj"
+        $selfTestRes = Invoke-Tool -Exe $dotnetExe -ArgList @("run", "--project", $selfTestProject, "-c", "Release", "--", $nrea) -EnvVars @{ NREA_BIN = $nrea; DOTNET_CLI_TELEMETRY_OPTOUT = "1"; DOTNET_NOLOGO = "1"; MSBUILDDISABLENODEREUSE = "1"; UseSharedCompilation = "false" } -LogPrefix (Join-Path $logDir "dotnet-selftest")
+        $selfTestText = $selfTestRes.StdOut + "`n" + $selfTestRes.StdErr
+        $selfTestPassed = ([regex]::Matches($selfTestText, '(?m)^PASS:')).Count
+        $selfTestFailed = ([regex]::Matches($selfTestText, '(?m)^FAIL')).Count
+        $selfTestStatus = if ($selfTestRes.ExitCode -eq 0) { "PASS" } else { "FAIL" }
+        $selfTestExit = $selfTestRes.ExitCode
+    }
+    else {
+        $selfTestText = "SKIPPED: dotnet SDK not found on PATH`n"
+        $selfTestPassed = 0; $selfTestFailed = 0; $selfTestStatus = "SKIPPED"; $selfTestExit = 0
+    }
+    $selfTestDur = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+    Write-EvidenceFile -Name "dotnet-selftest.log" -Text $selfTestText | Out-Null
+    $suiteResults += [PSCustomObject]@{ name = "dotnet-selftest"; status = $selfTestStatus; exit_code = $selfTestExit; passed = $selfTestPassed; failed = $selfTestFailed; duration_seconds = $selfTestDur; log_file = "dotnet-selftest.log" }
+
     # 6. Java verifier: compile into temp, run self-test.
     $t0 = Get-Date
     $javaClasses = Join-Path $tmp "java-classes"
@@ -321,8 +340,9 @@ try {
     $crossPass = -not ($crossCheck | Where-Object { $_.status -ne "PASS" })
 
     # 9. Summary + evidence hygiene.
-    $requiredFail = ($suiteResults | Where-Object { $_.name -ne "dotnet-existing" -and $_.status -ne "PASS" }).Count -gt 0
-    $dotnetFail = ($suiteResults | Where-Object { $_.name -eq "dotnet-existing" -and $_.status -eq "FAIL" }).Count -gt 0
+    $optionalDotnet = @("dotnet-existing", "dotnet-selftest")
+    $requiredFail = ($suiteResults | Where-Object { $optionalDotnet -notcontains $_.name -and $_.status -ne "PASS" }).Count -gt 0
+    $dotnetFail = ($suiteResults | Where-Object { $optionalDotnet -contains $_.name -and $_.status -eq "FAIL" }).Count -gt 0
     $overallOk = (-not $requiredFail) -and (-not $dotnetFail) -and $crossPass
     $generatedUtc = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
     $summary = [PSCustomObject]@{

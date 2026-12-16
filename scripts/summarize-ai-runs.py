@@ -330,18 +330,39 @@ def _int_or_zero(value):
     return int(number)
 
 
+def _finite_sum(values):
+    cleaned = []
+    for value in values:
+        number = _number(value)
+        if number is not None:
+            cleaned.append(float(number))
+    try:
+        total = math.fsum(cleaned)
+    except (OverflowError, ValueError):
+        return None
+    return total if math.isfinite(total) else None
+
+
+def _round_cost(value):
+    return None if value is None else round(float(value), 8)
+
+
+def _fmt_cost(value):
+    return "n/a" if value is None else f"{value:.8f}"
+
+
 def _run_cost(data, results):
     reported = _number(data.get("reported_cost_usd"))
     if reported is not None:
         return reported
-    total = 0.0
+    costs = []
     for result in results:
         usage = result.get("usage") if isinstance(result.get("usage"), dict) else {}
         raw = usage.get("raw_usage") if isinstance(usage.get("raw_usage"), dict) else {}
         cost = _number(raw.get("cost"))
         if cost is not None:
-            total += float(cost)
-    return total
+            costs.append(cost)
+    return _finite_sum(costs)
 
 
 def _empty_failure_counts():
@@ -495,7 +516,7 @@ def summarize_run(path, data, label, variant, confidence=0.95):
         "cases_passed": cases_passed,
         "cases_failed": cases_total - cases_passed,
         "case_success_rate": round(cases_passed / cases_total, 6) if cases_total else None,
-        "reported_cost_usd": round(float(_run_cost(data, results)), 8),
+        "reported_cost_usd": _round_cost(_run_cost(data, results)),
         "reasoning_tokens": reasoning_total,
         "completion_tokens": completion_total,
         "failure_counts": failure_counts,
@@ -552,7 +573,7 @@ def _aggregate(runs, confidence=0.95):
         "cases_passed": cases_passed,
         "cases_failed": cases_total - cases_passed,
         "case_success_rate": round(cases_passed / cases_total, 6) if cases_total else None,
-        "reported_cost_usd": round(sum(run["reported_cost_usd"] for run in runs), 8),
+        "reported_cost_usd": _round_cost(_finite_sum(run["reported_cost_usd"] for run in runs)),
         "reasoning_tokens": sum(run["reasoning_tokens"] for run in runs),
         "completion_tokens": sum(run["completion_tokens"] for run in runs),
         "failure_counts": failure_counts,
@@ -778,7 +799,7 @@ def render_markdown(summary):
         f"{overall['cases_passed']}/{overall['cases_total']}",
         f"- Case success rate: {_fmt_case_rate(overall)}",
         f"- Case success rate {conf_label} CI (two-sided): {_fmt_ci(case_overall_ci)}",
-        f"- Reported cost USD: {overall['reported_cost_usd']:.8f}",
+        f"- Reported cost USD: {_fmt_cost(overall['reported_cost_usd'])}",
         f"- Providers: {', '.join(overall['providers']) or '(none)'}",
         f"- Requested models: {', '.join(overall['models']) or '(none)'}",
         f"- Observed models: {', '.join(overall['observed_models']) or '(none)'}",
@@ -846,7 +867,7 @@ def render_markdown(summary):
             f"| {variant} | {agg['runs']} | {agg['total_tasks']} | {agg['passed']} | "
             f"{agg['failed']} | {agg['success_rate']} | {_fmt_ci(task_ci)} | "
             f"{agg['cases_passed']}/{agg['cases_total']} | {_fmt_case_rate(agg)} | "
-            f"{_fmt_ci(case_ci)} | {agg['reported_cost_usd']:.8f} | {counts} |"
+            f"{_fmt_ci(case_ci)} | {_fmt_cost(agg['reported_cost_usd'])} | {counts} |"
         )
     lines.extend([
         "",
@@ -864,7 +885,7 @@ def render_markdown(summary):
             f"| {key} | {agg['runs']} | {agg['total_tasks']} | {agg['passed']} | "
             f"{agg['success_rate']} | {_fmt_ci(task_ci)} | "
             f"{agg['cases_passed']}/{agg['cases_total']} | {_fmt_case_rate(agg)} | "
-            f"{_fmt_ci(case_ci)} | {agg['reported_cost_usd']:.8f} | "
+            f"{_fmt_ci(case_ci)} | {_fmt_cost(agg['reported_cost_usd'])} | "
             f"{_failure_cell(agg['failure_counts'])} |"
         )
     lines.extend([
@@ -904,7 +925,7 @@ def render_markdown(summary):
             f"{max_tokens if max_tokens is not None else ''} | {run['total_tasks']} | "
             f"{run['passed']} | {run['success_rate']} | {_fmt_ci(task_ci)} | "
             f"{run['cases_passed']}/{run['cases_total']} | {_fmt_case_rate(run)} | "
-            f"{_fmt_ci(case_ci)} | {run['reported_cost_usd']:.8f} | "
+            f"{_fmt_ci(case_ci)} | {_fmt_cost(run['reported_cost_usd'])} | "
             f"{run['failure_class_source']} | {counts} |"
         )
     if overall["skipped_files"]:
@@ -938,7 +959,9 @@ def main(argv=None):
     if not summary["runs"]:
         print("No AI benchmark run files found in the given input.", file=sys.stderr)
         return 1
-    json_text = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
+    json_text = (
+        json.dumps(summary, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    )
     markdown_text = render_markdown(summary)
     wrote = False
     if args.json_out:

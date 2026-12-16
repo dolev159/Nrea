@@ -399,7 +399,11 @@ try {
             @{ Name = 'node test: fixtures/ios-demo/test-fixture.mjs'; Args = @('--test', 'fixtures/ios-demo/test-fixture.mjs') },
             @{ Name = 'node test: integrations/web/scan-web.test.mjs'; Args = @('--test', 'integrations/web/scan-web.test.mjs') },
             @{ Name = 'node test: integrations/unity/scan-unityfs.test.mjs'; Args = @('--test', 'integrations/unity/scan-unityfs.test.mjs') },
+            @{ Name = 'node test: integrations/unity/scan-il2cpp.test.mjs'; Args = @('--test', 'integrations/unity/scan-il2cpp.test.mjs') },
             @{ Name = 'node test: fixtures/unity-demo/assetbundles/test-fixture.mjs'; Args = @('fixtures/unity-demo/assetbundles/test-fixture.mjs') },
+            @{ Name = 'node test: fixtures/unity-demo/il2cpp/test-fixture.mjs'; Args = @('fixtures/unity-demo/il2cpp/test-fixture.mjs') },
+            @{ Name = 'node test: integrations/tauri/scan-tauri.test.mjs'; Args = @('--test', 'integrations/tauri/scan-tauri.test.mjs') },
+            @{ Name = 'node test: fixtures/tauri-demo/test-fixture.mjs'; Args = @('fixtures/tauri-demo/test-fixture.mjs') },
             @{ Name = 'node test: integrations/architecture/scan-architecture.test.mjs'; Args = @('--test', 'integrations/architecture/scan-architecture.test.mjs') },
             @{ Name = 'node test: fixtures/web-demo/fixture-self-test.mjs'; Args = @('fixtures/web-demo/fixture-self-test.mjs') },
             @{ Name = 'node test: fixtures/architecture-demo/fixture-self-test.mjs'; Args = @('fixtures/architecture-demo/fixture-self-test.mjs') }
@@ -453,6 +457,18 @@ try {
     } else {
         Add-Skip 'fixture self-test: native-audit-demo' 'missing fixtures/native-audit-demo/self-test.ps1 (optional)'
     }
+    $nativeExportsSelfTest = Join-Path $script:RepoRoot 'fixtures/native-exports-demo/self-test.py'
+    if (Test-Path -LiteralPath $nativeExportsSelfTest) {
+        if ($pythonExe) {
+            Invoke-Step -Name 'fixture self-test: native-exports-demo' -FilePath $pythonExe `
+                -Arguments @('fixtures/native-exports-demo/self-test.py') `
+                -Display ($pythonLabel + ' fixtures/native-exports-demo/self-test.py')
+        } else {
+            Add-Skip 'fixture self-test: native-exports-demo' 'python not found on PATH'
+        }
+    } else {
+        Add-Skip 'fixture self-test: native-exports-demo' 'missing fixtures/native-exports-demo/self-test.py (optional)'
+    }
 
     # ------------------------------------------------------------------
     # 9) Optional end-to-end suites
@@ -472,6 +488,8 @@ try {
         'scripts/macho-audit-e2e.ps1',
         'scripts/native-exports-e2e.ps1',
         'scripts/unity-assetbundle-e2e.ps1',
+        'scripts/unity-il2cpp-audit-e2e.ps1',
+        'scripts/tauri-e2e.ps1',
         'scripts/verifier-sdk-tests.ps1'
     )
     if (-not $RunE2E) {

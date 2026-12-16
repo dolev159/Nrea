@@ -1,0 +1,14 @@
+Γ£פ fixture files exist and stay small (1.7673ms)
+Γ£פ fixture contains no public-repo secret-scanner hazards (2.634ms)
+Γ£פ insecure fixture produces expected findings (15.5575ms)
+Γ£פ hardened fixture is clean (1.4195ms)
+Γ£פ fixture reports are path-clean and secret-redacted (4.1252ms)
+Γ£פ fixture scans are deterministic apart from generated_utc (4.602ms)
+Γה╣ tests 6
+Γה╣ suites 0
+Γה╣ pass 6
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 93.3043

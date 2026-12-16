@@ -38,9 +38,9 @@ Official submission materials required:
       (`nexus-fireworks/auto`), track Indie — `docs/AI-DISCLOSURE.md`.
 - [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (includes the non-Nexus setup/scaffolding
       note for Claude Code).
-- [x] **Meaningful Nexus usage evidence** (generated 2026-12-16 16:03 UTC):
-      - `docs/evidence/SESSIONS.md`: 49 sessions, all 49 ran only on `nexus-fireworks/*`;
-        8,367,967 input tokens and 2,720,003 output tokens. Private full session records are
+- [x] **Meaningful Nexus usage evidence** (generated 2026-12-16 19:15 UTC):
+      - `docs/evidence/SESSIONS.md`: 90 sessions, all 90 ran only on `nexus-fireworks/*`;
+        19,918,467 input tokens and 6,104,464 output tokens. Private full session records are
         available to judges on request; the public summary is `docs/evidence/SESSIONS.md` +
         `docs/evidence/sessions.json`.
       - `docs/evidence/COMMITS.md`: commits carrying the `Coding-Agent: OpenCode (Fireworks Nexus,
@@ -56,14 +56,17 @@ Official submission materials required:
       `docs/benchmark-results.md`, `docs/security-review.md`,
       `docs/security-review-round2.md`, `docs/security-review-round3.md`,
       `docs/security-review-round4.md`, `docs/security-review-round5.md`,
-      `docs/security-review-round6.md`, `docs/competitor-comparison.md`,
-      `docs/unreal-auditing.md`, `docs/godot-auditing.md`, `docs/server-isolation.md`,
-      `docs/llm-budget-research.md`.
+      `docs/security-review-round6.md`, `docs/security-review-round7.md`,
+      `docs/security-review-round8.md`, `docs/security-review-round9.md`,
+      `docs/competitor-comparison.md`, `docs/unreal-auditing.md`, `docs/godot-auditing.md`,
+      `docs/server-isolation.md`, `docs/llm-budget-research.md`, `docs/tauri-auditing.md`,
+      `docs/unity-il2cpp-auditing.md`, `docs/higher-budget-sweep.md`, `docs/supply-chain-hardening.md`.
 - [x] **Raw benchmark evidence and dashboards**: `benchmarks/raw/` (generic, .NET, JavaScript,
-      Unity 6000.7.0f1 + 6000.6.11f1 + hardened + IL2CPP, Java/JAR + hardening, Electron/ASAR,
-      WASM, native, Godot, Unreal, server isolation, asset encryption, LLM runs including
+      Unity 6000.7.0f1 + 6000.6.11f1 + hardened + IL2CPP, Unity IL2CPP metadata audit, Java/JAR +
+      hardening + higher-budget sweep, Electron/ASAR, Tauri v2, WASM, native, Godot, Unreal,
+      server isolation, asset encryption, LLM runs including
       `benchmarks/raw/llm-budget-research/summary.json`); rendered dashboards in
-      `benchmarks/results/` (18 HTML files); summary in `docs/benchmark-results.md`.
+      `benchmarks/results/` (30 HTML files); summary in `docs/benchmark-results.md`.
 - [x] **Verified live GitHub releases** (checked 2026-12-16 UTC with `gh release view/list` and
       `git ls-remote --tags origin`):
       - **v0.1.0** — https://github.com/dolev159/Nrea/releases/tag/v0.1.0, published

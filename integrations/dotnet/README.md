@@ -87,14 +87,27 @@ build time without shelling out to the `nrea` CLI. It uses only
 ## What it verifies
 
 - `nrea-manifest.json` is present, parseable, and uses `schema_version` `"1.0"`
-  and `algorithm` `"sha256"`.
+  and `algorithm` `"sha256"`. Parsing is strict: duplicate JSON keys,
+  missing/wrong-type fields, non-integer/negative/float counts, invalid hex and
+  malformed JSON (including UTF-8 BOM and unpaired surrogates) are rejected as
+  `manifest_invalid`; unknown extra fields are ignored like `serde_json`.
 - Manifest entry paths must be relative, forward-slash paths; absolute paths,
-  drive letters, backslashes, `.` / `..` segments and duplicate entries are
+  drive letters/colons, backslashes, control characters, `.` / `..` segments,
+  trailing dots/spaces, Windows reserved device names and duplicate entries are
   rejected as `manifest_invalid`.
 - Every listed file exists, matches its recorded size and SHA-256, and no
   unexpected files are present. Root-level `nrea-*` metadata files are ignored.
-- When `nrea-manifest.sig.json` is present: the envelope is parsed and its
-  `manifest_sha256` must match the raw manifest file bytes.
+- When `nrea-manifest.sig.json` is present: the envelope is parsed strictly
+  (duplicate keys/malformed JSON rejected, unknown fields ignored) and its
+  `manifest_sha256` must match the **canonical manifest bytes** — the same
+  bytes `nrea verify` checks and signs: `serde_json::to_string_pretty` of the
+  manifest with `files` sorted by path (UTF-8 byte order), `file_count` and
+  `total_bytes` recomputed, fixed field order (`schema_version`, `algorithm`,
+  `file_count`, `total_bytes`, `files`; each file `path`, `size`, `sha256`),
+  two-space indentation, serde_json-compatible escaping and a trailing newline.
+  A reformatted, compact or reordered manifest therefore still verifies when
+  its canonical form matches what was signed. `NreaVerifier.CanonicalManifestBytes`
+  exposes the canonicalizer for tests/inspection.
 
 ## Ed25519 signature caveat (read this)
 
@@ -113,9 +126,10 @@ signature verification.
   example the `NSec.Cryptography` NuGet package, libsodium, or a platform
   library). The callback signature is
   `(byte[] publicKey32, byte[] message, byte[] signature64) => bool`, where
-  `message` is the raw `nrea-manifest.json` file bytes. If a trusted key is
-  supplied without a callback, verification fails closed with a
-  `signature_unverifiable` issue (`Ok = false`, `SignatureTrusted = false`).
+  `message` is the **canonical manifest bytes** (not the raw
+  `nrea-manifest.json` file bytes; see above). If a trusted key is supplied
+  without a callback, verification fails closed with a `signature_unverifiable`
+  issue (`Ok = false`, `SignatureTrusted = false`).
 - **No callback available?** Verify signatures with the `nrea` CLI
   (`nrea verify <dir> --public-key <pub.json> --require-signature`) or with the
   JavaScript verifier (`integrations/javascript/verify-manifest.mjs`), which
@@ -130,7 +144,8 @@ using Nrea.Verifier;
 NreaVerificationResult result = NreaVerifier.VerifyManifest(artifactDir);
 if (!result.Ok) { /* inspect result.Issues */ }
 
-// Integrity + authenticity (callback supplied by the app)
+// Integrity + authenticity (callback supplied by the app).
+// `message` is the canonical manifest bytes (same bytes nrea verify signs).
 Func<byte[], byte[], byte[], bool> verifyEd25519 = (publicKey, message, signature) =>
     /* true only if Ed25519 signature over message verifies with publicKey */ false;
 
@@ -139,6 +154,10 @@ result = NreaVerifier.VerifyManifest(
     trustedPublicKeyHex: Environment.GetEnvironmentVariable("NREA_PUBLIC_KEY"),
     requireSignature: true,
     ed25519Verifier: verifyEd25519);
+
+// Optional: inspect canonical manifest bytes directly (throws FormatException if invalid).
+byte[] canonical = NreaVerifier.CanonicalManifestBytes(
+    System.IO.File.ReadAllBytes(System.IO.Path.Combine(artifactDir, "nrea-manifest.json")));
 ```
 
 `VerifyManifest(string artifactDir, string? trustedPublicKeyHex = null, bool requireSignature = false, Func<byte[], byte[], byte[], bool>? ed25519Verifier = null)` returns `NreaVerificationResult`:
@@ -189,8 +208,30 @@ skips if `target/release/nrea.exe` is not built):
 powershell -ExecutionPolicy Bypass -File integrations/dotnet/NreaVerifierDemo/test-demo.ps1
 ```
 
-It checks: valid artifact passes (exit `0`), modified file fails (exit `1`),
-and unexpected file fails (exit `1`).
+It checks six cases: valid signed artifact passes (exit `0`), reformatted /
+reordered manifest still passes over canonical bytes (exit `0`), tampered
+canonical manifest field fails (exit `1`), modified file fails (exit `1`),
+unexpected file fails (exit `1`), and a trusted public key without an Ed25519
+callback fails closed with `signature_unverifiable` (exit `1`).
+
+`NreaVerifierSelfTest/` is a separate console self-test that links
+`../NreaVerifier.cs` and runs 15 end-to-end checks against real `nrea keygen` /
+`nrea protect` output (including non-ASCII paths and UTF-8 byte sort order,
+canonical bytes matching written manifest bytes, reformatted manifests
+cross-checked with `nrea verify`, canonical field tampering, wrong key, tampered
+or malformed signature, path traversal/unsafe paths, modified/missing/unexpected
+files, invalid manifest fields and unsigned behavior):
+
+```powershell
+dotnet run --project integrations/dotnet/NreaVerifierSelfTest -c Release -- target/release/nrea.exe
+```
+
+Because .NET has no built-in Ed25519 API, the self-test includes a test-only
+RFC 8032 Ed25519 verifier (`TestEd25519.cs`, BigInteger, not constant-time, not
+for production) solely to exercise the `ed25519Verifier` callback end-to-end.
+`NreaVerifier.cs` itself does not implement or fake Ed25519. The full
+`scripts/verifier-sdk-tests.ps1` suite runs both the demo smoke test and this
+self-test.
 
 ### Optional MSBuild target for the app-side verifier
 
