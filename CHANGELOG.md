@@ -3,9 +3,9 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [0.2.0] — 2026-12-16 (released)
+## [0.3.0] — 2026-12-16 (released)
 
-### Added — protection cycle 5 (unreleased branch `feat/protection-cycle5`)
+### Added — protection cycle 5
 - Unreal Engine release auditing (Experimental): directory + bounded `.pak` layouts 8A/8B/9/10/11,
   15 adapter + 5 fixture tests, fail-closed corrupt/encrypted/frozen/unknown; `integrations/unreal/`,
   `fixtures/unreal-demo/`, `scripts/unreal-e2e.ps1`, `docs/unreal-auditing.md`.
@@ -18,8 +18,12 @@ SemVer once 1.0 ships.
   obfuscation 10/12 vs strong2 0/12 strict (mostly case/format mismatches, not semantic block);
   `scripts/llm-budget-research.ps1`, `docs/llm-budget-research.md`.
 - Honest competitor comparison: `docs/competitor-comparison.md` (42 external sources).
-- Security review round 6 remediation (R6-1..R6-8) and release workflow green-CI preflight/least
-  privilege.
+- Security review round 6 remediation (R6-1..R6-8): stale paid-LLM docs corrected, JAR read-error
+  budget accounting, asset key `create_new` exclusive creation + schema tests, comma-joined linker
+  flag sanitizer, e2e hygiene extensions, release workflow least-privilege + green-CI preflight
+  gate, release-state docs.
+
+## [0.2.0] — 2026-12-16 (released)
 
 ### Added — release round 5 / README branding
 - README hero branding with supplied scorpion banner/emblem (`docs/assets/nrea-banner.webp`,
@@ -29,10 +33,6 @@ SemVer once 1.0 ships.
   aligned with 6 measured runs, JAR overflow budget exhaustion, asset schema `..` rejection,
   required key `schema_version`, flag-attached path sanitizer, Java/WASM e2e drive-path hygiene,
   `build-hardened.ps1` output-dir restriction.
-- Security review round 6 fixes (on `feat/protection-cycle5`): stale paid-LLM docs corrected
-  (js-large/dotnet/strong2), JAR read-error budget accounting, asset key `create_new` exclusive
-  creation + schema tests, comma-joined linker flag sanitizer, e2e hygiene extensions, release
-  workflow least-privilege + green-CI preflight gate, release-state docs.
 
 ### Added — executable protection (round 4)
 - Java hardened build evidence (`javac -g:none`): JAR −12.0%, debug-attribute finding cleared,

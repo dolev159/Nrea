@@ -1,6 +1,9 @@
 # NREA status — 2026-12-16 (UTC)
 
-## v0.2.0 released + cycle 5 (branch feat/protection-cycle5)
+## v0.3.0 released (cycle 5 merged to main `00ad85c`)
+- **v0.3.0 published**: cycle 5 merged to `main` (`00ad85c`), CI/secret-scan/dogfood green,
+  Windows/Linux/macOS binaries + SHA-256 at
+  https://github.com/dolev159/Nrea/releases/tag/v0.3.0 .
 - **v0.2.0 published**: `feat/executable-protection` and README branding PR #1 merged to `main`
   (`0ea158e`), CI/secret-scan/dogfood green, release workflow green, Windows/Linux/macOS binaries
   + SHA-256 at https://github.com/dolev159/Nrea/releases/tag/v0.2.0 .

@@ -1,9 +1,11 @@
 # Commits made with the coding agent
 
-24 of 29 commits carry a `Coding-Agent:` trailer.
+26 of 31 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `00ad85c` | 2026-12-16 | merge: protection R&D cycle 5 (Unreal/Godot auditing, server isolation, LLM budget research, security round 6) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `bf0ce98` | 2026-12-16 | docs: refresh Godot evidence and Nexus log for cycle 5 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `50de329` | 2026-12-16 | docs: add LLM reasoning-budget research and integrate measured results | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `2492789` | 2026-12-16 | feat: add Godot PCK auditing and fix security review round 6 findings | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `157d1cc` | 2026-12-16 | feat: add Unreal pak auditing, stronger server-isolation demo and competitor comparison | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

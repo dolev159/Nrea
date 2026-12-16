@@ -48,10 +48,10 @@ You might have removed your source repository from the download. But what about 
 
 ## ⚡ Quick start
 
-**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.2.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
+**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.3.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
 
 > [!NOTE]
-> Release v0.2.0 includes executable hardening (`nrea harden`), Java/JAR and Electron/ASAR auditing, AES-256-GCM asset encryption, signed asset metadata, Unity IL2CPP verification and the measured AI reconstruction benchmarks described below.
+> Release v0.3.0 includes executable hardening (`nrea harden`), Java/JAR, Electron/ASAR, Unreal `.pak` and Godot PCK auditing, AES-256-GCM asset encryption, signed asset metadata, Unity IL2CPP verification, the expanded server-isolation demo and the measured AI reconstruction benchmarks described below.
 
 Or build from source with Rust (1.80+; tested with 1.100):
 

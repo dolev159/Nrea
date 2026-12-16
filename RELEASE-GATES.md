@@ -40,6 +40,9 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 - GitHub Actions `ci` + `secret-scan` + `dogfood`: green on `main` `0ea158e` (run 49837633535);
   GitHub Actions `release`: green on tag `v0.2.0` (run 49838076975); assets Windows/Linux/macOS with
   SHA-256 checksums at https://github.com/dolev159/Nrea/releases/tag/v0.2.0 .
+- GitHub Actions `ci` + `secret-scan` + `dogfood`: green on `main` `00ad85c` (cycle 5 merge);
+  release v0.3.0 published from the green-CI tag with Windows/Linux/macOS binaries + SHA-256
+  checksums at https://github.com/dolev159/Nrea/releases/tag/v0.3.0 .
 
 ## Executable-protection gates (branch feat/executable-protection, 2026-12-16)
 
@@ -54,7 +57,7 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G7 | Professional CLI, integrations, reports, installation | PASS | `nrea harden` CLI + reports; Unity/.NET/JS/native integrations; installers; dashboards |
 | G8 | Honest competitor comparison and support matrix | PASS | `docs/competitor-comparison.md`, `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
 | G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
-| G10 | Submission-ready candidate before deadline | PASS | v0.2.0 merged to `main` at `0ea158e` (PR #1 README branding merged); CI green on `0ea158e`; release v0.2.0 published at https://github.com/dolev159/Nrea/releases/tag/v0.2.0 with Windows/Linux/macOS binaries + SHA-256 checksums |
+| G10 | Submission-ready candidate before deadline | PASS | v0.3.0 merged to `main` at `00ad85c` (cycle 5: Unreal/Godot auditing, server isolation, LLM budget research, security round 6); CI green on `00ad85c`; release v0.3.0 published at https://github.com/dolev159/Nrea/releases/tag/v0.3.0 (v0.2.0 at `0ea158e`), Windows/Linux/macOS binaries + SHA-256 checksums |
 
 ## Release decision
 
