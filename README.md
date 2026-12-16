@@ -28,6 +28,17 @@ DISCOVER -> ANALYZE -> PROTECT -> VERIFY -> BENCHMARK -> REPORT
 - **Reversible release hardening** — stages a protected copy (never edits the original) with dry-run,
   action logs, private symbol/source-map archive, deterministic SHA-256 manifest, and optional Ed25519
   signature. Policy supports explicit `ignore_globs` with suppressed-finding notes.
+- **Executable-code hardening (`nrea harden`)** — transforms actual runtime code in a staged copy with
+  established, license-compatible tools: JavaScript Terser (BSD-2-Clause) minify/mangle,
+  javascript-obfuscator (BSD-2-Clause) identifier renaming/string array/control-flow flattening (no
+  debug/self-defending tricks), and .NET Obfuscar (MIT) symbol renaming/string hiding with private
+  mapping archive. Missing tools fail explicitly; the original artifact is never modified.
+  See [docs/protection-audit.md](docs/protection-audit.md) and [docs/protection-research.md](docs/protection-research.md).
+- **Build-level hardening verified** — Unity 6000.7.0f1 hardened build (Managed Stripping High +
+  Strip Engine Code, Mono2x because IL2CPP module is not installed) cut player size 25% and managed
+  DLLs from 118 to 54 with 5/5 self-test before/after; native gcc hardened build stripped 37 symbols
+  and 8 debug sections (−52% size) with identical outputs. See [docs/unity-hardening.md](docs/unity-hardening.md)
+  and [docs/native-hardening.md](docs/native-hardening.md).
 - **Integrity + provenance verification** — verifies manifests, trusted public keys, missing/modified/
   unexpected files, and signed in-toto Statement v1 / SLSA-style provenance (`nrea attest`,
   `nrea verify --provenance`). Produces clear tamper reports.
@@ -53,13 +64,13 @@ DISCOVER -> ANALYZE -> PROTECT -> VERIFY -> BENCHMARK -> REPORT
 Prebuilt binaries with SHA-256 checksums: https://github.com/dolev159/Nrea/releases
 
 ```powershell
-# Windows (verifies SHA-256 before installing)
-powershell -ExecutionPolicy Bypass -File scripts/install.ps1 -Version v0.2.0
+# Windows (verifies SHA-256 before installing; latest published release is v0.1.0)
+powershell -ExecutionPolicy Bypass -File scripts/install.ps1 -Version v0.1.0
 ```
 
 ```sh
 # Linux / macOS
-sh scripts/install.sh --version v0.2.0
+sh scripts/install.sh --version v0.1.0
 ```
 
 Or build from source (Rust 1.80+; tested 1.100):
@@ -130,6 +141,26 @@ runtime items, which the model recovered 5/5; **0/17 removed sensitive items** w
 protected-task failures per run are reported honestly: two false-PRESENT hallucinations (generic T6,
 JS T4) and one empty-content reasoning-budget exhaustion (dotnet T4). Total reported cost across all
 3 runs: **$0.14214**. Raw: `benchmarks/raw/*/llm-*.json`.
+
+**Executable-code hardening results (MEASURED, 2026-12-16):**
+- JavaScript (`fixtures/js-protect-demo`, 10 functional runs each, 11-check self-test):
+  `app.js` 2,093 → 976 bytes with Terser (−53.4%) or → 8,189 bytes with javascript-obfuscator
+  (+291%); 10/10 functional tests pass for all three; median test time 98 → 94 ms (Terser) / 101 ms
+  (obfuscator); peak memory ~53 MB all variants.
+- .NET (`Nrea.Demo.dll` via Obfuscar): 12,288 → 14,336 bytes; plaintext known identifiers 24/24 → 1/24
+  (constants 1/7 → 1/7, `pro` remains); 10/10 self-test runs pass; median 74 → 81 ms; peak memory
+  ~17 MB; `Mapping.txt` archived privately outside output.
+- Unity hardened build: player 95,943,354 → 71,942,402 bytes (−25.0%), managed DLLs 118 → 54,
+  self-test 5/5 both, median 2572 → 2403 ms, peak memory 110,268 → 89,668 KiB.
+- Native gcc: 30,288 → 14,552 bytes (−52.0%), 37 → 0 symbols, 8 → 0 debug sections, 7/7 → 1/7
+  sensitive identifiers (runtime salt string remains), identical outputs on all vectors.
+- **Honest functional-reconstruction finding:** with Nexus Auto (`deepseek-v4p1-flash-1214-ultrafast`),
+  function I/O reconstruction of the small synthetic JS pricing/entitlement functions succeeded
+  **3/3 tasks in all 3 runs for baseline and Terser**, and **3/3 in 2/3 runs (2/3 in one run due to
+  reasoning-budget exhaustion)** for the obfuscated bundle. Minification/obfuscation did **not** stop
+  functional reconstruction of this small logic by a strong reasoning model. This is reported as a
+  real limitation, not a protection claim; sensitive decisions should remain server-side and stronger
+  approaches (IL2CPP/native, larger logic, architectural isolation) are future work.
 
 **Honest labels:** AI Shield oracle is **MEASURED** deterministically; LLM runs are **MEASURED**
 with raw answers/costs committed and repeated 3×; peak memory is **MEASURED** by 5 ms process

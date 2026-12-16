@@ -3,7 +3,30 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [0.2.0] — 2026-12-16
+## [0.2.0] — unreleased branch `feat/executable-protection` (not merged/published pending owner authorization)
+
+### Added — executable protection
+- New crate `nrea-harden` + CLI `nrea harden` with adapters: `js-terser` (Terser 5.51.4,
+  BSD-2-Clause), `js-obfuscator` (javascript-obfuscator 5.12.0, BSD-2-Clause; debugProtection,
+  selfDefending, deadCodeInjection disabled), `dotnet-obfuscar` (Obfuscar 3.0.2, MIT; private
+  Mapping.txt archive; SuppressIldasm disabled). Explicit tool setup; missing tool fails; manifest +
+  optional signature; dry-run; boundary checks; failure cleanup.
+- Fixture `fixtures/js-protect-demo/` with functional test; harden benchmark script
+  `scripts/run-harden-benchmarks.ps1`; metadata analyzer `scripts/analyze-dotnet-metadata.py`.
+- Unity hardened build (`BuildWindows64Hardened`): ManagedStrippingLevel.High + stripEngineCode,
+  verified on Unity 6000.7.0f1 Mono2x (IL2CPP module absent): player −25.0%, managed DLLs 118→54,
+  self-test 5/5 both; `scripts/unity-hardened-e2e.ps1`, `docs/unity-hardening.md`.
+- Native C fixture `fixtures/native-demo/` + `scripts/native-e2e.sh` + `docs/native-hardening.md`:
+  gcc hardened flags, size −52.0%, symbols 37→0, debug sections 8→0, identical outputs.
+- AI Shield `function_io` functional reconstruction tasks (`scripts/run-ai-benchmark.py`),
+  `benchmarks/tasks/js-protect-demo.json`, 22 unit tests, 9 measured Nexus Auto runs.
+  Honest finding: minification/obfuscation did not stop functional reconstruction of small synthetic
+  JS functions (baseline/Terser 3/3; obfuscated 3/3, 3/3, 2/3).
+- Docs: `docs/protection-audit.md`, `docs/protection-research.md`, `docs/ai-shield-reconstruction.md`,
+  `docs/security-review-round2.md`.
+- Security review round 2 fixes: verify truncated walk fail-closed; relative-path boundary bypass
+  fixed; mapping/key/temp permissions & exclusive creation; tool path sanitization; bounded readers
+  open-once; secret redaction full; entry cap; Unix permission preservation; harden cleanup; clippy.
 
 ### Added
 - Peak-memory measurement in `nrea benchmark` functional runs (`sysinfo` 0.40.5, 5 ms sampling,

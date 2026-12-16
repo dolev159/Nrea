@@ -1,0 +1,4 @@
+# nm --defined-only quote (hardened)
+nm: quote: no symbols
+
+# nm -D --defined-only quote (hardened)

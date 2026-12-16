@@ -13,20 +13,35 @@ use nrea_core::{
 use rand_core::OsRng;
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
 
 fn read_regular_bounded(path: &Path, max: u64, label: &str) -> Result<Vec<u8>, String> {
-    let meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
-    if is_link_or_reparse(&meta) || !meta.is_file() {
+    let link_meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
+    if is_link_or_reparse(&link_meta) || !link_meta.is_file() {
+        return Err(format!("{label} is not a regular file"));
+    }
+    let file = fs::File::open(path).map_err(|e| format!("cannot read {label}: {e}"))?;
+    let meta = file
+        .metadata()
+        .map_err(|e| format!("cannot stat {label}: {e}"))?;
+    if !meta.is_file() {
         return Err(format!("{label} is not a regular file"));
     }
     if meta.len() > max {
         return Err(format!("{label} exceeds size limit ({max} bytes)"));
     }
-    fs::read(path).map_err(|e| format!("cannot read {label}: {e}"))
+    let mut bytes = Vec::new();
+    file.take(max + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("cannot read {label}: {e}"))?;
+    if bytes.len() as u64 > max {
+        return Err(format!("{label} exceeds size limit ({max} bytes)"));
+    }
+    Ok(bytes)
 }
 
 pub struct KeyMaterial {
@@ -73,7 +88,8 @@ pub fn save_public_key(path: &Path, key: &KeyMaterial) -> Result<(), String> {
 }
 
 pub fn load_signing_key(path: &Path) -> Result<SigningKey, String> {
-    let text = fs::read_to_string(path).map_err(|e| format!("read key {}: {e}", path.display()))?;
+    let bytes = read_regular_bounded(path, 1024 * 1024, "key file")?;
+    let text = String::from_utf8_lossy(&bytes);
     let v: serde_json::Value =
         serde_json::from_str(&text).map_err(|e| format!("parse key {}: {e}", path.display()))?;
     let hexkey = v
@@ -95,8 +111,8 @@ pub fn load_public_key(spec: &str) -> Result<VerifyingKey, String> {
         trimmed.to_string()
     } else {
         let p = Path::new(trimmed);
-        let text =
-            fs::read_to_string(p).map_err(|e| format!("read public key {}: {e}", p.display()))?;
+        let bytes = read_regular_bounded(p, 1024 * 1024, "public key file")?;
+        let text = String::from_utf8_lossy(&bytes);
         let t = text.trim();
         if t.len() == 64 && t.chars().all(|c| c.is_ascii_hexdigit()) {
             t.to_string()
@@ -256,8 +272,14 @@ pub fn verify_directory(
 
     let walked = walk(root, opts)?;
     if walked.truncated {
+        issues.push(VerificationIssue {
+            kind: "verification_incomplete".into(),
+            path: ".".into(),
+            detail: "verification walk was truncated by policy limits; result is incomplete and cannot be treated as verified".into(),
+        });
         notes.push(
-            "Verification walk was truncated by policy limits; result may be incomplete.".into(),
+            "Verification walk was truncated by policy limits; result is INCOMPLETE (not verified)."
+                .into(),
         );
     }
 
@@ -473,6 +495,7 @@ pub fn verify_directory(
         || issues.iter().any(|i| i.kind == "signature_invalid");
     let ok = manifest_present
         && manifest_ok
+        && !walked.truncated
         && files_missing == 0
         && files_modified == 0
         && files_unexpected == 0

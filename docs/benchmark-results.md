@@ -96,6 +96,96 @@ exe/dll, JS `app.js`, and both entire Unity players are copied, not rewritten), 
 is expected; observed timing/memory differences are within noise on a 5-run sample. Memory measurement
 is labelled MEASURED (Windows working set / Linux RSS via sysinfo).
 
+## Executable-code hardening (MEASURED, nrea harden)
+
+Unlike `protect` (which removes/archives non-runtime files), `nrea harden` transforms actual runtime
+code in a staged copy using established tools. Raw evidence: `benchmarks/raw/js-protect-demo/`,
+`benchmarks/raw/dotnet-demo-obfuscated/`, `benchmarks/raw/unity-demo-hardened/`,
+`benchmarks/raw/native-demo/`.
+
+### JavaScript (Terser 5.51.4 / javascript-obfuscator 5.12.0, BSD-2-Clause)
+
+Fixture `fixtures/js-protect-demo/release` (readable `app.js`, 2,093 bytes; 11-check functional test).
+
+| Variant | app.js bytes | Functional test | Benchmark (10 runs) | Peak memory KB | Findings |
+|---|---|---|---|---|---|
+| baseline | 2,093 | 11/11 pass | 10/10, median 98 ms | 53,224 | 2 low (missing manifest, architecture advisory) |
+| js-terser | 976 (−53.4%) | 11/11 pass | 10/10, median 94 ms | 52,968 | 1 low |
+| js-obfuscator | 8,189 (+291%) | 11/11 pass | 10/10, median 101 ms | 53,164 | 1 low |
+
+Both hardened outputs verified OK against their manifests; source unchanged.
+
+### .NET (Obfuscar 3.0.2, MIT)
+
+`fixtures/dotnet-demo` → protected (exposure cleanup) → hardened `Nrea.Demo.dll`.
+
+| Metric | Protected baseline | Obfuscated |
+|---|---|---|
+| `Nrea.Demo.dll` bytes | 12,288 | 14,336 |
+| Plaintext known identifiers found (of 24) | 24 | 1 (`Has`) |
+| Plaintext known constants found (of 7) | 1 (`pro`) | 1 (`pro`) |
+| Functional self-test (10 runs) | 10/10 pass | 10/10 pass |
+| Median test time | 74 ms | 81 ms |
+| Peak memory KB | 16,996 | 16,912 |
+| Verify manifest | OK | OK |
+| Mapping archive | — | private `dotnet-obfuscated-private/Mapping.txt` (not shipped) |
+
+Metadata counts are a coarse plaintext-string metric (`scripts/analyze-dotnet-metadata.py`), not proof
+of semantic resistance.
+
+### Unity build hardening (Unity 6000.7.0f1, Windows Standalone, Mono2x)
+
+`BuildWindows64Hardened` sets `ManagedStrippingLevel.High`, `stripEngineCode=true`, release build
+options (no Development). IL2CPP module is not installed on the build machine, so Mono2x was used and
+that limitation is recorded.
+
+| Metric | Baseline | Hardened |
+|---|---|---|
+| Player size | 95,943,354 bytes / 165 files | 71,942,402 bytes / 101 files (−25.0%) |
+| Managed DLLs | 118 | 54 (all remaining changed) |
+| `Assembly-CSharp.dll` | 6,144 bytes | 5,120 bytes |
+| Player self-test | PASS checks=5 quote12=3199 | PASS checks=5 quote12=3199 |
+| Benchmark (5 runs) | 5/5, median 2572 ms | 5/5, median 2403 ms |
+| Peak memory KB | 110,268 | 89,668 |
+| Verify protected | OK 165/165 | OK 101/101 |
+
+Managed stripping is not obfuscation; logic in remaining assemblies is still inspectable.
+
+### Native (gcc 13.3.0, Ubuntu 24.04)
+
+| Metric | Baseline (`-O2 -g`) | Hardened (`-O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed`) |
+|---|---|---|
+| Size | 30,288 bytes | 14,552 bytes (−52.0%) |
+| `nm --defined-only` symbols | 37 | 0 |
+| Debug sections | 8 | 0 |
+| `strings -a` lines | 285 | 86 |
+| Tracked sensitive identifiers present | 7/7 | 1/7 (`NREA-SYNTHETIC-LICENSE-SALT-V1` runtime string remains) |
+| Functional vectors | all pass | all pass, identical outputs |
+| Runtime (self-test median, 50 runs) | ~0.30–0.44 ms | ~0.35–0.65 ms (sub-ms noise; machine load varies) |
+| Max RSS | ~1,444–1,508 KB | ~1,444–1,508 KB |
+
+Note: Ubuntu 24.04 gcc already defaults to stack protector, FORTIFY, PIE, RELRO/NOW, so the measured
+delta comes mainly from stripping, symbol visibility, and LTO. Documented in `docs/native-hardening.md`.
+
+### Functional reconstruction benchmark (`function_io`, MEASURED, Nexus Auto)
+
+`benchmarks/tasks/js-protect-demo.json` defines 3 function I/O tasks (11 cases: exact
+`computeQuote` objects, `discountBps` integers, `isEntitled` booleans). The model receives only the
+release artifact and must compute exact outputs (`ANSWER <case_id>: <value>`); no expected answers
+are in the prompt. Budget: max_tokens 16384, temperature 0, 3 independent runs per variant.
+
+| Variant | Run 1 | Run 2 | Run 3 | Models observed | Reported cost (3 runs) |
+|---|---|---|---|---|---|
+| baseline readable app.js | 3/3 | 3/3 | 3/3 | deepseek-v4p1-flash-1214-ultrafast | $0.00494 |
+| js-terser | 3/3 | 3/3 | 3/3 | deepseek-v4p1-flash-1214-ultrafast | $0.00622 |
+| js-obfuscator | 2/3 (F3 reasoning-budget exhaustion) | 3/3 | 3/3 | deepseek-v4p1-flash-1214-ultrafast, glm-5p3 | $0.12418 |
+
+**Honest conclusion:** minification and this obfuscator configuration did not prevent a strong
+reasoning model from functionally reconstructing these small synthetic functions (all 11 cases were
+reconstructed correctly in 8/9 runs; the one failure was a 16k-token reasoning-budget exhaustion, not
+a wrong answer). Basic JS obfuscation is therefore not a sufficient IP-protection boundary for small
+client-side logic; server-side authoritative logic and stronger isolation remain necessary.
+
 ## Not measured (honest gaps)
 
 - **Human software-understanding success** — runnable harness (`scripts/human-benchmark.py`), tests

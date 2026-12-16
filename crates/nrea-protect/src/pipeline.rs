@@ -173,15 +173,22 @@ pub fn plan_actions(
 }
 
 fn absolutize(p: &Path) -> PathBuf {
-    if let Ok(c) = p.canonicalize() {
+    let abs = if p.is_absolute() {
+        p.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(p)
+    };
+    if let Ok(c) = abs.canonicalize() {
         return c;
     }
-    if let Some(parent) = p.parent() {
-        if let Some(name) = p.file_name() {
+    if let Some(parent) = abs.parent() {
+        if let Some(name) = abs.file_name() {
             return absolutize(parent).join(name);
         }
     }
-    p.to_path_buf()
+    abs
 }
 
 fn path_is_inside(child: &Path, parent: &Path) -> bool {
@@ -360,6 +367,12 @@ pub fn protect_release(
         .output
         .canonicalize()
         .map_err(|e| format!("canonicalize output: {e}"))?;
+    if output_canon == source_canon
+        || path_is_inside(&output_canon, &source_canon)
+        || path_is_inside(&source_canon, &output_canon)
+    {
+        return Err("output directory must not overlap the source artifact".into());
+    }
 
     let archive_needed = actions.iter().any(|a| a.kind == "archive");
     let private_dir = opts.private_dir.clone().unwrap_or_else(|| {
@@ -407,6 +420,12 @@ pub fn protect_release(
             return Err(
                 "private archive directory must be outside the public output directory".into(),
             );
+        }
+        if pc == source_canon
+            || path_is_inside(&pc, &source_canon)
+            || path_is_inside(&source_canon, &pc)
+        {
+            return Err("private archive directory must be outside the source artifact".into());
         }
         Some(pc)
     } else {

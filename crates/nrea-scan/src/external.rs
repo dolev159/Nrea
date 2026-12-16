@@ -149,7 +149,15 @@ fn sanitize_version(raw: &str) -> Option<String> {
 }
 
 fn looks_like_path(s: &str) -> bool {
-    if s.contains('\\') || s.contains(":/") || s.contains(":\\") {
+    if s.starts_with('/')
+        || s.starts_with("\\\\")
+        || s.contains('\\')
+        || s.contains(":/")
+        || s.contains(":\\")
+    {
+        return true;
+    }
+    if s.contains("..") {
         return true;
     }
     let bytes = s.as_bytes();
@@ -211,6 +219,7 @@ fn run_gitleaks(root: &Path) -> (Vec<Finding>, CapabilityStatus) {
         return (Vec::new(), unknown_missing("gitleaks"));
     };
     let version = version_suffix("gitleaks", &exe);
+    let canonical_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     let (report_dir, report_path) = match create_private_report_path() {
         Ok(v) => v,
         Err(_) => {
@@ -227,7 +236,7 @@ fn run_gitleaks(root: &Path) -> (Vec<Finding>, CapabilityStatus) {
         }
     };
     let report_arg = report_path.to_string_lossy().into_owned();
-    let root_arg = root.to_string_lossy().into_owned();
+    let root_arg = canonical_root.to_string_lossy().into_owned();
     let args = [
         "detect",
         "--no-git",
@@ -340,7 +349,9 @@ fn run_syft(root: &Path) -> CapabilityStatus {
         return unknown_missing("syft");
     };
     let version = version_suffix("syft", &exe);
-    let root_arg = root.to_string_lossy().into_owned();
+    // Canonicalize the root so a relative path beginning with '-' can never be parsed as a flag.
+    let canonical_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let root_arg = canonical_root.to_string_lossy().into_owned();
     let args = [root_arg.as_str(), "-o", "cyclonedx-json"];
     match run_with_timeout(&exe, &args, SYFT_TIMEOUT, None) {
         Ok((0, stdout, _)) => {
@@ -596,6 +607,18 @@ fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
 
 /// Convert a gitleaks `File` value into a relative path that never exposes an
 /// absolute personal path in the scan report.
+fn safe_basename(raw: &str) -> String {
+    let normalized = normalize_slashes(raw.trim());
+    let segments: Vec<&str> = normalized
+        .split('/')
+        .filter(|s| !s.is_empty() && *s != "." && *s != "..")
+        .collect();
+    segments
+        .last()
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
 fn relative_finding_path(raw: &str, root: &Path) -> String {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
@@ -611,12 +634,13 @@ fn relative_finding_path(raw: &str, root: &Path) -> String {
     if let Some(rel) = strip_root_prefix(trimmed, root) {
         return rel;
     }
-    // Never emit an absolute path: fall back to the file name only.
-    raw_path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| "<redacted-path>".to_string())
+    // Never emit an absolute path: fall back to the final path segment (cross-platform).
+    let base = safe_basename(trimmed);
+    if base == "unknown" {
+        "<redacted-path>".to_string()
+    } else {
+        base
+    }
 }
 
 #[cfg(test)]

@@ -318,18 +318,22 @@ impl Policy {
     }
 
     pub fn load(path: &Path) -> NreaResult<Self> {
+        use std::io::Read;
         const MAX_POLICY_BYTES: u64 = 1024 * 1024;
-        let meta =
-            fs::metadata(path).map_err(|e| format!("read policy {}: {e}", path.display()))?;
-        if meta.len() > MAX_POLICY_BYTES {
+        let file =
+            fs::File::open(path).map_err(|e| format!("read policy {}: {e}", path.display()))?;
+        let mut bytes = Vec::new();
+        file.take(MAX_POLICY_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| format!("read policy {}: {e}", path.display()))?;
+        if bytes.len() as u64 > MAX_POLICY_BYTES {
             return Err(format!(
                 "policy file exceeds {} bytes: {}",
                 MAX_POLICY_BYTES,
                 path.display()
             ));
         }
-        let text =
-            fs::read_to_string(path).map_err(|e| format!("read policy {}: {e}", path.display()))?;
+        let text = String::from_utf8_lossy(&bytes);
         let p: Policy = serde_json::from_str(&text)
             .map_err(|e| format!("parse policy {}: {e}", path.display()))?;
         p.validate()?;

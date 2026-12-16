@@ -7,6 +7,7 @@ members = [
   "crates/nrea-protect",
   "crates/nrea-report",
   "crates/nrea-benchmark",
+  "crates/nrea-harden",
   "crates/nrea-cli",
 ]
 

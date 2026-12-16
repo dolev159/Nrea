@@ -35,17 +35,21 @@ pub struct TaskFile {
 }
 
 pub fn load_tasks(path: &Path) -> Result<TaskFile, String> {
+    use std::io::Read;
     const MAX_TASKS_FILE_BYTES: u64 = 2 * 1024 * 1024;
     const MAX_TASKS: usize = 1000;
-    let meta = fs::metadata(path).map_err(|e| format!("read tasks {}: {e}", path.display()))?;
-    if meta.len() > MAX_TASKS_FILE_BYTES {
+    let file = fs::File::open(path).map_err(|e| format!("read tasks {}: {e}", path.display()))?;
+    let mut bytes = Vec::new();
+    file.take(MAX_TASKS_FILE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("read tasks {}: {e}", path.display()))?;
+    if bytes.len() as u64 > MAX_TASKS_FILE_BYTES {
         return Err(format!(
             "tasks file exceeds size limit ({MAX_TASKS_FILE_BYTES} bytes): {}",
             path.display()
         ));
     }
-    let text =
-        fs::read_to_string(path).map_err(|e| format!("read tasks {}: {e}", path.display()))?;
+    let text = String::from_utf8_lossy(&bytes);
     let tf: TaskFile =
         serde_json::from_str(&text).map_err(|e| format!("parse tasks {}: {e}", path.display()))?;
     if tf.schema_version != "1.0" {

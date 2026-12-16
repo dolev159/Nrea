@@ -315,6 +315,7 @@ dependencies = [
  "hex",
  "nrea-benchmark",
  "nrea-core",
+ "nrea-harden",
  "nrea-integrity",
  "nrea-protect",
  "nrea-report",
@@ -332,6 +333,17 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "nrea-harden"
+version = "0.2.0"
+dependencies = [
+ "nrea-core",
+ "nrea-integrity",
+ "nrea-scan",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

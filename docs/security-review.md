@@ -33,6 +33,34 @@ This is an internal maintainer self-review with automated tests, not an independ
 5. **Linux clippy failure** — platform-specific `is_link_or_reparse` triggered `needless_bool` on
    non-Windows; rewritten with cfg-specific implementations; CI green.
 
+## Round 2 review (executable hardening) — fixed findings
+
+An independent read-only review (`docs/security-review-round2.md`) audited `nrea-harden` and the
+recent fixes. Fixed in the same branch with regression tests:
+
+- **High:** `verify` now fails closed when the verification walk is truncated (`verification_incomplete`,
+  `ok=false`, exit 1); test `truncated_verify_walk_fails_closed`.
+- **High:** relative-path boundary bypass in `protect`/`harden` fixed by resolving relative paths
+  against the current directory before boundary checks and re-checking canonical paths after
+  creation; tests `relative_output_inside_source_is_refused`,
+  `relative_mapping_dir_inside_output_is_refused`.
+- **Medium:** private mapping/archive directories now 0700 on Unix, mapping files created exclusively
+  with 0600 and refuse overwrite; Obfuscar runs once for all targets; key/temp files created
+  exclusively with 0600 on Unix; `write_atomic` uses `create_new` with unique retries.
+- **Medium:** external tool timeout detaches pipe readers instead of joining indefinitely; syft/gitleaks
+  roots are canonicalized so option injection is not possible; report/benchmark tool paths sanitized
+  (basename only); gitleaks/syft fallbacks cross-platform safe.
+- **Medium:** bounded readers now open once, check the opened handle size, and enforce `take(limit+1)`
+  (manifest, provenance, policy, tasks, keys).
+- **Low:** `SuppressIldasm` removed from Obfuscar config (no anti-disassembly hint); built-in secret
+  redaction no longer reveals any secret prefix; walk directory-entry collection capped; Unix copy
+  preserves executable permission bits; harden failures remove created output directory; `harden`
+  enforces signed-manifest policy when required; clippy green.
+
+Residual notes: process-tree kill for grandchildren is not implemented (detached readers avoid hangs);
+local TOCTOU races remain a documented limitation of unprivileged local verification; human benchmark
+sessions remain NOT MEASURED.
+
 ## Residual risks and limitations (documented, not hidden)
 
 - Client-side verification is tamper evidence, not an unbypassable boundary; an attacker controlling

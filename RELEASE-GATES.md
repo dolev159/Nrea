@@ -38,6 +38,21 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 - GitHub Actions `release`: green on tag `v0.1.0` (run 49819283575); assets Windows/Linux/macOS with
   SHA-256 checksums at https://github.com/dolev159/Nrea/releases/tag/v0.1.0 .
 
+## Executable-protection gates (branch feat/executable-protection, 2026-12-16)
+
+| Gate | Requirement | Status | Evidence |
+|---|---|---|---|
+| G1 | Measurable protection beyond file cleanup | PASS (honest limits) | `nrea harden` JS Terser/obfuscator + .NET Obfuscar; Unity hardened build −25% size, 118→54 managed DLLs; native gcc −52% size, symbols 37→0, debug sections 8→0; raw evidence `benchmarks/raw/{js-protect-demo,dotnet-demo-obfuscated,unity-demo-hardened,native-demo}/`. **Honest limitation:** JS functional reconstruction by Nexus Auto still succeeded on small synthetic functions (3/3 baseline/Terser; 2–3/3 obfuscated) — no stronger claim is made |
+| G2 | Real AI software-understanding and functional reconstruction benchmarks | PASS | `function_io` task type + `benchmarks/tasks/js-protect-demo.json` (11 cases); `scripts/test_run_ai_benchmark.py` 22 tests; 9 measured runs × 3 variants (`llm-reconstruct-*.json`) |
+| G3 | Repeated reproducible measurements with raw evidence | PASS | 3 independent runs per variant for LLM exposure + functional reconstruction; raw answers/verdicts/usage/cost committed; variance computed |
+| G4 | Functional compatibility, runtime and memory measurements | PASS | JS 10/10 & 11/11; .NET self-test 10/10; Unity player 5/5; native all vectors identical; peak memory measured via sysinfo sampling |
+| G5 | Independent security audits; no known critical defects | PASS (round 1 + round 2) | `docs/security-review.md`, `docs/security-review-round2.md`; High findings fixed with regression tests (`truncated_verify_walk_fails_closed`, relative boundary tests) |
+| G6 | All mandatory tests pass on exact candidate | PASS | `cargo test --workspace` Windows + WSL Linux; 93 tests (incl. harden 3, security_extra 16, fuzz_like 5, report_llm 5, provenance 4); clippy/fmt clean |
+| G7 | Professional CLI, integrations, reports, installation | PASS | `nrea harden` CLI + reports; Unity/.NET/JS/native integrations; installers; dashboards |
+| G8 | Honest competitor comparison and support matrix | PASS | `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
+| G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
+| G10 | Submission-ready candidate before deadline | IN_PROGRESS (branch not merged/published pending owner authorization) | dev branch `feat/executable-protection`; v0.2.0 tag/release intentionally NOT published per latest owner instruction |
+
 ## Release decision
 
 All mandatory gates G01–G27 pass with evidence (with the documented scope notes: memory and human

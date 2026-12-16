@@ -76,6 +76,18 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   (`scripts/linux-e2e.sh`). Windows clean-PATH standalone also passes.
 - Docs/gates updated; all mandatory gates G01–G27 pass with evidence and scope notes.
 
+### 2026-12-16 — Executable-protection cycle (branch feat/executable-protection, unmerged/unpublished)
+- Added `nrea harden` (JS Terser/javascript-obfuscator, .NET Obfuscar) with real functional tests and
+  raw evidence; JS baseline/Terser/obfuscated self-test 11/11 and 10/10 runs; .NET self-test 10/10.
+- Unity 6000.7.0f1 hardened build (Managed Stripping High, Mono2x; IL2CPP module absent): −25% size,
+  118→54 managed DLLs, self-test 5/5 both; native gcc hardening −52% size, 0 symbols/debug sections.
+- Added AI Shield `function_io` reconstruction benchmark; Nexus Auto reconstructed small synthetic JS
+  functions even when obfuscated (3/3 baseline/Terser; 2–3/3 obfuscated) — reported honestly as a
+  limitation; server-side isolation remains the real boundary.
+- Independent security review round 2 found 2 High issues (verify truncated walk, relative-path
+  boundary bypass); both fixed with regression tests plus Medium/Low hardening.
+- All work committed on development branch only; not merged/pushed per latest owner instruction.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

@@ -25,13 +25,8 @@ pub fn is_text_like(path: &str) -> bool {
 }
 
 fn redact(s: &str) -> String {
-    let chars: Vec<char> = s.chars().collect();
-    if chars.len() <= 6 {
-        "***".to_string()
-    } else {
-        let head: String = chars.iter().take(3).collect();
-        format!("{head}…[redacted {} chars]", chars.len())
-    }
+    let len = s.chars().count();
+    format!("[redacted {len} chars]")
 }
 
 struct SecretRule {

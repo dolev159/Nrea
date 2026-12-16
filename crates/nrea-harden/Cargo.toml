@@ -1,0 +1,13 @@
+[package]
+name = "nrea-harden"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Executable-code hardening adapters (JavaScript minification/obfuscation, .NET obfuscation) for NREA."
+
+[dependencies]
+nrea-core = { path = "../nrea-core" }
+nrea-scan = { path = "../nrea-scan" }
+nrea-integrity = { path = "../nrea-integrity" }
+serde.workspace = true
+serde_json.workspace = true

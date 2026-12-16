@@ -8,6 +8,8 @@ node_modules/
 dist/
 build/
 target/
+tools/.tools/
+tools/js-hardening/node_modules/
 __pycache__/
 .venv/
 evidence-private/

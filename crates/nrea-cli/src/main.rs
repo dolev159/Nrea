@@ -9,6 +9,7 @@ use nrea_core::model::{
 };
 use nrea_core::policy::{Policy, Profile};
 use nrea_core::{POLICY_FILE, REPORT_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
+use nrea_harden::{harden_release, HardenOptions};
 use nrea_integrity::{
     create_statement, generate_keypair, load_public_key, load_signing_key, save_private_key,
     save_public_key, sign_statement, verify_directory, verify_provenance, write_provenance,
@@ -105,6 +106,34 @@ enum Commands {
         html: Option<PathBuf>,
         #[arg(long)]
         sarif: Option<PathBuf>,
+    },
+    /// Transform actual executable code in a staged copy (JS minify/obfuscate, .NET obfuscate)
+    Harden {
+        dir: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        /// Adapter: js-terser | js-obfuscator | dotnet-obfuscar
+        #[arg(long)]
+        adapter: String,
+        /// Relative target file inside the release (repeatable, e.g. app.js or Nrea.Demo.dll)
+        #[arg(long = "target")]
+        targets: Vec<String>,
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        /// Directory containing the adapter tool/wrapper scripts (or env NREA_JS_HARDENING_DIR / NREA_OBFUSCAR)
+        #[arg(long)]
+        tool_dir: Option<PathBuf>,
+        /// Private directory for tool mapping files (never inside public output)
+        #[arg(long)]
+        mapping_dir: Option<PathBuf>,
+        #[arg(long)]
+        sign_key: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
     },
     /// Create and sign an in-toto Statement v1 / SLSA-style provenance attestation for a prepared release
     Attest {
@@ -457,6 +486,74 @@ fn cmd_protect(
     } else {
         Ok(EXIT_OK)
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn cmd_harden(
+    dir: &Path,
+    output: &Path,
+    adapter: &str,
+    targets: &[String],
+    dry_run: bool,
+    profile: &str,
+    policy_path: &Option<PathBuf>,
+    tool_dir: &Option<PathBuf>,
+    mapping_dir: &Option<PathBuf>,
+    sign_key: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path)?;
+    let opts = HardenOptions {
+        output: output.to_path_buf(),
+        adapter: adapter.to_string(),
+        targets: targets.to_vec(),
+        dry_run,
+        tool_dir: tool_dir.clone(),
+        mapping_dir: mapping_dir.clone(),
+        sign_key: sign_key.clone(),
+    };
+    let outcome = harden_release(dir, &policy, &opts)?;
+    if let Some(p) = json_out {
+        write_json(p, &outcome.report)?;
+    }
+    let r = &outcome.report;
+    if dry_run {
+        println!(
+            "harden dry-run: adapter '{}' via {} would transform {} target(s) in '{}' -> '{}' (zero filesystem writes)",
+            r.adapter,
+            r.tool_command,
+            r.targets.len(),
+            r.source_label,
+            r.output_label
+        );
+        return Ok(EXIT_OK);
+    }
+    println!(
+        "hardened '{}' -> '{}' with adapter '{}' ({}): {} file(s), {} -> {} bytes",
+        r.source_label,
+        r.output_label,
+        r.adapter,
+        r.adapter_version.as_deref().unwrap_or("version unknown"),
+        r.artifact_files,
+        r.artifact_bytes_before,
+        r.artifact_bytes_after
+    );
+    for c in &r.changes {
+        println!(
+            "  {} {}: {} -> {} bytes ({})",
+            c.status, c.path, c.before_size, c.after_size, c.detail
+        );
+    }
+    println!(
+        "manifest written: {}, signed: {}, mapping archive: {}",
+        r.manifest_written,
+        r.manifest_signed,
+        r.mapping_archive.as_deref().unwrap_or("none")
+    );
+    for n in &r.notes {
+        println!("  note: {n}");
+    }
+    Ok(EXIT_OK)
 }
 
 fn cmd_attest(
@@ -1214,6 +1311,31 @@ fn run(cli: Cli) -> Result<u8, String> {
             &json,
             &html,
             &sarif,
+        ),
+        Commands::Harden {
+            dir,
+            output,
+            adapter,
+            targets,
+            dry_run,
+            profile,
+            policy,
+            tool_dir,
+            mapping_dir,
+            sign_key,
+            json,
+        } => cmd_harden(
+            &dir,
+            &output,
+            &adapter,
+            &targets,
+            dry_run,
+            &profile,
+            &policy,
+            &tool_dir,
+            &mapping_dir,
+            &sign_key,
+            &json,
         ),
         Commands::Attest {
             dir,

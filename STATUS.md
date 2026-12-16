@@ -1,5 +1,26 @@
 # NREA status — 2026-12-16 (UTC)
 
+## Branch checkpoint: feat/executable-protection (unmerged, not pushed per owner instruction)
+- Added `nrea harden` executable-code hardening: JS Terser/javascript-obfuscator, .NET Obfuscar
+  (with private mapping archive); verified functional compatibility (JS 10/10+11/11, .NET self-test
+  10/10, verify OK).
+- Added Unity hardened build (Managed Stripping High + Strip Engine Code, Mono2x because IL2CPP module
+  absent): player size 95.9MB → 71.9MB (−25.0%), managed DLLs 118→54, self-test 5/5 both.
+- Added native gcc hardened fixture/evidence: size −52.0%, symbols 37→0, debug sections 8→0, outputs
+  identical, runtime salt string remains.
+- Added AI Shield `function_io` functional reconstruction benchmark (22 tests, 9 measured Nexus Auto
+  runs): baseline/Terser 3/3 all runs; obfuscated 3/3 in 2 runs, 2/3 in 1 run (budget exhaustion).
+  **Honest finding:** minification/obfuscation did not stop functional reconstruction of small
+  synthetic JS logic by a strong reasoning model; documented as limitation, not protection claim.
+- Fixed independent security review round 2 High findings (verify truncated walk fail-closed;
+  relative-path boundary bypass) plus Medium/Low hardening; clippy/fmt/tests green (93 tests).
+- Latest raw evidence: harden benchmarks, Unity hardened, native, LLM function_io; docs:
+  protection-audit, protection-research, unity-hardening, native-hardening, ai-shield-reconstruction,
+  security-review-round2.
+- Next: stronger executable-protection research (server-side isolation, IL2CPP when available, .NET
+  Native AOT, WASM/native logic), larger/more realistic reconstruction tasks, then owner-authorized
+  merge/release v0.2.0.
+
 **Current stage:** v0.1.0 release-ready (all mandatory gates G01–G27 pass with evidence; scope notes
 documented). Remaining non-gate deliverables: git tag/release binaries, human-narrated demo video,
 HackerSquad submission.

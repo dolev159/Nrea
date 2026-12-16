@@ -12,6 +12,7 @@ use nrea_core::{MANIFEST_FILE, TOOL_NAME, TOOL_VERSION};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 
 const MAX_METADATA_BYTES: u64 = 16 * 1024 * 1024;
@@ -21,12 +22,23 @@ fn read_bounded(path: &Path, label: &str) -> Result<Vec<u8>, String> {
     if is_link_or_reparse(&meta) || !meta.is_file() {
         return Err(format!("{label} is not a regular file"));
     }
-    if meta.len() > MAX_METADATA_BYTES {
+    let file = fs::File::open(path).map_err(|e| format!("read {label}: {e}"))?;
+    let opened = file.metadata().map_err(|e| format!("read {label}: {e}"))?;
+    if !opened.is_file() || opened.len() > MAX_METADATA_BYTES {
         return Err(format!(
             "{label} exceeds size limit ({MAX_METADATA_BYTES} bytes)"
         ));
     }
-    fs::read(path).map_err(|e| format!("read {label}: {e}"))
+    let mut bytes = Vec::new();
+    file.take(MAX_METADATA_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("read {label}: {e}"))?;
+    if bytes.len() as u64 > MAX_METADATA_BYTES {
+        return Err(format!(
+            "{label} exceeds size limit ({MAX_METADATA_BYTES} bytes)"
+        ));
+    }
+    Ok(bytes)
 }
 
 /// File name written at the root of a prepared release directory.

@@ -50,19 +50,47 @@ pub fn split_command(input: &str) -> Vec<String> {
     out
 }
 
-/// Replace absolute path tokens with their basename so reports never leak personal paths.
+fn looks_like_path_token(s: &str) -> bool {
+    let s = s.trim();
+    if s.starts_with('/') || s.starts_with("\\\\") || s.contains(":\\") || s.contains(":/") {
+        return true;
+    }
+    let bytes = s.as_bytes();
+    bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (bytes[2] == b'\\' || bytes[2] == b'/')
+}
+
+fn basename_any(s: &str) -> String {
+    let normalized = s.replace('\\', "/");
+    normalized
+        .split('/')
+        .rfind(|seg| !seg.is_empty() && *seg != "." && *seg != "..")
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| "<path>".into())
+}
+
+fn sanitize_token(tok: &str) -> String {
+    if let Some(eq) = tok.find('=') {
+        let (k, v) = tok.split_at(eq);
+        let value = &v[1..];
+        if looks_like_path_token(value) || Path::new(value).is_absolute() {
+            return format!("{k}={}", basename_any(value));
+        }
+        return tok.to_string();
+    }
+    if looks_like_path_token(tok) || Path::new(tok).is_absolute() {
+        basename_any(tok)
+    } else {
+        tok.to_string()
+    }
+}
+
+/// Replace absolute path tokens (and values after `=`) with basenames so reports never leak personal paths.
 pub fn sanitize_command(cmd: &[String]) -> String {
     cmd.iter()
-        .map(|tok| {
-            let p = Path::new(tok);
-            if p.is_absolute() {
-                p.file_name()
-                    .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| "<path>".into())
-            } else {
-                tok.clone()
-            }
-        })
+        .map(|tok| sanitize_token(tok))
         .collect::<Vec<_>>()
         .join(" ")
 }
@@ -238,7 +266,7 @@ fn run_timed(command: &[String], timeout: Duration) -> Result<RunOutcome, String
     let start = Instant::now();
     let mut child = cmd
         .spawn()
-        .map_err(|e| format!("spawn {}: {e}", command[0]))?;
+        .map_err(|e| format!("failed to execute {}: {e}", basename_any(&command[0])))?;
     let mut sampler = MemorySampler::new(child.id());
     let deadline = start + timeout;
     loop {

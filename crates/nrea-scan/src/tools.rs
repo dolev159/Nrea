@@ -103,13 +103,10 @@ pub fn run_with_timeout(
                 if Instant::now() >= deadline {
                     let _ = child.kill();
                     let _ = child.wait();
-                    // Unblock reader threads once the child is gone.
-                    if let Some(h) = stdout_handle {
-                        let _ = h.join();
-                    }
-                    if let Some(h) = stderr_handle {
-                        let _ = h.join();
-                    }
+                    // Detach reader threads instead of joining: a descendant that inherited
+                    // stdout/stderr could otherwise keep the pipes open and block the timeout.
+                    drop(stdout_handle);
+                    drop(stderr_handle);
                     return Err(format!("timeout after {}s", timeout.as_secs()));
                 }
                 thread::sleep(Duration::from_millis(20));
@@ -117,12 +114,8 @@ pub fn run_with_timeout(
             Err(e) => {
                 let _ = child.kill();
                 let _ = child.wait();
-                if let Some(h) = stdout_handle {
-                    let _ = h.join();
-                }
-                if let Some(h) = stderr_handle {
-                    let _ = h.join();
-                }
+                drop(stdout_handle);
+                drop(stderr_handle);
                 return Err(format!("wait failed: {e}"));
             }
         }

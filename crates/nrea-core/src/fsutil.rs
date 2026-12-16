@@ -174,7 +174,20 @@ pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
         result.directories = result.directories.saturating_add(1);
         let rd = fs::read_dir(&dir).map_err(|e| format!("read_dir {}: {e}", dir.display()))?;
         let mut entries: Vec<fs::DirEntry> = Vec::new();
+        let entry_cap = opts.max_files.saturating_mul(2).clamp(1024, 200_000);
         for e in rd {
+            if entries.len() >= entry_cap {
+                result.skipped.push(SkippedEntry {
+                    path: if rel_dir.is_empty() {
+                        ".".to_string()
+                    } else {
+                        rel_dir.clone()
+                    },
+                    reason: format!("directory entry cap {entry_cap} exceeded"),
+                });
+                result.truncated = true;
+                break;
+            }
             entries.push(e.map_err(|e| format!("read_dir entry {}: {e}", dir.display()))?);
         }
         entries.sort_by_key(|e| e.file_name());
@@ -453,6 +466,14 @@ pub fn copy_file_within(
             .write_all(&buf[..n])
             .map_err(|e| format!("write {}: {e}", dest.display()))?;
     }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(m) = fs::metadata(src) {
+            let mode = m.permissions().mode() & 0o777;
+            let _ = fs::set_permissions(&dest, fs::Permissions::from_mode(mode));
+        }
+    }
     Ok(copied)
 }
 
@@ -460,17 +481,37 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> NreaResult<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
     }
-    let seq = TEMP_FILE_COUNTER.fetch_add(1, Ordering::Relaxed);
-    let tmp = path.with_extension(format!(
-        "tmp-{}-{}-{}",
-        std::process::id(),
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0),
-        seq
-    ));
-    fs::write(&tmp, bytes).map_err(|e| format!("write {}: {e}", tmp.display()))?;
+    let mut tmp_opt = None;
+    for _ in 0..32 {
+        let seq = TEMP_FILE_COUNTER.fetch_add(1, Ordering::Relaxed);
+        let tmp = path.with_extension(format!(
+            "tmp-{}-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0),
+            seq
+        ));
+        let mut opts = fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        match opts.open(&tmp) {
+            Ok(mut f) => {
+                f.write_all(bytes)
+                    .map_err(|e| format!("write {}: {e}", tmp.display()))?;
+                tmp_opt = Some(tmp);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("write {}: {e}", tmp.display())),
+        }
+    }
+    let tmp = tmp_opt.ok_or_else(|| "could not create unique temp file".to_string())?;
     fs::rename(&tmp, path).map_err(|e| {
         let _ = fs::remove_file(&tmp);
         format!("rename {}: {e}", path.display())

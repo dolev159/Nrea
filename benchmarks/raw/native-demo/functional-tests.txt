@@ -1,0 +1,3 @@
+functional tests OK: <work>/baseline/quote
+functional tests OK: <work>/hardened/quote
+cross-binary output equivalence OK
