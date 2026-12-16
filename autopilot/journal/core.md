@@ -409,3 +409,18 @@
   8,701,469 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 22:56 UTC ? cycle 32 (branch feat/protection-cycle32)
+- Baseline: main `084b405` (cycle 31 merge; CI green).
+- Config/policy loaders reject symlink/reparse points (auto-discovered/explicit config, policy
+  regular file); integration test creates symlinks where supported.
+- Added nrea-core json::parse_unique_json/UniqueValue duplicate-key rejection for policy/config/
+  CLI JSON/AI tasks; R30-2 schema drift test strengthened for root/section types, field types,
+  enums, schema_version const and exact suffix pattern.
+- Security review round 30 (`docs/security-review-round30.md`): no High/Medium; R30-1..R30-2 Low
+  fixed; docs index round 30; link check 431/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 32 committed at `4ee3707`; evidence refreshed at 23:02 UTC (133 sessions, 33,001,617 in /
+  8,761,347 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
