@@ -49,13 +49,13 @@ impl FromStr for Platform {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.trim().to_ascii_lowercase().as_str() {
             "js" | "javascript" => Ok(Platform::Js),
-            "electron" => Ok(Platform::Electron),
+            "electron" | "asar" => Ok(Platform::Electron),
             "dotnet" | ".net" => Ok(Platform::Dotnet),
             "unity" => Ok(Platform::Unity),
-            "unreal" => Ok(Platform::Unreal),
+            "unreal" | "pak" | "iostore" => Ok(Platform::Unreal),
             "godot" => Ok(Platform::Godot),
-            "android" => Ok(Platform::Android),
-            "ios" => Ok(Platform::Ios),
+            "android" | "apk" | "dex" => Ok(Platform::Android),
+            "ios" | "ipa" => Ok(Platform::Ios),
             "python" => Ok(Platform::Python),
             "web" => Ok(Platform::Web),
             "java" => Ok(Platform::Java),
@@ -82,15 +82,17 @@ fn rule_platform(rule_id: &str) -> Option<Platform> {
     let rule = rule_id.to_ascii_uppercase();
     if rule.starts_with("NREA-PCK-") {
         Some(Platform::Godot)
+    } else if rule.starts_with("NREA-UNITYFS-") {
+        Some(Platform::Unity)
     } else if rule.starts_with("NREA-JAR-") {
         Some(Platform::Java)
-    } else if rule.starts_with("NREA-APK-") {
+    } else if rule.starts_with("NREA-APK-") || rule.starts_with("NREA-DEX-") {
         Some(Platform::Android)
     } else if rule.starts_with("NREA-IOS-") {
         Some(Platform::Ios)
-    } else if rule.starts_with("NREA-ASAR-") {
+    } else if rule.starts_with("NREA-ASAR-") || rule.starts_with("NREA-EFUSE-") {
         Some(Platform::Electron)
-    } else if rule.starts_with("NREA-PAK-") {
+    } else if rule.starts_with("NREA-PAK-") || rule.starts_with("NREA-IOSTORE-") {
         Some(Platform::Unreal)
     } else if rule.starts_with("NREA-PY-") {
         Some(Platform::Python)
@@ -115,17 +117,29 @@ fn path_signals(path: &str) -> Vec<(u8, Platform, &'static str)> {
     };
 
     // Tier 1: strong platform markers.
-    if lower.ends_with(".asar") || lower.contains("app.asar") {
+    if lower.ends_with(".asar") || lower.contains("app.asar") || lower.contains(".asar!") {
         out.push((1, Platform::Electron, "ext:.asar"));
+    }
+    if lower.contains("electron") {
+        out.push((1, Platform::Electron, "marker:electron"));
+    }
+    if file.contains("fuse") || lower.contains("electron-fuse") || lower.contains("electron_fuse") {
+        out.push((2, Platform::Electron, "marker:fuse"));
     }
     if lower.contains("unityplayer")
         || lower.contains("_data/managed/")
         || lower.contains("assembly-csharp")
         || lower.contains("globalgamemanagers")
         || lower.contains("il2cpp_data/")
+        || lower.contains("unityfs")
         || lower.ends_with(".unity")
     {
-        out.push((1, Platform::Unity, "marker:unity"));
+        let label = if lower.contains("unityfs") {
+            "marker:unityfs"
+        } else {
+            "marker:unity"
+        };
+        out.push((1, Platform::Unity, label));
     }
     if lower.ends_with(".csproj")
         || lower.ends_with(".sln")
@@ -140,19 +154,37 @@ fn path_signals(path: &str) -> Vec<(u8, Platform, &'static str)> {
     if file == "package.json" {
         out.push((1, Platform::Js, "file:package.json"));
     }
-    if lower.ends_with(".pak") || lower.ends_with(".utoc") || lower.ends_with(".ucas") {
+    if lower.ends_with(".pak") || lower.contains(".pak!") {
         out.push((1, Platform::Unreal, "ext:.pak"));
+    }
+    if lower.ends_with(".utoc") {
+        out.push((1, Platform::Unreal, "ext:.utoc"));
+    }
+    if lower.ends_with(".ucas") {
+        out.push((1, Platform::Unreal, "ext:.ucas"));
+    }
+    if lower.contains("content/paks/") {
+        out.push((1, Platform::Unreal, "marker:unreal-paks"));
+    }
+    if lower.contains("iostore") {
+        out.push((2, Platform::Unreal, "marker:iostore"));
     }
     if lower.ends_with(".pck") {
         out.push((1, Platform::Godot, "ext:.pck"));
     }
-    if lower.ends_with(".apk") || lower.ends_with(".aab") || lower.ends_with(".dex") {
-        out.push((1, Platform::Android, "ext:.apk"));
+    if lower.ends_with(".apk")
+        || lower.ends_with(".aab")
+        || lower.ends_with(".dex")
+        || lower.contains(".apk!")
+        || lower.contains(".aab!")
+    {
+        out.push((1, Platform::Android, "ext:.apk/.aab/.dex"));
     }
-    if file == "androidmanifest.xml" {
+    if file == "androidmanifest.xml" || lower.contains("androidmanifest.xml") {
         out.push((1, Platform::Android, "file:AndroidManifest.xml"));
     }
     if lower.ends_with(".ipa")
+        || lower.contains(".ipa!")
         || lower.ends_with(".mobileprovision")
         || lower.starts_with("payload/")
         || lower.contains("/payload/")
@@ -162,7 +194,7 @@ fn path_signals(path: &str) -> Vec<(u8, Platform, &'static str)> {
     if file == "info.plist" {
         out.push((1, Platform::Ios, "file:Info.plist"));
     }
-    if ext == ".jar" || ext == ".war" || ext == ".class" {
+    if ext == ".jar" || ext == ".war" || ext == ".class" || lower.contains(".jar!") {
         out.push((1, Platform::Java, "ext:.jar"));
     }
     if ext == ".py" || ext == ".pyc" || ext == ".pyo" || ext == ".whl" {
@@ -193,7 +225,7 @@ fn path_signals(path: &str) -> Vec<(u8, Platform, &'static str)> {
         .unwrap_or(false);
     if matches!(
         ext,
-        ".exe" | ".elf" | ".so" | ".dylib" | ".macho" | ".sys" | ".out"
+        ".exe" | ".elf" | ".so" | ".dylib" | ".macho" | ".sys" | ".out" | ".bundle" | ".o"
     ) || versioned_so
     {
         out.push((4, Platform::Native, "ext:native-binary"));
@@ -247,7 +279,7 @@ pub fn detect_platform(
     }
     let root_lower = root_label.to_ascii_lowercase();
     if root_lower.contains("electron") {
-        votes.push((2, Platform::Electron, "root:electron".into()));
+        votes.push((1, Platform::Electron, "root:electron".into()));
     }
     if root_lower.contains("unity") {
         votes.push((2, Platform::Unity, "root:unity".into()));
@@ -257,6 +289,18 @@ pub fn detect_platform(
     }
     if root_lower.contains("unreal") {
         votes.push((2, Platform::Unreal, "root:unreal".into()));
+    }
+    if root_lower.contains("android") {
+        votes.push((2, Platform::Android, "root:android".into()));
+    }
+    if root_lower.contains("ios") || root_lower.contains("ipa") {
+        votes.push((2, Platform::Ios, "root:ios".into()));
+    }
+    if root_lower.contains("web") {
+        votes.push((2, Platform::Web, "root:web".into()));
+    }
+    if root_lower.contains("native") || root_lower.contains("macho") {
+        votes.push((2, Platform::Native, "root:native".into()));
     }
 
     if votes.is_empty() {

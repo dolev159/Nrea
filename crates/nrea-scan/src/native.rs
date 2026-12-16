@@ -73,6 +73,9 @@ pub const MAX_EXPORT_NAME_CHARS: usize = 64;
 pub const MAX_ELF_DYNSYM_SYMBOLS: usize = 20_000;
 /// Hard cap on ELF `.dynstr` bytes read.
 pub const MAX_ELF_DYNSTR_BYTES: u64 = 4 * 1024 * 1024;
+/// Per-symbol bound for scanning a NUL-terminated name in `.dynstr` (prevents
+/// quadratic CPU amplification from many symbols pointing into a huge no-NUL string).
+pub const MAX_ELF_DYNSYM_NAME_SCAN_BYTES: usize = 4096;
 /// Hard cap on ELF `.dynsym` section header entry size.
 pub const MAX_ELF_DYNSYM_ENTSIZE: u64 = 256;
 
@@ -1458,7 +1461,8 @@ fn parse_elf_dynsym(
             continue;
         }
         let slice = &strtab[name_off..];
-        let Some(nul) = slice.iter().position(|&b| b == 0) else {
+        let scan = &slice[..slice.len().min(MAX_ELF_DYNSYM_NAME_SCAN_BYTES)];
+        let Some(nul) = scan.iter().position(|&b| b == 0) else {
             bad_names += 1;
             continue;
         };

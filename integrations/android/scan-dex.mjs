@@ -340,7 +340,9 @@ export function parseDexBuffer(buffer, options = {}) {
   let methodsWithCode = 0;
   let methodsWithDebugInfo = 0;
   let sourceFileClasses = 0;
+  let fieldCount = 0;
   const sourceFileIndexes = new Set();
+  const seenClassDataOffsets = new Set();
 
   for (let i = 0; i < classDefsSize; i += 1) {
     const off = classDefsOff + i * 32;
@@ -367,6 +369,11 @@ export function parseDexBuffer(buffer, options = {}) {
     if (classDataOff < DEX_HEADER_SIZE || classDataOff >= fileSize) {
       throw new DexFormatError("class_data_item offset is outside DEX bounds");
     }
+    if (seenClassDataOffsets.has(classDataOff)) {
+      addLimited("duplicate class_data_item offset skipped");
+      continue;
+    }
+    seenClassDataOffsets.add(classDataOff);
     let pos = classDataOff;
     const staticFields = readUleb128(buffer, pos, fileSize);
     pos = staticFields.next;
@@ -380,6 +387,10 @@ export function parseDexBuffer(buffer, options = {}) {
     const methodTotal = directMethods.value + virtualMethods.value;
     if (fieldTotal > limits.maxDexMethods || methodTotal > limits.maxDexMethods) {
       throw new DexFormatError("class_data_item member count exceeds configured limit");
+    }
+    fieldCount += fieldTotal;
+    if (fieldCount > limits.maxDexMethods) {
+      throw new DexFormatError("field count exceeds maxDexMethods limit");
     }
     let fieldIdx = 0;
     for (let f = 0; f < fieldTotal; f += 1) {
@@ -451,6 +462,9 @@ export function parseDexBuffer(buffer, options = {}) {
     }
     const parsed = parseStringData(buffer, stringOffsets[i], fileSize, limits.maxDexStringBytes);
     if (parsed.oversized) {
+      // Charge the bounded scan window against the shared string budget so
+      // many oversized strings cannot amplify CPU work without bound.
+      totalStringBytes += Math.min(limits.maxDexStringBytes, parsed.bytes);
       stringsSkippedOversized += 1;
       addLimited("string length limit reached");
       continue;

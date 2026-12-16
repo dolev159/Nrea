@@ -266,6 +266,7 @@ try {
             if ($apiDigest -and ($apiDigest -match '^sha256:([0-9A-Fa-f]{64})$')) {
                 $digestHash = $Matches[1].ToLowerInvariant()
                 if ($digestHash -cne $actual) {
+                    $shaStatus = "FAIL (API digest mismatch)"
                     $failures += "GitHub API digest mismatch for ${binary}: API $digestHash, downloaded $actual"
                 }
             }

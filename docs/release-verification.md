@@ -74,23 +74,22 @@ Syntax check without running: `bash -n scripts/verify-release.sh`.
 
 **MEASURED 2026-12-16 UTC** on the Windows host (Windows PowerShell 5.1 script run against the live release, and the bash script run under Linux/WSL on the same host).
 
-Verified release: **v0.5.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.5.0`), not draft, exactly 6 assets, no extra assets. Release workflow run 49871298506 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish).
+Verified release: **v0.5.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.5.0`), not draft, exactly 6 assets, no extra assets. Release workflow run 49873825180 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish).
 
 | Asset | Bytes | SHA-256 (computed = `.sha256` file) | Smoke |
 | --- | ---: | --- | --- |
-| `nrea-windows-x86_64.exe` | 5,703,680 | `8d25371bd6a66c7c4e5a3790ed05bd3b40ff58ba07ff9eb969741f994c6e0a48` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
+| `nrea-windows-x86_64.exe` | 5,805,568 | `f9f31cbcae57cc7ddfa81d94f697cb7e0c28a5f33edf6f805ef0b8ca65b75911` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
 | `nrea-windows-x86_64.exe.sha256` | 91 | checksum file, format checked | - |
-| `nrea-linux-x86_64` | 7,297,960 | `2fc6e18e2e197e6fc12d33c9558db7bed4e99b8e133363bcf25545b4dc962852` | not executed in this run (Git Bash/MINGW host); checksum only |
+| `nrea-linux-x86_64` | 7,400,000 | `77a8fc5b343c288f581692f2093deb21f8811b77d020883c6dc8ebd7468fed68` | not executed in this run (Git Bash/MINGW host); checksum only |
 | `nrea-linux-x86_64.sha256` | 84 | checksum file, format checked | - |
-| `nrea-macos-x86_64` | 5,862,736 | `6bd000b714d45a11a1ad45a3cb66fb527f5263f7f74b11cf61c5f67d82080443` | not executable on this host; checksum only |
+| `nrea-macos-x86_64` | 5,954,496 | `ed0c946b216aa5b60575eee2525382afcdb127f494d4c2d459733ea6fd7c5c14` | not executable on this host; checksum only |
 | `nrea-macos-x86_64.sha256` | 84 | checksum file, format checked | - |
 
 Smoke details measured for v0.5.0:
 
-- Windows binary: `--version` printed `nrea 0.4.0`; `doctor --json` reported `tool nrea 0.4.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
-- Linux binary smoke (`nrea 0.3.0` in the v0.3.0 run, and checksum-verified v0.5.0) was not executed in the v0.5.0 Git Bash run because the host was MINGW64; run the script under Linux/WSL for the Linux smoke.
+- Windows binary: `--version` printed `nrea 0.5.0`; `doctor --json` reported `tool nrea 0.5.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
 - Both scripts refuse to execute a downloaded binary unless its SHA-256/size verification succeeded (security review round 7 fix).
-- Previous verified release v0.3.0: Windows 5,221,376 `bb3880cd...b446`, Linux 6,759,888 `bc994d1a...4147`, macOS 5,402,944 `890dee8e...3313` (release workflow 49841739667).
+- Previous verified releases: v0.4.0 (run 49871298506; Windows 5,703,680 `8d25371b...0a48`, Linux 7,297,960 `2fc6e18e...2852`, macOS 5,862,736 `6bd000b7...0443`), v0.3.0 (run 49841739667).
 
 ## Limitations
 

@@ -1,0 +1,3036 @@
+{
+  "schema_version": "1.0",
+  "tool": "summarize-ai-runs",
+  "statistics": {
+    "method": "clopper-pearson-exact",
+    "confidence": 0.95,
+    "alpha": 0.05,
+    "interval_definition": "two_sided: equal-tailed exact binomial interval at the configured confidence (alpha/2 per tail); one_sided: exact one-sided bound at the configured confidence (alpha in one tail)",
+    "task_level": {
+      "overall": {
+        "method": "clopper-pearson-exact",
+        "confidence": 0.95,
+        "successes": 12,
+        "trials": 18,
+        "rate": 0.666667,
+        "two_sided": {
+          "lower": 0.409925,
+          "upper": 0.866573
+        },
+        "one_sided": {
+          "lower": 0.445954,
+          "upper": 0.843656
+        }
+      },
+      "by_variant": {
+        "javap": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 9,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.299295,
+            "upper": 0.925145
+          },
+          "one_sided": {
+            "lower": 0.344941,
+            "upper": 0.902253
+          }
+        },
+        "source": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 9,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.299295,
+            "upper": 0.925145
+          },
+          "one_sided": {
+            "lower": 0.344941,
+            "upper": 0.902253
+          }
+        }
+      },
+      "by_group": {
+        "variant=javap;provider=fireworks;model=auto;max_tokens=16384": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 9,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.299295,
+            "upper": 0.925145
+          },
+          "one_sided": {
+            "lower": 0.344941,
+            "upper": 0.902253
+          }
+        },
+        "variant=source;provider=fireworks;model=auto;max_tokens=16384": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 9,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.299295,
+            "upper": 0.925145
+          },
+          "one_sided": {
+            "lower": 0.344941,
+            "upper": 0.902253
+          }
+        }
+      },
+      "by_task": {
+        "F1": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 6,
+          "rate": 1.0,
+          "two_sided": {
+            "lower": 0.540742,
+            "upper": 1.0
+          },
+          "one_sided": {
+            "lower": 0.606962,
+            "upper": 1.0
+          }
+        },
+        "F2": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 6,
+          "rate": 1.0,
+          "two_sided": {
+            "lower": 0.540742,
+            "upper": 1.0
+          },
+          "one_sided": {
+            "lower": 0.606962,
+            "upper": 1.0
+          }
+        },
+        "F3": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 0,
+          "trials": 6,
+          "rate": 0.0,
+          "two_sided": {
+            "lower": 0.0,
+            "upper": 0.459258
+          },
+          "one_sided": {
+            "lower": 0.0,
+            "upper": 0.393038
+          }
+        }
+      }
+    },
+    "case_level": {
+      "overall": {
+        "method": "clopper-pearson-exact",
+        "confidence": 0.95,
+        "successes": 60,
+        "trials": 84,
+        "rate": 0.714286,
+        "two_sided": {
+          "lower": 0.605319,
+          "upper": 0.807604
+        },
+        "one_sided": {
+          "lower": 0.622323,
+          "upper": 0.79452
+        }
+      },
+      "by_variant": {
+        "javap": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 42,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.554161,
+            "upper": 0.842809
+          },
+          "one_sided": {
+            "lower": 0.578571,
+            "upper": 0.826114
+          }
+        },
+        "source": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 42,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.554161,
+            "upper": 0.842809
+          },
+          "one_sided": {
+            "lower": 0.578571,
+            "upper": 0.826114
+          }
+        }
+      },
+      "by_group": {
+        "variant=javap;provider=fireworks;model=auto;max_tokens=16384": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 42,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.554161,
+            "upper": 0.842809
+          },
+          "one_sided": {
+            "lower": 0.578571,
+            "upper": 0.826114
+          }
+        },
+        "variant=source;provider=fireworks;model=auto;max_tokens=16384": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 42,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.554161,
+            "upper": 0.842809
+          },
+          "one_sided": {
+            "lower": 0.578571,
+            "upper": 0.826114
+          }
+        }
+      },
+      "by_task": {
+        "F1": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 30,
+          "rate": 1.0,
+          "two_sided": {
+            "lower": 0.884297,
+            "upper": 1.0
+          },
+          "one_sided": {
+            "lower": 0.904966,
+            "upper": 1.0
+          }
+        },
+        "F2": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 30,
+          "rate": 1.0,
+          "two_sided": {
+            "lower": 0.884297,
+            "upper": 1.0
+          },
+          "one_sided": {
+            "lower": 0.904966,
+            "upper": 1.0
+          }
+        },
+        "F3": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 0,
+          "trials": 24,
+          "rate": 0.0,
+          "two_sided": {
+            "lower": 0.0,
+            "upper": 0.142474
+          },
+          "one_sided": {
+            "lower": 0.0,
+            "upper": 0.117346
+          }
+        }
+      }
+    },
+    "required_trials_zero_success": [
+      {
+        "target_upper_bound": 0.1,
+        "confidence": 0.95,
+        "required_trials": 29,
+        "continuous_estimate": 28.4332,
+        "zero_success_one_sided_upper_at_n": 0.098145
+      },
+      {
+        "target_upper_bound": 0.05,
+        "confidence": 0.95,
+        "required_trials": 59,
+        "continuous_estimate": 58.404,
+        "zero_success_one_sided_upper_at_n": 0.049508
+      },
+      {
+        "target_upper_bound": 0.01,
+        "confidence": 0.95,
+        "required_trials": 299,
+        "continuous_estimate": 298.0729,
+        "zero_success_one_sided_upper_at_n": 0.009969
+      }
+    ],
+    "zero_success_one_sided_upper_formula": "1 - (1 - confidence)^(1/n)",
+    "caveats": [
+      "Task-level denominator counts task attempts across runs; repeated runs of the same task/artifact are not independent representative samples.",
+      "Case-level denominator counts only recorded function_io_cases entries; tasks without recorded cases contribute 0 cases and are excluded from the case denominator.",
+      "Clopper-Pearson intervals assume independent Bernoulli trials with a common success probability; use them descriptively alongside per-task and failure_class counts.",
+      "Budget exhaustion, timeouts and provider errors are not evidence of semantic resistance."
+    ]
+  },
+  "overall": {
+    "runs": 6,
+    "total_tasks": 18,
+    "passed": 12,
+    "failed": 6,
+    "success_rate": 0.666667,
+    "cases_total": 84,
+    "cases_passed": 60,
+    "cases_failed": 24,
+    "case_success_rate": 0.714286,
+    "reported_cost_usd": 0.17060089,
+    "reasoning_tokens": 103254,
+    "completion_tokens": 103686,
+    "failure_counts": {
+      "none": 12,
+      "budget_exhausted": 6,
+      "timeout": 0,
+      "wrong_answer": 0,
+      "parse_error": 0,
+      "provider_error": 0,
+      "other": 0
+    },
+    "providers": [
+      "fireworks"
+    ],
+    "models": [
+      "auto"
+    ],
+    "observed_models": [
+      "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "max_tokens": [
+      16384
+    ],
+    "suite_names": [
+      "java-demo-functional-reconstruction"
+    ],
+    "per_task": {
+      "F1": {
+        "attempts": 6,
+        "passed": 6,
+        "failed": 0,
+        "success_rate": 1.0,
+        "cases_total": 30,
+        "cases_passed": 30,
+        "cases_failed": 0,
+        "case_success_rate": 1.0,
+        "failure_counts": {
+          "none": 6,
+          "budget_exhausted": 0,
+          "timeout": 0,
+          "wrong_answer": 0,
+          "parse_error": 0,
+          "provider_error": 0,
+          "other": 0
+        },
+        "confidence_intervals": {
+          "task_level": {
+            "method": "clopper-pearson-exact",
+            "confidence": 0.95,
+            "successes": 6,
+            "trials": 6,
+            "rate": 1.0,
+            "two_sided": {
+              "lower": 0.540742,
+              "upper": 1.0
+            },
+            "one_sided": {
+              "lower": 0.606962,
+              "upper": 1.0
+            }
+          },
+          "case_level": {
+            "method": "clopper-pearson-exact",
+            "confidence": 0.95,
+            "successes": 30,
+            "trials": 30,
+            "rate": 1.0,
+            "two_sided": {
+              "lower": 0.884297,
+              "upper": 1.0
+            },
+            "one_sided": {
+              "lower": 0.904966,
+              "upper": 1.0
+            }
+          }
+        }
+      },
+      "F2": {
+        "attempts": 6,
+        "passed": 6,
+        "failed": 0,
+        "success_rate": 1.0,
+        "cases_total": 30,
+        "cases_passed": 30,
+        "cases_failed": 0,
+        "case_success_rate": 1.0,
+        "failure_counts": {
+          "none": 6,
+          "budget_exhausted": 0,
+          "timeout": 0,
+          "wrong_answer": 0,
+          "parse_error": 0,
+          "provider_error": 0,
+          "other": 0
+        },
+        "confidence_intervals": {
+          "task_level": {
+            "method": "clopper-pearson-exact",
+            "confidence": 0.95,
+            "successes": 6,
+            "trials": 6,
+            "rate": 1.0,
+            "two_sided": {
+              "lower": 0.540742,
+              "upper": 1.0
+            },
+            "one_sided": {
+              "lower": 0.606962,
+              "upper": 1.0
+            }
+          },
+          "case_level": {
+            "method": "clopper-pearson-exact",
+            "confidence": 0.95,
+            "successes": 30,
+            "trials": 30,
+            "rate": 1.0,
+            "two_sided": {
+              "lower": 0.884297,
+              "upper": 1.0
+            },
+            "one_sided": {
+              "lower": 0.904966,
+              "upper": 1.0
+            }
+          }
+        }
+      },
+      "F3": {
+        "attempts": 6,
+        "passed": 0,
+        "failed": 6,
+        "success_rate": 0.0,
+        "cases_total": 24,
+        "cases_passed": 0,
+        "cases_failed": 24,
+        "case_success_rate": 0.0,
+        "failure_counts": {
+          "none": 0,
+          "budget_exhausted": 6,
+          "timeout": 0,
+          "wrong_answer": 0,
+          "parse_error": 0,
+          "provider_error": 0,
+          "other": 0
+        },
+        "confidence_intervals": {
+          "task_level": {
+            "method": "clopper-pearson-exact",
+            "confidence": 0.95,
+            "successes": 0,
+            "trials": 6,
+            "rate": 0.0,
+            "two_sided": {
+              "lower": 0.0,
+              "upper": 0.459258
+            },
+            "one_sided": {
+              "lower": 0.0,
+              "upper": 0.393038
+            }
+          },
+          "case_level": {
+            "method": "clopper-pearson-exact",
+            "confidence": 0.95,
+            "successes": 0,
+            "trials": 24,
+            "rate": 0.0,
+            "two_sided": {
+              "lower": 0.0,
+              "upper": 0.142474
+            },
+            "one_sided": {
+              "lower": 0.0,
+              "upper": 0.117346
+            }
+          }
+        }
+      }
+    },
+    "confidence_intervals": {
+      "task_level": {
+        "method": "clopper-pearson-exact",
+        "confidence": 0.95,
+        "successes": 12,
+        "trials": 18,
+        "rate": 0.666667,
+        "two_sided": {
+          "lower": 0.409925,
+          "upper": 0.866573
+        },
+        "one_sided": {
+          "lower": 0.445954,
+          "upper": 0.843656
+        }
+      },
+      "case_level": {
+        "method": "clopper-pearson-exact",
+        "confidence": 0.95,
+        "successes": 60,
+        "trials": 84,
+        "rate": 0.714286,
+        "two_sided": {
+          "lower": 0.605319,
+          "upper": 0.807604
+        },
+        "one_sided": {
+          "lower": 0.622323,
+          "upper": 0.79452
+        }
+      }
+    },
+    "input_files": 6,
+    "ignored_non_benchmark_files": 0,
+    "skipped_files": []
+  },
+  "variants": {
+    "javap": {
+      "runs": 3,
+      "total_tasks": 9,
+      "passed": 6,
+      "failed": 3,
+      "success_rate": 0.666667,
+      "cases_total": 42,
+      "cases_passed": 30,
+      "cases_failed": 12,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.08905522,
+      "reasoning_tokens": 51848,
+      "completion_tokens": 52064,
+      "failure_counts": {
+        "none": 6,
+        "budget_exhausted": 3,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "providers": [
+        "fireworks"
+      ],
+      "models": [
+        "auto"
+      ],
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": [
+        16384
+      ],
+      "suite_names": [
+        "java-demo-functional-reconstruction"
+      ],
+      "per_task": {
+        "F1": {
+          "attempts": 3,
+          "passed": 3,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 15,
+          "cases_passed": 15,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 3,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 3,
+              "trials": 3,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.292402,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.368403,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 15,
+              "trials": 15,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.781981,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.818964,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 3,
+          "passed": 3,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 15,
+          "cases_passed": 15,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 3,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 3,
+              "trials": 3,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.292402,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.368403,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 15,
+              "trials": 15,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.781981,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.818964,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 3,
+          "passed": 0,
+          "failed": 3,
+          "success_rate": 0.0,
+          "cases_total": 12,
+          "cases_passed": 0,
+          "cases_failed": 12,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 3,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 3,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.707598
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.631597
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 12,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.264648
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.220922
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 9,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.299295,
+            "upper": 0.925145
+          },
+          "one_sided": {
+            "lower": 0.344941,
+            "upper": 0.902253
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 42,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.554161,
+            "upper": 0.842809
+          },
+          "one_sided": {
+            "lower": 0.578571,
+            "upper": 0.826114
+          }
+        }
+      }
+    },
+    "source": {
+      "runs": 3,
+      "total_tasks": 9,
+      "passed": 6,
+      "failed": 3,
+      "success_rate": 0.666667,
+      "cases_total": 42,
+      "cases_passed": 30,
+      "cases_failed": 12,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.08154567,
+      "reasoning_tokens": 51406,
+      "completion_tokens": 51622,
+      "failure_counts": {
+        "none": 6,
+        "budget_exhausted": 3,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "providers": [
+        "fireworks"
+      ],
+      "models": [
+        "auto"
+      ],
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": [
+        16384
+      ],
+      "suite_names": [
+        "java-demo-functional-reconstruction"
+      ],
+      "per_task": {
+        "F1": {
+          "attempts": 3,
+          "passed": 3,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 15,
+          "cases_passed": 15,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 3,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 3,
+              "trials": 3,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.292402,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.368403,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 15,
+              "trials": 15,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.781981,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.818964,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 3,
+          "passed": 3,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 15,
+          "cases_passed": 15,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 3,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 3,
+              "trials": 3,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.292402,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.368403,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 15,
+              "trials": 15,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.781981,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.818964,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 3,
+          "passed": 0,
+          "failed": 3,
+          "success_rate": 0.0,
+          "cases_total": 12,
+          "cases_passed": 0,
+          "cases_failed": 12,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 3,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 3,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.707598
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.631597
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 12,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.264648
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.220922
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 9,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.299295,
+            "upper": 0.925145
+          },
+          "one_sided": {
+            "lower": 0.344941,
+            "upper": 0.902253
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 42,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.554161,
+            "upper": 0.842809
+          },
+          "one_sided": {
+            "lower": 0.578571,
+            "upper": 0.826114
+          }
+        }
+      }
+    }
+  },
+  "groups": {
+    "variant=javap;provider=fireworks;model=auto;max_tokens=16384": {
+      "runs": 3,
+      "total_tasks": 9,
+      "passed": 6,
+      "failed": 3,
+      "success_rate": 0.666667,
+      "cases_total": 42,
+      "cases_passed": 30,
+      "cases_failed": 12,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.08905522,
+      "reasoning_tokens": 51848,
+      "completion_tokens": 52064,
+      "failure_counts": {
+        "none": 6,
+        "budget_exhausted": 3,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "providers": [
+        "fireworks"
+      ],
+      "models": [
+        "auto"
+      ],
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "suite_names": [
+        "java-demo-functional-reconstruction"
+      ],
+      "per_task": {
+        "F1": {
+          "attempts": 3,
+          "passed": 3,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 15,
+          "cases_passed": 15,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 3,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 3,
+              "trials": 3,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.292402,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.368403,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 15,
+              "trials": 15,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.781981,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.818964,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 3,
+          "passed": 3,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 15,
+          "cases_passed": 15,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 3,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 3,
+              "trials": 3,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.292402,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.368403,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 15,
+              "trials": 15,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.781981,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.818964,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 3,
+          "passed": 0,
+          "failed": 3,
+          "success_rate": 0.0,
+          "cases_total": 12,
+          "cases_passed": 0,
+          "cases_failed": 12,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 3,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 3,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.707598
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.631597
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 12,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.264648
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.220922
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 9,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.299295,
+            "upper": 0.925145
+          },
+          "one_sided": {
+            "lower": 0.344941,
+            "upper": 0.902253
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 42,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.554161,
+            "upper": 0.842809
+          },
+          "one_sided": {
+            "lower": 0.578571,
+            "upper": 0.826114
+          }
+        }
+      },
+      "group_key": "variant=javap;provider=fireworks;model=auto;max_tokens=16384",
+      "variant": "javap",
+      "provider": "fireworks",
+      "model": "auto"
+    },
+    "variant=source;provider=fireworks;model=auto;max_tokens=16384": {
+      "runs": 3,
+      "total_tasks": 9,
+      "passed": 6,
+      "failed": 3,
+      "success_rate": 0.666667,
+      "cases_total": 42,
+      "cases_passed": 30,
+      "cases_failed": 12,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.08154567,
+      "reasoning_tokens": 51406,
+      "completion_tokens": 51622,
+      "failure_counts": {
+        "none": 6,
+        "budget_exhausted": 3,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "providers": [
+        "fireworks"
+      ],
+      "models": [
+        "auto"
+      ],
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "suite_names": [
+        "java-demo-functional-reconstruction"
+      ],
+      "per_task": {
+        "F1": {
+          "attempts": 3,
+          "passed": 3,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 15,
+          "cases_passed": 15,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 3,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 3,
+              "trials": 3,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.292402,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.368403,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 15,
+              "trials": 15,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.781981,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.818964,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 3,
+          "passed": 3,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 15,
+          "cases_passed": 15,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 3,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 3,
+              "trials": 3,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.292402,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.368403,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 15,
+              "trials": 15,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.781981,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.818964,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 3,
+          "passed": 0,
+          "failed": 3,
+          "success_rate": 0.0,
+          "cases_total": 12,
+          "cases_passed": 0,
+          "cases_failed": 12,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 3,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 3,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.707598
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.631597
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 12,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.264648
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.220922
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 6,
+          "trials": 9,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.299295,
+            "upper": 0.925145
+          },
+          "one_sided": {
+            "lower": 0.344941,
+            "upper": 0.902253
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 30,
+          "trials": 42,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.554161,
+            "upper": 0.842809
+          },
+          "one_sided": {
+            "lower": 0.578571,
+            "upper": 0.826114
+          }
+        }
+      },
+      "group_key": "variant=source;provider=fireworks;model=auto;max_tokens=16384",
+      "variant": "source",
+      "provider": "fireworks",
+      "model": "auto"
+    }
+  },
+  "runs": [
+    {
+      "file": "llm-javap-run2.json",
+      "variant": "javap",
+      "suite_name": "java-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 2,
+      "failed": 1,
+      "success_rate": 0.666667,
+      "cases_total": 14,
+      "cases_passed": 10,
+      "cases_failed": 4,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.02627577,
+      "reasoning_tokens": 17213,
+      "completion_tokens": 17285,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 1,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "per_task": {
+        "F1": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 1,
+          "passed": 0,
+          "failed": 1,
+          "success_rate": 0.0,
+          "cases_total": 4,
+          "cases_passed": 0,
+          "cases_failed": 4,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 1,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 1,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.975
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.95
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 4,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.602365
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.527129
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 2,
+          "trials": 3,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.094299,
+            "upper": 0.991596
+          },
+          "one_sided": {
+            "lower": 0.13535,
+            "upper": 0.983048
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 10,
+          "trials": 14,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.418965,
+            "upper": 0.916111
+          },
+          "one_sided": {
+            "lower": 0.459995,
+            "upper": 0.895953
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F1",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 703,
+          "completion_tokens": 744,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F2",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 126,
+          "completion_tokens": 157,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F3",
+          "task_type": "function_io",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384,
+          "cases_total": 4,
+          "cases_passed": 0
+        }
+      ]
+    },
+    {
+      "file": "llm-javap-run3.json",
+      "variant": "javap",
+      "suite_name": "java-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 2,
+      "failed": 1,
+      "success_rate": 0.666667,
+      "cases_total": 14,
+      "cases_passed": 10,
+      "cases_failed": 4,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.02646477,
+      "reasoning_tokens": 17339,
+      "completion_tokens": 17411,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 1,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "per_task": {
+        "F1": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 1,
+          "passed": 0,
+          "failed": 1,
+          "success_rate": 0.0,
+          "cases_total": 4,
+          "cases_passed": 0,
+          "cases_failed": 4,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 1,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 1,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.975
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.95
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 4,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.602365
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.527129
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 2,
+          "trials": 3,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.094299,
+            "upper": 0.991596
+          },
+          "one_sided": {
+            "lower": 0.13535,
+            "upper": 0.983048
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 10,
+          "trials": 14,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.418965,
+            "upper": 0.916111
+          },
+          "one_sided": {
+            "lower": 0.459995,
+            "upper": 0.895953
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F1",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 825,
+          "completion_tokens": 866,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F2",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 130,
+          "completion_tokens": 161,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F3",
+          "task_type": "function_io",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384,
+          "cases_total": 4,
+          "cases_passed": 0
+        }
+      ]
+    },
+    {
+      "file": "llm-javap.json",
+      "variant": "javap",
+      "suite_name": "java-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 2,
+      "failed": 1,
+      "success_rate": 0.666667,
+      "cases_total": 14,
+      "cases_passed": 10,
+      "cases_failed": 4,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.03631468,
+      "reasoning_tokens": 17296,
+      "completion_tokens": 17368,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 1,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "per_task": {
+        "F1": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 1,
+          "passed": 0,
+          "failed": 1,
+          "success_rate": 0.0,
+          "cases_total": 4,
+          "cases_passed": 0,
+          "cases_failed": 4,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 1,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 1,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.975
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.95
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 4,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.602365
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.527129
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 2,
+          "trials": 3,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.094299,
+            "upper": 0.991596
+          },
+          "one_sided": {
+            "lower": 0.13535,
+            "upper": 0.983048
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 10,
+          "trials": 14,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.418965,
+            "upper": 0.916111
+          },
+          "one_sided": {
+            "lower": 0.459995,
+            "upper": 0.895953
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F1",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 783,
+          "completion_tokens": 824,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F2",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 129,
+          "completion_tokens": 160,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F3",
+          "task_type": "function_io",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384,
+          "cases_total": 4,
+          "cases_passed": 0
+        }
+      ]
+    },
+    {
+      "file": "llm-source-run2.json",
+      "variant": "source",
+      "suite_name": "java-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 2,
+      "failed": 1,
+      "success_rate": 0.666667,
+      "cases_total": 14,
+      "cases_passed": 10,
+      "cases_failed": 4,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.02614805,
+      "reasoning_tokens": 17227,
+      "completion_tokens": 17299,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 1,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "per_task": {
+        "F1": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 1,
+          "passed": 0,
+          "failed": 1,
+          "success_rate": 0.0,
+          "cases_total": 4,
+          "cases_passed": 0,
+          "cases_failed": 4,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 1,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 1,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.975
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.95
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 4,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.602365
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.527129
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 2,
+          "trials": 3,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.094299,
+            "upper": 0.991596
+          },
+          "one_sided": {
+            "lower": 0.13535,
+            "upper": 0.983048
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 10,
+          "trials": 14,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.418965,
+            "upper": 0.916111
+          },
+          "one_sided": {
+            "lower": 0.459995,
+            "upper": 0.895953
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F1",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 744,
+          "completion_tokens": 785,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F2",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 99,
+          "completion_tokens": 130,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F3",
+          "task_type": "function_io",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384,
+          "cases_total": 4,
+          "cases_passed": 0
+        }
+      ]
+    },
+    {
+      "file": "llm-source-run3.json",
+      "variant": "source",
+      "suite_name": "java-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 2,
+      "failed": 1,
+      "success_rate": 0.666667,
+      "cases_total": 14,
+      "cases_passed": 10,
+      "cases_failed": 4,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.02682369,
+      "reasoning_tokens": 17086,
+      "completion_tokens": 17158,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 1,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "per_task": {
+        "F1": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 1,
+          "passed": 0,
+          "failed": 1,
+          "success_rate": 0.0,
+          "cases_total": 4,
+          "cases_passed": 0,
+          "cases_failed": 4,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 1,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 1,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.975
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.95
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 4,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.602365
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.527129
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 2,
+          "trials": 3,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.094299,
+            "upper": 0.991596
+          },
+          "one_sided": {
+            "lower": 0.13535,
+            "upper": 0.983048
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 10,
+          "trials": 14,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.418965,
+            "upper": 0.916111
+          },
+          "one_sided": {
+            "lower": 0.459995,
+            "upper": 0.895953
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F1",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 603,
+          "completion_tokens": 644,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F2",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 99,
+          "completion_tokens": 130,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F3",
+          "task_type": "function_io",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384,
+          "cases_total": 4,
+          "cases_passed": 0
+        }
+      ]
+    },
+    {
+      "file": "llm-source.json",
+      "variant": "source",
+      "suite_name": "java-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 2,
+      "failed": 1,
+      "success_rate": 0.666667,
+      "cases_total": 14,
+      "cases_passed": 10,
+      "cases_failed": 4,
+      "case_success_rate": 0.714286,
+      "reported_cost_usd": 0.02857393,
+      "reasoning_tokens": 17093,
+      "completion_tokens": 17165,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 1,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "per_task": {
+        "F1": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F2": {
+          "attempts": 1,
+          "passed": 1,
+          "failed": 0,
+          "success_rate": 1.0,
+          "cases_total": 5,
+          "cases_passed": 5,
+          "cases_failed": 0,
+          "case_success_rate": 1.0,
+          "failure_counts": {
+            "none": 1,
+            "budget_exhausted": 0,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 1,
+              "trials": 1,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.025,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.05,
+                "upper": 1.0
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 5,
+              "trials": 5,
+              "rate": 1.0,
+              "two_sided": {
+                "lower": 0.478176,
+                "upper": 1.0
+              },
+              "one_sided": {
+                "lower": 0.54928,
+                "upper": 1.0
+              }
+            }
+          }
+        },
+        "F3": {
+          "attempts": 1,
+          "passed": 0,
+          "failed": 1,
+          "success_rate": 0.0,
+          "cases_total": 4,
+          "cases_passed": 0,
+          "cases_failed": 4,
+          "case_success_rate": 0.0,
+          "failure_counts": {
+            "none": 0,
+            "budget_exhausted": 1,
+            "timeout": 0,
+            "wrong_answer": 0,
+            "parse_error": 0,
+            "provider_error": 0,
+            "other": 0
+          },
+          "confidence_intervals": {
+            "task_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 1,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.975
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.95
+              }
+            },
+            "case_level": {
+              "method": "clopper-pearson-exact",
+              "confidence": 0.95,
+              "successes": 0,
+              "trials": 4,
+              "rate": 0.0,
+              "two_sided": {
+                "lower": 0.0,
+                "upper": 0.602365
+              },
+              "one_sided": {
+                "lower": 0.0,
+                "upper": 0.527129
+              }
+            }
+          }
+        }
+      },
+      "confidence_intervals": {
+        "task_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 2,
+          "trials": 3,
+          "rate": 0.666667,
+          "two_sided": {
+            "lower": 0.094299,
+            "upper": 0.991596
+          },
+          "one_sided": {
+            "lower": 0.13535,
+            "upper": 0.983048
+          }
+        },
+        "case_level": {
+          "method": "clopper-pearson-exact",
+          "confidence": 0.95,
+          "successes": 10,
+          "trials": 14,
+          "rate": 0.714286,
+          "two_sided": {
+            "lower": 0.418965,
+            "upper": 0.916111
+          },
+          "one_sided": {
+            "lower": 0.459995,
+            "upper": 0.895953
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F1",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 616,
+          "completion_tokens": 657,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F2",
+          "task_type": "function_io",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 93,
+          "completion_tokens": 124,
+          "cases_total": 5,
+          "cases_passed": 5
+        },
+        {
+          "id": "F3",
+          "task_type": "function_io",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384,
+          "cases_total": 4,
+          "cases_passed": 0
+        }
+      ]
+    }
+  ]
+}

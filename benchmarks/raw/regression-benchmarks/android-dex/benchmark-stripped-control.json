@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.5.0"
+  },
+  "generated_utc": "2026-12-16T18:40:37Z",
+  "artifact_label": "android-control",
+  "artifact_files": 1,
+  "artifact_bytes": 823,
+  "artifact_sha256": "f9738290787a6fa50413f454907fa4085d5a338e1d46090f2e05b85a01334726",
+  "functional": {
+    "command": "node scan-apk.mjs clean-control.apk --json bench-report-stripped-control.json --fail-on none",
+    "runs": 10,
+    "passed": 10,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      107,
+      109,
+      106,
+      108,
+      112,
+      109,
+      126,
+      122,
+      139,
+      155
+    ],
+    "min_ms": 106,
+    "median_ms": 112,
+    "max_ms": 155,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 106.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 56120,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

@@ -5,7 +5,7 @@
 - Planning policy: `standard` — Balanced: staged removal/archival with nrea protect, hardening guidance, server-side isolation, manifest verification, and functional benchmark.
 - Platform: `native` (detected `native`, source `auto`; signals: `rule:NREA-NATIVE-001`, `rule:NREA-NATIVE-002`, `rule:NREA-NATIVE-004`, `path:ext:native-binary`)
 - Risk level: **high**
-- Planner: `nrea-plan 0.3.0` (advisory only; nothing is executed or modified)
+- Planner: `nrea-plan 0.5.0` (advisory only; nothing is executed or modified)
 
 ## Summary
 
@@ -92,17 +92,17 @@ gcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flt
 gcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed -o <binary> <source>
 ```
 
-### P1 — build-config — Rebuild native binaries stripped and without debug metadata (`ACT-74b0b2e6160a`)
+### P1 — build-config — Rebuild native binaries stripped and without debug metadata (`ACT-e584bc10b06d`)
 
 - Targets: `.`, `linux/native-audit-debug.elf`, `linux/native-audit-debuglink.elf`, `linux/native-audit-symbols.elf`, `win/native-audit-debug.exe`
 - Rules: `NREA-INT-001`, `NREA-NATIVE-001`, `NREA-NATIVE-002`, `NREA-NATIVE-004`
 - Reversible: yes; automated by NREA: no
-- Rationale: NREA only audits PE/ELF debug metadata read-only and never rewrites native binaries. Rebuild with stripped symbols (for example the verified GCC flags in docs/native-hardening.md), remove loose .pdb/.debug files, and keep secrets and authoritative logic server-side. Mach-O parsing is not supported.
+- Rationale: NREA audits PE/ELF/Mach-O metadata read-only (debug sections, symbols, PE export-directory names and ELF .dynsym defined exports) and never rewrites native binaries. Rebuild with stripped symbols (for example the verified GCC flags in docs/native-hardening.md), export only reviewed public API (PE .def/__declspec(dllexport); ELF -fvisibility=hidden), remove loose .pdb/.debug files, and keep secrets and authoritative logic server-side. Exported-symbol findings are Low advisories, not secrets; Mach-O exports trie parsing is not supported.
 - Snippet:
 
 ```text
 gcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed -o <binary> <source>
-# Windows/MSVC: rebuild Release without debug symbols and do not ship .pdb files.
+# Windows/MSVC: rebuild Release without debug symbols, export only reviewed public API, and do not ship .pdb files.
 ```
 
 ### P1 — verify — Verify staged release manifest and signatures (`ACT-2415f36dff4a`)
@@ -137,9 +137,10 @@ gcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flt
 - **.NET hardening (nrea harden dotnet-obfuscar)** (`supported`): Transforms managed assemblies in a staged copy using external Obfuscar; requires Obfuscar on PATH or --tool-dir. Incompatible with single-file publish.
 - **Deterministic manifest, Ed25519 signing, and verification** (`supported`): nrea protect writes and optionally signs nrea-manifest.json; nrea verify checks file hashes and signature validity, with trust only when a trusted public key is supplied.
 - **Functional compatibility and benchmark (nrea benchmark)** (`supported`): Runs a caller-provided smoke-test command and measures size, timing, and peak memory on the staged output.
+- **Asset encryption at rest and key rotation (nrea assets)** (`supported`): nrea assets keygen/encrypt/decrypt/rotate use AES-256-GCM chunked streaming, keyring decryption (--keyring, up to 64 keys), and copy-then-swap re-encryption without a plaintext temporary file; nrea assets manifest/verify cover asset integrity and optional Ed25519 signatures. At-rest protection only: decrypted client assets remain extractable at runtime, and rotation does not revoke the old key.
 - **Server-side isolation guidance** (`supported`): Reference demo and docs in fixtures/server-isolation-demo/ and docs/server-isolation.md; moving logic or secrets to a server is a product/architecture change not automated by NREA.
-- **Native PE/ELF debug metadata auditing** (`experimental`): Built-in bounded PE/ELF metadata auditing; no disassembly, Mach-O parsing, or binary rewriting.
-- **Native binary and archive rewriting** (`unsupported`): NREA never rewrites native binaries or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK); rebuild them with the platform toolchain.
+- **Native PE/ELF/Mach-O metadata auditing** (`experimental`): Built-in bounded PE/ELF/Mach-O metadata auditing, including PE export-directory names (NREA-NATIVE-006) and ELF .dynsym defined exports (NREA-NATIVE-007) as Low advisories; no disassembly, Mach-O exports trie parsing, or binary rewriting.
+- **Native binary, fuse, DEX, and archive rewriting** (`unsupported`): NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain.
 - **Runtime anti-debug, anti-tamper, or absolute client protection** (`unsupported`): NREA provides exposure reduction and tamper evidence only; client-side protection cannot make software impossible to analyze.
 
 ## Limitations
@@ -151,7 +152,7 @@ gcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flt
 - External hardening adapters require the corresponding tool on PATH or --tool-dir; missing tools fail explicitly and are never reported as clean.
 - Server-side isolation is an architecture/product change; the plan only points to docs/server-isolation.md and the reference demo.
 - NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.
-- Native auditing covers PE/ELF debug metadata only; Mach-O parsing is not supported and binaries are never rewritten.
+- Native auditing covers PE/ELF/Mach-O metadata only; exported-symbol findings are Low advisories, not secrets, Mach-O exports trie parsing is unsupported, and binaries are never rewritten.
 
 ## Next commands
 

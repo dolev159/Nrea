@@ -74,6 +74,12 @@ Official submission materials required:
         2026-12-16T15:53:39Z, annotated tag `9d77a1073ed098d30b212ba9949e3c975bc4c22d` → commit
         `0ea158ec71e8a2897fc2f492134d84897babd5b8`. Assets: the same three binaries + `.sha256`
         files. Release workflow run 49838076975: success.
+      - **v0.5.0** — https://github.com/dolev159/Nrea/releases/tag/v0.5.0, tag commit `da58ca3`
+        (cycle 8: Electron fuses, Android DEX, Unreal IoStore, Asset Vault keyring/rotation,
+        native exports, AI statistics), published 2026-12-16. Release workflow run 49873825180
+        succeeded; `ci` 49873379916 and `secret-scan` 49873379924 green on `da58ca3`. Assets:
+        three binaries + `.sha256`, verified with `scripts/verify-release.ps1` (Windows smoke
+        `nrea 0.5.0`; hashes in `docs/release-verification.md`).
       - **v0.4.0** — https://github.com/dolev159/Nrea/releases/tag/v0.4.0, tag commit `856ecdd`
         (cycles 6–7: native PE/ELF/Mach-O, Android/iOS/Python/Web auditing, chunked asset
         encryption, `nrea plan`, architecture analyzer, regression suite, security round 7 fixes),

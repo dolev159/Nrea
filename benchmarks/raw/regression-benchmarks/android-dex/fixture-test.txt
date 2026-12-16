@@ -1,0 +1,16 @@
+✔ committed APK exists, lists expected entries and every CRC-32 is valid (9.3321ms)
+✔ committed archive entry names are clean relative paths (2.5479ms)
+✔ committed binary AndroidManifest.xml parses as AXML (2.8809ms)
+✔ synthetic DEX buffers have valid header, magic, checksum and signature (3.6005ms)
+✔ debug DEX metadata is found and stripped DEX metadata is clean (1.1213ms)
+✔ archive bytes contain no local absolute paths (0.4213ms)
+✔ rebuilding apk-src reproduces the committed archive bytes (7.6168ms)
+✔ fixture release directory produces the expected adapter findings (31.7345ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 201.3443

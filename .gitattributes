@@ -1,1 +1,6 @@
 fixtures/web-demo/release/** text eol=lf
+fixtures/unreal-demo/release/Game/Content/Paks/*.ucas -text
+fixtures/unreal-demo/release/Game/Content/Paks/*.utoc -text
+fixtures/unreal-demo/release/Game/Content/Paks/*.pak -text
+fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch -text
+fixtures/electron-demo/resources/*.exe -text

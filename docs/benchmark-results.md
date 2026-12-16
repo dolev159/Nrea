@@ -350,6 +350,20 @@ integration tests. Raw `benchmarks/raw/godot-demo/`, docs `docs/godot-auditing.m
 tested with real Godot editor/export output; no PCK decryption/rewriting; `NREA-SEC-004` JSON-quoted
 key syntax gap noted in docs.
 
+### Unity AssetBundle (UnityFS) auditing (Experimental, MEASURED on synthetic fixture)
+
+`integrations/unity/scan-unityfs.mjs` (Node stdlib bounded header/blocks-info metadata parser;
+17 adapter + 7 fixture tests) on `fixtures/unity-demo/assetbundles` (6 synthetic UnityFS bundles,
+1,361 bytes total, deterministic rebuild): directory scan 6/6 bundles (2 complete, 4 partial/uninspected),
+7 findings (0 high, 3 medium, 4 info): `NREA-UNITYFS-001` unencrypted/uncompressed ×2,
+`NREA-UNITYFS-002` compressed/encrypted metadata ×4, `NREA-UNITYFS-004` ratio advisory ×1; exit 0 at
+`--fail-on high`, exit 1 at `--fail-on medium`. Single uncompressed bundle 1 medium; LZ4 variant 1
+info partial (`blocks-info-compressed`). Core `nrea scan` treats bundles as near-binary (1 low
+missing-manifest). Raw `benchmarks/raw/unity-demo-assetbundle/`, docs
+`docs/unity-assetbundle-auditing.md`. Honest: synthetic header/placeholder variants only; no real
+Unity build output, LZ4/LZMA decompression, encryption decryption or SerializedFile parsing; no
+rewriting; UnityFS encryption is not DRM.
+
 ### Native export metadata auditing (MEASURED)
 
 PE export directory (`NREA-NATIVE-006`, Low) and ELF `.dynsym` defined exports (`NREA-NATIVE-007`,
@@ -432,6 +446,20 @@ supported; IoStore versions 1–11 bounded metadata; frozen v9, legacy, encrypte
 AES-CTR and version 12 fail closed; compressed/encrypted entries reported uninspected. Raw
 `benchmarks/raw/unreal-demo/`, docs `docs/unreal-auditing.md`. Honest: not tested against real
 Unreal editor/runtime output; no decryption/signing verification or rewriting.
+
+### Java source vs `javap` bytecode functional reconstruction (MEASURED, Nexus Auto)
+
+`scripts/java-reconstruct-prep.py` builds sanitized analysis artifacts from `fixtures/java-demo`
+(`javap -p -c -l` over 3 classes → `javap.txt` 30,533 bytes/893 lines, SHA-256
+`2b8a65a8...631b`; source baseline 3 `.java` files) and a 3-task/14-case `function_io` suite
+(expected values verified against real `app.jar`, fixture self-test 17/17). Nexus Auto
+(`auto` observed `deepseek-v4p1-flash-1214-ultrafast`, 16k tokens, 3 runs each): source 2/3 tasks
+(10/14 cases) every run ($0.08154567); javap 2/3 tasks (10/14 cases) every run ($0.08905522);
+F1/F2 passed 6/6 attempts and 30/30 cases each; F3 (`licenseFingerprint`) was budget-exhausted
+(`finish_reason=length`) in all 6 attempts including the plain source baseline, so it is not a
+protection signal. Total cost $0.17060089. Raw `benchmarks/raw/java-reconstruction/`, docs
+`docs/java-reconstruction.md`. Honest: `javap` is not a full decompiler; no Java obfuscator/R8
+tested; single model route; small synthetic fixture.
 
 ### Statistical AI Shield reporting (MEASURED)
 

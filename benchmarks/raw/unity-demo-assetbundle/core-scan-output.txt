@@ -1,0 +1,2 @@
+scanned 8 files (17317 bytes) in 'assetbundles': 1 findings (critical 0, high 0, medium 0, low 1, info 0)
+WARNING: scan was incomplete; see completeness in the JSON report.

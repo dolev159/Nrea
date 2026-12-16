@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "0a192f7d83e94fc17059ea8c9a75aaa49770d865f99ee096fa5b6472e1f7f869",
+  "planner": {
+    "name": "nrea-plan",
+    "version": "0.5.0"
+  },
+  "source": {
+    "root_label": "baseline",
+    "report_schema_version": "1.0",
+    "report_profile": "standard",
+    "report_generated_utc": "2026-12-16T18:37:17Z"
+  },
+  "policy": {
+    "profile": "standard",
+    "description": "Balanced: staged removal/archival with nrea protect, hardening guidance, server-side isolation, manifest verification, and functional benchmark."
+  },
+  "platform": {
+    "selected": "native",
+    "detected": "native",
+    "source": "auto",
+    "signals": [
+      "rule:NREA-NATIVE-006",
+      "rule:NREA-NATIVE-007",
+      "path:ext:native-binary"
+    ]
+  },
+  "summary": {
+    "risk_level": "low",
+    "findings_total": 3,
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 3,
+      "info": 0,
+      "total": 3
+    },
+    "findings_by_rule": [
+      {
+        "rule_id": "NREA-INT-001",
+        "count": 1
+      },
+      {
+        "rule_id": "NREA-NATIVE-006",
+        "count": 1
+      },
+      {
+        "rule_id": "NREA-NATIVE-007",
+        "count": 1
+      }
+    ],
+    "actions_total": 6,
+    "actions_by_priority": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 6,
+      "P3": 0
+    },
+    "actions_by_category": [
+      {
+        "category": "build-config",
+        "count": 3
+      },
+      {
+        "category": "verify",
+        "count": 2
+      },
+      {
+        "category": "benchmark",
+        "count": 1
+      }
+    ],
+    "automated_actions": 3
+  },
+  "actions": [
+    {
+      "id": "ACT-af8010953304",
+      "priority": "P2",
+      "category": "build-config",
+      "title": "Rebuild native binaries stripped and without debug metadata",
+      "targets": [
+        ".",
+        "linux/native-exports-elf.so",
+        "win/native-exports-pe.dll"
+      ],
+      "rule_ids": [
+        "NREA-INT-001",
+        "NREA-NATIVE-006",
+        "NREA-NATIVE-007"
+      ],
+      "rationale": "NREA audits PE/ELF/Mach-O metadata read-only (debug sections, symbols, PE export-directory names and ELF .dynsym defined exports) and never rewrites native binaries. Rebuild with stripped symbols (for example the verified GCC flags in docs/native-hardening.md), export only reviewed public API (PE .def/__declspec(dllexport); ELF -fvisibility=hidden), remove loose .pdb/.debug files, and keep secrets and authoritative logic server-side. Exported-symbol findings are Low advisories, not secrets; Mach-O exports trie parsing is not supported.",
+      "command": null,
+      "snippet": "gcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed -o <binary> <source>\n# Windows/MSVC: rebuild Release without debug symbols, export only reviewed public API, and do not ship .pdb files.",
+      "reversible": true,
+      "automated_by_nrea": false
+    },
+    {
+      "id": "ACT-01918b904504",
+      "priority": "P2",
+      "category": "build-config",
+      "title": "Reduce exported native symbol surface (advisory)",
+      "targets": [
+        "linux/native-exports-elf.so"
+      ],
+      "rule_ids": [
+        "NREA-NATIVE-007"
+      ],
+      "rationale": "PE export-directory and ELF .dynsym findings are Low advisories: exported symbol names are often the intentional public API and are not secrets. Rebuild with only reviewed public exports (PE: module-definition .def or explicit __declspec(dllexport); ELF: -fvisibility=hidden with visibility(\"default\") only on public API), strip unneeded metadata, and keep authoritative logic server-side. NREA audits native metadata read-only and never rewrites binaries.",
+      "command": null,
+      "snippet": "# PE/MSVC: export only reviewed public API (__declspec(dllexport) or .def); avoid internal exports\n# ELF/GCC/Clang: hide non-public symbols and mark only public API visibility(\"default\")\ngcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed -o <lib> <source>",
+      "reversible": true,
+      "automated_by_nrea": false
+    },
+    {
+      "id": "ACT-bbebbd02531c",
+      "priority": "P2",
+      "category": "build-config",
+      "title": "Reduce exported native symbol surface (advisory)",
+      "targets": [
+        "win/native-exports-pe.dll"
+      ],
+      "rule_ids": [
+        "NREA-NATIVE-006"
+      ],
+      "rationale": "PE export-directory and ELF .dynsym findings are Low advisories: exported symbol names are often the intentional public API and are not secrets. Rebuild with only reviewed public exports (PE: module-definition .def or explicit __declspec(dllexport); ELF: -fvisibility=hidden with visibility(\"default\") only on public API), strip unneeded metadata, and keep authoritative logic server-side. NREA audits native metadata read-only and never rewrites binaries.",
+      "command": null,
+      "snippet": "# PE/MSVC: export only reviewed public API (__declspec(dllexport) or .def); avoid internal exports\n# ELF/GCC/Clang: hide non-public symbols and mark only public API visibility(\"default\")\ngcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed -o <lib> <source>",
+      "reversible": true,
+      "automated_by_nrea": false
+    },
+    {
+      "id": "ACT-2b4b4eb133b2",
+      "priority": "P2",
+      "category": "verify",
+      "title": "Generate and sign an integrity manifest",
+      "targets": [
+        "nrea-manifest.json"
+      ],
+      "rule_ids": [
+        "NREA-INT-001"
+      ],
+      "rationale": "No nrea-manifest.json was found at the release root. Stage the release with nrea protect to write a deterministic SHA-256 manifest; hardened policy signs it with Ed25519 and requires a trusted public key for verification.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-51c714b1ef31",
+      "priority": "P2",
+      "category": "verify",
+      "title": "Verify staged release manifest and signatures",
+      "targets": [
+        "nrea-manifest.json"
+      ],
+      "rule_ids": [],
+      "rationale": "Verify file hashes, missing/unexpected files, and signature trust on the staged output after protection. Supply a trusted --public-key to establish signature trust; validity alone is not trust.",
+      "command": "nrea verify <staged-dir>",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-0643f0760cac",
+      "priority": "P2",
+      "category": "benchmark",
+      "title": "Measure functional compatibility and timing on the staged release",
+      "targets": [
+        "<staged-dir>"
+      ],
+      "rule_ids": [],
+      "rationale": "Run a functional smoke test (for example a --self-test entry point) and measure size and timing on the staged output before shipping. Hardening and obfuscation can break runtime behavior.",
+      "command": "nrea benchmark <staged-dir> --command \"<self-test-command>\" --json <benchmark.json>",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in exposure scanner (nrea scan)",
+      "status": "supported",
+      "detail": "Produced the input findings. The planner only reads the scan report."
+    },
+    {
+      "id": "staged-protection",
+      "name": "Staged protection (nrea protect)",
+      "status": "supported",
+      "detail": "Copies runtime files to a new output, removes/archives exposure files, writes a deterministic SHA-256 manifest, and never modifies the source artifact."
+    },
+    {
+      "id": "executable-hardening-js",
+      "name": "JavaScript hardening (nrea harden js-terser / js-obfuscator)",
+      "status": "supported",
+      "detail": "Transforms JS runtime bundles in a staged copy using external Terser or javascript-obfuscator; requires the tool on PATH or --tool-dir. Raises reconstruction effort only."
+    },
+    {
+      "id": "executable-hardening-dotnet",
+      "name": ".NET hardening (nrea harden dotnet-obfuscar)",
+      "status": "supported",
+      "detail": "Transforms managed assemblies in a staged copy using external Obfuscar; requires Obfuscar on PATH or --tool-dir. Incompatible with single-file publish."
+    },
+    {
+      "id": "manifest-signing",
+      "name": "Deterministic manifest, Ed25519 signing, and verification",
+      "status": "supported",
+      "detail": "nrea protect writes and optionally signs nrea-manifest.json; nrea verify checks file hashes and signature validity, with trust only when a trusted public key is supplied."
+    },
+    {
+      "id": "functional-benchmark",
+      "name": "Functional compatibility and benchmark (nrea benchmark)",
+      "status": "supported",
+      "detail": "Runs a caller-provided smoke-test command and measures size, timing, and peak memory on the staged output."
+    },
+    {
+      "id": "asset-encryption-at-rest",
+      "name": "Asset encryption at rest and key rotation (nrea assets)",
+      "status": "supported",
+      "detail": "nrea assets keygen/encrypt/decrypt/rotate use AES-256-GCM chunked streaming, keyring decryption (--keyring, up to 64 keys), and copy-then-swap re-encryption without a plaintext temporary file; nrea assets manifest/verify cover asset integrity and optional Ed25519 signatures. At-rest protection only: decrypted client assets remain extractable at runtime, and rotation does not revoke the old key."
+    },
+    {
+      "id": "server-isolation",
+      "name": "Server-side isolation guidance",
+      "status": "supported",
+      "detail": "Reference demo and docs in fixtures/server-isolation-demo/ and docs/server-isolation.md; moving logic or secrets to a server is a product/architecture change not automated by NREA."
+    },
+    {
+      "id": "platform-auditing-native",
+      "name": "Native PE/ELF/Mach-O metadata auditing",
+      "status": "experimental",
+      "detail": "Built-in bounded PE/ELF/Mach-O metadata auditing, including PE export-directory names (NREA-NATIVE-006) and ELF .dynsym defined exports (NREA-NATIVE-007) as Low advisories; no disassembly, Mach-O exports trie parsing, or binary rewriting."
+    },
+    {
+      "id": "binary-and-archive-rewriting",
+      "name": "Native binary, fuse, DEX, and archive rewriting",
+      "status": "unsupported",
+      "detail": "NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain."
+    },
+    {
+      "id": "runtime-anti-tamper",
+      "name": "Runtime anti-debug, anti-tamper, or absolute client protection",
+      "status": "unsupported",
+      "detail": "NREA provides exposure reduction and tamper evidence only; client-side protection cannot make software impossible to analyze."
+    }
+  ],
+  "limitations": [
+    "This plan is advisory: nrea plan reads a scan report and never modifies, executes, or protects artifacts.",
+    "Actions marked automated_by_nrea require you to run the listed command; nrea plan executes no commands automatically.",
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior; keep secrets and authoritative business decisions server-side.",
+    "NREA does not rewrite native binaries, add packers, or virtualize code; stripping native debug symbols requires rebuilding with your compiler/linker.",
+    "External hardening adapters require the corresponding tool on PATH or --tool-dir; missing tools fail explicitly and are never reported as clean.",
+    "Server-side isolation is an architecture/product change; the plan only points to docs/server-isolation.md and the reference demo.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Native auditing covers PE/ELF/Mach-O metadata only; exported-symbol findings are Low advisories, not secrets, Mach-O exports trie parsing is unsupported, and binaries are never rewritten."
+  ],
+  "next_commands": [
+    "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+    "nrea protect <release-dir> --output <staged-dir> --profile standard",
+    "nrea verify <staged-dir>",
+    "nrea benchmark <staged-dir> --command \"<self-test-command>\" --json <benchmark.json>",
+    "nrea compare <release-dir> <staged-dir> --json <compare.json>"
+  ]
+}

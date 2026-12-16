@@ -1,0 +1,416 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-electron-fuse-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T18:37:17Z",
+  "experimental": true,
+  "root_label": "electron-demo",
+  "target_kind": "release-directory",
+  "fuse_schema": {
+    "version": 1,
+    "sentinel": "dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX",
+    "state_bytes": {
+      "disabled": "0x30",
+      "enabled": "0x31",
+      "removed": "0x72"
+    },
+    "fuses": [
+      {
+        "index": 0,
+        "key": "runAsNode",
+        "electron_option": "RunAsNode",
+        "default_state": "enabled",
+        "recommended_state": "disabled"
+      },
+      {
+        "index": 1,
+        "key": "cookieEncryption",
+        "electron_option": "EnableCookieEncryption",
+        "default_state": "disabled",
+        "recommended_state": "enabled"
+      },
+      {
+        "index": 2,
+        "key": "nodeOptions",
+        "electron_option": "EnableNodeOptionsEnvironmentVariable",
+        "default_state": "enabled",
+        "recommended_state": "disabled"
+      },
+      {
+        "index": 3,
+        "key": "nodeCliInspect",
+        "electron_option": "EnableNodeCliInspectArguments",
+        "default_state": "enabled",
+        "recommended_state": "disabled"
+      },
+      {
+        "index": 4,
+        "key": "embeddedAsarIntegrityValidation",
+        "electron_option": "EnableEmbeddedAsarIntegrityValidation",
+        "default_state": "disabled",
+        "recommended_state": "enabled"
+      },
+      {
+        "index": 5,
+        "key": "onlyLoadAppFromAsar",
+        "electron_option": "OnlyLoadAppFromAsar",
+        "default_state": "disabled",
+        "recommended_state": "enabled"
+      },
+      {
+        "index": 6,
+        "key": "loadBrowserProcessSpecificV8Snapshot",
+        "electron_option": "LoadBrowserProcessSpecificV8Snapshot",
+        "default_state": "disabled",
+        "recommended_state": "enabled"
+      },
+      {
+        "index": 7,
+        "key": "grantFileProtocolExtraPrivileges",
+        "electron_option": "GrantFileProtocolExtraPrivileges",
+        "default_state": "enabled",
+        "recommended_state": "disabled"
+      },
+      {
+        "index": 8,
+        "key": "wasmTrapHandlers",
+        "electron_option": "WasmTrapHandlers",
+        "default_state": "enabled",
+        "recommended_state": null
+      }
+    ]
+  },
+  "limits": {
+    "maxBinaries": 8,
+    "maxSearchDepth": 5,
+    "maxBinaryBytes": 536870912,
+    "chunkBytes": 4194304,
+    "maxSentinels": 8
+  },
+  "binaries_found": 2,
+  "binaries_scanned": 2,
+  "binaries_truncated": false,
+  "binaries_inspected": 2,
+  "status_counts": {
+    "inspected": 2,
+    "not_electron": 0,
+    "uninspected": 0,
+    "skipped": 0,
+    "error": 0
+  },
+  "binaries": [
+    {
+      "path": "resources/electron.exe",
+      "candidate": "strong",
+      "explicit_target": false,
+      "bytes": 337,
+      "sha256": "dcc057949893f6cbae17eb1348b82c5b9f7dad36ba087eb2554c1191f661864e",
+      "status": "inspected",
+      "sentinel_found": true,
+      "sentinel_count": 1,
+      "sentinel_scan_truncated": false,
+      "copies": [
+        {
+          "sentinel_offset": 259,
+          "fuse_version": 1,
+          "wire_length": 9,
+          "wire_bytes_read": 9,
+          "wire_truncated": false,
+          "fuses": [
+            {
+              "index": 0,
+              "key": "runAsNode",
+              "electron_option": "RunAsNode",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "enabled",
+              "recommended_state": "disabled"
+            },
+            {
+              "index": 1,
+              "key": "cookieEncryption",
+              "electron_option": "EnableCookieEncryption",
+              "state": "disabled",
+              "state_byte": "0x30",
+              "default_state": "disabled",
+              "recommended_state": "enabled"
+            },
+            {
+              "index": 2,
+              "key": "nodeOptions",
+              "electron_option": "EnableNodeOptionsEnvironmentVariable",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "enabled",
+              "recommended_state": "disabled"
+            },
+            {
+              "index": 3,
+              "key": "nodeCliInspect",
+              "electron_option": "EnableNodeCliInspectArguments",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "enabled",
+              "recommended_state": "disabled"
+            },
+            {
+              "index": 4,
+              "key": "embeddedAsarIntegrityValidation",
+              "electron_option": "EnableEmbeddedAsarIntegrityValidation",
+              "state": "disabled",
+              "state_byte": "0x30",
+              "default_state": "disabled",
+              "recommended_state": "enabled"
+            },
+            {
+              "index": 5,
+              "key": "onlyLoadAppFromAsar",
+              "electron_option": "OnlyLoadAppFromAsar",
+              "state": "disabled",
+              "state_byte": "0x30",
+              "default_state": "disabled",
+              "recommended_state": "enabled"
+            },
+            {
+              "index": 6,
+              "key": "loadBrowserProcessSpecificV8Snapshot",
+              "electron_option": "LoadBrowserProcessSpecificV8Snapshot",
+              "state": "disabled",
+              "state_byte": "0x30",
+              "default_state": "disabled",
+              "recommended_state": "enabled"
+            },
+            {
+              "index": 7,
+              "key": "grantFileProtocolExtraPrivileges",
+              "electron_option": "GrantFileProtocolExtraPrivileges",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "enabled",
+              "recommended_state": "disabled"
+            },
+            {
+              "index": 8,
+              "key": "wasmTrapHandlers",
+              "electron_option": "WasmTrapHandlers",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "enabled",
+              "recommended_state": null
+            }
+          ],
+          "extra_slots": 0,
+          "error": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "path": "resources/electron-hardened.exe",
+      "candidate": "weak",
+      "explicit_target": false,
+      "bytes": 329,
+      "sha256": "265551bce92efa00c8c20091a54815938df5637db99dfbe744bbe53b24efac90",
+      "status": "inspected",
+      "sentinel_found": true,
+      "sentinel_count": 1,
+      "sentinel_scan_truncated": false,
+      "copies": [
+        {
+          "sentinel_offset": 251,
+          "fuse_version": 1,
+          "wire_length": 9,
+          "wire_bytes_read": 9,
+          "wire_truncated": false,
+          "fuses": [
+            {
+              "index": 0,
+              "key": "runAsNode",
+              "electron_option": "RunAsNode",
+              "state": "disabled",
+              "state_byte": "0x30",
+              "default_state": "enabled",
+              "recommended_state": "disabled"
+            },
+            {
+              "index": 1,
+              "key": "cookieEncryption",
+              "electron_option": "EnableCookieEncryption",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "disabled",
+              "recommended_state": "enabled"
+            },
+            {
+              "index": 2,
+              "key": "nodeOptions",
+              "electron_option": "EnableNodeOptionsEnvironmentVariable",
+              "state": "disabled",
+              "state_byte": "0x30",
+              "default_state": "enabled",
+              "recommended_state": "disabled"
+            },
+            {
+              "index": 3,
+              "key": "nodeCliInspect",
+              "electron_option": "EnableNodeCliInspectArguments",
+              "state": "disabled",
+              "state_byte": "0x30",
+              "default_state": "enabled",
+              "recommended_state": "disabled"
+            },
+            {
+              "index": 4,
+              "key": "embeddedAsarIntegrityValidation",
+              "electron_option": "EnableEmbeddedAsarIntegrityValidation",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "disabled",
+              "recommended_state": "enabled"
+            },
+            {
+              "index": 5,
+              "key": "onlyLoadAppFromAsar",
+              "electron_option": "OnlyLoadAppFromAsar",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "disabled",
+              "recommended_state": "enabled"
+            },
+            {
+              "index": 6,
+              "key": "loadBrowserProcessSpecificV8Snapshot",
+              "electron_option": "LoadBrowserProcessSpecificV8Snapshot",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "disabled",
+              "recommended_state": "enabled"
+            },
+            {
+              "index": 7,
+              "key": "grantFileProtocolExtraPrivileges",
+              "electron_option": "GrantFileProtocolExtraPrivileges",
+              "state": "disabled",
+              "state_byte": "0x30",
+              "default_state": "enabled",
+              "recommended_state": "disabled"
+            },
+            {
+              "index": 8,
+              "key": "wasmTrapHandlers",
+              "electron_option": "WasmTrapHandlers",
+              "state": "enabled",
+              "state_byte": "0x31",
+              "default_state": "enabled",
+              "recommended_state": null
+            }
+          ],
+          "extra_slots": 0,
+          "error": null
+        }
+      ],
+      "error": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-EFUSE-001:resources/electron.exe",
+      "rule_id": "NREA-EFUSE-001",
+      "title": "Electron runAsNode fuse is enabled (ELECTRON_RUN_AS_NODE accepted)",
+      "severity": "high",
+      "category": "electron-fuse",
+      "path": "resources/electron.exe",
+      "origin": "nrea-electron-fuse-adapter",
+      "evidence": "fuse \"runAsNode\" (index 0, RunAsNode) is enabled (byte 0x31); Electron default is enabled.",
+      "remediation": "Disable the runAsNode fuse at package time (FuseV1Options.RunAsNode = false via @electron/fuses) before code signing, then sign and notarize the packaged app."
+    },
+    {
+      "id": "NREA-EFUSE-002:resources/electron.exe",
+      "rule_id": "NREA-EFUSE-002",
+      "title": "Electron cookieEncryption fuse is disabled (cookies stored without OS-level encryption)",
+      "severity": "medium",
+      "category": "electron-fuse",
+      "path": "resources/electron.exe",
+      "origin": "nrea-electron-fuse-adapter",
+      "evidence": "fuse \"cookieEncryption\" (index 1, EnableCookieEncryption) is disabled (byte 0x30); Electron default is disabled.",
+      "remediation": "Enable the cookieEncryption fuse at package time (FuseV1Options.EnableCookieEncryption = true) before code signing; this is a one-way transition for existing cookie stores."
+    },
+    {
+      "id": "NREA-EFUSE-003:resources/electron.exe",
+      "rule_id": "NREA-EFUSE-003",
+      "title": "Electron nodeOptions fuse is enabled (NODE_OPTIONS and NODE_EXTRA_CA_CERTS respected)",
+      "severity": "high",
+      "category": "electron-fuse",
+      "path": "resources/electron.exe",
+      "origin": "nrea-electron-fuse-adapter",
+      "evidence": "fuse \"nodeOptions\" (index 2, EnableNodeOptionsEnvironmentVariable) is enabled (byte 0x31); Electron default is enabled.",
+      "remediation": "Disable the nodeOptions fuse at package time (FuseV1Options.EnableNodeOptionsEnvironmentVariable = false) before code signing."
+    },
+    {
+      "id": "NREA-EFUSE-004:resources/electron.exe",
+      "rule_id": "NREA-EFUSE-004",
+      "title": "Electron nodeCliInspect fuse is enabled (--inspect CLI flags respected)",
+      "severity": "high",
+      "category": "electron-fuse",
+      "path": "resources/electron.exe",
+      "origin": "nrea-electron-fuse-adapter",
+      "evidence": "fuse \"nodeCliInspect\" (index 3, EnableNodeCliInspectArguments) is enabled (byte 0x31); Electron default is enabled.",
+      "remediation": "Disable the nodeCliInspect fuse at package time (FuseV1Options.EnableNodeCliInspectArguments = false) before code signing."
+    },
+    {
+      "id": "NREA-EFUSE-005:resources/electron.exe",
+      "rule_id": "NREA-EFUSE-005",
+      "title": "Electron embeddedAsarIntegrityValidation fuse is disabled (app.asar content not validated on load)",
+      "severity": "medium",
+      "category": "electron-fuse",
+      "path": "resources/electron.exe",
+      "origin": "nrea-electron-fuse-adapter",
+      "evidence": "fuse \"embeddedAsarIntegrityValidation\" (index 4, EnableEmbeddedAsarIntegrityValidation) is disabled (byte 0x30); Electron default is disabled.",
+      "remediation": "Enable the embeddedAsarIntegrityValidation fuse at package time (FuseV1Options.EnableEmbeddedAsarIntegrityValidation = true) and configure ASAR integrity hashes before code signing."
+    },
+    {
+      "id": "NREA-EFUSE-006:resources/electron.exe",
+      "rule_id": "NREA-EFUSE-006",
+      "title": "Electron onlyLoadAppFromAsar fuse is disabled (app search can fall back to app/ or default_app.asar)",
+      "severity": "medium",
+      "category": "electron-fuse",
+      "path": "resources/electron.exe",
+      "origin": "nrea-electron-fuse-adapter",
+      "evidence": "fuse \"onlyLoadAppFromAsar\" (index 5, OnlyLoadAppFromAsar) is disabled (byte 0x30); Electron default is disabled.",
+      "remediation": "Enable the onlyLoadAppFromAsar fuse at package time (FuseV1Options.OnlyLoadAppFromAsar = true) together with embeddedAsarIntegrityValidation, before code signing."
+    },
+    {
+      "id": "NREA-EFUSE-007:resources/electron.exe",
+      "rule_id": "NREA-EFUSE-007",
+      "title": "Electron loadBrowserProcessSpecificV8Snapshot fuse is disabled (shared V8 snapshot)",
+      "severity": "low",
+      "category": "electron-fuse",
+      "path": "resources/electron.exe",
+      "origin": "nrea-electron-fuse-adapter",
+      "evidence": "fuse \"loadBrowserProcessSpecificV8Snapshot\" (index 6, LoadBrowserProcessSpecificV8Snapshot) is disabled (byte 0x30); Electron default is disabled.",
+      "remediation": "Consider enabling the loadBrowserProcessSpecificV8Snapshot fuse at package time (FuseV1Options.LoadBrowserProcessSpecificV8Snapshot = true) so the main process uses browser_v8_context_snapshot.bin."
+    },
+    {
+      "id": "NREA-EFUSE-008:resources/electron.exe",
+      "rule_id": "NREA-EFUSE-008",
+      "title": "Electron grantFileProtocolExtraPrivileges fuse is enabled (file:// pages receive extra privileges)",
+      "severity": "low",
+      "category": "electron-fuse",
+      "path": "resources/electron.exe",
+      "origin": "nrea-electron-fuse-adapter",
+      "evidence": "fuse \"grantFileProtocolExtraPrivileges\" (index 7, GrantFileProtocolExtraPrivileges) is enabled (byte 0x31); Electron default is enabled.",
+      "remediation": "If the app does not load pages from file://, disable the grantFileProtocolExtraPrivileges fuse at package time (FuseV1Options.GrantFileProtocolExtraPrivileges = false) before code signing."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 3,
+    "medium": 3,
+    "low": 2,
+    "info": 0,
+    "total": 8
+  },
+  "notes": []
+}

@@ -75,6 +75,7 @@ fails still exits non-zero.
 | AI benchmark harness | `python scripts/test_run_ai_benchmark.py` |
 | AI run summary (optional path) | `python scripts/test_summarize_ai_runs.py` |
 | .NET reconstruction prep | `python scripts/test_dotnet_reconstruct_prep.py` |
+| Java reconstruction prep (optional path) | `python scripts/test_java_reconstruct_prep.py` |
 | Human benchmark harness | `python benchmarks/human/test_human_harness.py` |
 | Human benchmark self-test | `python scripts/human-benchmark.py --self-test` |
 
@@ -90,15 +91,22 @@ run.
 | Suite | Command |
 |---|---|
 | Electron/ASAR adapter | `node --test integrations/electron/scan-asar.test.mjs` |
+| Electron fuse scanner | `node --test integrations/electron/scan-fuses.test.mjs` |
 | Electron fixture | `node --test fixtures/electron-demo/test-fixture.mjs` |
 | Server-isolation demo | `node --test fixtures/server-isolation-demo/test.mjs` |
 | Unreal adapter | `node --test integrations/unreal/scan-unreal.test.mjs` |
 | Unreal fixture | `node --test fixtures/unreal-demo/test-fixture.mjs` |
 | Android adapter | `node --test integrations/android/scan-apk.test.mjs` |
+| Android DEX parser | `node --test integrations/android/scan-dex.test.mjs` |
 | Android fixture | `node --test fixtures/android-demo/test-fixture.mjs` |
 | Python adapter | `node --test integrations/python/scan-python.test.mjs` |
 | iOS adapter (if present) | `node --test integrations/ios/scan-ipa.test.mjs` |
 | Web adapter (if present) | `node --test integrations/web/scan-web.test.mjs` |
+| Secure Architecture adapter | `node --test integrations/architecture/scan-architecture.test.mjs` |
+| Web / architecture fixture self-tests | `node fixtures/web-demo/fixture-self-test.mjs`, `node fixtures/architecture-demo/fixture-self-test.mjs` |
+| Unity AssetBundle adapter (if present) | `node --test integrations/unity/scan-unityfs.test.mjs` |
+| Unity AssetBundle fixture (if present) | `node fixtures/unity-demo/assetbundles/test-fixture.mjs` |
+| Native audit fixture self-test | `powershell fixtures/native-audit-demo/self-test.ps1` (ELF checks via WSL) |
 | WASM release fixture | `node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/release` |
 | WASM baseline fixture | `node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/baseline` |
 | Godot fixture self-test | `node fixtures/godot-demo/self-test.mjs` |
@@ -116,6 +124,12 @@ runs each script below that exists in the tree, sequentially, in this order:
 6. `scripts/server-isolation-e2e.ps1`
 7. `scripts/ios-e2e.ps1` (if present)
 8. `scripts/web-e2e.ps1` (if present)
+9. `scripts/architecture-e2e.ps1` (if present)
+10. `scripts/native-audit-e2e.ps1` (if present)
+11. `scripts/macho-audit-e2e.ps1` (if present)
+12. `scripts/native-exports-e2e.ps1` (if present)
+13. `scripts/unity-assetbundle-e2e.ps1` (if present)
+14. `scripts/verifier-sdk-tests.ps1` (if present)
 
 Missing scripts are skipped with a note. The e2e scripts are PowerShell scripts written for Windows
 (`target\release\nrea.exe`); the bash harness runs them only when `pwsh` is available and otherwise
@@ -192,7 +206,7 @@ part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
 | Location | Purpose |
 |---|---|
 | `crates/*/src/**` `#[cfg(test)]` modules | Rust unit tests, run by `cargo test --workspace`. |
-| `crates/nrea-cli/tests/*.rs` | CLI integration and security tests (`integration.rs`, `provenance.rs`, `security_extra.rs`, `fuzz_like.rs`, `godot_audit.rs`, `java_audit.rs`, `jar_security.rs`, `harden.rs`, `harden_security.rs`, `report_llm.rs`, `assets.rs`). |
+| `crates/nrea-cli/tests/*.rs` | CLI integration and security tests (`integration.rs`, `provenance.rs`, `security_extra.rs`, `fuzz_like.rs`, `godot_audit.rs`, `java_audit.rs`, `jar_security.rs`, `native_audit.rs`, `plan.rs`, `harden.rs`, `harden_security.rs`, `report_llm.rs`, `assets.rs`). |
 | `scripts/test_*.py`, `benchmarks/human/test_human_harness.py` | Stdlib `unittest` suites for the Python tooling scripts. |
 | `integrations/*/*.test.mjs` | Node adapter tests and the JS manifest verifier test. |
 | `fixtures/*/test*`, `fixtures/*/self-test.mjs`, `fixtures/js-protect-demo-wasm/test.js` | Deterministic first-party synthetic fixture self-tests (no real Electron/Unreal/Godot/Android runtime required). |

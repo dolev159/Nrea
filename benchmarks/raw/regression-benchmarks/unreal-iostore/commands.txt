@@ -1,0 +1,9 @@
+node --test fixtures/unreal-demo/test-fixture.mjs  # run in temp copy with LF-normalized text fixtures
+node <WORK>/make-controls.mjs unreal-encrypted fixtures/unreal-demo/build-pak.mjs <WORK>/unreal-encrypted/encrypted-control.utoc
+node <WORK>/make-controls.mjs unreal-corrupt fixtures/unreal-demo/build-pak.mjs <WORK>/unreal-corrupt/corrupt.utoc
+node integrations/unreal/scan-unreal.mjs <WORK>/unreal-fixture/Game-Windows.utoc --json adapter-fixture-unencrypted.json --fail-on high
+nrea benchmark <WORK>/unreal-fixture --command "node integrations/unreal/scan-unreal.mjs <WORK>/unreal-fixture/Game-Windows.utoc --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-fixture-unencrypted.json
+node integrations/unreal/scan-unreal.mjs <WORK>/unreal-encrypted/encrypted-control.utoc --json adapter-encrypted-control.json --fail-on high
+nrea benchmark <WORK>/unreal-encrypted --command "node integrations/unreal/scan-unreal.mjs <WORK>/unreal-encrypted/encrypted-control.utoc --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-encrypted-control.json
+node integrations/unreal/scan-unreal.mjs <WORK>/unreal-corrupt/corrupt.utoc --json adapter-corrupt-control.json --fail-on high
+nrea benchmark <WORK>/unreal-corrupt --command "node integrations/unreal/scan-unreal.mjs <WORK>/unreal-corrupt/corrupt.utoc --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-corrupt-control.json

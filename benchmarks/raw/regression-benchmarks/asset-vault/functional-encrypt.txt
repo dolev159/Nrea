@@ -1,0 +1,2 @@
+operation=encrypt (MEASURED): runs=5 exit0=5 checks=5/5
+check_names: exit_and_report, stream_format_chunks, plaintext_bytes_sha, envelope_bytes_magic, key_id

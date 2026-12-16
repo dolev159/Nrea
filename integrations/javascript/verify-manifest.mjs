@@ -2,7 +2,8 @@
 // NREA runtime/build-time artifact verifier for Node >= 20. No external dependencies.
 //
 // Verifies nrea-manifest.json (file presence, size, SHA-256, unexpected files) and,
-// when present, nrea-manifest.sig.json (Ed25519 over the raw manifest file bytes).
+// when present, nrea-manifest.sig.json (Ed25519 over the canonical manifest bytes,
+// matching nrea-integrity canonical_manifest_bytes / nrea verify).
 // The signature is only "trusted" when the caller supplies the expected public key.
 //
 // CLI:
@@ -31,6 +32,9 @@ const METADATA_PREFIX = "nrea-";
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 const HEX64 = /^[0-9a-f]{64}$/i;
 const HEX128 = /^[0-9a-f]{128}$/i;
+const SHA256_LOWER = /^[0-9a-f]{64}$/;
+const MAX_JSON_DEPTH = 64;
+const MAX_PATH_LENGTH = 4096;
 
 const USAGE = `Usage: node verify-manifest.mjs <artifact-dir> [options]
 
@@ -51,13 +55,451 @@ function sha256Hex(data) {
   return createHash("sha256").update(data).digest("hex");
 }
 
+class JsonNumber {
+  constructor(raw) {
+    this.raw = raw;
+  }
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) && !(value instanceof JsonNumber);
+}
+
+function decodeUtf8Strict(bytes) {
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("invalid UTF-8");
+  }
+  if (text.charCodeAt(0) === 0xfeff) {
+    throw new Error("unexpected UTF-8 BOM");
+  }
+  return text;
+}
+
+/**
+ * Minimal strict, bounded JSON parser. Rejects duplicate object keys, trailing data,
+ * unpaired surrogates and excessive nesting (matching serde_json for NREA manifests).
+ * Numbers are returned as JsonNumber so integer fields can be validated exactly.
+ */
+function parseJsonStrict(bytes) {
+  const text = decodeUtf8Strict(bytes);
+  let pos = 0;
+  let depth = 0;
+  const fail = (message) => {
+    throw new Error(message);
+  };
+  const isDigit = (ch) => ch >= "0" && ch <= "9";
+
+  function skipWs() {
+    while (pos < text.length) {
+      const ch = text[pos];
+      if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") pos += 1;
+      else break;
+    }
+  }
+
+  function parseString() {
+    pos += 1; // opening quote
+    let out = "";
+    while (true) {
+      if (pos >= text.length) fail("unterminated string");
+      const ch = text[pos];
+      pos += 1;
+      if (ch === '"') return out;
+      const code = ch.charCodeAt(0);
+      if (code < 0x20) fail("unescaped control character in string");
+      if (ch !== "\\") {
+        out += ch;
+        continue;
+      }
+      if (pos >= text.length) fail("unterminated escape sequence");
+      const esc = text[pos];
+      pos += 1;
+      switch (esc) {
+        case '"':
+          out += '"';
+          break;
+        case "\\":
+          out += "\\";
+          break;
+        case "/":
+          out += "/";
+          break;
+        case "b":
+          out += "\b";
+          break;
+        case "f":
+          out += "\f";
+          break;
+        case "n":
+          out += "\n";
+          break;
+        case "r":
+          out += "\r";
+          break;
+        case "t":
+          out += "\t";
+          break;
+        case "u": {
+          if (pos + 4 > text.length) fail("truncated unicode escape");
+          const hex = text.slice(pos, pos + 4);
+          if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail("invalid unicode escape");
+          pos += 4;
+          const unit = Number.parseInt(hex, 16);
+          if (unit >= 0xd800 && unit <= 0xdbff) {
+            if (text[pos] === "\\" && text[pos + 1] === "u") {
+              if (pos + 6 > text.length) fail("truncated unicode escape");
+              const hex2 = text.slice(pos + 2, pos + 6);
+              if (!/^[0-9a-fA-F]{4}$/.test(hex2)) fail("invalid unicode escape");
+              const low = Number.parseInt(hex2, 16);
+              if (!(low >= 0xdc00 && low <= 0xdfff)) fail("invalid surrogate pair in string");
+              pos += 6;
+              out += String.fromCharCode(unit, low);
+            } else {
+              fail("unpaired surrogate in string");
+            }
+          } else if (unit >= 0xdc00 && unit <= 0xdfff) {
+            fail("unpaired surrogate in string");
+          } else {
+            out += String.fromCharCode(unit);
+          }
+          break;
+        }
+        default:
+          fail("invalid escape sequence in string");
+      }
+    }
+  }
+
+  function parseNumber() {
+    const start = pos;
+    if (text[pos] === "-") {
+      pos += 1;
+      if (pos >= text.length) fail("invalid number");
+    }
+    if (text[pos] === "0") {
+      pos += 1;
+    } else if (text[pos] >= "1" && text[pos] <= "9") {
+      pos += 1;
+      while (pos < text.length && isDigit(text[pos])) pos += 1;
+    } else {
+      fail("invalid number");
+    }
+    if (pos < text.length && text[pos] === ".") {
+      pos += 1;
+      if (pos >= text.length || !isDigit(text[pos])) fail("invalid number fraction");
+      while (pos < text.length && isDigit(text[pos])) pos += 1;
+    }
+    if (pos < text.length && (text[pos] === "e" || text[pos] === "E")) {
+      pos += 1;
+      if (pos < text.length && (text[pos] === "+" || text[pos] === "-")) pos += 1;
+      if (pos >= text.length || !isDigit(text[pos])) fail("invalid number exponent");
+      while (pos < text.length && isDigit(text[pos])) pos += 1;
+    }
+    return new JsonNumber(text.slice(start, pos));
+  }
+
+  function parseObject() {
+    depth += 1;
+    if (depth > MAX_JSON_DEPTH) fail("JSON nesting too deep");
+    pos += 1; // '{'
+    const obj = Object.create(null);
+    skipWs();
+    if (text[pos] === "}") {
+      pos += 1;
+      depth -= 1;
+      return obj;
+    }
+    while (true) {
+      skipWs();
+      if (text[pos] !== '"') fail("expected object key string");
+      const key = parseString();
+      if (Object.prototype.hasOwnProperty.call(obj, key)) fail("duplicate object key");
+      skipWs();
+      if (text[pos] !== ":") fail("expected ':' after object key");
+      pos += 1;
+      skipWs();
+      obj[key] = parseValue();
+      skipWs();
+      if (pos >= text.length) fail("unterminated object");
+      const ch = text[pos];
+      if (ch === ",") {
+        pos += 1;
+        continue;
+      }
+      if (ch === "}") {
+        pos += 1;
+        depth -= 1;
+        return obj;
+      }
+      fail("expected ',' or '}' in object");
+    }
+  }
+
+  function parseArray() {
+    depth += 1;
+    if (depth > MAX_JSON_DEPTH) fail("JSON nesting too deep");
+    pos += 1; // '['
+    const arr = [];
+    skipWs();
+    if (text[pos] === "]") {
+      pos += 1;
+      depth -= 1;
+      return arr;
+    }
+    while (true) {
+      skipWs();
+      arr.push(parseValue());
+      skipWs();
+      if (pos >= text.length) fail("unterminated array");
+      const ch = text[pos];
+      if (ch === ",") {
+        pos += 1;
+        continue;
+      }
+      if (ch === "]") {
+        pos += 1;
+        depth -= 1;
+        return arr;
+      }
+      fail("expected ',' or ']' in array");
+    }
+  }
+
+  function parseValue() {
+    if (pos >= text.length) fail("unexpected end of JSON");
+    const ch = text[pos];
+    if (ch === "{") return parseObject();
+    if (ch === "[") return parseArray();
+    if (ch === '"') return parseString();
+    if (ch === "t") {
+      if (!text.startsWith("true", pos)) fail("invalid JSON literal");
+      pos += 4;
+      return true;
+    }
+    if (ch === "f") {
+      if (!text.startsWith("false", pos)) fail("invalid JSON literal");
+      pos += 5;
+      return false;
+    }
+    if (ch === "n") {
+      if (!text.startsWith("null", pos)) fail("invalid JSON literal");
+      pos += 4;
+      return null;
+    }
+    if (ch === "-" || isDigit(ch)) return parseNumber();
+    fail("unexpected character in JSON");
+  }
+
+  skipWs();
+  if (pos >= text.length) fail("empty JSON document");
+  const value = parseValue();
+  skipWs();
+  if (pos !== text.length) fail("trailing data after JSON value");
+  return value;
+}
+
+function requireString(obj, key) {
+  const value = obj[key];
+  if (typeof value !== "string") {
+    throw new Error(`missing or non-string field: ${key}`);
+  }
+  return value;
+}
+
+function requireNonNegativeSafeInt(obj, key) {
+  const value = obj[key];
+  if (!(value instanceof JsonNumber)) {
+    throw new Error(`missing or non-integer field: ${key}`);
+  }
+  if (!/^(0|[1-9][0-9]*)$/.test(value.raw)) {
+    throw new Error(`field is not a non-negative integer: ${key}`);
+  }
+  const number = Number(value.raw);
+  if (!Number.isSafeInteger(number)) {
+    throw new Error(`integer field out of range: ${key}`);
+  }
+  return number;
+}
+
+function isWindowsReservedName(segment) {
+  const base = segment.split(".")[0].replace(/ +$/, "").toUpperCase();
+  return /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/.test(base);
+}
+
 function isSafeManifestPath(p) {
-  if (typeof p !== "string" || p.length === 0) return false;
-  if (p.includes("\\") || p.includes("\0")) return false;
-  if (p.startsWith("/") || /^[a-zA-Z]:/.test(p)) return false;
+  if (typeof p !== "string" || p.length === 0 || p.length > MAX_PATH_LENGTH) return false;
+  if (p.includes("\\") || p.includes("\0") || p.includes(":")) return false;
+  if (p.startsWith("/")) return false;
+  for (let i = 0; i < p.length; i += 1) {
+    const code = p.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return false;
+  }
   const parts = p.split("/");
   if (parts.some((seg) => seg === "" || seg === "." || seg === "..")) return false;
+  if (parts.some((seg) => seg.endsWith(".") || seg.endsWith(" "))) return false;
+  if (parts.some(isWindowsReservedName)) return false;
   return true;
+}
+
+function compareUtf8(a, b) {
+  return Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
+}
+
+function jsonQuote(value) {
+  let out = '"';
+  for (let i = 0; i < value.length; i += 1) {
+    const ch = value[i];
+    const code = value.charCodeAt(i);
+    if (ch === '"') {
+      out += '\\"';
+    } else if (ch === "\\") {
+      out += "\\\\";
+    } else if (ch === "\b") {
+      out += "\\b";
+    } else if (ch === "\f") {
+      out += "\\f";
+    } else if (ch === "\n") {
+      out += "\\n";
+    } else if (ch === "\r") {
+      out += "\\r";
+    } else if (ch === "\t") {
+      out += "\\t";
+    } else if (code < 0x20) {
+      out += `\\u${code.toString(16).padStart(4, "0")}`;
+    } else if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) throw new Error("unpaired surrogate in string");
+      out += ch + value[i + 1];
+      i += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      throw new Error("unpaired surrogate in string");
+    } else {
+      out += ch;
+    }
+  }
+  return `${out}"`;
+}
+
+/**
+ * Canonical manifest bytes matching nrea-integrity canonical_manifest_bytes:
+ * serde_json::to_string_pretty of the Manifest struct with files sorted by path
+ * (UTF-8 byte order), file_count and total_bytes recomputed, fixed field order,
+ * two-space indentation and a trailing newline.
+ */
+export function canonicalManifestBytes(manifest) {
+  if (!manifest || !Array.isArray(manifest.files)) {
+    throw new Error("manifest files must be an array");
+  }
+  const sorted = manifest.files
+    .map((rec) => ({ path: rec.path, size: rec.size, sha256: rec.sha256 }))
+    .sort((a, b) => compareUtf8(a.path, b.path));
+  let totalBytes = 0n;
+  for (const rec of sorted) {
+    if (!Number.isSafeInteger(rec.size) || rec.size < 0) {
+      throw new Error("manifest entry size must be a non-negative safe integer");
+    }
+    totalBytes += BigInt(rec.size);
+  }
+  const lines = [
+    "{",
+    '  "schema_version": "1.0",',
+    '  "algorithm": "sha256",',
+    `  "file_count": ${sorted.length},`,
+    `  "total_bytes": ${totalBytes.toString()},`
+  ];
+  if (sorted.length === 0) {
+    lines.push('  "files": []');
+  } else {
+    lines.push('  "files": [');
+    sorted.forEach((rec, index) => {
+      lines.push("    {");
+      lines.push(`      "path": ${jsonQuote(rec.path)},`);
+      lines.push(`      "size": ${rec.size},`);
+      lines.push(`      "sha256": ${jsonQuote(rec.sha256)}`);
+      lines.push(`    }${index + 1 < sorted.length ? "," : ""}`);
+    });
+    lines.push("  ]");
+  }
+  lines.push("}");
+  return Buffer.from(`${lines.join("\n")}\n`, "utf8");
+}
+
+function parseManifest(manifestBytes, issues) {
+  const before = issues.length;
+  let parsed;
+  try {
+    parsed = parseJsonStrict(manifestBytes);
+  } catch (e) {
+    issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `cannot parse manifest: ${e.message}`));
+    return null;
+  }
+  if (!isPlainObject(parsed)) {
+    issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest must be a JSON object"));
+    return null;
+  }
+  let schema;
+  let algorithm;
+  try {
+    schema = requireString(parsed, "schema_version");
+    algorithm = requireString(parsed, "algorithm");
+    requireNonNegativeSafeInt(parsed, "file_count");
+    requireNonNegativeSafeInt(parsed, "total_bytes");
+  } catch (e) {
+    issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, e.message));
+    return null;
+  }
+  if (schema !== "1.0") {
+    issues.push(
+      makeIssue("manifest_invalid", MANIFEST_FILE, `unsupported manifest schema_version ${JSON.stringify(schema)}`)
+    );
+  }
+  if (algorithm !== "sha256") {
+    issues.push(
+      makeIssue("manifest_invalid", MANIFEST_FILE, `unsupported manifest algorithm ${JSON.stringify(algorithm)}`)
+    );
+  }
+  const filesRaw = parsed.files;
+  if (!Array.isArray(filesRaw)) {
+    issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest files must be an array"));
+    return null;
+  }
+  const seen = new Set();
+  const files = [];
+  for (let i = 0; i < filesRaw.length; i += 1) {
+    const rec = filesRaw[i];
+    if (!isPlainObject(rec)) {
+      issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `files[${i}] is not an object`));
+      continue;
+    }
+    if (!isSafeManifestPath(rec.path)) {
+      issues.push(
+        makeIssue("manifest_invalid", MANIFEST_FILE, `files[${i}] has an unsafe or invalid path: ${JSON.stringify(rec.path)}`)
+      );
+      continue;
+    }
+    let size;
+    try {
+      size = requireNonNegativeSafeInt(rec, "size");
+    } catch {
+      issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `files[${i}] (${rec.path}) has an invalid size`));
+      continue;
+    }
+    if (typeof rec.sha256 !== "string" || !SHA256_LOWER.test(rec.sha256)) {
+      issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `files[${i}] (${rec.path}) has an invalid sha256`));
+      continue;
+    }
+    if (seen.has(rec.path)) {
+      issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `duplicate manifest entry for ${rec.path}`));
+      continue;
+    }
+    seen.add(rec.path);
+    files.push({ path: rec.path, size, sha256: rec.sha256 });
+  }
+  if (issues.length !== before) return null;
+  return { files };
 }
 
 function normalizeHexKey(input) {
@@ -164,6 +606,7 @@ export function verifyArtifact(artifactDir, opts = {}) {
 
   let manifestBytes = null;
   let manifest = null;
+  let canonicalBytes = null;
 
   if (!existsSync(manifestPath) || !statSync(manifestPath).isFile()) {
     issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest file is missing"));
@@ -177,79 +620,15 @@ export function verifyArtifact(artifactDir, opts = {}) {
   }
 
   if (manifestBytes) {
-    let parsed = null;
-    try {
-      parsed = JSON.parse(manifestBytes.toString("utf8"));
-    } catch (e) {
-      issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `cannot parse manifest: ${e.message}`));
-    }
-    if (parsed !== null) {
-      const before = issues.length;
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest must be a JSON object"));
-      } else {
-        if (parsed.schema_version !== "1.0") {
-          issues.push(
-            makeIssue(
-              "manifest_invalid",
-              MANIFEST_FILE,
-              `unsupported manifest schema_version ${JSON.stringify(parsed.schema_version)}`
-            )
-          );
-        }
-        if (parsed.algorithm !== "sha256") {
-          issues.push(
-            makeIssue(
-              "manifest_invalid",
-              MANIFEST_FILE,
-              `unsupported manifest algorithm ${JSON.stringify(parsed.algorithm)}`
-            )
-          );
-        }
-        if (!Array.isArray(parsed.files)) {
-          issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest files must be an array"));
-        } else {
-          const seen = new Set();
-          for (let i = 0; i < parsed.files.length; i += 1) {
-            const rec = parsed.files[i];
-            if (!rec || typeof rec !== "object" || Array.isArray(rec)) {
-              issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, `files[${i}] is not an object`));
-              continue;
-            }
-            if (!isSafeManifestPath(rec.path)) {
-              issues.push(
-                makeIssue(
-                  "manifest_invalid",
-                  MANIFEST_FILE,
-                  `files[${i}] has an unsafe or invalid path: ${JSON.stringify(rec.path)}`
-                )
-              );
-              continue;
-            }
-            if (!Number.isInteger(rec.size) || rec.size < 0) {
-              issues.push(
-                makeIssue("manifest_invalid", MANIFEST_FILE, `files[${i}] (${rec.path}) has an invalid size`)
-              );
-              continue;
-            }
-            if (typeof rec.sha256 !== "string" || !HEX64.test(rec.sha256)) {
-              issues.push(
-                makeIssue("manifest_invalid", MANIFEST_FILE, `files[${i}] (${rec.path}) has an invalid sha256`)
-              );
-              continue;
-            }
-            if (seen.has(rec.path)) {
-              issues.push(
-                makeIssue("manifest_invalid", MANIFEST_FILE, `duplicate manifest entry for ${rec.path}`)
-              );
-              continue;
-            }
-            seen.add(rec.path);
-          }
-        }
-      }
-      if (issues.length === before) {
-        manifest = parsed;
+    manifest = parseManifest(manifestBytes, issues);
+    if (manifest) {
+      try {
+        canonicalBytes = canonicalManifestBytes(manifest);
+      } catch (e) {
+        issues.push(
+          makeIssue("manifest_invalid", MANIFEST_FILE, `cannot canonicalize manifest: ${e.message}`)
+        );
+        manifest = null;
       }
     }
   }
@@ -329,76 +708,79 @@ export function verifyArtifact(artifactDir, opts = {}) {
 
   if (existsSync(sigPath) && statSync(sigPath).isFile()) {
     signaturePresent = true;
-    if (!manifestBytes) {
+    const fail = (detail) => {
       signatureOk = false;
+      issues.push(makeIssue("signature_invalid", SIGNATURE_FILE, detail));
+    };
+    if (!manifest || !canonicalBytes) {
+      signatureOk = false;
+      if (trustedKeyHex) signatureTrusted = false;
       issues.push(
-        makeIssue("signature_invalid", SIGNATURE_FILE, "cannot verify signature without manifest bytes")
+        makeIssue("signature_invalid", SIGNATURE_FILE, "cannot verify signature without a valid manifest")
       );
     } else {
       let env = null;
+      let parseError = null;
       try {
-        env = JSON.parse(readFileSync(sigPath, "utf8"));
+        env = parseJsonStrict(readFileSync(sigPath));
       } catch (e) {
-        issues.push(makeIssue("signature_invalid", SIGNATURE_FILE, `parse signature: ${e.message}`));
+        parseError = e;
       }
-      if (env !== null) {
-        const fail = (detail) => {
-          signatureOk = false;
-          issues.push(makeIssue("signature_invalid", SIGNATURE_FILE, detail));
-        };
-        if (!env || typeof env !== "object" || Array.isArray(env)) {
-          fail("signature envelope must be a JSON object");
-        } else if (env.algorithm !== "ed25519") {
-          fail(`unsupported signature algorithm: ${JSON.stringify(env.algorithm)}`);
-        } else if (typeof env.public_key !== "string" || !HEX64.test(env.public_key)) {
-          fail("bad public key hex");
-        } else if (typeof env.signature !== "string" || !HEX128.test(env.signature)) {
-          fail("bad signature hex");
-        } else if (typeof env.manifest_sha256 !== "string" || !HEX64.test(env.manifest_sha256)) {
-          fail("bad manifest_sha256 hex");
+      if (parseError) {
+        fail(`parse signature: ${parseError.message}`);
+      } else if (!isPlainObject(env)) {
+        fail("signature envelope must be a JSON object");
+      } else if (typeof env.schema_version !== "string") {
+        fail("signature envelope has no schema_version");
+      } else if (env.algorithm !== "ed25519") {
+        fail(`unsupported signature algorithm: ${JSON.stringify(env.algorithm)}`);
+      } else if (typeof env.public_key !== "string" || !HEX64.test(env.public_key)) {
+        fail("bad public key hex");
+      } else if (typeof env.signature !== "string" || !HEX128.test(env.signature)) {
+        fail("bad signature hex");
+      } else if (typeof env.manifest_sha256 !== "string" || !HEX64.test(env.manifest_sha256)) {
+        fail("bad manifest_sha256 hex");
+      } else {
+        const embeddedHex = env.public_key.toLowerCase();
+        const actualManifestHash = sha256Hex(canonicalBytes);
+        if (actualManifestHash !== env.manifest_sha256.toLowerCase()) {
+          fail("manifest_sha256 in signature envelope does not match canonical manifest bytes");
+        } else if (trustedKeyError) {
+          signatureTrusted = false;
+          fail(`cannot load trusted public key: ${trustedKeyError}`);
+        } else if (trustedKeyHex && trustedKeyHex !== embeddedHex) {
+          signatureTrusted = false;
+          fail("signature was made with a different public key than the trusted key");
         } else {
-          const embeddedHex = env.public_key.toLowerCase();
-          const actualManifestHash = sha256Hex(manifestBytes);
-          if (actualManifestHash !== env.manifest_sha256.toLowerCase()) {
-            fail("manifest_sha256 in signature envelope does not match manifest bytes");
-          }
-          if (trustedKeyError) {
-            signatureTrusted = false;
-            fail(`cannot load trusted public key: ${trustedKeyError}`);
-          } else if (trustedKeyHex && trustedKeyHex !== embeddedHex) {
-            signatureTrusted = false;
-            fail("signature was made with a different public key than the trusted key");
-          } else {
-            try {
-              const keyObj = createPublicKey({
-                key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(embeddedHex, "hex")]),
-                format: "der",
-                type: "spki"
-              });
-              const sigBytes = Buffer.from(env.signature, "hex");
-              const valid = cryptoVerify(null, manifestBytes, keyObj, sigBytes);
-              if (valid) {
-                signatureOk = true;
-                if (trustedKeyHex) {
-                  signatureTrusted = true;
-                } else {
-                  signatureTrusted = null;
-                  notes.push(
-                    "Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust."
-                  );
-                }
+          try {
+            const keyObj = createPublicKey({
+              key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(embeddedHex, "hex")]),
+              format: "der",
+              type: "spki"
+            });
+            const sigBytes = Buffer.from(env.signature, "hex");
+            const valid = cryptoVerify(null, canonicalBytes, keyObj, sigBytes);
+            if (valid) {
+              signatureOk = true;
+              if (trustedKeyHex) {
+                signatureTrusted = true;
               } else {
-                signatureOk = false;
-                signatureTrusted = trustedKeyHex ? false : null;
-                issues.push(
-                  makeIssue("signature_invalid", SIGNATURE_FILE, "Ed25519 signature verification failed")
+                signatureTrusted = null;
+                notes.push(
+                  "Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust."
                 );
               }
-            } catch (e) {
+            } else {
               signatureOk = false;
-              if (trustedKeyHex) signatureTrusted = false;
-              issues.push(makeIssue("signature_invalid", SIGNATURE_FILE, `bad public key: ${e.message}`));
+              signatureTrusted = trustedKeyHex ? false : null;
+              issues.push(
+                makeIssue("signature_invalid", SIGNATURE_FILE, "Ed25519 signature verification failed")
+              );
             }
+          } catch (e) {
+            signatureOk = false;
+            if (trustedKeyHex) signatureTrusted = false;
+            issues.push(makeIssue("signature_invalid", SIGNATURE_FILE, `bad public key: ${e.message}`));
           }
         }
       }

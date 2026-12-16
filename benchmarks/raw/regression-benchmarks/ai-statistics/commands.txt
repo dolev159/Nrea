@@ -1,0 +1,1 @@
+python scripts/summarize-ai-runs.py --input benchmarks/raw/js-protect-demo-large --json <WORK>/ai-summary-N.json --markdown <WORK>/ai-summary-N.md

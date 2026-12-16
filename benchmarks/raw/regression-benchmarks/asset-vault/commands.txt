@@ -1,0 +1,7 @@
+nrea assets keygen --out <WORK>/asset-vault/keys/old.key
+nrea assets keygen --out <WORK>/asset-vault/keys/new.key
+nrea assets encrypt <WORK>/asset-vault/asset.dat --output <WORK>/asset-vault/encrypt-runs/enc-N.enc --key-file <WORK>/asset-vault/keys/old.key --aad assets/asset.dat:v1 --json <WORK>/asset-vault/encrypt-runs/enc-N.json
+nrea assets decrypt <WORK>/asset-vault/encrypt-runs/enc-0.enc --output <WORK>/asset-vault/decrypt-keyfile-runs/dec-N.dat --key-file <WORK>/asset-vault/keys/old.key --aad assets/asset.dat:v1 --json <WORK>/asset-vault/decrypt-keyfile-runs/dec-N.json
+nrea assets decrypt <WORK>/asset-vault/encrypt-runs/enc-0.enc --output <WORK>/asset-vault/decrypt-keyring-runs/dec-N.dat --keyring <WORK>/asset-vault/keys/keyring --aad assets/asset.dat:v1 --json <WORK>/asset-vault/decrypt-keyring-runs/dec-N.json
+nrea assets rotate <WORK>/asset-vault/encrypt-runs/enc-0.enc --output <WORK>/asset-vault/rotate-runs/rot-N.enc --old-key-file <WORK>/asset-vault/keys/old.key --new-key-file <WORK>/asset-vault/keys/new.key --aad assets/asset.dat:v1 --json <WORK>/asset-vault/rotate-runs/rot-N.json
+nrea assets decrypt <WORK>/asset-vault/rotate-runs/rot-0.enc --output <WORK>/asset-vault/decrypt-rotated-runs/dec-N.dat --key-file <WORK>/asset-vault/keys/new.key --aad assets/asset.dat:v1 --json <WORK>/asset-vault/decrypt-rotated-runs/dec-N.json

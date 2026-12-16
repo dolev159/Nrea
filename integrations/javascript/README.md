@@ -80,8 +80,11 @@ What it checks:
   `nrea-actions.json`, `nrea-manifest.json`, `nrea-manifest.sig.json`) are
   excluded from the walk.
 - When `nrea-manifest.sig.json` is present: `algorithm` is `ed25519`,
-  `manifest_sha256` matches the SHA-256 of the raw manifest file bytes, and the
-  Ed25519 signature verifies over those raw bytes with the embedded public key.
+  `manifest_sha256` matches the SHA-256 of the canonical manifest bytes (sorted files,
+  recomputed counts, fixed field order, pretty JSON + trailing newline — matching
+  `nrea verify`/Java/Python verifiers), and the Ed25519 signature verifies over those
+  canonical bytes with the embedded public key. A reformatted manifest with identical
+  canonical content still verifies; any canonical field change fails.
 - When `--public-key` is supplied, the embedded key must equal the trusted key
   and the signature must verify; otherwise `signature_trusted` is `false` and
   verification fails. Without `--public-key`, a valid signature is reported as
@@ -156,6 +159,7 @@ The tests build signed fixtures with the real `nrea` CLI
 (`target/release/nrea.exe` on Windows or `target/release/nrea`, or `$NREA_BIN`)
 and skip gracefully when it is not built. They cover: valid signed artifact,
 untrusted-key note, modified file, missing file, unexpected file, ignored root
-`nrea-*` metadata, wrong trusted key, tampered signature, tampered manifest
-bytes, unsigned artifact with/without `--require-signature`, path traversal
+`nrea-*` metadata, wrong trusted key, tampered signature, tampered canonical manifest
+fields, reformatted manifest canonical equivalence, unsigned artifact with/without
+`--require-signature`, path traversal
 rejection, and CLI exit codes `0`/`1`/`2`.

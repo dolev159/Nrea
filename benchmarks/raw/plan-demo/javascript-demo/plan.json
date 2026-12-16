@@ -3,13 +3,13 @@
   "plan_id": "124f9ed5cc69c0c3b6043fc0d586a1b40e629c5e5f29304466d5cb956f185283",
   "planner": {
     "name": "nrea-plan",
-    "version": "0.3.0"
+    "version": "0.5.0"
   },
   "source": {
     "root_label": "javascript-demo",
     "report_schema_version": "1.0",
     "report_profile": "standard",
-    "report_generated_utc": "2026-12-16T16:21:22Z"
+    "report_generated_utc": "2026-12-16T18:37:17Z"
   },
   "policy": {
     "profile": "standard",
@@ -301,6 +301,12 @@
       "detail": "Runs a caller-provided smoke-test command and measures size, timing, and peak memory on the staged output."
     },
     {
+      "id": "asset-encryption-at-rest",
+      "name": "Asset encryption at rest and key rotation (nrea assets)",
+      "status": "supported",
+      "detail": "nrea assets keygen/encrypt/decrypt/rotate use AES-256-GCM chunked streaming, keyring decryption (--keyring, up to 64 keys), and copy-then-swap re-encryption without a plaintext temporary file; nrea assets manifest/verify cover asset integrity and optional Ed25519 signatures. At-rest protection only: decrypted client assets remain extractable at runtime, and rotation does not revoke the old key."
+    },
+    {
       "id": "server-isolation",
       "name": "Server-side isolation guidance",
       "status": "supported",
@@ -314,9 +320,9 @@
     },
     {
       "id": "binary-and-archive-rewriting",
-      "name": "Native binary and archive rewriting",
+      "name": "Native binary, fuse, DEX, and archive rewriting",
       "status": "unsupported",
-      "detail": "NREA never rewrites native binaries or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK); rebuild them with the platform toolchain."
+      "detail": "NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain."
     },
     {
       "id": "runtime-anti-tamper",

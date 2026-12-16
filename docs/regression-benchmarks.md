@@ -1,39 +1,102 @@
 # Regression benchmarks: functional, performance, and memory
 
 `scripts/regression-benchmarks.ps1` is a reproducible regression measurement suite for
-NREA's existing first-party fixtures. It measures each fixture **before** protection
-(`nrea scan` + functional self-test + `nrea benchmark`), **after** NREA protection
-(`nrea protect` into a temp copy, then scan/verify/compare/benchmark), and after
-NREA hardening (`nrea harden` with `js-terser` / `js-obfuscator` where applicable).
-It also measures fixture-provided hardened/stripped variants when they are present.
+NREA's first-party fixtures and cycle-8 surfaces. It measures each fixture **before**
+protection (`nrea scan` + functional self-test + `nrea benchmark`), **after** NREA
+protection (`nrea protect` into a temp copy, then scan/verify/compare/benchmark), and
+after NREA hardening (`nrea harden` with `js-terser` / `js-obfuscator` where
+applicable). It also measures fixture-provided hardened/stripped variants when present,
+and adds measured scenarios for the optional Electron fuse, Android APK/DEX and Unreal
+IoStore adapters, the Asset Vault streaming/keyring/rotation workflow, and the
+deterministic AI statistics summarizer.
 
 The suite makes **no paid LLM calls and no network calls**. It never modifies repository
-fixtures: protected/hardened copies and the Python release build are staged under a
-unique temp directory that is removed and checked at the end of every run.
+fixtures: protected/hardened copies, synthetic control inputs, asset-vault keys/assets,
+the Python release build, and fixture self-test temp copies are staged under a unique
+temp directory that is removed and checked at the end of every run.
 
 ## Scenarios
 
 Scenarios always run in this deterministic order (unless filtered with `-Scenario`):
 
-| Scenario | Fixture (source) | Variants (in order) | Functional self-test | Toolchain requirement |
-| --- | --- | --- | --- | --- |
-| `js-small` | `fixtures/js-protect-demo/release` | `baseline`, `protected`, `terser`, `obfuscated` | `fixtures/js-protect-demo/test.js` — 11 checks | Node.js; `tools/js-hardening/node_modules` for `terser`/`obfuscated` |
-| `js-large` | `fixtures/js-protect-demo-large/release` | `baseline`, `protected`, `terser` | `fixtures/js-protect-demo-large/test.js` — 23 checks | Node.js; `tools/js-hardening/node_modules` for `terser` |
-| `wasm` | `fixtures/js-protect-demo-wasm` | `js-baseline` (comparison), `wasm` (release, reference), `wasm-protected` | `fixtures/js-protect-demo-wasm/test.js` — 19 checks | Node.js |
-| `dotnet` | `fixtures/dotnet-demo/artifacts/release` (gitignored build output) | `baseline`, `protected`, `hardened-singlefile` (optional fixture artifact) | `Nrea.Demo.exe --self-test` — 24 checks | .NET SDK/runtime 10; built fixture artifacts |
-| `native-audit` | `fixtures/native-audit-demo/release` | `baseline-win`, `protected-baseline-win`, `stripped-win` | `native-audit-*.exe --self-test` — 5/5 checks | Windows (PE only; ELF/WSL out of scope) |
-| `python` | `fixtures/python-demo` (built into temp via `build_fixture.py --out <temp>`) | `baseline`, `protected` | `python app.py --self-test` — 10/10 checks | Python 3.7+ |
+| Scenario | Kind | Fixture / input (source) | Variants (in order) | Functional checks | Toolchain requirement |
+| --- | --- | --- | --- | --- | --- |
+| `js-small` | `fixture-protection` | `fixtures/js-protect-demo/release` | `baseline`, `protected`, `terser`, `obfuscated` | `fixtures/js-protect-demo/test.js` — 11 checks | Node.js; `tools/js-hardening/node_modules` for `terser`/`obfuscated` |
+| `js-large` | `fixture-protection` | `fixtures/js-protect-demo-large/release` | `baseline`, `protected`, `terser` | `fixtures/js-protect-demo-large/test.js` — 23 checks | Node.js; `tools/js-hardening/node_modules` for `terser` |
+| `wasm` | `fixture-protection` | `fixtures/js-protect-demo-wasm` | `js-baseline` (comparison), `wasm` (release, reference), `wasm-protected` | `fixtures/js-protect-demo-wasm/test.js` — 19 checks | Node.js |
+| `dotnet` | `fixture-protection` | `fixtures/dotnet-demo/artifacts/release` (gitignored build output) | `baseline`, `protected`, `hardened-singlefile` (optional fixture artifact) | `Nrea.Demo.exe --self-test` — 24 checks | .NET SDK/runtime 10; built fixture artifacts |
+| `native-audit` | `fixture-protection` | `fixtures/native-audit-demo/release` | `baseline-win`, `protected-baseline-win`, `stripped-win` | `native-audit-*.exe --self-test` — 5/5 checks | Windows (PE only; ELF/WSL out of scope) |
+| `python` | `fixture-protection` | `fixtures/python-demo` (built into temp via `build_fixture.py --out <temp>`) | `baseline`, `protected` | `python app.py --self-test` — 10/10 checks | Python 3.7+ |
+| `electron-fuses` | `adapter-scan` | `fixtures/electron-demo/resources` (`electron.exe`, `electron-hardened.exe`) | `default-insecure`, `hardened` | fixture self-test 7/7; adapter gate exit/findings/rules — 6 checks/variant | Node.js; `tools/electron-asar/node_modules` only for the optional fixture self-test |
+| `android-dex` | `adapter-scan` | `fixtures/android-demo/release/nrea-android-demo.apk` | `fixture-apk`, `stripped-control` (clean synthetic control built in temp) | fixture self-test 8/8; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
+| `unreal-iostore` | `adapter-scan` | `fixtures/unreal-demo/release/Game/Content/Paks/Game-Windows.utoc` | `fixture-unencrypted`, `encrypted-control`, `corrupt-control` (synthetic controls built in temp) | fixture self-test 7/7; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
+| `asset-vault` | `asset-crypto` | synthetic 3,145,851-byte asset + throwaway keys generated in temp | `encrypt`, `decrypt-keyfile`, `decrypt-keyring`, `rotate`, `decrypt-rotated` | 4 setup checks; 5/5 operation checks/variant; 5/5 fail-closed negative checks | release `nrea` with `nrea assets` subcommand |
+| `ai-statistics` | `ai-statistics` | `benchmarks/raw/js-protect-demo-large` (existing local raw JSON only) | `js-protect-demo-large` | 9/9 expected-count/CI/determinism checks | Python 3.7+ |
 
 Roles in `summary.json`:
 
 - `baseline`: the fixture's reference artifact for that scenario (for `wasm`, the WASM
-  release is the reference; `js-baseline` is a `comparison-baseline`).
+  release is the reference; `js-baseline` is a `comparison-baseline`; for
+  `electron-fuses`, `android-dex`, `unreal-iostore`, `asset-vault` and `ai-statistics`
+  the reference variant is the first variant listed above).
 - `protected`: output of `nrea protect <reference> --output <temp>/<name>-protected`.
 - `hardened`: output of `nrea harden <reference> --output <temp>/<name>-<variant> --adapter
   js-terser|js-obfuscator --target app.js --tool-dir tools/js-hardening`.
 - `hardened-fixture`: a variant shipped/prepared by the fixture build itself
-  (`dotnet` `hardened-singlefile`, `native-audit` `stripped-win`), not produced by an
-  NREA `harden` adapter.
+  (`dotnet` `hardened-singlefile`, `native-audit` `stripped-win`, `electron-fuses`
+  `hardened`).
+- `clean-control` / `encrypted-control` / `corrupt-control`: synthetic controls generated
+  in the temp work directory from the fixture builders, never committed to fixtures.
+- `operation`: an Asset Vault CLI operation (`decrypt-keyfile`, `decrypt-keyring`,
+  `rotate`, `decrypt-rotated`).
+
+### Cycle-8 scenario methodology
+
+- **`electron-fuses`**: copies `resources/electron.exe` (default-insecure fuse wire) and
+  `resources/electron-hardened.exe` (hardened fuse wire) into temp directories and runs
+  `integrations/electron/scan-fuses.mjs` with `--fail-on high` for the gate check and
+  `--fail-on none` as the `nrea benchmark --command` workload (so functional runs exit
+  `0`). Expected findings are asserted by total and by exact rule counts
+  (`NREA-EFUSE-001..008` on the insecure binary; `0` on hardened), both from the gate
+  report and from the report written during benchmark runs.
+- **`android-dex`**: scans the fixture APK (`classes.dex` with debug/source/path metadata
+  and `classes2.dex` stripped, plus fixture packaging exposures) and a clean synthetic
+  control APK generated in temp from `fixtures/android-demo/build-apk.mjs` exports
+  (`buildZipBuffer` + `buildStrippedDex` + a clean plain-XML manifest with no risky
+  flags). The fixture APK must report exactly `18` findings with the expected APK/DEX
+  rule counts and gate exit `1`; the stripped control must report `0` findings and gate
+  exit `0`.
+- **`unreal-iostore`**: scans the fixture unencrypted `.utoc` (with its paired `.ucas`
+  staged next to it), a synthetic encrypted v10 IoStore pair generated in temp via
+  `buildIostorePair({ version: 10, encrypted: true, encryptionMethod: 1 })`, and a
+  corrupt control (32 zero bytes). Expected findings: `NREA-IOSTORE-001` medium (exit
+  `0` at `--fail-on high`), `NREA-IOSTORE-002` info (exit `0`), and `NREA-IOSTORE-003`
+  high fail-closed (exit `1`). The adapter only reads the bounded `.utoc` header; no
+  `.ucas` chunk data is decrypted or extracted.
+- **`asset-vault`**: generates two throwaway AES-256-GCM keys with `nrea assets keygen`
+  in temp, verifies the public `key_id` derivation (`sha256(key)[0..8]` hex) and that
+  key IDs differ, builds a deterministic 3,145,851-byte asset (3 MiB + 123 bytes, 4
+  streaming chunks of 1 MiB with a 123-byte final chunk), copies both keys into a
+  2-entry keyring directory, and times each CLI subprocess with
+  `System.Diagnostics.Stopwatch` (wall-clock ms including process startup): encrypt,
+  decrypt with `--key-file`, decrypt with `--keyring`, rotate to the new key, and
+  decrypt the rotated stream with the new key. Every operation checks the CLI report
+  fields, stream header magic, chunk count, plaintext SHA-256, envelope byte size, and
+  byte-identical decrypted output SHA-256. Negative fail-closed checks (not timed) assert
+  exit `1` and no output file for wrong key, keyring missing the matching key, wrong
+  AAD, old key on a rotated stream, and a tampered final ciphertext byte. Memory is
+  `NOT MEASURED` (no `nrea benchmark --command` wrapper is used; only wall-clock timing
+  is measured). Raw evidence contains only public `key_id` values, sizes and SHA-256
+  digests, never key material or key paths; the script also asserts the raw key hex does
+  not appear in any raw evidence or dashboard file.
+- **`ai-statistics`**: runs `python scripts/summarize-ai-runs.py --input
+  benchmarks/raw/js-protect-demo-large --json <temp> --markdown <temp>` repeatedly in
+  temp output paths (no provider or network calls; the summarizer is read-only over
+  existing raw JSON). It asserts the exact output counts and Clopper-Pearson intervals
+  (see measured table below), checks that the JSON and Markdown SHA-256 digests are
+  identical across every timed run, and saves the first run's JSON/Markdown as scrubbed
+  raw evidence. Timing is wall-clock via `Stopwatch` around each Python subprocess;
+  memory is `NOT MEASURED`.
 
 ### Skips (clean, non-failing)
 
@@ -41,18 +104,41 @@ A scenario or variant that needs a missing optional toolchain/artifact is record
 `SKIP` with a reason in `summary.json`, `skip.txt` (scenario-level skip) or
 `skipped_variants` (variant-level skip), and does not fail the suite:
 
-- `node` missing → `js-small`, `js-large`, `wasm` skipped.
+- `node` missing → `js-small`, `js-large`, `wasm`, `electron-fuses`, `android-dex`,
+  `unreal-iostore` skipped.
 - `tools/js-hardening/node_modules/terser` or `javascript-obfuscator` missing → only
   that hardened variant is skipped; baseline/protected still run.
 - `fixtures/dotnet-demo/artifacts/release` missing (gitignored; build with
   `fixtures/dotnet-demo/build.ps1`) or `dotnet` missing → `dotnet` skipped.
   `hardened-singlefile` is optional even when `release` exists.
 - Non-Windows host or missing PE binary → `native-audit` skipped.
-- `python` missing → `python` skipped.
+- `python` missing → `python` and `ai-statistics` skipped.
+- `electron-fuses` fixture binaries, fixture test, or `integrations/electron/scan-fuses.mjs`
+  missing → skipped. If `tools/electron-asar/node_modules/@electron/asar` is missing,
+  only the fixture self-test is recorded as skipped; the fuse adapter variants still run.
+- `android-dex` fixture APK/builder/test or `integrations/android/scan-apk.mjs` missing →
+  skipped. `unreal-iostore` IoStore files/builder/test or
+  `integrations/unreal/scan-unreal.mjs` missing → skipped.
+- `nrea assets` subcommand unavailable → `asset-vault` skipped.
+- `benchmarks/raw/js-protect-demo-large` or `scripts/summarize-ai-runs.py` missing →
+  `ai-statistics` skipped.
 
-If a toolchain/artifact is present and a functional self-test, `nrea verify`, or
-benchmark run fails, the variant/scenario is marked `FAIL` and the script exits `1`.
-A missing optional toolchain never fails the suite by itself.
+If a toolchain/artifact is present and a functional self-test, adapter gate/expected
+findings check, `nrea verify`, asset-vault check/negative check, AI expected-value or
+determinism check, or benchmark run fails, the variant/scenario is marked `FAIL` and the
+script exits `1`. A missing optional toolchain never fails the suite by itself.
+
+### Fixture self-test note (Windows line endings)
+
+On a Windows worktree with `core.autocrlf=true`, git can materialize text fixtures with
+CRLF while the fixture builders produce canonical LF bytes (`fixtures/electron-demo/
+resources/electron.exe`, `electron-hardened.exe`, and `fixtures/unreal-demo/release/
+Game/Content/Paks/Game-Windows.ucas` are tracked as LF text). The suite runs the
+`electron-demo` and `unreal-demo` fixture `node --test` self-tests in a temp copy of the
+fixture with those text fixture files normalized to LF (plus the needed repo modules
+copied into the temp root), so the self-test checks the canonical fixture bytes without
+modifying repository fixtures. `android-dex` runs its fixture self-test directly (the
+APK is a binary ZIP). The raw `fixture-test.txt` records the test output.
 
 ## Exact commands
 
@@ -70,16 +156,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmark
 
 # one or more scenarios (comma-separated or repeated)
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1 -Scenario js-small,wasm
+
+# cycle-8 scenarios only
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1 -Scenario electron-fuses,android-dex,unreal-iostore,asset-vault,ai-statistics
 ```
 
 Flags: `-Runs <1..50>` (default `10`), `-SkipBuild` (use existing release binary even
 if sources are newer; fails if the binary is missing), `-Scenario <name[,name...]>`
 (deterministic order is preserved regardless of argument order).
 
+Run-count overrides (recorded in `summary.json` as `run_overrides`):
+
+- `asset-vault`: `min(max(-Runs, 1), 5)` timed runs per operation (default `5`), because
+  each run encrypts/decrypts/rotates a ~3 MiB file.
+- `ai-statistics`: `min(max(-Runs, 2), 10)` timed runs (default `10`, minimum `2` so
+  deterministic output hashes are always compared across at least two runs).
+- All other scenarios use `-Runs` directly.
+
 Build behavior: if `target/release/nrea.exe` is missing or older than `Cargo.toml`,
 `Cargo.lock`, or any `crates/**/*.rs`, the script runs
 `cargo build --release -p nrea-cli` with up to 6 attempts (5 s backoff) to tolerate a
-concurrent build/lock, then uses `target/release/nrea.exe`.
+concurrent build/lock, then uses `target/release/nrea.exe` (existing `target/` directory;
+no new target directory is created).
 
 Per-scenario commands are recorded verbatim (with `<WORK>` / `<artifact>` placeholders
 instead of absolute temp paths) in
@@ -119,17 +217,64 @@ python <WORK>/python-release/app.py --self-test
 nrea protect <WORK>/python-release --output <WORK>/python-protected --json protect.json
 # protected python tree has no app.py: benchmark runs without --command
 nrea benchmark <WORK>/python-protected --runs 10 --json benchmark-protected.json
+
+# electron-fuses
+node --test fixtures/electron-demo/test-fixture.mjs  # run in temp copy with LF-normalized text fixtures
+node integrations/electron/scan-fuses.mjs <WORK>/electron-insecure/electron.exe --json adapter-default-insecure.json --fail-on high
+nrea benchmark <WORK>/electron-insecure --command "node integrations/electron/scan-fuses.mjs <WORK>/electron-insecure/electron.exe --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-default-insecure.json
+node integrations/electron/scan-fuses.mjs <WORK>/electron-hardened/electron-hardened.exe --json adapter-hardened.json --fail-on high
+nrea benchmark <WORK>/electron-hardened --command "node integrations/electron/scan-fuses.mjs <WORK>/electron-hardened/electron-hardened.exe --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-hardened.json
+
+# android-dex
+node --test fixtures/android-demo/test-fixture.mjs
+node <WORK>/make-controls.mjs android-clean fixtures/android-demo/build-apk.mjs <WORK>/android-control/clean-control.apk
+node integrations/android/scan-apk.mjs <WORK>/android-fixture/input/nrea-android-demo.apk --json adapter-fixture-apk.json --fail-on high
+nrea benchmark <WORK>/android-fixture --command "node integrations/android/scan-apk.mjs <WORK>/android-fixture/input/nrea-android-demo.apk --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-fixture-apk.json
+node integrations/android/scan-apk.mjs <WORK>/android-control/clean-control.apk --json adapter-stripped-control.json --fail-on high
+nrea benchmark <WORK>/android-control --command "node integrations/android/scan-apk.mjs <WORK>/android-control/clean-control.apk --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-stripped-control.json
+
+# unreal-iostore
+node --test fixtures/unreal-demo/test-fixture.mjs  # run in temp copy with LF-normalized text fixtures
+node <WORK>/make-controls.mjs unreal-encrypted fixtures/unreal-demo/build-pak.mjs <WORK>/unreal-encrypted/encrypted-control.utoc
+node <WORK>/make-controls.mjs unreal-corrupt fixtures/unreal-demo/build-pak.mjs <WORK>/unreal-corrupt/corrupt.utoc
+node integrations/unreal/scan-unreal.mjs <WORK>/unreal-fixture/Game-Windows.utoc --json adapter-fixture-unencrypted.json --fail-on high
+nrea benchmark <WORK>/unreal-fixture --command "node integrations/unreal/scan-unreal.mjs <WORK>/unreal-fixture/Game-Windows.utoc --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-fixture-unencrypted.json
+node integrations/unreal/scan-unreal.mjs <WORK>/unreal-encrypted/encrypted-control.utoc --json adapter-encrypted-control.json --fail-on high
+nrea benchmark <WORK>/unreal-encrypted --command "node integrations/unreal/scan-unreal.mjs <WORK>/unreal-encrypted/encrypted-control.utoc --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-encrypted-control.json
+node integrations/unreal/scan-unreal.mjs <WORK>/unreal-corrupt/corrupt.utoc --json adapter-corrupt-control.json --fail-on high
+nrea benchmark <WORK>/unreal-corrupt --command "node integrations/unreal/scan-unreal.mjs <WORK>/unreal-corrupt/corrupt.utoc --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-corrupt-control.json
+
+# asset-vault
+nrea assets keygen --out <WORK>/asset-vault/keys/old.key
+nrea assets keygen --out <WORK>/asset-vault/keys/new.key
+nrea assets encrypt <WORK>/asset-vault/asset.dat --output <WORK>/asset-vault/encrypt-runs/enc-N.enc --key-file <WORK>/asset-vault/keys/old.key --aad assets/asset.dat:v1 --json <WORK>/asset-vault/encrypt-runs/enc-N.json
+nrea assets decrypt <WORK>/asset-vault/encrypt-runs/enc-0.enc --output <WORK>/asset-vault/decrypt-keyfile-runs/dec-N.dat --key-file <WORK>/asset-vault/keys/old.key --aad assets/asset.dat:v1 --json <WORK>/asset-vault/decrypt-keyfile-runs/dec-N.json
+nrea assets decrypt <WORK>/asset-vault/encrypt-runs/enc-0.enc --output <WORK>/asset-vault/decrypt-keyring-runs/dec-N.dat --keyring <WORK>/asset-vault/keys/keyring --aad assets/asset.dat:v1 --json <WORK>/asset-vault/decrypt-keyring-runs/dec-N.json
+nrea assets rotate <WORK>/asset-vault/encrypt-runs/enc-0.enc --output <WORK>/asset-vault/rotate-runs/rot-N.enc --old-key-file <WORK>/asset-vault/keys/old.key --new-key-file <WORK>/asset-vault/keys/new.key --aad assets/asset.dat:v1 --json <WORK>/asset-vault/rotate-runs/rot-N.json
+nrea assets decrypt <WORK>/asset-vault/rotate-runs/rot-0.enc --output <WORK>/asset-vault/decrypt-rotated-runs/dec-N.dat --key-file <WORK>/asset-vault/keys/new.key --aad assets/asset.dat:v1 --json <WORK>/asset-vault/decrypt-rotated-runs/dec-N.json
+
+# ai-statistics
+python scripts/summarize-ai-runs.py --input benchmarks/raw/js-protect-demo-large --json <WORK>/ai-summary-N.json --markdown <WORK>/ai-summary-N.md
 ```
 
-For each variant, `nrea scan <artifact> --json scan-<variant>.json` is also run
-(exit codes `0`/`1` are accepted because scan returns a policy gate exit code `1` when
-findings at/above `high` exist). `nrea verify` is run for `protected` and `hardened`
-variants (manifest present) and must return `ok: true`. `nrea compare` is run for every
-non-reference variant against the reference artifact. `nrea benchmark` is run with
-`--command ... --runs <Runs>` for every variant with a runnable entry point; for the
+For each `fixture-protection` variant, `nrea scan <artifact> --json scan-<variant>.json`
+is also run (exit codes `0`/`1` are accepted because scan returns a policy gate exit code
+`1` when findings at/above `high` exist). `nrea verify` is run for `protected` and
+`hardened` variants (manifest present) and must return `ok: true`. `nrea compare` is run
+for every non-reference variant against the reference artifact. `nrea benchmark` is run
+with `--command ... --runs <Runs>` for every variant with a runnable entry point; for the
 `python` protected variant no command is passed because `nrea protect` removes `app.py`
 as a `.py` source exposure, so functional/runtime/memory are honestly `NOT MEASURED`
 (while scan/verify/compare still run).
+
+For adapter scenarios, `adapter-<variant>.json` is the adapter report written with
+`--fail-on high` (gate exit code and findings are asserted), while the timed benchmark
+command uses `--fail-on none` so functional runs exit `0`; the report written during the
+benchmark is also parsed and checked against the expected findings. Adapter reports use
+the `adapter-*.json` prefix (not `scan-*.json`) so they are not validated against the
+core NREA scan report schema by `scripts/validate-schemas.py`. For `asset-vault` and
+`ai-statistics`, `nrea benchmark` is not used; timings come from per-subprocess
+`Stopwatch` wall-clock measurements and memory is explicitly `NOT MEASURED`.
 
 ## Raw evidence paths
 
@@ -137,7 +282,7 @@ All generated evidence is under `benchmarks/raw/regression-benchmarks/`:
 
 ```text
 benchmarks/raw/regression-benchmarks/
-  summary.json                         # machine-readable suite summary (all scenarios)
+  summary.json                         # machine-readable suite summary (schema 1.1, additive)
   js-small/
     commands.txt
     functional-<variant>.txt           # standalone self-test stdout/stderr (or NOT MEASURED note)
@@ -154,67 +299,122 @@ benchmarks/raw/regression-benchmarks/
   python/
     build-python.txt                   # deterministic fixture build output
     ...                                # baseline/protected raw files
+  electron-fuses/
+    commands.txt
+    fixture-test.txt                   # fixture node:test output (7/7)
+    adapter-<variant>.json             # adapter gate report (--fail-on high; not core scan schema)
+    adapter-output-<variant>.txt       # scrubbed adapter stdout/stderr
+    benchmark-<variant>.json           # nrea benchmark report (--fail-on none command)
+    functional-<variant>.txt           # 6 functional check details + run summary
+  android-dex/ ...                     # fixture-apk + stripped-control (same layout, fixture-test 8/8)
+  unreal-iostore/ ...                  # fixture-unencrypted + encrypted/corrupt controls (fixture-test 7/7)
+  asset-vault/
+    commands.txt
+    asset-setup.json                   # asset size/SHA, public key_ids, setup checks, negative checks
+    negative-checks.json               # 5 fail-closed checks (exit code + no output file)
+    report-<variant>.json              # first-run CLI JSON report (public metadata only)
+    functional-<variant>.txt           # operation check summary
+    timings-<variant>.json             # raw per-run ms, min/median/max, check names
+  ai-statistics/
+    commands.txt
+    functional-js-protect-demo-large.txt
+    summary-js-protect-demo-large.json # scrubbed summarizer output (first run)
+    summary-js-protect-demo-large.md   # scrubbed summarizer Markdown (first run)
+    timings-js-protect-demo-large.json # raw per-run ms, hashes, CIs, checks
 ```
 
-`summary.json` contains: `generated_utc`, `command`, `runs_per_variant`, `nrea_build`,
-`temp_cleanup`, `toolchains` (only toolchains actually used, plus PowerShell/OS),
-`totals`, `notes`, and `scenarios[]`. Each scenario has `fixture`,
-`reference_variant`, `status`, `skip_reason`, `expected_checks`,
-`findings_before_total`, `variants[]`, `skipped_variants[]`, `failure_messages[]`.
-Each variant has `role`, `status`, `artifact_files`, `artifact_bytes`, `functional`
-(`measurement`, `self_test_checks`, `expected_checks`, `runs`, `passed_runs`,
-`failed_runs`, `raw_run_ms`, `min_ms`, `median_ms`, `max_ms`), `memory_peak_kb`,
-`memory_measurement`, `scan` (exit code, severity/rule counts, findings total),
-`verify`, `compare`, `protect`, `harden`, `evidence`, `failures`.
+`summary.json` schema `1.1` is backward compatible and additive over `1.0`: it contains
+`generated_utc`, `command`, `runs_per_variant`, `run_overrides` (`asset-vault`,
+`ai-statistics`), `nrea_build`, `temp_cleanup`, `toolchains` (only toolchains actually
+used, plus PowerShell/OS; includes adapter versions and asset/AI labels when used),
+`totals`, `notes`, and `scenarios[]`. Each scenario has `name`, `kind` (`fixture-protection`,
+`adapter-scan`, `asset-crypto`, `ai-statistics`), `fixture`, `reference_variant`,
+`status`, `skip_reason`, `expected_checks`, `findings_before_total`, `fixture_self_test`
+(additive; adapter scenarios), `details` (additive; asset/AI summaries), `variants[]`,
+`skipped_variants[]`, `failure_messages[]`, `notes[]`. Each variant has `role`,
+`status`, `artifact_files`, `artifact_bytes`, `functional` (`measurement`,
+`self_test_checks`, `expected_checks`, `runs`, `passed_runs`, `failed_runs`,
+`raw_run_ms`, `min_ms`, `median_ms`, `max_ms`, plus additive `timing_method`),
+`memory_peak_kb`, `memory_measurement`, `scan` (exit code, severity/rule counts, findings
+total; additive `target_kind`, `adapter_tool`, `adapter_version`, `gate_fail_on` for
+adapter scans), `verify`, `compare`, `protect`, `harden`, `timing_method` (additive),
+`details` (additive; adapter checks/expected findings, asset operation metadata, AI
+statistics/CI/hashes), `evidence`, `failures`. Existing fields are unchanged in meaning.
 
 All `.json`/`.txt` raw files and the dashboard are scrubbed and checked for absolute
 drive paths, repo/user/temp paths, and secret-like values; the check fails the run if
-any remain. JSON files are re-parsed after scrubbing. The temp work directory is
-removed and verified (`temp_cleanup: "ok"`).
+any remain. JSON files are re-parsed after scrubbing. For `asset-vault`, the raw key
+hex values are also added to a forbidden-value list and asserted absent from every raw
+file and the dashboard. The temp work directory is removed and verified
+(`temp_cleanup: "ok"`).
 
 ## Measured results — 2026-12-16 (UTC)
 
-Run: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1`
-with default `-Runs 10`; `generated_utc: 2026-12-16T16:23:27Z`; `nrea_build: built`
-(the build retried once after a transient locked `nrea.exe`); `temp_cleanup: ok`; all
-6 scenarios executed, 0 skipped, 0 failed; 18 variants, 170/170 measured functional
-runs passed, 1 variant (`python/protected`) functionally `NOT MEASURED`. Raw evidence:
-`benchmarks/raw/regression-benchmarks/summary.json` and per-scenario files above.
-Dashboard: `benchmarks/results/regression-benchmarks-dashboard.html`.
+Run: `powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1`
+with default `-Runs 10`; `schema_version: 1.1`; `generated_utc: 2026-12-16T18:40:48Z`;
+`nrea_build: existing` (existing release binary `nrea 0.5.0` was current with Cargo
+sources, no rebuild needed); `temp_cleanup: ok`; all 11 scenarios executed, 0 skipped,
+0 failed; 31 variants, 30 variants with measured functional runs and 1 variant
+(`python/protected`) functionally `NOT MEASURED`; 275/275 measured functional runs
+passed. Raw evidence: `benchmarks/raw/regression-benchmarks/summary.json` and
+per-scenario files above. Dashboard:
+`benchmarks/results/regression-benchmarks-dashboard.html`.
 
-Toolchains used (recorded in `summary.json`): nrea 0.3.0 (built from the working tree),
+Toolchains used (recorded in `summary.json`): nrea 0.5.0 (existing release build),
 Node v24.14.1, Python 3.12.10, .NET 10.0.300, terser 5.51.4, javascript-obfuscator
-5.12.0, PowerShell 5.1.19041.6456, Windows 10.0.19045.
+5.12.0, electron fuse adapter 0.1.0, Android APK adapter 0.2.0, Unreal pak/IoStore
+adapter 0.2.0, `summarize-ai-runs` schema 1.0, `nrea assets` streaming AES-256-GCM
+(keyring + rotate), PowerShell 5.1.19041.6456, Windows 10.0.19045.
 
 ### Functional compatibility, timing, memory, size, and scan findings (MEASURED unless noted)
 
-`min / median / max ms` are wall-clock per functional run from `nrea benchmark` (10
-runs per variant; the tool reports the upper-middle element for even run counts; raw
-per-run arrays are in `benchmark-<variant>.json`). Peak memory is the maximum working
-set sampled every 5 ms by `nrea benchmark` during those runs (KiB). Artifact bytes are
-from `nrea benchmark` (excludes NREA metadata files). `Findings ref → variant` is the
-`nrea scan` total of the scenario reference variant vs this variant.
+`min / median / max ms` are wall-clock per functional run from `nrea benchmark` for the
+first six and adapter scenarios (10 runs per variant; the tool reports the upper-middle
+element for even run counts; raw per-run arrays are in `benchmark-<variant>.json`), and
+from `Stopwatch` per CLI subprocess for `asset-vault` (5 runs per operation) and
+`ai-statistics` (10 runs). Peak memory is the maximum working set sampled every 5 ms by
+`nrea benchmark` during the functional runs (KiB); it is `NOT MEASURED` for
+`asset-vault`, `ai-statistics`, and `python/protected`. Artifact bytes are from
+`nrea benchmark` (excludes NREA metadata files) for benchmarked scenarios; for
+`asset-vault` it is the operation output size (envelope bytes for encrypt/rotate,
+plaintext bytes for decrypt/decrypt-rotated); for `ai-statistics` it is the first-run
+JSON + Markdown output size. `Findings ref → variant` is the scan/adapter findings total
+of the scenario reference variant vs this variant (`n/a` where scan findings are not
+applicable).
 
 | Scenario | Variant | Role | Functional checks | Runs passed | min / median / max ms | Peak mem KiB | Artifact bytes | Findings ref → variant | Verify |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| js-small | baseline | baseline | 11/11 | 10/10 | 70 / 90 / 142 | 51092 | 2670 | 2 → 2 | n/a |
-| js-small | protected | protected | 11/11 | 10/10 | 80 / 101 / 148 | 51512 | 2670 | 2 → 1 | ok |
-| js-small | terser | hardened | 11/11 | 10/10 | 69 / 73 / 81 | 51480 | 1480 | 2 → 1 | ok |
-| js-small | obfuscated | hardened | 11/11 | 10/10 | 62 / 69 / 83 | 52688 | 8598 | 2 → 1 | ok |
-| js-large | baseline | baseline | 23/23 | 10/10 | 55 / 67 / 90 | 51584 | 8630 | 3 → 3 | n/a |
-| js-large | protected | protected | 23/23 | 10/10 | 61 / 69 / 78 | 51776 | 8630 | 3 → 2 | ok |
-| js-large | terser | hardened | 23/23 | 10/10 | 63 / 69 / 90 | 51856 | 4029 | 3 → 2 | ok |
-| wasm | js-baseline | comparison-baseline | 19/19 | 10/10 | 79 / 86 / 99 | 51488 | 2499 | 2 → 2 | n/a |
-| wasm | wasm | baseline | 19/19 | 10/10 | 75 / 88 / 97 | 51596 | 3104 | 2 → 2 | n/a |
-| wasm | wasm-protected | protected | 19/19 | 10/10 | 55 / 81 / 88 | 51868 | 3104 | 2 → 1 | ok |
-| dotnet | baseline | baseline | 24/24 | 10/10 | 55 / 71 / 108 | 16792 | 190204 | 9 → 9 | n/a |
-| dotnet | protected | protected | 24/24 | 10/10 | 57 / 69 / 72 | 16744 | 175462 | 9 → 2 | ok |
-| dotnet | hardened-singlefile | hardened-fixture | 24/24 | 10/10 | 56 / 60 / 69 | 15684 | 178201 | 9 → 7 | n/a |
-| native-audit | baseline-win | baseline | 5/5 | 10/10 | 20 / 32 / 37 | 3220 | 495104 | 2 → 2 | n/a |
-| native-audit | protected-baseline-win | protected | 5/5 | 10/10 | 22 / 26 / 44 | 3008 | 495104 | 2 → 1 | ok |
-| native-audit | stripped-win | hardened-fixture | 5/5 | 10/10 | 20 / 25 / 39 | 3060 | 140800 | 2 → 1 | n/a |
-| python | baseline | baseline | 10/10 | 10/10 | 95 / 142 / 181 | 10692 | 7676 | 9 → 9 | n/a |
+| js-small | baseline | baseline | 11/11 | 10/10 | 84 / 114 / 155 | 51928 | 2670 | 2 → 2 | n/a |
+| js-small | protected | protected | 11/11 | 10/10 | 77 / 144 / 450 | 51756 | 2670 | 2 → 1 | ok |
+| js-small | terser | hardened | 11/11 | 10/10 | 80 / 95 / 119 | 51760 | 1480 | 2 → 1 | ok |
+| js-small | obfuscated | hardened | 11/11 | 10/10 | 73 / 86 / 97 | 52784 | 8598 | 2 → 1 | ok |
+| js-large | baseline | baseline | 23/23 | 10/10 | 94 / 195 / 525 | 51756 | 8630 | 3 → 3 | n/a |
+| js-large | protected | protected | 23/23 | 10/10 | 70 / 86 / 323 | 51976 | 8630 | 3 → 2 | ok |
+| js-large | terser | hardened | 23/23 | 10/10 | 99 / 119 / 141 | 51884 | 4029 | 3 → 2 | ok |
+| wasm | js-baseline | comparison-baseline | 19/19 | 10/10 | 84 / 94 / 114 | 51616 | 2499 | 2 → 2 | n/a |
+| wasm | wasm | baseline | 19/19 | 10/10 | 83 / 96 / 124 | 51940 | 3104 | 2 → 2 | n/a |
+| wasm | wasm-protected | protected | 19/19 | 10/10 | 91 / 120 / 206 | 51872 | 3104 | 2 → 1 | ok |
+| dotnet | baseline | baseline | 24/24 | 10/10 | 68 / 87 / 187 | 16428 | 190204 | 9 → 9 | n/a |
+| dotnet | protected | protected | 24/24 | 10/10 | 67 / 80 / 138 | 16796 | 175462 | 9 → 2 | ok |
+| dotnet | hardened-singlefile | hardened-fixture | 24/24 | 10/10 | 67 / 80 / 105 | 16780 | 178201 | 9 → 7 | n/a |
+| native-audit | baseline-win | baseline | 5/5 | 10/10 | 22 / 24 / 29 | 2032 | 495104 | 2 → 2 | n/a |
+| native-audit | protected-baseline-win | protected | 5/5 | 10/10 | 23 / 26 / 36 | 2032 | 495104 | 2 → 1 | ok |
+| native-audit | stripped-win | hardened-fixture | 5/5 | 10/10 | 24 / 25 / 29 | 2032 | 140800 | 2 → 1 | n/a |
+| python | baseline | baseline | 10/10 | 10/10 | 72 / 88 / 111 | 10812 | 7676 | 9 → 9 | n/a |
 | python | protected | protected | NOT MEASURED | NOT MEASURED | NOT MEASURED | NOT MEASURED | 3573 | 9 → 0 | ok |
+| electron-fuses | default-insecure | baseline | 6/6 | 10/10 | 117 / 139 / 223 | 55072 | 337 | 8 → 8 | n/a |
+| electron-fuses | hardened | hardened-fixture | 6/6 | 10/10 | 100 / 154 / 195 | 54604 | 329 | 8 → 0 | n/a |
+| android-dex | fixture-apk | baseline | 6/6 | 10/10 | 125 / 161 / 261 | 56932 | 5830 | 18 → 18 | n/a |
+| android-dex | stripped-control | clean-control | 6/6 | 10/10 | 106 / 112 / 155 | 56120 | 823 | 18 → 0 | n/a |
+| unreal-iostore | fixture-unencrypted | baseline | 6/6 | 10/10 | 92 / 95 / 114 | 54792 | 640 | 1 → 1 | n/a |
+| unreal-iostore | encrypted-control | encrypted-control | 6/6 | 10/10 | 98 / 121 / 190 | 54720 | 636 | 1 → 1 | n/a |
+| unreal-iostore | corrupt-control | corrupt-control | 6/6 | 10/10 | 126 / 167 / 207 | 54648 | 32 | 1 → 1 | n/a |
+| asset-vault | encrypt | baseline | 5/5 | 5/5 | 44 / 54 / 61 | NOT MEASURED | 3146298 | n/a | n/a |
+| asset-vault | decrypt-keyfile | operation | 5/5 | 5/5 | 46 / 48 / 49 | NOT MEASURED | 3145851 | n/a | n/a |
+| asset-vault | decrypt-keyring | operation | 5/5 | 5/5 | 47 / 47 / 54 | NOT MEASURED | 3145851 | n/a | n/a |
+| asset-vault | rotate | operation | 5/5 | 5/5 | 49 / 54 / 64 | NOT MEASURED | 3146298 | n/a | n/a |
+| asset-vault | decrypt-rotated | operation | 5/5 | 5/5 | 46 / 47 / 50 | NOT MEASURED | 3145851 | n/a | n/a |
+| ai-statistics | js-protect-demo-large | baseline | 9/9 | 10/10 | 302 / 326 / 408 | NOT MEASURED | 201896 | n/a | n/a |
 
 Notes on individual rows:
 
@@ -230,6 +430,107 @@ Notes on individual rows:
   `1` because 1 high native finding remains; verify succeeded; protected baseline scan
   still reports `NREA-NATIVE-002` (protect stages binaries byte-identically). The
   fixture-stripped binary reports only `NREA-INT-001` (low) and has 0 high findings.
+- `electron-fuses`: the fixture self-test passed 7/7 in the LF-normalized temp copy;
+  both adapter variants passed all 6 checks (gate exit, gate findings total, gate rule
+  counts, benchmark runs, benchmark report findings total/rules). Gate exits at
+  `--fail-on high`: default-insecure `1`, hardened `0`; findings totals `8` vs `0`.
+- `android-dex`: fixture self-test passed 8/8; fixture APK gate exit `1` with 18
+  findings; stripped control gate exit `0` with 0 findings; both variants passed 6/6
+  checks. Staged under `<WORK>/android-fixture/input/` so the `nrea-` filename prefix is
+  not treated as NREA root metadata by `nrea benchmark` (artifact bytes measured 5830).
+- `unreal-iostore`: fixture self-test passed 7/7; unencrypted fixture and encrypted
+  control gate exit `0` (medium/info finding only), corrupt control gate exit `1` with
+  high fail-closed `NREA-IOSTORE-003`; all variants passed 6/6 checks.
+- `asset-vault`: setup 4/4 checks and all 5 negative fail-closed checks passed; every
+  operation variant passed 5/5 checks with byte-identical decrypted SHA-256
+  `c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162` (3,145,851 bytes,
+  4 chunks, 3,146,298-byte envelope). See the dedicated table below.
+- `ai-statistics`: 9/9 expected-value/determinism checks passed; JSON/Markdown hashes
+  identical across all 10 runs. See the dedicated table below.
+
+### Adapter scan details (MEASURED)
+
+All adapter scenarios use `--fail-on high` for the gate check and assert the same 6
+functional checks per variant: gate exit, gate findings total, gate findings by rule,
+benchmark runs passed, benchmark report findings total, benchmark report findings by
+rule. Findings counts and gate exits are deterministic on these synthetic fixtures.
+
+| Scenario | Variant | Adapter (version) | Target kind | Gate exit (expected/actual) | Findings total (expected/actual) | Findings by rule | Fixture self-test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| electron-fuses | default-insecure | nrea-electron-fuse-adapter 0.1.0 | binary | 1 / 1 | 8 / 8 | `NREA-EFUSE-001..008` each 1 | 7/7 pass |
+| electron-fuses | hardened | nrea-electron-fuse-adapter 0.1.0 | binary | 0 / 0 | 0 / 0 | none | 7/7 pass |
+| android-dex | fixture-apk | nrea-android-apk-adapter 0.2.0 | apk-archive | 1 / 1 | 18 / 18 | `NREA-APK-017`:1, `NREA-APK-008`:1, `NREA-APK-013`:1, `NREA-APK-014`:1, `NREA-APK-015`:1, `NREA-APK-005`:1, `NREA-APK-010`:3, `NREA-APK-004`:1, `NREA-APK-007`:1, `NREA-APK-006`:1, `NREA-APK-001`:1, `NREA-APK-002`:1, `NREA-DEX-001`:1, `NREA-DEX-002`:1, `NREA-DEX-003`:1, `NREA-APK-003`:1 | 8/8 pass |
+| android-dex | stripped-control | nrea-android-apk-adapter 0.2.0 | apk-archive | 0 / 0 | 0 / 0 | none | 8/8 pass |
+| unreal-iostore | fixture-unencrypted | nrea-unreal-pak-adapter 0.2.0 | iostore-container | 0 / 0 | 1 / 1 | `NREA-IOSTORE-001`:1 (medium) | 7/7 pass |
+| unreal-iostore | encrypted-control | nrea-unreal-pak-adapter 0.2.0 | iostore-container | 0 / 0 | 1 / 1 | `NREA-IOSTORE-002`:1 (info) | 7/7 pass |
+| unreal-iostore | corrupt-control | nrea-unreal-pak-adapter 0.2.0 | iostore-container | 1 / 1 | 1 / 1 | `NREA-IOSTORE-003`:1 (high, fail-closed) | 7/7 pass |
+
+Adapter timing is dominated by Node.js process startup on these tiny synthetic files
+(~90–260 ms per run in this run; timings varied with machine load).
+The Android fixture APK contains a debug `classes.dex` (3 `NREA-DEX-*` findings) and a
+stripped `classes2.dex`; the clean control is generated in temp and is not a committed
+fixture. The adapters are experimental and were not run against real Electron, Android
+or Unreal binaries in this suite.
+
+### Asset Vault details (MEASURED)
+
+Setup: deterministic synthetic asset `asset.dat` of 3,145,851 bytes (3 MiB + 123 bytes,
+4 streaming chunks: 1 MiB + 1 MiB + 1 MiB + 123 bytes), SHA-256
+`c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162`, AAD
+`assets/asset.dat:v1`, envelope 3,146,298 bytes (plaintext + 447 bytes overhead: magic/
+header + 4 × 28-byte chunk nonce/tag records). Two throwaway keys generated in temp:
+old `key_id` `e3c391b33d9304f8`, new `key_id` `325f489d8ade89b7` (key IDs differ; key ID
+derivation check passed; keyring directory has 2 entries). Key material and key paths
+never appear in raw evidence; only public `key_id` values, sizes and SHA-256 digests.
+
+| Variant / operation | Runs | min / median / max ms | Checks | Key ID / source | Envelope bytes | Chunks | Decrypted SHA-256 identical |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| encrypt | 5/5 | 44 / 54 / 61 | 5/5 | old `e3c391b33d9304f8` (key-file) | 3146298 | 4 | n/a (ciphertext; report plaintext hash matches) |
+| decrypt-keyfile | 5/5 | 46 / 48 / 49 | 5/5 | old `e3c391b33d9304f8` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
+| decrypt-keyring | 5/5 | 47 / 47 / 54 | 5/5 | old `e3c391b33d9304f8` (2-entry keyring) | 3146298 | 4 | yes (3,145,851 bytes) |
+| rotate | 5/5 | 49 / 54 / 64 | 5/5 | old `e3c391b33d9304f8` → new `325f489d8ade89b7` | 3146298 | 4 | n/a (fresh stream; report plaintext hash matches) |
+| decrypt-rotated | 5/5 | 46 / 47 / 50 | 5/5 | new `325f489d8ade89b7` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
+
+Setup checks (4/4 passed): keygen exit codes `0/0`; `key_id` derivation
+(`sha256(key)` first 8 bytes); distinct key IDs; asset size 3,145,851 bytes. Negative
+fail-closed checks (5/5 passed, not timed; all exit `1` and leave no output file):
+`wrong_key_decrypt` (key ID mismatch), `keyring_missing_key` (no key in keyring matches
+stream header), `wrong_aad_decrypt` (AAD digest mismatch), `old_key_on_rotated` (key ID
+mismatch), `tampered_ciphertext` (flipped final ciphertext byte; AES-256-GCM tag
+verification failure on chunk 3). Raw evidence: `asset-setup.json`,
+`negative-checks.json`, `report-<variant>.json`, `functional-<variant>.txt`,
+`timings-<variant>.json`. Timings are wall-clock `Stopwatch` measurements around each
+`nrea assets` subprocess (process startup included); peak memory is `NOT MEASURED`
+(no `nrea benchmark --command` direct-child sampler is used).
+
+### AI statistics details (MEASURED)
+
+Input: existing local `benchmarks/raw/js-protect-demo-large` (30 JSON files inspected:
+12 benchmark runs included, 18 non-benchmark JSON ignored, 0 skipped/malformed).
+
+| Metric | Value |
+| --- | --- |
+| Timed summarizer runs | 10/10 exit `0`; min / median / max 302 / 326 / 408 ms (Stopwatch wall-clock, Python startup included) |
+| Summarizer runs aggregated | 12 |
+| Task attempts (total tasks) | 48; passed 27, failed 21; task success rate 0.5625 |
+| Task-level 95% Clopper-Pearson two-sided CI | [0.411808, 0.705199] |
+| Task-level 95% one-sided bounds | lower 0.433983, upper 0.684996 |
+| Recorded function_io cases | 112 / 192 passed (80 failed); case success rate 0.583333 |
+| Case-level 95% Clopper-Pearson two-sided CI | [0.510157, 0.653895] |
+| Case-level 95% one-sided bounds | lower 0.521539, upper 0.643182 |
+| Required independent trials for zero-success upper bound | 29 (10%), 59 (5%), 299 (1%) |
+| Failure classes (from existing raw runs) | `none`:27, `budget_exhausted`:17, `timeout`:1, `wrong_answer`:3, `parse_error`:0, `provider_error`:0, `other`:0 |
+| Deterministic JSON output SHA-256 (all 10 runs) | `6a5415033573ab6e67f96e826edb7efc80ccce18e360079611f9e2f29167dbd7` |
+| Deterministic Markdown output SHA-256 (all 10 runs) | `96f2af918f33cca82c2e4e1ed06cdcf92422b56529689de637cfc25ef5638c87` |
+| Output size (first run JSON + Markdown) | 201,896 bytes (194,562 + 7,334) |
+| Functional checks | 9/9 passed (exit/outputs, deterministic hashes, runs/tasks/inputs, passed/failed, cases, task two-sided CI, task one-sided CI, case two-sided CI, required trials) |
+
+No provider or network calls are made; the summarizer is read-only over existing raw
+JSON. `reported_cost_usd` (`0.67963923`) in the summary is metadata parsed from those
+existing raw files, not a new paid call. Memory is `NOT MEASURED` (Stopwatch timing only).
+Raw evidence: `functional-js-protect-demo-large.txt`,
+`summary-js-protect-demo-large.json`, `summary-js-protect-demo-large.md`,
+`timings-js-protect-demo-large.json`.
 
 ### Protect / harden / compare metadata (MEASURED)
 
@@ -248,79 +549,120 @@ Notes on individual rows:
 | python | protected | `nrea protect` (exit 0) | 5 / 7 | 9 → 0 | 7676 → 3573 | 8 / 0 |
 
 `nrea scan` totals include NREA metadata files in staged/protected outputs (e.g.
-`nrea-manifest.json`), whereas `artifact_bytes` from `nrea benchmark` excludes them;
-that is why e.g. `js-small/protected` scans 5 files while its benchmark artifact is 3
-files / 2670 bytes.
+`nrea-manifest.json`), whereas `artifact_bytes` from `nrea benchmark` excludes them; that
+is why e.g. `js-small/protected` scans 5 files while its benchmark artifact is 3 files /
+2670 bytes.
 
 ## Honest interpretation
 
-- **Functional checks are deterministic** on these fixtures: all 170 measured benchmark
-  runs across 17 measured variants exited `0` and matched the expected check counts
-  (11, 23, 19, 24, 5, 10); all protected/hardened variants with manifests verified
-  `ok: true`. This is a regression signal, not a proof for arbitrary software.
+- **Functional checks are deterministic** on these fixtures: all 275 measured benchmark
+  runs across 30 measured variants exited `0` and matched the expected check counts
+  (11, 23, 19, 24, 5, 10, 6, 6, 6, 5, 9 per scenario family); all protected/hardened
+  variants with manifests verified `ok: true`; the three adapter fixture self-tests
+  passed 7/7, 8/8 and 7/7; adapter gate exits, findings totals and rule counts matched
+  expected values on both the gate and benchmark runs; asset-vault setup (4/4),
+  negative fail-closed (5/5) and operation checks (5/5 each) passed; AI statistics
+  expected counts/CIs (9/9) and deterministic output hashes passed. This is a regression
+  signal on synthetic fixtures, not a proof for arbitrary software.
 - **Timing is single-machine, shared-load noise.** This run was captured while other
-  build/agent processes were active on the same machine (an earlier run of the same
-  suite showed `js-large` baseline per-run times ranging 73–516 ms with median 272 ms).
-  In the recorded run above, `js-large` baseline ranged 55–90 ms (median 67 ms) and
-  `js-large` terser ranged 63–90 ms (median 69 ms); `wasm-protected` ranged 55–88 ms
-  (median 81 ms) vs `wasm` baseline 75–97 ms (median 88 ms). Overlapping ranges show
-  this is load noise, not a claimed speedup or penalty. **Do not claim a speedup or a
-  penalty from these medians** without a quiet, repeated run and a stable signal.
-- **Startup dominates.** These fixtures are tiny synthetic pricing/entitlement apps;
-  Node.js, Python, and .NET process/runtime startup dominates wall-clock time
-  (roughly tens of milliseconds), so code-transform differences are mostly invisible
-  in the medians. `nrea protect` copies runtime files byte-identically (except removed
-  files and added metadata), so no runtime overhead is expected from protection alone.
-- **Memory is MEASURED with a sampling caveat** (direct child working set sampled every
-  5 ms by `nrea benchmark`; short spikes may be missed). It is **NOT MEASURED** when no
-  command is provided, as in `python/protected`; the summary/dashboard show
-  `NOT MEASURED` rather than inventing a number. Memory differences of ~1–1.6 MiB
-  between Node variants (e.g. obfuscated 52688 KiB vs baseline 51092 KiB) are
-  single-sample observations on a small fixture, not a general overhead claim.
+  agent/build processes were active on the same machine; earlier in the same session
+  an adapter run under build load took ~700–850 ms per run vs ~100–160 ms in this run,
+  and this run shows load outliers such as `js-small/protected` max 450 ms (median
+  144 ms), `js-large/baseline` max 525 ms (median 195 ms), and `js-large/protected` max
+  323 ms (median 86 ms). Overlapping ranges (e.g. `js-large` baseline 94–525 ms median
+  195 ms vs protected 70–323 ms median 86 ms; `js-small` obfuscated 73–97 ms median
+  86 ms vs baseline 84–155 ms median 114 ms) show this is load noise, not a claimed
+  speedup or penalty. **Do not claim a speedup or a penalty from these medians**
+  without a quiet, repeated run and a stable signal.
+- **Startup dominates.** These fixtures are tiny synthetic pricing/entitlement apps and
+  tiny synthetic archive/binary fixtures; Node.js, Python, .NET, and CLI process
+  startup dominates wall-clock time (tens of milliseconds), so code-transform or
+  crypto-workload differences are mostly invisible in the medians. `nrea protect` copies
+  runtime files byte-identically (except removed files and added metadata), so no
+  runtime overhead is expected from protection alone.
+- **Adapter scans are synthetic-fixture measurements.** Electron, Android and Unreal
+  adapters are experimental optional Node tools; the suite runs them on the first-party
+  synthetic fixtures and temp-generated controls only. Findings/exit codes are
+  deterministic and useful as regression assertions; timings include Node startup and
+  are not a performance claim for real applications. The corrupt IoStore control proves
+  fail-closed behavior on truncated/too-small headers, not general parser robustness.
+- **Memory is MEASURED with a sampling caveat** for `nrea benchmark` scenarios (direct
+  child working set sampled every 5 ms; short spikes may be missed). It is **NOT
+  MEASURED** for `python/protected` (no command), `asset-vault` (Stopwatch timing only)
+  and `ai-statistics` (Stopwatch timing only); the summary/dashboard show
+  `NOT MEASURED` rather than inventing a number. Memory differences between Node
+  variants are single-sample observations on a small fixture, not a general overhead
+  claim.
+- **Asset-vault timings are wall-clock process timings.** Each measurement includes
+  `nrea.exe` process startup plus encrypt/decrypt/rotate of a 3,145,851-byte, 4-chunk
+  stream; memory is NOT MEASURED. The 5-run medians (44-64 ms) are single-machine
+  samples (44–64 ms in this run) and should not be extrapolated to throughput claims.
+  Byte-identical SHA-256 checks, chunk/envelope-size checks, key-ID derivation, keyring
+  lookup, rotation key-ID change, and five fail-closed negative checks are the
+  deterministic signals. Keys are
+  throwaway temp keys; key custody and encryption-at-rest limits are documented in
+  `docs/asset-protection.md`.
+- **AI statistics timings are summarizer runtime only.** They measure reading 30 local
+  JSON files, computing exact Clopper-Pearson intervals, and writing JSON/Markdown;
+  there are no provider/network calls and no new LLM benchmark runs. The 95% intervals
+  are descriptive exact binomial intervals on repeated task attempts; repeated runs of
+  the same task/artifact are not independent representative samples (see
+  `docs/statistical-methods.md`). Failure classes such as `budget_exhausted` and
+  `timeout` are not evidence of semantic resistance.
 - **Scan findings reflect what NREA detects**, not a guarantee that residual runtime
   material is safe or that removed files are unrecoverable. Residual findings on
   protected/hardened artifacts (e.g. `NREA-ARCH-001`, `NREA-NATIVE-002`,
   `NREA-INT-001`) are reported honestly.
-- **No LLM reconstruction benchmark** is part of this suite; it does not measure
-  analyst/LLM success rates. It makes no paid or network calls.
+- **No live LLM reconstruction benchmark** is part of this suite; `ai-statistics`
+  only summarizes existing local raw files and does not measure analyst/LLM success
+  rates. It makes no paid or network calls.
 
 ## Dashboard
 
 `benchmarks/results/regression-benchmarks-dashboard.html` is produced by `nrea report`
-using the representative executed scenario (`js-small` in this run): baseline scan as
-`--input`, plus `--protect`, `--compare`, `--verify`, and `--benchmark` from the
-protected variant. Because `nrea report` renders one scan/benchmark at a time, the
-script appends a clearly marked
-`<!-- regression-benchmarks-summary:start -->` section built from `summary.json` with
-the multi-scenario overview and variant measurements (including `NOT MEASURED`
-labels and skip reasons). The dashboard is scrubbed and hygiene-checked like the raw
-evidence. It is not hand-edited.
+using the representative executed `fixture-protection` scenario (`js-small` in this run):
+baseline scan as `--input`, plus `--protect`, `--compare`, `--verify`, and `--benchmark`
+from the protected variant. Because `nrea report` renders one scan/benchmark at a time,
+the script appends a clearly marked `<!-- regression-benchmarks-summary:start -->`
+section built from `summary.json` with the multi-scenario overview, variant
+measurements (including `NOT MEASURED` labels and skip reasons), and a
+**Cycle-8 scenario details** table (adapter gate exits/findings/rules, asset-vault
+key IDs/SHA/envelope/chunk checks, AI statistics counts/CIs/determinism hashes). If only
+non-`fixture-protection` scenarios are selected with `-Scenario`, the script writes a
+minimal summary-only HTML shell and appends the same generated summary section instead
+of calling `nrea report`. The dashboard is scrubbed and hygiene-checked like the raw
+evidence (including forbidden key-material values) and is not hand-edited.
 
 ## How to run and verify
 
 1. Prerequisites: Rust/cargo for the release build (or `-SkipBuild` with an existing
-   `target/release/nrea.exe`); Node.js for JS/WASM scenarios; Python for the Python
-   scenario; optional .NET SDK/runtime plus `fixtures/dotnet-demo/build.ps1` (and
-   optionally `build-hardening.ps1`) for the dotnet scenario; optional `npm ci` in
-   `tools/js-hardening` for Terser/obfuscator variants.
+   `target/release/nrea.exe` containing `nrea assets`); Node.js for JS/WASM and adapter
+   scenarios; Python for the Python and AI-statistics scenarios; optional .NET
+   SDK/runtime plus `fixtures/dotnet-demo/build.ps1` (and optionally
+   `build-hardening.ps1`) for the dotnet scenario; optional `npm ci` in
+   `tools/js-hardening` for Terser/obfuscator variants; optional
+   `tools/electron-asar/node_modules/@electron/asar` for the Electron fixture
+   self-test. The AI-statistics scenario needs the existing
+   `benchmarks/raw/js-protect-demo-large` directory.
 2. Run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1`
-   (optionally `-Runs 5 -SkipBuild -Scenario js-small,js-large,wasm`).
+   (optionally `-Runs 5 -SkipBuild -Scenario js-small,wasm` or the cycle-8 scenario
+   list above).
 3. Inspect the console table, `benchmarks/raw/regression-benchmarks/summary.json`, and
    `benchmarks/results/regression-benchmarks-dashboard.html`.
 4. For a lower-noise timing comparison, close other workloads, run with a higher
-   `-Runs` (up to 50) and compare raw per-run arrays/medians from the saved JSON; keep
-   the previous evidence if you need a before/after record (each run replaces
-   `benchmarks/raw/regression-benchmarks/`).
+   `-Runs` (up to 50 for benchmarked scenarios) and compare raw per-run arrays/medians
+   from the saved JSON; keep the previous evidence if you need a before/after record
+   (each run replaces `benchmarks/raw/regression-benchmarks/`).
 
-Exit codes: `0` all executed scenarios passed; `1` any functional/verify/benchmark
-failure, failed hygiene, or temp-cleanup failure; `2` usage error.
+Exit codes: `0` all executed scenarios passed; `1` any functional/adapter/asset/AI/
+verify/benchmark failure, failed hygiene, or temp-cleanup failure; `2` usage error.
 
 ### CI / verification integration suggestion
 
 Keep this suite **opt-in** rather than part of the default fast gate: it needs optional
 toolchains (Node/Python/.NET and `tools/js-hardening/node_modules`), builds a release
-binary, and its wall-clock/memory numbers are machine-load sensitive. Suggested
-integration (not applied here; `scripts/verify-all.ps1` is owned separately):
+binary when stale, and its wall-clock/memory numbers are machine-load sensitive.
+Suggested integration (not applied here; `scripts/verify-all.ps1` is owned separately):
 
 - Add an opt-in switch or separate CI job (e.g. `verify-all.ps1 -RunRegressionBenchmarks`
   or a scheduled/manual workflow step) that runs with `-Runs 5` or `10`, uploads
@@ -332,14 +674,20 @@ integration (not applied here; `scripts/verify-all.ps1` is owned separately):
   otherwise the suite records clean `SKIP` notes for missing optional toolchains and
   still checks the available scenarios.
 - Do not compare wall-clock numbers across different runners as a pass/fail threshold;
-  gate on functional checks, verify/compare outcomes, scan finding changes, and
-  `MEASURED`/`NOT MEASURED` presence, and keep timing/memory as reported evidence.
+  gate on functional checks, adapter gate exits/expected findings, asset-vault SHA/
+  negative checks, AI expected values/determinism, verify/compare outcomes, scan
+  finding changes, and `MEASURED`/`NOT MEASURED` presence, and keep timing/memory as
+  reported evidence.
 
 ## Limitations
 
-- Only the six scenarios above are covered; Godot, Unity, Unreal, Android/iOS,
-  Electron, Java, Web, asset, and generic-release fixtures are out of scope for this
-  suite (covered by their own E2E scripts).
+- Only the eleven scenarios above are covered; other demo fixtures (Godot, Unity,
+  Java, iOS, Web, generic-release, etc.) are out of scope for this suite (covered by
+  their own E2E scripts).
+- The Electron/Android/Unreal adapter scenarios scan synthetic first-party fixtures
+  and temp-generated controls only; they do not test real Electron binaries/apps, real
+  Gradle/Android SDK APKs/AABs, or real Unreal Engine pak/IoStore files. The adapters
+  are experimental.
 - `native-audit` benchmarks only the Windows PE self-test; ELF binaries through WSL
   and the synthetic parser-only PE are not benchmarked here.
 - The .NET fixture artifacts are gitignored; a fresh checkout skips the `dotnet`
@@ -347,10 +695,19 @@ integration (not applied here; `scripts/verify-all.ps1` is owned separately):
   automatically (avoids touching fixture directories or requiring NuGet/network).
 - Timing is single-machine and load-sensitive; medians from 10 runs on tiny fixtures
   are dominated by runtime startup. Memory sampling is every 5 ms on the direct child
-  process, so very short peaks may be missed.
-- Python protection removes `.py` source files including the fixture entry point;
-  the protected tree is scanned/verified but its runtime/memory is `NOT MEASURED`.
-- Scrub/assert checks cover drive/user/temp/repo paths and a small set of secret-like
-  patterns/placeholders; they are not a substitute for the repository secret scan.
+  process, so very short peaks may be missed; asset-vault and AI-statistics memory is
+  not measured at all.
+- Python protection removes `.py` source files including the fixture entry point; the
+  protected tree is scanned/verified but its runtime/memory is `NOT MEASURED`.
+- `asset-vault` covers one synthetic ~3 MiB asset, one AAD, two throwaway keys, a
+  2-entry keyring, and one rotation path; it is not a throughput benchmark or a
+  cryptographic audit, and it does not test key custody/HSM/revocation.
+- `ai-statistics` summarizes existing local raw JSON only; it makes no live model
+  calls, does not validate provider-reported costs, and its confidence intervals are
+  descriptive (see `docs/statistical-methods.md` for the statistical standard and
+  caveats).
+- Scrub/assert checks cover drive/user/temp/repo paths, a small set of secret-like
+  patterns/placeholders, and (for asset-vault) the raw throwaway key hex values; they
+  are not a substitute for the repository secret scan.
 - No paid LLM calls, network calls, anti-debug/anti-VM, or concealment behavior are
   involved. NREA is defensive only; no absolute protection is claimed.

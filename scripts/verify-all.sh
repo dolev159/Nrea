@@ -216,6 +216,7 @@ run_python_file() {
 run_python_file "python test: scripts/test_run_ai_benchmark.py" "scripts/test_run_ai_benchmark.py" 0
 run_python_file "python test: scripts/test_summarize_ai_runs.py" "scripts/test_summarize_ai_runs.py" 1
 run_python_file "python test: scripts/test_dotnet_reconstruct_prep.py" "scripts/test_dotnet_reconstruct_prep.py" 0
+run_python_file "python test: scripts/test_java_reconstruct_prep.py" "scripts/test_java_reconstruct_prep.py" 1
 run_python_file "python test: benchmarks/human/test_human_harness.py" "benchmarks/human/test_human_harness.py" 0
 run_python_file "python test: scripts/human-benchmark.py --self-test" "scripts/human-benchmark.py" 0 --self-test
 
@@ -249,6 +250,12 @@ else
   run_node_test "node test: integrations/ios/scan-ipa.test.mjs" "integrations/ios/scan-ipa.test.mjs"
   run_node_test "node test: fixtures/ios-demo/test-fixture.mjs" "fixtures/ios-demo/test-fixture.mjs"
   run_node_test "node test: integrations/web/scan-web.test.mjs" "integrations/web/scan-web.test.mjs"
+  run_node_test "node test: integrations/unity/scan-unityfs.test.mjs" "integrations/unity/scan-unityfs.test.mjs"
+  if [ -f fixtures/unity-demo/assetbundles/test-fixture.mjs ]; then
+    run_step "node test: fixtures/unity-demo/assetbundles/test-fixture.mjs" node fixtures/unity-demo/assetbundles/test-fixture.mjs
+  else
+    record_skip "node test: fixtures/unity-demo/assetbundles/test-fixture.mjs" "missing fixture (optional)"
+  fi
   run_node_test "node test: integrations/architecture/scan-architecture.test.mjs" "integrations/architecture/scan-architecture.test.mjs"
 
   for self_test in fixtures/web-demo/fixture-self-test.mjs fixtures/architecture-demo/fixture-self-test.mjs; do
@@ -279,7 +286,7 @@ fi
 # ------------------------------------------------------------------
 echo
 echo "=== End-to-end suites (optional, opt-in) ==="
-E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1 scripts/architecture-e2e.ps1 scripts/native-audit-e2e.ps1 scripts/macho-audit-e2e.ps1 scripts/native-exports-e2e.ps1"
+E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1 scripts/architecture-e2e.ps1 scripts/native-audit-e2e.ps1 scripts/macho-audit-e2e.ps1 scripts/native-exports-e2e.ps1 scripts/unity-assetbundle-e2e.ps1 scripts/verifier-sdk-tests.ps1"
 if [ "$RUN_E2E" -ne 1 ]; then
   record_skip "e2e suites" "not run by default; pass --run-e2e to run sequentially: $E2E_SCRIPTS"
 else

@@ -1,0 +1,2 @@
+operation=decrypt --keyring (MEASURED): runs=5 exit0=5 checks=5/5
+check_names: exit_and_report, algorithm_key_chunks, plaintext_bytes_sha, output_sha_identical, envelope_bytes

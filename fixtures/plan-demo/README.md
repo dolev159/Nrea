@@ -12,7 +12,20 @@ archive inputs are needed, and the planner never writes to the scanned artifact:
 - `fixtures/python-demo/release/` — Python release with source, dev configs, secret pattern,
   docs, and bytecode.
 - `fixtures/android-demo/release/` — synthetic APK scanned through
-  `integrations/android/scan-apk.mjs` (adapter output accepted as planner input).
+  `integrations/android/scan-apk.mjs` (adapter output accepted as planner input; includes
+  `NREA-DEX-*` metadata findings).
+- `fixtures/electron-demo/` — synthetic Electron release scanned through
+  `integrations/electron/scan-fuses.mjs` (`NREA-EFUSE-*` findings; adapter output accepted as
+  planner input).
+- `fixtures/unreal-demo/release/Game/` — synthetic Unreal release with pak and IoStore
+  `.utoc/.ucas` scanned through `integrations/unreal/scan-unreal.mjs` (`NREA-PAK-*` and
+  `NREA-IOSTORE-*`).
+- `fixtures/native-exports-demo/release/baseline/` — synthetic PE/ELF binaries with exported
+  symbols (`NREA-NATIVE-006`/`007` Low advisories).
+- `fixtures/architecture-demo/insecure/` — synthetic client source scanned through
+  `integrations/architecture/scan-architecture.mjs` (`NREA-ARCHA-001..004`).
+- `fixtures/asset-demo/` — asset inventory with a sensitive private asset (`NREA-ASSET-001`)
+  used to show asset keyring/rotation guidance.
 
 Measured scan reports, plans, and Markdown renderings are stored under
 `benchmarks/raw/plan-demo/`. Exact commands, the schema, the platform matrix, and measured

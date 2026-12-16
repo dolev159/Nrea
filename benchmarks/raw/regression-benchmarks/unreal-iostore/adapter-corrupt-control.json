@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-unreal-pak-adapter",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T18:40:40Z",
+  "experimental": true,
+  "root_label": "corrupt.utoc",
+  "target_kind": "iostore-container",
+  "limits": {
+    "maxArchives": 16,
+    "maxContainers": 16,
+    "maxSearchDepth": 6,
+    "maxEntries": 50000,
+    "maxDirFiles": 5000,
+    "maxTextFiles": 200,
+    "maxTextBytes": 262144,
+    "maxTotalTextBytes": 2097152,
+    "maxArchiveBytes": 268435456,
+    "maxIndexBytes": 33554432,
+    "maxPathLength": 512,
+    "maxIostoreBytes": 536870912,
+    "maxIostoreReadBytes": 16777216,
+    "maxChunks": 200000,
+    "maxCompressionBlocks": 2000000
+  },
+  "files": {
+    "files_found": 0,
+    "files_scanned": 0,
+    "files_truncated": false,
+    "text": {
+      "files_scanned": 0,
+      "bytes_scanned": 0,
+      "skipped_size_limit": 0,
+      "skipped_file_budget": 0,
+      "skipped_byte_budget": 0,
+      "skipped_read_error": 0
+    }
+  },
+  "archives_found": 0,
+  "archives_scanned": 0,
+  "archives_truncated": false,
+  "archives": [],
+  "containers_found": 1,
+  "containers_scanned": 1,
+  "containers_truncated": false,
+  "containers": [
+    {
+      "path": "corrupt.utoc",
+      "bytes": 32,
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "utoc_version": null,
+      "header_size": null,
+      "container_id": null,
+      "encryption_key_guid": null,
+      "container_flags_raw": null,
+      "compressed": false,
+      "encrypted": false,
+      "signed": false,
+      "indexed": false,
+      "on_demand": false,
+      "patch": false,
+      "encryption_method": null,
+      "encryption_status": null,
+      "chunk_count": 0,
+      "compression_block_count": 0,
+      "compression_block_size": 0,
+      "compression_methods": [],
+      "directory_index_bytes": 0,
+      "partition_count": null,
+      "partition_size": null,
+      "ucas_path": null,
+      "ucas_present": false,
+      "ucas_bytes": null,
+      "error": "file is too small to be an Unreal IoStore .utoc header"
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-IOSTORE-003:corrupt.utoc",
+      "rule_id": "NREA-IOSTORE-003",
+      "title": "Unreal IoStore container could not be audited",
+      "severity": "high",
+      "category": "audit-coverage",
+      "path": "corrupt.utoc",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "Container metadata was not audited: file is too small to be an Unreal IoStore .utoc header.",
+      "remediation": "Re-run the audit on an intact .utoc built for a supported IoStore version, or inspect the release build pipeline that produced this container."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 1
+  },
+  "notes": [
+    "container could not be audited: corrupt.utoc (file is too small to be an Unreal IoStore .utoc header)"
+  ]
+}

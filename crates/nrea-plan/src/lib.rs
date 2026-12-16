@@ -312,10 +312,12 @@ pub fn plan_from_value(value: &Value, options: &PlanOptions) -> Result<Protectio
         drafts.push(draft);
     }
 
-    let has_exposure = report
-        .findings
-        .iter()
-        .any(|f| f.rule_id != "NREA-INT-001" && f.category != "integrity-missing");
+    let has_exposure = report.findings.iter().any(|f| {
+        f.rule_id != "NREA-INT-001"
+            && f.category != "integrity-missing"
+            && f.rule_id != "NREA-ARCHA-006"
+            && f.category != "server-authority-evidence"
+    });
     if has_exposure && selected != Platform::Generic {
         let ctx = PlanContext {
             platform: selected,
@@ -350,6 +352,40 @@ pub fn plan_from_value(value: &Value, options: &PlanOptions) -> Result<Protectio
                 .any(|f| is_secret_finding(f) && &f.path == t && !is_in_archive(f))
             {
                 d.targets.insert(t.clone());
+            }
+        }
+        if d.targets.is_empty() {
+            for r in &d.rule_ids {
+                d.targets.insert(r.clone());
+            }
+        }
+        drafts.push(d);
+    }
+
+    let asset_rule_ids: BTreeSet<String> = report
+        .findings
+        .iter()
+        .filter(|f| is_asset_finding(f))
+        .map(|f| f.rule_id.clone())
+        .collect();
+    if !asset_rule_ids.is_empty() {
+        let mut d = DraftAction::new(
+            policy_bump(2, policy),
+            "build-config",
+            "Encrypt private assets at rest with nrea assets and plan key rotation",
+            "nrea assets provides AES-256-GCM chunked streaming encryption (keygen/encrypt/decrypt), keyring decryption (--keyring), and copy-then-swap re-encryption (rotate) without a plaintext temporary file. Keep keys private and outside the release, rebuild and verify the asset manifest after encrypting, and rotate keys on exposure or schedule. Encryption at rest does not protect assets decrypted at runtime, and rotation does not revoke the old key; keep authoritative logic and secrets server-side.",
+        )
+        .snippet(
+            "nrea assets keygen --out <asset-key.json>\nnrea assets encrypt <private-asset> --output <private-asset.enc> --key-file <asset-key.json>\nnrea assets rotate <private-asset.enc> --output <private-asset.rotated.enc> --old-key-file <old-key.json> --new-key-file <new-key.json>\nnrea assets decrypt <private-asset.enc> --output <restored-asset> --keyring <asset-keyring-dir>\nnrea assets manifest <prepared-dir> --sign-key <signing-key.json>\nnrea assets verify <prepared-dir> --public-key <public-key.json> --require-signature --json <assets-verify.json>",
+        )
+        .reversible(true)
+        .automated(false);
+        for r in asset_rule_ids {
+            d.rule_ids.insert(r);
+        }
+        for f in &report.findings {
+            if is_asset_finding(f) {
+                d.targets.insert(f.path.clone());
             }
         }
         if d.targets.is_empty() {
@@ -1128,6 +1164,8 @@ fn compare_command() -> String {
 
 fn is_secret_finding(f: &InputFinding) -> bool {
     f.category == "secret-exposure"
+        || f.category == "embedded-secret-material"
+        || f.rule_id == "NREA-ARCHA-003"
         || f.rule_id.starts_with("NREA-SEC-")
         || f.rule_id == "NREA-EXT-GITLEAKS"
 }
@@ -1140,15 +1178,27 @@ fn is_code_exposure(f: &InputFinding) -> bool {
             | "source-map-reference"
             | "secret-exposure"
             | "architecture-advisory"
+            | "client-side-business-logic"
+            | "client-side-licensing-authority"
+            | "client-side-feature-gating"
+            | "embedded-secret-material"
+            | "client-side-obfuscation-note"
     ) || f.rule_id.starts_with("NREA-ARCH-")
         || f.rule_id.starts_with("NREA-WEB-ARCH-")
+        || (f.rule_id.starts_with("NREA-ARCHA-") && f.rule_id != "NREA-ARCHA-006")
+}
+
+fn is_asset_finding(f: &InputFinding) -> bool {
+    f.category == "asset-exposure" || f.rule_id == "NREA-ASSET-001"
 }
 
 fn is_in_archive(f: &InputFinding) -> bool {
     f.rule_id.starts_with("NREA-APK-")
+        || f.rule_id.starts_with("NREA-DEX-")
         || f.rule_id.starts_with("NREA-IOS-")
         || f.rule_id.starts_with("NREA-ASAR-")
         || f.rule_id.starts_with("NREA-PAK-")
+        || f.rule_id.starts_with("NREA-IOSTORE-")
         || f.rule_id.starts_with("NREA-PCK-")
         || f.rule_id.starts_with("NREA-JAR-")
 }
@@ -1308,6 +1358,22 @@ fn map_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
         .rule(rule.to_string())
         .reversible(true)
         .automated(false);
+    }
+
+    if rule.starts_with("NREA-EFUSE-") {
+        return apply_audit_conversion(map_efuse_finding(f, policy), policy);
+    }
+    if rule.starts_with("NREA-DEX-") {
+        return apply_audit_conversion(map_dex_finding(f, policy), policy);
+    }
+    if rule.starts_with("NREA-IOSTORE-") {
+        return apply_audit_conversion(map_iostore_finding(f, policy), policy);
+    }
+    if rule == "NREA-NATIVE-006" || rule == "NREA-NATIVE-007" {
+        return apply_audit_conversion(map_native_exports_finding(f, policy), policy);
+    }
+    if rule.starts_with("NREA-ARCHA-") {
+        return apply_audit_conversion(map_archa_finding(f, policy), policy);
     }
 
     let base = match cat {
@@ -1506,7 +1572,7 @@ fn map_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
                     p,
                     "archive",
                     "Keep sensitive assets out of the archive",
-                    "Rebuild the archive without sensitive assets or serve them from an authenticated server-side channel; NREA does not rewrite archives.",
+                    "Rebuild the archive without sensitive assets, serve them from an authenticated server-side channel, or encrypt them at rest with nrea assets (AES-256-GCM streaming) and plan key rotation; NREA does not rewrite archives and decrypted runtime assets remain extractable.",
                 )
                 .target(f.path.clone())
                 .rule(rule.to_string())
@@ -1517,7 +1583,7 @@ fn map_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
                         p,
                         "archive",
                         "Archive sensitive assets outside the public release",
-                        "nrea protect archives sensitive assets to a private sibling directory and records them in the action log; encrypted asset distribution is available through nrea assets.",
+                        "nrea protect archives sensitive assets to a private sibling directory and records them in the action log; private assets that must ship can be encrypted at rest with nrea assets (AES-256-GCM streaming, keyring decryption, and rotation) while authoritative logic and secrets stay server-side. Decrypted client assets remain extractable at runtime.",
                     )
                     .target(f.path.clone())
                     .rule(rule.to_string())
@@ -1805,6 +1871,269 @@ fn map_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
     apply_audit_conversion(base, policy)
 }
 
+fn map_efuse_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
+    let rule = f.rule_id.as_str();
+    let p = policy_bump(base_priority(f.severity), policy);
+    let mut d = match rule {
+        "NREA-EFUSE-001" | "NREA-EFUSE-002" | "NREA-EFUSE-003" | "NREA-EFUSE-004"
+        | "NREA-EFUSE-005" | "NREA-EFUSE-006" | "NREA-EFUSE-007" | "NREA-EFUSE-008" => {
+            DraftAction::new(
+                p,
+                "build-config",
+                "Apply hardened Electron fuses at package time and re-sign/notarize the app",
+                "Electron fuse states are package-time flags embedded in the Electron binary, not encryption, signing, or DRM. Apply the recommended states with @electron/fuses before OS-level code signing/notarization (for example Gatekeeper/notarization on macOS or Authenticode on Windows); fuses flipped after signing invalidate the signature, and an unsigned binary can be flipped back. NREA does not rewrite Electron binaries or verify code signatures. See docs/electron-auditing.md.",
+            )
+            .snippet(
+                "// @electron/fuses package-time fuse states (apply before OS code signing/notarization)\nFuseV1Options.RunAsNode = false\nFuseV1Options.EnableCookieEncryption = true\nFuseV1Options.EnableNodeOptionsEnvironmentVariable = false\nFuseV1Options.EnableNodeCliInspectArguments = false\nFuseV1Options.EnableEmbeddedAsarIntegrityValidation = true\nFuseV1Options.OnlyLoadAppFromAsar = true\nFuseV1Options.LoadBrowserProcessSpecificV8Snapshot = true\nFuseV1Options.GrantFileProtocolExtraPrivileges = false\n// Review conditional states before shipping; then OS code sign/notarize.",
+            )
+            .automated(false)
+        }
+        "NREA-EFUSE-009" => DraftAction::new(
+            p,
+            "build-config",
+            "Repackage the Electron binary with a supported fuse schema",
+            "The fuse wire contains an unrecognized state byte; do not trust the fuse state. Repackage with a supported Electron and @electron/fuses version before OS code signing, then re-scan the binary. NREA does not rewrite Electron binaries.",
+        )
+        .automated(false),
+        "NREA-EFUSE-010" | "NREA-EFUSE-011" => DraftAction::new(
+            p,
+            "build-config",
+            "Repackage the Electron binary with an intact fuse wire before signing",
+            "The Electron fuse wire is truncated/corrupt or has excessive/inconsistent sentinel copies. Do not ship this binary; repackage from a clean official Electron release, apply fuses with @electron/fuses, re-run the fuse adapter, and OS code sign/notarize only after fuses are final. NREA does not rewrite Electron binaries.",
+        )
+        .snippet(
+            "# Repackage from a clean official Electron release, apply fuses with @electron/fuses,\n# re-run node integrations/electron/scan-fuses.mjs <release-dir> --json <fuse-scan.json>,\n# then OS code sign/notarize only after fuses are final.",
+        )
+        .automated(false),
+        "NREA-EFUSE-012" => DraftAction::new(
+            p,
+            "manual-review",
+            "Do not assume v1 defaults for an unsupported Electron fuse wire version",
+            "Upgrade the adapter's fuse schema mapping for this fuse wire version; do not assume v1 defaults for an unknown version. Repackage with a supported Electron and @electron/fuses version before OS code signing. NREA does not rewrite Electron binaries.",
+        )
+        .automated(false),
+        "NREA-EFUSE-013" => DraftAction::new(
+            p,
+            "manual-review",
+            "Inspect the uninspected Electron binary before release",
+            "An Electron candidate binary could not be inspected (missing sentinel, size above --max-binary-bytes, or stat/read error); do not treat it as clean. Verify the binary is a complete Electron build within bounds or raise --max-binary-bytes deliberately, then re-run the fuse adapter.",
+        )
+        .command(
+            "node integrations/electron/scan-fuses.mjs <release-dir> --json <fuse-scan.json> --max-binary-bytes <bytes>",
+        )
+        .automated(false),
+        "NREA-EFUSE-014" => DraftAction::new(
+            p,
+            "build-config",
+            "Repackage with a current Electron release so all fuse slots exist",
+            "The version-1 fuse wire is shorter than the known schema, so later hardening fuse slots are absent. Confirm the Electron version and repackage with a current Electron release and @electron/fuses before OS code signing. NREA does not rewrite Electron binaries.",
+        )
+        .automated(false),
+        _ => DraftAction::new(
+            p,
+            "manual-review",
+            &format!("Review Electron fuse finding for rule {rule}"),
+            format!(
+                "No specific Electron fuse action mapping exists for rule {rule}; inspect the binary fuse states and repackage before OS code signing."
+            ),
+        )
+        .automated(false),
+    };
+    d.targets.insert(f.path.clone());
+    d.rule_ids.insert(rule.to_string());
+    d
+}
+
+fn map_dex_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
+    let rule = f.rule_id.as_str();
+    let p = policy_bump(base_priority(f.severity), policy);
+    let mut d = match rule {
+        "NREA-DEX-001" => DraftAction::new(
+            p,
+            "strip-debug",
+            "Strip DEX debug info with R8/ProGuard release settings",
+            "DEX retains debug_info_item pointers for methods with code. Rebuild the release with R8/ProGuard (minifyEnabled true) and debug stripping (-g:none; avoid keeping SourceFile/LineNumberTable/LocalVariable* unless required for crash retracing), keep mapping.txt private, and verify the release DEX with the Android adapter. NREA audits APK/DEX read-only and does not rewrite APKs or DEX.",
+        )
+        .snippet(
+            r#"android {
+  buildTypes {
+    release {
+      minifyEnabled true
+      shrinkResources true
+      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+    }
+  }
+}
+# proguard-rules.pro: -g:none (omit SourceFile/LineNumberTable/LocalVariable* from -keepattributes unless required for retracing)"#,
+        )
+        .automated(false),
+        "NREA-DEX-002" => DraftAction::new(
+            p,
+            "strip-debug",
+            "Strip DEX source-file metadata with R8/ProGuard release settings",
+            "DEX class definitions retain source_file_idx metadata. Rebuild the release with R8/ProGuard debug stripping (-g:none or omit SourceFile from -keepattributes unless crash retracing requires it), upload mapping files privately, and verify the release DEX with the Android adapter. NREA does not rewrite APKs or DEX.",
+        )
+        .snippet(
+            "# proguard-rules.pro / R8 release config\n-g:none\n# Do not keep SourceFile unless crash retracing requires it; upload mapping.txt privately.",
+        )
+        .automated(false),
+        "NREA-DEX-003" => DraftAction::new(
+            p,
+            "build-config",
+            "Remove absolute source/build paths from Android release DEX",
+            "DEX string-table entries contain absolute source/build path patterns. Remove path constants from source and CI, normalize build paths, strip debug metadata with R8/ProGuard -g:none, and verify the release DEX; keep authoritative logic and secrets server-side. NREA audits DEX metadata read-only and does not rewrite APKs or DEX.",
+        )
+        .snippet(
+            "# R8/ProGuard release config\n-g:none\n# Normalize CI build paths and avoid embedding absolute source paths in strings/constants.",
+        )
+        .automated(false),
+        "NREA-DEX-004" => DraftAction::new(
+            p,
+            "manual-review",
+            "Re-inspect the unparseable or bounded Android DEX",
+            "DEX metadata could not be inspected or the scan was bounded; do not treat the DEX as clean. Rebuild or audit an intact standard little-endian DEX (version 035-040) with a valid Adler-32 checksum and SHA-1 signature within the --max-dex-* bounds, or inspect the release build pipeline that produced it. NREA does not disassemble, decompile, or rewrite DEX.",
+        )
+        .command("node integrations/android/scan-apk.mjs <release-dir> --json <apk-scan.json>")
+        .automated(false),
+        _ => DraftAction::new(
+            p,
+            "manual-review",
+            &format!("Review Android DEX finding for rule {rule}"),
+            format!(
+                "No specific DEX action mapping exists for rule {rule}; review the adapter report and rebuild or verify the release DEX."
+            ),
+        )
+        .automated(false),
+    };
+    d.targets.insert(f.path.clone());
+    d.rule_ids.insert(rule.to_string());
+    d
+}
+
+fn map_iostore_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
+    let rule = f.rule_id.as_str();
+    let p = policy_bump(base_priority(f.severity), policy);
+    let mut d = match rule {
+        "NREA-IOSTORE-001" => DraftAction::new(
+            p,
+            "build-config",
+            "Review IoStore encryption/signing and keep authoritative assets server-side",
+            "The .utoc container is unencrypted (Encrypted flag not set); paired .ucas chunk data can be read without a decryption key. Review pak/IoStore container encryption and signing for the release, ship only client-safe content, serve authoritative assets and logic from a server you control, and do not treat a key shipped to clients as secrecy. NREA audits IoStore metadata read-only and does not encrypt, decrypt, or rewrite containers.",
+        )
+        .snippet(
+            "# Review Unreal packaging:\n# - Enable IoStore container encryption/signing where appropriate for the release.\n# - Ship only client-safe assets; keep authoritative logic and secrets server-side.\n# - A key shipped to clients is not secrecy.",
+        )
+        .automated(false),
+        "NREA-IOSTORE-002" => DraftAction::new(
+            p,
+            "manual-review",
+            "Verify IoStore encryption key handling and keep authority server-side",
+            "The .utoc container is encrypted or its encryption status is unknown/inconsistent; NREA does not decrypt or inspect chunk contents. Verify the decryption key is not embedded in client binaries or configuration, re-export with consistent IoStore encryption settings when status is unknown, and keep authoritative logic and secrets server-side. NREA does not rewrite IoStore containers.",
+        )
+        .automated(false),
+        "NREA-IOSTORE-003" => DraftAction::new(
+            p,
+            "manual-review",
+            "Rebuild or validate the unreadable Unreal IoStore container",
+            "The IoStore .utoc container could not be audited (unsupported version/header/limits/corrupt/truncated/size/IO); do not treat it as clean. Rebuild/re-export an intact container for a supported IoStore version or inspect the release build pipeline, then re-run the Unreal adapter. NREA does not decrypt or rewrite IoStore containers.",
+        )
+        .command("node integrations/unreal/scan-unreal.mjs <release-dir> --json <unreal-scan.json>")
+        .automated(false),
+        _ => DraftAction::new(
+            p,
+            "manual-review",
+            &format!("Review Unreal IoStore finding for rule {rule}"),
+            format!(
+                "No specific IoStore action mapping exists for rule {rule}; inspect the Unreal adapter report and rebuild or validate the container."
+            ),
+        )
+        .automated(false),
+    };
+    d.targets.insert(f.path.clone());
+    d.rule_ids.insert(rule.to_string());
+    d
+}
+
+fn map_native_exports_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
+    let rule = f.rule_id.as_str();
+    let p = policy_bump(base_priority(f.severity), policy);
+    let mut d = DraftAction::new(
+        p,
+        "build-config",
+        "Reduce exported native symbol surface (advisory)",
+        "PE export-directory and ELF .dynsym findings are Low advisories: exported symbol names are often the intentional public API and are not secrets. Rebuild with only reviewed public exports (PE: module-definition .def or explicit __declspec(dllexport); ELF: -fvisibility=hidden with visibility(\"default\") only on public API), strip unneeded metadata, and keep authoritative logic server-side. NREA audits native metadata read-only and never rewrites binaries.",
+    )
+    .snippet(
+        "# PE/MSVC: export only reviewed public API (__declspec(dllexport) or .def); avoid internal exports\n# ELF/GCC/Clang: hide non-public symbols and mark only public API visibility(\"default\")\ngcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed -o <lib> <source>",
+    )
+    .automated(false);
+    d.targets.insert(f.path.clone());
+    d.rule_ids.insert(rule.to_string());
+    d
+}
+
+fn map_archa_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
+    let rule = f.rule_id.as_str();
+    let p = adjust_priority(base_priority(f.severity), policy);
+    let mut d = match rule {
+        "NREA-ARCHA-001" => DraftAction::new(
+            p,
+            "server-isolation",
+            "Move pricing and business calculations server-side",
+            "Static heuristic detected client-side pricing/business logic (NREA-ARCHA-001; heuristic, not semantic proof). Make a server you control authoritative for pricing, discounts, tax, and quotes; treat client calculations as display hints and validate every amount server-side. See docs/architecture-assessment.md and docs/server-isolation.md.",
+        )
+        .automated(false),
+        "NREA-ARCHA-002" => DraftAction::new(
+            p,
+            "server-isolation",
+            "Move licensing and entitlement authority server-side",
+            "Static heuristic detected client-side licensing/entitlement authority (NREA-ARCHA-002; heuristic, not semantic proof). Move license validation, tier/seat/expiry, and entitlement decisions to a server you control; issue short-lived signed entitlements and verify them on every protected endpoint. See docs/architecture-assessment.md.",
+        )
+        .automated(false),
+        "NREA-ARCHA-003" => DraftAction::new(
+            p,
+            "manual-review",
+            "Rotate embedded secret material and move secret handling server-side",
+            "Secret-like material was detected in client-side source (NREA-ARCHA-003; values redacted). Rotate/revoke any real credential immediately, remove it from client code, and move signing/encryption and secret handling to a server you control. See docs/architecture-assessment.md.",
+        )
+        .automated(false)
+        .reversible(false),
+        "NREA-ARCHA-004" => DraftAction::new(
+            p,
+            "server-isolation",
+            "Enforce feature gates, roles, and admin authorization server-side",
+            "Static heuristic detected client-side feature gating or role/admin checks (NREA-ARCHA-004; heuristic, not semantic proof). Enforce feature gates, roles, and administrative authorization on the server; use client checks only for UI hints and never as the trust boundary. See docs/architecture-assessment.md.",
+        )
+        .automated(false),
+        "NREA-ARCHA-005" => DraftAction::new(
+            p,
+            "manual-review",
+            "Do not rely on minification or obfuscation for authority or secrets",
+            "Client JavaScript appears minified or obfuscated (NREA-ARCHA-005 advisory; heuristic markers may be incomplete). Obfuscation is reversible and not secrecy; review the unminified source and keep authoritative logic and secrets on a server you control. See docs/architecture-assessment.md.",
+        )
+        .automated(false),
+        "NREA-ARCHA-006" => DraftAction::new(
+            p,
+            "manual-review",
+            "Verify server-side enforcement behind the detected server component (positive signal)",
+            "Paired server-side source components were detected alongside client code (NREA-ARCHA-006 positive signal). This is static architecture evidence only and does not prove enforcement; verify authentication and authorization on every protected API endpoint and keep authoritative logic server-side. See docs/architecture-assessment.md.",
+        )
+        .automated(false),
+        _ => DraftAction::new(
+            p,
+            "manual-review",
+            &format!("Review architecture finding for rule {rule}"),
+            format!(
+                "No specific architecture action mapping exists for rule {rule}; review the architecture adapter report and move sensitive authority server-side."
+            ),
+        )
+        .automated(false),
+    };
+    d.targets.insert(f.path.clone());
+    d.rule_ids.insert(rule.to_string());
+    d
+}
+
 struct PlanContext<'a> {
     platform: Platform,
     policy: PlanPolicyProfile,
@@ -1874,14 +2203,36 @@ fn runtime_dotnet_targets(report: &InputReport) -> Vec<String> {
     set.into_iter().take(5).collect()
 }
 
+fn is_non_js_rule(rule_id: &str) -> bool {
+    [
+        "NREA-EFUSE-",
+        "NREA-DEX-",
+        "NREA-IOSTORE-",
+        "NREA-NATIVE-",
+        "NREA-PAK-",
+        "NREA-PCK-",
+        "NREA-APK-",
+        "NREA-IOS-",
+        "NREA-JAR-",
+        "NREA-PY-",
+    ]
+    .iter()
+    .any(|prefix| rule_id.starts_with(prefix))
+}
+
 fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
     let rule_ids = ctx.all_rule_ids;
     let code_rules = ctx.code_rule_ids;
-    let harden_rules: &[String] = if code_rules.is_empty() {
+    let harden_rules_vec: Vec<String> = if code_rules.is_empty() {
         rule_ids
+            .iter()
+            .filter(|r| !is_non_js_rule(r))
+            .cloned()
+            .collect()
     } else {
-        code_rules
+        code_rules.to_vec()
     };
+    let harden_rules: &[String] = &harden_rules_vec;
     let push_rules = |d: DraftAction, ids: &[String]| -> DraftAction {
         let mut d = d;
         for r in ids {
@@ -1902,55 +2253,57 @@ fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
             } else {
                 ctx.runtime_js.to_vec()
             };
-            let p_terser = policy_bump(
-                if ctx.risk_level == "critical" || ctx.risk_level == "high" {
-                    1
-                } else {
-                    2
-                },
-                ctx.policy,
-            );
-            let mut terser = push_rules(
-                DraftAction::new(
-                    p_terser,
-                    "harden",
-                    "Minify and mangle JavaScript runtime bundles with Terser",
-                    "Transform runtime bundles with nrea harden js-terser (Terser minify + identifier mangling) to raise reconstruction effort. Requires Terser on PATH or --tool-dir; run functional tests after hardening. Minification is not secrecy.",
-                )
-                .command(harden_command("js-terser", &target, ctx.policy))
-                .reversible(true)
-                .automated(true),
-                harden_rules,
-            );
-            for t in &targets {
-                terser.targets.insert(t.clone());
-            }
-            drafts.push(terser);
+            if !harden_rules.is_empty() {
+                let p_terser = policy_bump(
+                    if ctx.risk_level == "critical" || ctx.risk_level == "high" {
+                        1
+                    } else {
+                        2
+                    },
+                    ctx.policy,
+                );
+                let mut terser = push_rules(
+                    DraftAction::new(
+                        p_terser,
+                        "harden",
+                        "Minify and mangle JavaScript runtime bundles with Terser",
+                        "Transform runtime bundles with nrea harden js-terser (Terser minify + identifier mangling) to raise reconstruction effort. Requires Terser on PATH or --tool-dir; run functional tests after hardening. Minification is not secrecy.",
+                    )
+                    .command(harden_command("js-terser", &target, ctx.policy))
+                    .reversible(true)
+                    .automated(true),
+                    harden_rules,
+                );
+                for t in &targets {
+                    terser.targets.insert(t.clone());
+                }
+                drafts.push(terser);
 
-            let p_obf = policy_bump(
-                if ctx.risk_level == "critical" || ctx.risk_level == "high" {
-                    1
-                } else {
-                    2
-                },
-                ctx.policy,
-            );
-            let mut obf = push_rules(
-                DraftAction::new(
-                    p_obf,
-                    "harden",
-                    "Apply stronger JavaScript obfuscation with javascript-obfuscator",
-                    "Transform runtime bundles with nrea harden js-obfuscator (identifier renaming, string array, control-flow flattening). Requires javascript-obfuscator on PATH or --tool-dir; run functional tests and benchmark after hardening. Obfuscation raises effort only and is not a boundary.",
-                )
-                .command(harden_command("js-obfuscator", &target, ctx.policy))
-                .reversible(true)
-                .automated(true),
-                harden_rules,
-            );
-            for t in &targets {
-                obf.targets.insert(t.clone());
+                let p_obf = policy_bump(
+                    if ctx.risk_level == "critical" || ctx.risk_level == "high" {
+                        1
+                    } else {
+                        2
+                    },
+                    ctx.policy,
+                );
+                let mut obf = push_rules(
+                    DraftAction::new(
+                        p_obf,
+                        "harden",
+                        "Apply stronger JavaScript obfuscation with javascript-obfuscator",
+                        "Transform runtime bundles with nrea harden js-obfuscator (identifier renaming, string array, control-flow flattening). Requires javascript-obfuscator on PATH or --tool-dir; run functional tests and benchmark after hardening. Obfuscation raises effort only and is not a boundary.",
+                    )
+                    .command(harden_command("js-obfuscator", &target, ctx.policy))
+                    .reversible(true)
+                    .automated(true),
+                    harden_rules,
+                );
+                for t in &targets {
+                    obf.targets.insert(t.clone());
+                }
+                drafts.push(obf);
             }
-            drafts.push(obf);
 
             if !code_rules.is_empty() {
                 let p_iso = policy_bump(1, ctx.policy);
@@ -1983,7 +2336,7 @@ fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
                         policy_bump(2, ctx.policy),
                         "manual-review",
                         "Re-scan the Electron ASAR archive and rebuild without exposed entries",
-                        "The Electron ASAR adapter (experimental) inspects archive entries read-only. NREA does not rewrite ASAR archives or inspect Electron/V8 bytecode; rebuild the archive without source maps, dev configs, docs, or sources.",
+                        "The Electron ASAR adapter (experimental) inspects archive entries read-only. NREA does not rewrite ASAR archives, Electron binaries, or fuse flags, and does not inspect Electron/V8 bytecode; rebuild the archive without source maps, dev configs, docs, or sources, then re-scan.",
                     )
                     .command("node integrations/electron/scan-asar.mjs <app.asar> --json <asar-scan.json>")
                     .reversible(true)
@@ -2000,6 +2353,42 @@ fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
                     }
                 }
                 drafts.push(scan_action);
+
+                let fuse_targets: Vec<String> = ctx
+                    .finding_paths
+                    .iter()
+                    .filter(|p| {
+                        let lower = p.to_ascii_lowercase();
+                        lower.contains("electron")
+                            || lower.ends_with(".exe")
+                            || lower.ends_with(".dll")
+                            || lower.ends_with(".dylib")
+                            || lower.ends_with(".app")
+                    })
+                    .cloned()
+                    .collect();
+                let mut fuse_action = push_rules(
+                    DraftAction::new(
+                        policy_bump(2, ctx.policy),
+                        "manual-review",
+                        "Re-scan Electron fuse states with the fuse adapter after each package/sign",
+                        "The Electron fuse adapter (experimental) parses Electron binary fuse sentinel/wire states read-only (NREA-EFUSE-001..014). Fuses are package-time flags, not encryption or signing; OS-level code signing/notarization is what protects them from being flipped back. Apply fuse changes before signing and re-run the adapter after each package/sign. NREA does not rewrite Electron binaries, verify code signatures, or inspect V8 bytecode.",
+                    )
+                    .command("node integrations/electron/scan-fuses.mjs <release-dir> --json <fuse-scan.json>")
+                    .reversible(true)
+                    .automated(false),
+                    rule_ids,
+                );
+                if fuse_targets.is_empty() {
+                    for r in rule_ids {
+                        fuse_action.targets.insert(r.clone());
+                    }
+                } else {
+                    for t in fuse_targets {
+                        fuse_action.targets.insert(t);
+                    }
+                }
+                drafts.push(fuse_action);
             }
         }
         Platform::Dotnet => {
@@ -2094,8 +2483,8 @@ fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
                 DraftAction::new(
                     policy_bump(if ctx.risk_level == "critical" || ctx.risk_level == "high" { 1 } else { 2 }, ctx.policy),
                     "manual-review",
-                    "Scan Unreal pak with the Unreal adapter and rebuild without exposed artifacts",
-                    "The Unreal adapter (experimental) inspects directory exposures and pak layouts read-only; NREA does not decrypt or rewrite pak files and does not parse IoStore .utoc/.ucas. Use Shipping packaging, exclude debug symbols, sources, staging directories, and editor configs.",
+                    "Scan Unreal pak/IoStore containers with the Unreal adapter and rebuild without exposed artifacts",
+                    "The Unreal adapter (experimental) inspects directory exposures, pak layouts, and IoStore .utoc/.ucas metadata read-only (NREA-PAK-* and NREA-IOSTORE-001..003); NREA does not decrypt, extract, or rewrite pak/IoStore containers. Use Shipping packaging, exclude debug symbols, sources, staging directories, and editor configs, review container encryption/signing where appropriate, and keep authoritative assets and logic server-side.",
                 )
                 .command("node integrations/unreal/scan-unreal.mjs <release-dir> --json <unreal-scan.json>")
                 .reversible(true)
@@ -2130,7 +2519,7 @@ fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
                     policy_bump(2, ctx.policy),
                     "manual-review",
                     "Scan the APK with the Android adapter after each build",
-                    "The Android adapter (experimental) inspects APK/AAB archives and binary AndroidManifest read-only; NREA does not rewrite APKs or analyze DEX. Re-run the adapter after every build.",
+                    "The Android adapter (experimental) inspects APK/AAB archives, binary AndroidManifest, and classes*.dex metadata read-only (NREA-DEX-001..004); NREA does not disassemble/decompile bytecode, verify signing, or rewrite APKs or DEX. Re-run the adapter after every build.",
                 )
                 .command("node integrations/android/scan-apk.mjs <release-dir> --json <apk-scan.json>")
                 .reversible(true)
@@ -2142,12 +2531,50 @@ fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
             }
             drafts.push(scan_action);
 
+            let dex_rules: Vec<String> = rule_ids
+                .iter()
+                .filter(|r| r.starts_with("NREA-DEX-"))
+                .cloned()
+                .collect();
+            if !dex_rules.is_empty() {
+                let dex_targets: Vec<String> = ctx
+                    .finding_paths
+                    .iter()
+                    .filter(|p| {
+                        let lower = p.to_ascii_lowercase();
+                        lower.contains(".dex") || lower.contains(".apk") || lower.contains(".aab")
+                    })
+                    .cloned()
+                    .collect();
+                let mut iso = push_rules(
+                    DraftAction::new(
+                        policy_bump(1, ctx.policy),
+                        "server-isolation",
+                        "Keep authoritative logic and secrets server-side (DEX metadata is inspectable)",
+                        "DEX debug/source/path metadata can be inspected by the Android adapter and bytecode remains disassemblable/decompilable. Stripping metadata raises effort only; keep licensing, pricing, entitlement, and secrets on a server you control and treat client checks as tamper evidence only. See docs/server-isolation.md.",
+                    )
+                    .reversible(true)
+                    .automated(false),
+                    &dex_rules,
+                );
+                if dex_targets.is_empty() {
+                    for r in &dex_rules {
+                        iso.targets.insert(r.clone());
+                    }
+                } else {
+                    for t in dex_targets {
+                        iso.targets.insert(t);
+                    }
+                }
+                drafts.push(iso);
+            }
+
             let mut build = push_rules(
                 DraftAction::new(
                     policy_bump(if ctx.risk_level == "critical" || ctx.risk_level == "high" { 1 } else { 2 }, ctx.policy),
                     "build-config",
-                    "Harden Android release builds (manifest, R8/ProGuard, native stripping)",
-                    "Build release variants with debuggable disabled, cleartext traffic disabled, R8/ProGuard shrinking and obfuscation enabled, native .so libraries stripped, and never ship proguard/mapping.txt. NREA reports exposures only; it does not rewrite APKs or inspect DEX debug info.",
+                    "Harden Android release builds (manifest, R8/ProGuard, DEX metadata, native stripping)",
+                    "Build release variants with debuggable disabled, cleartext traffic disabled, R8/ProGuard shrinking and obfuscation enabled with debug/source metadata stripped (-g:none; avoid keeping SourceFile/LineNumberTable/LocalVariable* unless required for crash retracing), native .so libraries stripped, and never ship proguard/mapping.txt. NREA reports exposures only; it does not rewrite APKs or DEX and does not decompile bytecode.",
                 )
                 .snippet(
                     "android:debuggable=\"false\"\nandroid:usesCleartextTraffic=\"false\"\nminifyEnabled true\nshrinkResources true\n-g:none   # proguard-rules.pro debug-info hygiene\nstrip --strip-unneeded <lib.so>   # or link native code with -s",
@@ -2290,9 +2717,9 @@ fn add_platform_actions(ctx: &PlanContext<'_>, drafts: &mut Vec<DraftAction>) {
                     policy_bump(if ctx.risk_level == "critical" || ctx.risk_level == "high" { 1 } else { 2 }, ctx.policy),
                     "build-config",
                     "Rebuild native binaries stripped and without debug metadata",
-                    "NREA only audits PE/ELF debug metadata read-only and never rewrites native binaries. Rebuild with stripped symbols (for example the verified GCC flags in docs/native-hardening.md), remove loose .pdb/.debug files, and keep secrets and authoritative logic server-side. Mach-O parsing is not supported.",
+                    "NREA audits PE/ELF/Mach-O metadata read-only (debug sections, symbols, PE export-directory names and ELF .dynsym defined exports) and never rewrites native binaries. Rebuild with stripped symbols (for example the verified GCC flags in docs/native-hardening.md), export only reviewed public API (PE .def/__declspec(dllexport); ELF -fvisibility=hidden), remove loose .pdb/.debug files, and keep secrets and authoritative logic server-side. Exported-symbol findings are Low advisories, not secrets; Mach-O exports trie parsing is not supported.",
                 )
-                .snippet("gcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed -o <binary> <source>\n# Windows/MSVC: rebuild Release without debug symbols and do not ship .pdb files.")
+                .snippet("gcc -O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed -o <binary> <source>\n# Windows/MSVC: rebuild Release without debug symbols, export only reviewed public API, and do not ship .pdb files.")
                 .reversible(true)
                 .automated(false),
                 rule_ids,
@@ -2469,6 +2896,12 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
             detail: "Runs a caller-provided smoke-test command and measures size, timing, and peak memory on the staged output.".into(),
         },
         PlanCapability {
+            id: "asset-encryption-at-rest".into(),
+            name: "Asset encryption at rest and key rotation (nrea assets)".into(),
+            status: "supported".into(),
+            detail: "nrea assets keygen/encrypt/decrypt/rotate use AES-256-GCM chunked streaming, keyring decryption (--keyring, up to 64 keys), and copy-then-swap re-encryption without a plaintext temporary file; nrea assets manifest/verify cover asset integrity and optional Ed25519 signatures. At-rest protection only: decrypted client assets remain extractable at runtime, and rotation does not revoke the old key.".into(),
+        },
+        PlanCapability {
             id: "server-isolation".into(),
             name: "Server-side isolation guidance".into(),
             status: "supported".into(),
@@ -2484,9 +2917,9 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
         ),
         Platform::Electron => (
             "platform-auditing-electron",
-            "Electron/ASAR release auditing",
+            "Electron/ASAR/fuse release auditing",
             "experimental",
-            "ASAR auditing adapter integrations/electron/scan-asar.mjs; tested on a synthetic ASAR, no Electron runtime validation or ASAR rewriting.",
+            "ASAR adapter integrations/electron/scan-asar.mjs and fuse adapter integrations/electron/scan-fuses.mjs (NREA-EFUSE-001..014); tested on synthetic ASAR and fuse binaries, no Electron runtime validation, no ASAR/Electron binary rewriting, and no code-signature verification. Fuses are package-time flags, not encryption or signing.",
         ),
         Platform::Dotnet => (
             "platform-auditing-dotnet",
@@ -2502,9 +2935,9 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
         ),
         Platform::Unreal => (
             "platform-auditing-unreal",
-            "Unreal Engine release auditing",
+            "Unreal Engine pak/IoStore release auditing",
             "experimental",
-            "Pak auditing adapter integrations/unreal/scan-unreal.mjs; synthetic pak fixture only, no pak rewriting.",
+            "Pak and IoStore metadata adapter integrations/unreal/scan-unreal.mjs (NREA-PAK-* and NREA-IOSTORE-001..003); synthetic fixtures only, read-only, no decryption, content extraction, or pak/IoStore rewriting.",
         ),
         Platform::Godot => (
             "platform-auditing-godot",
@@ -2514,9 +2947,9 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
         ),
         Platform::Android => (
             "platform-auditing-android",
-            "Android APK release auditing",
+            "Android APK/DEX release auditing",
             "experimental",
-            "APK auditing adapter integrations/android/scan-apk.mjs; synthetic APK fixture, read-only, no DEX analysis or APK rewriting.",
+            "APK and DEX metadata adapter integrations/android/scan-apk.mjs (NREA-DEX-001..004); synthetic APK fixture, read-only, no bytecode disassembly/decompilation, signing verification, or APK/DEX rewriting.",
         ),
         Platform::Ios => (
             "platform-auditing-ios",
@@ -2544,9 +2977,9 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
         ),
         Platform::Native => (
             "platform-auditing-native",
-            "Native PE/ELF debug metadata auditing",
+            "Native PE/ELF/Mach-O metadata auditing",
             "experimental",
-            "Built-in bounded PE/ELF metadata auditing; no disassembly, Mach-O parsing, or binary rewriting.",
+            "Built-in bounded PE/ELF/Mach-O metadata auditing, including PE export-directory names (NREA-NATIVE-006) and ELF .dynsym defined exports (NREA-NATIVE-007) as Low advisories; no disassembly, Mach-O exports trie parsing, or binary rewriting.",
         ),
         Platform::Generic => (
             "platform-auditing-generic",
@@ -2563,9 +2996,9 @@ fn build_capabilities(platform: Platform) -> Vec<PlanCapability> {
     });
     caps.push(PlanCapability {
         id: "binary-and-archive-rewriting".into(),
-        name: "Native binary and archive rewriting".into(),
+        name: "Native binary, fuse, DEX, and archive rewriting".into(),
         status: "unsupported".into(),
-        detail: "NREA never rewrites native binaries or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK); rebuild them with the platform toolchain.".into(),
+        detail: "NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain.".into(),
     });
     caps.push(PlanCapability {
         id: "runtime-anti-tamper".into(),
@@ -2598,21 +3031,27 @@ fn build_limitations(
     }
     let platform_note = match platform {
         Platform::Js => Some("Terser and javascript-obfuscator raise reconstruction effort only; small functions remain reconstructible and runtime behavior is observable."),
-        Platform::Electron => Some("Electron ASAR auditing is experimental; NREA does not rewrite ASAR archives or inspect Electron/V8 bytecode."),
+        Platform::Electron => Some("Electron ASAR/fuse auditing is experimental; fuses are package-time flags, not encryption or signing, and rely on OS-level code signing/notarization. NREA does not rewrite ASAR archives, Electron binaries, or fuse flags, verify code signatures, or inspect Electron/V8 bytecode."),
         Platform::Dotnet => Some(".NET trimming and Native AOT are not obfuscation; Obfuscar is incompatible with single-file publish."),
         Platform::Unity => Some("Unity IL2CPP requires the IL2CPP player module in the editor; managed stripping is not obfuscation."),
-        Platform::Unreal => Some("Unreal pak auditing is experimental; no pak decryption, IoStore (.utoc/.ucas) support, or Blueprint/binary rewriting."),
+        Platform::Unreal => Some("Unreal pak/IoStore auditing is experimental and read-only; no pak/IoStore decryption, content extraction, or rewriting. Encrypted IoStore contents are not inspected, and a key shipped to clients is not secrecy."),
         Platform::Godot => Some("Godot PCK auditing is read-only; NREA does not decrypt or rewrite PCK files."),
-        Platform::Android => Some("Android APK auditing is experimental (synthetic fixture); no DEX/bytecode analysis, signing verification, or APK rewriting."),
+        Platform::Android => Some("Android APK/DEX metadata auditing is experimental (synthetic fixture); no bytecode disassembly/decompilation, signing verification, or APK/DEX rewriting. DEX metadata removal requires an R8/ProGuard release rebuild."),
         Platform::Ios => Some("iOS IPA auditing is experimental (synthetic fixture); no Mach-O disassembly, signing verification, or IPA rewriting."),
         Platform::Python => Some("Python bytecode is not secrecy and can be decompiled; NREA does not rewrite Python packages."),
         Platform::Web => Some("Web bundle auditing is heuristic; minification and obfuscation raise effort only."),
         Platform::Java => Some("NREA does not rewrite JAR/WAR archives; javac -g:none removes debug attributes only and logic remains inspectable."),
-        Platform::Native => Some("Native auditing covers PE/ELF debug metadata only; Mach-O parsing is not supported and binaries are never rewritten."),
+        Platform::Native => Some("Native auditing covers PE/ELF/Mach-O metadata only; exported-symbol findings are Low advisories, not secrets, Mach-O exports trie parsing is unsupported, and binaries are never rewritten."),
         Platform::Generic => None,
     };
     if let Some(n) = platform_note {
         out.push(n.into());
+    }
+    if report.findings.iter().any(is_asset_finding) {
+        out.push(
+            "Asset encryption at rest (nrea assets) protects stored files only: decrypted client assets remain extractable at runtime, and key rotation is copy-then-swap rather than revocation of old keys."
+                .into(),
+        );
     }
     if report.complete == Some(false) {
         out.push(
@@ -3464,5 +3903,615 @@ mod tests {
         ] {
             assert!(md.contains(needle), "markdown missing {needle}");
         }
+    }
+
+    #[test]
+    fn platform_detection_covers_cycle8_signals() {
+        type PlatformCase<'a> = (&'a str, Vec<&'a str>, Vec<(&'a str, &'a str)>, Platform);
+        let cases: Vec<PlatformCase> = vec![
+            (
+                "electron-release",
+                vec!["package.json", "resources/electron.exe"],
+                vec![("NREA-EFUSE-001", "resources/electron.exe")],
+                Platform::Electron,
+            ),
+            (
+                "electron-release",
+                vec!["package.json"],
+                vec![],
+                Platform::Electron,
+            ),
+            ("release", vec!["fuses.bin"], vec![], Platform::Electron),
+            (
+                "release",
+                vec!["app.apk!classes.dex"],
+                vec![("NREA-DEX-001", "app.apk!classes.dex")],
+                Platform::Android,
+            ),
+            (
+                "release",
+                vec!["app.apk!AndroidManifest.xml"],
+                vec![],
+                Platform::Android,
+            ),
+            (
+                "release",
+                vec!["Game/Content/Paks/Game-Windows.utoc"],
+                vec![("NREA-IOSTORE-001", "Game/Content/Paks/Game-Windows.utoc")],
+                Platform::Unreal,
+            ),
+            (
+                "release",
+                vec!["Game/Content/Paks/Game-Windows.ucas"],
+                vec![],
+                Platform::Unreal,
+            ),
+            (
+                "release",
+                vec!["Content/Paks/Game-Windows.pak"],
+                vec![],
+                Platform::Unreal,
+            ),
+            (
+                "release",
+                vec!["bundles/game.unityfs"],
+                vec![],
+                Platform::Unity,
+            ),
+            (
+                "release",
+                vec!["Payload/Demo.app/Info.plist", "Demo.ipa"],
+                vec![("NREA-IOS-001", "Demo.ipa!Payload/Demo.app/Info.plist")],
+                Platform::Ios,
+            ),
+            (
+                "release",
+                vec!["index.html", "assets/app.js"],
+                vec![],
+                Platform::Web,
+            ),
+            (
+                "baseline",
+                vec!["macho/native-audit-debug.bundle", "native-exports-pe.dll"],
+                vec![("NREA-NATIVE-006", "native-exports-pe.dll")],
+                Platform::Native,
+            ),
+            ("release", vec!["package.json"], vec![], Platform::Js),
+        ];
+        for (root, assets, findings, expected) in cases {
+            let (detected, signals) = detect_platform(
+                root,
+                &findings
+                    .iter()
+                    .map(|(r, p)| (r.to_string(), p.to_string()))
+                    .collect::<Vec<_>>(),
+                &assets.iter().map(|s| s.to_string()).collect::<Vec<_>>(),
+            );
+            assert_eq!(
+                detected, expected,
+                "root={root} assets={assets:?} findings={findings:?}"
+            );
+            assert!(!signals.is_empty());
+        }
+        let (p, _) = detect_platform(
+            "release",
+            &[("NREA-EFUSE-010".into(), "resources/app.bin".into())],
+            &[],
+        );
+        assert_eq!(p, Platform::Electron);
+        let (p, _) = detect_platform(
+            "release",
+            &[("NREA-DEX-003".into(), "classes.dex".into())],
+            &[],
+        );
+        assert_eq!(p, Platform::Android);
+        let (p, _) = detect_platform(
+            "release",
+            &[("NREA-IOSTORE-003".into(), "container.utoc".into())],
+            &[],
+        );
+        assert_eq!(p, Platform::Unreal);
+        let (p, _) = detect_platform(
+            "release",
+            &[("NREA-UNITYFS-001".into(), "bundle.bin".into())],
+            &[],
+        );
+        assert_eq!(p, Platform::Unity);
+    }
+
+    #[test]
+    fn cycle8_rules_map_to_truthful_actions() {
+        let efuse = plan(
+            &report(
+                vec![
+                    finding(
+                        "NREA-EFUSE-001",
+                        "high",
+                        "electron-fuse",
+                        "resources/electron.exe",
+                    ),
+                    finding(
+                        "NREA-EFUSE-005",
+                        "medium",
+                        "electron-fuse",
+                        "resources/electron.exe",
+                    ),
+                    finding(
+                        "NREA-EFUSE-010",
+                        "high",
+                        "electron-fuse",
+                        "resources/electron.exe",
+                    ),
+                    finding(
+                        "NREA-EFUSE-013",
+                        "high",
+                        "electron-fuse",
+                        "resources/electron.exe",
+                    ),
+                ],
+                vec!["resources/electron.exe", "package.json"],
+            ),
+            "standard",
+            "auto",
+        );
+        assert_eq!(efuse.platform.selected, "electron");
+        let efuse_001 = action_for(&efuse, "NREA-EFUSE-001");
+        assert!(efuse_001.iter().any(|a| a.category == "build-config"));
+        let fuse_state = efuse_001
+            .iter()
+            .find(|a| a.category == "build-config")
+            .unwrap();
+        assert!(!fuse_state.automated_by_nrea);
+        assert_eq!(fuse_state.priority, "P0");
+        assert!(fuse_state_ok(fuse_state));
+        assert!(efuse_001.iter().all(|a| !a.automated_by_nrea));
+        let efuse_005 = efuse
+            .actions
+            .iter()
+            .find(|a| {
+                a.category == "build-config" && a.rule_ids.iter().any(|r| r == "NREA-EFUSE-005")
+            })
+            .unwrap();
+        assert_eq!(efuse_005.priority, "P1");
+        let efuse_010 = efuse
+            .actions
+            .iter()
+            .find(|a| {
+                a.category == "build-config" && a.rule_ids.iter().any(|r| r == "NREA-EFUSE-010")
+            })
+            .unwrap();
+        assert!(efuse_010.title.contains("Repackage"));
+        assert!(!efuse_010.automated_by_nrea);
+        let efuse_013 = efuse
+            .actions
+            .iter()
+            .find(|a| {
+                a.category == "manual-review" && a.rule_ids.iter().any(|r| r == "NREA-EFUSE-013")
+            })
+            .unwrap();
+        assert!(efuse_013
+            .command
+            .as_deref()
+            .unwrap_or("")
+            .contains("scan-fuses.mjs"));
+        assert!(efuse_013
+            .command
+            .as_deref()
+            .unwrap_or("")
+            .contains("--max-binary-bytes"));
+        assert!(efuse
+            .next_commands
+            .iter()
+            .any(|c| c.contains("integrations/electron/scan-fuses.mjs")));
+        assert!(efuse
+            .next_commands
+            .iter()
+            .any(|c| c.contains("integrations/electron/scan-asar.mjs")));
+
+        let dex = plan(
+            &report(
+                vec![
+                    finding(
+                        "NREA-DEX-001",
+                        "high",
+                        "debug-metadata-exposure",
+                        "app.apk!classes.dex",
+                    ),
+                    finding(
+                        "NREA-DEX-002",
+                        "medium",
+                        "source-metadata-exposure",
+                        "app.apk!classes.dex",
+                    ),
+                    finding(
+                        "NREA-DEX-003",
+                        "high",
+                        "build-path-exposure",
+                        "app.apk!classes.dex",
+                    ),
+                    finding(
+                        "NREA-DEX-004",
+                        "high",
+                        "audit-coverage",
+                        "app.apk!classes.dex",
+                    ),
+                ],
+                vec!["app.apk"],
+            ),
+            "standard",
+            "auto",
+        );
+        assert_eq!(dex.platform.selected, "android");
+        let dex_001 = action_for(&dex, "NREA-DEX-001")
+            .into_iter()
+            .find(|a| a.category == "strip-debug")
+            .unwrap();
+        assert!(!dex_001.automated_by_nrea);
+        assert!(dex_001
+            .snippet
+            .as_deref()
+            .unwrap_or("")
+            .contains("minifyEnabled true"));
+        assert!(dex_001.snippet.as_deref().unwrap_or("").contains("-g:none"));
+        assert!(dex.actions.iter().any(|a| a.category == "server-isolation"
+            && a.rule_ids.iter().any(|r| r == "NREA-DEX-001")
+            && !a.automated_by_nrea));
+        let dex_003 = action_for(&dex, "NREA-DEX-003")
+            .into_iter()
+            .find(|a| a.category == "build-config")
+            .unwrap();
+        assert!(dex_003.rationale.contains("absolute"));
+        assert!(!dex_003.automated_by_nrea);
+        let dex_004 = action_for(&dex, "NREA-DEX-004")
+            .into_iter()
+            .find(|a| a.category == "manual-review")
+            .unwrap();
+        assert!(dex_004
+            .command
+            .as_deref()
+            .unwrap_or("")
+            .contains("integrations/android/scan-apk.mjs"));
+        assert!(dex
+            .next_commands
+            .iter()
+            .any(|c| c.contains("integrations/android/scan-apk.mjs")));
+        assert!(dex.actions.iter().all(|a| {
+            if a.rule_ids.iter().any(|r| r.starts_with("NREA-DEX-")) {
+                !a.automated_by_nrea
+            } else {
+                true
+            }
+        }));
+
+        let iostore = plan(
+            &report(
+                vec![
+                    finding(
+                        "NREA-IOSTORE-001",
+                        "medium",
+                        "container-exposure",
+                        "Game/Content/Paks/Game-Windows.utoc",
+                    ),
+                    finding(
+                        "NREA-IOSTORE-002",
+                        "info",
+                        "container-encryption",
+                        "Game/Content/Paks/Game-Windows.utoc",
+                    ),
+                    finding(
+                        "NREA-IOSTORE-003",
+                        "high",
+                        "audit-coverage",
+                        "Game/Content/Paks/Game-Windows.utoc",
+                    ),
+                ],
+                vec!["Game/Content/Paks/Game-Windows.utoc"],
+            ),
+            "standard",
+            "auto",
+        );
+        assert_eq!(iostore.platform.selected, "unreal");
+        let io_001 = action_for(&iostore, "NREA-IOSTORE-001")
+            .into_iter()
+            .find(|a| a.category == "build-config")
+            .unwrap();
+        assert!(!io_001.automated_by_nrea);
+        assert!(io_001.rationale.contains("encryption"));
+        assert!(io_001.rationale.contains("server"));
+        assert!(io_001.snippet.as_deref().unwrap_or("").contains("IoStore"));
+        let io_003 = action_for(&iostore, "NREA-IOSTORE-003")
+            .into_iter()
+            .find(|a| a.category == "manual-review")
+            .unwrap();
+        assert!(io_003.title.contains("Rebuild") || io_003.title.contains("validate"));
+        assert!(io_003
+            .command
+            .as_deref()
+            .unwrap_or("")
+            .contains("integrations/unreal/scan-unreal.mjs"));
+        assert!(iostore
+            .next_commands
+            .iter()
+            .any(|c| c.contains("integrations/unreal/scan-unreal.mjs")));
+        assert!(iostore.actions.iter().all(|a| {
+            if a.rule_ids.iter().any(|r| r.starts_with("NREA-IOSTORE-")) {
+                !a.automated_by_nrea
+            } else {
+                true
+            }
+        }));
+
+        let native = plan(
+            &report(
+                vec![
+                    finding(
+                        "NREA-NATIVE-006",
+                        "low",
+                        "debug-symbol-exposure",
+                        "win/native-exports-pe.dll",
+                    ),
+                    finding(
+                        "NREA-NATIVE-007",
+                        "low",
+                        "debug-symbol-exposure",
+                        "linux/native-exports-elf.so",
+                    ),
+                ],
+                vec!["win/native-exports-pe.dll", "linux/native-exports-elf.so"],
+            ),
+            "standard",
+            "auto",
+        );
+        assert_eq!(native.platform.selected, "native");
+        for rule in ["NREA-NATIVE-006", "NREA-NATIVE-007"] {
+            let action = action_for(&native, rule)
+                .into_iter()
+                .find(|a| a.category == "build-config" && a.title.contains("exported"))
+                .unwrap();
+            assert_eq!(action.priority, "P2");
+            assert!(!action.automated_by_nrea);
+            assert!(action.title.contains("advisory") || action.rationale.contains("advisory"));
+            assert!(action
+                .snippet
+                .as_deref()
+                .unwrap_or("")
+                .contains("-fvisibility=hidden"));
+            assert!(action
+                .snippet
+                .as_deref()
+                .unwrap_or("")
+                .contains("__declspec(dllexport)"));
+        }
+        let hardened_native = plan(
+            &report(
+                vec![finding(
+                    "NREA-NATIVE-006",
+                    "low",
+                    "debug-symbol-exposure",
+                    "win/native-exports-pe.dll",
+                )],
+                vec!["win/native-exports-pe.dll"],
+            ),
+            "hardened",
+            "auto",
+        );
+        let hardened_exports = hardened_native
+            .actions
+            .iter()
+            .find(|a| {
+                a.category == "build-config" && a.rule_ids.iter().any(|r| r == "NREA-NATIVE-006")
+            })
+            .unwrap();
+        assert_eq!(hardened_exports.priority, "P1");
+
+        let archa = plan(
+            &report(
+                vec![
+                    finding(
+                        "NREA-ARCHA-001",
+                        "high",
+                        "client-side-business-logic",
+                        "client/pricing.js",
+                    ),
+                    finding(
+                        "NREA-ARCHA-002",
+                        "high",
+                        "client-side-licensing-authority",
+                        "client/licensing.js",
+                    ),
+                    finding(
+                        "NREA-ARCHA-003",
+                        "high",
+                        "embedded-secret-material",
+                        "client/config.js",
+                    ),
+                    finding(
+                        "NREA-ARCHA-004",
+                        "high",
+                        "client-side-feature-gating",
+                        "client/feature-gate.js",
+                    ),
+                    finding(
+                        "NREA-ARCHA-005",
+                        "low",
+                        "client-side-obfuscation-note",
+                        "client/min.js",
+                    ),
+                    finding(
+                        "NREA-ARCHA-006",
+                        "info",
+                        "server-authority-evidence",
+                        "server/quote-server.js",
+                    ),
+                ],
+                vec![
+                    "client/pricing.js",
+                    "server/quote-server.js",
+                    "package.json",
+                ],
+            ),
+            "standard",
+            "auto",
+        );
+        for rule in ["NREA-ARCHA-001", "NREA-ARCHA-002", "NREA-ARCHA-004"] {
+            assert!(action_for(&archa, rule)
+                .iter()
+                .any(|a| a.category == "server-isolation" && !a.automated_by_nrea));
+        }
+        let secret = action_for(&archa, "NREA-ARCHA-003");
+        assert!(secret
+            .iter()
+            .any(|a| a.category == "manual-review" && a.priority == "P0" && !a.automated_by_nrea));
+        assert!(secret
+            .iter()
+            .any(|a| a.category == "server-isolation" && !a.automated_by_nrea));
+        assert!(action_for(&archa, "NREA-ARCHA-005")
+            .iter()
+            .any(|a| a.category == "manual-review"));
+        assert!(action_for(&archa, "NREA-ARCHA-006")
+            .iter()
+            .any(|a| a.category == "manual-review"));
+
+        let positive_only = plan(
+            &report(
+                vec![finding(
+                    "NREA-ARCHA-006",
+                    "info",
+                    "server-authority-evidence",
+                    "server/quote-server.js",
+                )],
+                vec!["package.json", "server/quote-server.js"],
+            ),
+            "standard",
+            "auto",
+        );
+        assert!(positive_only
+            .actions
+            .iter()
+            .all(|a| a.category == "manual-review"
+                || a.category == "verify"
+                || a.category == "benchmark"));
+        assert!(!positive_only
+            .actions
+            .iter()
+            .any(|a| a.category == "harden" || a.category == "server-isolation"));
+
+        let asset = plan(
+            &report(
+                vec![finding(
+                    "NREA-ASSET-001",
+                    "medium",
+                    "asset-exposure",
+                    "assets/private-design.dat",
+                )],
+                vec!["assets/private-design.dat", "package.json"],
+            ),
+            "standard",
+            "auto",
+        );
+        assert!(asset.actions.iter().any(|a| a.category == "archive"
+            && a.rule_ids.iter().any(|r| r == "NREA-ASSET-001")
+            && a.automated_by_nrea));
+        let keyring = asset
+            .actions
+            .iter()
+            .find(|a| a.category == "build-config" && a.title.contains("key rotation"))
+            .unwrap();
+        assert!(!keyring.automated_by_nrea);
+        let snippet = keyring.snippet.as_deref().unwrap_or("");
+        for needle in [
+            "nrea assets keygen",
+            "nrea assets encrypt",
+            "nrea assets rotate",
+            "--keyring",
+            "nrea assets manifest",
+            "nrea assets verify",
+        ] {
+            assert!(snippet.contains(needle), "missing {needle} in {snippet}");
+        }
+        assert!(keyring.rationale.contains("does not revoke"));
+        assert!(asset
+            .limitations
+            .iter()
+            .any(|l| l.contains("copy-then-swap")));
+    }
+
+    fn action_for<'a>(plan: &'a ProtectionPlan, rule: &str) -> Vec<&'a PlanAction> {
+        plan.actions
+            .iter()
+            .filter(|a| a.rule_ids.iter().any(|r| r == rule))
+            .collect()
+    }
+
+    fn fuse_state_ok(a: &PlanAction) -> bool {
+        a.title.contains("Electron fuses")
+            && a.rationale.contains("code signing")
+            && a.snippet.as_deref().unwrap_or("").contains("FuseV1Options")
+    }
+
+    #[test]
+    fn cycle8_mappings_are_deterministic_and_sanitized() {
+        let f1 = finding(
+            "NREA-EFUSE-001",
+            "high",
+            "electron-fuse",
+            "C:/example/Users/demo/release/resources/electron.exe",
+        );
+        let f2 = finding(
+            "NREA-DEX-003",
+            "high",
+            "build-path-exposure",
+            "/home/demo/release/app.apk!classes.dex",
+        );
+        let f3 = finding(
+            "NREA-IOSTORE-001",
+            "medium",
+            "container-exposure",
+            "C:\\example\\build\\Game\\Content\\Paks\\Game-Windows.utoc",
+        );
+        let a = report(
+            vec![f1.clone(), f2.clone(), f3.clone()],
+            vec!["resources/electron.exe", "app.apk", "Game-Windows.utoc"],
+        );
+        let b = report(
+            vec![f3, f2, f1],
+            vec!["Game-Windows.utoc", "app.apk", "resources/electron.exe"],
+        );
+        let pa = plan(&a, "standard", "auto");
+        let pb = plan(&b, "standard", "auto");
+        assert_eq!(pa.plan_id, pb.plan_id);
+        assert_eq!(pa.actions, pb.actions);
+        assert_eq!(
+            serde_json::to_string(&pa).unwrap(),
+            serde_json::to_string(&pb).unwrap()
+        );
+        let json_text = serde_json::to_string(&pa).unwrap();
+        let md = render_markdown(&pa);
+        for text in [&json_text, &md] {
+            assert!(!text.contains("C:/example"), "drive path leaked");
+            assert!(!text.contains("C:\\\\example"), "escaped drive path leaked");
+            assert!(!text.contains("/home/demo"), "posix home path leaked");
+            assert!(!text.contains("DO_NOT_ECHO"), "input evidence leaked");
+        }
+        let efuse = pa
+            .actions
+            .iter()
+            .find(|a| a.rule_ids.iter().any(|r| r == "NREA-EFUSE-001"))
+            .unwrap();
+        assert!(efuse.targets.contains(&"electron.exe".to_string()));
+        let dex = pa
+            .actions
+            .iter()
+            .find(|a| a.rule_ids.iter().any(|r| r == "NREA-DEX-003"))
+            .unwrap();
+        assert!(dex.targets.contains(&"app.apk!classes.dex".to_string()));
+        let io = pa
+            .actions
+            .iter()
+            .find(|a| {
+                a.category == "build-config" && a.rule_ids.iter().any(|r| r == "NREA-IOSTORE-001")
+            })
+            .unwrap();
+        assert!(io.targets.contains(&"Game-Windows.utoc".to_string()));
     }
 }

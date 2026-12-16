@@ -1,0 +1,89 @@
+{
+    "label":  "MEASURED",
+    "asset_bytes":  3145851,
+    "asset_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
+    "expected_chunks":  4,
+    "aad":  "assets/asset.dat:v1",
+    "old_key_id":  "e3c391b33d9304f8",
+    "new_key_id":  "325f489d8ade89b7",
+    "key_ids_differ":  true,
+    "keyring_entries":  2,
+    "keygen_exit_codes":  [
+                              0,
+                              0
+                          ],
+    "asset_runs_per_operation":  5,
+    "setup_checks":  [
+                         {
+                             "name":  "keygen_exit_codes",
+                             "expected":  "0/0",
+                             "actual":  "0/0",
+                             "passed":  true
+                         },
+                         {
+                             "name":  "key_id_derivation",
+                             "expected":  "sha256(key) first 8 bytes",
+                             "actual":  "match",
+                             "passed":  true
+                         },
+                         {
+                             "name":  "distinct_key_ids",
+                             "expected":  "old != new",
+                             "actual":  true,
+                             "passed":  true
+                         },
+                         {
+                             "name":  "asset_size_bytes",
+                             "expected":  3145851,
+                             "actual":  3145851,
+                             "passed":  true
+                         }
+                     ],
+    "negative_checks":  [
+                            {
+                                "name":  "wrong_key_decrypt",
+                                "exit_code":  1,
+                                "expected_exit_code":  1,
+                                "output_exists":  false,
+                                "passed":  true,
+                                "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u0027e3c391b33d9304f8\u0027 does not match supplied key key_id \u0027325f489d8ade89b7\u0027 (wrong key or tampered header)"
+                            },
+                            {
+                                "name":  "keyring_missing_key",
+                                "exit_code":  1,
+                                "expected_exit_code":  1,
+                                "output_exists":  false,
+                                "passed":  true,
+                                "output":  "nrea: error: authentication failed: no key in keyring matches stream header key_id \u0027e3c391b33d9304f8\u0027"
+                            },
+                            {
+                                "name":  "wrong_aad_decrypt",
+                                "exit_code":  1,
+                                "expected_exit_code":  1,
+                                "output_exists":  false,
+                                "passed":  true,
+                                "output":  "nrea: error: authentication failed: AAD does not match the AAD digest recorded in the encrypted asset stream header"
+                            },
+                            {
+                                "name":  "old_key_on_rotated",
+                                "exit_code":  1,
+                                "expected_exit_code":  1,
+                                "output_exists":  false,
+                                "passed":  true,
+                                "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u0027325f489d8ade89b7\u0027 does not match supplied key key_id \u0027e3c391b33d9304f8\u0027 (wrong key or tampered header)"
+                            },
+                            {
+                                "name":  "tampered_ciphertext",
+                                "exit_code":  1,
+                                "expected_exit_code":  1,
+                                "output_exists":  false,
+                                "passed":  true,
+                                "output":  "nrea: error: authentication failed: wrong key, wrong AAD, or tampered encrypted asset stream chunk 3 (AES-256-GCM tag verification failed)"
+                            }
+                        ],
+    "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)",
+    "memory_measurement":  "NOT MEASURED (asset operations timed via Stopwatch; no direct-child working-set sampler)",
+    "notes":  [
+                  "Throwaway keys were generated in the temp work directory and deleted with it; raw evidence contains only public key_id values, SHA-256 digests and sizes, never key material or key paths."
+              ]
+}

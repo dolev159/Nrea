@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.5.0"
+  },
+  "generated_utc": "2026-12-16T18:40:31Z",
+  "artifact_label": "electron-insecure",
+  "artifact_files": 1,
+  "artifact_bytes": 337,
+  "artifact_sha256": "b3680581b254ee5154e221aab7db0154b73effc38387bc088bdd5d289feed26c",
+  "functional": {
+    "command": "node scan-fuses.mjs electron.exe --json bench-report-default-insecure.json --fail-on none",
+    "runs": 10,
+    "passed": 10,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      139,
+      141,
+      117,
+      122,
+      223,
+      137,
+      160,
+      162,
+      126,
+      128
+    ],
+    "min_ms": 117,
+    "median_ms": 139,
+    "max_ms": 223,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 117.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 55072,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

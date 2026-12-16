@@ -1,0 +1,37 @@
+verify '<tmp>': OK (expected 1, verified 1, missing 0, modified 0, unexpected 0, signature present: yes)
+  note: Signature file is present but Ed25519 verification was not performed (no ed25519Verifier callback supplied). Integrity only; use the NREA CLI or JavaScript verifier for authenticity.
+PASS: valid artifact verified
+verify '<tmp>': FAILED (expected 1, verified 0, missing 0, modified 1, unexpected 0, signature present: yes)
+  [modified] app.txt: expected sha256 <hex> (10 bytes), found <hex> (8 bytes)
+  note: Signature file is present but Ed25519 verification was not performed (no ed25519Verifier callback supplied). Integrity only; use the NREA CLI or JavaScript verifier for authenticity.
+PASS: tampered artifact detected
+{
+  "Ok": false,
+  "ManifestPresent": true,
+  "ManifestOk": true,
+  "SignaturePresent": true,
+  "SignatureVerified": null,
+  "SignatureTrusted": null,
+  "FilesExpected": 1,
+  "FilesVerified": 0,
+  "FilesMissing": 0,
+  "FilesModified": 1,
+  "FilesUnexpected": 1,
+  "Issues": [
+    {
+      "Kind": "modified",
+      "Path": "app.txt",
+      "Detail": "expected sha256 <hex> (10 bytes), found <hex> (8 bytes)"
+    },
+    {
+      "Kind": "unexpected",
+      "Path": "extra.dll",
+      "Detail": "file is not listed in the manifest"
+    }
+  ],
+  "Notes": [
+    "Signature file is present but Ed25519 verification was not performed (no ed25519Verifier callback supplied). Integrity only; use the NREA CLI or JavaScript verifier for authenticity."
+  ]
+}
+PASS: unexpected file detected
+

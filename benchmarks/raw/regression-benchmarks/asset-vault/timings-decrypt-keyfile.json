@@ -1,0 +1,71 @@
+{
+    "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)",
+    "runs":  5,
+    "raw_run_ms":  [
+                       49,
+                       48,
+                       46,
+                       46,
+                       49
+                   ],
+    "min_ms":  46,
+    "median_ms":  48,
+    "max_ms":  49,
+    "passed_exit_code_runs":  5,
+    "checks":  [
+                   {
+                       "name":  "exit_and_report",
+                       "passed":  true
+                   },
+                   {
+                       "name":  "algorithm_key_chunks",
+                       "passed":  true
+                   },
+                   {
+                       "name":  "plaintext_bytes_sha",
+                       "passed":  true
+                   },
+                   {
+                       "name":  "output_sha_identical",
+                       "passed":  true
+                   },
+                   {
+                       "name":  "envelope_bytes",
+                       "passed":  true
+                   }
+               ],
+    "details":  {
+                    "operation":  "decrypt",
+                    "key_source":  "key-file (old key)",
+                    "key_id":  "e3c391b33d9304f8",
+                    "plaintext_bytes":  3145851,
+                    "plaintext_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
+                    "byte_identical":  true,
+                    "envelope_bytes":  3146298,
+                    "chunks":  4,
+                    "aad":  "assets/asset.dat:v1",
+                    "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)",
+                    "checks":  [
+                                   {
+                                       "name":  "exit_and_report",
+                                       "passed":  true
+                                   },
+                                   {
+                                       "name":  "algorithm_key_chunks",
+                                       "passed":  true
+                                   },
+                                   {
+                                       "name":  "plaintext_bytes_sha",
+                                       "passed":  true
+                                   },
+                                   {
+                                       "name":  "output_sha_identical",
+                                       "passed":  true
+                                   },
+                                   {
+                                       "name":  "envelope_bytes",
+                                       "passed":  true
+                                   }
+                               ]
+                }
+}

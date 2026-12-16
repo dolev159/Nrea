@@ -1,0 +1,45 @@
+{
+    "checks":  [
+                   {
+                       "name":  "wrong_key_decrypt",
+                       "exit_code":  1,
+                       "expected_exit_code":  1,
+                       "output_exists":  false,
+                       "passed":  true,
+                       "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u0027e3c391b33d9304f8\u0027 does not match supplied key key_id \u0027325f489d8ade89b7\u0027 (wrong key or tampered header)"
+                   },
+                   {
+                       "name":  "keyring_missing_key",
+                       "exit_code":  1,
+                       "expected_exit_code":  1,
+                       "output_exists":  false,
+                       "passed":  true,
+                       "output":  "nrea: error: authentication failed: no key in keyring matches stream header key_id \u0027e3c391b33d9304f8\u0027"
+                   },
+                   {
+                       "name":  "wrong_aad_decrypt",
+                       "exit_code":  1,
+                       "expected_exit_code":  1,
+                       "output_exists":  false,
+                       "passed":  true,
+                       "output":  "nrea: error: authentication failed: AAD does not match the AAD digest recorded in the encrypted asset stream header"
+                   },
+                   {
+                       "name":  "old_key_on_rotated",
+                       "exit_code":  1,
+                       "expected_exit_code":  1,
+                       "output_exists":  false,
+                       "passed":  true,
+                       "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u0027325f489d8ade89b7\u0027 does not match supplied key key_id \u0027e3c391b33d9304f8\u0027 (wrong key or tampered header)"
+                   },
+                   {
+                       "name":  "tampered_ciphertext",
+                       "exit_code":  1,
+                       "expected_exit_code":  1,
+                       "output_exists":  false,
+                       "passed":  true,
+                       "output":  "nrea: error: authentication failed: wrong key, wrong AAD, or tampered encrypted asset stream chunk 3 (AES-256-GCM tag verification failed)"
+                   }
+               ],
+    "timing":  "NOT MEASURED (fail-closed functional checks only)"
+}

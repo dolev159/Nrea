@@ -3,6 +3,31 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [0.6.0] — unreleased (cycle 9 development branch)
+
+### Added — protection cycle 9
+- Unity AssetBundle (UnityFS) auditing (Experimental): bounded header/blocks-info metadata parser
+  (`NREA-UNITYFS-001..004`), 17 adapter + 7 fixture tests, 6 synthetic bundles, 7 findings on
+  fixture, fail-closed corrupt/unsupported; `integrations/unity/`, `docs/unity-assetbundle-auditing.md`.
+- Java source vs `javap` functional reconstruction benchmark: 3 tasks/14 cases, 3 runs each,
+  source 2/3 tasks (10/14 cases) and javap 2/3 tasks (10/14 cases), F3 budget-exhausted on both,
+  total cost $0.17060089; `scripts/java-reconstruct-prep.py` (12 tests),
+  `benchmarks/raw/java-reconstruction/`, `docs/java-reconstruction.md`.
+- Planner cycle-8 integration: mappings for `NREA-EFUSE-*`, `NREA-DEX-*`, `NREA-IOSTORE-*`,
+  `NREA-NATIVE-006/007`, `NREA-ARCHA-*`, `NREA-UNITYFS-*` and platform detection; 17 unit + 7 CLI
+  tests; refreshed plan-demo evidence.
+- Regression benchmark suite expanded to 11 scenarios/31 variants/275 functional runs (Electron
+  fuses, Android DEX, Unreal IoStore, Asset Vault streaming/keyring/rotation, AI statistics);
+  adapter evidence renamed to avoid core scan schema collisions; validate-schemas 110/0.
+- App-side manifest verifier SDK expanded: Java (JDK 21 stdlib Ed25519, 19 tests) and Python
+  (`cryptography` Ed25519, 16 tests) verifiers, JS verifier canonicalization fix (15 tests,
+  reformatted manifests verify, canonical tampering fails), cross-language verifier test script
+  and evidence; `docs/sdk-verifiers.md`.
+- Security review round 8 remediation: verify-release API digest gate, Unreal clean-checkout
+  fixture tracking/line-ending attrs, ELF `.dynsym` per-symbol scan bound, DEX cumulative
+  budgets/duplicate offset guard, AI harness response shape guards/catch, release docs v0.5.0
+  hashes, verify-all fixture/coverage additions, summarizer finite-number validation.
+
 ## [0.5.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 8

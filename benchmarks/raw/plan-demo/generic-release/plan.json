@@ -3,13 +3,13 @@
   "plan_id": "30727839349804cb5d586a3106771426dcbe9b4ae13528a8bc779211e4bb7984",
   "planner": {
     "name": "nrea-plan",
-    "version": "0.3.0"
+    "version": "0.5.0"
   },
   "source": {
     "root_label": "generic-release",
     "report_schema_version": "1.0",
     "report_profile": "standard",
-    "report_generated_utc": "2026-12-16T16:21:22Z"
+    "report_generated_utc": "2026-12-16T18:37:17Z"
   },
   "policy": {
     "profile": "standard",
@@ -64,11 +64,11 @@
         "count": 1
       }
     ],
-    "actions_total": 9,
+    "actions_total": 10,
     "actions_by_priority": {
       "P0": 3,
       "P1": 4,
-      "P2": 2,
+      "P2": 3,
       "P3": 0
     },
     "actions_by_category": [
@@ -82,6 +82,10 @@
       },
       {
         "category": "strip-debug",
+        "count": 1
+      },
+      {
+        "category": "build-config",
         "count": 1
       },
       {
@@ -165,7 +169,7 @@
       "automated_by_nrea": true
     },
     {
-      "id": "ACT-35ebdb3b56fb",
+      "id": "ACT-6e04fdc2d928",
       "priority": "P1",
       "category": "archive",
       "title": "Archive sensitive assets outside the public release",
@@ -175,7 +179,7 @@
       "rule_ids": [
         "NREA-ASSET-001"
       ],
-      "rationale": "nrea protect archives sensitive assets to a private sibling directory and records them in the action log; encrypted asset distribution is available through nrea assets.",
+      "rationale": "nrea protect archives sensitive assets to a private sibling directory and records them in the action log; private assets that must ship can be encrypted at rest with nrea assets (AES-256-GCM streaming, keyring decryption, and rotation) while authoritative logic and secrets stay server-side. Decrypted client assets remain extractable at runtime.",
       "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
       "snippet": null,
       "reversible": true,
@@ -212,6 +216,23 @@
       "snippet": null,
       "reversible": true,
       "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-9671c3a78c83",
+      "priority": "P2",
+      "category": "build-config",
+      "title": "Encrypt private assets at rest with nrea assets and plan key rotation",
+      "targets": [
+        "assets/private-design.dat"
+      ],
+      "rule_ids": [
+        "NREA-ASSET-001"
+      ],
+      "rationale": "nrea assets provides AES-256-GCM chunked streaming encryption (keygen/encrypt/decrypt), keyring decryption (--keyring), and copy-then-swap re-encryption (rotate) without a plaintext temporary file. Keep keys private and outside the release, rebuild and verify the asset manifest after encrypting, and rotate keys on exposure or schedule. Encryption at rest does not protect assets decrypted at runtime, and rotation does not revoke the old key; keep authoritative logic and secrets server-side.",
+      "command": null,
+      "snippet": "nrea assets keygen --out <asset-key.json>\nnrea assets encrypt <private-asset> --output <private-asset.enc> --key-file <asset-key.json>\nnrea assets rotate <private-asset.enc> --output <private-asset.rotated.enc> --old-key-file <old-key.json> --new-key-file <new-key.json>\nnrea assets decrypt <private-asset.enc> --output <restored-asset> --keyring <asset-keyring-dir>\nnrea assets manifest <prepared-dir> --sign-key <signing-key.json>\nnrea assets verify <prepared-dir> --public-key <public-key.json> --require-signature --json <assets-verify.json>",
+      "reversible": true,
+      "automated_by_nrea": false
     },
     {
       "id": "ACT-2b4b4eb133b2",
@@ -284,6 +305,12 @@
       "detail": "Runs a caller-provided smoke-test command and measures size, timing, and peak memory on the staged output."
     },
     {
+      "id": "asset-encryption-at-rest",
+      "name": "Asset encryption at rest and key rotation (nrea assets)",
+      "status": "supported",
+      "detail": "nrea assets keygen/encrypt/decrypt/rotate use AES-256-GCM chunked streaming, keyring decryption (--keyring, up to 64 keys), and copy-then-swap re-encryption without a plaintext temporary file; nrea assets manifest/verify cover asset integrity and optional Ed25519 signatures. At-rest protection only: decrypted client assets remain extractable at runtime, and rotation does not revoke the old key."
+    },
+    {
       "id": "server-isolation",
       "name": "Server-side isolation guidance",
       "status": "supported",
@@ -297,9 +324,9 @@
     },
     {
       "id": "binary-and-archive-rewriting",
-      "name": "Native binary and archive rewriting",
+      "name": "Native binary, fuse, DEX, and archive rewriting",
       "status": "unsupported",
-      "detail": "NREA never rewrites native binaries or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK); rebuild them with the platform toolchain."
+      "detail": "NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain."
     },
     {
       "id": "runtime-anti-tamper",
@@ -315,7 +342,8 @@
     "NREA does not rewrite native binaries, add packers, or virtualize code; stripping native debug symbols requires rebuilding with your compiler/linker.",
     "External hardening adapters require the corresponding tool on PATH or --tool-dir; missing tools fail explicitly and are never reported as clean.",
     "Server-side isolation is an architecture/product change; the plan only points to docs/server-isolation.md and the reference demo.",
-    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy."
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Asset encryption at rest (nrea assets) protects stored files only: decrypted client assets remain extractable at runtime, and key rotation is copy-then-swap rather than revocation of old keys."
   ],
   "next_commands": [
     "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
