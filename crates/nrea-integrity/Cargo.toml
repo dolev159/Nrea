@@ -1,0 +1,15 @@
+[package]
+name = "nrea-integrity"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic SHA-256 manifests, Ed25519 signing, and integrity verification for NREA."
+
+[dependencies]
+nrea-core = { path = "../nrea-core" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+ed25519-dalek = { workspace = true, features = ["rand_core"] }
+rand_core = { version = "0.6", features = ["getrandom"] }

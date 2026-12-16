@@ -1,0 +1,74 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "file:Nrea.Demo.deps.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7dab5e27728f6fd3e17339b8b47ff01ba2ebbaa26069c043e96c488ce342e0a8"
+        }
+      ],
+      "name": "Nrea.Demo.deps.json",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:Nrea.Demo.dll",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c2f8ac87c36fae4d3a6f1478fe5504ba527fb958c71699463e1c2a52f079a5a1"
+        }
+      ],
+      "name": "Nrea.Demo.dll",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:Nrea.Demo.exe",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2c54ac2d80802d3ff435f081e421a1fc852814413bb98fc2fb8790313efe4ce7"
+        }
+      ],
+      "name": "Nrea.Demo.exe",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:Nrea.Demo.runtimeconfig.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2ca90a18bac3b48286c20acd3c1ae4f83fa38de5acf4b2f8cdd277bf90dc9bd7"
+        }
+      ],
+      "name": "Nrea.Demo.runtimeconfig.json",
+      "type": "file"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "name": "protected",
+      "type": "application"
+    },
+    "properties": [
+      {
+        "name": "nrea:note",
+        "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED)."
+      }
+    ],
+    "timestamp": "2026-12-16T13:48:04Z",
+    "tools": {
+      "components": [
+        {
+          "name": "nrea",
+          "type": "application",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  },
+  "serialNumber": "urn:uuid:nrea-9b2bbce6c72dd9bbd9c7a9976d5d76d1fcc2bb9832dec246375bb92006beccc3",
+  "specVersion": "1.5",
+  "version": 1
+}

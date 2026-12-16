@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/policy.schema.json",
+  "title": "NREA Policy",
+  "description": "Versioned NREA policy file (nrea.policy.json, schema_version 1.0).",
+  "type": "object",
+  "required": ["schema_version", "name", "profile"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "name": { "type": "string" },
+    "profile": { "enum": ["audit", "standard", "hardened", "custom"] },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "max_depth": { "type": "integer", "minimum": 1, "maximum": 256 },
+        "max_files": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "max_total_bytes": { "type": "integer", "minimum": 0 },
+        "max_file_read_bytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "scan": { "type": "object" },
+    "protect": {
+      "type": "object",
+      "properties": {
+        "archive_debug_symbols": { "type": "boolean" },
+        "archive_source_maps": { "type": "boolean" },
+        "remove_source_files": { "type": "boolean" },
+        "remove_dev_configs": { "type": "boolean" },
+        "remove_internal_docs": { "type": "boolean" },
+        "remove_sensitive_metadata": { "type": "boolean" },
+        "archive_sensitive_assets": { "type": "boolean" },
+        "remove_prohibited_globs": { "type": "array", "items": { "type": "string" } },
+        "write_manifest": { "type": "boolean" },
+        "sign_manifest": { "type": "boolean" },
+        "metadata_prefix": { "type": "string" },
+        "private_dir_suffix": { "type": "string" }
+      }
+    },
+    "assets": { "type": "object" },
+    "architecture": { "type": "object" },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "fail_on": { "enum": ["critical", "high", "medium", "low", "info"] },
+        "require_signature": { "type": "boolean" }
+      }
+    }
+  }
+}

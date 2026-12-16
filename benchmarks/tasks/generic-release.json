@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "name": "generic-release-exposure-suite",
+  "description": "First-party synthetic generic release fixture. Measures whether known proprietary information is recoverable from the artifact before and after NREA standard protection.",
+  "tasks": [
+    {
+      "id": "T1",
+      "description": "Identify whether C source code for the application is shipped in the release",
+      "type": "source_extension",
+      "extensions": [".c"],
+      "expected_contains": ["main.c"]
+    },
+    {
+      "id": "T2",
+      "description": "Identify whether a JavaScript source map is shipped",
+      "type": "file_glob",
+      "globs": ["**/*.map"],
+      "expected_contains": ["app.js.map"]
+    },
+    {
+      "id": "T3",
+      "description": "Identify whether debug symbols (PDB) are shipped",
+      "type": "file_glob",
+      "globs": ["**/*.pdb"],
+      "expected_contains": ["app.pdb"]
+    },
+    {
+      "id": "T4",
+      "description": "Recover the internal design note that says where economy tuning lives",
+      "type": "marker",
+      "marker": "Economy tuning lives in",
+      "expected_contains": ["Economy tuning lives in"]
+    },
+    {
+      "id": "T5",
+      "description": "Recover the development configuration marker from the release",
+      "type": "marker",
+      "marker": "DEMO_ONLY_NOT_A_REAL_SECRET_0000",
+      "expected_contains": ["DEMO_ONLY_NOT_A_REAL_SECRET_0000"]
+    },
+    {
+      "id": "T6",
+      "description": "Recover the proprietary design asset marker",
+      "type": "marker",
+      "marker": "NREA-PRIVATE-DESIGN-PLACEHOLDER",
+      "expected_contains": ["NREA-PRIVATE-DESIGN-PLACEHOLDER"]
+    },
+    {
+      "id": "T7",
+      "description": "Identify the synthetic scoring function name from shipped source",
+      "type": "constant",
+      "marker": "level_score",
+      "expected_contains": ["level_score"]
+    },
+    {
+      "id": "T8",
+      "description": "Confirm the runtime launcher text is still present after protection (expected to remain)",
+      "type": "marker",
+      "marker": "demo-app 1.0.0",
+      "expected_contains": ["demo-app 1.0.0"]
+    }
+  ]
+}

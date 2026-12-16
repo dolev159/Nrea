@@ -1,0 +1,23 @@
+[package]
+name = "nrea-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "NREA command-line interface: discover, analyze, protect, verify, benchmark, report."
+
+[[bin]]
+name = "nrea"
+path = "src/main.rs"
+
+[dependencies]
+nrea-core = { path = "../nrea-core" }
+nrea-scan = { path = "../nrea-scan" }
+nrea-integrity = { path = "../nrea-integrity" }
+nrea-protect = { path = "../nrea-protect" }
+nrea-report = { path = "../nrea-report" }
+nrea-benchmark = { path = "../nrea-benchmark" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true

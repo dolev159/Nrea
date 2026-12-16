@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:02Z",
+  "left_label": "javascript-demo",
+  "right_label": "protected",
+  "left_files": 8,
+  "right_files": 4,
+  "left_bytes": 5170,
+  "right_bytes": 3277,
+  "bytes_delta": -1893,
+  "left_findings": {
+    "critical": 0,
+    "high": 3,
+    "medium": 1,
+    "low": 1,
+    "info": 0,
+    "total": 5
+  },
+  "right_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "removed_files": [
+    "app.js.map",
+    "config/dev.json",
+    "dev-notes.md",
+    "src/app.js"
+  ],
+  "added_files": [],
+  "changed_files": [],
+  "findings_resolved": 4,
+  "findings_remaining": 0,
+  "notes": [
+    "Comparison is based on file hashes and policy scan results; it does not prove functional equivalence. Run functional tests separately."
+  ]
+}

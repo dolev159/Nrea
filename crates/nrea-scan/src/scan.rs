@@ -1,0 +1,479 @@
+use nrea_core::fsutil::{path_label, read_text_bounded, utc_now, walk, WalkOptions};
+use nrea_core::glob::{any_glob, path_has_extension};
+use nrea_core::model::{
+    AssetRecord, CapabilityStatus, Completeness, Finding, ScanReport, Severity, SeverityCounts,
+    SkippedItem, ToolInfo,
+};
+use nrea_core::policy::Policy;
+use nrea_core::{MANIFEST_FILE, REPORT_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
+use regex::Regex;
+use std::collections::BTreeMap;
+use std::path::Path;
+
+const TEXT_EXTENSIONS: &[&str] = &[
+    ".txt", ".md", ".json", ".xml", ".config", ".cs", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
+    ".rs", ".c", ".h", ".cpp", ".py", ".java", ".kt", ".html", ".css", ".yml", ".yaml", ".toml",
+    ".ini", ".env", ".ps1", ".sh", ".bat", ".rules", ".dat", ".map",
+];
+
+pub fn is_text_like(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    if lower.ends_with(".env") || lower.contains("/.env") || lower.ends_with(".env.local") {
+        return true;
+    }
+    TEXT_EXTENSIONS.iter().any(|e| lower.ends_with(e))
+}
+
+fn redact(s: &str) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    if chars.len() <= 6 {
+        "***".to_string()
+    } else {
+        let head: String = chars.iter().take(3).collect();
+        format!("{head}…[redacted {} chars]", chars.len())
+    }
+}
+
+struct SecretRule {
+    rule_id: &'static str,
+    title: &'static str,
+    regex: Regex,
+    severity: Severity,
+    remediation: &'static str,
+}
+
+fn secret_rules() -> Vec<SecretRule> {
+    let mk = |rule_id, title, pattern: &str, severity, remediation| SecretRule {
+        rule_id,
+        title,
+        regex: Regex::new(pattern).expect("valid built-in secret regex"),
+        severity,
+        remediation,
+    };
+    vec![
+        mk(
+            "NREA-SEC-001",
+            "Possible private key block embedded in release file",
+            r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+            Severity::Critical,
+            "Remove the key from the release, rotate it immediately, and load secrets from a server or secret manager at runtime.",
+        ),
+        mk(
+            "NREA-SEC-002",
+            "Possible cloud access key embedded in release file",
+            r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b",
+            Severity::Critical,
+            "Remove the credential, rotate it, and use short-lived server-issued credentials instead of embedding keys.",
+        ),
+        mk(
+            "NREA-SEC-003",
+            "Possible source-control token embedded in release file",
+            r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{30,}\b",
+            Severity::Critical,
+            "Revoke the token, remove it from the artifact, and inject credentials from CI secrets only at deploy time.",
+        ),
+        mk(
+            "NREA-SEC-004",
+            "Possible secret assignment in release file",
+            r#"(?i)\b(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token)\b\s*[:=]\s*["'][^"'\s<>{}$]{12,}["']"#,
+            Severity::High,
+            "Do not ship credentials or secret-like values. Move them server-side and use environment injection at runtime.",
+        ),
+        mk(
+            "NREA-SEC-005",
+            "Possible JSON Web Token embedded in release file",
+            r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b",
+            Severity::High,
+            "Remove the token, revoke it, and issue short-lived tokens at runtime from an authenticated service.",
+        ),
+    ]
+}
+
+pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String> {
+    policy.validate()?;
+    let walk_opts = WalkOptions {
+        max_depth: policy.limits.max_depth,
+        max_files: policy.limits.max_files,
+        max_total_bytes: policy.limits.max_total_bytes,
+        compute_hashes: true,
+        exclude_dirs: policy.scan.excluded_dirs.clone(),
+    };
+    let walked = walk(root, &walk_opts)?;
+    let root_label = path_label(root);
+    let mut findings: Vec<Finding> = Vec::new();
+    let mut assets: Vec<AssetRecord> = Vec::new();
+    let mut notes: Vec<String> = Vec::new();
+    let skipped: Vec<SkippedItem> = walked
+        .skipped
+        .iter()
+        .map(|s| SkippedItem {
+            path: s.path.clone(),
+            reason: s.reason.clone(),
+        })
+        .collect();
+
+    let secrets = secret_rules();
+    let mut manifest_present = false;
+
+    for file in &walked.files {
+        let rel = &file.rel;
+        let lower = rel.to_ascii_lowercase();
+        let sha = file.sha256.clone().unwrap_or_default();
+
+        if rel == MANIFEST_FILE {
+            manifest_present = true;
+        }
+        // NREA's own metadata files are not release content.
+        if !rel.contains('/') && rel.starts_with(&policy.protect.metadata_prefix) {
+            continue;
+        }
+
+        // Asset classification.
+        let (sensitivity, reason) = if any_glob(&policy.assets.sensitive_globs, rel) {
+            (
+                "sensitive",
+                "matches policy assets.sensitive_globs (developer-marked proprietary asset)",
+            )
+        } else if any_glob(&policy.assets.internal_globs, rel) {
+            ("internal", "matches policy assets.internal_globs")
+        } else if any_glob(&policy.assets.public_globs, rel) {
+            ("public", "matches policy assets.public_globs")
+        } else {
+            ("unknown", "no asset classification rule matched")
+        };
+        assets.push(AssetRecord {
+            path: rel.clone(),
+            sensitivity: sensitivity.to_string(),
+            size: file.size,
+            sha256: sha.clone(),
+            reason: reason.to_string(),
+        });
+        if sensitivity == "sensitive" {
+            findings.push(Finding {
+                id: format!("NREA-ASSET-001:{rel}"),
+                rule_id: "NREA-ASSET-001".into(),
+                title: "Sensitive proprietary asset present in public release tree".into(),
+                severity: Severity::Medium,
+                category: "asset-exposure".into(),
+                path: rel.clone(),
+                origin: "builtin-scanner".into(),
+                evidence: format!(
+                    "Policy classifies this {}-byte file as a sensitive asset ({}).",
+                    file.size, reason
+                ),
+                remediation: "Exclude the asset from the public release, store it privately, and deliver it through authenticated access control. Encryption on an untrusted client is not an absolute boundary.".into(),
+            });
+        }
+
+        // Source code exposure.
+        if path_has_extension(rel, &policy.scan.deny_source_extensions)
+            || any_glob(&policy.scan.deny_source_globs, rel)
+        {
+            findings.push(Finding {
+                id: format!("NREA-SRC-001:{rel}"),
+                rule_id: "NREA-SRC-001".into(),
+                title: "Source code file shipped in release artifact".into(),
+                severity: Severity::High,
+                category: "source-exposure".into(),
+                path: rel.clone(),
+                origin: "builtin-scanner".into(),
+                evidence: format!(
+                    "File matches shipped-source policy ({}-byte text source).",
+                    file.size
+                ),
+                remediation: "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository.".into(),
+            });
+        }
+
+        // Debug symbols.
+        if path_has_extension(rel, &policy.scan.debug_symbol_extensions)
+            || any_glob(&policy.scan.debug_symbol_globs, rel)
+        {
+            findings.push(Finding {
+                id: format!("NREA-DBG-001:{rel}"),
+                rule_id: "NREA-DBG-001".into(),
+                title: "Debug symbols shipped in release artifact".into(),
+                severity: Severity::Medium,
+                category: "debug-symbol-exposure".into(),
+                path: rel.clone(),
+                origin: "builtin-scanner".into(),
+                evidence: format!(
+                    "Debug symbol file present ({}-byte); symbols ease function and variable reconstruction.",
+                    file.size
+                ),
+                remediation: "Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build.".into(),
+            });
+        }
+
+        // Source maps.
+        if path_has_extension(rel, &policy.scan.source_map_extensions) {
+            let mut evidence = format!("Source map file present ({}-byte).", file.size);
+            let mut has_content = false;
+            if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
+                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
+                    let has_sources = v
+                        .get("sources")
+                        .and_then(|s| s.as_array())
+                        .map(|a| !a.is_empty())
+                        .unwrap_or(false);
+                    let content_len = v
+                        .get("sourcesContent")
+                        .and_then(|s| s.as_array())
+                        .map(|a| a.iter().filter(|x| x.is_string()).count())
+                        .unwrap_or(0);
+                    if has_sources {
+                        has_content = content_len > 0;
+                        evidence = format!(
+                            "Source map references original sources; sourcesContent entries: {content_len}."
+                        );
+                    }
+                }
+            }
+            findings.push(Finding {
+                id: format!("NREA-MAP-001:{rel}"),
+                rule_id: "NREA-MAP-001".into(),
+                title: if has_content {
+                    "Source map exposing embedded original source".into()
+                } else {
+                    "Source map shipped in release artifact".into()
+                },
+                severity: if has_content { Severity::High } else { Severity::Medium },
+                category: "source-map-exposure".into(),
+                path: rel.clone(),
+                origin: "builtin-scanner".into(),
+                evidence,
+                remediation: "Do not ship source maps publicly. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service.".into(),
+            });
+        }
+
+        // Development configurations.
+        if any_glob(&policy.scan.dev_config_globs, rel) || lower.ends_with(".env") {
+            findings.push(Finding {
+                id: format!("NREA-CFG-001:{rel}"),
+                rule_id: "NREA-CFG-001".into(),
+                title: "Development configuration shipped in release artifact".into(),
+                severity: Severity::High,
+                category: "config-exposure".into(),
+                path: rel.clone(),
+                origin: "builtin-scanner".into(),
+                evidence: format!(
+                    "Development configuration file present ({}-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+                    file.size
+                ),
+                remediation: "Ship only production configuration with no secrets; remove development config files from the release staging output.".into(),
+            });
+        }
+
+        // Internal documentation.
+        if any_glob(&policy.scan.internal_doc_globs, rel) {
+            findings.push(Finding {
+                id: format!("NREA-DOC-001:{rel}"),
+                rule_id: "NREA-DOC-001".into(),
+                title: "Internal design or developer notes shipped in release artifact".into(),
+                severity: Severity::Medium,
+                category: "documentation-exposure".into(),
+                path: rel.clone(),
+                origin: "builtin-scanner".into(),
+                evidence: format!(
+                    "Internal document present ({}-byte); design notes reveal business rules to human and AI analysts.",
+                    file.size
+                ),
+                remediation: "Keep internal notes in the private repository; remove them from the release staging output.".into(),
+            });
+        }
+
+        // Sensitive metadata.
+        if any_glob(&policy.scan.sensitive_metadata_globs, rel) {
+            findings.push(Finding {
+                id: format!("NREA-META-001:{rel}"),
+                rule_id: "NREA-META-001".into(),
+                title: "Sensitive metadata or developer artifact shipped".into(),
+                severity: Severity::Low,
+                category: "metadata-exposure".into(),
+                path: rel.clone(),
+                origin: "builtin-scanner".into(),
+                evidence: format!("Metadata file present ({}-byte).", file.size),
+                remediation:
+                    "Exclude editor, OS, and packaging metadata from the release staging output."
+                        .into(),
+            });
+        }
+
+        // Content-based checks (bounded reads only).
+        if is_text_like(rel) && file.size > 0 && file.size <= policy.limits.max_file_read_bytes {
+            if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
+                if policy.scan.secret_scan {
+                    for rule in &secrets {
+                        if let Some(m) = rule.regex.find(&text) {
+                            findings.push(Finding {
+                                id: format!("{}:{rel}", rule.rule_id),
+                                rule_id: rule.rule_id.into(),
+                                title: rule.title.into(),
+                                severity: rule.severity,
+                                category: "secret-exposure".into(),
+                                path: rel.clone(),
+                                origin: "builtin-scanner".into(),
+                                evidence: format!(
+                                    "Pattern matched in file content: {}",
+                                    redact(m.as_str())
+                                ),
+                                remediation: rule.remediation.into(),
+                            });
+                        }
+                    }
+                }
+                let lower_text = text.to_ascii_lowercase();
+                let mut arch_keywords: Vec<String> = policy.architecture.keywords.clone();
+                if arch_keywords.is_empty() {
+                    arch_keywords = policy.scan.architecture_keywords.clone();
+                }
+                for kw in &arch_keywords {
+                    if !kw.is_empty() && lower_text.contains(&kw.to_ascii_lowercase()) {
+                        let recommendation = if policy.architecture.recommendation.is_empty() {
+                            "Consider moving sensitive business decisions and entitlement checks server-side."
+                        } else {
+                            policy.architecture.recommendation.as_str()
+                        };
+                        findings.push(Finding {
+                            id: format!("NREA-ARCH-001:{rel}"),
+                            rule_id: "NREA-ARCH-001".into(),
+                            title: "Possible client-side security or entitlement logic".into(),
+                            severity: Severity::Low,
+                            category: "architecture-advisory".into(),
+                            path: rel.clone(),
+                            origin: "builtin-scanner".into(),
+                            evidence: format!(
+                                "Policy keyword '{}' found in file content; review whether this decision belongs on a trusted server.",
+                                kw
+                            ),
+                            remediation: recommendation.to_string(),
+                        });
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    if policy.scan.check_manifest && !manifest_present {
+        findings.push(Finding {
+            id: "NREA-INT-001:.".into(),
+            rule_id: "NREA-INT-001".into(),
+            title: "No NREA integrity manifest found in release root".into(),
+            severity: Severity::Low,
+            category: "integrity-missing".into(),
+            path: ".".into(),
+            origin: "builtin-scanner".into(),
+            evidence: format!("{MANIFEST_FILE} was not found at the release root."),
+            remediation: "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`.".into(),
+        });
+    }
+
+    // Deterministic ordering: severity (high first), then path, then rule.
+    findings.sort_by(|a, b| {
+        b.severity
+            .cmp(&a.severity)
+            .then_with(|| a.path.cmp(&b.path))
+            .then_with(|| a.rule_id.cmp(&b.rule_id))
+    });
+
+    let summary = SeverityCounts::from_findings(&findings);
+
+    // Capability statuses (honest about what ran and what did not).
+    let mut capabilities = vec![
+        CapabilityStatus {
+            id: "exposure-scan".into(),
+            name: "Built-in IP exposure scanner".into(),
+            status: "supported".into(),
+            detail: format!(
+                "Scanned {} files ({} bytes) with {} findings.",
+                walked.files.len(),
+                walked.total_bytes,
+                findings.len()
+            ),
+        },
+        CapabilityStatus {
+            id: "asset-inventory".into(),
+            name: "Asset inventory and classification".into(),
+            status: "supported".into(),
+            detail: format!("Classified {} files using policy asset rules.", assets.len()),
+        },
+        CapabilityStatus {
+            id: "binary-rewriting".into(),
+            name: "Native binary rewriting / virtualization".into(),
+            status: "unsupported".into(),
+            detail: "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings.".into(),
+        },
+    ];
+    for tool in ["gitleaks", "syft", "osv-scanner", "trivy", "cosign"] {
+        match crate::tools::find_tool(tool) {
+            Some(_) => capabilities.push(CapabilityStatus {
+                id: format!("external-{tool}"),
+                name: format!("External tool: {tool}"),
+                status: "supported".into(),
+                detail: "Found on PATH (optional adapter; NREA core works without it).".into(),
+            }),
+            None => capabilities.push(CapabilityStatus {
+                id: format!("external-{tool}"),
+                name: format!("External tool: {tool}"),
+                status: "unknown".into(),
+                detail:
+                    "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+                        .into(),
+            }),
+        }
+    }
+
+    let mut limitations = vec![
+        "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.".into(),
+        "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.".into(),
+        "Keep secrets and authoritative business decisions on a server you control.".into(),
+        "Built-in secret detection is pattern-based and may miss novel formats; external scanners can be added.".into(),
+    ];
+    if walked.truncated {
+        limitations.push("Scan was truncated by policy limits; results are incomplete.".into());
+        notes.push(
+            "Scan hit configured depth/file/byte limits; increase limits only for trusted inputs."
+                .into(),
+        );
+    }
+    if !skipped.is_empty() {
+        notes.push(format!(
+            "{} entries were skipped (symlinks/reparse points or limits); see completeness.skipped.",
+            skipped.len()
+        ));
+    }
+
+    let complete = !walked.truncated;
+    let report = ScanReport {
+        schema_version: REPORT_SCHEMA_VERSION.into(),
+        tool: ToolInfo {
+            name: TOOL_NAME.into(),
+            version: TOOL_VERSION.into(),
+        },
+        generated_utc: utc_now(),
+        root_label,
+        profile: policy.profile.as_str().into(),
+        policy_name: policy.name.clone(),
+        policy_schema_version: policy.schema_version.clone(),
+        files_scanned: walked.files.len(),
+        directories_scanned: walked.directories,
+        total_bytes: walked.total_bytes,
+        findings,
+        summary,
+        assets,
+        capabilities,
+        completeness: Completeness {
+            complete,
+            skipped,
+            notes,
+        },
+        limitations,
+    };
+    // Keep a stable index map for potential future dedupe checks.
+    let mut _seen: BTreeMap<String, usize> = BTreeMap::new();
+    for f in &report.findings {
+        *_seen.entry(f.id.clone()).or_insert(0) += 1;
+    }
+    Ok(report)
+}

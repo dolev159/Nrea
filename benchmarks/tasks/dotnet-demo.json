@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "name": "dotnet-demo-exposure-suite",
+  "description": "First-party synthetic .NET release fixture. Measures whether internal pricing/entitlement documentation, rule files, dev configuration, and PDB symbols are recoverable before and after NREA standard protection.",
+  "tasks": [
+    {
+      "id": "T1",
+      "description": "Recover the internal base seat price rule from shipped developer notes",
+      "type": "marker",
+      "marker": "Base seat price: 4900 cents per seat per month.",
+      "expected_contains": ["Base seat price: 4900 cents per seat per month."]
+    },
+    {
+      "id": "T2",
+      "description": "Recover the volume tier 3 threshold constant from the rules file",
+      "type": "constant",
+      "marker": "pricing.volume.tier3.threshold=25",
+      "expected_contains": ["pricing.volume.tier3.threshold=25"]
+    },
+    {
+      "id": "T3",
+      "description": "Recover the entitlement feature map from the rules file",
+      "type": "constant",
+      "marker": "entitlement.features=",
+      "expected_contains": ["entitlement.features="]
+    },
+    {
+      "id": "T4",
+      "description": "Recover the development configuration marker",
+      "type": "marker",
+      "marker": "DEMO_ONLY_NOT_A_REAL_SECRET_0000",
+      "expected_contains": ["DEMO_ONLY_NOT_A_REAL_SECRET_0000"]
+    },
+    {
+      "id": "T5",
+      "description": "Identify whether debug symbols (PDB) are shipped",
+      "type": "file_glob",
+      "globs": ["**/*.pdb"],
+      "expected_contains": ["Nrea.Demo.pdb"]
+    },
+    {
+      "id": "T6",
+      "description": "Identify runtime dependency metadata (expected to remain)",
+      "type": "file_glob",
+      "globs": ["**/*.deps.json"],
+      "expected_contains": ["Nrea.Demo.deps.json"]
+    },
+    {
+      "id": "T7",
+      "description": "Identify the compiled runtime assembly (expected to remain)",
+      "type": "file_glob",
+      "globs": ["**/Nrea.Demo.dll"],
+      "expected_contains": ["Nrea.Demo.dll"]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[package]
+name = "nrea-benchmark"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Functional, performance, and AI Shield reconstruction-resistance benchmark harness for NREA."
+
+[dependencies]
+nrea-core = { path = "../nrea-core" }
+nrea-scan = { path = "../nrea-scan" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true

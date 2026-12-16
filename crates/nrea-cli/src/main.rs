@@ -1,0 +1,1120 @@
+use clap::{Parser, Subcommand};
+use nrea_benchmark::{
+    ai_benchmark, ai_scan, benchmark_artifact, compare_directories, split_command,
+};
+use nrea_core::fsutil::{path_label, sha256_file, utc_now, walk, write_atomic, WalkOptions};
+use nrea_core::model::{
+    BenchmarkResult, CompareReport, DoctorReport, ProtectReport, ScanReport, Severity, ToolCheck,
+    ToolInfo, VerificationReport,
+};
+use nrea_core::policy::{Policy, Profile};
+use nrea_core::{POLICY_FILE, REPORT_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
+use nrea_integrity::{generate_keypair, save_private_key, save_public_key, verify_directory};
+use nrea_protect::{protect_release, ProtectOptions};
+use nrea_report::{render_dashboard, to_sarif, DashboardExtras};
+use nrea_scan::scan_directory;
+use nrea_scan::tools::{find_tool, tool_version};
+use serde_json::json;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+const EXIT_OK: u8 = 0;
+const EXIT_GATE: u8 = 1;
+const EXIT_ERROR: u8 = 2;
+
+#[derive(Parser)]
+#[command(
+    name = "nrea",
+    version,
+    about = "NREA — Protect. Verify. Prove. Open-source software protection for the AI era.",
+    long_about = "NREA audits release artifacts for intellectual-property exposure, stages reversible release hardening, writes and signs deterministic integrity manifests, verifies artifacts, and measures reconstruction resistance on first-party synthetic fixtures.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error."
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Create a starter policy file (and optional signing keys) in a directory
+    Init {
+        #[arg(long, default_value = ".")]
+        dir: PathBuf,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        /// Generate an Ed25519 keypair in this directory (keep the private key secret)
+        #[arg(long)]
+        generate_keys: bool,
+        #[arg(long, default_value_t = false)]
+        force: bool,
+    },
+    /// Check available tooling and environment
+    Doctor {
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Generate an Ed25519 signing keypair
+    Keygen {
+        /// Output path for the private key JSON (must not exist)
+        #[arg(long)]
+        out: PathBuf,
+        /// Optional output path for the public key JSON
+        #[arg(long)]
+        public_out: Option<PathBuf>,
+    },
+    /// Scan a release directory for intellectual-property exposure
+    Scan {
+        dir: PathBuf,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[arg(long)]
+        sarif: Option<PathBuf>,
+        #[arg(long)]
+        html: Option<PathBuf>,
+        #[arg(long)]
+        fail_on: Option<String>,
+    },
+    /// Stage a protected copy of a release directory (never modifies the source)
+    Protect {
+        dir: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long)]
+        private_dir: Option<PathBuf>,
+        #[arg(long)]
+        sign_key: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[arg(long)]
+        html: Option<PathBuf>,
+        #[arg(long)]
+        sarif: Option<PathBuf>,
+    },
+    /// Verify an artifact's manifest, signatures, and file integrity
+    Verify {
+        dir: PathBuf,
+        #[arg(long)]
+        public_key: Option<String>,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long, default_value_t = false)]
+        require_signature: bool,
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Compare an original release with a prepared release
+    Compare {
+        left: PathBuf,
+        right: PathBuf,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[arg(long)]
+        html: Option<PathBuf>,
+    },
+    /// Measure artifact size, functional compatibility, and timing on an artifact
+    Benchmark {
+        dir: PathBuf,
+        /// Command used as a functional smoke test, e.g. "app.exe --self-test"
+        #[arg(long)]
+        command: Option<String>,
+        #[arg(long, default_value_t = 3)]
+        runs: usize,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[arg(long)]
+        html: Option<PathBuf>,
+    },
+    /// Generate a CycloneDX-style SBOM (file inventory; syft not required)
+    Sbom {
+        dir: PathBuf,
+        #[arg(long)]
+        output: Option<PathBuf>,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+    },
+    /// Convert a stored JSON report into HTML, SARIF, or JSON
+    Report {
+        #[arg(long)]
+        input: PathBuf,
+        #[arg(long, default_value = "html")]
+        format: String,
+        #[arg(long)]
+        output: Option<PathBuf>,
+        #[arg(long)]
+        protect: Option<PathBuf>,
+        #[arg(long)]
+        compare: Option<PathBuf>,
+        #[arg(long)]
+        verify: Option<PathBuf>,
+        #[arg(long)]
+        benchmark: Option<PathBuf>,
+        #[arg(long)]
+        ai: Option<PathBuf>,
+    },
+    /// NREA AI Shield: AI-oriented exposure assessment and reconstruction benchmarks
+    Ai {
+        #[command(subcommand)]
+        command: AiCommands,
+    },
+}
+
+#[derive(Subcommand)]
+enum AiCommands {
+    /// AI-oriented IP exposure assessment for a release directory
+    Scan {
+        dir: PathBuf,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long)]
+        tasks: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[arg(long)]
+        html: Option<PathBuf>,
+        #[arg(long)]
+        fail_on: Option<String>,
+    },
+    /// Deterministic baseline-vs-protected reconstruction-resistance benchmark
+    Benchmark {
+        dir: PathBuf,
+        #[arg(long)]
+        protected: Option<PathBuf>,
+        #[arg(long)]
+        tasks: Option<PathBuf>,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[arg(long)]
+        html: Option<PathBuf>,
+    },
+    /// Compare baseline and protected artifacts with identical AI Shield tasks
+    Compare {
+        baseline: PathBuf,
+        protected: PathBuf,
+        #[arg(long)]
+        tasks: Option<PathBuf>,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+        #[arg(long)]
+        html: Option<PathBuf>,
+    },
+    /// Render an AI Shield HTML report from an AI benchmark JSON (and optional scan JSON)
+    Report {
+        #[arg(long)]
+        input: PathBuf,
+        #[arg(long)]
+        scan: Option<PathBuf>,
+        #[arg(long)]
+        output: PathBuf,
+    },
+}
+
+fn resolve_policy(profile: &str, policy_path: &Option<PathBuf>) -> Result<Policy, String> {
+    match policy_path {
+        Some(p) => Policy::load(p),
+        None => {
+            let prof: Profile = profile.parse()?;
+            Ok(Policy::for_profile(prof))
+        }
+    }
+}
+
+fn parse_severity_arg(s: &Option<String>, default: Severity) -> Result<Severity, String> {
+    match s {
+        Some(v) => v.parse::<Severity>(),
+        None => Ok(default),
+    }
+}
+
+fn write_json<T: serde::Serialize>(path: &Path, value: &T) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
+    write_atomic(path, format!("{text}\n").as_bytes())
+}
+
+fn write_text(path: &Path, text: &str) -> Result<(), String> {
+    write_atomic(path, text.as_bytes())
+}
+
+fn print_json<T: serde::Serialize>(value: &T) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
+    println!("{text}");
+    Ok(())
+}
+
+fn load_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
+    let text = fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    serde_json::from_str(&text).map_err(|e| format!("parse {}: {e}", path.display()))
+}
+
+fn cmd_scan(
+    dir: &Path,
+    profile: &str,
+    policy_path: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+    sarif_out: &Option<PathBuf>,
+    html_out: &Option<PathBuf>,
+    fail_on: &Option<String>,
+) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path)?;
+    let report = scan_directory(dir, &policy)?;
+    if let Some(p) = json_out {
+        write_json(p, &report)?;
+    }
+    if let Some(p) = sarif_out {
+        let sarif = to_sarif(&report);
+        write_json(p, &sarif)?;
+    }
+    if let Some(p) = html_out {
+        let html = render_dashboard(
+            &format!("NREA exposure report — {}", report.root_label),
+            &report,
+            &DashboardExtras::default(),
+        );
+        write_text(p, &html)?;
+    }
+    println!(
+        "scanned {} files ({} bytes) in '{}': {} findings (critical {}, high {}, medium {}, low {}, info {})",
+        report.files_scanned,
+        report.total_bytes,
+        report.root_label,
+        report.summary.total,
+        report.summary.critical,
+        report.summary.high,
+        report.summary.medium,
+        report.summary.low,
+        report.summary.info
+    );
+    if !report.completeness.complete {
+        println!("WARNING: scan was incomplete; see completeness in the JSON report.");
+    }
+    let threshold = parse_severity_arg(fail_on, policy.verification.fail_on)?;
+    let failing = report.findings_at_or_above(threshold);
+    if failing > 0 {
+        eprintln!("policy gate: {failing} finding(s) at or above '{threshold}'");
+        Ok(EXIT_GATE)
+    } else {
+        Ok(EXIT_OK)
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn cmd_protect(
+    dir: &Path,
+    output: &Path,
+    dry_run: bool,
+    profile: &str,
+    policy_path: &Option<PathBuf>,
+    private_dir: &Option<PathBuf>,
+    sign_key: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+    html_out: &Option<PathBuf>,
+    sarif_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path)?;
+    let opts = ProtectOptions {
+        output: output.to_path_buf(),
+        private_dir: private_dir.clone(),
+        dry_run,
+        sign_key: sign_key.clone(),
+    };
+    let outcome = protect_release(dir, &policy, &opts)?;
+    if let Some(p) = json_out {
+        write_json(p, &outcome.report)?;
+    }
+    if let Some(p) = sarif_out {
+        let scan = outcome.after_scan.as_ref().unwrap_or(&outcome.before_scan);
+        write_json(p, &to_sarif(scan))?;
+    }
+    if let Some(p) = html_out {
+        let scan = outcome.after_scan.as_ref().unwrap_or(&outcome.before_scan);
+        let extras = DashboardExtras {
+            protect: Some(&outcome.report),
+            ..DashboardExtras::default()
+        };
+        let html = render_dashboard(
+            &format!("NREA protection report — {}", outcome.report.source_label),
+            scan,
+            &extras,
+        );
+        write_text(p, &html)?;
+    }
+    let r = &outcome.report;
+    if dry_run {
+        println!(
+            "dry-run: planned {} action(s) for '{}' -> '{}' (zero filesystem writes)",
+            r.actions.len(),
+            r.source_label,
+            r.output_label
+        );
+        println!(
+            "predicted findings: {} -> {} (critical {}, high {})",
+            r.before_findings.total,
+            r.after_findings.total,
+            r.after_findings.critical,
+            r.after_findings.high
+        );
+        return Ok(EXIT_OK);
+    }
+    println!(
+        "protected '{}' -> '{}': copied {} files ({} bytes), removed {}, archived {}, manifest written: {}, signed: {}",
+        r.source_label,
+        r.output_label,
+        r.files_copied,
+        r.bytes_copied,
+        r.files_removed,
+        r.files_archived,
+        r.manifest_written,
+        r.manifest_signed
+    );
+    println!(
+        "findings: {} -> {} (critical {}, high {}, medium {}, low {}, info {})",
+        r.before_findings.total,
+        r.after_findings.total,
+        r.after_findings.critical,
+        r.after_findings.high,
+        r.after_findings.medium,
+        r.after_findings.low,
+        r.after_findings.info
+    );
+    let remaining = outcome
+        .after_scan
+        .as_ref()
+        .map(|s| s.findings_at_or_above(policy.verification.fail_on))
+        .unwrap_or(0);
+    if remaining > 0 {
+        eprintln!(
+            "policy gate: {remaining} finding(s) at or above '{}' remain in staged output",
+            policy.verification.fail_on
+        );
+        Ok(EXIT_GATE)
+    } else {
+        Ok(EXIT_OK)
+    }
+}
+
+fn cmd_verify(
+    dir: &Path,
+    public_key: &Option<String>,
+    policy_path: &Option<PathBuf>,
+    require_signature: bool,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = match policy_path {
+        Some(p) => Policy::load(p)?,
+        None => Policy::for_profile(Profile::Standard),
+    };
+    let opts = WalkOptions {
+        max_depth: policy.limits.max_depth,
+        max_files: policy.limits.max_files,
+        max_total_bytes: policy.limits.max_total_bytes,
+        compute_hashes: true,
+        exclude_dirs: policy.scan.excluded_dirs.clone(),
+    };
+    let req_sig = require_signature || policy.verification.require_signature;
+    let report = verify_directory(
+        dir,
+        &policy.protect.metadata_prefix,
+        public_key.as_deref(),
+        req_sig,
+        &opts,
+    )?;
+    if let Some(p) = json_out {
+        write_json(p, &report)?;
+    }
+    println!(
+        "verify '{}': {} (expected {}, verified {}, missing {}, modified {}, unexpected {}, signature: {})",
+        report.root_label,
+        if report.ok { "OK" } else { "FAILED" },
+        report.files_expected,
+        report.files_verified,
+        report.files_missing,
+        report.files_modified,
+        report.files_unexpected,
+        match report.signature_ok {
+            Some(true) => "valid",
+            Some(false) => "INVALID",
+            None => "none",
+        }
+    );
+    for i in &report.issues {
+        eprintln!("  [{}] {}: {}", i.kind, i.path, i.detail);
+    }
+    Ok(if report.ok { EXIT_OK } else { EXIT_GATE })
+}
+
+fn cmd_compare(
+    left: &Path,
+    right: &Path,
+    policy_path: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+    html_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = match policy_path {
+        Some(p) => Policy::load(p)?,
+        None => Policy::for_profile(Profile::Standard),
+    };
+    let report = compare_directories(left, right, &policy)?;
+    if let Some(p) = json_out {
+        write_json(p, &report)?;
+    }
+    if let Some(p) = html_out {
+        let scan = scan_directory(right, &policy)?;
+        let extras = DashboardExtras {
+            compare: Some(&report),
+            ..DashboardExtras::default()
+        };
+        let html = render_dashboard(
+            &format!(
+                "NREA comparison — {} vs {}",
+                report.left_label, report.right_label
+            ),
+            &scan,
+            &extras,
+        );
+        write_text(p, &html)?;
+    }
+    println!(
+        "compare '{}' vs '{}': files {} -> {}, bytes {} -> {} (delta {}), findings {} -> {} (resolved {}, remaining {})",
+        report.left_label,
+        report.right_label,
+        report.left_files,
+        report.right_files,
+        report.left_bytes,
+        report.right_bytes,
+        report.bytes_delta,
+        report.left_findings.total,
+        report.right_findings.total,
+        report.findings_resolved,
+        report.findings_remaining
+    );
+    Ok(EXIT_OK)
+}
+
+fn cmd_benchmark(
+    dir: &Path,
+    command: &Option<String>,
+    runs: usize,
+    policy_path: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+    html_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = match policy_path {
+        Some(p) => Policy::load(p)?,
+        None => Policy::for_profile(Profile::Standard),
+    };
+    let cmd_vec = command.as_ref().map(|c| split_command(c));
+    let result: BenchmarkResult = benchmark_artifact(dir, cmd_vec.as_deref(), runs, &policy)?;
+    if let Some(p) = json_out {
+        write_json(p, &result)?;
+    }
+    if let Some(p) = html_out {
+        let scan = scan_directory(dir, &policy)?;
+        let extras = DashboardExtras {
+            benchmark: Some(&result),
+            functional: result.functional.as_ref(),
+            ..DashboardExtras::default()
+        };
+        let html = render_dashboard(
+            &format!("NREA benchmark — {}", result.artifact_label),
+            &scan,
+            &extras,
+        );
+        write_text(p, &html)?;
+    }
+    println!(
+        "benchmark '{}': {} files, {} bytes, sha256 {}, functional: {}, startup: {}",
+        result.artifact_label,
+        result.artifact_files,
+        result.artifact_bytes,
+        result.artifact_sha256,
+        result
+            .functional
+            .as_ref()
+            .map(|f| format!("{}/{} passed (median {} ms)", f.passed, f.runs, f.median_ms))
+            .unwrap_or_else(|| "NOT MEASURED".into()),
+        result.startup_measurement
+    );
+    if let Some(f) = &result.functional {
+        if f.failed > 0 || f.passed == 0 {
+            return Ok(EXIT_GATE);
+        }
+    }
+    Ok(EXIT_OK)
+}
+
+fn cmd_sbom(
+    dir: &Path,
+    output: &Option<PathBuf>,
+    policy_path: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = match policy_path {
+        Some(p) => Policy::load(p)?,
+        None => Policy::for_profile(Profile::Standard),
+    };
+    let opts = WalkOptions {
+        max_depth: policy.limits.max_depth,
+        max_files: policy.limits.max_files,
+        max_total_bytes: policy.limits.max_total_bytes,
+        compute_hashes: true,
+        exclude_dirs: policy.scan.excluded_dirs.clone(),
+    };
+    let walked = walk(dir, &opts)?;
+    if walked.truncated {
+        return Err("SBOM walk truncated by policy limits".into());
+    }
+    let mut components = Vec::new();
+    for f in &walked.files {
+        if !f.rel.contains('/') && f.rel.starts_with(&policy.protect.metadata_prefix) {
+            continue;
+        }
+        let sha = match &f.sha256 {
+            Some(h) => h.clone(),
+            None => sha256_file(&f.abs)?.0,
+        };
+        components.push(json!({
+            "type": "file",
+            "bom-ref": format!("file:{}", f.rel),
+            "name": f.rel,
+            "hashes": [{ "alg": "SHA-256", "content": sha }]
+        }));
+    }
+    let label = path_label(dir);
+    let sbom = json!({
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "serialNumber": format!("urn:uuid:nrea-{}", nrea_core::fsutil::sha256_bytes(label.as_bytes())),
+        "version": 1,
+        "metadata": {
+            "timestamp": utc_now(),
+            "tools": { "components": [{ "type": "application", "name": "nrea", "version": TOOL_VERSION }] },
+            "component": { "type": "application", "name": label },
+            "properties": [
+                { "name": "nrea:note", "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED)." }
+            ]
+        },
+        "components": components
+    });
+    match output {
+        Some(p) => {
+            write_json(p, &sbom)?;
+            println!(
+                "wrote SBOM with {} file components to {}",
+                components.len(),
+                p.display()
+            );
+        }
+        None => print_json(&sbom)?,
+    }
+    Ok(EXIT_OK)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn cmd_report(
+    input: &Path,
+    format: &str,
+    output: &Option<PathBuf>,
+    protect: &Option<PathBuf>,
+    compare: &Option<PathBuf>,
+    verify: &Option<PathBuf>,
+    benchmark: &Option<PathBuf>,
+    ai: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let scan: ScanReport = load_json(input)?;
+    let protect_r: Option<ProtectReport> = match protect {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    let compare_r: Option<CompareReport> = match compare {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    let verify_r: Option<VerificationReport> = match verify {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    let bench_r: Option<BenchmarkResult> = match benchmark {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    let ai_v: Option<serde_json::Value> = match ai {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    let text = match format {
+        "html" => {
+            let extras = DashboardExtras {
+                protect: protect_r.as_ref(),
+                compare: compare_r.as_ref(),
+                verification: verify_r.as_ref(),
+                benchmark: bench_r.as_ref(),
+                functional: bench_r.as_ref().and_then(|b| b.functional.as_ref()),
+                ai_benchmark: ai_v.as_ref(),
+                human_benchmark: None,
+                sbom_status: None,
+                provenance_status: None,
+            };
+            render_dashboard(
+                &format!("NREA security report — {}", scan.root_label),
+                &scan,
+                &extras,
+            )
+        }
+        "sarif" => serde_json::to_string_pretty(&to_sarif(&scan)).map_err(|e| e.to_string())?,
+        "json" => serde_json::to_string_pretty(&scan).map_err(|e| e.to_string())?,
+        other => {
+            return Err(format!(
+                "unsupported report format '{other}' (use html, sarif, json)"
+            ))
+        }
+    };
+    match output {
+        Some(p) => {
+            write_text(p, &text)?;
+            println!("wrote {} report to {}", format, p.display());
+        }
+        None => println!("{text}"),
+    }
+    Ok(EXIT_OK)
+}
+
+fn cmd_init(dir: &Path, profile: &str, generate_keys: bool, force: bool) -> Result<u8, String> {
+    let prof: Profile = profile.parse()?;
+    let policy = Policy::for_profile(prof);
+    fs::create_dir_all(dir).map_err(|e| format!("mkdir {}: {e}", dir.display()))?;
+    let policy_path = dir.join(POLICY_FILE);
+    if policy_path.exists() && !force {
+        return Err(format!(
+            "{} already exists; pass --force to overwrite",
+            policy_path.display()
+        ));
+    }
+    policy.validate()?;
+    write_text(&policy_path, &format!("{}\n", policy.to_pretty_json()))?;
+    println!("wrote {}", policy_path.display());
+    if generate_keys {
+        let key = generate_keypair();
+        let priv_path = dir.join("nrea-signing-key.json");
+        let pub_path = dir.join("nrea-public-key.json");
+        save_private_key(&priv_path, &key)?;
+        save_public_key(&pub_path, &key)?;
+        println!(
+            "wrote private key {} (KEEP SECRET, never commit or ship)",
+            priv_path.display()
+        );
+        println!("wrote public key {}", pub_path.display());
+        println!("Add nrea-signing-key.json to .gitignore and store it in a secret manager.");
+    }
+    println!(
+        "next: nrea scan <release-dir> --policy {}",
+        policy_path.display()
+    );
+    Ok(EXIT_OK)
+}
+
+fn cmd_keygen(out: &Path, public_out: &Option<PathBuf>) -> Result<u8, String> {
+    let key = generate_keypair();
+    save_private_key(out, &key)?;
+    println!(
+        "wrote private key {} (KEEP SECRET, never commit or ship)",
+        out.display()
+    );
+    if let Some(p) = public_out {
+        save_public_key(p, &key)?;
+        println!("wrote public key {}", p.display());
+    } else {
+        println!("public key (hex): {}", key.public_key);
+    }
+    Ok(EXIT_OK)
+}
+
+fn cmd_doctor(json_out: &Option<PathBuf>) -> Result<u8, String> {
+    let mut tools = Vec::new();
+    for name in [
+        "cargo",
+        "rustc",
+        "dotnet",
+        "node",
+        "python",
+        "gitleaks",
+        "syft",
+        "osv-scanner",
+        "trivy",
+        "cosign",
+    ] {
+        let found = find_tool(name);
+        let version = if found.is_some() {
+            tool_version(name)
+        } else {
+            None
+        };
+        tools.push(ToolCheck {
+            name: name.into(),
+            found: found.is_some(),
+            path: found.as_ref().map(|p| p.display().to_string()),
+            version,
+            detail: if found.is_some() {
+                "found on PATH".into()
+            } else {
+                "missing: optional capability reported as UNKNOWN/SKIPPED".into()
+            },
+        });
+    }
+    let report = DoctorReport {
+        schema_version: REPORT_SCHEMA_VERSION.into(),
+        tool: ToolInfo {
+            name: TOOL_NAME.into(),
+            version: TOOL_VERSION.into(),
+        },
+        os: std::env::consts::OS.into(),
+        arch: std::env::consts::ARCH.into(),
+        tools,
+        notes: vec![
+            "NREA core protection, manifests, signing, verification, and reporting are built-in and need no external tools.".into(),
+            "External scanners (gitleaks, syft, osv-scanner, trivy, cosign) are optional adapters; missing tools are UNKNOWN, not clean.".into(),
+            "No telemetry and no network calls are made by these commands.".into(),
+        ],
+    };
+    if let Some(p) = json_out {
+        write_json(p, &report)?;
+    }
+    println!("nrea {} on {}/{}", TOOL_VERSION, report.os, report.arch);
+    for t in &report.tools {
+        println!(
+            "  {:<12} {} {}",
+            t.name,
+            if t.found { "found" } else { "MISSING" },
+            t.version.as_deref().unwrap_or("")
+        );
+    }
+    Ok(EXIT_OK)
+}
+
+fn default_tasks_path(dir: &Path) -> PathBuf {
+    // Look for benchmarks/tasks matching the fixture directory name, then generic default.
+    let name = path_label(dir);
+    let candidates = [
+        PathBuf::from("benchmarks/tasks").join(format!("{name}.json")),
+        dir.join("benchmarks/tasks").join("tasks.json"),
+    ];
+    for c in candidates {
+        if c.is_file() {
+            return c;
+        }
+    }
+    PathBuf::from("benchmarks/tasks").join(format!("{name}.json"))
+}
+
+fn cmd_ai_scan(
+    dir: &Path,
+    profile: &str,
+    policy_path: &Option<PathBuf>,
+    tasks: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+    html_out: &Option<PathBuf>,
+    fail_on: &Option<String>,
+) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path)?;
+    let tasks_path = tasks.clone().unwrap_or_else(|| default_tasks_path(dir));
+    let tp = if tasks_path.is_file() {
+        Some(tasks_path.as_path())
+    } else {
+        None
+    };
+    let shield = ai_scan(dir, &policy, tp)?;
+    if let Some(p) = json_out {
+        write_json(p, &shield)?;
+    }
+    if let Some(p) = html_out {
+        let scan = scan_directory(dir, &policy)?;
+        let ai_val = serde_json::to_value(&shield).map_err(|e| e.to_string())?;
+        let extras = DashboardExtras {
+            ai_benchmark: Some(&ai_val),
+            ..DashboardExtras::default()
+        };
+        let html = render_dashboard(
+            &format!("NREA AI Shield scan — {}", shield.root_label),
+            &scan,
+            &extras,
+        );
+        write_text(p, &html)?;
+    }
+    println!(
+        "AI Shield scan '{}': {} findings, logic markers exposed {}/{}",
+        shield.root_label,
+        shield.findings.len(),
+        shield.summary["logic_markers_exposed"],
+        shield.summary["logic_markers_total"]
+    );
+    for r in &shield.recommendations {
+        println!("  recommendation: {r}");
+    }
+    let threshold = parse_severity_arg(fail_on, policy.verification.fail_on)?;
+    let failing = shield
+        .findings
+        .iter()
+        .filter(|f| f.severity >= threshold)
+        .count();
+    if failing > 0 {
+        eprintln!("policy gate: {failing} finding(s) at or above '{threshold}'");
+        Ok(EXIT_GATE)
+    } else {
+        Ok(EXIT_OK)
+    }
+}
+
+fn cmd_ai_benchmark(
+    baseline: &Path,
+    protected: &Option<PathBuf>,
+    tasks: &Option<PathBuf>,
+    policy_path: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+    html_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = match policy_path {
+        Some(p) => Policy::load(p)?,
+        None => Policy::for_profile(Profile::Standard),
+    };
+    let tasks_path = tasks
+        .clone()
+        .unwrap_or_else(|| default_tasks_path(baseline));
+    if !tasks_path.is_file() {
+        return Err(format!(
+            "tasks file not found: {} (pass --tasks)",
+            tasks_path.display()
+        ));
+    }
+    let result = ai_benchmark(baseline, protected.as_deref(), &tasks_path, &policy)?;
+    if let Some(p) = json_out {
+        write_json(p, &result)?;
+    }
+    if let Some(p) = html_out {
+        let scan = scan_directory(protected.as_deref().unwrap_or(baseline), &policy)?;
+        let ai_val = serde_json::to_value(&result).map_err(|e| e.to_string())?;
+        let extras = DashboardExtras {
+            ai_benchmark: Some(&ai_val),
+            ..DashboardExtras::default()
+        };
+        let html = render_dashboard(
+            &format!("NREA AI Shield benchmark — {}", result.suite_name),
+            &scan,
+            &extras,
+        );
+        write_text(p, &html)?;
+    }
+    println!(
+        "AI Shield benchmark '{}' ({} tasks): baseline exposed {}/{}",
+        result.suite_name,
+        result.summary.total_tasks,
+        result.summary.baseline_exposed,
+        result.summary.total_tasks
+    );
+    if let Some(pe) = result.summary.protected_exposed {
+        println!(
+            "  protected exposed {}/{} (reduction {} tasks); deterministic oracle MEASURED, LLM model runs NOT MEASURED",
+            pe, result.summary.total_tasks, result.summary.exposure_reduction_tasks.unwrap_or(0)
+        );
+    }
+    Ok(EXIT_OK)
+}
+
+fn cmd_ai_report(input: &Path, scan_path: &Option<PathBuf>, output: &Path) -> Result<u8, String> {
+    let ai_val: serde_json::Value = load_json(input)?;
+    let scan: ScanReport = match scan_path {
+        Some(p) => load_json(p)?,
+        None => {
+            let label = ai_val
+                .get("protected_label")
+                .or_else(|| ai_val.get("baseline_label"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("artifact")
+                .to_string();
+            ScanReport {
+                schema_version: REPORT_SCHEMA_VERSION.into(),
+                tool: ToolInfo {
+                    name: TOOL_NAME.into(),
+                    version: TOOL_VERSION.into(),
+                },
+                generated_utc: utc_now(),
+                root_label: label,
+                profile: "standard".into(),
+                policy_name: "nrea-standard".into(),
+                policy_schema_version: nrea_core::POLICY_SCHEMA_VERSION.into(),
+                files_scanned: 0,
+                directories_scanned: 0,
+                total_bytes: 0,
+                findings: Vec::new(),
+                summary: Default::default(),
+                assets: Vec::new(),
+                capabilities: Vec::new(),
+                completeness: nrea_core::model::Completeness {
+                    complete: true,
+                    skipped: Vec::new(),
+                    notes: vec![
+                        "Minimal scan shell for AI report; pass --scan for full artifact findings."
+                            .into(),
+                    ],
+                },
+                limitations: vec!["See AI Shield limitations in the benchmark notes.".into()],
+            }
+        }
+    };
+    let extras = DashboardExtras {
+        ai_benchmark: Some(&ai_val),
+        ..DashboardExtras::default()
+    };
+    let html = render_dashboard(
+        &format!("NREA AI Shield report — {}", scan.root_label),
+        &scan,
+        &extras,
+    );
+    write_text(output, &html)?;
+    println!("wrote AI Shield HTML report to {}", output.display());
+    Ok(EXIT_OK)
+}
+
+fn run(cli: Cli) -> Result<u8, String> {
+    match cli.command {
+        Commands::Init {
+            dir,
+            profile,
+            generate_keys,
+            force,
+        } => cmd_init(&dir, &profile, generate_keys, force),
+        Commands::Doctor { json } => cmd_doctor(&json),
+        Commands::Keygen { out, public_out } => cmd_keygen(&out, &public_out),
+        Commands::Scan {
+            dir,
+            profile,
+            policy,
+            json,
+            sarif,
+            html,
+            fail_on,
+        } => cmd_scan(&dir, &profile, &policy, &json, &sarif, &html, &fail_on),
+        Commands::Protect {
+            dir,
+            output,
+            dry_run,
+            profile,
+            policy,
+            private_dir,
+            sign_key,
+            json,
+            html,
+            sarif,
+        } => cmd_protect(
+            &dir,
+            &output,
+            dry_run,
+            &profile,
+            &policy,
+            &private_dir,
+            &sign_key,
+            &json,
+            &html,
+            &sarif,
+        ),
+        Commands::Verify {
+            dir,
+            public_key,
+            policy,
+            require_signature,
+            json,
+        } => cmd_verify(&dir, &public_key, &policy, require_signature, &json),
+        Commands::Compare {
+            left,
+            right,
+            policy,
+            json,
+            html,
+        } => cmd_compare(&left, &right, &policy, &json, &html),
+        Commands::Benchmark {
+            dir,
+            command,
+            runs,
+            policy,
+            json,
+            html,
+        } => cmd_benchmark(&dir, &command, runs, &policy, &json, &html),
+        Commands::Sbom {
+            dir,
+            output,
+            policy,
+        } => cmd_sbom(&dir, &output, &policy),
+        Commands::Report {
+            input,
+            format,
+            output,
+            protect,
+            compare,
+            verify,
+            benchmark,
+            ai,
+        } => cmd_report(
+            &input, &format, &output, &protect, &compare, &verify, &benchmark, &ai,
+        ),
+        Commands::Ai { command } => match command {
+            AiCommands::Scan {
+                dir,
+                profile,
+                policy,
+                tasks,
+                json,
+                html,
+                fail_on,
+            } => cmd_ai_scan(&dir, &profile, &policy, &tasks, &json, &html, &fail_on),
+            AiCommands::Benchmark {
+                dir,
+                protected,
+                tasks,
+                policy,
+                json,
+                html,
+            } => cmd_ai_benchmark(&dir, &protected, &tasks, &policy, &json, &html),
+            AiCommands::Compare {
+                baseline,
+                protected,
+                tasks,
+                policy,
+                json,
+                html,
+            } => cmd_ai_benchmark(&baseline, &Some(protected), &tasks, &policy, &json, &html),
+            AiCommands::Report {
+                input,
+                scan,
+                output,
+            } => cmd_ai_report(&input, &scan, &output),
+        },
+    }
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    match run(cli) {
+        Ok(code) => ExitCode::from(code),
+        Err(e) => {
+            eprintln!("nrea: error: {e}");
+            ExitCode::from(EXIT_ERROR)
+        }
+    }
+}

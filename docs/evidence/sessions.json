@@ -33,9 +33,48 @@
     "models": [
       "nexus-fireworks/auto"
     ],
+    "assistant_messages": 80,
+    "tokens_in": 246391,
+    "tokens_out": 144299,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80ecb1f7ffeJCrBckzn2GtDPb",
+    "created_utc": "2026-12-16 13:38",
+    "title": "Research docs for Nrea",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
     "assistant_messages": 9,
-    "tokens_in": 38788,
-    "tokens_out": 3333,
+    "tokens_in": 129529,
+    "tokens_out": 14569,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80ecb1f5ffe9e5dUgZHka1jGs",
+    "created_utc": "2026-12-16 13:38",
+    "title": "Build JS fixtures and Unity package",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 47,
+    "tokens_in": 203662,
+    "tokens_out": 81338,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80ecb1f6ffeIWGOZGXs2xmAyq",
+    "created_utc": "2026-12-16 13:38",
+    "title": "Build .NET demo fixture",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 16,
+    "tokens_in": 85068,
+    "tokens_out": 14416,
     "files_changed": 0
   }
 ]

@@ -1,0 +1,64 @@
+# Nexus build log — NREA (Fireworks Ultra-fast Buildathon)
+
+Rules checked on 2026-12-16 at https://ultra-fast-buildathon.fireworks.ai/ :
+- Build window Dec 14–20, 2026; submissions due **Mon Dec 21, 2026, 07:59 UTC** on HackerSquad.
+- New project started during the build week; meaningful Nexus usage required; public repo.
+- Demo video must include a human speaker (native language allowed); AI-generated voiceover is prohibited.
+- Track: Indie. Coding agent: OpenCode; model option: Nexus Auto (`nexus-fireworks/auto`).
+- No credentials or API keys are recorded in this log.
+
+## Timeline (UTC)
+
+### 2026-12-15 — Project start
+- Repo started during the build window; secret-scan hooks + CI added; OpenCode session evidence tooling.
+
+### 2026-12-16 — Foundation → working product → integrations → AI Shield
+All product code implemented through OpenCode + Fireworks Nexus Auto. Evidence is generated from
+OpenCode's own session store by `python tools/evidence.py` (`docs/evidence/SESSIONS.md`,
+`docs/evidence/COMMITS.md`) and summarized in `docs/NEXUS-LOG.md`.
+
+1. **Architecture & safety core**
+   - Rust workspace (`nrea-core`, `nrea-scan`, `nrea-integrity`, `nrea-protect`, `nrea-report`,
+     `nrea-benchmark`, `nrea-cli`).
+   - Bounded deterministic traversal, symlink/junction refusal, staging-boundary checks, policy
+     profiles (audit/standard/hardened/custom) and versioned JSON Schemas.
+2. **Exposure scanner + asset inventory**
+   - Source files, debug symbols, source maps (`sourcesContent`), dev configs, internal docs,
+     metadata, built-in secret patterns, sensitive asset classification, architecture advisory.
+3. **Protection pipeline + integrity**
+   - Dry-run (zero writes), staged copy, private symbol/map/asset archive, action log, deterministic
+     SHA-256 manifest, Ed25519 signing, trusted-key verification, missing/modified/unexpected tamper
+     detection.
+4. **Reports**
+   - Canonical JSON, SARIF 2.1.0, self-contained HTML dashboard with escaping, completeness and
+     honest capability statuses.
+5. **Integrations & fixtures**
+   - Real .NET 10 synthetic demo with accidental exposures and `--self-test`; MSBuild targets.
+   - JavaScript demo with source map exposure; JS wrapper; GitHub composite action.
+   - Unity UPM Editor package + build hook (compiled against API stubs; marked **Experimental** —
+     not verified inside a real Unity Editor).
+6. **NREA AI Shield**
+   - `nrea ai scan|benchmark|compare|report`; deterministic baseline-vs-protected information-exposure
+     oracle on first-party task suites; optional opt-in LLM harness (not executed — no spend without
+     owner approval); human task pack (not executed).
+7. **Benchmarks & evidence**
+   - `scripts/run-benchmarks.ps1` ran all three fixtures end-to-end; raw JSON in `benchmarks/raw/`,
+     dashboards in `benchmarks/results/`, summary in `docs/benchmark-results.md`.
+   - Key measured outcomes: dotnet-demo findings 7→0, oracle 7/7→2/7, self-test 5/5 both
+     (median 76→76 ms); javascript-demo findings 5→0, oracle 7/7→2/7, `node app.js` 5/5 both
+     (89→79 ms); generic-release findings 7→0, oracle 8/8→1/8.
+   - `python scripts/validate-schemas.py` → `checked=9 failed=0`.
+8. **Tests**
+   - 11 integration tests + 9 unit tests passing; fmt + clippy clean; standalone binary test with
+     empty PATH passes outside the repo.
+
+## Why Ultra-fast/Nexus mattered
+The work split into independent workstreams (core/scanner/protect/integrity/report/benchmark/CLI,
+fixtures/integrations, research docs, benchmark runner). Nexus Auto routed each step, letting the
+session move from empty repo to a tested end-to-end release candidate with real raw evidence in one
+build day. Success is measured by verified behavior and honest evidence, not token consumption.
+
+## Current submission status
+- Code, tests, fixtures, raw evidence, dashboards, docs: ready.
+- Pending: clean OS/VM installation check (G23), release binaries/tag, human-narrated demo video,
+  final HackerSquad submission, optional paid LLM benchmark (owner approval required).

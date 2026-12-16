@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sourceRoot": "",
+  "sources": [
+    "src/app.js"
+  ],
+  "sourcesContent": [
+    "// Synthetic pricing rule for the Nrea JavaScript fixture. Not a real product.\nconst MEMBER_DISCOUNT_RATE = 0.15;\n\nfunction calculateTotal(subtotalCents, isMember) {\n  const subtotal = Math.max(0, Math.round(Number(subtotalCents) || 0));\n  const discount = isMember ? Math.round(subtotal * MEMBER_DISCOUNT_RATE) : 0;\n  return {\n    subtotal,\n    discount,\n    total: subtotal - discount\n  };\n}\n\nif (typeof module !== \"undefined\" && module.exports) {\n  module.exports = { MEMBER_DISCOUNT_RATE, calculateTotal };\n}\n"
+  ],
+  "names": [
+    "MEMBER_DISCOUNT_RATE",
+    "calculateTotal",
+    "subtotalCents",
+    "isMember"
+  ],
+  "mappings": "AAAA"
+}

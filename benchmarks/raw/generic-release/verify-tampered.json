@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:01Z",
+  "root_label": "tamper",
+  "manifest_present": true,
+  "manifest_ok": true,
+  "signature_present": false,
+  "signature_ok": null,
+  "signature_trusted": null,
+  "files_expected": 6,
+  "files_verified": 5,
+  "files_missing": 0,
+  "files_modified": 1,
+  "files_unexpected": 0,
+  "ok": false,
+  "issues": [
+    {
+      "kind": "modified",
+      "path": "bin/demo-app.txt",
+      "detail": "expected sha256 56ee61cbd24bfb596e14712d98acf0273124365f588d0be9d41867c3e0c4a9ef (123 bytes), found ccdca7f02a01628d5c5025e13cbd42fa3e6f3484e5763ded9041871589725846 (126 bytes)"
+    }
+  ],
+  "notes": [
+    "Manifest is unsigned; integrity only (no authenticity). Use protect --sign-key to sign."
+  ]
+}

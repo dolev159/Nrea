@@ -1,0 +1,71 @@
+name: "Nrea Release Scan"
+description: "Run the Nrea CLI on a release directory, enforce a severity threshold, and upload the JSON report. Local/reusable action, not published to the Marketplace."
+inputs:
+  path:
+    description: "Release directory to scan."
+    required: false
+    default: "."
+  profile:
+    description: "Nrea policy profile: audit, standard, or hardened."
+    required: false
+    default: "standard"
+  output:
+    description: "Path of the JSON report to write and upload."
+    required: false
+    default: "nrea-report.json"
+  fail-on-severity:
+    description: "Lowest severity that fails the job: info, low, medium, high, or critical."
+    required: false
+    default: "high"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Locate or build nrea
+      shell: bash
+      run: |
+        set -euo pipefail
+        if command -v nrea >/dev/null 2>&1; then
+          echo "Using nrea from PATH: $(command -v nrea)"
+          exit 0
+        fi
+        if [ -f Cargo.toml ]; then
+          echo "nrea is not on PATH; building it from Cargo.toml with cargo"
+          cargo build --release --locked
+          for candidate in target/release/nrea target/release/nrea.exe; do
+            if [ -x "$candidate" ]; then
+              echo "$(pwd)/$(dirname "$candidate")" >> "$GITHUB_PATH"
+              echo "Built $candidate"
+              exit 0
+            fi
+          done
+          echo "cargo build finished but no nrea binary was found under target/release." >&2
+          exit 1
+        fi
+        echo "nrea was not found on PATH and no Cargo.toml exists in the workspace root." >&2
+        echo "Put a prebuilt nrea binary on PATH before this action, or run the action from the Nrea repository." >&2
+        exit 1
+
+    - name: Run nrea scan
+      shell: bash
+      env:
+        NREA_SCAN_PATH: ${{ inputs.path }}
+        NREA_PROFILE: ${{ inputs.profile }}
+        NREA_OUTPUT: ${{ inputs.output }}
+        NREA_FAIL_ON_SEVERITY: ${{ inputs.fail-on-severity }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$(dirname "$NREA_OUTPUT")"
+        nrea scan "$NREA_SCAN_PATH" \
+          --profile "$NREA_PROFILE" \
+          --json "$NREA_OUTPUT" \
+          --fail-on "$NREA_FAIL_ON_SEVERITY"
+
+    - name: Upload Nrea report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: nrea-report-${{ github.job }}
+        path: ${{ inputs.output }}
+        if-no-files-found: warn
+        overwrite: true

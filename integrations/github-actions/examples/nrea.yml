@@ -1,0 +1,42 @@
+name: Nrea release audit
+
+# Example workflow. It lives under integrations/github-actions/examples/ so it does
+# not run automatically; copy it to .github/workflows/ to enable it.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "fixtures/**"
+      - "integrations/github-actions/**"
+
+permissions:
+  contents: read
+
+jobs:
+  scan-javascript-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan JavaScript demo fixture
+        uses: ./integrations/github-actions
+        with:
+          path: fixtures/javascript-demo
+          profile: standard
+          output: nrea-js-report.json
+          fail-on-severity: high
+
+  scan-generic-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan generic release fixture
+        uses: ./integrations/github-actions
+        with:
+          path: fixtures/generic-release
+          profile: hardened
+          output: nrea-generic-report.json
+          fail-on-severity: high

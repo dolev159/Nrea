@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sourceRoot": "",
+  "sources": [
+    "web/app.js"
+  ],
+  "sourcesContent": [
+    "// Synthetic web bundle source embedded in the generic release fixture.\nfunction demoBanner(name) {\n  return \"demo:\" + name;\n}\n"
+  ],
+  "names": [
+    "demoBanner",
+    "name"
+  ],
+  "mappings": "AAAA"
+}

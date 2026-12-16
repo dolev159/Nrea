@@ -1,0 +1,418 @@
+use sha2::{Digest, Sha256};
+use std::fs::{self, File};
+use std::io::{Read, Write};
+use std::path::{Component, Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+pub type NreaResult<T> = Result<T, String>;
+
+/// UTC timestamp formatted as YYYY-MM-DDTHH:MM:SSZ without external crates.
+pub fn utc_now() -> String {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    format_utc(secs)
+}
+
+pub fn format_utc(secs: u64) -> String {
+    let days = (secs / 86_400) as i64;
+    let rem = secs % 86_400;
+    let (h, m, s) = (rem / 3600, (rem % 3600) / 60, rem % 60);
+    // Howard Hinnant's civil_from_days algorithm.
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let mo = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = if mo <= 2 { y + 1 } else { y };
+    format!("{y:04}-{mo:02}-{d:02}T{h:02}:{m:02}:{s:02}Z")
+}
+
+pub fn sha256_bytes(data: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(data);
+    hex::encode(h.finalize())
+}
+
+pub fn sha256_file(path: &Path) -> NreaResult<(String, u64)> {
+    let mut f = File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
+    let mut h = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    let mut total = 0u64;
+    loop {
+        let n = f
+            .read(&mut buf)
+            .map_err(|e| format!("read {}: {e}", path.display()))?;
+        if n == 0 {
+            break;
+        }
+        total += n as u64;
+        h.update(&buf[..n]);
+    }
+    Ok((hex::encode(h.finalize()), total))
+}
+
+/// Read at most `max_bytes` of a file as lossy UTF-8 text.
+pub fn read_text_bounded(path: &Path, max_bytes: u64) -> NreaResult<String> {
+    let f = File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
+    let mut buf = Vec::new();
+    f.take(max_bytes)
+        .read_to_end(&mut buf)
+        .map_err(|e| format!("read {}: {e}", path.display()))?;
+    Ok(String::from_utf8_lossy(&buf).into_owned())
+}
+
+pub fn path_label(root: &Path) -> String {
+    root.canonicalize()
+        .ok()
+        .and_then(|p| p.file_name().map(|s| s.to_string_lossy().into_owned()))
+        .or_else(|| root.file_name().map(|s| s.to_string_lossy().into_owned()))
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "artifact".to_string())
+}
+
+/// Detect symlinks and Windows reparse points (junctions, mount points).
+pub fn is_link_or_reparse(meta: &fs::Metadata) -> bool {
+    if meta.file_type().is_symlink() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
+        if meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return true;
+        }
+    }
+    false
+}
+
+#[derive(Debug, Clone)]
+pub struct WalkOptions {
+    pub max_depth: usize,
+    pub max_files: usize,
+    pub max_total_bytes: u64,
+    pub compute_hashes: bool,
+    pub exclude_dirs: Vec<String>,
+}
+
+impl Default for WalkOptions {
+    fn default() -> Self {
+        WalkOptions {
+            max_depth: 32,
+            max_files: 20_000,
+            max_total_bytes: 4 * 1024 * 1024 * 1024,
+            compute_hashes: false,
+            exclude_dirs: vec![".git".to_string()],
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct WalkedFile {
+    /// Relative path with forward slashes.
+    pub rel: String,
+    pub abs: PathBuf,
+    pub size: u64,
+    pub sha256: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SkippedEntry {
+    pub path: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Default)]
+pub struct WalkResult {
+    pub files: Vec<WalkedFile>,
+    pub skipped: Vec<SkippedEntry>,
+    pub directories: usize,
+    pub total_bytes: u64,
+    pub truncated: bool,
+}
+
+pub fn normalize_rel(path: &Path) -> String {
+    path.components()
+        .filter_map(|c| match c {
+            Component::Normal(s) => Some(s.to_string_lossy().into_owned()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+/// Bounded, deterministic traversal. Never follows symlinks or junctions,
+/// never scans disk roots, and stops at explicit depth/file/byte limits.
+pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
+    let root_meta =
+        fs::symlink_metadata(root).map_err(|e| format!("stat {}: {e}", root.display()))?;
+    if is_link_or_reparse(&root_meta) {
+        return Err(format!(
+            "refusing to scan a symlink or reparse point root: {}",
+            root.display()
+        ));
+    }
+    if !root_meta.is_dir() {
+        return Err(format!("not a directory: {}", root.display()));
+    }
+    let root_canon = root
+        .canonicalize()
+        .map_err(|e| format!("canonicalize {}: {e}", root.display()))?;
+    if root_canon.parent().is_none() {
+        return Err("refusing to scan a filesystem root".to_string());
+    }
+    let mut result = WalkResult::default();
+    let mut stack: Vec<(PathBuf, String, usize)> = vec![(root_canon.clone(), String::new(), 0)];
+    while let Some((dir, rel_dir, depth)) = stack.pop() {
+        result.directories += 1;
+        let rd = fs::read_dir(&dir).map_err(|e| format!("read_dir {}: {e}", dir.display()))?;
+        let mut entries: Vec<fs::DirEntry> = Vec::new();
+        for e in rd {
+            entries.push(e.map_err(|e| format!("read_dir entry {}: {e}", dir.display()))?);
+        }
+        entries.sort_by_key(|e| e.file_name());
+        let mut subdirs: Vec<(PathBuf, String, usize)> = Vec::new();
+        for entry in entries {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let rel = if rel_dir.is_empty() {
+                name.clone()
+            } else {
+                format!("{rel_dir}/{name}")
+            };
+            let abs = entry.path();
+            let meta = match fs::symlink_metadata(&abs) {
+                Ok(m) => m,
+                Err(e) => {
+                    result.skipped.push(SkippedEntry {
+                        path: rel,
+                        reason: format!("stat failed: {e}"),
+                    });
+                    continue;
+                }
+            };
+            if is_link_or_reparse(&meta) {
+                result.skipped.push(SkippedEntry {
+                    path: rel,
+                    reason: "symlink or reparse point not followed".to_string(),
+                });
+                continue;
+            }
+            if meta.is_dir() {
+                if opts
+                    .exclude_dirs
+                    .iter()
+                    .any(|d| d.eq_ignore_ascii_case(&name))
+                {
+                    result.skipped.push(SkippedEntry {
+                        path: rel,
+                        reason: "excluded directory".to_string(),
+                    });
+                    continue;
+                }
+                if depth + 1 > opts.max_depth {
+                    result.skipped.push(SkippedEntry {
+                        path: rel,
+                        reason: format!("max depth {} exceeded", opts.max_depth),
+                    });
+                    result.truncated = true;
+                    continue;
+                }
+                subdirs.push((abs, rel, depth + 1));
+            } else if meta.is_file() {
+                if result.files.len() >= opts.max_files {
+                    result.skipped.push(SkippedEntry {
+                        path: rel,
+                        reason: format!("max files {} exceeded", opts.max_files),
+                    });
+                    result.truncated = true;
+                    break;
+                }
+                let size = meta.len();
+                if result.total_bytes + size > opts.max_total_bytes {
+                    result.skipped.push(SkippedEntry {
+                        path: rel,
+                        reason: format!("max total bytes {} exceeded", opts.max_total_bytes),
+                    });
+                    result.truncated = true;
+                    break;
+                }
+                let sha256 = if opts.compute_hashes {
+                    match sha256_file(&abs) {
+                        Ok((h, _)) => Some(h),
+                        Err(e) => {
+                            result.skipped.push(SkippedEntry {
+                                path: rel,
+                                reason: e,
+                            });
+                            continue;
+                        }
+                    }
+                } else {
+                    None
+                };
+                result.total_bytes += size;
+                result.files.push(WalkedFile {
+                    rel,
+                    abs,
+                    size,
+                    sha256,
+                });
+            } else {
+                result.skipped.push(SkippedEntry {
+                    path: rel,
+                    reason: "not a regular file or directory".to_string(),
+                });
+            }
+        }
+        // Reverse so sorted ascending order is processed (stack is LIFO).
+        for sub in subdirs.into_iter().rev() {
+            stack.push(sub);
+        }
+        if result.truncated {
+            break;
+        }
+    }
+    result.files.sort_by(|a, b| a.rel.cmp(&b.rel));
+    result.skipped.sort_by(|a, b| a.path.cmp(&b.path));
+    Ok(result)
+}
+
+/// Validate that a relative path contains only normal components (no `..`, no root, no prefix).
+pub fn validate_rel(rel: &str) -> NreaResult<PathBuf> {
+    if rel.is_empty() {
+        return Err("empty relative path".to_string());
+    }
+    let p = Path::new(rel);
+    if p.is_absolute() {
+        return Err(format!("absolute path not allowed: {rel}"));
+    }
+    let mut out = PathBuf::new();
+    for c in p.components() {
+        match c {
+            Component::Normal(s) => out.push(s),
+            _ => return Err(format!("unsafe path component in: {rel}")),
+        }
+    }
+    Ok(out)
+}
+
+/// Canonicalize `candidate` (or its nearest existing ancestor) and require it to stay inside `root_canon`.
+pub fn ensure_within(root_canon: &Path, candidate: &Path) -> NreaResult<PathBuf> {
+    let mut cur = candidate.to_path_buf();
+    let mut tail: Vec<std::ffi::OsString> = Vec::new();
+    loop {
+        if cur.exists() {
+            let canon = cur
+                .canonicalize()
+                .map_err(|e| format!("canonicalize {}: {e}", cur.display()))?;
+            if !canon.starts_with(root_canon) {
+                return Err(format!(
+                    "path escapes staging boundary: {}",
+                    candidate.display()
+                ));
+            }
+            let mut full = canon;
+            for t in tail.iter().rev() {
+                full.push(t);
+            }
+            return Ok(full);
+        }
+        match cur.file_name() {
+            Some(name) => {
+                tail.push(name.to_os_string());
+                if !cur.pop() {
+                    return Err(format!("cannot resolve path: {}", candidate.display()));
+                }
+            }
+            None => return Err(format!("cannot resolve path: {}", candidate.display())),
+        }
+    }
+}
+
+/// Copy a file with a byte limit, creating parent directories inside `dest_root`.
+pub fn copy_file_within(
+    src: &Path,
+    dest_root_canon: &Path,
+    rel: &str,
+    max_bytes: u64,
+) -> NreaResult<u64> {
+    let rel_path = validate_rel(rel)?;
+    let dest = dest_root_canon.join(&rel_path);
+    if let Some(parent) = dest.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+        ensure_within(dest_root_canon, parent)?;
+    }
+    let meta = fs::symlink_metadata(src).map_err(|e| format!("stat {}: {e}", src.display()))?;
+    if is_link_or_reparse(&meta) || !meta.is_file() {
+        return Err(format!(
+            "refusing to copy non-regular file: {}",
+            src.display()
+        ));
+    }
+    if meta.len() > max_bytes {
+        return Err(format!("file exceeds byte limit: {}", rel));
+    }
+    let mut input = File::open(src).map_err(|e| format!("open {}: {e}", src.display()))?;
+    let mut output = File::create(&dest).map_err(|e| format!("create {}: {e}", dest.display()))?;
+    let mut buf = [0u8; 64 * 1024];
+    let mut copied = 0u64;
+    loop {
+        let n = input
+            .read(&mut buf)
+            .map_err(|e| format!("read {}: {e}", src.display()))?;
+        if n == 0 {
+            break;
+        }
+        copied += n as u64;
+        if copied > max_bytes {
+            return Err(format!("file exceeds byte limit while copying: {rel}"));
+        }
+        output
+            .write_all(&buf[..n])
+            .map_err(|e| format!("write {}: {e}", dest.display()))?;
+    }
+    Ok(copied)
+}
+
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> NreaResult<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+    }
+    let tmp = path.with_extension(format!(
+        "tmp-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    fs::write(&tmp, bytes).map_err(|e| format!("write {}: {e}", tmp.display()))?;
+    fs::rename(&tmp, path).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        format!("rename {}: {e}", path.display())
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn utc_epoch_and_date() {
+        assert_eq!(format_utc(0), "1970-01-01T00:00:00Z");
+        assert_eq!(format_utc(1_700_000_000), "2023-11-14T22:13:20Z");
+    }
+
+    #[test]
+    fn rejects_traversal() {
+        assert!(validate_rel("../etc/passwd").is_err());
+        assert!(validate_rel("/abs/path").is_err());
+        assert!(validate_rel("a/../../b").is_err());
+        assert!(validate_rel("a/b.txt").is_ok());
+    }
+}

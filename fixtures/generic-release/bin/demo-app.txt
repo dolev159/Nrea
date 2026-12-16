@@ -1,0 +1,3 @@
+#!/bin/sh
+# Synthetic launcher placeholder for the Nrea generic release fixture.
+echo "demo-app 1.0.0 (synthetic fixture)"

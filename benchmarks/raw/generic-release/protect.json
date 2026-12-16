@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:01Z",
+  "source_label": "generic-release",
+  "output_label": "protected",
+  "profile": "standard",
+  "dry_run": false,
+  "actions": [
+    {
+      "id": "archive:app.js.map",
+      "kind": "archive",
+      "path": "app.js.map",
+      "status": "applied",
+      "purpose": "Archive source maps outside the public release",
+      "reversible": true,
+      "destination": "protected-private/app.js.map",
+      "detail": "Triggered by NREA-MAP-001 (high) — Source maps are moved to the private archive directory for private symbolication. [archived 332 bytes outside public output]"
+    },
+    {
+      "id": "archive:assets/private-design.dat",
+      "kind": "archive",
+      "path": "assets/private-design.dat",
+      "status": "applied",
+      "purpose": "Archive policy-classified sensitive assets outside the public release",
+      "reversible": true,
+      "destination": "protected-private/assets/private-design.dat",
+      "detail": "Triggered by NREA-ASSET-001 (medium) — Sensitive assets should be delivered through authenticated access control, not shipped publicly. Verify the app still runs without this asset. [archived 224 bytes outside public output]"
+    },
+    {
+      "id": "archive:debug/app.pdb",
+      "kind": "archive",
+      "path": "debug/app.pdb",
+      "status": "applied",
+      "purpose": "Archive debug symbols outside the public release",
+      "reversible": true,
+      "destination": "protected-private/debug/app.pdb",
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 162 bytes outside public output]"
+    },
+    {
+      "id": "remove:config/settings.Development.json",
+      "kind": "remove",
+      "path": "config/settings.Development.json",
+      "status": "applied",
+      "purpose": "Remove development configuration from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-CFG-001 (high) — Ship only production configuration; dev configs are excluded from the staged release. [removed from staged release]"
+    },
+    {
+      "id": "remove:docs/design-notes.md",
+      "kind": "remove",
+      "path": "docs/design-notes.md",
+      "status": "applied",
+      "purpose": "Remove internal documentation from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-DOC-001 (medium) — Internal design/developer notes stay in the private repository. [removed from staged release]"
+    },
+    {
+      "id": "remove:src/main.c",
+      "kind": "remove",
+      "path": "src/main.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "write_manifest:nrea-manifest.json",
+      "kind": "write_manifest",
+      "path": "nrea-manifest.json",
+      "status": "applied",
+      "purpose": "Write deterministic SHA-256 manifest for the staged release",
+      "reversible": true,
+      "destination": "nrea-manifest.json",
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [6 files]"
+    }
+  ],
+  "files_copied": 6,
+  "files_removed": 3,
+  "files_archived": 3,
+  "bytes_copied": 4042,
+  "before_findings": {
+    "critical": 0,
+    "high": 3,
+    "medium": 3,
+    "low": 1,
+    "info": 0,
+    "total": 7
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "manifest_written": true,
+  "manifest_signed": false,
+  "private_archive_dir": "protected-private",
+  "rollback": "Original artifact is unchanged. To roll back, discard the staged output and re-run protect from the original artifact.",
+  "notes": [
+    "Original source artifact is never modified; rollback is simply re-running from the original artifact.",
+    "Archived files are written outside the public output directory."
+  ]
+}

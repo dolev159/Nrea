@@ -34,3 +34,18 @@ traceable. Follow these rules on every task.
 
 ## Scope
 - Work only inside this repository.
+
+## Project quick reference (NREA)
+- Product: NREA — Protect. Verify. Prove. Local-first, MIT, defensive only. Never add malware
+  concealment, anti-debug/anti-VM, analyzer disruption, hidden prompt injection, DRM bypass, or
+  kernel components. Never promise absolute protection; keep secrets and authoritative logic server-side.
+- Build: `cargo build --release -p nrea-cli` (binary `nrea`). Checks: `cargo fmt --all -- --check`,
+  `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`,
+  `python tools/secret_scan.py --all`, `python scripts/validate-schemas.py`.
+- Demo: `powershell -ExecutionPolicy Bypass -File scripts/demo.ps1`.
+- Evidence: `powershell -ExecutionPolicy Bypass -File scripts/run-benchmarks.ps1` writes
+  `benchmarks/raw/` and `benchmarks/results/`. Label every number MEASURED, MODELED, or NOT MEASURED.
+- Never spend money (paid LLM calls, services) without explicit owner approval in chat. The optional
+  LLM harness `scripts/run-ai-benchmark.py` requires `--confirm-spend`.
+- Maintain `TASKS.md`, `STATUS.md`, `RELEASE-GATES.md`, `docs/NEXUS-LOG.md`, `docs/nexus-build-log.md`.
+  Do not mark a gate PASS without evidence. Do not publish launch drafts without owner approval.

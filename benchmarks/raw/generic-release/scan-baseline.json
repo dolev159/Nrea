@@ -1,0 +1,249 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:01Z",
+  "root_label": "generic-release",
+  "profile": "standard",
+  "policy_name": "nrea-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 12,
+  "directories_scanned": 8,
+  "total_bytes": 5613,
+  "findings": [
+    {
+      "id": "NREA-MAP-001:app.js.map",
+      "rule_id": "NREA-MAP-001",
+      "title": "Source map exposing embedded original source",
+      "severity": "high",
+      "category": "source-map-exposure",
+      "path": "app.js.map",
+      "origin": "builtin-scanner",
+      "evidence": "Source map references original sources; sourcesContent entries: 1.",
+      "remediation": "Do not ship source maps publicly. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service."
+    },
+    {
+      "id": "NREA-CFG-001:config/settings.Development.json",
+      "rule_id": "NREA-CFG-001",
+      "title": "Development configuration shipped in release artifact",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "config/settings.Development.json",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration file present (136-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
+    },
+    {
+      "id": "NREA-SRC-001:src/main.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "src/main.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (293-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-ASSET-001:assets/private-design.dat",
+      "rule_id": "NREA-ASSET-001",
+      "title": "Sensitive proprietary asset present in public release tree",
+      "severity": "medium",
+      "category": "asset-exposure",
+      "path": "assets/private-design.dat",
+      "origin": "builtin-scanner",
+      "evidence": "Policy classifies this 224-byte file as a sensitive asset (matches policy assets.sensitive_globs (developer-marked proprietary asset)).",
+      "remediation": "Exclude the asset from the public release, store it privately, and deliver it through authenticated access control. Encryption on an untrusted client is not an absolute boundary."
+    },
+    {
+      "id": "NREA-DBG-001:debug/app.pdb",
+      "rule_id": "NREA-DBG-001",
+      "title": "Debug symbols shipped in release artifact",
+      "severity": "medium",
+      "category": "debug-symbol-exposure",
+      "path": "debug/app.pdb",
+      "origin": "builtin-scanner",
+      "evidence": "Debug symbol file present (162-byte); symbols ease function and variable reconstruction.",
+      "remediation": "Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
+    },
+    {
+      "id": "NREA-DOC-001:docs/design-notes.md",
+      "rule_id": "NREA-DOC-001",
+      "title": "Internal design or developer notes shipped in release artifact",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "docs/design-notes.md",
+      "origin": "builtin-scanner",
+      "evidence": "Internal document present (424-byte); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Keep internal notes in the private repository; remove them from the release staging output."
+    },
+    {
+      "id": "NREA-INT-001:.",
+      "rule_id": "NREA-INT-001",
+      "title": "No NREA integrity manifest found in release root",
+      "severity": "low",
+      "category": "integrity-missing",
+      "path": ".",
+      "origin": "builtin-scanner",
+      "evidence": "nrea-manifest.json was not found at the release root.",
+      "remediation": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 3,
+    "medium": 3,
+    "low": 1,
+    "info": 0,
+    "total": 7
+  },
+  "assets": [
+    {
+      "path": "README.md",
+      "sensitivity": "public",
+      "size": 3008,
+      "sha256": "50c3aa51a2d641be3aa42d46c6035cd11ca41b8f6768815bbe39e24cb79c7575",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "README.txt",
+      "sensitivity": "public",
+      "size": 417,
+      "sha256": "c81ade99dce959805e81473dd519193d7b60b3ff8a6cb203d30ab8213e480e3a",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "app.js.map",
+      "sensitivity": "unknown",
+      "size": 332,
+      "sha256": "3c9289e4c48485f34924bee21daa9a9e76d0f52617738affb2bff94e083d763a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "assets/level1.dat",
+      "sensitivity": "internal",
+      "size": 142,
+      "sha256": "18b0beed9bf77e3c49a9d92b8bb69967d02da1448d6adfe134e27301d24c2892",
+      "reason": "matches policy assets.internal_globs"
+    },
+    {
+      "path": "assets/private-design.dat",
+      "sensitivity": "sensitive",
+      "size": 224,
+      "sha256": "ce64b995eb18bfeca7721d7d720761325bbdc72c95895f9b08d83b9a637be503",
+      "reason": "matches policy assets.sensitive_globs (developer-marked proprietary asset)"
+    },
+    {
+      "path": "bin/demo-app.txt",
+      "sensitivity": "public",
+      "size": 123,
+      "sha256": "56ee61cbd24bfb596e14712d98acf0273124365f588d0be9d41867c3e0c4a9ef",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "config/settings.Development.json",
+      "sensitivity": "unknown",
+      "size": 136,
+      "sha256": "6906303472a925b4ba752fb87678f950164a8f4018b220cfa369b41d18903034",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "config/settings.json",
+      "sensitivity": "unknown",
+      "size": 127,
+      "sha256": "5a477174c934237c5bda7dae8bb0aeca848e489cc3bee270814acb8c2f1c71f8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "debug/app.pdb",
+      "sensitivity": "unknown",
+      "size": 162,
+      "sha256": "9212732f596203cc5be54aac95272c340dbb68da0dc47a79b973ae08719a68a4",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "docs/design-notes.md",
+      "sensitivity": "public",
+      "size": 424,
+      "sha256": "795da8b02e1bf070c6f617766e450ccec36b77bbfe8836d00e5028ec9d54ad76",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "lib/libdemo.so.txt",
+      "sensitivity": "public",
+      "size": 225,
+      "sha256": "1dab79ea0a23685e961df99b04e4c3380e4f77ebc29cf836cfd8462f82ad921a",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "src/main.c",
+      "sensitivity": "unknown",
+      "size": 293,
+      "sha256": "89a902f75e089eb22ff29112011040b3870fc5a214f7affe034944d0ab149dfe",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 12 files (5613 bytes) with 7 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 12 files using policy asset rules."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "supported",
+      "detail": "Found on PATH (optional adapter; NREA core works without it)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; external scanners can be added."
+  ]
+}

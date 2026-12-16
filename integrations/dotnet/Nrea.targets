@@ -1,0 +1,47 @@
+<Project>
+
+  <!--
+    Nrea.targets - MSBuild integration for the NREA CLI.
+
+    Import from a project or Directory.Build.targets:
+      <Import Project="path/to/Nrea.targets" />
+
+    Properties (all optional):
+      NreaEnableScan      true  -> run the NreaScan target automatically after Build (default: false)
+      NreaFailOnFindings  true  -> fail the build when nrea scan/verify reports findings or errors (default: false)
+      NreaCli             path to the nrea executable (default: nrea, resolved from PATH)
+      NreaReportDir       where JSON reports are written (default: $(MSBuildProjectDirectory)/artifacts/nrea)
+
+    Targets:
+      NreaScan    runs nrea scan on the target directory and writes scan.json; hooked
+                  AfterTargets="Build" only when NreaEnableScan is true.
+      NreaVerify  runs nrea verify on the target directory; run explicitly with
+                  dotnet msbuild -t:NreaVerify.
+  -->
+
+  <PropertyGroup>
+    <NreaEnableScan Condition="'$(NreaEnableScan)' == ''">false</NreaEnableScan>
+    <NreaFailOnFindings Condition="'$(NreaFailOnFindings)' == ''">false</NreaFailOnFindings>
+    <NreaCli Condition="'$(NreaCli)' == ''">nrea</NreaCli>
+    <NreaReportDir Condition="'$(NreaReportDir)' == ''">$(MSBuildProjectDirectory)/artifacts/nrea</NreaReportDir>
+    <_NreaIgnoreExitCode Condition="'$(NreaFailOnFindings)' == 'true'">false</_NreaIgnoreExitCode>
+    <_NreaIgnoreExitCode Condition="'$(NreaFailOnFindings)' != 'true'">true</_NreaIgnoreExitCode>
+  </PropertyGroup>
+
+  <Target Name="NreaScan" AfterTargets="Build" Condition="'$(NreaEnableScan)' == 'true'">
+    <MakeDir Directories="$(NreaReportDir)" />
+    <!-- "$(TargetDir)." avoids a trailing backslash before the closing quote in the command line. -->
+    <Exec Command="&quot;$(NreaCli)&quot; scan &quot;$(TargetDir).&quot; --json &quot;$(NreaReportDir)/scan.json&quot;"
+          IgnoreExitCode="$(_NreaIgnoreExitCode)"
+          StandardOutputImportance="high"
+          StandardErrorImportance="high" />
+  </Target>
+
+  <Target Name="NreaVerify">
+    <Exec Command="&quot;$(NreaCli)&quot; verify &quot;$(TargetDir).&quot;"
+          IgnoreExitCode="$(_NreaIgnoreExitCode)"
+          StandardOutputImportance="high"
+          StandardErrorImportance="high" />
+  </Target>
+
+</Project>

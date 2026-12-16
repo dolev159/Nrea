@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:03Z",
+  "left_label": "release",
+  "right_label": "protected",
+  "left_files": 8,
+  "right_files": 4,
+  "left_bytes": 190208,
+  "right_bytes": 175462,
+  "bytes_delta": -14746,
+  "left_findings": {
+    "critical": 0,
+    "high": 1,
+    "medium": 3,
+    "low": 3,
+    "info": 0,
+    "total": 7
+  },
+  "right_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "removed_files": [
+    "Nrea.Demo.pdb",
+    "config/appsettings.Development.json",
+    "docs/dev-notes.md",
+    "proprietary-rules.dat"
+  ],
+  "added_files": [],
+  "changed_files": [],
+  "findings_resolved": 6,
+  "findings_remaining": 0,
+  "notes": [
+    "Comparison is based on file hashes and policy scan results; it does not prove functional equivalence. Run functional tests separately."
+  ]
+}

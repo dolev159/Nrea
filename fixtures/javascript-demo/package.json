@@ -1,0 +1,10 @@
+{
+  "name": "nrea-javascript-demo-fixture",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Synthetic first-party JavaScript release fixture for Nrea (no dependencies, no install step).",
+  "main": "app.js",
+  "scripts": {
+    "preview": "node -e \"console.log('Open index.html in a browser; this fixture has no build step.')\""
+  }
+}

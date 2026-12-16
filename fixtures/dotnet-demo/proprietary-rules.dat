@@ -1,0 +1,13 @@
+# Nrea.Demo synthetic pricing rules (demo fixture, invented constants, not real IP)
+rule.version=3
+pricing.base.seat.cents=4900
+pricing.volume.tier2.threshold=10
+pricing.volume.tier3.threshold=25
+pricing.volume.tier2.bps=800
+pricing.volume.tier3.bps=1500
+pricing.loyalty.bps=400
+pricing.annual.bps=500
+pricing.discount.cap.bps=2200
+pricing.rounding=half-away-from-zero
+entitlement.plans=starter:0,pro:1,enterprise:2
+entitlement.features=pricing.engine:0,audit.export:1,sso.saml:2,custom.contracts:2

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140" role="img" aria-label="NREA — Protect. Verify. Prove.">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f8cff"/>
+      <stop offset="1" stop-color="#2bd2a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="140" rx="18" fill="#0b1020"/>
+  <path d="M70 22 L112 36 V72 C112 98 92 112 70 120 C48 112 28 98 28 72 V36 Z" fill="none" stroke="url(#g)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M52 70 L65 83 L90 55" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="140" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="700" fill="#e8edf7" letter-spacing="2">NREA</text>
+  <text x="142" y="110" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#93a1bd" letter-spacing="1.5">Protect. Verify. Prove.</text>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "environment": "demo",
+  "featureFlags": {
+    "showPricingPreview": true
+  },
+  "demoMarker": "DEMO_ONLY_NOT_A_REAL_SECRET_0000",
+  "note": "Synthetic placeholder value for Nrea fixtures. Not a real credential."
+}

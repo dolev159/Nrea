@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "name": "javascript-demo-exposure-suite",
+  "description": "First-party synthetic JavaScript release fixture. Measures whether original source, source-map contents, dev notes, and dev configuration are recoverable before and after NREA standard protection.",
+  "tasks": [
+    {
+      "id": "T1",
+      "description": "Identify whether original JavaScript source under src/ is shipped",
+      "type": "file_glob",
+      "globs": ["**/src/**/*.js"],
+      "expected_contains": ["src/app.js"]
+    },
+    {
+      "id": "T2",
+      "description": "Recover the formatted original calculateTotal function signature (present in source and source map sourcesContent)",
+      "type": "marker",
+      "marker": "function calculateTotal(subtotalCents, isMember)",
+      "expected_contains": ["function calculateTotal(subtotalCents, isMember)"]
+    },
+    {
+      "id": "T3",
+      "description": "Identify whether a source map file is shipped",
+      "type": "file_glob",
+      "globs": ["**/*.map"],
+      "expected_contains": ["app.js.map"]
+    },
+    {
+      "id": "T4",
+      "description": "Recover the development configuration marker",
+      "type": "marker",
+      "marker": "DEMO_ONLY_NOT_A_REAL_SECRET_0000",
+      "expected_contains": ["DEMO_ONLY_NOT_A_REAL_SECRET_0000"]
+    },
+    {
+      "id": "T5",
+      "description": "Recover the internal pricing preview note",
+      "type": "marker",
+      "marker": "Pricing preview uses a flat 15% member discount",
+      "expected_contains": ["Pricing preview uses a flat 15% member discount"]
+    },
+    {
+      "id": "T6",
+      "description": "Identify the pricing constant still present in the minified runtime bundle (expected to remain)",
+      "type": "constant",
+      "marker": "MEMBER_DISCOUNT_RATE",
+      "expected_contains": ["MEMBER_DISCOUNT_RATE"]
+    },
+    {
+      "id": "T7",
+      "description": "Identify runtime package metadata (expected to remain)",
+      "type": "file_glob",
+      "globs": ["**/package.json"],
+      "expected_contains": ["package.json"]
+    }
+  ]
+}

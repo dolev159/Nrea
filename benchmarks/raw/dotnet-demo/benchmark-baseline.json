@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:03Z",
+  "artifact_label": "release",
+  "artifact_files": 8,
+  "artifact_bytes": 190208,
+  "artifact_sha256": "d40a59b377b76925047d2714db96ecb1d86e618fcb386265f37da9fafa2bd598",
+  "functional": {
+    "command": "Nrea.Demo.exe --self-test",
+    "runs": 5,
+    "passed": 5,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      77,
+      76,
+      75,
+      75,
+      77
+    ],
+    "min_ms": 75,
+    "median_ms": 76,
+    "max_ms": 77,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 75.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": null,
+  "memory_measurement": "NOT MEASURED",
+  "notes": [
+    "Peak memory is NOT MEASURED (no portable sampler is built into this version).",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

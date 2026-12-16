@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/ai-benchmark.schema.json",
+  "title": "NREA AI Shield Benchmark",
+  "description": "Baseline-vs-protected reconstruction-resistance evaluation output (schema_version 1.0).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tool",
+    "generated_utc",
+    "suite_name",
+    "tasks_file_sha256",
+    "baseline_label",
+    "baseline_artifact_sha256",
+    "tasks",
+    "summary",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "tool": { "type": "object" },
+    "generated_utc": { "type": "string" },
+    "suite_name": { "type": "string" },
+    "tasks_file_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "baseline_label": { "type": "string" },
+    "baseline_artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "protected_label": { "type": ["string", "null"] },
+    "protected_artifact_sha256": { "type": ["string", "null"] },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "task_type", "task_sha256", "baseline"],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "task_type": { "enum": ["marker", "source_extension", "file_glob", "constant"] },
+          "task_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "baseline": { "type": "object", "required": ["exposed", "evidence", "measurement"] },
+          "protected": { "type": ["object", "null"] }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total_tasks",
+        "baseline_exposed",
+        "baseline_success_rate",
+        "measurement",
+        "model_runs"
+      ],
+      "properties": {
+        "total_tasks": { "type": "integer", "minimum": 0 },
+        "baseline_exposed": { "type": "integer", "minimum": 0 },
+        "protected_exposed": { "type": ["integer", "null"] },
+        "baseline_success_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "protected_success_rate": { "type": ["number", "null"] },
+        "exposure_reduction_tasks": { "type": ["integer", "null"] },
+        "measurement": { "type": "string" },
+        "model_runs": { "type": "string" }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

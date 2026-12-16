@@ -1,0 +1,6 @@
+ELF-PLACEHOLDER (synthetic, not a real shared object)
+arch=x86_64
+soname=libdemo.so.1
+exports=demo_init,demo_step,demo_shutdown
+bytes=7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
+strings=demo-app synthetic fixture library

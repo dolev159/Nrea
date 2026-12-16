@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:04Z",
+  "root_label": "protected",
+  "summary": {
+    "architecture_advisories": 0,
+    "critical": 0,
+    "debug_symbols": 0,
+    "dev_configs": 0,
+    "embedded_secret_findings": 0,
+    "findings_total": 0,
+    "high": 0,
+    "internal_docs": 0,
+    "logic_markers_exposed": 2,
+    "logic_markers_total": 7,
+    "low": 0,
+    "measurement": "MEASURED",
+    "medium": 0,
+    "sensitive_assets": 0,
+    "shipped_source_files": 0,
+    "source_maps": 0
+  },
+  "findings": [],
+  "recommendations": [
+    "No AI-oriented exposure matched the policy. Re-run after each release build and keep a signed manifest for integrity."
+  ],
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; external scanners can be added."
+  ]
+}

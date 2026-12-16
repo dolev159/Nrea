@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "automationDetails": {
+        "id": "nrea/standard/javascript-demo"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": []
+        }
+      ],
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.js.map"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Source map exposing embedded original source — Source map references original sources; sourcesContent entries: 1. | Evidence: Source map references original sources; sourcesContent entries: 1. | Remediation: Do not ship source maps publicly. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service."
+          },
+          "properties": {
+            "category": "source-map-exposure",
+            "findingId": "NREA-MAP-001:app.js.map",
+            "origin": "builtin-scanner",
+            "severity": "high"
+          },
+          "ruleId": "NREA-MAP-001"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/dev.json"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Development configuration shipped in release artifact — Development configuration file present (219-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials. | Evidence: Development configuration file present (219-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials. | Remediation: Ship only production configuration with no secrets; remove development config files from the release staging output."
+          },
+          "properties": {
+            "category": "config-exposure",
+            "findingId": "NREA-CFG-001:config/dev.json",
+            "origin": "builtin-scanner",
+            "severity": "high"
+          },
+          "ruleId": "NREA-CFG-001"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/app.js"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Source code file shipped in release artifact — File matches shipped-source policy (513-byte text source). | Evidence: File matches shipped-source policy (513-byte text source). | Remediation: Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+          },
+          "properties": {
+            "category": "source-exposure",
+            "findingId": "NREA-SRC-001:src/app.js",
+            "origin": "builtin-scanner",
+            "severity": "high"
+          },
+          "ruleId": "NREA-SRC-001"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dev-notes.md"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Internal design or developer notes shipped in release artifact — Internal document present (374-byte); design notes reveal business rules to human and AI analysts. | Evidence: Internal document present (374-byte); design notes reveal business rules to human and AI analysts. | Remediation: Keep internal notes in the private repository; remove them from the release staging output."
+          },
+          "properties": {
+            "category": "documentation-exposure",
+            "findingId": "NREA-DOC-001:dev-notes.md",
+            "origin": "builtin-scanner",
+            "severity": "medium"
+          },
+          "ruleId": "NREA-DOC-001"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "No NREA integrity manifest found in release root — nrea-manifest.json was not found at the release root. | Evidence: nrea-manifest.json was not found at the release root. | Remediation: Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+          },
+          "properties": {
+            "category": "integrity-missing",
+            "findingId": "NREA-INT-001:.",
+            "origin": "builtin-scanner",
+            "severity": "low"
+          },
+          "ruleId": "NREA-INT-001"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/dolev159/Nrea",
+          "name": "NREA",
+          "rules": [
+            {
+              "fullDescription": {
+                "text": "Ship only production configuration with no secrets; remove development config files from the release staging output."
+              },
+              "id": "NREA-CFG-001",
+              "name": "Development configuration shipped in release artifact",
+              "properties": {
+                "category": "config-exposure",
+                "defaultSeverity": "high"
+              },
+              "shortDescription": {
+                "text": "Development configuration shipped in release artifact"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Keep internal notes in the private repository; remove them from the release staging output."
+              },
+              "id": "NREA-DOC-001",
+              "name": "Internal design or developer notes shipped in release artifact",
+              "properties": {
+                "category": "documentation-exposure",
+                "defaultSeverity": "medium"
+              },
+              "shortDescription": {
+                "text": "Internal design or developer notes shipped in release artifact"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+              },
+              "id": "NREA-INT-001",
+              "name": "No NREA integrity manifest found in release root",
+              "properties": {
+                "category": "integrity-missing",
+                "defaultSeverity": "low"
+              },
+              "shortDescription": {
+                "text": "No NREA integrity manifest found in release root"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Do not ship source maps publicly. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service."
+              },
+              "id": "NREA-MAP-001",
+              "name": "Source map exposing embedded original source",
+              "properties": {
+                "category": "source-map-exposure",
+                "defaultSeverity": "high"
+              },
+              "shortDescription": {
+                "text": "Source map exposing embedded original source"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+              },
+              "id": "NREA-SRC-001",
+              "name": "Source code file shipped in release artifact",
+              "properties": {
+                "category": "source-exposure",
+                "defaultSeverity": "high"
+              },
+              "shortDescription": {
+                "text": "Source code file shipped in release artifact"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

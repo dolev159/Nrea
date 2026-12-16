@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:04Z",
+  "root_label": "release",
+  "summary": {
+    "architecture_advisories": 2,
+    "critical": 0,
+    "debug_symbols": 1,
+    "dev_configs": 1,
+    "embedded_secret_findings": 0,
+    "findings_total": 7,
+    "high": 1,
+    "internal_docs": 1,
+    "logic_markers_exposed": 7,
+    "logic_markers_total": 7,
+    "low": 3,
+    "measurement": "MEASURED",
+    "medium": 3,
+    "sensitive_assets": 1,
+    "shipped_source_files": 0,
+    "source_maps": 0
+  },
+  "findings": [
+    {
+      "id": "NREA-CFG-001:config/appsettings.Development.json",
+      "rule_id": "NREA-CFG-001",
+      "title": "Development configuration shipped in release artifact",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "config/appsettings.Development.json",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration file present (238-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
+    },
+    {
+      "id": "NREA-DBG-001:Nrea.Demo.pdb",
+      "rule_id": "NREA-DBG-001",
+      "title": "Debug symbols shipped in release artifact",
+      "severity": "medium",
+      "category": "debug-symbol-exposure",
+      "path": "Nrea.Demo.pdb",
+      "origin": "builtin-scanner",
+      "evidence": "Debug symbol file present (12776-byte); symbols ease function and variable reconstruction.",
+      "remediation": "Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
+    },
+    {
+      "id": "NREA-DOC-001:docs/dev-notes.md",
+      "rule_id": "NREA-DOC-001",
+      "title": "Internal design or developer notes shipped in release artifact",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "docs/dev-notes.md",
+      "origin": "builtin-scanner",
+      "evidence": "Internal document present (1233-byte); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Keep internal notes in the private repository; remove them from the release staging output."
+    },
+    {
+      "id": "NREA-ASSET-001:proprietary-rules.dat",
+      "rule_id": "NREA-ASSET-001",
+      "title": "Sensitive proprietary asset present in public release tree",
+      "severity": "medium",
+      "category": "asset-exposure",
+      "path": "proprietary-rules.dat",
+      "origin": "builtin-scanner",
+      "evidence": "Policy classifies this 499-byte file as a sensitive asset (matches policy assets.sensitive_globs (developer-marked proprietary asset)).",
+      "remediation": "Exclude the asset from the public release, store it privately, and deliver it through authenticated access control. Encryption on an untrusted client is not an absolute boundary."
+    },
+    {
+      "id": "NREA-INT-001:.",
+      "rule_id": "NREA-INT-001",
+      "title": "No NREA integrity manifest found in release root",
+      "severity": "low",
+      "category": "integrity-missing",
+      "path": ".",
+      "origin": "builtin-scanner",
+      "evidence": "nrea-manifest.json was not found at the release root.",
+      "remediation": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+    },
+    {
+      "id": "NREA-ARCH-001:docs/dev-notes.md",
+      "rule_id": "NREA-ARCH-001",
+      "title": "Possible client-side security or entitlement logic",
+      "severity": "low",
+      "category": "architecture-advisory",
+      "path": "docs/dev-notes.md",
+      "origin": "builtin-scanner",
+      "evidence": "Policy keyword 'entitlement' found in file content; review whether this decision belongs on a trusted server.",
+      "remediation": "Move sensitive business decisions (licensing, entitlements, currency, authoritative state) to a server you control. Client-side checks can be inspected and modified; treat client integrity as tamper evidence, not proof of trust."
+    },
+    {
+      "id": "NREA-ARCH-001:proprietary-rules.dat",
+      "rule_id": "NREA-ARCH-001",
+      "title": "Possible client-side security or entitlement logic",
+      "severity": "low",
+      "category": "architecture-advisory",
+      "path": "proprietary-rules.dat",
+      "origin": "builtin-scanner",
+      "evidence": "Policy keyword 'entitlement' found in file content; review whether this decision belongs on a trusted server.",
+      "remediation": "Move sensitive business decisions (licensing, entitlements, currency, authoritative state) to a server you control. Client-side checks can be inspected and modified; treat client integrity as tamper evidence, not proof of trust."
+    }
+  ],
+  "recommendations": [
+    "Archive debug symbols and source maps in a private symbol store; do not ship them publicly.",
+    "Remove credentials/dev configuration from the artifact, rotate any real secrets, and keep authoritative secrets server-side.",
+    "Deliver sensitive assets through authenticated access control instead of shipping them publicly.",
+    "Move sensitive business decisions (licensing, entitlements, currency, authoritative state) to a server you control. Client-side checks can be inspected and modified; treat client integrity as tamper evidence, not proof of trust."
+  ],
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; external scanners can be added."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "com.nrea.shield",
+  "version": "0.1.0",
+  "displayName": "NREA Shield",
+  "description": "Experimental Unity Editor integration for the Nrea release protection CLI (scan, protect, verify). Not runtime-verified inside a Unity Editor in this repository; requires a real Unity build before claiming full support.",
+  "unity": "2022.3",
+  "keywords": [
+    "nrea",
+    "release",
+    "protection",
+    "editor"
+  ],
+  "author": {
+    "name": "Nrea"
+  },
+  "dependencies": {}
+}

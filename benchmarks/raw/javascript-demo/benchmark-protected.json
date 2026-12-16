@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T13:48:03Z",
+  "artifact_label": "protected",
+  "artifact_files": 4,
+  "artifact_bytes": 3277,
+  "artifact_sha256": "ad8622628218fc7805bde5f7c4ee63927c7347e92e41fb08c77698e5f628d031",
+  "functional": {
+    "command": "node app.js",
+    "runs": 5,
+    "passed": 5,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      79,
+      79,
+      88,
+      89,
+      78
+    ],
+    "min_ms": 78,
+    "median_ms": 79,
+    "max_ms": 89,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 78.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": null,
+  "memory_measurement": "NOT MEASURED",
+  "notes": [
+    "Peak memory is NOT MEASURED (no portable sampler is built into this version).",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

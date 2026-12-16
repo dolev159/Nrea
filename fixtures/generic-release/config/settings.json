@@ -1,0 +1,7 @@
+{
+  "appName": "Demo App",
+  "version": "1.0.0",
+  "levelDirectory": "assets",
+  "telemetry": false,
+  "debugOverlay": false
+}

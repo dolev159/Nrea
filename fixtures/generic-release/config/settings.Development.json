@@ -1,0 +1,6 @@
+{
+  "appName": "Demo App",
+  "environment": "Development",
+  "debugOverlay": true,
+  "demoMarker": "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+}

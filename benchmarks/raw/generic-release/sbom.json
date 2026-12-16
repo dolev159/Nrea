@@ -1,0 +1,96 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "file:README.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "50c3aa51a2d641be3aa42d46c6035cd11ca41b8f6768815bbe39e24cb79c7575"
+        }
+      ],
+      "name": "README.md",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:README.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c81ade99dce959805e81473dd519193d7b60b3ff8a6cb203d30ab8213e480e3a"
+        }
+      ],
+      "name": "README.txt",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:assets/level1.dat",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "18b0beed9bf77e3c49a9d92b8bb69967d02da1448d6adfe134e27301d24c2892"
+        }
+      ],
+      "name": "assets/level1.dat",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:bin/demo-app.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "56ee61cbd24bfb596e14712d98acf0273124365f588d0be9d41867c3e0c4a9ef"
+        }
+      ],
+      "name": "bin/demo-app.txt",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:config/settings.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5a477174c934237c5bda7dae8bb0aeca848e489cc3bee270814acb8c2f1c71f8"
+        }
+      ],
+      "name": "config/settings.json",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:lib/libdemo.so.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1dab79ea0a23685e961df99b04e4c3380e4f77ebc29cf836cfd8462f82ad921a"
+        }
+      ],
+      "name": "lib/libdemo.so.txt",
+      "type": "file"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "name": "protected",
+      "type": "application"
+    },
+    "properties": [
+      {
+        "name": "nrea:note",
+        "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED)."
+      }
+    ],
+    "timestamp": "2026-12-16T13:48:01Z",
+    "tools": {
+      "components": [
+        {
+          "name": "nrea",
+          "type": "application",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  },
+  "serialNumber": "urn:uuid:nrea-9b2bbce6c72dd9bbd9c7a9976d5d76d1fcc2bb9832dec246375bb92006beccc3",
+  "specVersion": "1.5",
+  "version": 1
+}
