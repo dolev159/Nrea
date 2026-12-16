@@ -4,7 +4,8 @@
 use crate::manifest::is_metadata_file;
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
-    is_link_or_reparse, path_label, sha256_bytes, utc_now, validate_rel, write_atomic,
+    is_link_or_reparse, path_label, reject_link_components, sha256_bytes, utc_now, validate_rel,
+    write_atomic,
 };
 use nrea_core::json::parse_unique_json;
 use nrea_core::model::Manifest;
@@ -19,6 +20,7 @@ use std::path::Path;
 const MAX_METADATA_BYTES: u64 = 16 * 1024 * 1024;
 
 fn read_bounded(path: &Path, label: &str) -> Result<Vec<u8>, String> {
+    reject_link_components(path).map_err(|e| format!("read {label}: {e}"))?;
     let meta = fs::symlink_metadata(path).map_err(|e| format!("read {label}: {e}"))?;
     if is_link_or_reparse(&meta) || !meta.is_file() {
         return Err(format!("{label} is not a regular file"));

@@ -179,6 +179,10 @@ ignored. The policy JSON Schema is
 loader constraints for field names, ranges, and suffix restrictions; JSON Schema
 cannot distinguish integer literals from zero-fraction floats, so the CLI loader
 additionally rejects fractional numbers for integer fields.
+Signing keys, trusted public keys, manifests, signatures, and provenance files follow the same
+strict local-file rules: regular files only, all existing path components must be free of
+symlinks/reparse points, JSON must be valid UTF-8 without duplicate keys, and metadata is
+re-checked on the opened handle.
 
 ```text
 nrea --config ./configs/nrea.config.json scan dist/

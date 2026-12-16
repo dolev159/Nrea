@@ -8,6 +8,7 @@
 
 use crate::tools::{find_tool, run_with_timeout, tool_version};
 use nrea_core::fsutil::is_link_or_reparse;
+use nrea_core::json::parse_unique_json;
 use nrea_core::model::{CapabilityStatus, Finding, Severity};
 use serde::Deserialize;
 use std::fs;
@@ -420,8 +421,9 @@ fn read_gitleaks_report(path: &Path, root: &Path) -> Result<Vec<Finding>, String
     if bytes.len() as u64 > MAX_GITLEAKS_REPORT_BYTES {
         return Err("report file exceeds size limit".to_string());
     }
-    let text = String::from_utf8_lossy(&bytes);
-    parse_gitleaks_findings(&text, root)
+    let text =
+        std::str::from_utf8(&bytes).map_err(|_| "report file is not valid UTF-8".to_string())?;
+    parse_gitleaks_findings(text, root)
 }
 
 /// Parse a gitleaks JSON report into NREA findings. Only RuleID, File,
@@ -429,8 +431,9 @@ fn read_gitleaks_report(path: &Path, root: &Path) -> Result<Vec<Finding>, String
 /// never copied into the finding.
 pub fn parse_gitleaks_findings(json: &str, root: &Path) -> Result<Vec<Finding>, String> {
     let text = json.trim_start_matches('\u{feff}');
+    let value = parse_unique_json(text).map_err(|_| "invalid gitleaks JSON report".to_string())?;
     let raw: Vec<GitleaksRawFinding> =
-        serde_json::from_str(text).map_err(|_| "invalid gitleaks JSON report".to_string())?;
+        serde_json::from_value(value).map_err(|_| "invalid gitleaks JSON report".to_string())?;
     let mut findings = Vec::with_capacity(raw.len());
     for item in raw {
         findings.push(gitleaks_raw_to_finding(item, root));
@@ -752,6 +755,9 @@ mod tests {
         assert!(parse_gitleaks_findings("not json", root).is_err());
         assert!(parse_gitleaks_findings("{}", root).is_err());
         assert!(parse_gitleaks_findings("[]", root).unwrap().is_empty());
+        assert!(
+            parse_gitleaks_findings(r#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#, root).is_err()
+        );
     }
 
     #[test]

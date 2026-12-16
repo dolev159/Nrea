@@ -4,7 +4,7 @@
 //! last-wins semantics. NREA policy/config/JSON inputs fail closed instead:
 //! duplicate keys at any nesting level are reported as an error.
 
-use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+use serde::de::{self, Deserialize, DeserializeOwned, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Number, Value};
 use std::fmt;
 
@@ -18,6 +18,17 @@ pub fn parse_unique_json(text: &str) -> Result<Value, String> {
     let value = UniqueValue::deserialize(&mut de).map_err(|e| e.to_string())?;
     de.end().map_err(|e| e.to_string())?;
     Ok(value.0)
+}
+
+/// Parse bytes as strict UTF-8 JSON, rejecting duplicate object keys and
+/// trailing input, then deserialize the resulting value.
+pub fn parse_unique_json_bytes<T>(bytes: &[u8]) -> Result<T, String>
+where
+    T: DeserializeOwned,
+{
+    let text = std::str::from_utf8(bytes).map_err(|_| "input is not valid UTF-8".to_string())?;
+    let value = parse_unique_json(text)?;
+    serde_json::from_value(value).map_err(|e| e.to_string())
 }
 
 impl<'de> Deserialize<'de> for UniqueValue {
@@ -137,5 +148,19 @@ mod tests {
     #[test]
     fn rejects_trailing_input() {
         assert!(parse_unique_json(r#"{"a":1} extra"#).is_err());
+    }
+
+    #[test]
+    fn parse_unique_json_bytes_rejects_invalid_utf8_and_duplicate_keys() {
+        let value: Value = parse_unique_json_bytes(br#"{"a":1}"#).unwrap();
+        assert_eq!(value["a"], 1);
+        let err: String = parse_unique_json_bytes::<Value>(b"{\"a\":\xff}")
+            .map(|v| v.to_string())
+            .unwrap_err();
+        assert_eq!(err, "input is not valid UTF-8");
+        let err: String = parse_unique_json_bytes::<Value>(br#"{"a":1,"a":2}"#)
+            .map(|v| v.to_string())
+            .unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
     }
 }

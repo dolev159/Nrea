@@ -1,7 +1,7 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
-    is_link_or_reparse, path_label, sha256_bytes, sha256_file, utc_now, walk, write_atomic,
-    WalkOptions,
+    is_link_or_reparse, path_label, reject_link_components, sha256_bytes, sha256_file, utc_now,
+    walk, write_atomic, WalkOptions,
 };
 use nrea_core::json::parse_unique_json;
 use nrea_core::model::{
@@ -21,6 +21,7 @@ const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
 
 fn read_regular_bounded(path: &Path, max: u64, label: &str) -> Result<Vec<u8>, String> {
+    reject_link_components(path).map_err(|e| format!("{label}: {e}"))?;
     let link_meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
     if is_link_or_reparse(&link_meta) || !link_meta.is_file() {
         return Err(format!("{label} is not a regular file"));

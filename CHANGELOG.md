@@ -6,6 +6,17 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 34 (development branch)
+- Extended strict UTF-8/duplicate-key JSON handling to remaining asset and scanner surfaces:
+  `nrea-assets` manifest/signature/key/encrypted-envelope/stream-header loaders use
+  `parse_unique_json`/`parse_unique_json_bytes`; gitleaks report parsing rejects invalid UTF-8 and
+  duplicate keys; source-map JSON detection uses the duplicate-key parser. Added helper tests and
+  gitleaks duplicate-key regression test.
+- Security review round 32 (`docs/security-review-round32.md`) remediation: R32-1 integrity key/
+  metadata readers reject symlink/reparse points in every existing path component (parent-junction
+  test for `--sign-key`/`--public-key`); R32-2 committed duplicate-key/invalid-UTF-8 regression
+  tests for manifest, signature, provenance and signing key; docs index round 32.
+
 ### Added — protection cycle 33 (development branch)
 - Hardened manifest, signature, provenance, and Ed25519 key JSON loaders: strict UTF-8 and
   duplicate JSON object key rejection via `nrea_core::json::parse_unique_json` (previously

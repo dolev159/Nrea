@@ -57,6 +57,8 @@
   keys, and adds security review round 30 fixes.
   Cycle 33 (also untagged) extends strict UTF-8/duplicate-key JSON loading to manifest, signature,
   provenance and key files, and adds security review round 31 fixes.
+  Cycle 34 (also untagged) extends strict UTF-8/duplicate-key JSON loading to asset/scanner JSON
+  surfaces and adds security review round 32 fixes.
 
 ## Build and local verification
 

@@ -439,3 +439,18 @@
   8,840,277 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 23:38 UTC ? cycle 34 (branch feat/protection-cycle34)
+- Baseline: main `f05ae9e` (cycle 33 merge; CI green).
+- Extended strict UTF-8/duplicate-key JSON handling to asset manifest/signature/key/envelope/
+  stream-header loaders, gitleaks reports and source-map JSON detection; added helper tests and
+  gitleaks duplicate-key regression test.
+- Security review round 32 (`docs/security-review-round32.md`): no High/Medium; R32-1..R32-2 Low
+  fixed: integrity key/metadata readers reject ancestor symlink/reparse points (parent-junction
+  test for --sign-key/--public-key); strict JSON regression test for duplicate manifest/signature/
+  provenance keys + invalid UTF-8 key; docs index round 32; link check 433/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 34 committed at `1ca535b`; evidence refreshed at 23:46 UTC (135 sessions, 37,481,551 in /
+  8,886,515 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).

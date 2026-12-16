@@ -14,6 +14,7 @@ use nrea_core::fsutil::{
     write_atomic, WalkOptions,
 };
 use nrea_core::glob::any_glob;
+use nrea_core::json::{parse_unique_json, parse_unique_json_bytes};
 use nrea_core::model::SignatureEnvelope;
 use nrea_core::policy::Policy;
 use nrea_core::METADATA_PREFIX;
@@ -535,7 +536,9 @@ pub fn verify_asset_manifest(
             notes,
         });
     }
-    let manifest: AssetManifest = match serde_json::from_slice(&manifest_bytes) {
+    let manifest: AssetManifest = match parse_unique_json_bytes(&manifest_bytes)
+        .map_err(|e| format!("cannot parse asset manifest: {e}"))
+    {
         Ok(m) => m,
         Err(e) => {
             issues.push(format!(
@@ -705,7 +708,7 @@ pub fn verify_asset_manifest(
         signature_present = true;
         match read_regular_bounded(&sig_path, MAX_SIGNATURE_BYTES, "asset signature").and_then(
             |bytes| {
-                serde_json::from_slice::<AssetSignatureEnvelope>(&bytes)
+                parse_unique_json_bytes::<AssetSignatureEnvelope>(&bytes)
                     .map_err(|e| format!("parse signature: {e}"))
             },
         ) {
@@ -864,8 +867,8 @@ pub fn load_asset_key(path: &Path) -> Result<[u8; ASSET_KEY_BYTES], String> {
     let bytes = read_regular_bounded(path, MAX_ASSET_KEY_BYTES, "asset key file")?;
     let text = std::str::from_utf8(&bytes)
         .map_err(|_| format!("asset key file {} is not valid UTF-8", path.display()))?;
-    let value: serde_json::Value = serde_json::from_str(text)
-        .map_err(|e| format!("parse asset key {}: {e}", path.display()))?;
+    let value: serde_json::Value =
+        parse_unique_json(text).map_err(|e| format!("parse asset key {}: {e}", path.display()))?;
     let version = value
         .get("schema_version")
         .and_then(|v| v.as_str())
@@ -1169,7 +1172,7 @@ pub fn decrypt_bytes(
     key: &[u8; ASSET_KEY_BYTES],
     aad: &[u8],
 ) -> Result<Vec<u8>, String> {
-    let envelope: EncryptedAssetEnvelope = serde_json::from_slice(envelope_json)
+    let envelope: EncryptedAssetEnvelope = parse_unique_json_bytes(envelope_json)
         .map_err(|e| format!("invalid encrypted asset: cannot parse envelope JSON: {e}"))?;
     decrypt_envelope(&envelope, key, aad)
 }
@@ -1496,7 +1499,7 @@ fn decrypt_legacy_file(
     aad: &[u8],
 ) -> Result<DecryptFileOutcome, String> {
     let envelope_bytes = read_regular_bounded(input, MAX_ENCRYPTED_ASSET_BYTES, "encrypted asset")?;
-    let envelope: EncryptedAssetEnvelope = serde_json::from_slice(&envelope_bytes)
+    let envelope: EncryptedAssetEnvelope = parse_unique_json_bytes(&envelope_bytes)
         .map_err(|e| format!("invalid encrypted asset: cannot parse envelope JSON: {e}"))?;
     let plaintext = decrypt_envelope(&envelope, key, aad)?;
     write_new_private_file(output, &plaintext)?;
@@ -1610,7 +1613,7 @@ fn decrypt_stream_after_magic(
     aad: &[u8],
 ) -> Result<DecryptFileOutcome, String> {
     let header_line = read_header_line(&mut reader)?;
-    let header: EncryptedAssetStreamHeader = serde_json::from_slice(&header_line)
+    let header: EncryptedAssetStreamHeader = parse_unique_json_bytes(&header_line)
         .map_err(|e| format!("invalid encrypted asset: cannot parse stream header JSON: {e}"))?;
     validate_stream_header(&header, header_line.len(), input_len, key, aad)?;
     let header_hash = sha256_raw(&header_line);
@@ -1825,7 +1828,7 @@ pub fn decrypt_file_with_keyring(
         let mut reader = BufReader::new(file);
         let header_line = read_header_line(&mut reader)?;
         let header: EncryptedAssetStreamHeader =
-            serde_json::from_slice(&header_line).map_err(|e| {
+            parse_unique_json_bytes(&header_line).map_err(|e| {
                 format!("invalid encrypted asset: cannot parse stream header JSON: {e}")
             })?;
         if let Some(header_key_id) = &header.key_id {
@@ -1857,7 +1860,7 @@ fn rotate_stream_after_magic(
     aad: &[u8],
 ) -> Result<RotateFileOutcome, String> {
     let header_line = read_header_line(&mut reader)?;
-    let header: EncryptedAssetStreamHeader = serde_json::from_slice(&header_line)
+    let header: EncryptedAssetStreamHeader = parse_unique_json_bytes(&header_line)
         .map_err(|e| format!("invalid encrypted asset: cannot parse stream header JSON: {e}"))?;
     validate_stream_header(&header, header_line.len(), input_len, old_key, aad)?;
     let old_header_hash = sha256_raw(&header_line);
@@ -1991,7 +1994,7 @@ fn rotate_legacy_file(
     aad: &[u8],
 ) -> Result<RotateFileOutcome, String> {
     let envelope_bytes = read_regular_bounded(input, MAX_ENCRYPTED_ASSET_BYTES, "encrypted asset")?;
-    let envelope: EncryptedAssetEnvelope = serde_json::from_slice(&envelope_bytes)
+    let envelope: EncryptedAssetEnvelope = parse_unique_json_bytes(&envelope_bytes)
         .map_err(|e| format!("invalid encrypted asset: cannot parse envelope JSON: {e}"))?;
     let plaintext = decrypt_envelope(&envelope, old_key, aad)?;
     let mut cursor = std::io::Cursor::new(&plaintext[..]);
