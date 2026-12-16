@@ -121,6 +121,25 @@ nrea ai scan ./protected --json ai-exposure.json
 the proposed actions. See the [README](../README.md), [release candidate workflow](release-candidate.md),
 and [architecture](architecture.md).
 
+### How do I adopt NREA on an existing release with many known findings?
+
+Save a baseline report once, then gate only on new findings:
+
+```sh
+nrea scan ./release --json baseline.json
+nrea scan ./release --baseline baseline.json --json current.json
+nrea ai scan ./release --baseline baseline.json --json ai-current.json
+```
+
+Findings are matched by stable id; summaries and finding-count capability details are updated to
+the remaining findings, and the JSON/SARIF/HTML outputs contain only new findings. The same
+`--baseline` option is available in the GitHub Action and pre-commit scripts for `nrea scan`.
+Baselines are trusted input that can hide known findings (and a changed value that still triggers
+the same rule in the same file stays suppressed until the baseline is refreshed), so keep them on
+a trusted branch and refresh them after review. See the
+[CLI reference](cli-reference.md#incremental-scan-baselines-nrea-scan---baseline) and
+[CI integrations](ci-integration.md).
+
 ### What exit codes should I expect?
 
 Exit code `0` means success, `1` means a policy or verification gate failed, and `2` means a usage or

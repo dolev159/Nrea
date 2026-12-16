@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-16 - Protection R&D cycle 27 (branch feat/protection-cycle27)
+- Docs-link checker fails closed on non-regular listed documentation paths (`not a regular file`)
+  with a regression test; FAQ adds incremental-baseline adoption guidance and trusted-baseline
+  caveats.
+- Security review round 25 (`docs/security-review-round25.md`): no High/Medium; R25-1 Low fixed
+  (embedded capability counts replaced by parsing the detail count, robust when `scan.ignore_globs`
+  pre-filtered native/gitleaks findings; unit test for pre-filtered counts; docs index round 25).
+
 ### 2026-12-16 - Protection R&D cycle 26 (branch feat/protection-cycle26)
 - Refined baseline capability details: `native-binary-metadata` and `external-gitleaks` embedded
   finding counts are replaced with post-baseline counts plus suppression counts; other

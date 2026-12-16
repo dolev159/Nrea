@@ -196,6 +196,13 @@ class CheckDocsLinksTests(unittest.TestCase):
             result = CDL.check_files([index], root)
             self.assertEqual(result["broken"], [])
 
+            directory_md = docs / "dir.md"
+            directory_md.mkdir()
+            result = CDL.check_files([directory_md], root)
+            self.assertEqual(result["files_checked"], 0)
+            self.assertEqual(len(result["broken"]), 1)
+            self.assertIn("not a regular file", result["broken"][0])
+
     def test_missing_anchor_for_external_md_is_not_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -262,6 +262,7 @@ def check_files(files: list[Path], root: Path) -> dict[str, object]:
             broken.append(f"{label}: cannot stat file")
             continue
         if not stat.S_ISREG(file_mode):
+            broken.append(f"{label}: not a regular file")
             continue
         files_checked += 1
         try:

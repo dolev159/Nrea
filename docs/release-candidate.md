@@ -43,6 +43,8 @@
   Cycle 25 (also untagged) refreshes the public roadmap and adds security review round 23 fixes.
   Cycle 26 (also untagged) refines baseline capability counts, adds an AI baseline CI smoke and
   security review round 24 fixes.
+  Cycle 27 (also untagged) hardens docs-link listed-file checks, adds FAQ baseline guidance and
+  security review round 25 fixes.
 
 ## Build and local verification
 

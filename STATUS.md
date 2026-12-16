@@ -66,6 +66,9 @@
   `native-binary-metadata`/`external-gitleaks` capability details; CI AI baseline smoke test
   (findings 0, markers 8/8, marker-aware recommendation); security review round 24 fixes
   (roadmap/changelog/build-log count, cycle-range and wiring accuracy; docs index round 24).
+- Post-release cycle 27 development branch: docs-link checker rejects non-regular listed files
+  (test added); FAQ baseline-adoption guidance; security review round 25 fixes (robust embedded
+  capability count replacement when ignore_globs pre-filters native/gitleaks; unit test).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

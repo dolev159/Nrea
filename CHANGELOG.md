@@ -6,6 +6,17 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 27 (development branch)
+- Docs-link checker now fails closed when a listed documentation path is not a regular file
+  (`not a regular file`), closing the non-regular listed-file residual; regression test added
+  (7 tests).
+- Added FAQ guidance for adopting NREA on an existing release with incremental baselines
+  (`scan` and `ai scan`), trusted-baseline caveats, and links to CLI/CI docs.
+- Security review round 25 (`docs/security-review-round25.md`) remediation: R25-1 baseline
+  capability updates now replace the embedded count parsed from the detail (robust when
+  `scan.ignore_globs` pre-filtered native/gitleaks findings), with unit test for pre-filtered
+  counts; docs index round 25.
+
 ### Added — protection cycle 26 (development branch)
 - Refined baseline capability details: `native-binary-metadata` and `external-gitleaks` embedded
   finding counts are replaced with post-baseline counts plus suppression counts (global note
