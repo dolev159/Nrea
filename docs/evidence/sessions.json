@@ -24,5 +24,18 @@
     "tokens_in": 33989,
     "tokens_out": 3,
     "files_changed": 0
+  },
+  {
+    "id": "ses_d80f1b258ffe6eqNVjDmopBAWQ",
+    "created_utc": "2026-12-16 13:32",
+    "title": "רישום OpenCode והגנת סודות ב-NEXUS-LOG",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 4,
+    "tokens_in": 36145,
+    "tokens_out": 2309,
+    "files_changed": 0
   }
 ]
