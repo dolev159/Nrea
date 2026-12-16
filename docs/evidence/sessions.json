@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ses_d810310a5ffepi30qxGb8c07uy",
+    "created_utc": "2026-12-16 13:13",
+    "title": "Model identity question and confirmation",
+    "opencode_version": "1.19.6",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 1,
+    "tokens_in": 37892,
+    "tokens_out": 272,
+    "cache_read": 0,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8102e21fffeLTI33Wva7SfjgJ",
+    "created_utc": "2026-12-16 13:14",
+    "title": "Simple instruction response test",
+    "opencode_version": "1.19.6",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 1,
+    "tokens_in": 33989,
+    "tokens_out": 3,
+    "cache_read": 3782,
+    "files_changed": 0
+  }
+]
