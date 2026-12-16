@@ -281,6 +281,17 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   1/1/5, 2 nodes each (`BuildPlayer-Demo.sharedAssets`, `BuildPlayer-Demo`), 3 `NREA-UNITYFS-001`
   medium findings, exit 0; adapter tests 20 + fixture tests 7; synthetic LZ4 placeholders partial.
 
+### 2026-12-16 - Protection R&D cycle 18 (branch feat/protection-cycle18)
+- Automated local docs link/anchor checker `scripts/check-docs-links.py` (stdlib only) scanning
+  README/CONTRIBUTING/SECURITY and `docs/**/*.md`; relative file links and GitHub-style
+  heading/HTML anchors checked; external URLs and code blocks skipped; broken links exit 1.
+  Integrated as a mandatory step in `scripts/verify-all.ps1` and `scripts/verify-all.sh` (harness
+  now 42 steps when e2e is skipped); `docs/testing.md` updated; `docs/index.md` links security
+  review rounds 11-16; current check 413 local links / 22 anchors / 0 broken.
+- Security review round 16 (`docs/security-review-round16.md`): no High/Medium/Critical; R15-1..R15-4
+  verified fixed; R16-1 Low doc/evidence drift fixed in cycle 18 (0.8.0 reference, punctuation,
+  evidence regenerated on cycle 18).
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

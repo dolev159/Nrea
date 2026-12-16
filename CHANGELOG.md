@@ -16,6 +16,18 @@ SemVer once 1.0 ships.
   rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
 - Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
 
+### Added — protection cycle 18 (development branch)
+- Automated local documentation link/anchor checker `scripts/check-docs-links.py` (stdlib-only):
+  scans `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and `docs/**/*.md`, checks relative file
+  links and GitHub-style heading/HTML anchors, skips external URLs/code blocks/inline code, and
+  exits 1 on broken links. Integrated into `scripts/verify-all.ps1` and `scripts/verify-all.sh`
+  (mandatory step when Python is present); current tree checks 413 local links / 22 anchors with
+  0 broken. `docs/index.md` now links security review rounds 11-16; `docs/testing.md` documents
+  the new step.
+- Security review round 16 (`docs/security-review-round16.md`) remediation: R16-1 doc/evidence
+  drift fixed (`docs/unity-assetbundle-auditing.md` 0.8.0 measurement + punctuation; evidence
+  regenerated on cycle 18 so commit/session counts reflect snapshot `58b6e80`).
+
 ### Added — protection cycle 17 (development branch)
 - Bounded LZ4/LZ4HC blocks-info decompression in the experimental UnityFS adapter
   (`integrations/unity/scan-unityfs.mjs`): pure-JS LZ4 block decoder capped at the header-declared
