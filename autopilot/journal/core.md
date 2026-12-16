@@ -218,3 +218,22 @@
   7,840,568 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:07 UTC — cycle 20 (branch feat/protection-cycle20)
+- Baseline: main `13cb810` (cycle 19 merge; CI green).
+- Added `unity-assetbundle` regression benchmark scenario (fixture self-test 7/7; variants
+  `fixture-release` 7 findings 0 high/3 medium/4 info rules 001x2/002x4/004x1 exit 0,
+  `single-uncompressed` 1 medium 001 exit 0, `single-lz4-placeholder` 1 info 002 exit 0; 6/6
+  checks + 10/10 runs each). Full regression suite rerun: 16 scenarios / 44 variants / 405
+  measured functional runs passed (43 measured + 1 NOT MEASURED python/protected); raw evidence
+  and dashboard refreshed; docs/regression-benchmarks/leaderboard/support-matrix updated.
+- Security review round 18 (`docs/security-review-round18.md`): no High/Medium; R18-1..R18-3 Low
+  fixed: docs-link checker rejects NUL-byte targets/anchors, catches ValueError, bounds anchor
+  reads 2 MiB (probe cleanly reports broken links); --config/--no-config conflict enforced for
+  split/nested placements (exit 2, tests); slugify restores bounded Markdown link/image text
+  normalization (probe foo-baz/alt-heading). Link check 416 local links/22 anchors/0 broken.
+- Full verify-all PASS (42 steps: 41 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 20 committed at `8815e48`; evidence refreshed at 21:13 UTC (121 sessions, 30,459,051 in /
+  7,952,695 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
