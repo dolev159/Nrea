@@ -1,10 +1,10 @@
-Γ£פ all committed synthetic bundles exist and match a deterministic rebuild (4.2392ms)
-Γ£פ uncompressed pricing bundle parses completely with clean synthetic node paths (2.0295ms)
-Γ£פ format 8 at-end bundle parses completely across multiple blocks (0.5077ms)
-Γ£פ LZ4 and LZMA flagged variants are partial/uninspected, not clean (0.6289ms)
-Γ£פ encrypted-flag variant reports encrypted status without parsing directory (0.3905ms)
-Γ£פ ratio-suspicious variant is flagged by the header heuristic (0.4165ms)
-Γ£פ committed fixture bytes contain only synthetic markers and no local paths (1.1527ms)
+Γ£פ all committed synthetic bundles exist and match a deterministic rebuild (3.428ms)
+Γ£פ uncompressed pricing bundle parses completely with clean synthetic node paths (1.4641ms)
+Γ£פ format 8 at-end bundle parses completely across multiple blocks (0.33ms)
+Γ£פ synthetic LZ4-placeholder and LZMA variants are partial/uninspected, not clean (0.5621ms)
+Γ£פ encrypted-flag variant reports encrypted status without parsing directory (0.2496ms)
+Γ£פ ratio-suspicious variant is flagged by the header heuristic (0.2291ms)
+Γ£פ committed fixture bytes contain only synthetic markers and no local paths (0.6767ms)
 Γה╣ tests 7
 Γה╣ suites 0
 Γה╣ pass 7
@@ -12,4 +12,4 @@
 Γה╣ cancelled 0
 Γה╣ skipped 0
 Γה╣ todo 0
-Γה╣ duration_ms 92.1769
+Γה╣ duration_ms 69.1348

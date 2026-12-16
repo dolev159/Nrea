@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.4.0"
+    "version": "0.8.0"
   },
-  "generated_utc": "2026-12-16T18:36:56Z",
+  "generated_utc": "2026-12-16T20:43:07Z",
   "root_label": "assetbundles",
   "profile": "standard",
   "policy_name": "nrea-standard",
   "policy_schema_version": "1.0",
   "files_scanned": 8,
   "directories_scanned": 1,
-  "total_bytes": 17317,
+  "total_bytes": 18506,
   "findings": [
     {
       "id": "NREA-INT-001:.",
@@ -37,8 +37,8 @@
     {
       "path": "build-bundles.mjs",
       "sensitivity": "unknown",
-      "size": 10373,
-      "sha256": "4ff292485db7a8d8c963b3ef1a7cf1a0e6e4a3b736109dc05c95e3c58a6b5738",
+      "size": 11413,
+      "sha256": "a5a9e274c9273602a0ea3aae3541da57f840f4e1889b96c6039aac0bbc12fd40",
       "reason": "no asset classification rule matched"
     },
     {
@@ -86,8 +86,8 @@
     {
       "path": "test-fixture.mjs",
       "sensitivity": "unknown",
-      "size": 5583,
-      "sha256": "af679fdeed7d84158fe3b12bf948cb150726ad1379955067a79d0070216b0f86",
+      "size": 5732,
+      "sha256": "20b771597076d9bc7ac5e3237252eba901d94ef9c7856e246e48b41e91ba2a44",
       "reason": "no asset classification rule matched"
     }
   ],
@@ -96,7 +96,7 @@
       "id": "exposure-scan",
       "name": "Built-in IP exposure scanner",
       "status": "supported",
-      "detail": "Scanned 8 files (17317 bytes) with 1 findings."
+      "detail": "Scanned 8 files (18506 bytes) with 1 findings."
     },
     {
       "id": "asset-inventory",
@@ -143,8 +143,8 @@
     {
       "id": "external-osv-scanner",
       "name": "External tool: osv-scanner",
-      "status": "unknown",
-      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+      "status": "supported",
+      "detail": "Found on PATH (version osv-scanner version: 2.7.0); availability/version check only, full scan not run."
     },
     {
       "id": "external-trivy",

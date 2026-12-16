@@ -17,6 +17,6 @@ test_valid_without_trusted_key_is_untrusted (integrations.python-verifier.test_v
 test_wrong_trusted_key_fails (integrations.python-verifier.test_verify_manifest.VerifierTests.test_wrong_trusted_key_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 1.885s
+Ran 16 tests in 1.895s
 
 OK

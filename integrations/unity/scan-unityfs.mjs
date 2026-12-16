@@ -4,10 +4,11 @@
 // Scans a directory for UnityFS AssetBundle files (*.bundle, *.ab,
 // *.assetbundle, *.unity3d, *.unityfs) or a single AssetBundle file. Parses
 // only the bounded big-endian UnityFS header and, when the blocks-info table is
-// uncompressed and the bundle is not flagged encrypted, the bounded blocks-info
-// table (block table + directory node paths) in pure Node stdlib. No data block
-// is read, decompressed, decrypted, extracted, executed or rewritten, and no
-// serialized asset content is parsed.
+// uncompressed or LZ4/LZ4HC-compressed and the bundle is not flagged encrypted,
+// the bounded blocks-info table (block table + directory node paths) in pure
+// Node stdlib. LZ4/LZ4HC blocks-info bytes are decompressed in memory with
+// strict size bounds; no data block is read, decompressed, decrypted, extracted,
+// executed or rewritten, and no serialized asset content is parsed.
 //
 // Format notes were derived from public documentation and format descriptions:
 // - Unity Manual, "AssetBundle file format reference" (Unity 6.1):
@@ -26,11 +27,13 @@
 // are unsupported and fail closed (NREA-UNITYFS-003).
 //
 // Blocks-info compression modes (flags & 0x3F): 0 none, 1 LZMA, 2 LZ4,
-// 3 LZ4HC, 4 LZHAM. Only mode 0 (uncompressed blocks-info) is parsed. When the
-// blocks-info is compressed (modes 1-4), or the archive encryption flag is set
-// or ambiguous, the header facts are reported and the blocks-info/node table is
-// reported as partial/uninspected (NREA-UNITYFS-002) -- never as clean. No
-// LZ4/LZMA decompression or decryption is attempted.
+// 3 LZ4HC, 4 LZHAM. Modes 0, 2 and 3 are parsed (LZ4/LZ4HC blocks-info is
+// decompressed in memory within the declared uncompressed size and
+// maxBlocksInfoBytes bound); modes 1/4 (LZMA/LZHAM), malformed LZ4 streams, or
+// an encrypted/ambiguous archive flag leave the blocks-info/node table
+// partial/uninspected (NREA-UNITYFS-002) -- never clean. No LZMA/LZHAM
+// decompression or any decryption is attempted, and data blocks are never
+// read or decompressed.
 //
 // Usage:
 //   node integrations/unity/scan-unityfs.mjs <dir|bundle-file> [options]
@@ -184,6 +187,100 @@ export function usesNewArchiveFlags(versionString) {
 
 function align16(value) {
   return Math.ceil(value / 16) * 16;
+}
+
+// Bounded pure-JS LZ4 block decoder used only for UnityFS blocks-info bytes.
+// Output is capped at the header-declared uncompressedBlocksInfoSize (already
+// checked against maxBlocksInfoBytes) and must match it exactly.
+export function lz4BlockDecompress(src, expectedSize) {
+  if (!Buffer.isBuffer(src)) {
+    throw new UnityFsFormatError("LZ4 blocks-info input must be a Buffer");
+  }
+  if (!Number.isSafeInteger(expectedSize) || expectedSize <= 0) {
+    throw new UnityFsFormatError("invalid LZ4 blocks-info uncompressed size");
+  }
+  let capacity = Math.min(expectedSize, 64 * 1024);
+  let out = Buffer.allocUnsafe(capacity);
+  let outPos = 0;
+  const ensureCapacity = (needed) => {
+    if (needed <= out.length) return;
+    let next = out.length;
+    while (next < needed) {
+      next = Math.min(expectedSize, Math.max(next * 2, needed));
+    }
+    const grown = Buffer.allocUnsafe(next);
+    out.copy(grown, 0, 0, outPos);
+    out = grown;
+  };
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    const token = src[i];
+    i += 1;
+    let literalLength = token >>> 4;
+    if (literalLength === 15) {
+      for (;;) {
+        if (i >= n) {
+          throw new UnityFsFormatError("LZ4 blocks-info stream truncated in literal length");
+        }
+        const extra = src[i];
+        i += 1;
+        literalLength += extra;
+        if (!Number.isSafeInteger(literalLength) || literalLength > expectedSize) {
+          throw new UnityFsFormatError("LZ4 blocks-info literal length exceeds declared uncompressed size");
+        }
+        if (extra !== 255) break;
+      }
+    }
+    if (i + literalLength > n) {
+      throw new UnityFsFormatError("LZ4 blocks-info literal exceeds compressed input bounds");
+    }
+    if (outPos + literalLength > expectedSize) {
+      throw new UnityFsFormatError("LZ4 blocks-info output exceeds declared uncompressed size");
+    }
+    ensureCapacity(outPos + literalLength);
+    src.copy(out, outPos, i, i + literalLength);
+    i += literalLength;
+    outPos += literalLength;
+    if (i >= n) break;
+    if (i + 2 > n) {
+      throw new UnityFsFormatError("LZ4 blocks-info stream truncated in match offset");
+    }
+    const offset = src[i] | (src[i + 1] << 8);
+    i += 2;
+    if (offset === 0 || offset > outPos) {
+      throw new UnityFsFormatError("LZ4 blocks-info stream has invalid match offset");
+    }
+    let matchLength = (token & 0x0f) + 4;
+    if ((token & 0x0f) === 15) {
+      for (;;) {
+        if (i >= n) {
+          throw new UnityFsFormatError("LZ4 blocks-info stream truncated in match length");
+        }
+        const extra = src[i];
+        i += 1;
+        matchLength += extra;
+        if (!Number.isSafeInteger(matchLength) || matchLength > expectedSize) {
+          throw new UnityFsFormatError("LZ4 blocks-info match length exceeds declared uncompressed size");
+        }
+        if (extra !== 255) break;
+      }
+    }
+    if (outPos + matchLength > expectedSize) {
+      throw new UnityFsFormatError("LZ4 blocks-info output exceeds declared uncompressed size");
+    }
+    ensureCapacity(outPos + matchLength);
+    for (let j = 0; j < matchLength; j += 1) {
+      out[outPos] = out[outPos - offset];
+      outPos += 1;
+    }
+  }
+  if (outPos !== expectedSize) {
+    throw new UnityFsFormatError(
+      `LZ4 blocks-info stream decompressed to ${outPos} bytes, expected ${expectedSize}`
+    );
+  }
+  return out.subarray(0, outPos);
 }
 
 class Cursor {
@@ -448,7 +545,13 @@ export function readUnityFsHeader(filePath, options = {}) {
       );
     }
 
-    const flags = decodeArchiveFlags(flagsRaw, unityVersion);
+    const versionTuple = parseUnityVersion(unityVersion);
+    const revisionTuple = parseUnityVersion(unityRevision);
+    // Real Unity 6 bundles keep the legacy header unity_version "5.x.x" and
+    // put the actual editor version in unity_revision; fall back to revision
+    // for archive-flag semantics when unity_version is not numeric.
+    const flagsVersion = versionTuple !== null ? unityVersion : unityRevision;
+    const flags = decodeArchiveFlags(flagsRaw, flagsVersion);
     if (flags.compressionCode > 4) {
       throw new UnityFsFormatError(`unsupported UnityFS compression type ${flags.compressionCode}`);
     }
@@ -472,8 +575,10 @@ export function readUnityFsHeader(filePath, options = {}) {
       );
     }
 
-    const versionTuple = parseUnityVersion(unityVersion);
-    const headerAligned = formatVersion >= 7 || (versionTuple !== null && compareVersion(versionTuple, [2019, 4, 15]) >= 0);
+    const headerVersionTuple = versionTuple ?? revisionTuple;
+    const headerAligned =
+      formatVersion >= 7 ||
+      (headerVersionTuple !== null && compareVersion(headerVersionTuple, [2019, 4, 15]) >= 0);
     const alignedHeaderEnd = headerAligned ? align16(headerEnd) : headerEnd;
     if (alignedHeaderEnd > declaredBundleSize) {
       throw new UnityFsFormatError("aligned header extends beyond declared bundle size");
@@ -541,11 +646,7 @@ export function readUnityFsHeader(filePath, options = {}) {
       suspicious_uncompressed_size: false
     };
 
-    const readable = flags.compressionCode === 0 && flags.encryptionStatus === "unencrypted";
-    if (!readable) {
-      if (flags.compressionCode !== 0) base.limited_reasons.push("blocks-info-compressed");
-      if (flags.encryptionStatus === "encrypted") base.limited_reasons.push("bundle-encrypted");
-      if (flags.encryptionStatus === "unknown") base.limited_reasons.push("encryption-status-unknown");
+    const finalizePartial = () => {
       if (flags.blocksInfoAtEnd) {
         base.data_area_start = alignedHeaderEnd;
       } else {
@@ -557,12 +658,34 @@ export function readUnityFsHeader(filePath, options = {}) {
         throw new UnityFsFormatError("data area starts beyond declared bundle size");
       }
       return base;
+    };
+
+    const lz4BlocksInfo = flags.compressionCode === 2 || flags.compressionCode === 3;
+    const readable =
+      flags.encryptionStatus === "unencrypted" && (flags.compressionCode === 0 || lz4BlocksInfo);
+    if (!readable) {
+      if (flags.compressionCode !== 0) base.limited_reasons.push("blocks-info-compressed");
+      if (flags.encryptionStatus === "encrypted") base.limited_reasons.push("bundle-encrypted");
+      if (flags.encryptionStatus === "unknown") base.limited_reasons.push("encryption-status-unknown");
+      return finalizePartial();
     }
 
-    if (compressedBlocksInfoSize !== uncompressedBlocksInfoSize) {
-      throw new UnityFsFormatError("uncompressed blocks info declares mismatched compressed/uncompressed sizes");
+    let blocksInfoBuf;
+    if (lz4BlocksInfo) {
+      const compressedBuf = readExact(fd, blocksInfoOffset, compressedBlocksInfoSize);
+      try {
+        blocksInfoBuf = lz4BlockDecompress(compressedBuf, uncompressedBlocksInfoSize);
+      } catch (err) {
+        if (!(err instanceof UnityFsFormatError)) throw err;
+        base.limited_reasons.push("blocks-info-decompression-failed");
+        return finalizePartial();
+      }
+    } else {
+      if (compressedBlocksInfoSize !== uncompressedBlocksInfoSize) {
+        throw new UnityFsFormatError("uncompressed blocks info declares mismatched compressed/uncompressed sizes");
+      }
+      blocksInfoBuf = readExact(fd, blocksInfoOffset, compressedBlocksInfoSize);
     }
-    const blocksInfoBuf = readExact(fd, blocksInfoOffset, compressedBlocksInfoSize);
     const parsed = parseBlocksInfo(blocksInfoBuf, limits);
     let dataStart = flags.blocksInfoAtEnd ? alignedHeaderEnd : blocksInfoOffset + compressedBlocksInfoSize;
     if (flags.blockInfoNeedPaddingAtStart) dataStart = align16(dataStart);
@@ -812,18 +935,22 @@ async function scanBundle(bundle, limits) {
       : "(none)";
 
   if (record.complete) {
+    const compressionNote =
+      record.compression === "none"
+        ? "blocks-info compression none"
+        : `blocks-info compression ${record.compression} (decompressed in memory for metadata parsing only)`;
     findings.push(
       makeFinding(
         "NREA-UNITYFS-001",
         "medium",
-        "Uncompressed, unencrypted UnityFS AssetBundle",
+        "Unencrypted UnityFS AssetBundle metadata is readable",
         "bundle-exposure",
         bundle.label,
         `UnityFS format ${record.format_version} (Unity ${record.unity_version}, revision ${record.unity_revision}) ` +
           `declares ${record.block_count} block(s), ${record.node_count} node(s), ${record.declared_bundle_size} declared bytes ` +
           `(${record.blocks_total_uncompressed} uncompressed data bytes, ${record.blocks_total_compressed} stored bytes); ` +
-          `compression none and no encryption flag, so node paths and asset data are readable without a key. ` +
-          `Node path sample (sanitized): ${nodeSample}. Data contents were not read or extracted.`,
+          `${compressionNote}, encryption status ${record.encryption_status}, so blocks-info metadata and node paths are readable without a key. ` +
+          `Node path sample (sanitized): ${nodeSample}. Data blocks were not read, decompressed, decrypted or extracted.`,
         "Treat every shipped AssetBundle as client-visible: ship only client-safe assets, keep authoritative logic and secrets on a server you control, and do not rely on AssetBundle compression or encryption as DRM."
       )
     );
@@ -841,12 +968,12 @@ async function scanBundle(bundle, limits) {
           `declares blocks-info compression ${compressionLabel} and encryption status ${record.encryption_status} ` +
           `(blocks-info ${record.compressed_blocks_info_size} stored / ${record.uncompressed_blocks_info_size} uncompressed bytes, ` +
           `bundle ${record.declared_bundle_size} bytes); limited reasons: ${reasonLabels}. ` +
-          `The blocks-info/node table was not decompressed or decrypted and data blocks were not inspected.`,
+          `The blocks-info/node table was not parsed (unsupported compression, failed decompression, or encryption/unknown status) and data blocks were not inspected.`,
         "Informational: AssetBundle compression and bundle encryption are not DRM; client keys and decoders are extractable. Keep authoritative logic and secrets server-side and ship only client-safe assets."
       )
     );
     notes.push(
-      `bundle ${bundle.label}: blocks-info/node table was not inspected (${reasonLabels}); header facts only`
+      `bundle ${bundle.label}: blocks-info/node table was not parsed (${reasonLabels}); header facts only`
     );
   }
 

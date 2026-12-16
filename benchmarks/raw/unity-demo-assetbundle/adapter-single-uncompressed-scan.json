@@ -4,7 +4,7 @@
     "name": "nrea-unity-assetbundle-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T18:36:55Z",
+  "generated_utc": "2026-12-16T20:43:06Z",
   "experimental": true,
   "root_label": "pricing-uncompressed.bundle",
   "target_kind": "assetbundle-file",
@@ -78,12 +78,12 @@
     {
       "id": "NREA-UNITYFS-001:pricing-uncompressed.bundle",
       "rule_id": "NREA-UNITYFS-001",
-      "title": "Uncompressed, unencrypted UnityFS AssetBundle",
+      "title": "Unencrypted UnityFS AssetBundle metadata is readable",
       "severity": "medium",
       "category": "bundle-exposure",
       "path": "pricing-uncompressed.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 7 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares 1 block(s), 3 node(s), 373 declared bytes (136 uncompressed data bytes, 136 stored bytes); compression none and no encryption flag, so node paths and asset data are readable without a key. Node path sample (sanitized): assets/pricing.bundle, CAB-3f9a1c7d2e8b4a60, assets/pricing.resS. Data contents were not read or extracted.",
+      "evidence": "UnityFS format 7 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares 1 block(s), 3 node(s), 373 declared bytes (136 uncompressed data bytes, 136 stored bytes); blocks-info compression none, encryption status unencrypted, so blocks-info metadata and node paths are readable without a key. Node path sample (sanitized): assets/pricing.bundle, CAB-3f9a1c7d2e8b4a60, assets/pricing.resS. Data blocks were not read, decompressed, decrypted or extracted.",
       "remediation": "Treat every shipped AssetBundle as client-visible: ship only client-safe assets, keep authoritative logic and secrets on a server you control, and do not rely on AssetBundle compression or encryption as DRM."
     }
   ],

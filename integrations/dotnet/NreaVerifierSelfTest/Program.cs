@@ -676,20 +676,29 @@ namespace NreaVerifierSelfTest
                 }
             }
             Check(
-                Redact("access to /root/secret failed") == "access to <path> failed",
-                "POSIX /root path must be redacted: " + Redact("access to /root/secret failed"));
+                Redact("access to '/root/secret' failed") == "access to '<path>' failed",
+                "POSIX /root path must be redacted: " + Redact("access to '/root/secret' failed"));
             Check(
-                Redact("access to /srv/data/secret failed") == "access to <path> failed",
-                "POSIX /srv path must be redacted: " + Redact("access to /srv/data/secret failed"));
+                Redact("access to '/srv/data/secret' failed") == "access to '<path>' failed",
+                "POSIX /srv path must be redacted: " + Redact("access to '/srv/data/secret' failed"));
             Check(
-                Redact("access to /home/user/secret failed") == "access to <path> failed",
-                "POSIX /home path must be redacted: " + Redact("access to /home/user/secret failed"));
+                Redact("access to '/home/user/secret' failed") == "access to '<path>' failed",
+                "POSIX /home path must be redacted: " + Redact("access to '/home/user/secret' failed"));
             Check(
                 Redact(@"C:\work\secret") == "<path>",
                 "Windows drive path must be redacted");
             Check(
                 Redact(@"\\server\share\file") == "<path>",
                 "UNC path must be redacted");
+            Check(
+                Redact("access to '/Users/First Last/secret' failed") == "access to '<path>' failed",
+                "POSIX path with spaces must be redacted through whitespace: " + Redact("access to '/Users/First Last/secret' failed"));
+            Check(
+                Redact("'/home/Test User/my file.txt'") == "'<path>'",
+                "POSIX path with spaces must be fully redacted: " + Redact("'/home/Test User/my file.txt'"));
+            Check(
+                Redact(@"'\\server\My Share\file'") == "'<path>'",
+                "UNC path with spaces must be fully redacted: " + Redact(@"'\\server\My Share\file'"));
             Check(
                 Redact("manifest exceeds size limit (16 bytes)") == "manifest exceeds size limit (16 bytes)",
                 "controlled non-path messages must be preserved");

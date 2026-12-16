@@ -29,9 +29,8 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $evidenceName = "unity-assetbundle-real"
-$rawDir = Join-Path $root "benchmarks\raw\$evidenceName"
-if (Test-Path -LiteralPath $rawDir) { Remove-Item -LiteralPath $rawDir -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $rawDir | Out-Null
+$finalRawDir = Join-Path $root "benchmarks\raw\$evidenceName"
+$rawDir = $null
 $tempRoot = $null
 $tempProject = $null
 $tempBase = [System.IO.Path]::GetTempPath()
@@ -285,7 +284,8 @@ $tempRoot = Join-Path $tempBase ("nrea-assetbundle-real-" + [guid]::NewGuid().To
 $tempProject = Join-Path $tempRoot "project"
 $logDir = Join-Path $tempRoot "logs"
 $outDir = Join-Path $tempRoot "bundles"
-New-Item -ItemType Directory -Force -Path $tempProject, $logDir, $outDir | Out-Null
+$rawDir = Join-Path $tempRoot "evidence"
+New-Item -ItemType Directory -Force -Path $tempProject, $logDir, $outDir, $rawDir | Out-Null
 $generatedUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $expectedBundles = @("nrea-demo-uncompressed.bundle", "nrea-demo-default.bundle", "nrea-demo-lz4.bundle")
 
@@ -408,12 +408,11 @@ try {
     # 3. Run the UnityFS adapter on the real bundle directory + single bundles
     # -----------------------------------------------------------------------
     Write-Host "== adapter scan: real AssetBundle directory =="
-    $dirJsonRel = "benchmarks/raw/$evidenceName/adapter-real-dir-scan.json"
     $dirJson = Join-Path $rawDir "adapter-real-dir-scan.json"
     $dirExit = Invoke-Capture -FilePath "node" -Arguments @(
         "integrations/unity/scan-unityfs.mjs",
         $outDir,
-        "--json", $dirJsonRel,
+        "--json", $dirJson,
         "--fail-on", "high"
     ) -OutFile (Join-Path $rawDir "adapter-real-dir-scan-output.txt") -AllowedExitCodes @(0)
 
@@ -424,12 +423,11 @@ try {
         @{ key = "lz4"; file = "nrea-demo-lz4.bundle" }
     )) {
         Write-Host "== adapter scan: single real bundle ($($variant.key)) =="
-        $rel = "benchmarks/raw/$evidenceName/adapter-real-single-$($variant.key)-scan.json"
         $json = Join-Path $rawDir "adapter-real-single-$($variant.key)-scan.json"
         $exit = Invoke-Capture -FilePath "node" -Arguments @(
             "integrations/unity/scan-unityfs.mjs",
             (Join-Path $outDir $variant.file),
-            "--json", $rel,
+            "--json", $json,
             "--fail-on", "high"
         ) -OutFile (Join-Path $rawDir "adapter-real-single-$($variant.key)-scan-output.txt") -AllowedExitCodes @(0)
         $report = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
@@ -438,6 +436,17 @@ try {
         }
         if (@($report.bundles).Count -ne 1) { throw "single bundle scan $($variant.key) returned $(@($report.bundles).Count) bundle records" }
         $record = @($report.bundles)[0]
+        $singleRuleCounts = Get-RuleCounts $report
+        $singleRuleKeys = (@($singleRuleCounts.Keys | Sort-Object) -join ',')
+        if ($record.complete) {
+            if ($singleRuleKeys -ne 'NREA-UNITYFS-001' -or $report.summary.medium -ne 1 -or $report.summary.high -ne 0 -or $report.summary.critical -ne 0) {
+                throw "unexpected finding rule/severity set in complete single bundle scan $($variant.key): $($report.summary | ConvertTo-Json -Compress) rules=$singleRuleKeys"
+            }
+        } else {
+            if ($singleRuleKeys -ne 'NREA-UNITYFS-002' -or $report.summary.info -ne 1 -or $report.summary.high -ne 0 -or $report.summary.critical -ne 0) {
+                throw "unexpected finding rule/severity set in partial single bundle scan $($variant.key): $($report.summary | ConvertTo-Json -Compress) rules=$singleRuleKeys"
+            }
+        }
         $expected = $builtBundles | Where-Object { $_.file -eq $variant.file }
         if ($record.sha256 -ne $expected.sha256) { throw "single bundle scan $($variant.key) sha256 mismatch" }
         $singleScans[$variant.key] = Get-BundleSummary -Bundle $record -Report $report -ExitCode $exit -FailOn "high"
@@ -474,26 +483,43 @@ try {
     $partialCount = @($dirReport.bundles | Where-Object { -not $_.complete }).Count
     $ruleCounts = Get-RuleCounts $dirReport
     $ruleSummary = (@($ruleCounts.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" } | Sort-Object) -join ", ")
+    $ruleKeys = (@($ruleCounts.Keys | Sort-Object) -join ',')
+    $allComplete = $completeCount -eq @($dirReport.bundles).Count
+    $allPartial = $completeCount -eq 0
+    if (-not ($allComplete -or $allPartial)) {
+        throw "mixed complete/partial real bundle results are not expected for this fixture: complete=$completeCount partial=$partialCount"
+    }
+    if ($allComplete) {
+        if ($ruleKeys -ne 'NREA-UNITYFS-001' -or [int]$ruleCounts['NREA-UNITYFS-001'] -ne $completeCount -or $dirReport.summary.medium -ne $completeCount -or $dirReport.summary.high -ne 0 -or $dirReport.summary.critical -ne 0 -or $dirReport.summary.low -ne 0 -or $dirReport.summary.info -ne 0) {
+            throw "unexpected finding rule/severity set for complete real bundles: $ruleSummary summary=$($dirReport.summary | ConvertTo-Json -Compress)"
+        }
+    } else {
+        if ($ruleKeys -ne 'NREA-UNITYFS-002' -or [int]$ruleCounts['NREA-UNITYFS-002'] -ne $partialCount -or $dirReport.summary.info -ne $partialCount -or $dirReport.summary.high -ne 0 -or $dirReport.summary.critical -ne 0 -or $dirReport.summary.medium -ne 0 -or $dirReport.summary.low -ne 0) {
+            throw "unexpected finding rule/severity set for partial real bundles: $ruleSummary summary=$($dirReport.summary | ConvertTo-Json -Compress)"
+        }
+    }
     $bundleFacts = @($dirReport.bundles | ForEach-Object {
         "$($_.path): complete=$($_.complete), limited_reasons=[$(@($_.limited_reasons) -join ', ')], block_count=$($_.block_count), node_count=$($_.node_count)"
     }) -join "; "
     $headerSummary = "All three real bundles declare UnityFS format $($firstRecord.format_version), header unity_version '$($firstRecord.unity_version)', header unity_revision '$($firstRecord.unity_revision)', flags_raw $($firstRecord.flags_raw) (0x$('{0:X}' -f [int]$firstRecord.flags_raw)) and blocks-info compression $($firstRecord.compression) (code $($firstRecord.compression_code))"
-    if ($partialCount -eq @($dirReport.bundles).Count -and $completeCount -eq 0) {
+    if ($allPartial) {
         $status = "real-build-validated-header-facts-only-partial"
-        $note = "Real Unity $unityVersion BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). $headerSummary. The adapter reports every real bundle as partial/uninspected (findings: $ruleSummary; exit 0 at --fail-on high) with header facts only. No block count, node count, node paths or data-block metadata was parsed for any real bundle ($bundleFacts), and no decompression, decryption, extraction, rewriting or serialized asset parsing was performed."
-    } elseif ($completeCount -eq @($dirReport.bundles).Count) {
-        $status = "real-build-validated-complete-metadata"
-        $note = "Real Unity $unityVersion BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). $headerSummary. The adapter parsed all three real bundles completely (findings: $ruleSummary; exit 0 at --fail-on high). Bundle facts: $bundleFacts. No decompression, decryption, extraction, rewriting or serialized asset parsing was performed."
+        $parsedFieldRecords = @($dirReport.bundles | Where-Object { $null -ne $_.block_count -or $null -ne $_.node_count -or @($_.node_paths).Count -gt 0 }).Count
+        if ($parsedFieldRecords -eq 0) {
+            $note = "Real Unity $unityVersion BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). $headerSummary. The adapter reports every real bundle as partial/uninspected (findings: $ruleSummary; exit 0 at --fail-on high) with header facts only. No block count, node count, node paths or data-block metadata was parsed for any real bundle ($bundleFacts); no data-block decompression, decryption, extraction, rewriting or serialized asset parsing was performed."
+        } else {
+            $note = "Real Unity $unityVersion BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). $headerSummary. The adapter reports every real bundle as partial/uninspected (findings: $ruleSummary; exit 0 at --fail-on high). Partial bundle records reported metadata fields ($bundleFacts); no data-block decompression, decryption, extraction, rewriting or serialized asset parsing was performed."
+        }
     } else {
-        $status = "real-build-observed-mixed-metadata"
-        $note = "Real Unity $unityVersion BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). $headerSummary. Adapter results were mixed: $completeCount complete and $partialCount partial/uninspected (findings: $ruleSummary; exit 0 at --fail-on high). Bundle facts: $bundleFacts. No decompression, decryption, extraction, rewriting or serialized asset parsing was performed."
+        $status = "real-build-validated-complete-metadata"
+        $note = "Real Unity $unityVersion BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). $headerSummary. The adapter parsed all three real bundles completely (findings: $ruleSummary; exit 0 at --fail-on high). Bundle facts: $bundleFacts. Only bounded in-memory LZ4/LZ4HC blocks-info decompression was performed; no data-block decompression, decryption, extraction, rewriting or serialized asset parsing was performed."
     }
     $uncompressedRecord = @($dirReport.bundles | Where-Object { $_.path -eq "nrea-demo-uncompressed.bundle" })[0]
     $uncompressedComplete = [bool]$uncompressedRecord.complete
     $obsNote = if ($completeCount -eq 0) {
         "Real Unity $unityVersion bundles store header unity_version '$($firstRecord.unity_version)' with the editor version in unity_revision '$($firstRecord.unity_revision)' and declare blocks-info compression $($firstRecord.compression) (flags 0x$('{0:X}' -f [int]$firstRecord.flags_raw)) even for UncompressedAssetBundle; the adapter parses only header facts and reports partial/uninspected (no blocks/nodes parsed)."
     } else {
-        "Real Unity $unityVersion bundles store header unity_version '$($firstRecord.unity_version)' with the editor version in unity_revision '$($firstRecord.unity_revision)' and declare blocks-info compression $($firstRecord.compression) (flags 0x$('{0:X}' -f [int]$firstRecord.flags_raw)); adapter complete bundles: $completeCount of $($dirReport.bundles.Count)."
+        "Real Unity $unityVersion bundles store header unity_version '$($firstRecord.unity_version)' with the editor version in unity_revision '$($firstRecord.unity_revision)' and declare blocks-info compression $($firstRecord.compression) (flags 0x$('{0:X}' -f [int]$firstRecord.flags_raw)); adapter complete bundles: $completeCount of $($dirReport.bundles.Count). Bounded in-memory LZ4/LZ4HC blocks-info decompression was used for metadata parsing only; data blocks were never read, decompressed, decrypted or extracted."
     }
 
     $summary = [ordered]@{
@@ -554,6 +580,35 @@ try {
         $state = if ($s.complete) { "complete" } else { "partial (" + (@($s.limited_reasons) -join ", ") + ")" }
         Write-Host "adapter single ${key}: format=$($s.format_version) compression=$($s.compression) flags=0x$('{0:X}' -f [int]$s.flags_raw) $state; findings=$($s.findings_total), exit $($s.gate.exit_code)"
     }
+    # -----------------------------------------------------------------------
+    # 4. Evidence path hygiene on staged evidence, then publish final rawDir
+    # -----------------------------------------------------------------------
+    $userPathPattern = '(?i)C:[\\/]+Users[\\/]+(?!Public\b)[A-Za-z0-9._-]+[\\/]'
+    $anyDrivePath = '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]'
+    $uncPathPattern = '(?i)(?<![A-Za-z0-9_>])(?:\\\\[A-Za-z0-9._-]+\\|\\\\\\\\[A-Za-z0-9._-]+\\\\)'
+    $emailPattern = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+    $evidenceFiles = @(Get-ChildItem -LiteralPath $rawDir -File | Sort-Object Name)
+    $badFiles = @()
+    foreach ($file in $evidenceFiles) {
+        $content = Get-Content -Raw -LiteralPath $file.FullName
+        if ($content -match $userPathPattern) { $badFiles += "$($file.Name) (user path)" }
+        if ($content -match $anyDrivePath) { $badFiles += "$($file.Name) (drive path)" }
+        if ($content -match $uncPathPattern) { $badFiles += "$($file.Name) (UNC path)" }
+        if ($content -match $emailPattern) { $badFiles += "$($file.Name) (email)" }
+        if ($tempRoot -and $content.Contains($tempRoot)) { $badFiles += "$($file.Name) (temp path)" }
+        if ($content.Contains($root)) { $badFiles += "$($file.Name) (repo path)" }
+        if ($content -match 'nrea-assetbundle-real-[0-9a-f]{8,}') { $badFiles += "$($file.Name) (temp folder name)" }
+        if ([regex]::Matches($content, [regex]::Escape("<TEMP>")).Count -gt 20) { $badFiles += "$($file.Name) (garbled temp scrub)" }
+    }
+    if ($badFiles.Count -gt 0) {
+        throw "evidence contains local absolute/temp/repo paths (staged evidence not published): $($badFiles -join ', ')"
+    }
+    if (Test-Path -LiteralPath $finalRawDir) { Remove-Item -LiteralPath $finalRawDir -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $finalRawDir | Out-Null
+    foreach ($file in $evidenceFiles) {
+        Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $finalRawDir $file.Name) -Force
+    }
+    Write-Host "no absolute/temp/repo/user/UNC/email paths in evidence ($($evidenceFiles.Count) files)"
 } finally {
     Remove-Item Env:\NREA_BUNDLE_OUTPUT -ErrorAction SilentlyContinue
     if ($env:NREA_UNITY_KEEP_TEMP -eq "1") {
@@ -568,36 +623,10 @@ try {
         }
     }
 }
-
-# ---------------------------------------------------------------------------
-# 4. Evidence path hygiene (no absolute/user/temp/repo paths)
-# ---------------------------------------------------------------------------
-$userPathPattern = '(?i)C:[\\/]+Users[\\/]+(?!Public\b)[A-Za-z0-9._-]+[\\/]'
-$anyDrivePath = '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]'
-$uncPathPattern = '(?i)(?<![A-Za-z0-9_>])(?:\\\\[A-Za-z0-9._-]+\\|\\\\\\\\[A-Za-z0-9._-]+\\\\)'
-$emailPattern = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-$evidenceFiles = @(Get-ChildItem -LiteralPath $rawDir -File | Sort-Object Name)
-$badFiles = @()
-foreach ($file in $evidenceFiles) {
-    $content = Get-Content -Raw -LiteralPath $file.FullName
-    if ($content -match $userPathPattern) { $badFiles += "$($file.Name) (user path)" }
-    if ($content -match $anyDrivePath) { $badFiles += "$($file.Name) (drive path)" }
-    if ($content -match $uncPathPattern) { $badFiles += "$($file.Name) (UNC path)" }
-    if ($content -match $emailPattern) { $badFiles += "$($file.Name) (email)" }
-    if ($tempRoot -and $content.Contains($tempRoot)) { $badFiles += "$($file.Name) (temp path)" }
-    if ($content.Contains($root)) { $badFiles += "$($file.Name) (repo path)" }
-    if ($content -match 'nrea-assetbundle-real-[0-9a-f]{8,}') { $badFiles += "$($file.Name) (temp folder name)" }
-    if ([regex]::Matches($content, [regex]::Escape("<TEMP>")).Count -gt 20) { $badFiles += "$($file.Name) (garbled temp scrub)" }
-}
-if ($badFiles.Count -gt 0) {
-    Remove-Item -LiteralPath $rawDir -Recurse -Force -ErrorAction SilentlyContinue
-    throw "evidence contains local absolute/temp/repo paths (removed staged raw evidence): $($badFiles -join ', ')"
-}
 if ($cleanupFailure) {
     throw "real AssetBundle e2e could not remove its temporary folder: $cleanupFailure"
 }
 if ($env:NREA_UNITY_KEEP_TEMP -ne "1" -and $tempRoot -and (Test-Path -LiteralPath $tempRoot)) {
     throw "real AssetBundle e2e left its temporary directory behind: $(Split-Path -Leaf $tempRoot)"
 }
-Write-Host "no absolute/temp/repo/user/UNC/email paths in evidence ($($evidenceFiles.Count) files)"
 Write-Host "== unity assetbundle real build adapter e2e done =="

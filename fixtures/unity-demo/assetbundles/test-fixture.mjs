@@ -79,12 +79,12 @@ test("format 8 at-end bundle parses completely across multiple blocks", () => {
   assert.equal(parsed.unsafe_node_count, 0);
 });
 
-test("LZ4 and LZMA flagged variants are partial/uninspected, not clean", () => {
+test("synthetic LZ4-placeholder and LZMA variants are partial/uninspected, not clean", () => {
   const lz4 = readUnityFsHeader(fixturePath("lz4-compressed-info.bundle"));
   assert.equal(lz4.compression, "lz4");
   assert.equal(lz4.blocks_info_readable, false);
   assert.equal(lz4.complete, false);
-  assert.deepEqual(lz4.limited_reasons, ["blocks-info-compressed"]);
+  assert.deepEqual(lz4.limited_reasons, ["blocks-info-decompression-failed"]);
   assert.equal(lz4.node_count, null);
   assert.deepEqual(lz4.node_paths, []);
 

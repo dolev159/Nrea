@@ -158,3 +158,29 @@
   7,541,484 out, 71/76 tagged commits); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (docs/site polish, final submission artifacts, more real-toolchain validation where installed).
+
+## 2026-12-16 20:45 UTC — cycle 17 (branch feat/protection-cycle17)
+- Baseline: main `51b1c84` (cycle 16 merge).
+- Implemented bounded pure-JS LZ4 block decoder in `integrations/unity/scan-unityfs.mjs` for
+  LZ4/LZ4HC blocks-info (modes 2/3), output capped at header uncompressed size/16 MiB; malformed
+  stream -> partial/uninspected `blocks-info-decompression-failed`; LZMA/LZHAM/encrypted/unknown
+  remain partial; data blocks never read/decompressed/decrypted. Unity 6 `unity_version: "5.x.x"`
+  falls back to numeric `unity_revision` for archive-flag semantics (real flags 0x243 ->
+  unencrypted). `NREA-UNITYFS-001` wording + planner mappings updated.
+- Real Unity 6000.6.11f1 AssetBundle validation: 3/3 real bundles parsed completely via bounded
+  LZ4HC blocks-info decompression (output 121/121/161 B; blocks 1/1/5; 2 nodes each
+  `BuildPlayer-Demo.sharedAssets`, `BuildPlayer-Demo`), 3 `NREA-UNITYFS-001` medium findings,
+  exit 0 at high; synthetic placeholder LZ4 fixtures remain partial; adapter tests 20 + fixture
+  tests 7; docs/evidence refreshed.
+- Security review round 15 (`docs/security-review-round15.md`): no High/Medium/Critical; R15-1..R15-4
+  fixed: config profile scoped to profile commands/plan, explicit --config validated for every
+  command, strict lowercase/non-null config fields, symlink_metadata auto-discovery, trust-boundary
+  CI docs; .NET whitespace path redaction + self-test 22 pass/1 skip (SDK matrix PASS at
+  20:50:09Z); AssetBundle + IL2CPP real e2e scripts stage evidence under tempRoot and publish
+  only after hygiene, dynamic partial note + rule/severity assertions; both scripts rerun exit 0
+  (10/7 clean files; walls 15.2 s / 53.897 s).
+- Full verify-all PASS (41 steps: 40 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 17 committed at `e39a463`; evidence refreshed at 20:53 UTC (117 sessions, 29,405,101 in /
+  7,690,788 out, 74/79 tagged commits); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (docs/site polish, final submission artifacts).

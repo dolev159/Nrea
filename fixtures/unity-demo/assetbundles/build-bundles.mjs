@@ -64,6 +64,25 @@ function versionAtLeast(a, b) {
   return true;
 }
 
+function lz4LiteralOnly(data) {
+  // Valid LZ4 block containing one literal-only sequence (no matches).
+  const parts = [];
+  if (data.length < 15) {
+    parts.push(Buffer.from([data.length << 4]));
+  } else {
+    let remaining = data.length - 15;
+    const ext = [0xf0];
+    while (remaining >= 255) {
+      ext.push(255);
+      remaining -= 255;
+    }
+    ext.push(remaining);
+    parts.push(Buffer.from(ext));
+  }
+  parts.push(data);
+  return Buffer.concat(parts);
+}
+
 function buildBlocksInfo(blocks, nodes) {
   const parts = [Buffer.alloc(16, 0), u32(blocks.length)];
   for (const block of blocks) {
@@ -119,6 +138,11 @@ export function buildUnityFsBundle(options = {}) {
   let storedBlocksInfo;
   if (options.blocksInfoStored) {
     storedBlocksInfo = Buffer.from(options.blocksInfoStored);
+  } else if (options.lz4LiteralBlocksInfo) {
+    if (compressionCode !== 2 && compressionCode !== 3) {
+      throw new Error("lz4LiteralBlocksInfo requires compressionCode 2 or 3");
+    }
+    storedBlocksInfo = lz4LiteralOnly(blocksInfoReal);
   } else if (compressionCode !== 0 || encrypt) {
     storedBlocksInfo = Buffer.from(
       `SYNTHETIC_UNITYFS_BLOCKS_INFO_PLACEHOLDER_${encrypt ? "ENCRYPTED" : `COMPRESSION_${compressionCode}`}`,

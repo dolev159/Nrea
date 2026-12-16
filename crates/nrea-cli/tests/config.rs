@@ -261,6 +261,45 @@ fn config_profile_applies_to_plan_with_cli_override() {
 }
 
 #[test]
+fn config_profile_does_not_change_policy_file_only_commands() {
+    let t = TempDir::new("policy-only");
+    let rel = t.path.join("release");
+    fs::create_dir_all(&rel).unwrap();
+    fs::write(rel.join("data.txt"), "plain data\n").unwrap();
+    let protected = t.path.join("protected");
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        protected.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+
+    let cfg = t.path.join("nrea.config.json");
+    fs::write(&cfg, r#"{"schema_version":"1.0","profile":"hardened"}"#).unwrap();
+    let out = run_in(&t.path, &["verify", protected.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+
+    // A config policy file still applies to verify.
+    let hardened = t.path.join("hardened.policy.json");
+    fs::write(
+        &hardened,
+        format!(
+            "{}\n",
+            Policy::for_profile(Profile::Hardened).to_pretty_json()
+        ),
+    )
+    .unwrap();
+    fs::write(
+        &cfg,
+        r#"{"schema_version":"1.0","policy":"hardened.policy.json"}"#,
+    )
+    .unwrap();
+    let out = run_in(&t.path, &["verify", protected.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+}
+
+#[test]
 fn invalid_or_oversized_config_fails_closed() {
     let t = TempDir::new("invalid");
     let rel = t.path.join("release");
@@ -273,6 +312,9 @@ fn invalid_or_oversized_config_fails_closed() {
         r#"{"schema_version":"1.0","profile":"custom"}"#,
         r#"{"schema_version":"1.0","fail_on":"severe"}"#,
         r#"{"schema_version":"1.0","policy":""}"#,
+        r#"{"schema_version":"1.0","profile":null}"#,
+        r#"{"schema_version":"1.0","profile":" Hardened "}"#,
+        r#"{"schema_version":"1.0","fail_on":"HIGH"}"#,
         r#"not json"#,
     ] {
         fs::write(&cfg, body).unwrap();
@@ -331,4 +373,25 @@ fn invalid_or_oversized_config_fails_closed() {
     let out = run_in(&t.path, &["init", "--dir", init_dir.to_str().unwrap()]);
     assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
     assert!(init_dir.join("nrea.policy.json").is_file());
+
+    // An explicit --config path is validated for every command (even non-config ones).
+    let missing = t.path.join("missing.json");
+    let out = run_in(
+        &t.path,
+        &[
+            "--config",
+            missing.to_str().unwrap(),
+            "init",
+            "--dir",
+            t.path.join("never-created").to_str().unwrap(),
+        ],
+    );
+    assert_eq!(out.status.code(), Some(2));
+    assert!(stderr(&out).contains("read config"), "{}", stderr(&out));
+    let out = run_in(
+        &t.path,
+        &["--config", missing.to_str().unwrap(), "completions", "bash"],
+    );
+    assert_eq!(out.status.code(), Some(2));
+    assert!(stderr(&out).contains("read config"), "{}", stderr(&out));
 }

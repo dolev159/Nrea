@@ -2,10 +2,10 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "evidenceName":  "unity-assetbundle-real",
-    "status":  "real-build-validated-header-facts-only-partial",
-    "uncompressed_metadata_complete":  false,
-    "generated_utc":  "2026-12-16T20:35:44Z",
-    "note":  "Real Unity 6000.6.11f1 BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). All three real bundles declare UnityFS format 8, header unity_version \u00275.x.x\u0027, header unity_revision \u00276000.6.11f1\u0027, flags_raw 579 (0x243) and blocks-info compression lz4hc (code 3). The adapter reports every real bundle as partial/uninspected (findings: NREA-UNITYFS-002=3; exit 0 at --fail-on high) with header facts only. No block count, node count, node paths or data-block metadata was parsed for any real bundle (nrea-demo-default.bundle: complete=False, limited_reasons=[blocks-info-compressed, encryption-status-unknown], block_count=, node_count=; nrea-demo-lz4.bundle: complete=False, limited_reasons=[blocks-info-compressed, encryption-status-unknown], block_count=, node_count=; nrea-demo-uncompressed.bundle: complete=False, limited_reasons=[blocks-info-compressed, encryption-status-unknown], block_count=, node_count=), and no decompression, decryption, extraction, rewriting or serialized asset parsing was performed.",
+    "status":  "real-build-validated-complete-metadata",
+    "uncompressed_metadata_complete":  true,
+    "generated_utc":  "2026-12-16T20:48:33Z",
+    "note":  "Real Unity 6000.6.11f1 BuildPipeline.BuildAssetBundles build of fixtures/unity-demo (temporary copy). All three real bundles declare UnityFS format 8, header unity_version \u00275.x.x\u0027, header unity_revision \u00276000.6.11f1\u0027, flags_raw 579 (0x243) and blocks-info compression lz4hc (code 3). The adapter parsed all three real bundles completely (findings: NREA-UNITYFS-001=3; exit 0 at --fail-on high). Bundle facts: nrea-demo-default.bundle: complete=True, limited_reasons=[], block_count=1, node_count=2; nrea-demo-lz4.bundle: complete=True, limited_reasons=[], block_count=5, node_count=2; nrea-demo-uncompressed.bundle: complete=True, limited_reasons=[], block_count=1, node_count=2. Only bounded in-memory LZ4/LZ4HC blocks-info decompression was performed; no data-block decompression, decryption, extraction, rewriting or serialized asset parsing was performed.",
     "feasibility":  {
                         "unityVersion":  "6000.6.11f1",
                         "editorFound":  true
@@ -18,23 +18,22 @@
                                 "flags_hex":  "0x243",
                                 "blocks_info_compression":  "lz4hc",
                                 "blocks_info_compression_code":  3,
-                                "adapter_encryption_status":  "unknown",
+                                "adapter_encryption_status":  "unencrypted",
                                 "adapter_limited_reasons":  [
-                                                                "blocks-info-compressed",
-                                                                "encryption-status-unknown"
+
                                                             ],
-                                "parsed_block_or_node_metadata":  false,
-                                "note":  "Real Unity 6000.6.11f1 bundles store header unity_version \u00275.x.x\u0027 with the editor version in unity_revision \u00276000.6.11f1\u0027 and declare blocks-info compression lz4hc (flags 0x243) even for UncompressedAssetBundle; the adapter parses only header facts and reports partial/uninspected (no blocks/nodes parsed)."
+                                "parsed_block_or_node_metadata":  true,
+                                "note":  "Real Unity 6000.6.11f1 bundles store header unity_version \u00275.x.x\u0027 with the editor version in unity_revision \u00276000.6.11f1\u0027 and declare blocks-info compression lz4hc (flags 0x243); adapter complete bundles: 3 of 3. Bounded in-memory LZ4/LZ4HC blocks-info decompression was used for metadata parsing only; data blocks were never read, decompressed, decrypted or extracted."
                             },
     "build":  {
                   "schema":  "nrea.unity.assetbundle.real.buildlog.v1",
                   "evidenceName":  "unity-assetbundle-real",
                   "measurement":  "MEASURED",
-                  "generatedUtc":  "2026-12-16T20:35:30Z",
+                  "generatedUtc":  "2026-12-16T20:48:17Z",
                   "buildMethod":  "Nrea.DemoEditor.NreaBundleBuild.BuildAll",
                   "unityVersion":  "6000.6.11f1",
                   "unityExitCode":  0,
-                  "wallClockSeconds":  13.309,
+                  "wallClockSeconds":  15.2,
                   "buildResultOk":  true,
                   "buildResultLines":  [
                                            "[NreaBundle] Build result: Succeeded variant=uncompressed bundle=nrea-demo-uncompressed.bundle options=UncompressedAssetBundle",
@@ -116,28 +115,26 @@
                                   "bundles_found":  3,
                                   "bundles_scanned":  3,
                                   "bundles_truncated":  false,
-                                  "complete_bundles":  0,
-                                  "partial_bundles":  3,
+                                  "complete_bundles":  3,
+                                  "partial_bundles":  0,
                                   "findings_total":  3,
                                   "summary":  {
                                                   "critical":  0,
                                                   "high":  0,
-                                                  "medium":  0,
+                                                  "medium":  3,
                                                   "low":  0,
-                                                  "info":  3,
+                                                  "info":  0,
                                                   "total":  3
                                               },
                                   "findings_by_rule":  {
-                                                           "NREA-UNITYFS-002":  3
+                                                           "NREA-UNITYFS-001":  3
                                                        },
                                   "gate":  {
                                                "fail_on":  "high",
                                                "exit_code":  0
                                            },
                                   "notes":  [
-                                                "bundle nrea-demo-default.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only",
-                                                "bundle nrea-demo-lz4.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only",
-                                                "bundle nrea-demo-uncompressed.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
+
                                             ]
                               },
     "real_bundles":  [
@@ -157,28 +154,30 @@
                              "compression_code":  3,
                              "blocks_info_at_end":  false,
                              "blocks_and_directory_combined":  true,
-                             "block_info_need_padding_at_start":  false,
-                             "encryption_status":  "unknown",
-                             "encryption_flag":  null,
+                             "block_info_need_padding_at_start":  true,
+                             "encryption_status":  "unencrypted",
+                             "encryption_flag":  false,
                              "blocks_info_offset":  64,
                              "blocks_info_ratio":  1.5714285714285714,
-                             "blocks_info_readable":  false,
-                             "complete":  false,
+                             "blocks_info_readable":  true,
+                             "complete":  true,
                              "limited_reasons":  [
-                                                     "blocks-info-compressed",
-                                                     "encryption-status-unknown"
+
                                                  ],
                              "trailing_bytes":  0,
-                             "data_area_start":  141,
-                             "block_count":  null,
-                             "blocks_total_uncompressed":  null,
-                             "blocks_total_compressed":  null,
-                             "compressed_blocks":  null,
-                             "block_compression_counts":  null,
-                             "compression_ratio":  null,
-                             "node_count":  null,
+                             "data_area_start":  144,
+                             "block_count":  1,
+                             "blocks_total_uncompressed":  642876,
+                             "blocks_total_compressed":  67333,
+                             "compressed_blocks":  1,
+                             "block_compression_counts":  {
+                                                              "lzma":  1
+                                                          },
+                             "compression_ratio":  9.547710632230853,
+                             "node_count":  2,
                              "node_paths":  [
-
+                                                "BuildPlayer-Demo.sharedAssets",
+                                                "BuildPlayer-Demo"
                                             ],
                              "node_paths_truncated":  false,
                              "unsafe_node_count":  0,
@@ -205,28 +204,30 @@
                              "compression_code":  3,
                              "blocks_info_at_end":  false,
                              "blocks_and_directory_combined":  true,
-                             "block_info_need_padding_at_start":  false,
-                             "encryption_status":  "unknown",
-                             "encryption_flag":  null,
+                             "block_info_need_padding_at_start":  true,
+                             "encryption_status":  "unencrypted",
+                             "encryption_flag":  false,
                              "blocks_info_offset":  64,
                              "blocks_info_ratio":  1.5631067961165048,
-                             "blocks_info_readable":  false,
-                             "complete":  false,
+                             "blocks_info_readable":  true,
+                             "complete":  true,
                              "limited_reasons":  [
-                                                     "blocks-info-compressed",
-                                                     "encryption-status-unknown"
+
                                                  ],
                              "trailing_bytes":  0,
-                             "data_area_start":  167,
-                             "block_count":  null,
-                             "blocks_total_uncompressed":  null,
-                             "blocks_total_compressed":  null,
-                             "compressed_blocks":  null,
-                             "block_compression_counts":  null,
-                             "compression_ratio":  null,
-                             "node_count":  null,
+                             "data_area_start":  176,
+                             "block_count":  5,
+                             "blocks_total_uncompressed":  642860,
+                             "blocks_total_compressed":  156348,
+                             "compressed_blocks":  5,
+                             "block_compression_counts":  {
+                                                              "lz4hc":  5
+                                                          },
+                             "compression_ratio":  4.111725126000972,
+                             "node_count":  2,
                              "node_paths":  [
-
+                                                "BuildPlayer-Demo.sharedAssets",
+                                                "BuildPlayer-Demo"
                                             ],
                              "node_paths_truncated":  false,
                              "unsafe_node_count":  0,
@@ -253,28 +254,30 @@
                              "compression_code":  3,
                              "blocks_info_at_end":  false,
                              "blocks_and_directory_combined":  true,
-                             "block_info_need_padding_at_start":  false,
-                             "encryption_status":  "unknown",
-                             "encryption_flag":  null,
+                             "block_info_need_padding_at_start":  true,
+                             "encryption_status":  "unencrypted",
+                             "encryption_flag":  false,
                              "blocks_info_offset":  64,
                              "blocks_info_ratio":  1.6133333333333333,
-                             "blocks_info_readable":  false,
-                             "complete":  false,
+                             "blocks_info_readable":  true,
+                             "complete":  true,
                              "limited_reasons":  [
-                                                     "blocks-info-compressed",
-                                                     "encryption-status-unknown"
+
                                                  ],
                              "trailing_bytes":  0,
-                             "data_area_start":  139,
-                             "block_count":  null,
-                             "blocks_total_uncompressed":  null,
-                             "blocks_total_compressed":  null,
-                             "compressed_blocks":  null,
-                             "block_compression_counts":  null,
-                             "compression_ratio":  null,
-                             "node_count":  null,
+                             "data_area_start":  144,
+                             "block_count":  1,
+                             "blocks_total_uncompressed":  642880,
+                             "blocks_total_compressed":  642880,
+                             "compressed_blocks":  0,
+                             "block_compression_counts":  {
+                                                              "none":  1
+                                                          },
+                             "compression_ratio":  1,
+                             "node_count":  2,
                              "node_paths":  [
-
+                                                "BuildPlayer-Demo.sharedAssets",
+                                                "BuildPlayer-Demo"
                                             ],
                              "node_paths_truncated":  false,
                              "unsafe_node_count":  0,
@@ -302,28 +305,30 @@
                                              "compression_code":  3,
                                              "blocks_info_at_end":  false,
                                              "blocks_and_directory_combined":  true,
-                                             "block_info_need_padding_at_start":  false,
-                                             "encryption_status":  "unknown",
-                                             "encryption_flag":  null,
+                                             "block_info_need_padding_at_start":  true,
+                                             "encryption_status":  "unencrypted",
+                                             "encryption_flag":  false,
                                              "blocks_info_offset":  64,
                                              "blocks_info_ratio":  1.6133333333333333,
-                                             "blocks_info_readable":  false,
-                                             "complete":  false,
+                                             "blocks_info_readable":  true,
+                                             "complete":  true,
                                              "limited_reasons":  [
-                                                                     "blocks-info-compressed",
-                                                                     "encryption-status-unknown"
+
                                                                  ],
                                              "trailing_bytes":  0,
-                                             "data_area_start":  139,
-                                             "block_count":  null,
-                                             "blocks_total_uncompressed":  null,
-                                             "blocks_total_compressed":  null,
-                                             "compressed_blocks":  null,
-                                             "block_compression_counts":  null,
-                                             "compression_ratio":  null,
-                                             "node_count":  null,
+                                             "data_area_start":  144,
+                                             "block_count":  1,
+                                             "blocks_total_uncompressed":  642880,
+                                             "blocks_total_compressed":  642880,
+                                             "compressed_blocks":  0,
+                                             "block_compression_counts":  {
+                                                                              "none":  1
+                                                                          },
+                                             "compression_ratio":  1,
+                                             "node_count":  2,
                                              "node_paths":  [
-
+                                                                "BuildPlayer-Demo.sharedAssets",
+                                                                "BuildPlayer-Demo"
                                                             ],
                                              "node_paths_truncated":  false,
                                              "unsafe_node_count":  0,
@@ -339,20 +344,20 @@
                                              "summary":  {
                                                              "critical":  0,
                                                              "high":  0,
-                                                             "medium":  0,
+                                                             "medium":  1,
                                                              "low":  0,
-                                                             "info":  1,
+                                                             "info":  0,
                                                              "total":  1
                                                          },
                                              "findings_by_rule":  {
-                                                                      "NREA-UNITYFS-002":  1
+                                                                      "NREA-UNITYFS-001":  1
                                                                   },
                                              "gate":  {
                                                           "fail_on":  "high",
                                                           "exit_code":  0
                                                       },
                                              "notes":  [
-                                                           "bundle nrea-demo-uncompressed.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
+
                                                        ]
                                          },
     "adapter_real_single_default":  {
@@ -371,28 +376,30 @@
                                         "compression_code":  3,
                                         "blocks_info_at_end":  false,
                                         "blocks_and_directory_combined":  true,
-                                        "block_info_need_padding_at_start":  false,
-                                        "encryption_status":  "unknown",
-                                        "encryption_flag":  null,
+                                        "block_info_need_padding_at_start":  true,
+                                        "encryption_status":  "unencrypted",
+                                        "encryption_flag":  false,
                                         "blocks_info_offset":  64,
                                         "blocks_info_ratio":  1.5714285714285714,
-                                        "blocks_info_readable":  false,
-                                        "complete":  false,
+                                        "blocks_info_readable":  true,
+                                        "complete":  true,
                                         "limited_reasons":  [
-                                                                "blocks-info-compressed",
-                                                                "encryption-status-unknown"
+
                                                             ],
                                         "trailing_bytes":  0,
-                                        "data_area_start":  141,
-                                        "block_count":  null,
-                                        "blocks_total_uncompressed":  null,
-                                        "blocks_total_compressed":  null,
-                                        "compressed_blocks":  null,
-                                        "block_compression_counts":  null,
-                                        "compression_ratio":  null,
-                                        "node_count":  null,
+                                        "data_area_start":  144,
+                                        "block_count":  1,
+                                        "blocks_total_uncompressed":  642876,
+                                        "blocks_total_compressed":  67333,
+                                        "compressed_blocks":  1,
+                                        "block_compression_counts":  {
+                                                                         "lzma":  1
+                                                                     },
+                                        "compression_ratio":  9.547710632230853,
+                                        "node_count":  2,
                                         "node_paths":  [
-
+                                                           "BuildPlayer-Demo.sharedAssets",
+                                                           "BuildPlayer-Demo"
                                                        ],
                                         "node_paths_truncated":  false,
                                         "unsafe_node_count":  0,
@@ -408,20 +415,20 @@
                                         "summary":  {
                                                         "critical":  0,
                                                         "high":  0,
-                                                        "medium":  0,
+                                                        "medium":  1,
                                                         "low":  0,
-                                                        "info":  1,
+                                                        "info":  0,
                                                         "total":  1
                                                     },
                                         "findings_by_rule":  {
-                                                                 "NREA-UNITYFS-002":  1
+                                                                 "NREA-UNITYFS-001":  1
                                                              },
                                         "gate":  {
                                                      "fail_on":  "high",
                                                      "exit_code":  0
                                                  },
                                         "notes":  [
-                                                      "bundle nrea-demo-default.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
+
                                                   ]
                                     },
     "adapter_real_single_lz4":  {
@@ -440,28 +447,30 @@
                                     "compression_code":  3,
                                     "blocks_info_at_end":  false,
                                     "blocks_and_directory_combined":  true,
-                                    "block_info_need_padding_at_start":  false,
-                                    "encryption_status":  "unknown",
-                                    "encryption_flag":  null,
+                                    "block_info_need_padding_at_start":  true,
+                                    "encryption_status":  "unencrypted",
+                                    "encryption_flag":  false,
                                     "blocks_info_offset":  64,
                                     "blocks_info_ratio":  1.5631067961165048,
-                                    "blocks_info_readable":  false,
-                                    "complete":  false,
+                                    "blocks_info_readable":  true,
+                                    "complete":  true,
                                     "limited_reasons":  [
-                                                            "blocks-info-compressed",
-                                                            "encryption-status-unknown"
+
                                                         ],
                                     "trailing_bytes":  0,
-                                    "data_area_start":  167,
-                                    "block_count":  null,
-                                    "blocks_total_uncompressed":  null,
-                                    "blocks_total_compressed":  null,
-                                    "compressed_blocks":  null,
-                                    "block_compression_counts":  null,
-                                    "compression_ratio":  null,
-                                    "node_count":  null,
+                                    "data_area_start":  176,
+                                    "block_count":  5,
+                                    "blocks_total_uncompressed":  642860,
+                                    "blocks_total_compressed":  156348,
+                                    "compressed_blocks":  5,
+                                    "block_compression_counts":  {
+                                                                     "lz4hc":  5
+                                                                 },
+                                    "compression_ratio":  4.111725126000972,
+                                    "node_count":  2,
                                     "node_paths":  [
-
+                                                       "BuildPlayer-Demo.sharedAssets",
+                                                       "BuildPlayer-Demo"
                                                    ],
                                     "node_paths_truncated":  false,
                                     "unsafe_node_count":  0,
@@ -477,20 +486,20 @@
                                     "summary":  {
                                                     "critical":  0,
                                                     "high":  0,
-                                                    "medium":  0,
+                                                    "medium":  1,
                                                     "low":  0,
-                                                    "info":  1,
+                                                    "info":  0,
                                                     "total":  1
                                                 },
                                     "findings_by_rule":  {
-                                                             "NREA-UNITYFS-002":  1
+                                                             "NREA-UNITYFS-001":  1
                                                          },
                                     "gate":  {
                                                  "fail_on":  "high",
                                                  "exit_code":  0
                                              },
                                     "notes":  [
-                                                  "bundle nrea-demo-lz4.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
+
                                               ]
                                 },
     "temp_cleanup":  "temporary project/bundle/log folder under the system temp directory is removed before exit unless NREA_UNITY_KEEP_TEMP=1"

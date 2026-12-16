@@ -5,7 +5,7 @@
     "status":  "real-build-validated-metadata-fail-closed",
     "metadata_audited":  false,
     "metadata_audit_result":  "fail-closed-unsupported-version",
-    "generated_utc":  "2026-12-16T20:36:41Z",
+    "generated_utc":  "2026-12-16T20:51:11Z",
     "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108, outside the adapter\u0027s supported subset (27, 29, 31), so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
     "feasibility":  {
                         "unityVersion":  "6000.6.11f1",
@@ -22,14 +22,14 @@
                   "schema":  "nrea.unity.il2cpp.real.buildlog.v1",
                   "evidenceName":  "unity-il2cpp-real",
                   "measurement":  "MEASURED",
-                  "generatedUtc":  "2026-12-16T20:35:48Z",
+                  "generatedUtc":  "2026-12-16T20:50:17Z",
                   "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
                   "unityVersion":  "6000.6.11f1",
                   "unityExitCode":  0,
-                  "wallClockSeconds":  52.581,
+                  "wallClockSeconds":  53.897,
                   "buildResultOk":  true,
                   "buildResultLines":  [
-                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:00:42.8726863 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:00:43.4748783 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
                                        ],
                   "compileErrorCount":  0,
                   "compileErrors":  [

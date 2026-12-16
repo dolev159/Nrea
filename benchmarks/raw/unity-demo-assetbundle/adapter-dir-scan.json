@@ -4,7 +4,7 @@
     "name": "nrea-unity-assetbundle-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T18:36:55Z",
+  "generated_utc": "2026-12-16T20:43:06Z",
   "experimental": true,
   "root_label": "assetbundles",
   "target_kind": "assetbundle-directory",
@@ -140,7 +140,7 @@
       "blocks_info_readable": false,
       "complete": false,
       "limited_reasons": [
-        "blocks-info-compressed"
+        "blocks-info-decompression-failed"
       ],
       "trailing_bytes": 0,
       "data_area_start": 80,
@@ -184,7 +184,7 @@
       "blocks_info_readable": false,
       "complete": false,
       "limited_reasons": [
-        "blocks-info-compressed"
+        "blocks-info-decompression-failed"
       ],
       "trailing_bytes": 0,
       "data_area_start": 80,
@@ -301,12 +301,12 @@
     {
       "id": "NREA-UNITYFS-001:catalog-atend-v8.bundle",
       "rule_id": "NREA-UNITYFS-001",
-      "title": "Uncompressed, unencrypted UnityFS AssetBundle",
+      "title": "Unencrypted UnityFS AssetBundle metadata is readable",
       "severity": "medium",
       "category": "bundle-exposure",
       "path": "catalog-atend-v8.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 8 (Unity 6000.0.23f1, revision 6000.0.23f1-synthetic) declares 4 block(s), 2 node(s), 324 declared bytes (97 uncompressed data bytes, 97 stored bytes); compression none and no encryption flag, so node paths and asset data are readable without a key. Node path sample (sanitized): assets/catalog.bundle, CAB-7c2e5b1a9d3f4068. Data contents were not read or extracted.",
+      "evidence": "UnityFS format 8 (Unity 6000.0.23f1, revision 6000.0.23f1-synthetic) declares 4 block(s), 2 node(s), 324 declared bytes (97 uncompressed data bytes, 97 stored bytes); blocks-info compression none, encryption status unencrypted, so blocks-info metadata and node paths are readable without a key. Node path sample (sanitized): assets/catalog.bundle, CAB-7c2e5b1a9d3f4068. Data blocks were not read, decompressed, decrypted or extracted.",
       "remediation": "Treat every shipped AssetBundle as client-visible: ship only client-safe assets, keep authoritative logic and secrets on a server you control, and do not rely on AssetBundle compression or encryption as DRM."
     },
     {
@@ -317,7 +317,7 @@
       "category": "bundle-encryption",
       "path": "encrypted-flag.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression none and encryption status encrypted (blocks-info 51 stored / 74 uncompressed bytes, bundle 177 bytes); limited reasons: bundle-encrypted. The blocks-info/node table was not decompressed or decrypted and data blocks were not inspected.",
+      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression none and encryption status encrypted (blocks-info 51 stored / 74 uncompressed bytes, bundle 177 bytes); limited reasons: bundle-encrypted. The blocks-info/node table was not parsed (unsupported compression, failed decompression, or encryption/unknown status) and data blocks were not inspected.",
       "remediation": "Informational: AssetBundle compression and bundle encryption are not DRM; client keys and decoders are extractable. Keep authoritative logic and secrets server-side and ship only client-safe assets."
     },
     {
@@ -328,7 +328,7 @@
       "category": "bundle-encryption",
       "path": "lz4-compressed-info.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression lz4 and encryption status unencrypted (blocks-info 55 stored / 116 uncompressed bytes, bundle 214 bytes); limited reasons: blocks-info-compressed. The blocks-info/node table was not decompressed or decrypted and data blocks were not inspected.",
+      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression lz4 and encryption status unencrypted (blocks-info 55 stored / 116 uncompressed bytes, bundle 214 bytes); limited reasons: blocks-info-decompression-failed. The blocks-info/node table was not parsed (unsupported compression, failed decompression, or encryption/unknown status) and data blocks were not inspected.",
       "remediation": "Informational: AssetBundle compression and bundle encryption are not DRM; client keys and decoders are extractable. Keep authoritative logic and secrets server-side and ship only client-safe assets."
     },
     {
@@ -339,7 +339,7 @@
       "category": "bundle-encryption",
       "path": "lz4-ratio-suspicious.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression lz4 and encryption status unencrypted (blocks-info 16 stored / 10485760 uncompressed bytes, bundle 96 bytes); limited reasons: blocks-info-compressed. The blocks-info/node table was not decompressed or decrypted and data blocks were not inspected.",
+      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression lz4 and encryption status unencrypted (blocks-info 16 stored / 10485760 uncompressed bytes, bundle 96 bytes); limited reasons: blocks-info-decompression-failed. The blocks-info/node table was not parsed (unsupported compression, failed decompression, or encryption/unknown status) and data blocks were not inspected.",
       "remediation": "Informational: AssetBundle compression and bundle encryption are not DRM; client keys and decoders are extractable. Keep authoritative logic and secrets server-side and ship only client-safe assets."
     },
     {
@@ -361,18 +361,18 @@
       "category": "bundle-encryption",
       "path": "lzma-compressed-info.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 7 (Unity 2021.3.15f1, revision 2021.3.15f1-synthetic) declares blocks-info compression lzma and encryption status unencrypted (blocks-info 55 stored / 75 uncompressed bytes, bundle 177 bytes); limited reasons: blocks-info-compressed. The blocks-info/node table was not decompressed or decrypted and data blocks were not inspected.",
+      "evidence": "UnityFS format 7 (Unity 2021.3.15f1, revision 2021.3.15f1-synthetic) declares blocks-info compression lzma and encryption status unencrypted (blocks-info 55 stored / 75 uncompressed bytes, bundle 177 bytes); limited reasons: blocks-info-compressed. The blocks-info/node table was not parsed (unsupported compression, failed decompression, or encryption/unknown status) and data blocks were not inspected.",
       "remediation": "Informational: AssetBundle compression and bundle encryption are not DRM; client keys and decoders are extractable. Keep authoritative logic and secrets server-side and ship only client-safe assets."
     },
     {
       "id": "NREA-UNITYFS-001:pricing-uncompressed.bundle",
       "rule_id": "NREA-UNITYFS-001",
-      "title": "Uncompressed, unencrypted UnityFS AssetBundle",
+      "title": "Unencrypted UnityFS AssetBundle metadata is readable",
       "severity": "medium",
       "category": "bundle-exposure",
       "path": "pricing-uncompressed.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 7 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares 1 block(s), 3 node(s), 373 declared bytes (136 uncompressed data bytes, 136 stored bytes); compression none and no encryption flag, so node paths and asset data are readable without a key. Node path sample (sanitized): assets/pricing.bundle, CAB-3f9a1c7d2e8b4a60, assets/pricing.resS. Data contents were not read or extracted.",
+      "evidence": "UnityFS format 7 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares 1 block(s), 3 node(s), 373 declared bytes (136 uncompressed data bytes, 136 stored bytes); blocks-info compression none, encryption status unencrypted, so blocks-info metadata and node paths are readable without a key. Node path sample (sanitized): assets/pricing.bundle, CAB-3f9a1c7d2e8b4a60, assets/pricing.resS. Data blocks were not read, decompressed, decrypted or extracted.",
       "remediation": "Treat every shipped AssetBundle as client-visible: ship only client-safe assets, keep authoritative logic and secrets on a server you control, and do not rely on AssetBundle compression or encryption as DRM."
     }
   ],
@@ -385,9 +385,9 @@
     "total": 7
   },
   "notes": [
-    "bundle encrypted-flag.bundle: blocks-info/node table was not inspected (bundle-encrypted); header facts only",
-    "bundle lz4-compressed-info.bundle: blocks-info/node table was not inspected (blocks-info-compressed); header facts only",
-    "bundle lz4-ratio-suspicious.bundle: blocks-info/node table was not inspected (blocks-info-compressed); header facts only",
-    "bundle lzma-compressed-info.bundle: blocks-info/node table was not inspected (blocks-info-compressed); header facts only"
+    "bundle encrypted-flag.bundle: blocks-info/node table was not parsed (bundle-encrypted); header facts only",
+    "bundle lz4-compressed-info.bundle: blocks-info/node table was not parsed (blocks-info-decompression-failed); header facts only",
+    "bundle lz4-ratio-suspicious.bundle: blocks-info/node table was not parsed (blocks-info-decompression-failed); header facts only",
+    "bundle lzma-compressed-info.bundle: blocks-info/node table was not parsed (blocks-info-compressed); header facts only"
   ]
 }

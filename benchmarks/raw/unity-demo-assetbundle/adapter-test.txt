@@ -1,25 +1,28 @@
-Γ£פ classifiers decode Unity versions, archive flag eras and path safety (1.773ms)
-Γ£פ uncompressed fixture bundle yields NREA-UNITYFS-001 and complete metadata (9.0486ms)
-Γ£פ directory scan reports all synthetic fixture bundles with expected findings (15.0733ms)
-Γ£פ compressed and encrypted-flag variants are partial and informational, not clean (7.0058ms)
-Γ£פ ratio-suspicious variant yields NREA-UNITYFS-004 alongside partial info (1.7122ms)
-Γ£פ readable block table with suspicious compression ratio yields NREA-UNITYFS-004 (6.1812ms)
-Γ£פ corrupt, truncated, unsupported and non-magic bundles fail closed with NREA-UNITYFS-003 (13.5956ms)
-Γ£פ oversized bundle, blocks-info and string limits fail closed (6.2829ms)
-Γ£פ huge block and node counts and out-of-range node data fail closed (6.7597ms)
-Γ£פ hostile node paths are sanitized and flagged with NREA-UNITYFS-005 (2.7828ms)
-Γ£פ legacy encryption bit, ambiguous version and padding flag are handled conservatively (6.5446ms)
-Γ£פ directory discovery honors bundle extensions, depth and maxBundles (10.2326ms)
-Γ£פ CLI exit codes: pass, policy gate, usage error and JSON report (738.8619ms)
-Γ£פ report hygiene: no absolute, temp, repo or user paths in JSON report (4.9417ms)
-Γ£פ adapter does not extract, create or modify files in the target directory (5.0394ms)
-Γ£פ temp directories are removed by test cleanup and adapter leaves no leftovers (1.4213ms)
-Γ£פ readUnityFsHeader rejects missing targets and invalid limits (1.3177ms)
-Γה╣ tests 17
+Γ£פ classifiers decode Unity versions, archive flag eras and path safety (1.2871ms)
+Γ£פ uncompressed fixture bundle yields NREA-UNITYFS-001 and complete metadata (5.7334ms)
+Γ£פ directory scan reports all synthetic fixture bundles with expected findings (10.6224ms)
+Γ£פ compressed and encrypted-flag variants are partial and informational, not clean (4.6467ms)
+Γ£פ valid LZ4/LZ4HC blocks-info decompresses in memory and parses completely (5.5237ms)
+Γ£פ lz4BlockDecompress enforces bounds and rejects malformed streams (0.5604ms)
+Γ£פ ratio-suspicious variant yields NREA-UNITYFS-004 alongside partial info (1.0145ms)
+Γ£פ readable block table with suspicious compression ratio yields NREA-UNITYFS-004 (2.3441ms)
+Γ£פ corrupt, truncated, unsupported and non-magic bundles fail closed with NREA-UNITYFS-003 (6.3947ms)
+Γ£פ oversized bundle, blocks-info and string limits fail closed (3.0982ms)
+Γ£פ huge block and node counts and out-of-range node data fail closed (3.7315ms)
+Γ£פ hostile node paths are sanitized and flagged with NREA-UNITYFS-005 (1.6879ms)
+Γ£פ legacy encryption bit, ambiguous version and padding flag are handled conservatively (4.1057ms)
+Γ£פ directory discovery honors bundle extensions, depth and maxBundles (5.3928ms)
+Γ£פ bundle discovery is bounded before sorting with many candidates (27.022ms)
+Γ£פ CLI exit codes: pass, policy gate, usage error and JSON report (543.8071ms)
+Γ£פ report hygiene: no absolute, temp, repo or user paths in JSON report (2.2555ms)
+Γ£פ adapter does not extract, create or modify files in the target directory (2.0263ms)
+Γ£פ temp directories are removed by test cleanup and adapter leaves no leftovers (0.4767ms)
+Γ£פ readUnityFsHeader rejects missing targets and invalid limits (0.3152ms)
+Γה╣ tests 20
 Γה╣ suites 0
-Γה╣ pass 17
+Γה╣ pass 20
 Γה╣ fail 0
 Γה╣ cancelled 0
 Γה╣ skipped 0
 Γה╣ todo 0
-Γה╣ duration_ms 928.4196
+Γה╣ duration_ms 694.2149

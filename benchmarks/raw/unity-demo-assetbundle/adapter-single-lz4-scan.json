@@ -4,7 +4,7 @@
     "name": "nrea-unity-assetbundle-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T18:36:55Z",
+  "generated_utc": "2026-12-16T20:43:06Z",
   "experimental": true,
   "root_label": "lz4-compressed-info.bundle",
   "target_kind": "assetbundle-file",
@@ -49,7 +49,7 @@
       "blocks_info_readable": false,
       "complete": false,
       "limited_reasons": [
-        "blocks-info-compressed"
+        "blocks-info-decompression-failed"
       ],
       "trailing_bytes": 0,
       "data_area_start": 80,
@@ -79,7 +79,7 @@
       "category": "bundle-encryption",
       "path": "lz4-compressed-info.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression lz4 and encryption status unencrypted (blocks-info 55 stored / 116 uncompressed bytes, bundle 214 bytes); limited reasons: blocks-info-compressed. The blocks-info/node table was not decompressed or decrypted and data blocks were not inspected.",
+      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression lz4 and encryption status unencrypted (blocks-info 55 stored / 116 uncompressed bytes, bundle 214 bytes); limited reasons: blocks-info-decompression-failed. The blocks-info/node table was not parsed (unsupported compression, failed decompression, or encryption/unknown status) and data blocks were not inspected.",
       "remediation": "Informational: AssetBundle compression and bundle encryption are not DRM; client keys and decoders are extractable. Keep authoritative logic and secrets server-side and ship only client-safe assets."
     }
   ],
@@ -92,6 +92,6 @@
     "total": 1
   },
   "notes": [
-    "bundle lz4-compressed-info.bundle: blocks-info/node table was not inspected (blocks-info-compressed); header facts only"
+    "bundle lz4-compressed-info.bundle: blocks-info/node table was not parsed (blocks-info-decompression-failed); header facts only"
   ]
 }

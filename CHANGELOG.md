@@ -16,6 +16,29 @@ SemVer once 1.0 ships.
   rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
 - Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
 
+### Added — protection cycle 17 (development branch)
+- Bounded LZ4/LZ4HC blocks-info decompression in the experimental UnityFS adapter
+  (`integrations/unity/scan-unityfs.mjs`): pure-JS LZ4 block decoder capped at the header-declared
+  uncompressed size and `maxBlocksInfoBytes` (malformed streams -> partial/uninspected
+  `blocks-info-decompression-failed`, never clean); LZMA/LZHAM remain partial; data blocks are
+  never read, decompressed, decrypted or extracted. Unity 6 `unity_version: "5.x.x"` now falls
+  back to numeric `unity_revision` for version-era archive-flag semantics (real `0x243` flags are
+  modern padding + compression + directory = unencrypted). `NREA-UNITYFS-001` wording updated to
+  unencrypted readable metadata; planner UnityFS mappings updated.
+- Real Unity 6000.6.11f1 `BuildPipeline.BuildAssetBundles` validation upgraded: all 3 real
+  bundles (uncompressed 643,024 B, default 67,477 B, LZ4 156,524 B) parsed completely via bounded
+  LZ4HC blocks-info decompression (block counts 1/1/5, 2 nodes each: `BuildPlayer-Demo.sharedAssets`,
+  `BuildPlayer-Demo`), 3 `NREA-UNITYFS-001` medium findings, exit 0 at `--fail-on high`; synthetic
+  LZ4 placeholder fixtures remain partial with `blocks-info-decompression-failed`; adapter tests
+  20 + fixture tests 7; docs/evidence updated.
+- Security review round 15 (`docs/security-review-round15.md`) remediation: R15-1 config
+  scope/validation alignment (config `profile` scoped to profile commands/plan, explicit
+  `--config` validated globally, strict lowercase/non-null fields, `symlink_metadata`
+  auto-discovery; 5 integration + 4 unit tests), R15-2 trust-boundary/CI guidance in
+  cli-reference/README, R15-3 .NET whitespace path redaction + self-test cases, R15-4 staged
+  evidence publication and dynamic rule/field assertions in both Unity real e2e scripts
+  (IL2CPP/AssetBundle rerun exit 0 with clean hygiene).
+
 ### Added — protection cycle 16 (development branch)
 - Optional project CLI config `nrea.config.json` or global `--config <PATH>`:
   `schema_version` (`1.0`), `profile` (`audit|standard|hardened`), `policy` (relative to the

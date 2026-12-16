@@ -54,7 +54,7 @@ evidence. For status definitions, see the [capability and platform support matri
 | Unreal Engine `.pak` / IoStore | Experimental; synthetic fixtures only | [Unreal Engine release auditing](unreal-auditing.md) |
 | Godot PCK | Supported for auditing (synthetic PCK v2 fixture); no PCK rewriting/decryption | [Godot release auditing](godot-auditing.md) |
 | Unity IL2CPP metadata | Experimental; synthetic fixtures parse; real Unity 6000.6.11f1 build metadata version 108 fails closed (no real metadata parsed; layout findings only) | [Unity IL2CPP metadata auditing](unity-il2cpp-auditing.md) |
-| Unity AssetBundle (UnityFS) | Experimental; synthetic fixtures parse; real Unity 6000.6.11f1 bundles report header facts only, partial/uninspected (no block/node metadata parsed) | [Unity AssetBundle metadata auditing](unity-assetbundle-auditing.md) |
+| Unity AssetBundle (UnityFS) | Experimental; synthetic fixtures parse; real Unity 6000.6.11f1 bundles parsed completely via bounded LZ4HC blocks-info decompression (data blocks never read/decompressed; LZMA/LZHAM/encrypted remain partial) | [Unity AssetBundle metadata auditing](unity-assetbundle-auditing.md) |
 | Native PE / ELF / Mach-O metadata | Supported for metadata auditing; no disassembly or rewriting | [Native binary auditing](native-auditing.md) |
 | Secure Architecture analyzer | Experimental; synthetic multi-language fixture | [Secure Architecture assessment](architecture-assessment.md) |
 | Unity build integration | Verified on Unity 6000.7.0f1 Mono; IL2CPP verified on 6000.6.11f1 | [Unity IL2CPP build evidence](unity-il2cpp.md) |

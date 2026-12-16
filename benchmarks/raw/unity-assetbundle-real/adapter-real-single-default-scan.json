@@ -4,7 +4,7 @@
     "name": "nrea-unity-assetbundle-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T20:35:44Z",
+  "generated_utc": "2026-12-16T20:48:33Z",
   "experimental": true,
   "root_label": "nrea-demo-default.bundle",
   "target_kind": "assetbundle-file",
@@ -41,27 +41,29 @@
       "compression_code": 3,
       "blocks_info_at_end": false,
       "blocks_and_directory_combined": true,
-      "block_info_need_padding_at_start": false,
-      "encryption_status": "unknown",
-      "encryption_flag": null,
+      "block_info_need_padding_at_start": true,
+      "encryption_status": "unencrypted",
+      "encryption_flag": false,
       "blocks_info_offset": 64,
       "blocks_info_ratio": 1.5714285714285714,
-      "blocks_info_readable": false,
-      "complete": false,
-      "limited_reasons": [
-        "blocks-info-compressed",
-        "encryption-status-unknown"
-      ],
+      "blocks_info_readable": true,
+      "complete": true,
+      "limited_reasons": [],
       "trailing_bytes": 0,
-      "data_area_start": 141,
-      "block_count": null,
-      "blocks_total_uncompressed": null,
-      "blocks_total_compressed": null,
-      "compressed_blocks": null,
-      "block_compression_counts": null,
-      "compression_ratio": null,
-      "node_count": null,
-      "node_paths": [],
+      "data_area_start": 144,
+      "block_count": 1,
+      "blocks_total_uncompressed": 642876,
+      "blocks_total_compressed": 67333,
+      "compressed_blocks": 1,
+      "block_compression_counts": {
+        "lzma": 1
+      },
+      "compression_ratio": 9.547710632230853,
+      "node_count": 2,
+      "node_paths": [
+        "BuildPlayer-Demo.sharedAssets",
+        "BuildPlayer-Demo"
+      ],
       "node_paths_truncated": false,
       "unsafe_node_count": 0,
       "unsafe_node_paths": [],
@@ -73,26 +75,24 @@
   ],
   "findings": [
     {
-      "id": "NREA-UNITYFS-002:nrea-demo-default.bundle",
-      "rule_id": "NREA-UNITYFS-002",
-      "title": "UnityFS AssetBundle metadata is compressed or encrypted (partial inspection)",
-      "severity": "info",
-      "category": "bundle-encryption",
+      "id": "NREA-UNITYFS-001:nrea-demo-default.bundle",
+      "rule_id": "NREA-UNITYFS-001",
+      "title": "Unencrypted UnityFS AssetBundle metadata is readable",
+      "severity": "medium",
+      "category": "bundle-exposure",
       "path": "nrea-demo-default.bundle",
       "origin": "nrea-unity-assetbundle-adapter",
-      "evidence": "UnityFS format 8 (Unity 5.x.x, revision 6000.6.11f1) declares blocks-info compression lz4hc and encryption status unknown (blocks-info 77 stored / 121 uncompressed bytes, bundle 67477 bytes); limited reasons: blocks-info-compressed, encryption-status-unknown. The blocks-info/node table was not decompressed or decrypted and data blocks were not inspected.",
-      "remediation": "Informational: AssetBundle compression and bundle encryption are not DRM; client keys and decoders are extractable. Keep authoritative logic and secrets server-side and ship only client-safe assets."
+      "evidence": "UnityFS format 8 (Unity 5.x.x, revision 6000.6.11f1) declares 1 block(s), 2 node(s), 67477 declared bytes (642876 uncompressed data bytes, 67333 stored bytes); blocks-info compression lz4hc (decompressed in memory for metadata parsing only), encryption status unencrypted, so blocks-info metadata and node paths are readable without a key. Node path sample (sanitized): BuildPlayer-Demo.sharedAssets, BuildPlayer-Demo. Data blocks were not read, decompressed, decrypted or extracted.",
+      "remediation": "Treat every shipped AssetBundle as client-visible: ship only client-safe assets, keep authoritative logic and secrets on a server you control, and do not rely on AssetBundle compression or encryption as DRM."
     }
   ],
   "summary": {
     "critical": 0,
     "high": 0,
-    "medium": 0,
+    "medium": 1,
     "low": 0,
-    "info": 1,
+    "info": 0,
     "total": 1
   },
-  "notes": [
-    "bundle nrea-demo-default.bundle: blocks-info/node table was not inspected (blocks-info-compressed, encryption-status-unknown); header facts only"
-  ]
+  "notes": []
 }

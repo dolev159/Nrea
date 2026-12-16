@@ -27,6 +27,10 @@
   `--config`; 4 unit + 4 integration tests, schema, fail-closed validation), security review
   round 14 fixes (R14-1..R14-6; .NET self-test 22 passed/1 skipped, offline eval 11 tests,
   parallel scan fallible spawn fallback, AssetBundle e2e assertions/dynamic notes).
+- Post-release cycle 17 development branch: bounded LZ4/LZ4HC blocks-info decompression in the
+  UnityFS adapter (20 adapter + 7 fixture tests; malformed/unsupported/encrypted remain partial),
+  real Unity 6000.6.11f1 AssetBundle bundles parsed completely (3/3 complete, 1/1/5 blocks,
+  2 nodes each, 3 `NREA-UNITYFS-001` medium, exit 0; data blocks never read/decompressed).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

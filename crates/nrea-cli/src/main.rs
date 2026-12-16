@@ -459,6 +459,21 @@ fn resolve_policy(
     Ok(Policy::for_profile(prof))
 }
 
+fn resolve_policy_file_or_default(
+    policy_path: &Option<PathBuf>,
+    config: Option<&Config>,
+) -> Result<Policy, String> {
+    if let Some(p) = policy_path {
+        return Policy::load(p);
+    }
+    if let Some(cfg) = config {
+        if let Some(p) = cfg.policy_path() {
+            return Policy::load(&p);
+        }
+    }
+    Ok(Policy::for_profile(Profile::Standard))
+}
+
 fn effective_fail_on(
     cli_value: &Option<String>,
     config: Option<&Config>,
@@ -1131,7 +1146,7 @@ fn cmd_verify(
     provenance_json: &Option<PathBuf>,
     config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(None, policy_path, config)?;
+    let policy = resolve_policy_file_or_default(policy_path, config)?;
     let opts = WalkOptions {
         max_depth: policy.limits.max_depth,
         max_files: policy.limits.max_files,
@@ -1209,7 +1224,7 @@ fn cmd_compare(
     html_out: &Option<PathBuf>,
     config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(None, policy_path, config)?;
+    let policy = resolve_policy_file_or_default(policy_path, config)?;
     let report = compare_directories(left, right, &policy)?;
     if let Some(p) = json_out {
         write_json(p, &report)?;
@@ -1256,7 +1271,7 @@ fn cmd_benchmark(
     html_out: &Option<PathBuf>,
     config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(None, policy_path, config)?;
+    let policy = resolve_policy_file_or_default(policy_path, config)?;
     let cmd_vec = command.as_ref().map(|c| split_command(c));
     let result: BenchmarkResult = benchmark_artifact(dir, cmd_vec.as_deref(), runs, &policy)?;
     if let Some(p) = json_out {
@@ -1303,7 +1318,7 @@ fn cmd_sbom(
     policy_path: &Option<PathBuf>,
     config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(None, policy_path, config)?;
+    let policy = resolve_policy_file_or_default(policy_path, config)?;
     let opts = WalkOptions {
         max_depth: policy.limits.max_depth,
         max_files: policy.limits.max_files,
@@ -1729,7 +1744,7 @@ fn cmd_ai_benchmark(
     html_out: &Option<PathBuf>,
     config: Option<&Config>,
 ) -> Result<u8, String> {
-    let policy = resolve_policy(None, policy_path, config)?;
+    let policy = resolve_policy_file_or_default(policy_path, config)?;
     let tasks_path = tasks
         .clone()
         .unwrap_or_else(|| default_tasks_path(baseline));
@@ -1856,7 +1871,7 @@ fn run(cli: Cli) -> Result<u8, String> {
         config: config_path,
         command,
     } = cli;
-    let config = if command_uses_config(&command) {
+    let config = if config_path.is_some() || command_uses_config(&command) {
         Config::load(config_path.as_deref())?
     } else {
         None

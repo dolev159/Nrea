@@ -26,7 +26,8 @@
   Cycle 15 (also untagged) adds bounded deterministic parallel per-file scanning, real Unity
   6000.6.11f1 AssetBundle header-fact validation and security review round 13 fixes. Cycle 16
   (also untagged) adds optional project CLI config (`nrea.config.json` / `--config`) and security
-  review round 14 fixes.
+  review round 14 fixes. Cycle 17 (also untagged) adds bounded LZ4/LZ4HC blocks-info decompression
+  in the UnityFS adapter and complete-metadata parsing of the real Unity 6000.6.11f1 bundles.
 
 ## Build and local verification
 

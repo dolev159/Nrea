@@ -23,6 +23,7 @@ import {
   UnityFsFormatError,
   countAtOrAbove,
   isUnsafeRawPath,
+  lz4BlockDecompress,
   normalizeEntry,
   parseUnityVersion,
   readUnityFsHeader,
@@ -176,7 +177,7 @@ test("directory scan reports all synthetic fixture bundles with expected finding
 
 test("compressed and encrypted-flag variants are partial and informational, not clean", async () => {
   for (const [file, reason] of [
-    ["lz4-compressed-info.bundle", "blocks-info-compressed"],
+    ["lz4-compressed-info.bundle", "blocks-info-decompression-failed"],
     ["lzma-compressed-info.bundle", "blocks-info-compressed"],
     ["encrypted-flag.bundle", "bundle-encrypted"]
   ]) {
@@ -198,6 +199,52 @@ test("compressed and encrypted-flag variants are partial and informational, not 
   assert.equal(lz4.bundles[0].compression, "lz4");
   const lzma = await scanRelease(path.join(FIXTURE_DIR, "lzma-compressed-info.bundle"));
   assert.equal(lzma.bundles[0].compression, "lzma");
+});
+
+test("valid LZ4/LZ4HC blocks-info decompresses in memory and parses completely", async (t) => {
+  const dir = makeTemp(t);
+  for (const [code, name] of [
+    [2, "lz4"],
+    [3, "lz4hc"]
+  ]) {
+    const buffer = buildUnityFsBundle({
+      formatVersion: 8,
+      unityVersion: "5.x.x",
+      unityRevision: "6000.6.11f1",
+      compressionCode: code,
+      paddingAtStart: true,
+      lz4LiteralBlocksInfo: true,
+      nodes: cleanNodes()
+    });
+    const abs = writeBundle(dir, `${name}.bundle`, buffer);
+    const header = readUnityFsHeader(abs);
+    assert.equal(header.unity_version, "5.x.x");
+    assert.equal(header.unity_revision, "6000.6.11f1");
+    assert.equal(header.compression, name);
+    assert.equal(header.encryption_status, "unencrypted");
+    assert.equal(header.blocks_info_readable, true);
+    assert.equal(header.complete, true);
+    assert.equal(header.block_count, 1);
+    assert.equal(header.node_count, 2);
+    assert.deepEqual(header.node_paths, ["assets/pricing.bundle", "CAB-0123456789abcdef"]);
+    const report = await scanRelease(abs);
+    assert.equal(report.bundles[0].complete, true);
+    assert.equal(report.findings[0].rule_id, "NREA-UNITYFS-001");
+    assert.equal(report.findings[0].severity, "medium");
+    assert.match(report.findings[0].evidence, /decompressed in memory for metadata parsing only/);
+    assert.equal(countAtOrAbove(report.findings, "high"), 0);
+  }
+});
+
+test("lz4BlockDecompress enforces bounds and rejects malformed streams", () => {
+  assert.equal(lz4BlockDecompress(Buffer.from([0x30, 0x61, 0x62, 0x63]), 3).toString(), "abc");
+  assert.equal(lz4BlockDecompress(Buffer.from([0x10, 0x41, 0x01, 0x00]), 5).toString(), "AAAAA");
+  assert.throws(() => lz4BlockDecompress(Buffer.from([0x10]), 10), /literal exceeds|truncated/);
+  assert.throws(() => lz4BlockDecompress(Buffer.from([0x00]), 1), /decompressed to 0 bytes, expected 1/);
+  assert.throws(() => lz4BlockDecompress(Buffer.from([0x10, 0x41, 0x00, 0x00]), 10), /invalid match offset/);
+  assert.throws(() => lz4BlockDecompress(Buffer.from([0x20, 0x61, 0x62]), 1), /exceeds declared uncompressed size/);
+  assert.throws(() => lz4BlockDecompress(Buffer.from([0x10, 0x41, 0x01, 0x00, 0xf0, 0x00]), 3), /exceeds declared uncompressed size|decompressed to/);
+  assert.throws(() => lz4BlockDecompress(Buffer.alloc(0), 1), /decompressed to 0 bytes/);
 });
 
 test("ratio-suspicious variant yields NREA-UNITYFS-004 alongside partial info", async () => {

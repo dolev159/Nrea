@@ -376,24 +376,27 @@ docs `docs/unity-il2cpp-auditing.md`. Honest: positive metadata parsing is synth
 metadata magic verified `0xFAB11BAF`; no disassembly/decompilation/decryption or rewriting; IL2CPP
 metadata is readable by design.
 
-### Unity AssetBundle (UnityFS) auditing (Experimental, MEASURED on synthetic fixture + real build header facts)
+### Unity AssetBundle (UnityFS) auditing (Experimental, MEASURED on synthetic fixture + real build complete metadata)
 
 `integrations/unity/scan-unityfs.mjs` (Node stdlib bounded header/blocks-info metadata parser;
-18 adapter + 7 fixture tests) on `fixtures/unity-demo/assetbundles` (6 synthetic UnityFS bundles,
+20 adapter + 7 fixture tests, including valid LZ4/LZ4HC blocks-info decompression and malformed/bound
+cases) on `fixtures/unity-demo/assetbundles` (6 synthetic UnityFS bundles,
 1,361 bytes total, deterministic rebuild): directory scan 6/6 bundles (2 complete, 4 partial/uninspected),
-7 findings (0 high, 3 medium, 4 info): `NREA-UNITYFS-001` unencrypted/uncompressed ×2,
-`NREA-UNITYFS-002` compressed/encrypted metadata ×4, `NREA-UNITYFS-004` ratio advisory ×1; exit 0 at
+7 findings (0 high, 3 medium, 4 info): `NREA-UNITYFS-001` unencrypted readable metadata ×2,
+`NREA-UNITYFS-002` partial metadata (placeholder LZ4/LZMA, encrypted) ×4, `NREA-UNITYFS-004` ratio advisory ×1; exit 0 at
 `--fail-on high`, exit 1 at `--fail-on medium`. Single uncompressed bundle 1 medium; LZ4 variant 1
-info partial (`blocks-info-compressed`). Core `nrea scan` treats bundles as near-binary (1 low
+info partial (`blocks-info-decompression-failed`). Core `nrea scan` treats bundles as near-binary (1 low
 missing-manifest). Real Unity `6000.6.11f1` `BuildPipeline.BuildAssetBundles` build
 (`benchmarks/raw/unity-assetbundle-real/`, `scripts/unity-assetbundle-real-e2e.ps1`): 3 real
 bundles (uncompressed 643,024 B, default 67,477 B, LZ4 156,524 B) all declare format 8, flags
-`0x243`, LZ4HC blocks-info even with `UncompressedAssetBundle`; adapter parsed header facts only,
-0 complete / 3 partial/uninspected, 3 `NREA-UNITYFS-002` info findings, 0 high/medium, exit 0; no
-block/node metadata parsed. Raw `benchmarks/raw/unity-demo-assetbundle/` and
+`0x243`, LZ4HC blocks-info even with `UncompressedAssetBundle`; the adapter decompressed the
+bounded blocks-info in memory and parsed all 3 completely (block counts 1/1/5, 2 nodes each:
+`BuildPlayer-Demo.sharedAssets`, `BuildPlayer-Demo`), 3 `NREA-UNITYFS-001` medium findings, 0
+high/critical, exit 0 at `--fail-on high`. Raw `benchmarks/raw/unity-demo-assetbundle/` and
 `benchmarks/raw/unity-assetbundle-real/`, docs `docs/unity-assetbundle-auditing.md`. Honest:
-positive block/node parsing is synthetic-fixture-only; no LZ4/LZMA decompression, encryption
-decryption or SerializedFile parsing; no rewriting; UnityFS encryption is not DRM.
+only LZ4/LZ4HC blocks-info decompression is implemented (LZMA/LZHAM, malformed LZ4 and
+encrypted/unknown bundles remain partial); data blocks are never read, decompressed, decrypted or
+extracted; no SerializedFile parsing; no rewriting; UnityFS encryption is not DRM.
 
 ### Native export metadata auditing (MEASURED)
 
