@@ -3,6 +3,7 @@ use nrea_core::fsutil::{
     is_link_or_reparse, path_label, sha256_bytes, sha256_file, utc_now, walk, write_atomic,
     WalkOptions,
 };
+use nrea_core::json::parse_unique_json;
 use nrea_core::model::{
     FileRecord, Manifest, SignatureEnvelope, ToolInfo, VerificationIssue, VerificationReport,
 };
@@ -89,9 +90,10 @@ pub fn save_public_key(path: &Path, key: &KeyMaterial) -> Result<(), String> {
 
 pub fn load_signing_key(path: &Path) -> Result<SigningKey, String> {
     let bytes = read_regular_bounded(path, 1024 * 1024, "key file")?;
-    let text = String::from_utf8_lossy(&bytes);
+    let text = std::str::from_utf8(&bytes)
+        .map_err(|_| format!("key file {} is not valid UTF-8", path.display()))?;
     let v: serde_json::Value =
-        serde_json::from_str(&text).map_err(|e| format!("parse key {}: {e}", path.display()))?;
+        parse_unique_json(text).map_err(|e| format!("parse key {}: {e}", path.display()))?;
     let hexkey = v
         .get("private_key")
         .and_then(|x| x.as_str())
@@ -112,12 +114,13 @@ pub fn load_public_key(spec: &str) -> Result<VerifyingKey, String> {
     } else {
         let p = Path::new(trimmed);
         let bytes = read_regular_bounded(p, 1024 * 1024, "public key file")?;
-        let text = String::from_utf8_lossy(&bytes);
+        let text = std::str::from_utf8(&bytes)
+            .map_err(|_| format!("public key file {} is not valid UTF-8", p.display()))?;
         let t = text.trim();
         if t.len() == 64 && t.chars().all(|c| c.is_ascii_hexdigit()) {
             t.to_string()
         } else {
-            let v: serde_json::Value = serde_json::from_str(&text)
+            let v: serde_json::Value = parse_unique_json(text)
                 .map_err(|e| format!("parse public key {}: {e}", p.display()))?;
             v.get("public_key")
                 .and_then(|x| x.as_str())
@@ -312,11 +315,20 @@ pub fn verify_directory(
                 });
             }
             if !manifest_bytes.is_empty() {
-                match serde_json::from_slice::<Manifest>(&manifest_bytes) {
+                let parsed_manifest = std::str::from_utf8(&manifest_bytes)
+                    .map_err(|_| "manifest is not valid UTF-8".to_string())
+                    .and_then(|text| {
+                        parse_unique_json(text).map_err(|e| format!("cannot parse manifest: {e}"))
+                    })
+                    .and_then(|value| {
+                        serde_json::from_value::<Manifest>(value)
+                            .map_err(|e| format!("cannot parse manifest: {e}"))
+                    });
+                match parsed_manifest {
                     Err(e) => issues.push(VerificationIssue {
                         kind: "manifest_invalid".into(),
                         path: MANIFEST_FILE.into(),
-                        detail: format!("cannot parse manifest: {e}"),
+                        detail: e,
                     }),
                     Ok(manifest) => {
                         if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
@@ -431,7 +443,11 @@ pub fn verify_directory(
                                     "signature",
                                 )
                                 .and_then(|bytes| {
-                                    serde_json::from_slice::<SignatureEnvelope>(&bytes)
+                                    let text = std::str::from_utf8(&bytes)
+                                        .map_err(|_| "signature is not valid UTF-8".to_string())?;
+                                    let value = parse_unique_json(text)
+                                        .map_err(|e| format!("parse signature: {e}"))?;
+                                    serde_json::from_value::<SignatureEnvelope>(value)
                                         .map_err(|e| format!("parse signature: {e}"))
                                 }) {
                                     Err(e) => {

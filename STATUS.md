@@ -88,6 +88,10 @@
   security review round 30 fixes (duplicate JSON keys rejected at any depth via
   `parse_unique_json` for policy/config/CLI/AI tasks; schema drift test strengthened for object
   types, field types, enums, const and exact suffix pattern; docs index round 30).
+- Post-release cycle 33 development branch: manifest/signature/provenance/key JSON loaders reject
+  duplicate keys and invalid UTF-8; security review round 31 fixes (ancestor symlink/reparse
+  checks + opened-handle metadata re-check for config/policy, `nrea plan` duplicate-key parsing,
+  config pre-open regular-file checks; docs index round 31).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

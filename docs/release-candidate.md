@@ -55,6 +55,8 @@
   round 29 fixes.
   Cycle 32 (also untagged) rejects symlink/reparse-point config and policy files, duplicate JSON
   keys, and adds security review round 30 fixes.
+  Cycle 33 (also untagged) extends strict UTF-8/duplicate-key JSON loading to manifest, signature,
+  provenance and key files, and adds security review round 31 fixes.
 
 ## Build and local verification
 

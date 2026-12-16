@@ -254,8 +254,8 @@ pub fn plan_from_json_str(input: &str, options: &PlanOptions) -> Result<Protecti
             "scan report exceeds the planner size limit ({MAX_PLAN_INPUT_BYTES} bytes)"
         ));
     }
-    let value: Value =
-        serde_json::from_str(input).map_err(|e| format!("invalid scan report JSON: {e}"))?;
+    let value: Value = nrea_core::json::parse_unique_json(input)
+        .map_err(|e| format!("invalid scan report JSON: {e}"))?;
     plan_from_value(&value, options)
 }
 
@@ -4281,6 +4281,11 @@ mod tests {
         assert!(plan_from_json_str("{not json", &opts)
             .unwrap_err()
             .contains("invalid scan report JSON"));
+        let dup =
+            r#"{"schema_version":"1.0","schema_version":"1.0","root_label":"x","findings":[]}"#;
+        assert!(plan_from_json_str(dup, &opts)
+            .unwrap_err()
+            .contains("duplicate JSON object key"));
         let empty = json!({});
         let err = plan_from_value(&empty, &opts).unwrap_err();
         assert!(err.contains("schema_version"), "err={err}");

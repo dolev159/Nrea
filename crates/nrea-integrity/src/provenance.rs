@@ -6,6 +6,7 @@ use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
     is_link_or_reparse, path_label, sha256_bytes, utc_now, validate_rel, write_atomic,
 };
+use nrea_core::json::parse_unique_json;
 use nrea_core::model::Manifest;
 use nrea_core::policy::Policy;
 use nrea_core::{MANIFEST_FILE, TOOL_NAME, TOOL_VERSION};
@@ -162,8 +163,13 @@ pub fn create_statement(
         ));
     }
     let manifest_bytes = read_bounded(&manifest_path, MANIFEST_FILE)?;
-    let manifest: Manifest = serde_json::from_slice(&manifest_bytes)
-        .map_err(|e| format!("parse {MANIFEST_FILE}: {e}"))?;
+    let manifest: Manifest = std::str::from_utf8(&manifest_bytes)
+        .map_err(|_| format!("{MANIFEST_FILE} is not valid UTF-8"))
+        .and_then(|text| {
+            let value =
+                parse_unique_json(text).map_err(|e| format!("parse {MANIFEST_FILE}: {e}"))?;
+            serde_json::from_value(value).map_err(|e| format!("parse {MANIFEST_FILE}: {e}"))
+        })?;
     let manifest_sha256 = sha256_bytes(&manifest_bytes);
     let mut file_count = 0usize;
     for f in &manifest.files {
@@ -243,7 +249,10 @@ pub fn write_provenance(root: &Path, env: &ProvenanceEnvelope) -> Result<(), Str
 pub fn read_provenance(root: &Path) -> Result<ProvenanceEnvelope, String> {
     let path = root.join(PROVENANCE_FILE);
     let bytes = read_bounded(&path, PROVENANCE_FILE)?;
-    serde_json::from_slice(&bytes).map_err(|e| format!("parse {PROVENANCE_FILE}: {e}"))
+    let text =
+        std::str::from_utf8(&bytes).map_err(|_| format!("{PROVENANCE_FILE} is not valid UTF-8"))?;
+    let value = parse_unique_json(text).map_err(|e| format!("parse {PROVENANCE_FILE}: {e}"))?;
+    serde_json::from_value(value).map_err(|e| format!("parse {PROVENANCE_FILE}: {e}"))
 }
 
 /// Verify the provenance attestation in `root`.
@@ -288,7 +297,10 @@ pub fn verify_provenance(
     }
 
     let env: ProvenanceEnvelope = match read_bounded(&path, PROVENANCE_FILE).and_then(|bytes| {
-        serde_json::from_slice::<ProvenanceEnvelope>(&bytes)
+        let text =
+            std::str::from_utf8(&bytes).map_err(|_| "provenance is not valid UTF-8".to_string())?;
+        let value = parse_unique_json(text).map_err(|e| format!("parse provenance: {e}"))?;
+        serde_json::from_value::<ProvenanceEnvelope>(value)
             .map_err(|e| format!("parse provenance: {e}"))
     }) {
         Ok(env) => env,

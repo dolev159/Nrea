@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 33 (branch feat/protection-cycle33)
+- Hardened manifest, signature, provenance and Ed25519 key JSON loaders with strict UTF-8 and
+  duplicate-key rejection via `nrea_core::json::parse_unique_json`.
+- Security review round 31 (`docs/security-review-round31.md`): no High/Medium; R31-1..R31-3 Low
+  fixed (all existing config/policy path components reject symlink/reparse with opened-handle
+  metadata re-check; `nrea plan` scan-report duplicate keys rejected; config pre-open regular-file
+  check + metadata error propagation; docs index round 31).
+
 ### 2026-12-17 - Protection R&D cycle 32 (branch feat/protection-cycle32)
 - Config and policy loaders reject symlink/reparse-point files (auto-discovered/explicit config,
   policy regular file); integration test creates symlinks where supported; CLI reference updated.
