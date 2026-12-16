@@ -1,5 +1,14 @@
 # NREA status — 2026-12-16 (UTC)
 
+## v0.5.0 released (cycle 8 merged to main `8e6d882`)
+- **v0.5.0 published**: cycle 8 merged to `main` (`8e6d882`), CI/secret-scan/dogfood green,
+  Windows/Linux/macOS binaries + SHA-256 at
+  https://github.com/dolev159/Nrea/releases/tag/v0.5.0 .
+- Cycle 8: Electron fuses, Android DEX debug/source metadata, Unreal IoStore `.utoc`/`.ucas`,
+  Asset Vault key IDs/keyring/rotation + streaming evidence, native PE export + ELF `.dynsym`
+  advisories, AI Shield statistical reporting (Clopper-Pearson CIs, denominators, required trials),
+  Firecrawl deep research + official Buildathon rules/submission guide integrated.
+
 ## v0.4.0 released + cycle 8 (branch feat/protection-cycle8)
 - **v0.4.0 published & verified live**: tag commit `856ecdd` (cycles 6–7), release workflow
   49871298506 green (preflight, Windows/Linux/macOS builds, publish); assets + SHA-256 verified by

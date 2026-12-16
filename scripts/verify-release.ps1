@@ -5,14 +5,14 @@
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1
-#   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.4.0
+#   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.5.0
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
 #
 # Exit codes: 0 all checks passed, 1 any check failed.
 [CmdletBinding()]
 param(
-    [string]$Version = "v0.4.0",
+    [string]$Version = "v0.5.0",
     [string]$WorkDir = "",
     [switch]$KeepDownloads,
     [switch]$SkipSmoke,
