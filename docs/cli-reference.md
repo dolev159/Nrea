@@ -179,8 +179,9 @@ remain in the report and gate the exit code as usual. The JSON/SARIF/HTML
 outputs contain only the remaining (new) findings, the summary is recomputed
 from them, assets are preserved, and capability details that report finding
 counts are updated or annotated to show the remaining and suppressed counts
-(including `exposure-scan`, `native-binary-metadata`, and external adapter
-capabilities); a completeness note records how many findings were suppressed
+(`exposure-scan`, `native-binary-metadata`, and `external-gitleaks` update
+their embedded counts; other finding-count capabilities get an appended
+baseline note); a completeness note records how many findings were suppressed
 and the baseline report's basename (never an absolute path).
 
 The same `--baseline <REPORT.json>` option is accepted by `nrea ai scan`. It

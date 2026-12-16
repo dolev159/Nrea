@@ -62,6 +62,10 @@
 - Post-release cycle 25 development branch: `docs/roadmap.md` refreshed to current verified
   state; security review round 23 fixes (AI HTML title em dash, marker-aware recommendation after
   baseline suppression, docs-link checker Path.stat fail-closed with 7 tests).
+- Post-release cycle 26 development branch: precise post-baseline counts in
+  `native-binary-metadata`/`external-gitleaks` capability details; CI AI baseline smoke test
+  (findings 0, markers 8/8, marker-aware recommendation); security review round 24 fixes
+  (roadmap/changelog/build-log count, cycle-range and wiring accuracy; docs index round 24).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

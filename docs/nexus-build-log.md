@@ -311,9 +311,20 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-16 - Protection R&D cycle 26 (branch feat/protection-cycle26)
+- Refined baseline capability details: `native-binary-metadata` and `external-gitleaks` embedded
+  finding counts are replaced with post-baseline counts plus suppression counts; other
+  finding-count capabilities keep the appended global note; unit test covers precise replacements.
+- CI incremental baseline smoke test also runs `nrea ai scan --baseline` with tasks on
+  `fixtures/generic-release` and asserts 0 findings, 8/8 exposed markers, and marker-aware
+  recommendation; docs/testing mapping/test layout updated.
+- Security review round 24 (`docs/security-review-round24.md`): no High/Medium; R24-1 Low fixed
+  (review-round counts, untagged cycle range, and scan-vs-AI baseline wiring in roadmap/changelog/
+  build-log; docs index round 24).
+
 ### 2026-12-16 - Protection R&D cycle 25 (branch feat/protection-cycle25)
 - Refreshed `docs/roadmap.md` to current verified state: incremental baselines, CI docs/baseline
-  checks, adapters and verifiers, regression suite 16/44/405, 22 security review rounds, v0.8.0
+  checks, adapters and verifiers, regression suite 16/44/405, 23 security review rounds, v0.8.0
   release status, and current research gaps.
 - Security review round 23 (`docs/security-review-round23.md`): no High/Medium; R23-1..R23-3 Low
   fixed (AI HTML title em dash without U+FFFD; marker-aware AI recommendation after baseline
