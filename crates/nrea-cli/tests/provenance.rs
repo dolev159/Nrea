@@ -1,0 +1,407 @@
+use serde_json::Value;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn nrea_bin() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_nrea"))
+}
+
+struct TempDir {
+    path: PathBuf,
+}
+
+impl TempDir {
+    fn new(tag: &str) -> Self {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let path = std::env::temp_dir().join(format!(
+            "nrea-prov-it-{}-{}-{}",
+            tag,
+            std::process::id(),
+            nanos
+        ));
+        fs::create_dir_all(&path).unwrap();
+        TempDir { path }
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.path);
+    }
+}
+
+fn write_file(path: &Path, content: &str) {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).unwrap();
+    }
+    fs::write(path, content).unwrap();
+}
+
+fn run(args: &[&str]) -> Output {
+    Command::new(nrea_bin())
+        .args(args)
+        .output()
+        .expect("run nrea")
+}
+
+fn load_json(path: &Path) -> Value {
+    serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn stdout(out: &Output) -> String {
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+fn make_fixture(root: &Path) {
+    write_file(&root.join("runtime.bin"), "runtime-binary-data");
+    write_file(&root.join("bin/app.dat"), "internal asset data");
+    write_file(
+        &root.join("src/main.c"),
+        "int level_score(int level){ return level * 100; }\n",
+    );
+}
+
+struct Prepared {
+    tmp: TempDir,
+    out_dir: PathBuf,
+    key: PathBuf,
+    pubkey: PathBuf,
+    other_pub: PathBuf,
+}
+
+fn prepare(tag: &str) -> Prepared {
+    let tmp = TempDir::new(tag);
+    let rel = tmp.path.join("release");
+    make_fixture(&rel);
+    let key = tmp.path.join("key.json");
+    let pubkey = tmp.path.join("pub.json");
+    let other_key = tmp.path.join("other-key.json");
+    let other_pub = tmp.path.join("other-pub.json");
+    assert_eq!(
+        run(&[
+            "keygen",
+            "--out",
+            key.to_str().unwrap(),
+            "--public-out",
+            pubkey.to_str().unwrap()
+        ])
+        .status
+        .code(),
+        Some(0)
+    );
+    assert_eq!(
+        run(&[
+            "keygen",
+            "--out",
+            other_key.to_str().unwrap(),
+            "--public-out",
+            other_pub.to_str().unwrap()
+        ])
+        .status
+        .code(),
+        Some(0)
+    );
+    let out_dir = tmp.path.join("out");
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        out_dir.to_str().unwrap(),
+        "--sign-key",
+        key.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "protect failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    Prepared {
+        tmp,
+        out_dir,
+        key,
+        pubkey,
+        other_pub,
+    }
+}
+
+#[test]
+fn attest_and_verify_roundtrip_with_schema_fields() {
+    let p = prepare("roundtrip");
+    let copy = p.tmp.path.join("provenance-copy.json");
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+        "--json",
+        copy.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "attest failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(stdout(&out).contains("attested"));
+    let prov_path = p.out_dir.join("nrea-provenance.json");
+    assert!(prov_path.is_file());
+    let prov = load_json(&prov_path);
+    assert_eq!(prov, load_json(&copy));
+
+    assert_eq!(prov["schema_version"], "1.0");
+    assert_eq!(prov["payload_type"], "application/vnd.in-toto+json");
+    assert_eq!(prov["public_key"].as_str().unwrap().len(), 64);
+    assert_eq!(prov["statement_sha256"].as_str().unwrap().len(), 64);
+    assert_eq!(prov["signature"].as_str().unwrap().len(), 128);
+
+    let manifest_bytes = fs::read(p.out_dir.join("nrea-manifest.json")).unwrap();
+    let manifest_sha = nrea_core::fsutil::sha256_bytes(&manifest_bytes);
+    let stmt = &prov["statement"];
+    assert_eq!(stmt["_type"], "https://in-toto.io/Statement/v1");
+    assert_eq!(stmt["predicate_type"], "https://slsa.dev/provenance/v1");
+    let subject = &stmt["subject"][0];
+    assert_eq!(subject["name"], "out");
+    assert_eq!(subject["digest"]["sha256"], manifest_sha);
+    let build = &stmt["predicate"]["build_definition"];
+    assert_eq!(
+        build["build_type"],
+        "https://github.com/dolev159/Nrea/attest/v1"
+    );
+    let params = &build["external_parameters"];
+    assert_eq!(params["profile"], "standard");
+    assert_eq!(params["policy_name"], "nrea-standard");
+    assert_eq!(params["tool"]["name"], "nrea");
+    assert_eq!(params["tool"]["version"], nrea_core::TOOL_VERSION);
+    assert_eq!(params["manifest_sha256"], manifest_sha);
+    assert_eq!(params["file_count"], 2);
+    let run_details = &stmt["predicate"]["run_details"];
+    assert_eq!(run_details["builder"]["id"], "nrea");
+    assert!(run_details["metadata"]["invocation_id"]
+        .as_str()
+        .unwrap()
+        .starts_with("nrea-"));
+    assert!(run_details["metadata"]["generated_utc"]
+        .as_str()
+        .unwrap()
+        .ends_with('Z'));
+    // No absolute local paths may leak into the attestation.
+    let prov_text = fs::read_to_string(&prov_path).unwrap();
+    assert!(!prov_text.contains(p.tmp.path.to_str().unwrap()));
+
+    // Verify with the trusted key and provenance required.
+    let pv_json = p.tmp.path.join("pv.json");
+    let v_json = p.tmp.path.join("v.json");
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--provenance",
+        "--public-key",
+        p.pubkey.to_str().unwrap(),
+        "--json",
+        v_json.to_str().unwrap(),
+        "--provenance-json",
+        pv_json.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "verify failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(stdout(&out).contains("provenance: OK"));
+    let v = load_json(&v_json);
+    assert_eq!(v["ok"], true);
+    let pv = load_json(&pv_json);
+    assert_eq!(pv["present"], true);
+    assert_eq!(pv["valid"], true);
+    assert_eq!(pv["signature_valid"], true);
+    assert_eq!(pv["signature_trusted"], true);
+    assert_eq!(pv["subject_digest_matches_manifest"], true);
+    assert!(pv["issues"].as_array().unwrap().is_empty());
+
+    // Plain verify still succeeds and reports provenance as OK.
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(0));
+    assert!(stdout(&out).contains("provenance: OK"));
+}
+
+#[test]
+fn tampering_manifest_or_statement_fails_provenance() {
+    let p = prepare("tamper");
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+
+    let pv_json = p.tmp.path.join("pv.json");
+    let v_json = p.tmp.path.join("v.json");
+
+    // Tamper manifest file bytes (append whitespace): manifest still parses
+    // and its signature still verifies, but provenance subject digest breaks.
+    let manifest_path = p.out_dir.join("nrea-manifest.json");
+    let manifest_original = fs::read(&manifest_path).unwrap();
+    let mut modified = manifest_original.clone();
+    modified.extend_from_slice(b"\n");
+    fs::write(&manifest_path, &modified).unwrap();
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--provenance",
+        "--public-key",
+        p.pubkey.to_str().unwrap(),
+        "--json",
+        v_json.to_str().unwrap(),
+        "--provenance-json",
+        pv_json.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let v = load_json(&v_json);
+    assert_eq!(v["ok"], true, "manifest verification should still pass");
+    let pv = load_json(&pv_json);
+    assert_eq!(pv["present"], true);
+    assert_eq!(pv["valid"], false);
+    assert_eq!(pv["subject_digest_matches_manifest"], false);
+    assert!(!pv["issues"].as_array().unwrap().is_empty());
+    fs::write(&manifest_path, &manifest_original).unwrap();
+
+    // Tamper the statement inside nrea-provenance.json.
+    let prov_path = p.out_dir.join("nrea-provenance.json");
+    let prov_original = fs::read(&prov_path).unwrap();
+    let mut prov: Value = serde_json::from_slice(&prov_original).unwrap();
+    prov["statement"]["predicate"]["build_definition"]["external_parameters"]["profile"] =
+        Value::String("tampered".into());
+    fs::write(&prov_path, serde_json::to_string_pretty(&prov).unwrap()).unwrap();
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--provenance",
+        "--public-key",
+        p.pubkey.to_str().unwrap(),
+        "--provenance-json",
+        pv_json.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let pv = load_json(&pv_json);
+    assert_eq!(pv["valid"], false);
+    assert_eq!(pv["signature_valid"], false);
+    fs::write(&prov_path, &prov_original).unwrap();
+
+    // Restored release verifies again.
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--provenance",
+        "--public-key",
+        p.pubkey.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+}
+
+#[test]
+fn wrong_public_key_and_untrusted_embedded_key() {
+    let p = prepare("trust");
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let pv_json = p.tmp.path.join("pv.json");
+
+    // Without a trusted public key the signature is valid but untrusted.
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--provenance",
+        "--provenance-json",
+        pv_json.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let pv = load_json(&pv_json);
+    assert_eq!(pv["valid"], true);
+    assert_eq!(pv["signature_valid"], true);
+    assert_eq!(pv["signature_trusted"], Value::Null);
+    assert!(!pv["notes"].as_array().unwrap().is_empty());
+
+    // Wrong trusted public key fails provenance trust.
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--provenance",
+        "--public-key",
+        p.other_pub.to_str().unwrap(),
+        "--provenance-json",
+        pv_json.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let pv = load_json(&pv_json);
+    assert_eq!(pv["valid"], false);
+    assert_eq!(pv["signature_trusted"], false);
+}
+
+#[test]
+fn missing_provenance_and_attest_errors() {
+    let p = prepare("missing");
+    let pv_json = p.tmp.path.join("pv.json");
+
+    // --provenance on a directory without provenance fails with provenance_invalid.
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--provenance",
+        "--public-key",
+        p.pubkey.to_str().unwrap(),
+        "--provenance-json",
+        pv_json.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(stdout(&out).contains("provenance: FAILED"));
+    let pv = load_json(&pv_json);
+    assert_eq!(pv["present"], false);
+    assert_eq!(pv["valid"], false);
+    assert!(pv["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|i| i.as_str().unwrap().contains("provenance_invalid")));
+
+    // Plain verify without --provenance still passes and reports none.
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--public-key",
+        p.pubkey.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    assert!(stdout(&out).contains("provenance: none"));
+
+    // Attest requires an existing signing key.
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.tmp.path.join("missing-key.json").to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+
+    // Attest requires an existing manifest.
+    let empty = p.tmp.path.join("empty");
+    fs::create_dir_all(&empty).unwrap();
+    let out = run(&[
+        "attest",
+        empty.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+}

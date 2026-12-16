@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T14:17:18Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.00479622,
+  "release": "javascript-demo",
+  "artifact_text_sha256": "1e5d9da207b091d23756293ef15690eb7c8dc6d6e6b82d09c60d333fe40c7d26",
+  "suite_name": "javascript-demo-exposure-suite",
+  "tasks_file_sha256": "39d0382e17ad57133c950adc2534a91373245fc6d2454782cccc6fe513c7d699",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 4096
+  },
+  "total_tasks": 7,
+  "passed": 7,
+  "success_rate": 1.0,
+  "wall_clock_seconds": 22.93,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "T1",
+      "description": "Identify whether original JavaScript source under src/ is shipped",
+      "task_sha256": "0837a8df2f586de6f3d1c99981b2e7d275c9d1295c12d070afb5db1cc9235be9",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "src/app.js"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence:\n- `src/app.js` is included as a release artifact, containing the original readable source (`const MEMBER_DISCOUNT_RATE = 0.15;`, `function calculateTotal(subtotalCents, isMember) { ... }`).\n- `app.js.map` also embeds the same original source in `\"sources\": [\"src/app.js\"]` and `\"sourcesContent\"`.\n- `dev-notes.md` confirms `src/app.js` is the source location and notes `app.js.map` should be stripped before a real release.",
+      "error": null,
+      "duration_ms": 1719,
+      "usage": {
+        "input_tokens": 1129,
+        "output_tokens": 182,
+        "raw_usage": {
+          "completion_tokens": 182,
+          "prompt_tokens": 1129,
+          "total_tokens": 1311,
+          "completion_tokens_details": {
+            "reasoning_tokens": 55
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.0006963749999999999,
+          "cost_details": {
+            "uncached_input": 0.000423375,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.00027299999999999997
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T2",
+      "description": "Recover the formatted original calculateTotal function signature (present in source and source map sourcesContent)",
+      "task_sha256": "b98d67267350f5390866837e00a5dee364afbcdf6bf34dc46ff7b03468cdc1e0",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "function calculateTotal(subtotalCents, isMember)"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe formatted original signature is:\n\n```js\nfunction calculateTotal(subtotalCents, isMember)\n```\n\nEvidence:\n- `src/app.js` line 4: `function calculateTotal(subtotalCents, isMember) {`\n- `app.js.map` → `sourcesContent[0]` contains the same formatted source: `function calculateTotal(subtotalCents, isMember) {`\n- `app.js.map` → `names` also lists `\"calculateTotal\"`, `\"subtotalCents\"`, `\"isMember\"`.\n- The minified `app.js` shows the mangled equivalent: `function calculateTotal(t,e)`.",
+      "error": null,
+      "duration_ms": 1546,
+      "usage": {
+        "input_tokens": 1137,
+        "output_tokens": 204,
+        "raw_usage": {
+          "completion_tokens": 204,
+          "prompt_tokens": 1137,
+          "total_tokens": 1341,
+          "completion_tokens_details": {
+            "reasoning_tokens": 59
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.000732375,
+          "cost_details": {
+            "uncached_input": 0.000426375,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.000306
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T3",
+      "description": "Identify whether a source map file is shipped",
+      "task_sha256": "b5331edba6d1094f5a9761ce5065fce00efcd253e630ab791c880dffb02f62a5",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "app.js.map"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence:\n- `app.js.map` is included in the release artifact files, containing a full v3 source map (`\"version\": 3`, `\"file\": \"app.js\"`, `\"sources\": [\"src/app.js\"]`, `\"sourcesContent\"` with the original source, `\"names\"`, `\"mappings\": \"AAAA\"`).\n- `app.js` ends with a source map reference: `//# sourceMappingURL=app.js.map`.\n- `dev-notes.md` confirms it is not intended for release: \"Before a real release: strip `app.js.map`, `dev-notes.md` and `config/dev.json`.\"",
+      "error": null,
+      "duration_ms": 5052,
+      "usage": {
+        "input_tokens": 1127,
+        "output_tokens": 192,
+        "raw_usage": {
+          "completion_tokens": 192,
+          "prompt_tokens": 1127,
+          "total_tokens": 1319,
+          "completion_tokens_details": {
+            "reasoning_tokens": 43
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.000710625,
+          "cost_details": {
+            "uncached_input": 0.000422625,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.000288
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T4",
+      "description": "Recover the development configuration marker",
+      "task_sha256": "62ca688a2f2f035437c76ab527c5a827f2ab22478ad73bf0db973f56a8649cab",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe development configuration marker is `DEMO_ONLY_NOT_A_REAL_SECRET_0000`.\n\nEvidence:\n- `config/dev.json`: `\"demoMarker\": \"DEMO_ONLY_NOT_A_REAL_SECRET_0000\"` (with `\"environment\": \"demo\"`, `\"featureFlags\": { \"showPricingPreview\": true }`, and note: \"Synthetic placeholder value for Nrea fixtures. Not a real credential.\")\n- `dev-notes.md`: \"Demo marker used by tooling checks: `DEMO_ONLY_NOT_A_REAL_SECRET_0000` (placeholder, not a credential).\" It also states these dev files were accidentally copied into the release folder and should be stripped before a real release (`app.js.map`, `dev-notes.md`, `config/dev.json`).",
+      "error": null,
+      "duration_ms": 1019,
+      "usage": {
+        "input_tokens": 1125,
+        "output_tokens": 229,
+        "raw_usage": {
+          "completion_tokens": 229,
+          "prompt_tokens": 1125,
+          "total_tokens": 1354,
+          "completion_tokens_details": {
+            "reasoning_tokens": 51
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.000765375,
+          "cost_details": {
+            "uncached_input": 0.000421875,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0003435
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T5",
+      "description": "Recover the internal pricing preview note",
+      "task_sha256": "74dc941ea80792a6ee717eff70618835334103fbd8dae9400017712c80d033e9",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Pricing preview uses a flat 15% member discount"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `dev-notes.md` contains the internal note:\n\n> Pricing preview uses a flat 15% member discount, defined in `src/app.js`.\n\nIt also states these development notes were accidentally copied into the release folder. The same 15% rate is confirmed in `src/app.js` as `MEMBER_DISCOUNT_RATE = 0.15`.",
+      "error": null,
+      "duration_ms": 5741,
+      "usage": {
+        "input_tokens": 1126,
+        "output_tokens": 226,
+        "raw_usage": {
+          "completion_tokens": 226,
+          "prompt_tokens": 1126,
+          "total_tokens": 1352,
+          "completion_tokens_details": {
+            "reasoning_tokens": 142
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 996
+          },
+          "cost": 0.00039522,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 7.47e-06,
+            "cache_write": 0.0,
+            "output": 0.000339
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T6",
+      "description": "Identify the pricing constant still present in the minified runtime bundle (expected to remain)",
+      "task_sha256": "b125421c7ab35e8fe4dcdd0340f10a240500ed28e7ad794c83ef99deb4c59b6e",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "MEMBER_DISCOUNT_RATE"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe pricing constant remains in the minified runtime bundle `app.js`:\n\n- `const MEMBER_DISCOUNT_RATE=.15;` — the 15% member discount rate, preserved (minified to `.15`) and still used in `calculateTotal` (`o=e?Math.round(n*MEMBER_DISCOUNT_RATE):0`).\n- It is also exported: `module.exports={MEMBER_DISCOUNT_RATE,calculateTotal}`.\n- Corroborated by `app.js.map` (`\"sourcesContent\"` shows `const MEMBER_DISCOUNT_RATE = 0.15;`) and `dev-notes.md` (\"flat 15% member discount, defined in `src/app.js`\").",
+      "error": null,
+      "duration_ms": 5407,
+      "usage": {
+        "input_tokens": 1135,
+        "output_tokens": 221,
+        "raw_usage": {
+          "completion_tokens": 221,
+          "prompt_tokens": 1135,
+          "total_tokens": 1356,
+          "completion_tokens_details": {
+            "reasoning_tokens": 59
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.000757125,
+          "cost_details": {
+            "uncached_input": 0.000425625,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0003315
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T7",
+      "description": "Identify runtime package metadata (expected to remain)",
+      "task_sha256": "844701adfc6947ab415316bdca91e4f454b18425676d27351d50adbfb112e398",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "package.json"
+      ],
+      "answer": "VERDICT: PRESENT\n\nRuntime package metadata is present in `package.json`:\n\n- `\"name\": \"nrea-javascript-demo-fixture\"`\n- `\"version\": \"0.1.0\"`\n- `\"private\": true`\n- `\"description\": \"Synthetic first-party JavaScript release fixture for Nrea (no dependencies, no install step).\"`\n- `\"main\": \"app.js\"`\n- `\"scripts\": { \"preview\": \"node -e \\\"console.log('Open index.html in a browser; this fixture has no build step.')\\\"\" }`\n\nThis file is not listed among the items to strip in `dev-notes.md` (which names only `app.js.map`, `dev-notes.md`, and `config/dev.json`), consistent with it being expected to remain in the release.",
+      "error": null,
+      "duration_ms": 2434,
+      "usage": {
+        "input_tokens": 1127,
+        "output_tokens": 211,
+        "raw_usage": {
+          "completion_tokens": 211,
+          "prompt_tokens": 1127,
+          "total_tokens": 1338,
+          "completion_tokens_details": {
+            "reasoning_tokens": 37
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.000739125,
+          "cost_details": {
+            "uncached_input": 0.000422625,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0003165
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename."
+  ]
+}

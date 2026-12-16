@@ -52,6 +52,14 @@ function Run-Fixture {
         if (Test-Path $out) { throw "dry-run created output directory" }
         $null = Invoke-Nrea -AllowGate -NreaArgs @("protect", $ReleaseDir, "--output", $out, "--json", "$raw\protect.json")
         $null = Invoke-Nrea -NreaArgs @("verify", $out, "--json", "$raw\verify.json")
+
+        # Provenance attestation + verification with a throwaway key kept only in temp.
+        $provKey = Join-Path $work "provenance-key.json"
+        $provPub = Join-Path $work "provenance-pub.json"
+        $null = Invoke-Nrea -NreaArgs @("keygen", "--out", $provKey, "--public-out", $provPub)
+        $null = Invoke-Nrea -NreaArgs @("attest", $out, "--sign-key", $provKey, "--json", "$raw\provenance.json")
+        Copy-Item (Join-Path $out "nrea-provenance.json") "$raw\provenance-file.json" -Force
+        $null = Invoke-Nrea -NreaArgs @("verify", $out, "--provenance", "--public-key", $provPub, "--provenance-json", "$raw\verify-provenance.json", "--json", "$raw\verify.json")
         $null = Invoke-Nrea -NreaArgs @("compare", $ReleaseDir, $out, "--json", "$raw\compare.json")
         $null = Invoke-Nrea -AllowGate -NreaArgs @("scan", $out, "--json", "$raw\scan-protected.json")
 

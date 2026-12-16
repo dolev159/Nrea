@@ -17,7 +17,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c2f8ac87c36fae4d3a6f1478fe5504ba527fb958c71699463e1c2a52f079a5a1"
+          "content": "3c17946d4fb71a00254dcdaa4cbff2608caccb3f3352148ccd8091a57f86d471"
         }
       ],
       "name": "Nrea.Demo.dll",
@@ -28,7 +28,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2c54ac2d80802d3ff435f081e421a1fc852814413bb98fc2fb8790313efe4ce7"
+          "content": "e04f79587fe36dad3945854de820595bf1fdc3656a5ef0da19b60fb8b29c3a9a"
         }
       ],
       "name": "Nrea.Demo.exe",
@@ -57,7 +57,7 @@
         "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED)."
       }
     ],
-    "timestamp": "2026-12-16T13:48:04Z",
+    "timestamp": "2026-12-16T14:06:54Z",
     "tools": {
       "components": [
         {

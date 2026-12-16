@@ -645,6 +645,76 @@ fn bounded_walk_truncates_and_symlinks_are_not_followed() {
 }
 
 #[test]
+fn xml_map_files_are_not_flagged_as_source_maps() {
+    let t = TempDir::new("mapxml");
+    let rel = t.path.join("release");
+    write_file(
+        &rel.join("MonoBleedingEdge/etc/mono/2.0/settings.map"),
+        "<?xml version=\"1.0\"?><settingsMap><map sectionType=\"x\"/></settingsMap>",
+    );
+    write_file(
+        &rel.join("app.js.map"),
+        r#"{"version":3,"sources":["app.js"],"sourcesContent":["const x = 1;"],"mappings":""}"#,
+    );
+    let json_out = t.path.join("scan.json");
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let report = load_json(&json_out);
+    let map_paths: Vec<String> = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["rule_id"] == "NREA-MAP-001")
+        .map(|f| f["path"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(map_paths, vec!["app.js.map".to_string()]);
+}
+
+#[test]
+fn policy_ignore_globs_suppresses_findings_with_note() {
+    let t = TempDir::new("ignore");
+    let rel = t.path.join("release");
+    write_file(
+        &rel.join("vendor/framework/lib.c"),
+        "int vendor(void){return 1;}\n",
+    );
+    write_file(&rel.join("src/main.c"), "int main(void){return 0;}\n");
+    let policy = t.path.join("policy.json");
+    let mut p = nrea_core::policy::Policy::for_profile(nrea_core::policy::Profile::Standard);
+    p.scan.ignore_globs = vec!["**/vendor/**".into()];
+    write_file(&policy, &p.to_pretty_json());
+    let json_out = t.path.join("scan.json");
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let report = load_json(&json_out);
+    let paths: Vec<String> = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["path"].as_str().unwrap().to_string())
+        .collect();
+    assert!(paths.iter().any(|p| p == "src/main.c"));
+    assert!(!paths.iter().any(|p| p.contains("vendor/framework/lib.c")));
+    assert!(report["completeness"]["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n.as_str().unwrap().contains("ignore_globs")));
+}
+
+#[test]
 fn malformed_inputs_fail_cleanly() {
     let t = TempDir::new("malformed");
     let rel = t.path.join("release");

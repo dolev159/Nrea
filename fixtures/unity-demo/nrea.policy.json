@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "name": "unity-demo-standard",
+  "profile": "standard",
+  "limits": {
+    "max_depth": 32,
+    "max_files": 20000,
+    "max_total_bytes": 4294967296,
+    "max_file_read_bytes": 1048576
+  },
+  "scan": {
+    "deny_source_extensions": [
+      ".cs",
+      ".c",
+      ".cc",
+      ".cpp",
+      ".cxx",
+      ".h",
+      ".hpp",
+      ".rs",
+      ".go",
+      ".java",
+      ".kt",
+      ".kts",
+      ".swift",
+      ".m",
+      ".mm",
+      ".py",
+      ".rb",
+      ".php",
+      ".scala",
+      ".ts",
+      ".tsx",
+      ".jsx",
+      ".vue",
+      ".svelte"
+    ],
+    "deny_source_globs": [
+      "**/src/**/*.js",
+      "**/src/**/*.mjs",
+      "**/src/**/*.cjs"
+    ],
+    "debug_symbol_extensions": [
+      ".pdb",
+      ".debug",
+      ".sym",
+      ".dbg"
+    ],
+    "debug_symbol_globs": [
+      "**/*.pdb",
+      "**/*.dSYM/**",
+      "**/*.debug",
+      "**/*.sym",
+      "**/*.dbg"
+    ],
+    "source_map_extensions": [
+      ".map"
+    ],
+    "dev_config_globs": [
+      "**/appsettings.Development.json",
+      "**/appsettings.*.Development.json",
+      "**/settings.Development.json",
+      "**/config/dev.json",
+      "**/config/development.json",
+      "**/config/settings.Development.json",
+      "**/.env",
+      "**/.env.*",
+      "**/*.dev.json"
+    ],
+    "internal_doc_globs": [
+      "**/docs/dev-notes.md",
+      "**/docs/design-notes.md",
+      "**/dev-notes.md",
+      "**/design-notes.md",
+      "**/*-internal.md",
+      "**/internal/**"
+    ],
+    "sensitive_metadata_globs": [
+      "**/.DS_Store",
+      "**/Thumbs.db",
+      "**/*.user",
+      "**/*.suo",
+      "**/*.snk",
+      "**/*.nupkg",
+      "**/.gitignore"
+    ],
+    "excluded_dirs": [
+      ".git"
+    ],
+    "architecture_keywords": [
+      "isPremium",
+      "isEntitled",
+      "checkLicense",
+      "licenseKey",
+      "clientSecret",
+      "entitlement"
+    ],
+    "secret_scan": true,
+    "check_manifest": true,
+    "ignore_globs": [
+      "**/MonoBleedingEdge/**"
+    ]
+  },
+  "protect": {
+    "archive_debug_symbols": true,
+    "archive_source_maps": true,
+    "remove_source_files": true,
+    "remove_dev_configs": true,
+    "remove_internal_docs": true,
+    "remove_sensitive_metadata": true,
+    "archive_sensitive_assets": true,
+    "remove_prohibited_globs": [],
+    "write_manifest": true,
+    "sign_manifest": false,
+    "metadata_prefix": "nrea-",
+    "private_dir_suffix": "-private"
+  },
+  "assets": {
+    "sensitive_globs": [
+      "**/*private*",
+      "**/*secret*",
+      "**/*proprietary*",
+      "**/private-design*",
+      "**/*.secret.dat"
+    ],
+    "internal_globs": [
+      "**/*.dat",
+      "**/*.pak",
+      "**/*.bundle",
+      "**/*.asset",
+      "**/*.bin",
+      "**/*.rules"
+    ],
+    "public_globs": [
+      "**/*.txt",
+      "**/*.md",
+      "**/*.html",
+      "**/*.css",
+      "**/*.png",
+      "**/*.jpg"
+    ]
+  },
+  "architecture": {
+    "keywords": [
+      "isPremium",
+      "isEntitled",
+      "checkLicense",
+      "licenseKey",
+      "clientSecret",
+      "entitlement"
+    ],
+    "recommendation": "Move sensitive business decisions (licensing, entitlements, currency, authoritative state) to a server you control. Client-side checks can be inspected and modified; treat client integrity as tamper evidence, not proof of trust."
+  },
+  "verification": {
+    "fail_on": "high",
+    "require_signature": false
+  }
+}

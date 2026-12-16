@@ -1,0 +1,31 @@
+# Unity generated folders and local caches
+Library/
+Temp/
+Logs/
+obj/
+Build/
+Builds/
+UserSettings/
+MemoryCaptures/
+Recordings/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+sysinfo.txt
+crashlytics-build.properties
+
+# Generated demo scene (created by the Editor build script)
+Assets/Scenes/
+Assets/Scenes.meta
+
+# Generated build metadata / NREA reports
+nrea-report.json
+nrea-build-metadata.json

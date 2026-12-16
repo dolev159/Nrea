@@ -4,11 +4,11 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:04Z",
+  "generated_utc": "2026-12-16T14:06:52Z",
   "artifact_label": "protected",
   "artifact_files": 4,
   "artifact_bytes": 175462,
-  "artifact_sha256": "b74a647650c3878fadebd25e8175230083dd10d2e5a69258a8f822ed1fd69fe1",
+  "artifact_sha256": "318eaec9d3b7f5f4523a99d8247f0720cb335afecff44c1dadf969b9563dacfd",
   "functional": {
     "command": "Nrea.Demo.exe --self-test",
     "runs": 5,
@@ -22,18 +22,18 @@
       0
     ],
     "raw_run_ms": [
-      90,
+      91,
+      87,
+      96,
       76,
-      75,
-      76,
-      66
+      75
     ],
-    "min_ms": 66,
-    "median_ms": 76,
-    "max_ms": 90,
+    "min_ms": 75,
+    "median_ms": 87,
+    "max_ms": 96,
     "measurement": "MEASURED"
   },
-  "startup_ms": 66.0,
+  "startup_ms": 75.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
   "memory_peak_kb": null,
   "memory_measurement": "NOT MEASURED",

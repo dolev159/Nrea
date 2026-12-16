@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/provenance.schema.json",
+  "title": "NREA Release Provenance Envelope",
+  "description": "Signed in-toto Statement v1 / SLSA-style provenance envelope (schema_version 1.0). The Ed25519 signature covers the compact JSON serialization of the statement object.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "payload_type",
+    "public_key",
+    "statement_sha256",
+    "signature",
+    "statement"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "payload_type": { "const": "application/vnd.in-toto+json" },
+    "public_key": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "statement_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "signature": { "type": "string", "pattern": "^[0-9a-f]{128}$" },
+    "statement": {
+      "type": "object",
+      "required": ["_type", "subject", "predicate_type", "predicate"],
+      "properties": {
+        "_type": { "const": "https://in-toto.io/Statement/v1" },
+        "subject": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "digest"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "digest": {
+                "type": "object",
+                "required": ["sha256"],
+                "properties": {
+                  "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+                },
+                "additionalProperties": { "type": "string" }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "predicate_type": { "const": "https://slsa.dev/provenance/v1" },
+        "predicate": {
+          "type": "object",
+          "required": ["build_definition", "run_details"],
+          "properties": {
+            "build_definition": {
+              "type": "object",
+              "required": ["build_type", "external_parameters"],
+              "properties": {
+                "build_type": { "const": "https://github.com/dolev159/Nrea/attest/v1" },
+                "external_parameters": {
+                  "type": "object",
+                  "required": ["profile", "policy_name", "tool", "file_count"],
+                  "properties": {
+                    "profile": { "type": "string" },
+                    "policy_name": { "type": "string" },
+                    "tool": {
+                      "type": "object",
+                      "required": ["name", "version"],
+                      "properties": {
+                        "name": { "const": "nrea" },
+                        "version": { "type": "string" }
+                      },
+                      "additionalProperties": false
+                    },
+                    "manifest_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "file_count": { "type": "integer", "minimum": 0 }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "run_details": {
+              "type": "object",
+              "required": ["builder", "metadata"],
+              "properties": {
+                "builder": {
+                  "type": "object",
+                  "required": ["id"],
+                  "properties": { "id": { "const": "nrea" } },
+                  "additionalProperties": false
+                },
+                "metadata": {
+                  "type": "object",
+                  "required": ["invocation_id", "generated_utc"],
+                  "properties": {
+                    "invocation_id": { "type": "string", "minLength": 1 },
+                    "started_on": { "type": "string" },
+                    "generated_utc": { "type": "string" }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

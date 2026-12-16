@@ -68,7 +68,7 @@ namespace Nrea.Editor
         {
             EditorGUILayout.LabelField("NREA Shield " + NreaSettings.PackageVersion + " (experimental)", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Experimental Unity Editor integration. Runs the external Nrea CLI on a release or build output folder. Not runtime-verified in this repository.",
+                "Unity Editor integration. Runs the external Nrea CLI on a release or build output folder. Verified in batchmode on Unity 6000.7.0f1 (Windows Standalone).",
                 MessageType.Info);
 
             EditorGUILayout.Space();

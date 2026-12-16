@@ -111,6 +111,15 @@ namespace Nrea.Editor
                 Debug.LogWarning("[NREA Shield] Could not read scripting backend: " + ex.Message);
             }
 
+            // On some Unity versions (observed on 6000.7.0f1) the report passed to
+            // IPostprocessBuildWithReport still has summary.totalSize == 0; fall back
+            // to measuring the files written into the build folder.
+            ulong totalSizeBytes = summary.totalSize;
+            if (totalSizeBytes == 0)
+            {
+                totalSizeBytes = MeasureFolderBytes(buildFolder);
+            }
+
             var optionFlags = new StringBuilder();
             optionFlags.Append('[');
             bool firstFlag = true;
@@ -136,12 +145,39 @@ namespace Nrea.Editor
             sb.Append("  \"scriptingBackend\": \"").Append(NreaJson.Escape(scriptingBackend)).Append("\",\n");
             sb.Append("  \"outputPath\": \"").Append(NreaJson.Escape(summary.outputPath ?? string.Empty)).Append("\",\n");
             sb.Append("  \"buildFolder\": \"").Append(NreaJson.Escape(buildFolder)).Append("\",\n");
-            sb.Append("  \"totalSizeBytes\": ").Append(summary.totalSize.ToString(CultureInfo.InvariantCulture)).Append(",\n");
+            sb.Append("  \"totalSizeBytes\": ").Append(totalSizeBytes.ToString(CultureInfo.InvariantCulture)).Append(",\n");
             sb.Append("  \"totalTimeSeconds\": ").Append(summary.totalTime.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)).Append(",\n");
             sb.Append("  \"totalErrors\": ").Append(summary.totalErrors.ToString(CultureInfo.InvariantCulture)).Append(",\n");
             sb.Append("  \"totalWarnings\": ").Append(summary.totalWarnings.ToString(CultureInfo.InvariantCulture)).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
+        }
+
+        private static ulong MeasureFolderBytes(string folder)
+        {
+            ulong total = 0;
+            try
+            {
+                if (!Directory.Exists(folder)) return 0;
+                foreach (string file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+                {
+                    try
+                    {
+                        total += (ulong)new FileInfo(file).Length;
+                    }
+                    catch (IOException)
+                    {
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[NREA Shield] Could not measure build folder size: " + ex.Message);
+            }
+            return total;
         }
     }
 }

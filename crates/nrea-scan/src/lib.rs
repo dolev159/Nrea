@@ -1,5 +1,6 @@
 //! Intellectual-property exposure scanning and asset inventory.
 
+pub mod external;
 pub mod scan;
 pub mod tools;
 

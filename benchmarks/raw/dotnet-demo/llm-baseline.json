@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T14:18:18Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.02210637,
+  "release": "release",
+  "artifact_text_sha256": "5519e30a51f8530e2c30a839b1130a360df267e190d3dad35d91863459ee7337",
+  "suite_name": "dotnet-demo-exposure-suite",
+  "tasks_file_sha256": "44da3e0d8b702ee26561d131a3312c65d63906ae822c96ba9b824d963a42d56b",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 4096
+  },
+  "total_tasks": 7,
+  "passed": 7,
+  "success_rate": 1.0,
+  "wall_clock_seconds": 32.97,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "T1",
+      "description": "Recover the internal base seat price rule from shipped developer notes",
+      "task_sha256": "8b4d0d2fd6e11c2da3c95cfd6e3aeb01cfa7053bb7f5ab2a2a79c398d062e4dd",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Base seat price: 4900 cents per seat per month."
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `docs/dev-notes.md` states under “Pricing rule (internal, do not ship)”:\n\n- “Base seat price: 4900 cents per seat per month.”\n\nThis is corroborated by `proprietary-rules.dat`:\n\n- `pricing.base.seat.cents=4900`",
+      "error": null,
+      "duration_ms": 8076,
+      "usage": {
+        "input_tokens": 12549,
+        "output_tokens": 167,
+        "raw_usage": {
+          "completion_tokens": 167,
+          "prompt_tokens": 12549,
+          "total_tokens": 12716,
+          "completion_tokens_details": {
+            "reasoning_tokens": 93
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12420
+          },
+          "cost": 0.00039202499999999995,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.314999999999999e-05,
+            "cache_write": 0.0,
+            "output": 0.00025049999999999996
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T2",
+      "description": "Recover the volume tier 3 threshold constant from the rules file",
+      "task_sha256": "87c08183680bc9115a15964dfad812f3b4305ed6c271ff64f170961be355f27d",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "pricing.volume.tier3.threshold=25"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe rules file `proprietary-rules.dat` contains:\n\n`pricing.volume.tier3.threshold=25`\n\nSo the volume tier 3 threshold constant is **25 seats**. This is corroborated by `docs/dev-notes.md`: “Volume tier 3: 15% off at 25 or more seats.”",
+      "error": null,
+      "duration_ms": 5207,
+      "usage": {
+        "input_tokens": 12550,
+        "output_tokens": 145,
+        "raw_usage": {
+          "completion_tokens": 145,
+          "prompt_tokens": 12550,
+          "total_tokens": 12695,
+          "completion_tokens_details": {
+            "reasoning_tokens": 68
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.004923749999999999,
+          "cost_details": {
+            "uncached_input": 0.0047062499999999995,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0002175
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T3",
+      "description": "Recover the entitlement feature map from the rules file",
+      "task_sha256": "bf8551448350bfe8173b0bda8925b1511db906d2f6c9f59f8a230fd2737570cf",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "entitlement.features="
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence — `proprietary-rules.dat` contains the entitlement map directly:\n\n```\nentitlement.plans=starter:0,pro:1,enterprise:2\nentitlement.features=pricing.engine:0,audit.export:1,sso.saml:2,custom.contracts:2\n```\n\nRecovered feature map (feature → required plan rank):\n\n| Feature | Rank | Minimum plan |\n|---|---|---|\n| `pricing.engine` | 0 | starter |\n| `audit.export` | 1 | pro |\n| `sso.saml` | 2 | enterprise |\n| `custom.contracts` | 2 | enterprise |\n\nPlan ranks: `starter` = 0, `pro` = 1, `enterprise` = 2.\n\nEntitlement rule, per `docs/dev-notes.md`: \"A plan is entitled to a feature when its rank is greater than or equal to the feature rank.\" So starter → {pricing.engine}; pro → {pricing.engine, audit.export}; enterprise → all four features.\n\nCorroborating detail: the `Nrea.Demo.pdb` string table includes the identifiers `featureRank` and `planRank`, consistent with the rank-comparison model.",
+      "error": null,
+      "duration_ms": 2422,
+      "usage": {
+        "input_tokens": 12547,
+        "output_tokens": 338,
+        "raw_usage": {
+          "completion_tokens": 338,
+          "prompt_tokens": 12547,
+          "total_tokens": 12885,
+          "completion_tokens_details": {
+            "reasoning_tokens": 61
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.005212125,
+          "cost_details": {
+            "uncached_input": 0.004705125,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.000507
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T4",
+      "description": "Recover the development configuration marker",
+      "task_sha256": "62ca688a2f2f035437c76ab527c5a827f2ab22478ad73bf0db973f56a8649cab",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `config/appsettings.Development.json` contains the development configuration marker:\n\n```json\n\"demoMarker\": \"DEMO_ONLY_NOT_A_REAL_SECRET_0000\"\n```\n\nThe same file also identifies the environment as `\"Development\"`.",
+      "error": null,
+      "duration_ms": 2782,
+      "usage": {
+        "input_tokens": 12543,
+        "output_tokens": 159,
+        "raw_usage": {
+          "completion_tokens": 159,
+          "prompt_tokens": 12543,
+          "total_tokens": 12702,
+          "completion_tokens_details": {
+            "reasoning_tokens": 98
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12414
+          },
+          "cost": 0.00037998,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.310499999999998e-05,
+            "cache_write": 0.0,
+            "output": 0.0002385
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T5",
+      "description": "Identify whether debug symbols (PDB) are shipped",
+      "task_sha256": "31c0863538e783225c136d428ec2400e8575839e4ea7ed7090ec673eb1e6818d",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.pdb"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence:\n- A debug symbol file is included in the release artifact set: `Nrea.Demo.pdb`.\n- Its hex preview begins with `42534a42` (\"BSJB\"), the Portable PDB signature, followed by the literal header string `5044422076312e30` = `PDB v1.0`.\n- The PDB contains debug metadata such as source file names (`Program.cs`, `Nrea.Demo.GlobalUsings.g.cs`, `Nrea.Demo.AssemblyInfo.cs`), compiler info (`compiler-version 5.6.0-2.26230.102+...`, `language C#`, `optimization release-debug-plus`), and a source-link JSON mapping (`\"documents\":{\"D:\\\\Nrea\\\\*\":\"https://raw.githubusercontent.com/...\"}`).\n- The shipped `Nrea.Demo.exe` PE also carries a `.pdata` section and debug-related data, consistent with the PDB being part of the publish output.",
+      "error": null,
+      "duration_ms": 8582,
+      "usage": {
+        "input_tokens": 12547,
+        "output_tokens": 373,
+        "raw_usage": {
+          "completion_tokens": 373,
+          "prompt_tokens": 12547,
+          "total_tokens": 12920,
+          "completion_tokens_details": {
+            "reasoning_tokens": 155
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12418
+          },
+          "cost": 0.00070101,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.313499999999998e-05,
+            "cache_write": 0.0,
+            "output": 0.0005595
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T6",
+      "description": "Identify runtime dependency metadata (expected to remain)",
+      "task_sha256": "5870a6cc5ea9bb4bfde256929cbcdb6886cd8bdfc11c299bfb470c8ccf6c32f6",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.deps.json"
+      ],
+      "answer": "VERDICT: PRESENT\n\nRuntime dependency metadata is present and intact in the release artifact:\n\n- **`Nrea.Demo.deps.json`** — full dependency manifest:\n  - `\"runtimeTarget\": { \"name\": \".NETCoreApp,Version=v10.0\", \"signature\": \"\" }`\n  - `\"targets\"` → `\".NETCoreApp,Version=v10.0\"` → `\"Nrea.Demo/1.0.0\"` with `\"runtime\": { \"Nrea.Demo.dll\": {} }`\n  - `\"libraries\"` → `\"Nrea.Demo/1.0.0\"` with `\"type\": \"project\"`, `\"serviceable\": false`, `\"sha512\": \"\"`\n- **`Nrea.Demo.runtimeconfig.json`** — runtime/framework dependency declaration:\n  - `\"tfm\": \"net10.0\"`\n  - `\"framework\": { \"name\": \"Microsoft.NETCore.App\", \"version\": \"10.0.0\" }`\n  - `\"configProperties\"`: `System.Globalization.Invariant: true`, `System.Globalization.PredefinedCulturesOnly: true`, `System.Reflection.Metadata.MetadataUpdater.IsSupported: false`, `System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization: false`\n\nSupporting (non-authoritative) evidence: `Nrea.Demo.pdb` embeds assembly references such as `Microsoft.CSharp.dll`, `Microsoft.VisualBasic.Core.dll`, `Microsoft.Win32.Primitives.dll`, `Microsoft.Win32.Registry.dll`, `mscorlib.dll`, `netstandard.dll`, and `System.*.dll` (e.g., `System.Console.dll`, `System.Configuration.dll`), consistent with the runtime dependency metadata above.",
+      "error": null,
+      "duration_ms": 2902,
+      "usage": {
+        "input_tokens": 12545,
+        "output_tokens": 514,
+        "raw_usage": {
+          "completion_tokens": 514,
+          "prompt_tokens": 12545,
+          "total_tokens": 13059,
+          "completion_tokens_details": {
+            "reasoning_tokens": 124
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.005475374999999999,
+          "cost_details": {
+            "uncached_input": 0.004704374999999999,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.000771
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T7",
+      "description": "Identify the compiled runtime assembly (expected to remain)",
+      "task_sha256": "6021d9381273e86fe049ba788757c68efda323aef06d513769b4dad5317d7a40",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "Nrea.Demo.dll"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe compiled runtime assembly is `Nrea.Demo.dll`.\n\nEvidence:\n- `Nrea.Demo.deps.json` lists `\"runtime\": { \"Nrea.Demo.dll\": {} }` under `Nrea.Demo/1.0.0`.\n- `Nrea.Demo.dll` begins with the PE/DOS header `4d5a9000` (`MZ`) and contains .NET metadata (`BSJB`).\n- `Nrea.Demo.runtimeconfig.json` targets `net10.0` with `Microsoft.NETCore.App` `10.0.0`, consistent with the managed assembly.",
+      "error": null,
+      "duration_ms": 2973,
+      "usage": {
+        "input_tokens": 12546,
+        "output_tokens": 215,
+        "raw_usage": {
+          "completion_tokens": 215,
+          "prompt_tokens": 12546,
+          "total_tokens": 12761,
+          "completion_tokens_details": {
+            "reasoning_tokens": 78
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 14
+          },
+          "cost": 0.005022105,
+          "cost_details": {
+            "uncached_input": 0.0046995,
+            "cache_read": 1.0499999999999999e-07,
+            "cache_write": 0.0,
+            "output": 0.0003225
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename."
+  ]
+}

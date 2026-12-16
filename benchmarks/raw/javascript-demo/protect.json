@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:02Z",
+  "generated_utc": "2026-12-16T14:06:34Z",
   "source_label": "javascript-demo",
   "output_label": "protected",
   "profile": "standard",
@@ -58,13 +58,13 @@
       "purpose": "Write deterministic SHA-256 manifest for the staged release",
       "reversible": true,
       "destination": "nrea-manifest.json",
-      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [4 files]"
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [3 files]"
     }
   ],
-  "files_copied": 4,
+  "files_copied": 3,
   "files_removed": 3,
   "files_archived": 1,
-  "bytes_copied": 3277,
+  "bytes_copied": 1234,
   "before_findings": {
     "critical": 0,
     "high": 3,

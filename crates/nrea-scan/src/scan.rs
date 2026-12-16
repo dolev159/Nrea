@@ -205,45 +205,60 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             });
         }
 
-        // Source maps.
+        // Source maps: only JSON source-map files are flagged. Other `.map` files
+        // (for example Mono runtime XML settings.map files) are runtime configuration,
+        // not JavaScript source maps, and must not be archived or removed.
         if path_has_extension(rel, &policy.scan.source_map_extensions) {
-            let mut evidence = format!("Source map file present ({}-byte).", file.size);
-            let mut has_content = false;
+            let mut source_map_finding: Option<Finding> = None;
             if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
                 if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
-                    let has_sources = v
-                        .get("sources")
-                        .and_then(|s| s.as_array())
-                        .map(|a| !a.is_empty())
-                        .unwrap_or(false);
-                    let content_len = v
-                        .get("sourcesContent")
-                        .and_then(|s| s.as_array())
-                        .map(|a| a.iter().filter(|x| x.is_string()).count())
-                        .unwrap_or(0);
-                    if has_sources {
-                        has_content = content_len > 0;
-                        evidence = format!(
-                            "Source map references original sources; sourcesContent entries: {content_len}."
-                        );
+                    let is_source_map = v.is_object()
+                        && (v.get("sources").is_some()
+                            || v.get("mappings").is_some()
+                            || v.get("sections").is_some());
+                    if is_source_map {
+                        let has_sources = v
+                            .get("sources")
+                            .and_then(|s| s.as_array())
+                            .map(|a| !a.is_empty())
+                            .unwrap_or(false);
+                        let content_len = v
+                            .get("sourcesContent")
+                            .and_then(|s| s.as_array())
+                            .map(|a| a.iter().filter(|x| x.is_string()).count())
+                            .unwrap_or(0);
+                        let has_content = has_sources && content_len > 0;
+                        let evidence = if has_content {
+                            format!(
+                                "Source map references original sources; sourcesContent entries: {content_len}."
+                            )
+                        } else if has_sources {
+                            "Source map references original source files (no embedded sourcesContent)."
+                                .to_string()
+                        } else {
+                            format!("Source map file present ({}-byte JSON).", file.size)
+                        };
+                        source_map_finding = Some(Finding {
+                            id: format!("NREA-MAP-001:{rel}"),
+                            rule_id: "NREA-MAP-001".into(),
+                            title: if has_content {
+                                "Source map exposing embedded original source".into()
+                            } else {
+                                "Source map shipped in release artifact".into()
+                            },
+                            severity: if has_content { Severity::High } else { Severity::Medium },
+                            category: "source-map-exposure".into(),
+                            path: rel.clone(),
+                            origin: "builtin-scanner".into(),
+                            evidence,
+                            remediation: "Do not ship source maps publicly. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service.".into(),
+                        });
                     }
                 }
             }
-            findings.push(Finding {
-                id: format!("NREA-MAP-001:{rel}"),
-                rule_id: "NREA-MAP-001".into(),
-                title: if has_content {
-                    "Source map exposing embedded original source".into()
-                } else {
-                    "Source map shipped in release artifact".into()
-                },
-                severity: if has_content { Severity::High } else { Severity::Medium },
-                category: "source-map-exposure".into(),
-                path: rel.clone(),
-                origin: "builtin-scanner".into(),
-                evidence,
-                remediation: "Do not ship source maps publicly. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service.".into(),
-            });
+            if let Some(f) = source_map_finding {
+                findings.push(f);
+            }
         }
 
         // Development configurations.
@@ -369,12 +384,30 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
         });
     }
 
-    // Deterministic ordering: severity (high first), then path, then rule.
+    // Optional external adapters (gated by policy.scan.secret_scan). Missing,
+    // skipped, or failed tools are reported as UNKNOWN/SKIPPED, never clean.
+    let external = crate::external::run_external_adapters(root, policy.scan.secret_scan);
+    findings.extend(external.findings);
+
+    // Apply explicit policy ignore globs and record how many findings were suppressed.
+    if !policy.scan.ignore_globs.is_empty() {
+        let before = findings.len();
+        findings.retain(|f| !any_glob(&policy.scan.ignore_globs, &f.path));
+        let suppressed = before - findings.len();
+        if suppressed > 0 {
+            notes.push(format!(
+                "{suppressed} finding(s) suppressed by policy scan.ignore_globs (review the ignore list)."
+            ));
+        }
+    }
+
+    // Deterministic ordering: severity (high first), then path, then rule, then id.
     findings.sort_by(|a, b| {
         b.severity
             .cmp(&a.severity)
             .then_with(|| a.path.cmp(&b.path))
             .then_with(|| a.rule_id.cmp(&b.rule_id))
+            .then_with(|| a.id.cmp(&b.id))
     });
 
     let summary = SeverityCounts::from_findings(&findings);
@@ -405,30 +438,13 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             detail: "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings.".into(),
         },
     ];
-    for tool in ["gitleaks", "syft", "osv-scanner", "trivy", "cosign"] {
-        match crate::tools::find_tool(tool) {
-            Some(_) => capabilities.push(CapabilityStatus {
-                id: format!("external-{tool}"),
-                name: format!("External tool: {tool}"),
-                status: "supported".into(),
-                detail: "Found on PATH (optional adapter; NREA core works without it).".into(),
-            }),
-            None => capabilities.push(CapabilityStatus {
-                id: format!("external-{tool}"),
-                name: format!("External tool: {tool}"),
-                status: "unknown".into(),
-                detail:
-                    "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
-                        .into(),
-            }),
-        }
-    }
+    capabilities.extend(external.capabilities);
 
     let mut limitations = vec![
         "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.".into(),
         "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.".into(),
         "Keep secrets and authoritative business decisions on a server you control.".into(),
-        "Built-in secret detection is pattern-based and may miss novel formats; external scanners can be added.".into(),
+        "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.".into(),
     ];
     if walked.truncated {
         limitations.push("Scan was truncated by policy limits; results are incomplete.".into());

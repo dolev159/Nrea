@@ -57,3 +57,105 @@ Exit codes: `0` pass, `1` findings at/above threshold or `nrea` failed, `2` usag
   }
 }
 ```
+
+---
+
+# Artifact verifier (`verify-manifest.mjs`)
+
+`verify-manifest.mjs` is a zero-dependency Node >= 20 module/CLI that verifies a
+protected artifact directory (`nrea-manifest.json` and, when present,
+`nrea-manifest.sig.json`) at runtime or build time. It uses Node's built-in
+`node:crypto` Ed25519 support (`verify(null, data, publicKeyObject, signature)`
+with a raw 32-byte key wrapped in a DER SPKI prefix), so no external packages
+are needed.
+
+What it checks:
+
+- `nrea-manifest.json` is present, parseable, and uses `schema_version` `"1.0"`
+  and `algorithm` `"sha256"`.
+- Manifest paths are relative, forward-slash, and free of traversal (`..`,
+  absolute paths, backslashes, drive letters); duplicates are rejected.
+- Every listed file exists, matches its recorded size and SHA-256, and no
+  unexpected files are present. Root-level `nrea-*` metadata files (such as
+  `nrea-actions.json`, `nrea-manifest.json`, `nrea-manifest.sig.json`) are
+  excluded from the walk.
+- When `nrea-manifest.sig.json` is present: `algorithm` is `ed25519`,
+  `manifest_sha256` matches the SHA-256 of the raw manifest file bytes, and the
+  Ed25519 signature verifies over those raw bytes with the embedded public key.
+- When `--public-key` is supplied, the embedded key must equal the trusted key
+  and the signature must verify; otherwise `signature_trusted` is `false` and
+  verification fails. Without `--public-key`, a valid signature is reported as
+  `signature_ok: true` but `signature_trusted: null` (integrity is proven,
+  authenticity is not).
+
+## CLI usage
+
+```sh
+node integrations/javascript/verify-manifest.mjs <artifact-dir> \
+  [--public-key <hex-or-json-file>] [--require-signature] [--json]
+```
+
+| Option | Description |
+|---|---|
+| `--public-key <spec>` | Trusted Ed25519 public key: 64-char hex, or path to a JSON public key file with a `public_key` field (e.g. from `nrea keygen --public-out`) |
+| `--require-signature` | Fail when `nrea-manifest.sig.json` is missing |
+| `--json` | Print the report as JSON |
+| `-h`, `--help` | Show help |
+
+Exit codes: `0` verified, `1` verification failed, `2` usage or IO error.
+
+Example JSON report fields (mirrors `nrea verify`):
+
+```json
+{
+  "schema_version": "1.0",
+  "ok": true,
+  "manifest_present": true,
+  "manifest_ok": true,
+  "signature_present": true,
+  "signature_ok": true,
+  "signature_trusted": true,
+  "files_expected": 2,
+  "files_verified": 2,
+  "files_missing": 0,
+  "files_modified": 0,
+  "files_unexpected": 0,
+  "issues": [],
+  "notes": []
+}
+```
+
+`issues` entries are `{ "kind", "path", "detail" }` with kinds `manifest_invalid`,
+`missing`, `modified`, `unexpected`, `signature_invalid`, `unsigned`.
+
+## Programmatic use
+
+```js
+import { verifyArtifact } from "./integrations/javascript/verify-manifest.mjs";
+
+const report = verifyArtifact("dist/release", {
+  publicKey: process.env.NREA_PUBLIC_KEY, // hex, JSON/hex file path, or 32-byte Buffer
+  requireSignature: true
+});
+if (!report.ok) {
+  console.error(report.issues);
+  process.exit(1);
+}
+```
+
+The CLI only runs when the file is invoked directly; importing it has no side
+effects.
+
+## Tests
+
+```sh
+node --test integrations/javascript/verify-manifest.test.mjs
+```
+
+The tests build signed fixtures with the real `nrea` CLI
+(`target/release/nrea.exe` on Windows or `target/release/nrea`, or `$NREA_BIN`)
+and skip gracefully when it is not built. They cover: valid signed artifact,
+untrusted-key note, modified file, missing file, unexpected file, ignored root
+`nrea-*` metadata, wrong trusted key, tampered signature, tampered manifest
+bytes, unsigned artifact with/without `--require-signature`, path traversal
+rejection, and CLI exit codes `0`/`1`/`2`.

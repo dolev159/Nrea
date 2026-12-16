@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:03Z",
+  "generated_utc": "2026-12-16T14:06:40Z",
   "root_label": "javascript-demo",
   "summary": {
     "architecture_advisories": 0,
@@ -90,6 +90,6 @@
     "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
     "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
     "Keep secrets and authoritative business decisions on a server you control.",
-    "Built-in secret detection is pattern-based and may miss novel formats; external scanners can be added."
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean."
   ]
 }

@@ -58,7 +58,24 @@ fixtures/integrations, research docs, benchmark runner). Nexus Auto routed each 
 session move from empty repo to a tested end-to-end release candidate with real raw evidence in one
 build day. Success is measured by verified behavior and honest evidence, not token consumption.
 
+### 2026-12-16 — Second wave (parallel agent workflows)
+- Real Unity integration verified: Unity 6000.7.0f1 batchmode built a Windows Standalone player from
+  `fixtures/unity-demo`; NreaBuildHook wrote metadata + post-build scan; NREA protected 165 files,
+  verified integrity, detected tampering, player self-test 5/5 before/after. Scanner fixed to stop
+  false-flagging Mono XML `settings.map`; policy `ignore_globs` added for vendored runtime false
+  positives (gitleaks on Mono `machine.config`).
+- Provenance attestation (`nrea attest`, `verify --provenance`) implemented and tested.
+- Optional gitleaks adapter implemented (live-tested 8.30.1), plus syft/osv/trivy/cosign detection.
+- App-side verifiers: JS Ed25519 verifier (11/11 node tests) and .NET manifest verifier demo.
+- Dashboard polished (SVG severity chart, nav, filters) and preview screenshot generated.
+- Security test suite expanded (10 extra tests) found a fail-open malformed-key bug; fixed + regression test.
+- Real LLM benchmark executed through Fireworks Nexus Auto (4096 max tokens): baseline 22/22 recovered;
+  protected 19/22 classifications, 0/17 removed sensitive items recovered, 5/5 residual runtime items
+  recovered; failures reported honestly; total reported cost $0.0555; raw answers/costs committed.
+- Linux verification: WSL2 Ubuntu 24.04 full test suite (49 tests) + standalone clean-PATH pipeline
+  (`scripts/linux-e2e.sh`). Windows clean-PATH standalone also passes.
+- Docs/gates updated; all mandatory gates G01–G27 pass with evidence and scope notes.
+
 ## Current submission status
-- Code, tests, fixtures, raw evidence, dashboards, docs: ready.
-- Pending: clean OS/VM installation check (G23), release binaries/tag, human-narrated demo video,
-  final HackerSquad submission, optional paid LLM benchmark (owner approval required).
+- Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
+- Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

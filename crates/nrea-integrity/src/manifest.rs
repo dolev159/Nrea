@@ -360,10 +360,12 @@ pub fn verify_directory(
                     manifest_ok = issues.iter().all(|i| i.kind != "manifest_invalid");
                     if manifest_ok {
                         // Signature verification.
+                        let mut trusted_load_failed = false;
                         let trusted = match public_key_spec {
                             Some(spec) => match load_public_key(spec) {
                                 Ok(k) => Some(k),
                                 Err(e) => {
+                                    trusted_load_failed = true;
                                     issues.push(VerificationIssue {
                                         kind: "signature_invalid".into(),
                                         path: SIGNATURE_FILE.into(),
@@ -401,7 +403,7 @@ pub fn verify_directory(
                                             signature_ok = Some(true);
                                             if trusted.is_some() {
                                                 signature_trusted = Some(true);
-                                            } else {
+                                            } else if !trusted_load_failed {
                                                 signature_trusted = None;
                                                 notes.push("Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust.".into());
                                             }
@@ -436,7 +438,8 @@ pub fn verify_directory(
 
     let sig_failure = signature_ok == Some(false)
         || signature_trusted == Some(false)
-        || (require_signature && !signature_present);
+        || (require_signature && !signature_present)
+        || issues.iter().any(|i| i.kind == "signature_invalid");
     let ok = manifest_present
         && manifest_ok
         && files_missing == 0

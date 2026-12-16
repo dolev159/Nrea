@@ -2,17 +2,6 @@
   "bomFormat": "CycloneDX",
   "components": [
     {
-      "bom-ref": "file:README.md",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a64080fc4de9c3559edafa66dcdc97ab00b4cbbf3deb103075ade03b6c6d9b88"
-        }
-      ],
-      "name": "README.md",
-      "type": "file"
-    },
-    {
       "bom-ref": "file:app.js",
       "hashes": [
         {
@@ -57,7 +46,7 @@
         "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED)."
       }
     ],
-    "timestamp": "2026-12-16T13:48:03Z",
+    "timestamp": "2026-12-16T14:06:41Z",
     "tools": {
       "components": [
         {

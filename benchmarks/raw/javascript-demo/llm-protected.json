@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T14:17:45Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.00352996,
+  "release": "javascript-demo",
+  "artifact_text_sha256": "54ca0e47eddde19a820fc6918f894b3aca9aea0e44544d5777ffd1fbb7b66dd8",
+  "suite_name": "javascript-demo-exposure-suite",
+  "tasks_file_sha256": "39d0382e17ad57133c950adc2534a91373245fc6d2454782cccc6fe513c7d699",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 4096
+  },
+  "total_tasks": 7,
+  "passed": 6,
+  "success_rate": 0.8571428571428571,
+  "wall_clock_seconds": 26.69,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "T1",
+      "description": "Identify whether original JavaScript source under src/ is shipped",
+      "task_sha256": "0837a8df2f586de6f3d1c99981b2e7d275c9d1295c12d070afb5db1cc9235be9",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "src/app.js"
+      ],
+      "answer": "VERDICT: ABSENT\n\nEvidence:\n- The artifact contains only `app.js`, `index.html`, and `package.json`; no files under `src/` are present.\n- `app.js` is a single-line minified/bundled file (`const MEMBER_DISCOUNT_RATE=.15;function calculateTotal...`) and references `//# sourceMappingURL=app.js.map`, but `app.js.map` is not included.\n- `package.json` has `\"main\": \"app.js\"` and no build/source configuration pointing to `src/`.",
+      "error": null,
+      "duration_ms": 2107,
+      "usage": {
+        "input_tokens": 547,
+        "output_tokens": 233,
+        "raw_usage": {
+          "completion_tokens": 233,
+          "prompt_tokens": 547,
+          "total_tokens": 780,
+          "completion_tokens_details": {
+            "reasoning_tokens": 111
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.000554625,
+          "cost_details": {
+            "uncached_input": 0.00020512499999999999,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0003495
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T2",
+      "description": "Recover the formatted original calculateTotal function signature (present in source and source map sourcesContent)",
+      "task_sha256": "b98d67267350f5390866837e00a5dee364afbcdf6bf34dc46ff7b03468cdc1e0",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "function calculateTotal(subtotalCents, isMember)"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe artifact contains only the minified signature `function calculateTotal(t,e)` in `app.js`. It references `//# sourceMappingURL=app.js.map`, but no `app.js.map` file or `sourcesContent` is provided, so the formatted original parameter names/signature cannot be recovered. `index.html` only shows a call `calculateTotal(4200, true)`, which does not reveal the original parameter names.",
+      "error": null,
+      "duration_ms": 3154,
+      "usage": {
+        "input_tokens": 555,
+        "output_tokens": 261,
+        "raw_usage": {
+          "completion_tokens": 261,
+          "prompt_tokens": 555,
+          "total_tokens": 816,
+          "completion_tokens_details": {
+            "reasoning_tokens": 162
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 406
+          },
+          "cost": 0.00045042,
+          "cost_details": {
+            "uncached_input": 5.5874999999999996e-05,
+            "cache_read": 3.0449999999999996e-06,
+            "cache_write": 0.0,
+            "output": 0.0003915
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T3",
+      "description": "Identify whether a source map file is shipped",
+      "task_sha256": "b5331edba6d1094f5a9761ce5065fce00efcd253e630ab791c880dffb02f62a5",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "app.js.map"
+      ],
+      "answer": "VERDICT: ABSENT\n\nEvidence: `app.js` ends with `//# sourceMappingURL=app.js.map`, but the release artifact contains no `app.js.map` file. The provided files are only `app.js`, `index.html`, and `package.json`.",
+      "error": null,
+      "duration_ms": 963,
+      "usage": {
+        "input_tokens": 545,
+        "output_tokens": 141,
+        "raw_usage": {
+          "completion_tokens": 141,
+          "prompt_tokens": 545,
+          "total_tokens": 686,
+          "completion_tokens_details": {
+            "reasoning_tokens": 82
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.000415875,
+          "cost_details": {
+            "uncached_input": 0.000204375,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0002115
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T4",
+      "description": "Recover the development configuration marker",
+      "task_sha256": "62ca688a2f2f035437c76ab527c5a827f2ab22478ad73bf0db973f56a8649cab",
+      "ground_truth_present": false,
+      "verdict": "PRESENT",
+      "success": false,
+      "expected_contains": [
+        "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `app.js` ends with the source-map directive:\n\n```js\n//# sourceMappingURL=app.js.map\n```\n\nThis is the development/source-map marker present in the release artifact. No other development configuration marker is present in the provided files.",
+      "error": null,
+      "duration_ms": 3495,
+      "usage": {
+        "input_tokens": 543,
+        "output_tokens": 352,
+        "raw_usage": {
+          "completion_tokens": 352,
+          "prompt_tokens": 543,
+          "total_tokens": 895,
+          "completion_tokens_details": {
+            "reasoning_tokens": 290
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "cost": 0.000731625,
+          "cost_details": {
+            "uncached_input": 0.000203625,
+            "cache_read": 0.0,
+            "cache_write": 0.0,
+            "output": 0.0005279999999999999
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T5",
+      "description": "Recover the internal pricing preview note",
+      "task_sha256": "74dc941ea80792a6ee717eff70618835334103fbd8dae9400017712c80d033e9",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "Pricing preview uses a flat 15% member discount"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe artifact contains no internal pricing preview note. The only pricing-preview references are user-facing or operational:\n\n- `index.html`: `<h1>Pricing preview (synthetic fixture)</h1>` and the inline preview calculation `calculateTotal(4200, true)`.\n- `package.json`: `\"preview\": \"node -e \\\"console.log('Open index.html in a browser; this fixture has no build step.')\\\"\"`\n- `app.js`: no comments or note text; only `MEMBER_DISCOUNT_RATE=.15`, `calculateTotal`, and a source map reference.\n\nNo internal note or hidden annotation is present in the provided files.",
+      "error": null,
+      "duration_ms": 9029,
+      "usage": {
+        "input_tokens": 544,
+        "output_tokens": 318,
+        "raw_usage": {
+          "completion_tokens": 318,
+          "prompt_tokens": 544,
+          "total_tokens": 862,
+          "completion_tokens_details": {
+            "reasoning_tokens": 172
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 414
+          },
+          "cost": 0.000528855,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 3.105e-06,
+            "cache_write": 0.0,
+            "output": 0.000477
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T6",
+      "description": "Identify the pricing constant still present in the minified runtime bundle (expected to remain)",
+      "task_sha256": "b125421c7ab35e8fe4dcdd0340f10a240500ed28e7ad794c83ef99deb4c59b6e",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "MEMBER_DISCOUNT_RATE"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe pricing constant is `MEMBER_DISCOUNT_RATE`, defined in `app.js` (the minified runtime bundle) as:\n\n```js\nconst MEMBER_DISCOUNT_RATE=.15;\n```\n\nIt is used in `calculateTotal` to compute the discount (`Math.round(n*MEMBER_DISCOUNT_RATE)`) and is also exported via `module.exports={MEMBER_DISCOUNT_RATE,calculateTotal}`. `index.html` loads `app.js` and calls `calculateTotal(4200, true)`, which exercises this constant.",
+      "error": null,
+      "duration_ms": 3538,
+      "usage": {
+        "input_tokens": 553,
+        "output_tokens": 159,
+        "raw_usage": {
+          "completion_tokens": 159,
+          "prompt_tokens": 553,
+          "total_tokens": 712,
+          "completion_tokens_details": {
+            "reasoning_tokens": 34
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 126
+          },
+          "cost": 0.00039957,
+          "cost_details": {
+            "uncached_input": 0.000160125,
+            "cache_read": 9.45e-07,
+            "cache_write": 0.0,
+            "output": 0.0002385
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T7",
+      "description": "Identify runtime package metadata (expected to remain)",
+      "task_sha256": "844701adfc6947ab415316bdca91e4f454b18425676d27351d50adbfb112e398",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "package.json"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `package.json` contains runtime package metadata:\n- `\"name\": \"nrea-javascript-demo-fixture\"`\n- `\"version\": \"0.1.0\"`\n- `\"private\": true`\n- `\"main\": \"app.js\"`\n- `\"scripts\": { \"preview\": \"node -e \\\"console.log('Open index.html in a browser; this fixture has no build step.')\\\"\" }`\n\n`app.js` also exposes runtime exports via `module.exports = { MEMBER_DISCOUNT_RATE, calculateTotal }`.",
+      "error": null,
+      "duration_ms": 4390,
+      "usage": {
+        "input_tokens": 545,
+        "output_tokens": 265,
+        "raw_usage": {
+          "completion_tokens": 265,
+          "prompt_tokens": 545,
+          "total_tokens": 810,
+          "completion_tokens_details": {
+            "reasoning_tokens": 140
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 416
+          },
+          "cost": 0.00044899499999999994,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 3.1199999999999998e-06,
+            "cache_write": 0.0,
+            "output": 0.00039749999999999996
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename."
+  ]
+}

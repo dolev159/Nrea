@@ -42,9 +42,13 @@ try {
     & "$out\Nrea.Demo.exe" --self-test
     if ($LASTEXITCODE -ne 0) { throw "protected self-test failed" }
 
-    Write-Host "== 8. verify integrity and signature =="
+    Write-Host "== 8. verify integrity and signature, then attest provenance =="
     & $nrea verify $out --public-key $pub --json "$work\verify.json"
     if ($LASTEXITCODE -ne 0) { throw "verify failed" }
+    & $nrea attest $out --sign-key $key --json "$work\provenance.json"
+    if ($LASTEXITCODE -ne 0) { throw "attest failed" }
+    & $nrea verify $out --provenance --public-key $pub --provenance-json "$work\verify-provenance.json" --json "$work\verify.json"
+    if ($LASTEXITCODE -ne 0) { throw "provenance verify failed" }
 
     Write-Host "== 9. controlled tampering is detected =="
     Copy-Item -Recurse $out "$work\tampered"

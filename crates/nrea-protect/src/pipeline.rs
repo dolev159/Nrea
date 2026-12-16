@@ -309,6 +309,20 @@ pub fn protect_release(
         });
     }
 
+    // Validate the source walk before creating any output directories, so a refused
+    // protection leaves zero filesystem changes behind.
+    let walk_opts = WalkOptions {
+        max_depth: policy.limits.max_depth,
+        max_files: policy.limits.max_files,
+        max_total_bytes: policy.limits.max_total_bytes,
+        compute_hashes: false,
+        exclude_dirs: policy.scan.excluded_dirs.clone(),
+    };
+    let walked = walk(root, &walk_opts)?;
+    if walked.truncated {
+        return Err("refusing to protect from a truncated walk; increase policy limits".into());
+    }
+
     // Prepare output directory: must not exist with content.
     if opts.output.exists() {
         let is_dir = opts.output.is_dir();
@@ -346,6 +360,11 @@ pub fn protect_release(
         parent.join(format!("{name}{}", policy.protect.private_dir_suffix))
     });
     let private_canon = if archive_needed {
+        if absolutize(&private_dir).starts_with(absolutize(&opts.output)) {
+            return Err(
+                "private archive directory must be outside the public output directory".into(),
+            );
+        }
         if private_dir.exists() {
             let is_dir = private_dir.is_dir();
             if !is_dir {
@@ -378,17 +397,6 @@ pub fn protect_release(
     };
 
     // Copy/hold back files according to plan.
-    let walk_opts = WalkOptions {
-        max_depth: policy.limits.max_depth,
-        max_files: policy.limits.max_files,
-        max_total_bytes: policy.limits.max_total_bytes,
-        compute_hashes: false,
-        exclude_dirs: policy.scan.excluded_dirs.clone(),
-    };
-    let walked = walk(root, &walk_opts)?;
-    if walked.truncated {
-        return Err("refusing to protect from a truncated walk; increase policy limits".into());
-    }
     let mut action_by_path: std::collections::BTreeMap<String, usize> =
         std::collections::BTreeMap::new();
     for (i, a) in actions.iter().enumerate() {

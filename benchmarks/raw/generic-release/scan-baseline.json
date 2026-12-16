@@ -4,14 +4,14 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:01Z",
+  "generated_utc": "2026-12-16T14:06:18Z",
   "root_label": "generic-release",
   "profile": "standard",
   "policy_name": "nrea-standard",
   "policy_schema_version": "1.0",
-  "files_scanned": 12,
+  "files_scanned": 11,
   "directories_scanned": 8,
-  "total_bytes": 5613,
+  "total_bytes": 2605,
   "findings": [
     {
       "id": "NREA-MAP-001:app.js.map",
@@ -101,13 +101,6 @@
   },
   "assets": [
     {
-      "path": "README.md",
-      "sensitivity": "public",
-      "size": 3008,
-      "sha256": "50c3aa51a2d641be3aa42d46c6035cd11ca41b8f6768815bbe39e24cb79c7575",
-      "reason": "matches policy assets.public_globs"
-    },
-    {
       "path": "README.txt",
       "sensitivity": "public",
       "size": 417,
@@ -190,13 +183,13 @@
       "id": "exposure-scan",
       "name": "Built-in IP exposure scanner",
       "status": "supported",
-      "detail": "Scanned 12 files (5613 bytes) with 7 findings."
+      "detail": "Scanned 11 files (2605 bytes) with 7 findings."
     },
     {
       "id": "asset-inventory",
       "name": "Asset inventory and classification",
       "status": "supported",
-      "detail": "Classified 12 files using policy asset rules."
+      "detail": "Classified 11 files using policy asset rules."
     },
     {
       "id": "binary-rewriting",
@@ -208,7 +201,7 @@
       "id": "external-gitleaks",
       "name": "External tool: gitleaks",
       "status": "supported",
-      "detail": "Found on PATH (optional adapter; NREA core works without it)."
+      "detail": "Executed (gitleaks 8.30.1): exit code 0, no leaks reported (0 findings)."
     },
     {
       "id": "external-syft",
@@ -244,6 +237,6 @@
     "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
     "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
     "Keep secrets and authoritative business decisions on a server you control.",
-    "Built-in secret detection is pattern-based and may miss novel formats; external scanners can be added."
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean."
   ]
 }

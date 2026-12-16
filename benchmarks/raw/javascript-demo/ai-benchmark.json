@@ -4,13 +4,13 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:03Z",
+  "generated_utc": "2026-12-16T14:06:39Z",
   "suite_name": "javascript-demo-exposure-suite",
   "tasks_file_sha256": "39d0382e17ad57133c950adc2534a91373245fc6d2454782cccc6fe513c7d699",
   "baseline_label": "javascript-demo",
-  "baseline_artifact_sha256": "198beb7df382dd0c349d242a0f85c3ea8ad8baa815ee4af987f2c721fd8eeca0",
+  "baseline_artifact_sha256": "6dc2c2f77dbc76a905a08621cb460e2c26505947ffcd5ed07434e50e5722289d",
   "protected_label": "protected",
-  "protected_artifact_sha256": "ad8622628218fc7805bde5f7c4ee63927c7347e92e41fb08c77698e5f628d031",
+  "protected_artifact_sha256": "5cedf2ca758af77d959a52c9eba8cba4d8feaf756144e883ad02e8f0b8033a6a",
   "tasks": [
     {
       "id": "T1",

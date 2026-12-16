@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:03Z",
+  "generated_utc": "2026-12-16T14:06:47Z",
   "source_label": "release",
   "output_label": "protected",
   "profile": "standard",
@@ -18,7 +18,7 @@
       "purpose": "Archive debug symbols outside the public release",
       "reversible": true,
       "destination": "protected-private/Nrea.Demo.pdb",
-      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 12776 bytes outside public output]"
+      "detail": "Triggered by NREA-DBG-001 (medium) — Symbols are moved to the private archive directory for offline symbolication. [archived 12772 bytes outside public output]"
     },
     {
       "id": "archive:proprietary-rules.dat",

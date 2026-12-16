@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose a capability, adapter, or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / developer need
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Include platform, acceptance test idea, and honest status (Supported/Experimental/Planned).
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Defensive boundaries
+      options:
+        - label: The proposal is defensive (no malware concealment, anti-debug/anti-VM, analyzer disruption, hidden prompt injection, DRM bypass, or kernel components).
+          required: true

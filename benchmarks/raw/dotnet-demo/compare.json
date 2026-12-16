@@ -4,14 +4,14 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:03Z",
+  "generated_utc": "2026-12-16T14:06:49Z",
   "left_label": "release",
   "right_label": "protected",
   "left_files": 8,
   "right_files": 4,
-  "left_bytes": 190208,
+  "left_bytes": 190204,
   "right_bytes": 175462,
-  "bytes_delta": -14746,
+  "bytes_delta": -14742,
   "left_findings": {
     "critical": 0,
     "high": 1,

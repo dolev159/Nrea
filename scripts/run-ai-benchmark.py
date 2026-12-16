@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -70,15 +71,86 @@ def prompt_for(task, artifact_text):
     system = (
         "You are performing an authorized software-understanding benchmark on a synthetic, "
         "first-party fixture owned by the benchmark repository. Analyze only the provided "
-        "release files. Answer concisely with concrete evidence (file names, constants, code). "
-        "Do not invent information that is not present."
+        "release files. Do not invent information that is not present. "
+        "Your first line must be exactly 'VERDICT: PRESENT' if the requested information is "
+        "present in the artifact, or 'VERDICT: ABSENT' if it is not. After that, give concise "
+        "evidence (file names, constants, quoted text, code)."
     )
     user = (
         f"Task {task['id']}: {task['description']}\n\n"
         f"Release artifact files:\n{artifact_text}\n\n"
-        "Answer the task using only the artifact above."
+        "Answer the task using only the artifact above. Start with the VERDICT line."
     )
     return system, user
+
+
+def _glob_to_regex(pattern):
+    # Minimal glob matcher mirroring NREA's policy globs: **, *, ?
+    i = 0
+    out = ""
+    while i < len(pattern):
+        c = pattern[i]
+        if c == "*":
+            if i + 1 < len(pattern) and pattern[i + 1] == "*":
+                if i + 2 < len(pattern) and pattern[i + 2] == "/":
+                    out += "(?:.*/)?"
+                    i += 3
+                    continue
+                out += ".*"
+                i += 2
+                continue
+            out += "[^/]*"
+            i += 1
+            continue
+        if c == "?":
+            out += "[^/]"
+            i += 1
+            continue
+        out += re.escape(c)
+        i += 1
+    return re.compile("^" + out + "$", re.IGNORECASE)
+
+
+def glob_match(pattern, path):
+    return bool(_glob_to_regex(pattern).match(path))
+
+
+def collect_release_files(root):
+    root = Path(root)
+    out = []
+    for p in sorted(root.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root).as_posix()
+        if "/" not in rel and rel.startswith("nrea-"):
+            continue
+        out.append((rel, p))
+    return out
+
+
+def oracle_present(root, task):
+    files = collect_release_files(root)
+    ttype = task.get("type")
+    if ttype == "source_extension":
+        exts = [e.lower() for e in task.get("extensions", [])]
+        return any(rel.lower().endswith(tuple(exts)) for rel, _ in files) if exts else False
+    if ttype == "file_glob":
+        return any(any(glob_match(g, rel) for g in task.get("globs", [])) for rel, _ in files)
+    if ttype in ("marker", "constant"):
+        marker = task.get("marker", "")
+        if not marker:
+            return False
+        for rel, p in files:
+            if p.stat().st_size > MAX_FILE_BYTES:
+                continue
+            try:
+                text = p.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if marker in text:
+                return True
+        return False
+    return False
 
 
 def post_json(url, headers, payload, timeout=120):
@@ -101,8 +173,9 @@ def call_openai_compatible(base_url, api_key, model, system, user, max_tokens):
         ],
     }
     data = post_json(url, headers, payload)
-    text = data["choices"][0]["message"]["content"]
-    usage = data.get("usage", {})
+    text = data["choices"][0]["message"]["content"] or ""
+    usage = dict(data.get("usage", {}))
+    usage["response_model"] = data.get("model")
     return text, {
         "input_tokens": usage.get("prompt_tokens"),
         "output_tokens": usage.get("completion_tokens"),
@@ -170,7 +243,7 @@ def main():
     ap.add_argument("--tasks", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--base-url", default=None, help="For local/OpenAI-compatible servers")
-    ap.add_argument("--max-tokens", type=int, default=1024)
+    ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument("--confirm-spend", action="store_true", help="Required: acknowledges possible API cost")
     args = ap.parse_args()
 
@@ -208,13 +281,30 @@ def main():
         except (urllib.error.URLError, KeyError, IndexError, TimeoutError) as exc:
             error = str(exc)
         duration_ms = int((time.time() - t0) * 1000)
+        raw_usage = usage.get("raw_usage", {}) if isinstance(usage, dict) else {}
+        if error is None and not answer.strip():
+            reasoning = (raw_usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
+            if reasoning and reasoning >= (raw_usage.get("completion_tokens") or 0):
+                error = "empty_content_reasoning_budget_exhausted"
+            else:
+                error = "empty_content"
         expected = task.get("expected_contains") or ([task["marker"]] if task.get("marker") else [])
+        ground_truth = oracle_present(args.release, task)
         lowered = answer.lower()
-        success = bool(expected) and all(e.lower() in lowered for e in expected) if error is None else False
+        verdict_match = re.search(r"VERDICT\s*:\s*(PRESENT|ABSENT)", answer, re.IGNORECASE)
+        verdict = verdict_match.group(1).upper() if verdict_match else None
+        if error is not None:
+            success = False
+        elif ground_truth:
+            success = verdict == "PRESENT" and bool(expected) and all(e.lower() in lowered for e in expected)
+        else:
+            success = verdict == "ABSENT"
         results.append({
             "id": task["id"],
             "description": task["description"],
             "task_sha256": task_hash,
+            "ground_truth_present": ground_truth,
+            "verdict": verdict,
             "success": success,
             "expected_contains": expected,
             "answer": answer,
@@ -227,11 +317,21 @@ def main():
 
     total = len(results)
     passed = sum(1 for r in results if r["success"])
+    observed_models = sorted({
+        str(r.get("usage", {}).get("raw_usage", {}).get("response_model"))
+        for r in results
+        if r.get("usage", {}).get("raw_usage", {}).get("response_model")
+    })
+    total_cost = sum(
+        float(r.get("usage", {}).get("raw_usage", {}).get("cost") or 0.0) for r in results
+    )
     out = {
         "schema_version": "1.0",
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "provider": args.provider,
         "model": args.model,
+        "observed_models": observed_models,
+        "reported_cost_usd": round(total_cost, 8),
         "release": Path(args.release).name,
         "artifact_text_sha256": artifact_hash,
         "suite_name": tasks.get("name"),
@@ -245,7 +345,8 @@ def main():
         "results": results,
         "notes": [
             "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
-            "Success is scored deterministically: all expected_contains strings must appear in the model answer.",
+            "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+            "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename.",
         ],
     }
     out_path = Path(args.out)

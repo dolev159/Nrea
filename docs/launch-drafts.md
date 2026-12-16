@@ -17,8 +17,11 @@ assets), and can you verify the artifact after you clean it up?
 copy (never edits the original), archives symbols/maps privately, writes a deterministic SHA-256
 manifest and optionally signs it with Ed25519. `nrea verify` detects missing/modified/unexpected files.
 `nrea ai benchmark` measures whether known synthetic markers/source are still recoverable before and
-after protection — a deterministic oracle, not token counting. We did not run paid LLM benchmarks or
-claim LLM resistance numbers we don't have.
+after protection — a deterministic oracle, not token counting. We also ran a real LLM benchmark on
+our synthetic fixtures through Fireworks Nexus Auto: baseline 22/22 recovered, protected 19/22
+classifications with 0/17 removed sensitive items recovered (5/5 residual runtime items still
+recoverable), raw answers and $0.0555 reported cost committed in the repo. We report failures honestly
+(two false-PRESENT hallucinations and one reasoning-budget exhaustion).
 
 There is a real .NET 10 demo with a published binary and self-test, plus JS and generic fixtures, raw
 JSON evidence, and HTML dashboards in the repo. It deliberately does not do anti-debug/anti-VM/prompt
@@ -36,12 +39,15 @@ We released NREA (MIT), a Rust CLI for legitimate software protection:
 - verify integrity and detect tampering;
 - benchmark information recoverability before/after with first-party synthetic fixtures.
 
-Measured on our .NET/JS/generic fixtures: findings 7→0 / 5→0 / 7→0; deterministic exposure oracle
-7/7→2/7 etc.; protected .NET self-test still passes 5/5. Raw evidence and dashboards are in the repo.
-LLM/human reconstruction runs are NOT MEASURED yet — harness is included but no paid calls were made.
+Measured on our .NET/JS/generic/Unity fixtures: findings 7→0 / 5→0 / 7→0 / 1→0; deterministic
+exposure oracle 7/7→2/7 etc.; protected .NET and Unity player self-tests still pass 5/5. Real LLM
+benchmark via Nexus Auto: baseline 22/22 recovered, protected 19/22 classifications, 0/17 removed
+sensitive items recovered, 5/5 residual runtime items recovered; raw answers + $0.0555 cost committed.
+Raw evidence and dashboards are in the repo. Human reconstruction sessions are NOT MEASURED yet.
 
-Not implemented by design: anti-debug, anti-VM, packers, prompt injection, DRM bypass. Looking for
-feedback, especially on Unity real-build verification and clean-machine install testing.
+Not implemented by design: anti-debug, anti-VM, packers, prompt injection, DRM bypass. We verified the
+Unity package on a real Unity 6000.7.0f1 batchmode build and tested clean-PATH standalone runs on
+Windows and WSL Ubuntu 24.04; feedback on other Unity versions and macOS welcome.
 
 ## X / LinkedIn (short)
 

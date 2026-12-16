@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a defect in NREA (not a request for excluded offensive features)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include real secrets, API keys, or private software. Use synthetic fixtures or redacted data.
+        Security-sensitive defects: see SECURITY.md (private reporting).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Command, expected result, actual result, exit code.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Small directory layout / policy JSON / command lines. Never paste real secrets.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NREA version / commit and OS
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Scope
+      options:
+        - label: This report is about legitimate software protection and does not request anti-debug, anti-VM, prompt injection, DRM bypass, or other excluded functionality.
+          required: true

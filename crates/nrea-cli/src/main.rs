@@ -9,7 +9,11 @@ use nrea_core::model::{
 };
 use nrea_core::policy::{Policy, Profile};
 use nrea_core::{POLICY_FILE, REPORT_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
-use nrea_integrity::{generate_keypair, save_private_key, save_public_key, verify_directory};
+use nrea_integrity::{
+    create_statement, generate_keypair, load_public_key, load_signing_key, save_private_key,
+    save_public_key, sign_statement, verify_directory, verify_provenance, write_provenance,
+    PROVENANCE_FILE,
+};
 use nrea_protect::{protect_release, ProtectOptions};
 use nrea_report::{render_dashboard, to_sarif, DashboardExtras};
 use nrea_scan::scan_directory;
@@ -101,6 +105,21 @@ enum Commands {
         #[arg(long)]
         sarif: Option<PathBuf>,
     },
+    /// Create and sign an in-toto Statement v1 / SLSA-style provenance attestation for a prepared release
+    Attest {
+        /// Prepared release directory containing nrea-manifest.json
+        dir: PathBuf,
+        /// Path to the Ed25519 private signing key JSON
+        #[arg(long)]
+        sign_key: PathBuf,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        /// Write a copy of the signed provenance envelope JSON to this path
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
     /// Verify an artifact's manifest, signatures, and file integrity
     Verify {
         dir: PathBuf,
@@ -112,6 +131,12 @@ enum Commands {
         require_signature: bool,
         #[arg(long)]
         json: Option<PathBuf>,
+        /// Also verify nrea-provenance.json; fail if it is missing or invalid
+        #[arg(long, default_value_t = false)]
+        provenance: bool,
+        /// Write the provenance verification result JSON to this path
+        #[arg(long)]
+        provenance_json: Option<PathBuf>,
     },
     /// Compare an original release with a prepared release
     Compare {
@@ -412,12 +437,59 @@ fn cmd_protect(
     }
 }
 
+fn cmd_attest(
+    dir: &Path,
+    sign_key: &Path,
+    profile: &str,
+    policy_path: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path)?;
+    if !sign_key.is_file() {
+        return Err(format!("signing key not found: {}", sign_key.display()));
+    }
+    let key = load_signing_key(sign_key)?;
+    let statement = create_statement(dir, &policy, &policy.protect.metadata_prefix)?;
+    let envelope = sign_statement(&statement, &key)?;
+    write_provenance(dir, &envelope)?;
+    if let Some(p) = json_out {
+        write_json(p, &envelope)?;
+    }
+    let subject_name = statement
+        .subject
+        .first()
+        .map(|s| s.name.as_str())
+        .unwrap_or("artifact");
+    let digest = statement
+        .subject
+        .first()
+        .and_then(|s| s.digest.get("sha256"))
+        .map(|s| s.as_str())
+        .unwrap_or("");
+    println!(
+        "attested '{}': wrote {} (subject sha256 {}, files {}, signed by {})",
+        subject_name,
+        PROVENANCE_FILE,
+        digest,
+        statement
+            .predicate
+            .build_definition
+            .external_parameters
+            .file_count,
+        envelope.public_key
+    );
+    Ok(EXIT_OK)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn cmd_verify(
     dir: &Path,
     public_key: &Option<String>,
     policy_path: &Option<PathBuf>,
     require_signature: bool,
     json_out: &Option<PathBuf>,
+    provenance: bool,
+    provenance_json: &Option<PathBuf>,
 ) -> Result<u8, String> {
     let policy = match policy_path {
         Some(p) => Policy::load(p)?,
@@ -459,7 +531,37 @@ fn cmd_verify(
     for i in &report.issues {
         eprintln!("  [{}] {}: {}", i.kind, i.path, i.detail);
     }
-    Ok(if report.ok { EXIT_OK } else { EXIT_GATE })
+    let trusted_vk = public_key
+        .as_deref()
+        .and_then(|spec| load_public_key(spec).ok());
+    let pv = verify_provenance(dir, trusted_vk.as_ref(), provenance)?;
+    if let Some(p) = provenance_json {
+        write_json(p, &pv)?;
+    }
+    let provenance_line = if pv.present {
+        if pv.valid {
+            "OK"
+        } else {
+            "FAILED"
+        }
+    } else if provenance {
+        "FAILED"
+    } else {
+        "none"
+    };
+    println!("provenance: {provenance_line}");
+    for n in &pv.notes {
+        println!("  provenance note: {n}");
+    }
+    for i in &pv.issues {
+        eprintln!("  provenance: {i}");
+    }
+    let provenance_ok = !provenance || (pv.present && pv.valid);
+    Ok(if report.ok && provenance_ok {
+        EXIT_OK
+    } else {
+        EXIT_GATE
+    })
 }
 
 fn cmd_compare(
@@ -1034,13 +1136,30 @@ fn run(cli: Cli) -> Result<u8, String> {
             &html,
             &sarif,
         ),
+        Commands::Attest {
+            dir,
+            sign_key,
+            profile,
+            policy,
+            json,
+        } => cmd_attest(&dir, &sign_key, &profile, &policy, &json),
         Commands::Verify {
             dir,
             public_key,
             policy,
             require_signature,
             json,
-        } => cmd_verify(&dir, &public_key, &policy, require_signature, &json),
+            provenance,
+            provenance_json,
+        } => cmd_verify(
+            &dir,
+            &public_key,
+            &policy,
+            require_signature,
+            &json,
+            provenance,
+            &provenance_json,
+        ),
         Commands::Compare {
             left,
             right,

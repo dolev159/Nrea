@@ -1,60 +1,59 @@
 # Third-Party Notices
 
-NREA itself is licensed under the **MIT License** (the root `LICENSE` file will carry the full
-text). This file lists planned and
-used third-party components and their licenses.
+NREA itself is licensed under the **MIT License** (see root `LICENSE`). This file lists the actual
+third-party components used by NREA and their licenses.
 
-Verification date: **2026-12-16** (UTC). Crate versions and licenses were checked against the
-crates.io API on that date. NREA is in early development; the Rust workspace crates
-(`nrea-core`, `nrea-scan`, `nrea-integrity`, `nrea-protect`, `nrea-report`, `nrea-benchmark`,
-`nrea-cli`) are planned/under construction, so the dependency list below reflects planned direct
-dependencies and should be re-verified against `Cargo.lock` once the workspace is built.
+Verification date: **2026-12-16** (UTC). Crate versions were verified against the committed
+`Cargo.lock` and crates.io metadata. The authoritative dependency list is `Cargo.lock`.
 
-## Planned Rust crate dependencies
+## Rust crate dependencies
 
-| Crate | Latest stable (crates.io, 2026-12-16) | License (SPDX) | Planned use |
+| Crate | Version in Cargo.lock | License (SPDX) | Use |
 |---|---|---|---|
-| `serde` | 1.0.230 | MIT OR Apache-2.0 | Serialization/deserialization of manifests, reports, and config |
+| `serde` | 1.0.230 | MIT OR Apache-2.0 | Serialization/deserialization of manifests, reports, config |
 | `serde_json` | 1.0.157 | MIT OR Apache-2.0 | JSON report/manifest encoding |
-| `sha2` | 0.11.3 | MIT OR Apache-2.0 | SHA-256 hashing for deterministic manifests |
+| `sha2` | 0.10.9 | MIT OR Apache-2.0 | SHA-256 hashing for deterministic manifests |
 | `hex` | 0.4.3 | MIT OR Apache-2.0 | Hex encoding/decoding of hashes and signatures |
-| `ed25519-dalek` | 3.0.0 | **BSD-3-Clause** | Ed25519 manifest signing and verification |
+| `ed25519-dalek` | 2.2.0 | **BSD-3-Clause** | Ed25519 manifest/provenance signing and verification |
 | `clap` | 4.6.10 | MIT OR Apache-2.0 | CLI argument parsing (`nrea-cli`) |
+| `regex` | 1.13.2 | MIT OR Apache-2.0 | Built-in secret/pattern scanning |
+| `rand_core` | 0.6.4 | MIT OR Apache-2.0 | OS randomness for key generation |
+| `getrandom` | 0.2.17 | MIT OR Apache-2.0 | OS entropy backend |
 
 Notes:
-- `ed25519-dalek` is **BSD-3-Clause**, not MIT/Apache-2.0. Its transitive dependencies
-  (for example `curve25519-dalek`, `signature`, `zeroize`) carry their own licenses; re-verify
-  the full tree with `cargo deny`/`cargo metadata` once `Cargo.lock` exists.
-- Exact pinned versions in NREA may differ from the latest stable versions listed above; the
-  authoritative list is the workspace `Cargo.lock` once committed. Anything not present there
-  is not a dependency of NREA.
+- `ed25519-dalek` is **BSD-3-Clause**; its transitive dependencies (for example `curve25519-dalek`,
+  `signature`, `zeroize`, `curve25519-dalek-derive`, `digest`, `subtle`, `crypto-common`,
+  `block-buffer`, `generic-array`, `typenum`, `zeroize`) carry compatible MIT/Apache-2.0/BSD-3-Clause
+  licenses. Re-verify the full tree with `cargo metadata`/`cargo deny` when upgrading.
+- Anything not present in `Cargo.lock` is not a Rust dependency of NREA.
 
 ## Optional external tools (NOT vendored)
 
-NREA may invoke the following tools **only if they are already installed** on the machine and
-found on `PATH`. NREA does not bundle, vendor, link, or redistribute them, and does not require
-them to build or run. Their own licenses govern their use:
+NREA invokes the following tools **only if they are already installed** on the machine and found on
+`PATH`. NREA does not bundle, vendor, link, or redistribute them, and does not require them to build
+or run. Their own licenses govern their use:
 
 | Tool | Upstream project | License (verified 2026-12-16) | Role when present |
 |---|---|---|---|
-| Gitleaks | https://github.com/gitleaks/gitleaks | MIT | Optional secret scanning complement |
-| Syft | https://github.com/anchore/syft | Apache-2.0 | Optional SBOM generation |
-| OSV-Scanner | https://github.com/google/osv-scanner | Apache-2.0 | Optional dependency vulnerability scanning |
-| Trivy | https://github.com/aquasecurity/trivy | Apache-2.0 | Optional vulnerability/misconfiguration scanning |
-| Cosign | https://github.com/sigstore/cosign | Apache-2.0 | Optional external signing/verification ecosystem |
+| Gitleaks | https://github.com/gitleaks/gitleaks | MIT | Optional secret scanning adapter (live-tested with 8.30.1) |
+| Syft | https://github.com/anchore/syft | Apache-2.0 | Optional SBOM capability check |
+| OSV-Scanner | https://github.com/google/osv-scanner | Apache-2.0 | Optional detection (version check only) |
+| Trivy | https://github.com/aquasecurity/trivy | Apache-2.0 | Optional detection (version check only) |
+| Cosign | https://github.com/sigstore/cosign | Apache-2.0 | Optional detection (version check only) |
 
 If these tools are absent, NREA's built-in scanning and verification features continue to work;
-external-tool integrations are skipped (or reported as unavailable) rather than downloaded
-automatically.
+external-tool capabilities are reported as UNKNOWN/SKIPPED rather than downloaded automatically.
 
 ## Other ecosystem components
 
-- **.NET MSBuild integration:** ships as NREA's own MSBuild targets/props files; it does not
-  redistribute third-party assemblies unless listed here in the future.
-- **Unity UPM editor package (experimental):** ships as NREA's own package source; it does not
-  redistribute third-party Unity packages.
-- **JS/TS auditing:** implemented in NREA's own crates; no third-party JavaScript obfuscator or
-  analyzer is bundled.
+- **.NET MSBuild integration + verifier:** NREA's own targets and `NreaVerifier.cs`; no third-party
+  NuGet packages are used by the verifier demo.
+- **Unity UPM editor package:** NREA's own package source; uses only Unity built-in Editor assemblies
+  (`UnityEditor`, `UnityEngine`); no third-party Unity packages are redistributed.
+- **JavaScript verifier/wrapper:** NREA's own code; uses only Node.js built-in modules (`node:crypto`,
+  `node:fs`, `node:path`, `node:test`); no npm dependencies.
+- **Python harness/validator scripts:** standard library only; `scripts/validate-schemas.py` optionally
+  requires the third-party `jsonschema` Python package (MIT) if installed by the user.
 
 ## Not included
 
@@ -64,6 +63,5 @@ Those projects are discussed for comparison only.
 
 ## Reporting / updates
 
-When a dependency is added, removed, or upgraded, update this file (or generate it from
-`Cargo.lock` license metadata) and keep the verification date current. Do not list crates or
-tools that NREA does not use; mark uncertain entries as planned/verify until confirmed.
+When a dependency is added, removed, or upgraded, update this file and keep the verification date
+current. Do not list crates or tools that NREA does not use.

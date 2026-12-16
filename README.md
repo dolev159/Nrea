@@ -4,14 +4,16 @@
 
 **NREA (No Reverse Engineering Agents)** is a free, local-first, open-source platform that helps developers
 find and reduce unintended intellectual-property exposure in release artifacts, harden releases safely,
-verify artifact integrity, and **measure** how much proprietary information remains recoverable by human
-and AI analysts.
+verify artifact integrity and provenance, and **measure** how much proprietary information remains
+recoverable by human and AI analysts.
 
 **Protect. Verify. Prove.**
 
 Built for the Fireworks Ultra-fast Buildathon (Dec 14–20, 2026), Indie track, with OpenCode + Fireworks
 Nexus Auto (`nexus-fireworks/auto`). See [docs/AI-DISCLOSURE.md](docs/AI-DISCLOSURE.md) and
 [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md).
+
+![NREA dashboard preview](docs/assets/dashboard-preview.png)
 
 ## What it does
 
@@ -20,30 +22,35 @@ DISCOVER -> ANALYZE -> PROTECT -> VERIFY -> BENCHMARK -> REPORT
 ```
 
 - **Exposure scanning** — detects accidentally shipped source files, debug symbols (PDB etc.),
-  source maps (including embedded `sourcesContent`), development configs, internal notes, secret-like
-  patterns, sensitive metadata, and policy-classified proprietary assets.
+  source maps (JSON source maps with embedded `sourcesContent`; non-source-map `.map` runtime files are
+  not false-flagged), development configs, internal notes, secret-like patterns, sensitive metadata, and
+  policy-classified proprietary assets. Optional external **gitleaks** adapter runs when installed.
 - **Reversible release hardening** — stages a protected copy (never edits the original) with dry-run,
-  action logs, private symbol/source-map archive, deterministic SHA-256 manifest, and optional
-  Ed25519 signature.
-- **Integrity verification** — verifies manifests, optional trusted public keys, and detects missing,
-  modified, or unexpected files. Produces clear tamper reports.
+  action logs, private symbol/source-map archive, deterministic SHA-256 manifest, and optional Ed25519
+  signature. Policy supports explicit `ignore_globs` with suppressed-finding notes.
+- **Integrity + provenance verification** — verifies manifests, trusted public keys, missing/modified/
+  unexpected files, and signed in-toto Statement v1 / SLSA-style provenance (`nrea attest`,
+  `nrea verify --provenance`). Produces clear tamper reports.
 - **Asset protection workflow** — asset inventory and developer-defined sensitivity classification,
   private archiving of sensitive assets, and signed distribution metadata guidance.
 - **Secure architecture advisory** — flags likely client-side entitlement/licensing logic and recommends
   server-authoritative design.
 - **NREA AI Shield** — AI-oriented exposure assessment plus a reproducible reconstruction-resistance
   benchmark on first-party synthetic fixtures. It measures **actual recoverability of known information**
-  before and after protection (not token amplification), and never uses prompt injection, misleading
-  instructions, or analyzer disruption.
-- **Reports** — canonical JSON (`schemas/report.schema.json`), SARIF 2.1.0, and a self-contained HTML
-  dashboard with findings, actions, before/after, integrity, benchmarks, capabilities, completeness, and
-  limitations.
-- **Integrations** — .NET MSBuild targets, Unity UPM Editor package (experimental), JavaScript wrapper,
-  GitHub Action, and optional external tool detection (gitleaks, syft, osv-scanner, trivy, cosign).
+  before and after protection (not token amplification), never uses prompt injection, misleading
+  instructions, or analyzer disruption. Includes a deterministic oracle, an opt-in LLM harness, and a
+  human task pack.
+- **Reports** — canonical JSON (`schemas/report.schema.json`), SARIF 2.1.0, and a polished self-contained
+  HTML dashboard with severity charts, finding filters, actions, before/after, integrity, benchmarks,
+  capabilities, completeness, and limitations.
+- **Integrations** — verified **Unity** UPM Editor package + build hook (real Unity 6000.7.0f1 batchmode
+  build), .NET MSBuild targets + app-side manifest verifier, JavaScript wrapper + Ed25519 manifest
+  verifier, GitHub composite action, and optional external tool detection (gitleaks, syft, osv-scanner,
+  trivy, cosign).
 
 ## Quick start
 
-Requirements: Rust 1.80+ (tested with 1.100). Optional: .NET SDK 10 for the .NET demo, Node 20+ for the JS demo.
+Requirements: Rust 1.80+ (tested 1.100). Optional: .NET SDK 10, Node 20+, Unity 6000.x, gitleaks.
 
 ```sh
 cargo build --release -p nrea-cli
@@ -60,8 +67,11 @@ powershell -ExecutionPolicy Bypass -File scripts/demo.ps1
 
 The script builds the synthetic .NET demo, confirms it works, scans it, plans protection (dry-run),
 signs and stages a protected release, confirms the protected app still passes its self-test, verifies
-integrity, detects controlled tampering, compares before/after, benchmarks it, and runs the AI Shield
-benchmark. It prints the path to the generated HTML dashboard.
+integrity + signature, signs and verifies provenance, detects controlled tampering, compares
+before/after, benchmarks it, and runs the AI Shield benchmark.
+
+On Linux/WSL: `bash scripts/linux-e2e.sh` builds the release binary and runs the pipeline from a
+temporary directory with an empty `PATH` (clean-environment check).
 
 ### Manual pipeline on any release directory
 
@@ -71,6 +81,8 @@ nrea scan ./release --profile standard --json scan.json --sarif scan.sarif --htm
 nrea protect ./release --output ./protected --dry-run
 nrea protect ./release --output ./protected --profile hardened --sign-key ./nrea-config/nrea-signing-key.json
 nrea verify ./protected --public-key ./nrea-config/nrea-public-key.json
+nrea attest ./protected --sign-key ./nrea-config/nrea-signing-key.json
+nrea verify ./protected --provenance --public-key ./nrea-config/nrea-public-key.json
 nrea compare ./release ./protected --json compare.json
 nrea benchmark ./protected --command "./protected/MyApp.exe --self-test" --runs 5 --json bench.json
 nrea sbom ./protected --output sbom.json
@@ -83,44 +95,54 @@ Exit codes: `0` ok, `1` policy/verification gate failed, `2` usage or IO error.
 
 ## Measured results (first-party synthetic fixtures, 2026-12-16)
 
-Reproduced by `powershell -ExecutionPolicy Bypass -File scripts/run-benchmarks.ps1`.
+Reproduced by `scripts/run-benchmarks.ps1` (generic/JS/.NET) and `scripts/unity-e2e.ps1` (Unity).
 Raw JSON: [`benchmarks/raw/`](benchmarks/raw). Dashboards: [`benchmarks/results/`](benchmarks/results).
 
 | Fixture | Files | Bytes | Findings | AI Shield oracle (exposed tasks) | Functional self-test |
 |---|---|---|---|---|---|
-| generic-release | 12 → 6 | 5,613 → 4,042 | 7 → 0 | 8/8 → 1/8 | not executable (NOT MEASURED) |
-| javascript-demo | 8 → 4 | 5,170 → 3,277 | 5 → 0 | 7/7 → 2/7 | `node app.js`: 5/5 passed both, median 89 ms → 79 ms |
-| dotnet-demo | 8 → 4 | 190,208 → 175,462 | 7 → 0 | 7/7 → 2/7 | `Nrea.Demo.exe --self-test`: 5/5 passed both, median 76 ms → 76 ms |
+| generic-release | 11 → 5 | 2,605 → 1,034 | 7 → 0 | 8/8 → 1/8 | not executable (NOT MEASURED) |
+| javascript-demo | 7 → 3 | 3,127 → 1,234 | 5 → 0 | 7/7 → 2/7 | `node app.js`: 5/5 both, median 86 ms → 85 ms |
+| dotnet-demo | 8 → 4 | 190,204 → 175,462 | 7 → 0 | 7/7 → 2/7 | `Nrea.Demo.exe --self-test`: 5/5 both, median 75 ms → 87 ms |
+| unity-demo (real Unity 6000.7.0f1 player) | 165 → 165 | 95,943,354 → 95,943,354 | 1 → 0 | not run | `NreaUnityDemo.exe --self-test`: 5/5 both, median 2700 ms → 2709 ms |
 
-**Honest labels:** the AI Shield oracle result is **MEASURED** deterministically (it checks whether known
-markers/source files are recoverable from the artifact). LLM task-success and human participant results are
-**NOT MEASURED** — the harness exists ([scripts/run-ai-benchmark.py](scripts/run-ai-benchmark.py), human task
-pack in [benchmarks/tasks/human-tasks.md](benchmarks/tasks/human-tasks.md)) but no paid model calls or human
-sessions were run. Residual exposed tasks are expected runtime material (minified bundle constant,
-package/dependency metadata, launcher text, compiled assembly). Peak memory is **NOT MEASURED**.
-See [docs/benchmark-methodology.md](docs/benchmark-methodology.md) and [docs/benchmark-results.md](docs/benchmark-results.md).
+**LLM benchmark (MEASURED via Nexus Auto, 2026-12-16, budget 4096 output tokens, temperature 0):**
+Fireworks Nexus Auto routed tasks to `deepseek-v4p1-flash-1214-ultrafast` (one baseline task to
+`glm-5p3-flash`). Baseline: **22/22** task items recovered with evidence across the three fixtures.
+Protected: **19/22** correct classifications; all **5/5 residual runtime items** still recovered, and
+**0/17 removed sensitive items** recovered (oracle confirms they are absent). Three protected-task
+failures are reported honestly: two false-PRESENT hallucinations (generic T6, JS T4) and one
+empty-content reasoning-budget exhaustion (dotnet T4). Total reported inference cost: **$0.0555**.
+Raw: `benchmarks/raw/*/llm-*.json`.
+
+**Honest labels:** the AI Shield oracle result is **MEASURED** deterministically. LLM runs are
+**MEASURED** with raw answers/costs committed. Human participant results remain **NOT MEASURED**
+(protocol ready in [benchmarks/tasks/human-tasks.md](benchmarks/tasks/human-tasks.md)). Residual
+exposed tasks are expected runtime material (minified bundle constant, package/dependency metadata,
+launcher text, compiled assembly). Peak memory is **NOT MEASURED**.
+See [docs/benchmark-methodology.md](docs/benchmark-methodology.md) and
+[docs/benchmark-results.md](docs/benchmark-results.md).
 
 ## Repository layout
 
 ```
 crates/
   nrea-core/        data model, policy/profiles, bounded filesystem traversal, glob rules
-  nrea-scan/        IP-exposure scanner, asset inventory, optional external tool detection
-  nrea-integrity/   deterministic SHA-256 manifests, Ed25519 signing, verification
+  nrea-scan/        IP-exposure scanner, asset inventory, external adapters (gitleaks/syft)
+  nrea-integrity/   deterministic SHA-256 manifests, Ed25519 signing, verification, provenance
   nrea-protect/     dry-run planning, staged hardening, private archive, action log
   nrea-report/      JSON, SARIF 2.1.0, safe self-contained HTML dashboard
   nrea-benchmark/   compare, functional/performance measurement, AI Shield oracle
   nrea-cli/         the `nrea` command-line interface
 integrations/
-  dotnet/           MSBuild targets (Nrea.targets)
-  unity/            UPM Editor package (experimental, not runtime-verified in Unity)
-  javascript/       Node wrapper
+  unity/            UPM Editor package + build hook (verified Unity 6000.7.0f1 batchmode)
+  dotnet/           MSBuild targets + NreaVerifier (manifest integrity verifier)
+  javascript/       scan wrapper + Ed25519 verify-manifest.mjs
   github-actions/   composite action + example workflow
-fixtures/           first-party synthetic releases (.NET, JavaScript, generic)
-benchmarks/         tasks/, raw evidence, results dashboards
-schemas/            versioned JSON Schemas (report, policy, manifest, AI benchmark)
-scripts/            demo, benchmark runner, schema validator, optional LLM harness
-docs/               threat model, competitive analysis, architecture, support matrix, build log
+fixtures/           first-party synthetic releases (.NET, JavaScript, generic, Unity)
+benchmarks/         tasks/, raw evidence (incl. llm-*.json), results dashboards
+schemas/            versioned JSON Schemas (report, policy, manifest, AI benchmark, provenance)
+scripts/            demo, benchmark runner, unity-e2e, linux-e2e, schema validator, optional LLM harness
+docs/               threat model, competitive analysis, architecture, support matrix, provenance, external tools, build log
 ```
 
 ## Protection profiles
@@ -130,7 +152,7 @@ docs/               threat model, competitive analysis, architecture, support ma
 | `audit` | Read-only inventory, exposure findings, asset classification, advisory | No file changes, no manifest |
 | `standard` | Archives debug symbols/source maps/sensitive assets outside public output, removes shipped source/dev config/internal docs/metadata, writes deterministic manifest (signs if `--sign-key` given) | No binary rewriting; unsigned unless key supplied |
 | `hardened` | Standard + requires Ed25519-signed manifest, stricter policy gate (`fail_on: medium`), extra prohibited globs | Requires `--sign-key`; still not an unbypassable boundary |
-| `custom` | Developer-defined JSON policy with explicit limits, actions, and compatibility budget | Behavior defined by your policy |
+| `custom` | Developer-defined JSON policy with explicit limits, actions, ignore globs, and compatibility budget | Behavior defined by your policy |
 
 A profile is not "stronger" because it changes more files. Every transformation is logged with purpose,
 reversibility, and destination; the original artifact is never modified.
@@ -139,17 +161,20 @@ reversibility, and destination; the original artifact is never modified.
 
 | Area | Status | Notes |
 |---|---|---|
-| Generic release directories | Supported | Scan/protect/verify/compare/benchmark/SBOM, tested |
+| Generic release directories | Supported | Scan/protect/verify/compare/benchmark/SBOM, tested on Windows and Linux |
 | Windows release artifacts | Supported | Cross-platform Rust code; file-level auditing; no PE rewriting |
-| .NET release auditing + MSBuild targets | Supported | Real .NET 10 publish demo passes end-to-end; PDB archived |
-| Unity release auditing + Editor package | Experimental | UPM package compiles against API stubs; not verified inside a real Unity Editor |
-| JavaScript/TypeScript release auditing | Supported | Fixture with source map, source, dev config, dev notes |
+| .NET release auditing + MSBuild targets | Supported | Real .NET 10 publish demo passes end-to-end; PDB archived; app-side verifier included |
+| Unity release auditing + Editor package | Supported (verified on Unity 6000.7.0f1) | Real batchmode Windows Standalone build, build hook metadata + post-build scan, player self-test 5/5 before/after protection; GUI not clicked interactively; other Unity versions untested |
+| JavaScript/TypeScript release auditing | Supported | Fixture with source map, source, dev config, dev notes; Node Ed25519 verifier |
 | Electron release auditing | Planned | Directory-level auditing applies; no Electron-specific adapter yet |
 | Native executable exposure auditing | Experimental | Metadata/debug-symbol presence only; no disassembly/rewriting |
-| Linux/macOS workflows | Experimental | Cross-platform code + CI on Ubuntu; full demo verified on Windows only |
+| Linux workflows | Supported (WSL2 Ubuntu 24.04) | Full test suite + clean-PATH standalone pipeline verified; see `docs/release-candidate-linux.md` |
+| macOS workflows | Experimental | Cross-platform code; not verified on macOS |
 | Unreal, Android, iOS, Java, Kotlin, Swift, Python, Godot | Planned/Unsupported | No platform adapters; no support claims from file extensions |
-| Integrity, signing, tamper detection, asset inventory, AI Shield oracle | Supported | Covered by unit/integration tests and raw benchmark evidence |
-| External supply-chain tools (gitleaks, syft, osv-scanner, trivy, cosign) | Optional adapters | Detected via `nrea doctor`; missing tools are UNKNOWN/SKIPPED, not clean |
+| Integrity, signing, tamper detection, provenance attestation, asset inventory | Supported | Covered by unit/integration tests and raw benchmark evidence |
+| AI Shield oracle + LLM benchmark | Supported / MEASURED | Deterministic oracle + real Nexus Auto LLM runs (raw answers + costs) |
+| Human reconstruction benchmark | Harness ready, NOT MEASURED | Task pack + protocol; no sessions yet |
+| External supply-chain tools | Optional adapters | gitleaks adapter live-tested; syft adapter if installed; missing tools UNKNOWN/SKIPPED, never clean |
 
 Full capability matrix with acceptance-test links: [docs/support-matrix.md](docs/support-matrix.md).
 
@@ -164,7 +189,10 @@ NREA is defensive software for **your own** software or software you are explici
 - NREA does **not** implement malware concealment, anti-debug/anti-VM, analyzer disruption, prompt
   injection, DRM bypass, exploit/cheat development, or kernel components. These are architectural
   boundaries, not flags.
-- Built-in secret detection is pattern-based and may miss novel formats. External scanners can be added.
+- Built-in secret detection is pattern-based and may miss novel formats; external gitleaks can report
+  false positives in vendored runtime frameworks (use policy `ignore_globs` deliberately and review it).
+- Provenance is local in-toto Statement v1 / SLSA-style signed JSON; it is not a transparency-log
+  service like Sigstore. See [docs/provenance.md](docs/provenance.md).
 
 See [docs/threat-model.md](docs/threat-model.md), [SECURITY.md](SECURITY.md), and
 [docs/competitive-analysis.md](docs/competitive-analysis.md).
@@ -187,6 +215,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 python tools/secret_scan.py --all
 python scripts/validate-schemas.py
+node --test integrations/javascript/verify-manifest.test.mjs
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [TASKS.md](TASKS.md), [STATUS.md](STATUS.md),

@@ -46,7 +46,7 @@
             }
           ],
           "message": {
-            "text": "Debug symbols shipped in release artifact — Debug symbol file present (12776-byte); symbols ease function and variable reconstruction. | Evidence: Debug symbol file present (12776-byte); symbols ease function and variable reconstruction. | Remediation: Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
+            "text": "Debug symbols shipped in release artifact — Debug symbol file present (12772-byte); symbols ease function and variable reconstruction. | Evidence: Debug symbol file present (12772-byte); symbols ease function and variable reconstruction. | Remediation: Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
           },
           "properties": {
             "category": "debug-symbol-exposure",

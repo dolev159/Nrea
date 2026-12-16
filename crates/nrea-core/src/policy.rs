@@ -76,6 +76,9 @@ pub struct ScanRules {
     pub architecture_keywords: Vec<String>,
     pub secret_scan: bool,
     pub check_manifest: bool,
+    /// Policy ignore globs for findings (for example vendored runtime frameworks with
+    /// known false positives). Suppressed findings are counted in completeness notes.
+    pub ignore_globs: Vec<String>,
 }
 
 impl Default for ScanRules {
@@ -147,6 +150,7 @@ impl Default for ScanRules {
             ],
             secret_scan: true,
             check_manifest: true,
+            ignore_globs: vec![],
         }
     }
 }

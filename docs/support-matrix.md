@@ -9,37 +9,41 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | Generic release directory auditing | Supported | `crates/nrea-cli/tests/integration.rs::scan_detects_exposures_and_report_contract`; `benchmarks/raw/generic-release/` |
 | Staged protection (dry-run, copy, remove, archive, action log) | Supported | `dry_run_writes_nothing`, `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic`, `protect_refuses_unsafe_outputs` |
 | Deterministic SHA-256 manifest | Supported | `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic` (two runs produce identical manifest bytes) |
-| Ed25519 signing + trusted public key verification | Supported | `signatures_and_trusted_keys`; `scripts/demo.ps1` |
+| Ed25519 signing + trusted public key verification | Supported | `signatures_and_trusted_keys`; `scripts/demo.ps1`; malformed trusted key fails closed (`security_extra::manifest_and_signature_edge_cases`) |
+| Provenance attestation (in-toto Statement v1 / SLSA-style, Ed25519) | Supported | `crates/nrea-cli/tests/provenance.rs` (4 tests); `benchmarks/raw/*/provenance*.json`, `verify-provenance.json`; `docs/provenance.md` |
 | Tamper detection (modified/missing/unexpected/signature) | Supported | `tampering_is_detected`, `signatures_and_trusted_keys`; `benchmarks/raw/*/verify-tampered.json` |
-| Asset inventory & sensitivity classification | Supported | Scanner unit/integration test checks `NREA-ASSET-001`; `assets` array in scan reports |
+| Asset inventory & sensitivity classification | Supported | Scanner test checks `NREA-ASSET-001`; `assets` array in scan reports |
 | Sensitive asset private archiving | Supported | `protect_verify_roundtrip...` (private-design.dat archived outside output); generic fixture raw |
 | Secure architecture advisory | Experimental | Keyword-based policy heuristic (`NREA-ARCH-001`); not semantic analysis |
-| JSON/SARIF/HTML reports + escaping | Supported | `scan_detects_exposures_and_report_contract`, `html_output_escapes_dynamic_content`; `scripts/validate-schemas.py` (checked=9 failed=0) |
-| Bounded traversal, symlink/junction safety | Supported | `bounded_walk_truncates_and_symlinks_are_not_followed`; `fsutil::walk` refuses roots |
+| JSON/SARIF/HTML reports + escaping | Supported | `scan_detects_exposures_and_report_contract`, `html_output_escapes_dynamic_content`, nrea-report 3 unit tests; `scripts/validate-schemas.py` (checked=11 failed=0) |
+| Policy ignore globs with suppression notes | Supported | `policy_ignore_globs_suppresses_findings_with_note`; Unity policy suppresses vendored Mono false positives |
+| Bounded traversal, symlink/junction safety | Supported | `bounded_walk_truncates_and_symlinks_are_not_followed`, `security_extra` nested junction test; `fsutil::walk` refuses roots |
 | Process timeout / bounded external run | Supported | `nrea-scan::tools::tests::timeout_kills_long_process`, `short_process_succeeds` |
-| Malformed input handling | Supported | `malformed_inputs_fail_cleanly` (bad policy JSON, unknown profile, bad report JSON, missing paths) |
+| Malformed input handling | Supported | `malformed_inputs_fail_cleanly`, `security_extra` edge-case tests |
 | Windows release artifacts (file-level) | Supported | End-to-end verified on Windows 11 with Rust 1.100; no PE rewriting |
+| Linux workflows (WSL2 Ubuntu 24.04) | Supported | Full `cargo test --workspace` on Linux (49 tests); `bash scripts/linux-e2e.sh` standalone clean-PATH pipeline; `docs/release-candidate-linux.md` |
+| macOS workflows | Experimental | Cross-platform Rust code; not verified on a macOS machine |
 | .NET release auditing | Supported | Real .NET 10 publish (`fixtures/dotnet-demo/artifacts/release`); scan/protect/verify/self-test in `benchmarks/raw/dotnet-demo/` |
 | .NET MSBuild integration | Supported | `integrations/dotnet/Nrea.targets`; opt-in targets `NreaScan`/`NreaVerify`; documented; no binary rewriting |
+| .NET app-side manifest verifier | Supported (integrity + pluggable Ed25519 callback) | `integrations/dotnet/NreaVerifier.cs` + demo; .NET 10 has no built-in Ed25519 public API, so signature authenticity requires callback or `nrea verify` (documented, no fake verification) |
 | .NET binary rewriting / IL obfuscation | Unsupported | Not implemented; NREA removes non-runtime exposure and adds integrity only |
 | JavaScript/TypeScript release auditing | Supported | `fixtures/javascript-demo/`; raw evidence + `node app.js` functional 5/5 |
+| JavaScript app-side manifest verifier | Supported (full Ed25519) | `integrations/javascript/verify-manifest.mjs`; `node --test` 11/11 passing |
 | Electron release auditing | Planned | Directory-level scanning applies; no Electron-specific adapter or test |
 | Native executable exposure auditing | Experimental | Debug-symbol/metadata presence only; no disassembly or binary rewriting |
-| Linux/macOS workflows | Experimental | Rust code is cross-platform and CI runs on Ubuntu; full demo/benchmarks verified on Windows only |
-| Unity Editor package + build hook | Experimental | `integrations/unity/` UPM package; C# compiled against API stubs, **not run inside a real Unity Editor**; requires a real Unity build before Supported |
+| Unity Editor package + build hook | Supported (verified Unity 6000.7.0f1 batchmode, Windows Standalone 64, Mono2x) | Real build via `scripts/unity-e2e.ps1`; hook metadata + post-build scan; player self-test 5/5 before/after protection; tamper detected; `benchmarks/raw/unity-demo/`, `benchmarks/results/unity-demo-dashboard.html`. GUI window compiled but not clicked interactively; other Unity versions untested |
 | Unreal Engine | Planned | No adapter |
 | Android / iOS / Swift / Kotlin / Java | Planned | Source-extension rules may flag shipped sources, but no platform adapter or acceptance test => no support claim |
 | Python distributions / Godot | Planned | No adapter |
-| CycloneDX file-inventory SBOM | Supported | `nrea sbom`; `compare_benchmark_ai_sbom_doctor_init_report`; raw `sbom.json` |
-| Dependency-level SBOM (Syft) | Optional adapter | Detected via `nrea doctor`; missing => UNKNOWN/SKIPPED |
-| Vulnerability scanning (OSV-Scanner/Trivy) | Optional adapter | Detected via `nrea doctor`; not installed here => UNKNOWN/SKIPPED, not run |
-| Secret scanning (built-in patterns) | Supported | `NREA-SEC-*` rules; note: pattern-based, may miss novel formats |
-| External secret scanner (Gitleaks) | Optional adapter | Detected via `nrea doctor`; missing => UNKNOWN/SKIPPED |
-| Artifact provenance (Cosign/in-toto/SLSA) | Planned | `nrea doctor` detects cosign; no attestation verifier implemented yet; report says "not checked" |
-| AI Shield deterministic exposure oracle | Supported | `benchmarks/raw/*/ai-benchmark.json`; summary measurement `MEASURED (deterministic information-exposure oracle)` |
-| AI Shield LLM reconstruction benchmark | Harness ready, NOT MEASURED | `scripts/run-ai-benchmark.py` requires explicit `--confirm-spend` + key; no paid calls made |
+| CycloneDX file-inventory SBOM | Supported | `nrea sbom`; integration test; raw `sbom.json` |
+| External secret scanner (Gitleaks) | Supported adapter (live-tested gitleaks 8.30.1) | `docs/external-tools.md`; bounded 60 s run, redacted evidence, relative paths only, temp report deleted; missing tool => UNKNOWN/SKIPPED |
+| Dependency-level SBOM (Syft) | Optional adapter (not installed here) | Adapter runs CycloneDX JSON when found; missing => UNKNOWN/SKIPPED |
+| Vulnerability scanning (OSV-Scanner/Trivy) | Optional detection only | Version check if installed; not installed here => UNKNOWN/SKIPPED, not run |
+| Artifact provenance via Cosign/in-toto/SLSA tooling | Partially supported | NREA emits/verifies its own local signed in-toto/SLSA-style provenance; Cosign binary detected only, no Sigstore transparency-log integration (planned) |
+| AI Shield deterministic exposure oracle | Supported | `benchmarks/raw/*/ai-benchmark.json`; measurement `MEASURED (deterministic information-exposure oracle)` |
+| AI Shield LLM reconstruction benchmark | Supported / MEASURED (Nexus Auto) | `benchmarks/raw/*/llm-*.json`; baseline 22/22, protected 19/22, 0/17 removed sensitive items recovered, 5/5 residual runtime recovered; cost $0.0555; failures reported honestly |
 | Human software-understanding benchmark | Harness ready, NOT MEASURED | `benchmarks/tasks/human-tasks.md`; no participant sessions recorded |
-| Functional compatibility + wall-clock timing | Supported | `benchmark` command; dotnet/js 5/5 passed; raw per-run ms in JSON |
+| Functional compatibility + wall-clock timing | Supported | `benchmark` command; dotnet/js/Unity 5/5 passed; raw per-run ms in JSON |
 | Peak memory overhead measurement | NOT MEASURED | No portable sampler; reported honestly as `NOT MEASURED` |
 
 ## Explicitly unsupported defensive boundaries

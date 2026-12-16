@@ -4,14 +4,14 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:03Z",
+  "generated_utc": "2026-12-16T14:06:42Z",
   "root_label": "release",
   "profile": "standard",
   "policy_name": "nrea-standard",
   "policy_schema_version": "1.0",
   "files_scanned": 8,
   "directories_scanned": 3,
-  "total_bytes": 190208,
+  "total_bytes": 190204,
   "findings": [
     {
       "id": "NREA-CFG-001:config/appsettings.Development.json",
@@ -32,7 +32,7 @@
       "category": "debug-symbol-exposure",
       "path": "Nrea.Demo.pdb",
       "origin": "builtin-scanner",
-      "evidence": "Debug symbol file present (12776-byte); symbols ease function and variable reconstruction.",
+      "evidence": "Debug symbol file present (12772-byte); symbols ease function and variable reconstruction.",
       "remediation": "Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
     },
     {
@@ -111,21 +111,21 @@
       "path": "Nrea.Demo.dll",
       "sensitivity": "unknown",
       "size": 12288,
-      "sha256": "c2f8ac87c36fae4d3a6f1478fe5504ba527fb958c71699463e1c2a52f079a5a1",
+      "sha256": "3c17946d4fb71a00254dcdaa4cbff2608caccb3f3352148ccd8091a57f86d471",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "Nrea.Demo.exe",
       "sensitivity": "unknown",
       "size": 162304,
-      "sha256": "2c54ac2d80802d3ff435f081e421a1fc852814413bb98fc2fb8790313efe4ce7",
+      "sha256": "e04f79587fe36dad3945854de820595bf1fdc3656a5ef0da19b60fb8b29c3a9a",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "Nrea.Demo.pdb",
       "sensitivity": "unknown",
-      "size": 12776,
-      "sha256": "70f34be30fa0f9e56a9517dbf131a3615f57236d76c658cc929bdc7c510abdf7",
+      "size": 12772,
+      "sha256": "ade8a52753ab74689c169ac3f0cddafda8e822afa64d80d05b7374ec9385563f",
       "reason": "no asset classification rule matched"
     },
     {
@@ -162,7 +162,7 @@
       "id": "exposure-scan",
       "name": "Built-in IP exposure scanner",
       "status": "supported",
-      "detail": "Scanned 8 files (190208 bytes) with 7 findings."
+      "detail": "Scanned 8 files (190204 bytes) with 7 findings."
     },
     {
       "id": "asset-inventory",
@@ -180,7 +180,7 @@
       "id": "external-gitleaks",
       "name": "External tool: gitleaks",
       "status": "supported",
-      "detail": "Found on PATH (optional adapter; NREA core works without it)."
+      "detail": "Executed (gitleaks 8.30.1): exit code 0, no leaks reported (0 findings)."
     },
     {
       "id": "external-syft",
@@ -216,6 +216,6 @@
     "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
     "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
     "Keep secrets and authoritative business decisions on a server you control.",
-    "Built-in secret detection is pattern-based and may miss novel formats; external scanners can be added."
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean."
   ]
 }

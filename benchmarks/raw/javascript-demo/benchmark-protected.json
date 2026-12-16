@@ -4,11 +4,11 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:03Z",
+  "generated_utc": "2026-12-16T14:06:39Z",
   "artifact_label": "protected",
-  "artifact_files": 4,
-  "artifact_bytes": 3277,
-  "artifact_sha256": "ad8622628218fc7805bde5f7c4ee63927c7347e92e41fb08c77698e5f628d031",
+  "artifact_files": 3,
+  "artifact_bytes": 1234,
+  "artifact_sha256": "5cedf2ca758af77d959a52c9eba8cba4d8feaf756144e883ad02e8f0b8033a6a",
   "functional": {
     "command": "node app.js",
     "runs": 5,
@@ -22,18 +22,18 @@
       0
     ],
     "raw_run_ms": [
-      79,
-      79,
-      88,
-      89,
-      78
+      95,
+      85,
+      74,
+      85,
+      86
     ],
-    "min_ms": 78,
-    "median_ms": 79,
-    "max_ms": 89,
+    "min_ms": 74,
+    "median_ms": 85,
+    "max_ms": 95,
     "measurement": "MEASURED"
   },
-  "startup_ms": 78.0,
+  "startup_ms": 74.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
   "memory_peak_kb": null,
   "memory_measurement": "NOT MEASURED",

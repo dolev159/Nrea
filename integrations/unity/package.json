@@ -2,7 +2,7 @@
   "name": "com.nrea.shield",
   "version": "0.1.0",
   "displayName": "NREA Shield",
-  "description": "Experimental Unity Editor integration for the Nrea release protection CLI (scan, protect, verify). Not runtime-verified inside a Unity Editor in this repository; requires a real Unity build before claiming full support.",
+  "description": "Unity Editor integration for the Nrea release protection CLI (scan, protect, verify). Verified in batchmode on Unity 6000.7.0f1 with a Windows Standalone build.",
   "unity": "2022.3",
   "keywords": [
     "nrea",

@@ -1,48 +1,50 @@
-# Release candidate 0.1.0-rc.1 — verification record (2026-12-16 UTC)
+# Release 0.1.0 — verification record (2026-12-16 UTC)
 
-## Toolchain on build machine
-- rustc 1.100.0, cargo 1.100; .NET SDK 10.0.300; Node v24.14.1; Python 3.12.10; Windows x86_64.
-- External tools absent: gitleaks, syft, osv-scanner, trivy, cosign → reported UNKNOWN/SKIPPED.
+## Toolchain on build machines
+- Windows 11 x86_64: rustc 1.100.0, cargo 1.100; .NET SDK 10.0.300; Node v24.14.1;
+  Python 3.12.10; Unity 6000.7.0f1 (Windows Standalone Build Support); gitleaks 8.30.1.
+- Linux (WSL2 Ubuntu 24.04) x86_64: rustc 1.100.0, cargo 1.100, Node, Python 3.
+- External tools absent (reported UNKNOWN/SKIPPED): syft, osv-scanner, trivy, cosign.
 
 ## Checks run
-- `cargo fmt --all -- --check` — pass.
+- `cargo fmt --all -- --check` — pass (Windows + Linux).
 - `cargo clippy --workspace --all-targets -- -D warnings` — pass.
-- `cargo test --workspace` — 11 integration + 9 unit tests pass.
+- `cargo test --workspace` — 49 tests pass (22 unit + 27 integration) on Windows and Linux.
+- `node --test integrations/javascript/verify-manifest.test.mjs` — 11/11 pass.
+- `dotnet build integrations/dotnet/NreaVerifierDemo/NreaVerifierDemo.csproj -c Release` — pass;
+  demo script valid/tampered/unexpected PASS.
 - `python tools/secret_scan.py --all` — pass (public repo secret scan).
-- `python scripts/validate-schemas.py` — `checked=9 failed=0`.
-- `scripts/run-benchmarks.ps1` — all 3 fixtures completed; raw evidence committed.
-- `scripts/demo.ps1` — real .NET demo end-to-end (self-test baseline/protected PASS, signed verify OK,
-  tamper detected).
-- `scripts/clean-install-test.ps1` — copied `nrea.exe` outside repo, emptied PATH, ran version/doctor/
-  scan/protect/verify/compare/ai benchmark against a copied fixture: verify ok=True files=6.
+- `python scripts/validate-schemas.py` — `checked=11 failed=0`.
+- `scripts/run-benchmarks.ps1` — all 3 fixtures completed; provenance + verify + tamper + oracle + SBOM.
+- `scripts/unity-e2e.ps1` — real Unity 6000.7.0f1 batchmode build succeeded; hook metadata + post-build
+  scan; player self-test 5/5 baseline and protected; protect/verify 165 files/tamper detected/benchmark.
+- `scripts/demo.ps1` — real .NET demo end-to-end with signed manifest + provenance.
+- `scripts/clean-install-test.ps1` (Windows empty PATH) and `scripts/linux-e2e.sh` (WSL Ubuntu empty
+  PATH) — standalone binary runs scan/protect/attest/verify/compare/AI benchmark from `/tmp`/temp.
+- LLM benchmark via Fireworks Nexus Auto (4096 max tokens): 6 runs, raw answers/costs committed.
 
-## Standalone clean-PATH test output (summary)
-```
-nrea 0.1.0
-nrea 0.1.0 on windows/x86_64
-  cargo/rustc/dotnet/node/python/gitleaks/syft/osv-scanner/trivy/cosign MISSING
-scanned 12 files (5613 bytes) in 'release': 7 findings (high 3, medium 3, low 1)
-protected 'release' -> 'protected': copied 6 files (4042 bytes), removed 3, archived 3
-verify 'protected': OK (expected 6, verified 6, missing 0, modified 0, unexpected 0)
-AI Shield benchmark: baseline 8/8 -> protected 1/8; deterministic oracle MEASURED, LLM NOT MEASURED
-standalone clean-PATH test OK
-```
+## Fixed defects during verification
+- `verify --public-key <malformed>` previously failed open (`ok: true`, exit 0). Fixed: fails closed
+  with exit 1, `signature_trusted: false`, `signature_invalid` issue; regression test added.
+- `protect` previously created an empty output directory before refusing a truncated walk. Fixed:
+  walk validated before creating output/private directories.
+- Source-map scanner previously flagged non-JSON `.map` runtime files (Mono XML `settings.map`).
+  Fixed: only JSON source maps are flagged; regression test added; Unity evidence regenerated.
+- Public raw reports previously could include absolute tool/temp/command paths. Fixed: capability
+  details use tool names only, archive destinations are relative labels, benchmark command tokens use
+  basenames; raw evidence regenerated clean.
+- Fixture README documentation was moved out of release fixture directories (`docs/fixtures-*.md`)
+  so protected release contents are not documented as present by leftover fixture docs.
 
 ## Gate status
-See `RELEASE-GATES.md`: G01–G22 and G24–G27 PASS; **G23 clean-environment installation is PARTIAL**
-(standalone binary verified outside repo with empty PATH, but not yet on a fresh OS/VM).
+See `RELEASE-GATES.md`: G01–G27 PASS with evidence (scope notes: memory and human benchmark NOT
+MEASURED; macOS and other Unity versions untested; clean environment verified via standalone empty-PATH
+runs on Windows and WSL Ubuntu 24.04).
 
-## Known defects / limitations
-- Unity package not runtime-verified in a real Unity Editor (Experimental).
-- LLM and human reconstruction benchmarks NOT MEASURED (harness ready; no paid model spend/human sessions).
+## Known limitations
+- Human reconstruction benchmark NOT MEASURED (protocol ready).
 - Peak memory NOT MEASURED.
-- External supply-chain tools only detected, not executed (not installed here).
-- CI workflow added locally; first GitHub Actions run not yet observed.
-- Default asset policy `**/*proprietary*` archives `proprietary-rules.dat` in the .NET fixture; the app
-  still passes its self-test, but users should review sensitive-asset globs for runtime assets.
-
-## Not yet done before v0.1.0 final
-- Fresh OS/VM install verification (G23).
-- Release binaries + git tag.
-- Human-narrated demo video.
-- HackerSquad submission package.
+- Unity GUI window not clicked interactively; other Unity versions untested.
+- External tools other than gitleaks not installed (UNKNOWN/SKIPPED).
+- Provenance is local signed in-toto/SLSA-style JSON, not a transparency-log service.
+- CI workflow added; first GitHub Actions run pending observation after push.

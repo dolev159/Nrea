@@ -4,13 +4,13 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:02Z",
+  "generated_utc": "2026-12-16T14:06:36Z",
   "left_label": "javascript-demo",
   "right_label": "protected",
-  "left_files": 8,
-  "right_files": 4,
-  "left_bytes": 5170,
-  "right_bytes": 3277,
+  "left_files": 7,
+  "right_files": 3,
+  "left_bytes": 3127,
+  "right_bytes": 1234,
   "bytes_delta": -1893,
   "left_findings": {
     "critical": 0,

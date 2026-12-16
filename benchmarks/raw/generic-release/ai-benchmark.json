@@ -4,13 +4,13 @@
     "name": "nrea",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T13:48:01Z",
+  "generated_utc": "2026-12-16T14:06:27Z",
   "suite_name": "generic-release-exposure-suite",
   "tasks_file_sha256": "7182878e985a9b4bbfc1fd9157c27ac753b4009191fb663bff63b5969b0c7ea2",
   "baseline_label": "generic-release",
-  "baseline_artifact_sha256": "4ce4b610cd2f591d840e80b5021c2e59a771bae6207b1dc836a0a5be48cc0f5c",
+  "baseline_artifact_sha256": "6a487e34cb7c7cca0a3deb91ca68dc5cbc3419682f498fb4ac3ab0ebd9182039",
   "protected_label": "protected",
-  "protected_artifact_sha256": "cf9ed19a19ce9e572b4a7f6de1ee2cf316b365f88c8c60b5f8c7b74b9b852d86",
+  "protected_artifact_sha256": "2b4ce7e1b58f49c26e35d5f66de680d0aa7990edb7f175a357f4eb73dc97b71c",
   "tasks": [
     {
       "id": "T1",

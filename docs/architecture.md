@@ -92,6 +92,28 @@ NREA does not implement malware concealment, AV/EDR evasion, anti-debug/anti-VM/
 analyzer interference or exhaustion, hidden prompt injection, deceptive embedded instructions,
 credential theft, DRM/access-control bypass, exploit/cheat development, or kernel/rootkit components.
 
+## Provenance and external adapters (added in 0.1.0)
+
+- **Provenance:** `nrea-integrity::provenance` creates an in-toto Statement v1 with an SLSA-style
+  provenance v1 predicate whose subject digest binds `nrea-manifest.json` bytes, signs canonical
+  statement bytes with Ed25519, and writes `nrea-provenance.json` at the artifact root (excluded from
+  the manifest as `nrea-*` metadata). `nrea verify --provenance [--public-key]` re-checks schema/type
+  fields, statement hash, manifest digest binding, signature, and trusted key. Details:
+  [provenance.md](provenance.md).
+- **External adapters:** `nrea-scan::external` runs bounded optional adapters only when
+  `policy.scan.secret_scan` is true: gitleaks (60 s timeout, redacted findings, relative paths, temp
+  report deleted), syft CycloneDX check, and version checks for osv-scanner/trivy/cosign. Missing or
+  failed tools are `unknown`/`skipped`, never clean. Details: [external-tools.md](external-tools.md).
+- **Policy ignore globs:** `scan.ignore_globs` suppresses findings for explicit paths (for example
+  vendored runtime frameworks with known false positives) and records the suppressed count in
+  `completeness.notes`. The source-map rule only flags JSON source maps, not XML `.map` runtime files.
+- **App-side verifiers:** `integrations/javascript/verify-manifest.mjs` (Node built-in Ed25519 +
+  SHA-256, full manifest/file/signature/trusted-key checks) and `integrations/dotnet/NreaVerifier.cs`
+  (manifest/file integrity with pluggable Ed25519 callback, fail-closed when authenticity is required).
+- **Unity:** `integrations/unity/` was verified with a real Unity 6000.7.0f1 batchmode Windows
+  Standalone build; the fixture policy `fixtures/unity-demo/nrea.policy.json` ignores
+  `**/MonoBleedingEdge/**` to suppress known gitleaks false positives in vendored Mono files.
+
 ## Compatibility strategy
 
 Platform-specific work is delegated to established native tooling and integrations rather than
