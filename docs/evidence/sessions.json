@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 1094,
-    "tokens_in": 4067072,
-    "tokens_out": 1108996,
+    "assistant_messages": 1146,
+    "tokens_in": 5986027,
+    "tokens_out": 1154934,
     "files_changed": 0
   },
   {
@@ -1414,6 +1414,45 @@
     "assistant_messages": 18,
     "tokens_in": 110558,
     "tokens_out": 21104,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f8f9037ffe60sWklsNyqdDSP",
+    "created_utc": "2026-12-16 19:59",
+    "title": "Security review round 12",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 35,
+    "tokens_in": 285638,
+    "tokens_out": 68195,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f8f903affdLTb69SzsuzFqOX",
+    "created_utc": "2026-12-16 19:59",
+    "title": "Real Unity IL2CPP validation",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 39,
+    "tokens_in": 265634,
+    "tokens_out": 80962,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f8f9036ffeAj730lm2SAoFSc",
+    "created_utc": "2026-12-16 19:59",
+    "title": "Offline eval demo evidence",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 15,
+    "tokens_in": 193420,
+    "tokens_out": 11391,
     "files_changed": 0
   }
 ]

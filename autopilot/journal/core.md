@@ -68,3 +68,30 @@
   SUBMISSION and leaderboard counts updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (real-toolchain validation, parallel scanning, config file, docs/site polish).
+
+## 2026-12-16 19:59 UTC — cycle 14 (branch feat/protection-cycle14)
+- Baseline: main `5c55f99` (cycle 13 merge; CI/secret-scan/dogfood in progress).
+- Plan: (1) real Unity 6000.6.11f1 IL2CPP build validation of `scan-il2cpp.mjs` on a real
+  `global-metadata.dat` + sanitized evidence/docs; (2) security review round 12 of merged cycle-13
+  snapshot; (3) deterministic offline/tool-assisted evaluation demo evidence + docs. Lead: update
+  README/docs/evidence/NEXUS-LOG, run full checks, commit and push.
+- Completed: real Unity 6000.6.11f1 IL2CPP Release build (exit 0, 54.037 s, 237,554,295 bytes/233
+  files) -> real `global-metadata.dat` 2,168,570 bytes reports version 108 (unsupported) so adapter
+  fails closed `NREA-IL2CPP-004` high and parses no metadata; layout 244 entries, 2 high findings
+  (`NREA-IL2CPP-004`, `NREA-IL2CPP-005` backup/PDB/159 sources). Evidence under
+  `benchmarks/raw/unity-il2cpp-real/`, script `scripts/unity-il2cpp-real-e2e.ps1`.
+- Offline synthetic demo: 1/3 tasks, 7/12 cases, failure classes none/wrong_answer/parse_error,
+  provider offline, cost $0.0, deterministic, 0 path-hygiene hits; evidence
+  `benchmarks/raw/offline-eval-demo/`, manifest `benchmarks/tasks/offline-eval-demo-answers.json`.
+- Security review round 12 (`docs/security-review-round12.md`): R12-1 Medium .NET unreadable
+  directory fail-open + R12-2 Low offline evaluator residuals + R12-3 Low release-state docs +
+  R12-4 Low test-count/bounds drift, plus R11-4 missing-functional residual; all fixed. .NET
+  self-test 21 passed/0 failed/1 skipped (new unreadable-subdirectory test); offline eval 9 tests;
+  verify-all 41 steps 40 pass 1 skip; schema 112/0; secret scan clean; SDK verifier matrix PASS
+  at 2026-12-16T20:16:06Z (JS 18/1 skip, .NET demo 6, .NET self-test 21/1 skip, Java 19, Python 16,
+  cross-check 3/3).
+- Cycle 14 committed at `421be40`; evidence refreshed at 20:16 UTC (112 sessions, 27,015,659 in /
+  7,213,431 out, 65/70 tagged commits); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (version 108 IL2CPP metadata layout research without overclaiming, parallel scanning, generic
+  config file, docs/site polish, final submission artifacts).

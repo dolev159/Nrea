@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 19:58 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 20:16 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **109**, of which **109** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 24,352,012 in, 7,006,945 out.
+- Sessions: **112**, of which **112** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 27,015,659 in, 7,213,431 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1094 | 4,067,072 | 1,108,996 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1146 | 5,986,027 | 1,154,934 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -118,3 +118,6 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 19:47 | `ses_d7f9acc86ffeAAFsA4zap9VZlg` | Java artifact hygiene test | nexus-fireworks/auto | 20 | 150,530 | 18,603 | 0 |
 | 2026-12-16 19:47 | `ses_d7f9acc8cffde6jp3uaA14AhBH` | Security review round 11 | nexus-fireworks/auto | 71 | 439,993 | 84,391 | 0 |
 | 2026-12-16 19:47 | `ses_d7f9acc87ffdU2DbXtvLnT2zBd` | CLI policy presets | nexus-fireworks/auto | 18 | 110,558 | 21,104 | 0 |
+| 2026-12-16 19:59 | `ses_d7f8f9037ffe60sWklsNyqdDSP` | Security review round 12 | nexus-fireworks/auto | 35 | 285,638 | 68,195 | 0 |
+| 2026-12-16 19:59 | `ses_d7f8f903affdLTb69SzsuzFqOX` | Real Unity IL2CPP validation | nexus-fireworks/auto | 39 | 265,634 | 80,962 | 0 |
+| 2026-12-16 19:59 | `ses_d7f8f9036ffeAj730lm2SAoFSc` | Offline eval demo evidence | nexus-fireworks/auto | 15 | 193,420 | 11,391 | 0 |
