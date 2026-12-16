@@ -335,3 +335,17 @@
   8,411,093 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:58 UTC ? cycle 27 (branch feat/protection-cycle27)
+- Baseline: main `03916f4` (cycle 26 merge; CI green).
+- Docs-link checker fails closed on non-regular listed documentation paths (`not a regular file`)
+  with regression test; FAQ adds incremental-baseline adoption guidance and trust caveats.
+- Security review round 25 (`docs/security-review-round25.md`): no High/Medium; R25-1 Low fixed:
+  baseline capability updates parse and replace embedded native/gitleaks counts so
+  `scan.ignore_globs` pre-filtered counts are corrected (unit test for pre-filtered counts);
+  docs index round 25; link check 425 local links/23 anchors/0 broken.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 27 committed at `c04b244`; evidence refreshed at 22:02 UTC (128 sessions, 32,057,181 in /
+  8,466,304 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).

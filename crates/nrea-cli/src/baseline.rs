@@ -31,6 +31,24 @@ pub fn filter_findings(findings: &mut Vec<Finding>, baseline: &ScanReport) -> us
     suppressed
 }
 
+/// Replace the integer immediately before `suffix` with `replacement`.
+fn replace_embedded_count(detail: &str, suffix: &str, replacement: &str) -> Option<String> {
+    let idx = detail.find(suffix)?;
+    let bytes = detail.as_bytes();
+    let mut start = idx;
+    while start > 0 && bytes[start - 1].is_ascii_digit() {
+        start -= 1;
+    }
+    if start == idx {
+        return None;
+    }
+    let mut out = String::with_capacity(detail.len() + replacement.len());
+    out.push_str(&detail[..start]);
+    out.push_str(replacement);
+    out.push_str(&detail[idx + suffix.len()..]);
+    Some(out)
+}
+
 /// Apply a baseline to a scan report, recomputing its summary and updating
 /// capability details that report finding counts. Returns the number of
 /// suppressed findings.
@@ -70,34 +88,50 @@ pub fn apply_baseline(report: &mut ScanReport, baseline: &ScanReport) -> usize {
                     capability.detail = capability.detail.replacen(&old, &new, 1);
                     updated = true;
                 }
-            } else if capability.id == "native-binary-metadata" && pre_native > post_native {
-                let diff = pre_native - post_native;
-                let old = format!("with {pre_native} native metadata finding(s)");
-                let new = format!(
-                    "with {post_native} native metadata finding(s) ({diff} suppressed by baseline)"
-                );
-                if capability.detail.contains(&old) {
-                    capability.detail = capability.detail.replacen(&old, &new, 1);
+            } else if capability.id == "native-binary-metadata" {
+                let suffix = " native metadata finding(s)";
+                let diff = pre_native.saturating_sub(post_native);
+                let replacement = if diff > 0 {
+                    format!("{post_native}{suffix} ({diff} suppressed by baseline)")
+                } else {
+                    format!("{post_native}{suffix}")
+                };
+                if let Some(detail) =
+                    replace_embedded_count(&capability.detail, suffix, &replacement)
+                {
+                    capability.detail = detail;
                     updated = true;
                 }
-            } else if capability.id == "external-gitleaks" && pre_gitleaks > post_gitleaks {
-                let diff = pre_gitleaks - post_gitleaks;
-                let old_reported = format!("{pre_gitleaks} finding(s) reported");
-                let new_reported =
-                    format!("{post_gitleaks} finding(s) reported ({diff} suppressed by baseline)");
-                let old_contained = format!("report contained {pre_gitleaks} finding(s)");
-                let new_contained = format!(
-                    "report contained {post_gitleaks} finding(s) ({diff} suppressed by baseline)"
-                );
-                if capability.detail.contains(&old_reported) {
-                    capability.detail = capability.detail.replacen(&old_reported, &new_reported, 1);
+            } else if capability.id == "external-gitleaks" {
+                let diff = pre_gitleaks.saturating_sub(post_gitleaks);
+                let reported_suffix = " finding(s) reported";
+                let reported_replacement = if diff > 0 {
+                    format!("{post_gitleaks}{reported_suffix} ({diff} suppressed by baseline)")
+                } else {
+                    format!("{post_gitleaks}{reported_suffix}")
+                };
+                if let Some(detail) = replace_embedded_count(
+                    &capability.detail,
+                    reported_suffix,
+                    &reported_replacement,
+                ) {
+                    capability.detail = detail;
                     updated = true;
-                } else if capability.detail.contains(&old_contained) {
-                    capability.detail =
-                        capability
-                            .detail
-                            .replacen(&old_contained, &new_contained, 1);
-                    updated = true;
+                } else {
+                    let contained_suffix = " finding(s).";
+                    let contained_replacement = if diff > 0 {
+                        format!("{post_gitleaks} finding(s) ({diff} suppressed by baseline).")
+                    } else {
+                        format!("{post_gitleaks} finding(s).")
+                    };
+                    if let Some(detail) = replace_embedded_count(
+                        &capability.detail,
+                        contained_suffix,
+                        &contained_replacement,
+                    ) {
+                        capability.detail = detail;
+                        updated = true;
+                    }
                 }
             }
             if !updated && capability.detail.to_ascii_lowercase().contains("finding") {
@@ -206,19 +240,13 @@ mod tests {
             current.capabilities[0].detail,
             "Scanned 2 files (96 bytes) with 1 findings (2 suppressed by baseline)."
         );
-        assert!(
-            current.capabilities[1]
-                .detail
-                .ends_with("Baseline suppressed 2 finding(s); 1 total findings remain."),
-            "{}",
-            current.capabilities[1].detail
+        assert_eq!(
+            current.capabilities[1].detail,
+            "Inspected 2 native binary/binaries with 0 native metadata finding(s)."
         );
-        assert!(
-            current.capabilities[2]
-                .detail
-                .ends_with("Baseline suppressed 2 finding(s); 1 total findings remain."),
-            "{}",
-            current.capabilities[2].detail
+        assert_eq!(
+            current.capabilities[2].detail,
+            "Executed (gitleaks): 0 finding(s) reported (exit code 1 = leaks found)."
         );
     }
 
@@ -261,6 +289,51 @@ mod tests {
         assert_eq!(
             current.capabilities[1].detail,
             "Executed (gitleaks): 0 finding(s) reported (1 suppressed by baseline) (exit code 1 = leaks found)."
+        );
+    }
+
+    #[test]
+    fn embedded_counts_replace_robustly_when_ignore_globs_prefiltered() {
+        let mut current = report_with(&[
+            ("NREA-NATIVE-001:a.exe", Severity::High),
+            ("NREA-NATIVE-002:b.elf", Severity::High),
+            ("NREA-NATIVE-003:c.elf", Severity::High),
+            ("NREA-EXT-GITLEAKS:d.txt:1:rule", Severity::High),
+            ("NREA-EXT-GITLEAKS:e.txt:2:rule", Severity::High),
+        ]);
+        current
+            .capabilities
+            .push(nrea_core::model::CapabilityStatus {
+                id: "native-binary-metadata".into(),
+                name: "Native binary metadata".into(),
+                status: "supported".into(),
+                detail: "Inspected 4 native binary/binaries (1 PE, 3 ELF; 0 could not be inspected) with 5 native metadata finding(s). Headers only.".into(),
+            });
+        current
+            .capabilities
+            .push(nrea_core::model::CapabilityStatus {
+                id: "external-gitleaks".into(),
+                name: "gitleaks".into(),
+                status: "supported".into(),
+                detail: "Executed (gitleaks): 4 finding(s) reported (exit code 1 = leaks found)."
+                    .into(),
+            });
+        let baseline = report_with(&[
+            ("NREA-NATIVE-001:a.exe", Severity::High),
+            ("NREA-NATIVE-002:b.elf", Severity::High),
+            ("NREA-NATIVE-003:c.elf", Severity::High),
+            ("NREA-EXT-GITLEAKS:d.txt:1:rule", Severity::High),
+            ("NREA-EXT-GITLEAKS:e.txt:2:rule", Severity::High),
+        ]);
+        let suppressed = apply_baseline(&mut current, &baseline);
+        assert_eq!(suppressed, 5);
+        assert_eq!(
+            current.capabilities[0].detail,
+            "Inspected 4 native binary/binaries (1 PE, 3 ELF; 0 could not be inspected) with 0 native metadata finding(s) (3 suppressed by baseline). Headers only."
+        );
+        assert_eq!(
+            current.capabilities[1].detail,
+            "Executed (gitleaks): 0 finding(s) reported (2 suppressed by baseline) (exit code 1 = leaks found)."
         );
     }
 

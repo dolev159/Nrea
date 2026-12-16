@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-101 of 106 commits carry a `Coding-Agent:` trailer.
+104 of 109 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `c04b244` | 2026-12-17 | feat: protection cycle 27 (baseline count robustness, docs-link hardening, security round 25 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `03916f4` | 2026-12-16 | merge: protection R&D cycle 26 (precise baseline counts, CI AI smoke, security round 24 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0058cf7` | 2026-12-16 | docs: refresh cycle 26 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `918abba` | 2026-12-16 | feat: protection cycle 26 (precise baseline counts, CI AI smoke, security round 24 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `54460a6` | 2026-12-16 | merge: protection R&D cycle 25 (roadmap refresh, security round 23 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `eca61fd` | 2026-12-16 | docs: refresh cycle 25 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
