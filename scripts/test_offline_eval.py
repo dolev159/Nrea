@@ -8,6 +8,8 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 import urllib.request
@@ -473,6 +475,47 @@ class OfflineEvaluationTests(unittest.TestCase):
             self.assertEqual(limited["file_count"], 1)
             with self.assertRaises(ValueError):
                 EVALUATOR.collect_artifacts_metadata(Path(tmp) / "missing")
+
+    def test_artifact_metadata_skips_links_and_bounds_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "artifacts"
+            outside = Path(tmp) / "outside"
+            (root / "sub").mkdir(parents=True)
+            outside.mkdir()
+            (root / "a.txt").write_text("a", encoding="utf-8")
+            (root / "sub" / "b.txt").write_text("bb", encoding="utf-8")
+            (outside / "secret.txt").write_text("secret", encoding="utf-8")
+            link = root / "linked"
+            linked = False
+            if os.name == "nt":
+                res = subprocess.run(
+                    ["cmd", "/c", "mklink", "/J", str(link), str(outside)],
+                    capture_output=True,
+                    text=True,
+                )
+                linked = res.returncode == 0 and link.exists()
+            else:
+                try:
+                    os.symlink(outside, link, target_is_directory=True)
+                    linked = True
+                except OSError:
+                    linked = False
+            if not linked:
+                try:
+                    os.symlink(outside, link, target_is_directory=True)
+                    linked = True
+                except OSError:
+                    self.skipTest("directory link creation unavailable")
+            meta = EVALUATOR.collect_artifacts_metadata(root)
+            self.assertEqual(
+                [row["path"] for row in meta["files"]],
+                ["a.txt", "sub/b.txt"],
+            )
+            self.assertFalse(meta["truncated"])
+            self.assertEqual(meta["limits"]["max_entries"], EVALUATOR.MAX_ARTIFACT_ENTRIES)
+            bounded = EVALUATOR.collect_artifacts_metadata(root, max_entries=1)
+            self.assertTrue(bounded["truncated"])
+            self.assertEqual(bounded["file_count"], 0)
 
     def test_verdict_task_oracle_with_release(self):
         with tempfile.TemporaryDirectory() as tmp:

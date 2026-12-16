@@ -252,6 +252,7 @@ namespace Nrea.Verifier
                     result.Notes.Add("Verification walk was truncated by policy limits; result is INCOMPLETE (not verified).");
                 }
                 long totalBytes = 0;
+                var unreadable = new Dictionary<string, string>(StringComparer.Ordinal);
                 foreach (var rel in walk.Files)
                 {
                     var abs = System.IO.Path.Combine(root, rel.Replace('/', System.IO.Path.DirectorySeparatorChar));
@@ -273,7 +274,7 @@ namespace Nrea.Verifier
                     }
                     catch (Exception ex)
                     {
-                        AddIssue(result, "missing", rel, "unreadable file: " + ex.Message);
+                        unreadable[rel] = ex.Message;
                     }
                 }
 
@@ -307,6 +308,18 @@ namespace Nrea.Verifier
                     {
                         result.FilesUnexpected++;
                         AddIssue(result, "unexpected", rel, "file is not listed in the manifest");
+                    }
+                }
+
+                // An unexpected entry that could not be hashed (locked/unreadable or
+                // over the per-file bound) must fail closed instead of disappearing
+                // from both counters and Ok.
+                foreach (var kv in unreadable.OrderBy(k => k.Key, Utf8ByteComparer.Instance))
+                {
+                    if (!expected.ContainsKey(kv.Key))
+                    {
+                        result.FilesUnexpected++;
+                        AddIssue(result, "unexpected", kv.Key, "unreadable unexpected file: " + kv.Value);
                     }
                 }
             }

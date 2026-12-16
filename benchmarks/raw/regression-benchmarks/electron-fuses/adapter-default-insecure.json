@@ -4,7 +4,7 @@
     "name": "nrea-electron-fuse-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T19:30:58Z",
+  "generated_utc": "2026-12-16T19:49:27Z",
   "experimental": true,
   "root_label": "electron.exe",
   "target_kind": "binary",

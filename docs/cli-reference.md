@@ -4,6 +4,38 @@
 prints a shell completion script on demand. No external crates, network calls,
 or telemetry are involved.
 
+## Starter policy presets (`nrea init`)
+
+`nrea init` writes a full starter `nrea.policy.json` (schema version `1.0`) in
+`--dir` (default `.`). With no `--preset` it keeps the existing behavior:
+`--profile` defaults to `standard` (`nrea-standard`).
+
+```text
+nrea init [--dir <dir>] [--profile <profile>]
+nrea init [--dir <dir>] --preset <game|app|agent|strict> [--generate-keys] [--force]
+nrea init --list-presets
+```
+
+`--list-presets` prints the presets below and exits `0` without creating or
+writing any file. `--preset` and `--profile` cannot be combined (exit `2`);
+unknown presets are usage errors (exit `2`). The existing `--force` overwrite
+guard and `--generate-keys` behavior apply unchanged.
+
+| Preset | Base `profile` | Truthful starter defaults written |
+| --- | --- | --- |
+| `game` | `standard` | Standard protections (archive/remove sources, maps, debug symbols, dev configs, internal docs, sensitive metadata/assets in a staged copy; unsigned manifest; `fail_on: high`; `require_signature: false`), plus game container globs `**/*.pck`, `**/*.utoc`, `**/*.ucas` added to `assets.internal_globs` and `**/MonoBleedingEdge/**` added to `scan.ignore_globs` to suppress known vendored Unity Mono runtime false positives (suppressions are counted in scan completeness notes). |
+| `app` | `standard` | Standard profile unchanged: staged removal/archival of shipped sources, maps, debug symbols, dev configs, internal docs, sensitive metadata and sensitive assets; unsigned manifest; `fail_on: high`; `require_signature: false`. |
+| `agent` | `standard` | Standard protections with a stricter medium-severity gate (`verification.fail_on: medium`); still writes an unsigned manifest and does not require a signature. |
+| `strict` | `hardened` | Hardened profile: `protect.sign_manifest: true` and `verification.require_signature: true` (pass `--generate-keys`, then `--sign-key` to `protect`/`harden`/`attest` and `--public-key` to `verify`), `verification.fail_on: medium`, and `protect.remove_prohibited_globs` for `**/*.pdb`, `**/*.map`, `**/src/**`. |
+
+The policy `name` is `nrea-<preset>` (`nrea-game`, `nrea-app`, `nrea-agent`,
+`nrea-strict`) while `profile` stays one of the schema's profiles
+(`standard` or `hardened`). Generated files are validated by the policy loader
+and the policy schema; they are editable starter defaults, not absolute
+protection or a guarantee that every stack is covered. The planner's
+`nrea plan --policy` flag still accepts only `audit|standard|hardened|custom`;
+presets are starter-policy generators, not planner profiles.
+
 ## Shell completions
 
 ```text

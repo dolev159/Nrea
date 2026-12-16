@@ -249,6 +249,9 @@ function Get-MemoryProbeResult {
         $passed = $b.functional.passed
         $failed = $b.functional.failed
         $cmdLabel = $b.functional.command
+        if ($null -eq $passed -or [int]$passed -lt 1 -or [int]$failed -ne 0) {
+            throw "nrea benchmark memory probe did not pass its functional check (passed=$passed failed=$failed): $Path"
+        }
     }
     return [ordered]@{
         benchmark_exit_code = $BenchmarkExitCode
@@ -520,7 +523,7 @@ try {
     # report a successful child run; the timed scan above uses the default gate.
     $cmdScan = "$qNrea scan $qRelease --fail-on critical --json " + (Quote-CommandArg $memScanJson)
     $res = Invoke-Timed -Arguments @('benchmark', $release, '--command', $cmdScan, '--runs', '1', '--json', $memScanBenchJson) -Label 'benchmark-scan'
-    if ($res.ExitCode -ne 0 -and $res.ExitCode -ne 1) {
+    if ($res.ExitCode -ne 0) {
         throw "nrea benchmark (scan probe) failed with exit code $($res.ExitCode): $($res.Output)"
     }
     $probeScan = Get-MemoryProbeResult -Path $memScanBenchJson -BenchmarkExitCode $res.ExitCode

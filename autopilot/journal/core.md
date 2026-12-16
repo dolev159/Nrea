@@ -50,3 +50,21 @@
   6,767,484 out, 56/61 tagged commits); SUBMISSION/leaderboard counts updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; then continue backlog
   (security review round 11, config/policy presets, real-toolchain validation, parallel scanning).
+
+## 2026-12-16 19:47 UTC — v0.8.0 release + cycle 13 (branch feat/protection-cycle13)
+- v0.8.0 tag pushed from main `31ec4b2` (CI 49888217361 green); release workflow 49888689753 running.
+- Plan: 4 parallel local-only workstreams: (1) security review round 11 of merged snapshot,
+  (2) regression scenarios for Web Shield + Secure Architecture adapters, (3) CLI policy presets for
+  `nrea init`, (4) Java reconstruction artifact hygiene / R9-4 residual test + docs. Lead: verify
+  v0.8.0 release assets/hashes, update release-state docs, run full checks, evidence/NEXUS-LOG, push.
+- Security review round 11 found 1 Medium R11-1 + 4 Low R11-2..R11-5; all fixed and
+  `docs/security-review-round11.md` remediation appended. Regression expanded to 15 scenarios/41
+  variants/375 runs; CLI presets (6 tests); Java hygiene (18 tests); full verify-all PASS (41
+  steps: 40 pass, 1 skip); SDK matrix PASS at 19:55:01Z (dotnet self-test 20 pass/1 skip).
+- v0.8.0 verified live (tag 31ec4b2, release workflow 49888689753, Windows smoke nrea 0.8.0) and
+  release-state docs updated.
+- Cycle 13 committed at `50f7226`; v0.8.0 release docs committed at `db1dd4b`; evidence refreshed
+  at 19:58 UTC (109 sessions, 24,352,012 in / 7,006,945 out, 62/67 tagged commits); NEXUS-LOG,
+  SUBMISSION and leaderboard counts updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (real-toolchain validation, parallel scanning, config file, docs/site polish).

@@ -137,6 +137,21 @@ architecture priority rule (audit down one level, no hardened bump). Exposed sec
 | `hardened` | Like standard, but protect/harden commands include `--sign-key <signing-key.json>` (required by the hardened policy for both dry-run and apply), verification uses `nrea verify <staged-dir> --require-signature --public-key <public-key>`, and platform/cycle-8 hardening guidance is prioritized one level higher. |
 | `custom` | Uses standard planning semantics and adds a limitation noting that `nrea plan` does not load a custom policy file; apply custom policy decisions outside the planner. |
 
+### Starter policy presets (`nrea init`)
+
+`nrea init --preset game|app|agent|strict` writes a starter `nrea.policy.json`
+for the `scan`/`protect`/`verify`/`attest`/`harden` pipeline. Presets are not
+planner profiles: `nrea plan --policy` still accepts only
+`audit|standard|hardened|custom`. Each preset keeps a schema-valid base
+`profile`: `game`, `app`, and `agent` use `standard` (with documented overrides:
+`game` adds `**/*.pck`/`**/*.utoc`/`**/*.ucas` to `assets.internal_globs` and
+ignores `**/MonoBleedingEdge/**`; `agent` sets `verification.fail_on` to
+`medium`), while `strict` uses `hardened` (`sign_manifest` and
+`require_signature` enabled, `fail_on: medium`, `**/*.pdb`, `**/*.map`,
+`**/src/**` prohibited in protected output). With no `--preset`, `nrea init`
+keeps its existing `--profile standard` default. See `docs/cli-reference.md`
+for the full preset table and caveats.
+
 ## Platform detection and matrix
 
 Auto-detection combines rule-id signals (strongest), file markers, and extensions, with a fixed

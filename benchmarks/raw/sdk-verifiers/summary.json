@@ -1,6 +1,6 @@
 {
     "schema_version":  "1.0",
-    "generated_utc":  "2026-12-16T19:35:37Z",
+    "generated_utc":  "2026-12-16T19:55:01Z",
     "overall":  "PASS",
     "platform":  "Microsoft Windows NT 10.0.19045.0",
     "toolchains":  {
@@ -19,7 +19,7 @@
                        "exit_code":  0,
                        "passed":  18,
                        "failed":  0,
-                       "duration_seconds":  4.5,
+                       "duration_seconds":  3.25,
                        "log_file":  "javascript.log"
                    },
                    {
@@ -28,16 +28,16 @@
                        "exit_code":  0,
                        "passed":  6,
                        "failed":  0,
-                       "duration_seconds":  4.25,
+                       "duration_seconds":  4.29,
                        "log_file":  "dotnet.log"
                    },
                    {
                        "name":  "dotnet-selftest",
                        "status":  "PASS",
                        "exit_code":  0,
-                       "passed":  19,
+                       "passed":  20,
                        "failed":  0,
-                       "duration_seconds":  20.65,
+                       "duration_seconds":  13.37,
                        "log_file":  "dotnet-selftest.log"
                    },
                    {
@@ -46,7 +46,7 @@
                        "exit_code":  0,
                        "passed":  19,
                        "failed":  0,
-                       "duration_seconds":  6.48,
+                       "duration_seconds":  4.19,
                        "log_file":  "java.log"
                    },
                    {
@@ -55,7 +55,7 @@
                        "exit_code":  0,
                        "passed":  16,
                        "failed":  0,
-                       "duration_seconds":  3.16,
+                       "duration_seconds":  2.06,
                        "log_file":  "python.log"
                    }
                ],

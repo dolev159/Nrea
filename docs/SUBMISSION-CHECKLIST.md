@@ -42,9 +42,9 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 - [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (includes the non-Nexus setup/scaffolding
       note for Claude Code).
 - [x] **Meaningful Nexus usage evidence** (current count read fresh from `docs/evidence/SESSIONS.md`,
-      generated 2026-12-16 19:44 UTC):
-      - `docs/evidence/SESSIONS.md`: **105 sessions**, all **105** ran only on `nexus-fireworks/*`;
-        **23,211,672** input tokens and **6,767,484** output tokens (105 session rows; mirrored in
+      generated 2026-12-16 19:58 UTC):
+      - `docs/evidence/SESSIONS.md`: **109 sessions**, all **109** ran only on `nexus-fireworks/*`;
+        **24,352,012** input tokens and **7,006,945** output tokens (109 session rows; mirrored in
         `docs/evidence/sessions.json` and summarized in `docs/SUBMISSION.md`). Private full session
         records are available to judges on request.
       - `docs/evidence/COMMITS.md`: commits carrying the `Coding-Agent: OpenCode (Fireworks Nexus,
@@ -81,6 +81,13 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
         2026-12-16T15:53:39Z, annotated tag `9d77a1073ed098d30b212ba9949e3c975bc4c22d` → commit
         `0ea158ec71e8a2897fc2f492134d84897babd5b8`. Assets: the same three binaries + `.sha256`
         files. Release workflow run 49838076975: success.
+      - **v0.8.0** — https://github.com/dolev159/Nrea/releases/tag/v0.8.0, tag commit `31ec4b2`
+        (cycles 11-12: Web/Android/planner hardening, regression expansion, security round 10
+        fixes, CLI completions, Docker/pre-commit/SARIF packaging, docs/SUBMISSION, offline
+        evaluation mode, large-build benchmark), published 2026-12-16. Release workflow run
+        49888689753 succeeded; `ci` 49888217361 and `secret-scan` 49888217179 green on `31ec4b2`.
+        Assets: three binaries + `.sha256`, verified with `scripts/verify-release.ps1` (Windows
+        smoke `nrea 0.8.0`; hashes in `docs/release-verification.md`).
       - **v0.7.0** — https://github.com/dolev159/Nrea/releases/tag/v0.7.0, tag commit `3c465f9`
         (cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
         higher-budget Java sweep, CI supply-chain hardening, security round 9 fixes), published
@@ -136,6 +143,8 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
         49882148104 success.
       - `3c465f9` (v0.7.0 release) — `ci` 49883124285, `secret-scan` 49883124111 and release
         workflow 49883501720 success.
+      - `31ec4b2` (v0.8.0 release) — `ci` 49888217361, `secret-scan` 49888217179 and release
+        workflow 49888689753 success.
 - [x] **Secret scan on the working tree**: `python tools/secret_scan.py --all` (run before
       handoff; hooks also guard commits/pushes).
 
@@ -144,24 +153,24 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
       voiceover is prohibited. Script: `docs/demo-video-script.md`; requirements and recording
       checklist in `docs/SUBMISSION.md` §8 (updated to reflect measured Nexus Auto LLM runs, honest
-      limits, v0.7.0 release and server-side authority).
+      limits, v0.8.0 release and server-side authority).
 - [ ] **Final project overview / submission write-up** — draft complete in `docs/SUBMISSION.md`
       (grounded in repository evidence); NOT DONE in HackerSquad. Earlier launch material remains in
       `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval required
       before posting anywhere).
 - [ ] **Redacted Nexus dashboard screenshot** — NOT DONE. Capture the dashboard showing models,
       usage and estimated savings; hide email, API keys and billing details. Add the short note
-      from `docs/nexus-dashboard-note.md` (use the current 2026-12-16 19:44 UTC counts from
-      `docs/evidence/SESSIONS.md`: 105 sessions, 23,211,672 input / 6,767,484 output tokens; older
+      from `docs/nexus-dashboard-note.md` (use the current 2026-12-16 19:58 UTC counts from
+      `docs/evidence/SESSIONS.md`: 109 sessions, 24,352,012 input / 7,006,945 output tokens; older
       16:03 UTC notes show an earlier 49-session snapshot). Submitted privately with the entry, not
       committed; reminder in `docs/SUBMISSION.md` §7.
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
-      final submission commit (the checked-in evidence was generated 2026-12-16 19:44 UTC with 105
+      final submission commit (the checked-in evidence was generated 2026-12-16 19:58 UTC with 109
       sessions and committed on `feat/protection-cycle11`/main).
-- [x] **v0.7.0 tag / release verification** — DONE: version bumped to `0.7.0` (`3c465f9`), CI
-      green, tag pushed, release workflow 49883501720 green, live assets + SHA-256 verified by
-      `scripts/verify-release.ps1` (Windows smoke `nrea 0.7.0`); v0.6.0 also verified live at
-      `3448081` (workflow 49877182599); documented in `docs/release-candidate.md` and
+- [x] **v0.8.0 tag / release verification** — DONE: version bumped to `0.8.0` (`31ec4b2`), CI
+      green, tag pushed, release workflow 49888689753 green, live assets + SHA-256 verified by
+      `scripts/verify-release.ps1` (Windows smoke `nrea 0.8.0`); v0.7.0 also verified live at
+      `3c465f9` (workflow 49883501720); documented in `docs/release-candidate.md` and
       `docs/release-verification.md`.
 - [ ] **HackerSquad submission** — NOT DONE. Submit before Mon Dec 21, 2026, 07:59 UTC with the
       public repo, demo video, track Indie, coding agent OpenCode + Nexus Auto, AI disclosure and
@@ -174,7 +183,7 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 - All claims above are either verified live (GitHub API/release/tag/CI queries on 2026-12-16 UTC)
   or point to committed evidence in this repository. The consolidated submission write-up is
   `docs/SUBMISSION.md`; current session counts come from `docs/evidence/SESSIONS.md` (generated
-  2026-12-16 19:44 UTC: 105 sessions, 23,211,672 input / 6,767,484 output tokens).
+  2026-12-16 19:58 UTC: 109 sessions, 24,352,012 input / 7,006,945 output tokens).
 - Honest gaps are listed in `docs/benchmark-results.md` and `docs/release-candidate.md`: human
   software-understanding benchmark NOT MEASURED; macOS binary published but not runtime-verified;
   external tools other than gitleaks not installed (UNKNOWN/SKIPPED); Unreal/Electron adapters

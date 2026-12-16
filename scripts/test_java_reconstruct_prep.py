@@ -9,6 +9,8 @@ import hashlib
 import importlib.util
 import io
 import json
+import re
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,6 +35,15 @@ WORK = Path(r"C:\Temp\nrea-java-recon")
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def normalized_bytes(path: Path) -> bytes:
+    """Return committed-file bytes with CRLF normalized to LF.
+
+    Committed blobs use LF; Windows checkouts may materialize CRLF. Metrics and
+    docs record hashes/sizes of the committed LF bytes.
+    """
+    return path.read_bytes().replace(b"\r\n", b"\n")
 
 
 class ScrubPersonalPathsTests(unittest.TestCase):
@@ -294,6 +305,285 @@ class FullPipelineTests(unittest.TestCase):
             {p.name: sha256_file(p) for p in sorted(source_dir.glob("*.java"))},
             source_hashes_before,
         )
+
+
+class ArtifactHygieneTests(unittest.TestCase):
+    """Regression checks for committed Java reconstruction evidence hygiene."""
+
+    ARTIFACT_DIR = ROOT / "benchmarks" / "raw" / "java-reconstruction"
+    TASKS_PATH = ROOT / "benchmarks" / "tasks" / "java-demo-reconstruction.json"
+    DOCS_PATH = ROOT / "docs" / "java-reconstruction.md"
+    EXPECTED_SOURCE_FILES = ["Entitlements.java", "Main.java", "PricingEngine.java"]
+    EXPECTED_ROOT_ENTRIES = {
+        "javap",
+        "llm-javap-run2.json",
+        "llm-javap-run3.json",
+        "llm-javap.json",
+        "llm-source-run2.json",
+        "llm-source-run3.json",
+        "llm-source.json",
+        "metrics.json",
+        "source",
+        "summary.json",
+        "summary.md",
+    }
+
+    def test_artifact_directories_contain_only_expected_files(self):
+        root_entries = {p.name: p for p in self.ARTIFACT_DIR.iterdir()}
+        self.assertEqual(set(root_entries), self.EXPECTED_ROOT_ENTRIES)
+        self.assertTrue(root_entries["source"].is_dir())
+        self.assertTrue(root_entries["javap"].is_dir())
+        for name, path in root_entries.items():
+            if name not in {"source", "javap"}:
+                self.assertTrue(path.is_file(), name)
+
+        source_dir = self.ARTIFACT_DIR / "source"
+        self.assertEqual(
+            sorted(p.name for p in source_dir.iterdir()),
+            self.EXPECTED_SOURCE_FILES,
+        )
+        for path in source_dir.iterdir():
+            self.assertTrue(path.is_file(), path.name)
+
+        javap_dir = self.ARTIFACT_DIR / "javap"
+        self.assertEqual(sorted(p.name for p in javap_dir.iterdir()), ["javap.txt"])
+        self.assertTrue((javap_dir / "javap.txt").is_file())
+
+    def test_no_provenance_or_metrics_files_inside_analysis_dirs(self):
+        for dirname in ("source", "javap"):
+            directory = self.ARTIFACT_DIR / dirname
+            for path in directory.rglob("*"):
+                self.assertTrue(path.is_file(), f"unexpected directory entry: {path}")
+                relative = path.relative_to(directory).as_posix()
+                self.assertNotIn("/", relative, relative)
+                lower = path.name.lower()
+                for token in ("metrics", "provenance", "summary", "tasks"):
+                    self.assertNotIn(token, lower, path.name)
+                self.assertFalse(lower.startswith("llm-"), path.name)
+                self.assertNotIn(
+                    path.suffix.lower(),
+                    {".json", ".md", ".log", ".env", ".sha256"},
+                    path.name,
+                )
+        self.assertEqual(
+            sorted(p.name for p in (self.ARTIFACT_DIR / "source").iterdir()),
+            self.EXPECTED_SOURCE_FILES,
+        )
+        self.assertEqual(
+            sorted(p.name for p in (self.ARTIFACT_DIR / "javap").iterdir()),
+            ["javap.txt"],
+        )
+
+    def test_artifact_sizes_hashes_and_docs_match_metrics(self):
+        metrics = json.loads(
+            normalized_bytes(self.ARTIFACT_DIR / "metrics.json").decode("utf-8")
+        )
+        docs_text = normalized_bytes(self.DOCS_PATH).decode("utf-8")
+
+        source_items = metrics["artifacts"]["source"]["files"]
+        self.assertEqual(
+            [item["path"] for item in source_items],
+            [f"source/{name}" for name in self.EXPECTED_SOURCE_FILES],
+        )
+        self.assertEqual(metrics["artifacts"]["source"]["total_scrub_replacements"], 0)
+        for item in source_items:
+            path = self.ARTIFACT_DIR / item["path"]
+            data = normalized_bytes(path)
+            text = data.decode("utf-8")
+            self.assertNotIn(b"\r", data, item["path"])
+            self.assertEqual(len(data), item["bytes"], item["path"])
+            self.assertEqual(hashlib.sha256(data).hexdigest(), item["sha256"], item["path"])
+            self.assertEqual(len(text.splitlines()), item["lines"], item["path"])
+            self.assertEqual(item["scrub_replacements"], 0, item["path"])
+
+            fixture_source = ROOT / metrics["fixture"]["source_dir"] / path.name
+            self.assertEqual(
+                data,
+                normalized_bytes(fixture_source),
+                f"{item['path']} differs from fixture source",
+            )
+
+        javap_metrics = metrics["artifacts"]["javap"]
+        self.assertEqual(javap_metrics["path"], "javap/javap.txt")
+        javap_path = self.ARTIFACT_DIR / javap_metrics["path"]
+        javap_data = normalized_bytes(javap_path)
+        javap_text = javap_data.decode("utf-8")
+        self.assertNotIn(b"\r", javap_data)
+        self.assertEqual(len(javap_data), javap_metrics["bytes"])
+        self.assertEqual(hashlib.sha256(javap_data).hexdigest(), javap_metrics["sha256"])
+        self.assertEqual(len(javap_text), javap_metrics["characters"])
+        self.assertEqual(len(javap_text.splitlines()), javap_metrics["lines"])
+        self.assertEqual(javap_metrics["path_scrub_replacements"], 0)
+        self.assertLessEqual(len(javap_text), javap_metrics["bounds"]["max_chars"])
+        self.assertLessEqual(len(javap_text.splitlines()), javap_metrics["bounds"]["max_lines"])
+
+        jar_path = ROOT / metrics["fixture"]["jar"]
+        jar_bytes = jar_path.read_bytes()
+        self.assertEqual(len(jar_bytes), metrics["fixture"]["jar_size_bytes"])
+        self.assertEqual(hashlib.sha256(jar_bytes).hexdigest(), metrics["fixture"]["jar_sha256"])
+        self.assertIn(metrics["fixture"]["jar_sha256"], docs_text)
+        self.assertIn(f"{metrics['fixture']['jar_size_bytes']:,} bytes", docs_text)
+
+        tasks_data = normalized_bytes(self.TASKS_PATH)
+        tasks_sha = hashlib.sha256(tasks_data).hexdigest()
+        self.assertEqual(tasks_sha, metrics["tasks"]["sha256"])
+        task_doc_match = re.search(r"Task suite SHA-256:\s*`([0-9a-f]{64})`", docs_text)
+        self.assertIsNotNone(task_doc_match, "docs task suite SHA-256 line missing")
+        self.assertEqual(task_doc_match.group(1), tasks_sha)
+
+        row_pattern = re.compile(
+            r"^\|\s*(source|javap)\s*\|\s*`([^`]+)`[^|]*\|\s*([\d,]+) bytes\s*\|\s*"
+            r"([\d,]+)\s*\|\s*`([0-9a-f]{64})`\s*\|$",
+            re.MULTILINE,
+        )
+        doc_rows = {
+            (match.group(1), match.group(2)): (
+                int(match.group(3).replace(",", "")),
+                int(match.group(4).replace(",", "")),
+                match.group(5),
+            )
+            for match in row_pattern.finditer(docs_text)
+        }
+        expected_rows = {
+            ("source", item["path"]): (item["bytes"], item["lines"], item["sha256"])
+            for item in source_items
+        }
+        expected_rows[("javap", javap_metrics["path"])] = (
+            javap_metrics["bytes"],
+            javap_metrics["lines"],
+            javap_metrics["sha256"],
+        )
+        self.assertEqual(doc_rows, expected_rows)
+
+    def test_no_personal_paths_or_secrets_in_committed_artifacts(self):
+        home = Path.home().resolve()
+        extra_path_patterns = [
+            r"(?i)[A-Z]:\\{1,2}Users\\{1,2}",
+            r"(?i)[A-Z]:/{1,2}Users/{1,2}",
+            r"(?i)(?<![A-Za-z0-9_])/(?:home|Users|root|tmp|mnt|var/folders)/",
+            r"(?i)\\AppData\\",
+        ]
+        secret_patterns = [
+            r"fw_[A-Za-z0-9]{16,}",
+            r"sk-[A-Za-z0-9_-]{20,}",
+            r"ghp_[A-Za-z0-9]{20,}",
+            r"AKIA[0-9A-Z]{16}",
+            r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+            r"(?i)(?:api[_-]?key|access[_-]?token|client[_-]?secret)\s*[:=]\s*"
+            r"[\"'][A-Za-z0-9_\-]{12,}[\"']",
+            r"(?i)FIREWORKS_API_KEY\s*=",
+        ]
+
+        files = sorted(p for p in self.ARTIFACT_DIR.rglob("*") if p.is_file())
+        files.append(self.TASKS_PATH)
+        for path in files:
+            text = normalized_bytes(path).decode("utf-8")
+            label = path.relative_to(ROOT).as_posix()
+            PREP.assert_no_personal_paths(text, label, ROOT, home)
+            self.assertNotIn(str(ROOT), text, label)
+            self.assertNotIn(str(home), text, label)
+            for pattern in extra_path_patterns:
+                self.assertIsNone(re.search(pattern, text), f"{label}: {pattern}")
+            for pattern in secret_patterns:
+                self.assertIsNone(re.search(pattern, text), f"{label}: {pattern}")
+
+        for relative in (
+            "javap/javap.txt",
+            "source/Entitlements.java",
+            "source/Main.java",
+            "source/PricingEngine.java",
+        ):
+            text = normalized_bytes(self.ARTIFACT_DIR / relative).decode("utf-8")
+            for placeholder in ("<USERPROFILE>", "<WORK>", "<REPO>"):
+                self.assertNotIn(placeholder, text, relative)
+
+    def test_self_test_literal_overlap_is_present_and_disclosed(self):
+        main_java = normalized_bytes(
+            self.ARTIFACT_DIR / "source" / "Main.java"
+        ).decode("utf-8")
+        javap_text = normalized_bytes(
+            self.ARTIFACT_DIR / "javap" / "javap.txt"
+        ).decode("utf-8")
+        docs_text = normalized_bytes(self.DOCS_PATH).decode("utf-8")
+
+        self.assertIn("private static void selfTest()", main_java)
+        self.assertIn(
+            "check(PricingEngine.computeQuoteCents(12, true, true) == 48804L",
+            main_java,
+        )
+        self.assertIn("48804", main_java)
+        self.assertRegex(javap_text, r"(?i)\b48804l\b")
+        self.assertIn("48804", javap_text)
+
+        self.assertIn("fixture self-test literals", docs_text)
+        self.assertRegex(docs_text, r"`48804`\s+in\s+`Main\.java`/`javap\.txt`")
+        self.assertIn("self-test bytecode remains visible in `javap.txt`", docs_text)
+
+    def test_prep_rerun_reproduces_committed_artifacts_without_modifying_them(self):
+        committed_files = [
+            self.ARTIFACT_DIR / "source" / "Entitlements.java",
+            self.ARTIFACT_DIR / "source" / "Main.java",
+            self.ARTIFACT_DIR / "source" / "PricingEngine.java",
+            self.ARTIFACT_DIR / "javap" / "javap.txt",
+            self.ARTIFACT_DIR / "metrics.json",
+            self.TASKS_PATH,
+        ]
+        before = {path: normalized_bytes(path) for path in committed_files}
+        committed_metrics = json.loads(before[self.ARTIFACT_DIR / "metrics.json"].decode("utf-8"))
+
+        if not all(shutil.which(tool) for tool in ("java", "javac", "javap")):
+            self.skipTest("JDK tools not on PATH; static artifact hygiene checks still ran")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp).resolve() / "run"
+            out_dir = run_dir / "out"
+            tasks_out = run_dir / "tasks.json"
+            work_dir = run_dir / "work"
+            buffer = io.StringIO()
+            with contextlib.redirect_stdout(buffer):
+                code = PREP.main(
+                    [
+                        "--out-dir",
+                        str(out_dir),
+                        "--tasks-out",
+                        str(tasks_out),
+                        "--work-dir",
+                        str(work_dir),
+                    ]
+                )
+            self.assertEqual(code, 0, buffer.getvalue())
+
+            for relative in (
+                "source/Entitlements.java",
+                "source/Main.java",
+                "source/PricingEngine.java",
+            ):
+                self.assertEqual(
+                    normalized_bytes(out_dir / relative),
+                    before[self.ARTIFACT_DIR / relative],
+                    relative,
+                )
+            self.assertEqual(
+                normalized_bytes(tasks_out),
+                before[self.TASKS_PATH],
+                "tasks.json",
+            )
+
+            generated_metrics = json.loads(
+                normalized_bytes(out_dir / "metrics.json").decode("utf-8")
+            )
+            if generated_metrics["tools"] == committed_metrics["tools"]:
+                self.assertEqual(
+                    normalized_bytes(out_dir / "javap" / "javap.txt"),
+                    before[self.ARTIFACT_DIR / "javap" / "javap.txt"],
+                    "javap/javap.txt",
+                )
+                expected_metrics = json.loads(json.dumps(committed_metrics))
+                expected_metrics["tasks"]["path"] = generated_metrics["tasks"]["path"]
+                self.assertEqual(generated_metrics, expected_metrics)
+
+        after = {path: normalized_bytes(path) for path in committed_files}
+        self.assertEqual(after, before, "committed artifacts changed during test")
 
 
 if __name__ == "__main__":

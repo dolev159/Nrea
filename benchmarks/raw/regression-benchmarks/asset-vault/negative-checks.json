@@ -6,7 +6,7 @@
                        "expected_exit_code":  1,
                        "output_exists":  false,
                        "passed":  true,
-                       "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u00273025ddc4971f3daa\u0027 does not match supplied key key_id \u0027509091175ae8575f\u0027 (wrong key or tampered header)"
+                       "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u002762dfa1316833a659\u0027 does not match supplied key key_id \u00279828f742406a9faf\u0027 (wrong key or tampered header)"
                    },
                    {
                        "name":  "keyring_missing_key",
@@ -14,7 +14,7 @@
                        "expected_exit_code":  1,
                        "output_exists":  false,
                        "passed":  true,
-                       "output":  "nrea: error: authentication failed: no key in keyring matches stream header key_id \u00273025ddc4971f3daa\u0027"
+                       "output":  "nrea: error: authentication failed: no key in keyring matches stream header key_id \u002762dfa1316833a659\u0027"
                    },
                    {
                        "name":  "wrong_aad_decrypt",
@@ -30,7 +30,7 @@
                        "expected_exit_code":  1,
                        "output_exists":  false,
                        "passed":  true,
-                       "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u0027509091175ae8575f\u0027 does not match supplied key key_id \u00273025ddc4971f3daa\u0027 (wrong key or tampered header)"
+                       "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u00279828f742406a9faf\u0027 does not match supplied key key_id \u002762dfa1316833a659\u0027 (wrong key or tampered header)"
                    },
                    {
                        "name":  "tampered_ciphertext",

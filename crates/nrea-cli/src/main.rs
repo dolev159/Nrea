@@ -15,7 +15,7 @@ use nrea_core::model::{
     BenchmarkResult, CompareReport, DoctorReport, ProtectReport, ScanReport, Severity, ToolCheck,
     ToolInfo, VerificationReport,
 };
-use nrea_core::policy::{Policy, Profile};
+use nrea_core::policy::{Policy, Preset, Profile};
 use nrea_core::{POLICY_FILE, REPORT_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
 use nrea_harden::{harden_release, HardenOptions};
 use nrea_integrity::{
@@ -58,8 +58,15 @@ enum Commands {
     Init {
         #[arg(long, default_value = ".")]
         dir: PathBuf,
-        #[arg(long, default_value = "standard")]
-        profile: String,
+        /// Policy profile: audit | standard | hardened | custom (default: standard; not with --preset)
+        #[arg(long)]
+        profile: Option<String>,
+        /// Named starter preset: game | app | agent | strict (see --list-presets)
+        #[arg(long)]
+        preset: Option<String>,
+        /// List available policy presets and exit without writing files
+        #[arg(long, default_value_t = false)]
+        list_presets: bool,
         /// Generate an Ed25519 keypair in this directory (keep the private key secret)
         #[arg(long)]
         generate_keys: bool,
@@ -103,7 +110,7 @@ enum Commands {
         /// Planning policy profile: audit | standard | hardened | custom
         #[arg(long, default_value = "standard")]
         policy: String,
-        /// Platform hint: auto | js | electron | dotnet | unity | unreal | godot | android | ios | python | web | java | native | generic
+        /// Platform hint: auto | js | electron | tauri | dotnet | unity | unreal | godot | android | ios | python | web | java | native | generic
         #[arg(long, default_value = "auto")]
         platform: String,
         #[arg(long)]
@@ -1451,9 +1458,52 @@ fn cmd_report(
     Ok(EXIT_OK)
 }
 
-fn cmd_init(dir: &Path, profile: &str, generate_keys: bool, force: bool) -> Result<u8, String> {
-    let prof: Profile = profile.parse()?;
-    let policy = Policy::for_profile(prof);
+fn cmd_list_presets() -> Result<u8, String> {
+    println!("Available policy presets for `nrea init --preset <name>`:");
+    for preset in Preset::ALL {
+        println!(
+            "  {:<7} profile={:<8} {}",
+            preset.as_str(),
+            preset.base_profile().as_str(),
+            preset.summary()
+        );
+    }
+    println!("No preset: same as --profile standard (nrea-standard).");
+    Ok(EXIT_OK)
+}
+
+fn cmd_init(
+    dir: &Path,
+    profile: &Option<String>,
+    preset: &Option<String>,
+    generate_keys: bool,
+    force: bool,
+) -> Result<u8, String> {
+    if profile.is_some() && preset.is_some() {
+        return Err(
+            "--preset and --profile cannot be combined; presets choose their own base profile"
+                .into(),
+        );
+    }
+    let (policy, preset_label) = match (profile, preset) {
+        (Some(profile), None) => {
+            let prof: Profile = profile.parse()?;
+            (Policy::for_profile(prof), None)
+        }
+        (None, Some(preset)) => {
+            let preset: Preset = preset.parse()?;
+            (
+                Policy::for_preset(preset),
+                Some(format!(
+                    "{} (base profile {})",
+                    preset.as_str(),
+                    preset.base_profile().as_str()
+                )),
+            )
+        }
+        (None, None) => (Policy::for_profile(Profile::Standard), None),
+        (Some(_), Some(_)) => unreachable!("conflict checked above"),
+    };
     fs::create_dir_all(dir).map_err(|e| format!("mkdir {}: {e}", dir.display()))?;
     let policy_path = dir.join(POLICY_FILE);
     if policy_path.exists() && !force {
@@ -1465,6 +1515,9 @@ fn cmd_init(dir: &Path, profile: &str, generate_keys: bool, force: bool) -> Resu
     policy.validate()?;
     write_text(&policy_path, &format!("{}\n", policy.to_pretty_json()))?;
     println!("wrote {}", policy_path.display());
+    if let Some(label) = preset_label {
+        println!("preset: {label}");
+    }
     if generate_keys {
         let key = generate_keypair();
         let priv_path = dir.join("nrea-signing-key.json");
@@ -1751,9 +1804,17 @@ fn run(cli: Cli) -> Result<u8, String> {
         Commands::Init {
             dir,
             profile,
+            preset,
+            list_presets,
             generate_keys,
             force,
-        } => cmd_init(&dir, &profile, generate_keys, force),
+        } => {
+            if list_presets {
+                cmd_list_presets()
+            } else {
+                cmd_init(&dir, &profile, &preset, generate_keys, force)
+            }
+        }
         Commands::Doctor { json } => cmd_doctor(&json),
         Commands::Keygen { out, public_out } => cmd_keygen(&out, &public_out),
         Commands::Scan {

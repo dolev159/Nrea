@@ -12,7 +12,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 
 ## What the scripts verify
 
-1. **Release metadata** - fetches the release for the requested tag (default `v0.7.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
+1. **Release metadata** - fetches the release for the requested tag (default `v0.8.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
 2. **Asset set** - requires all six expected assets to be present with nonzero metadata size:
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`
@@ -48,19 +48,19 @@ The script prints a summary table (asset, bytes, SHA-256 status, smoke status), 
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1
-powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.7.0
+powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.8.0
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -WorkDir "$env:TEMP\nrea-release-check"
 ```
 
-Parameters: `-Version` (default `v0.7.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
+Parameters: `-Version` (default `v0.8.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
 
 ### Linux / macOS / WSL (bash)
 
 ```bash
 bash scripts/verify-release.sh
-bash scripts/verify-release.sh --version v0.7.0
+bash scripts/verify-release.sh --version v0.8.0
 bash scripts/verify-release.sh --skip-smoke
 bash scripts/verify-release.sh --keep-downloads
 bash scripts/verify-release.sh --work-dir /tmp/nrea-release-check
@@ -74,22 +74,22 @@ Syntax check without running: `bash -n scripts/verify-release.sh`.
 
 **MEASURED 2026-12-16 UTC** on the Windows host (Windows PowerShell 5.1 script run against the live release, and the bash script run under Linux/WSL on the same host).
 
-Verified release: **v0.7.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.7.0`), tag commit `3c465f9`, not draft, exactly 6 assets, no extra assets. Release workflow run 49883501720 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish); CI run 49883124285 and secret-scan 49883124111 were green for the tagged commit.
+Verified release: **v0.8.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.8.0`), tag commit `31ec4b2`, not draft, exactly 6 assets, no extra assets. Release workflow run 49888689753 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish); CI run 49888217361 and secret-scan 49888217179 were green for the tagged commit.
 
 | Asset | Bytes | SHA-256 (computed = `.sha256` file) | Smoke |
 | --- | ---: | --- | --- |
-| `nrea-windows-x86_64.exe` | 5,852,672 | `b30e50ff17be488ae64e4a46ed31f30e1729f5490ad8c328751592149c44b0b0` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
+| `nrea-windows-x86_64.exe` | 5,957,632 | `9f5ca4ef8740fe797afceb0f9bfbcd4038ffd986d379e7be3fdbe911ac64da73` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
 | `nrea-windows-x86_64.exe.sha256` | 91 | checksum file, format checked | - |
-| `nrea-linux-x86_64` | 7,447,456 | `4313ed44c2c6bbac780241dc9ffe0d5b833a99a13061f1d1f5bee7bd317793f8` | not executed in this run (Git Bash/MINGW host); checksum only |
+| `nrea-linux-x86_64` | 7,553,480 | `b4d0b25f85122caac0c6b0e4458210002e7ca77894f8b3da5be870d20a8a65da` | not executed in this run (Git Bash/MINGW host); checksum only |
 | `nrea-linux-x86_64.sha256` | 84 | checksum file, format checked | - |
-| `nrea-macos-x86_64` | 5,990,960 | `f692bc033eeab0b16caf468fa43af94554fd9bed4156947e55fbcc585c68a229` | not executable on this host; checksum only |
+| `nrea-macos-x86_64` | 6,101,440 | `0393ffe8ecb55d5f49e849e584d5a050111253dfe0bf43aa2007871bebf4e026` | not executable on this host; checksum only |
 | `nrea-macos-x86_64.sha256` | 84 | checksum file, format checked | - |
 
-Smoke details measured for v0.7.0:
+Smoke details measured for v0.8.0:
 
-- Windows binary: `--version` printed `nrea 0.7.0`; `doctor --json` reported `tool nrea 0.7.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
+- Windows binary: `--version` printed `nrea 0.8.0`; `doctor --json` reported `tool nrea 0.8.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
 - Both scripts refuse to execute a downloaded binary unless its SHA-256/size verification succeeded (security review round 7 fix).
-- Previous verified releases: v0.6.0 (run 49877182599; Windows 5,847,040 `1a2e1635...67a7`, Linux 7,443,680 `63e5bd07...360d`, macOS 5,990,128 `bc0af17d...e7b9a`), v0.5.0 (run 49873825180; Windows 5,805,568 `f9f31cbc...5911`, Linux 7,400,000 `77a8fc5b...ed68`, macOS 5,954,496 `ed0c946b...5c14`), v0.4.0 (run 49871298506; Windows 5,703,680 `8d25371b...0a48`, Linux 7,297,960 `2fc6e18e...2852`, macOS 5,862,736 `6bd000b7...0443`), v0.3.0 (run 49841739667).
+- Previous verified releases: v0.7.0 (run 49883501720; Windows 5,852,672 `b30e50ff...b0b0`, Linux 7,447,456 `4313ed44...93f8`, macOS 5,990,960 `f692bc03...a229`), v0.6.0 (run 49877182599; Windows 5,847,040 `1a2e1635...67a7`, Linux 7,443,680 `63e5bd07...360d`, macOS 5,990,128 `bc0af17d...e7b9a`), v0.5.0 (run 49873825180; Windows 5,805,568 `f9f31cbc...5911`, Linux 7,400,000 `77a8fc5b...ed68`, macOS 5,954,496 `ed0c946b...5c14`), v0.4.0 (run 49871298506; Windows 5,703,680 `8d25371b...0a48`, Linux 7,297,960 `2fc6e18e...2852`, macOS 5,862,736 `6bd000b7...0443`), v0.3.0 (run 49841739667).
 
 ## Limitations
 

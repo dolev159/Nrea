@@ -3,6 +3,19 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [Unreleased] — cycle 13 development branch
+
+### Added — protection cycle 13
+- Regression benchmark suite expanded to 15 scenarios / 41 variants / 375 measured functional runs
+  (40 measured variants + 1 NOT MEASURED) with `web-shield` and `secure-architecture` adapter
+  scenarios; partial `-Scenario` runs remain non-destructive.
+- CLI policy presets: `nrea init --preset game|app|agent|strict` and `--list-presets`, preserving
+  default behavior; core unit tests + 6 preset integration tests and `docs/cli-reference.md`.
+- Java reconstruction artifact hygiene: 6 new tests in `scripts/test_java_reconstruct_prep.py`
+  (18 total) assert expected files, hashes/sizes, no provenance/personal paths, deterministic
+  rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
+- Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
+
 ## [0.8.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 12

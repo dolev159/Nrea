@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:30:47Z",
+  "generated_utc": "2026-12-16T19:48:45Z",
   "artifact_label": "js-small-terser",
   "artifact_files": 3,
   "artifact_bytes": 1480,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
-      84,
-      405,
-      66,
+      70,
+      68,
+      81,
+      57,
+      57,
+      63,
+      55,
+      55,
       60,
-      56,
-      54,
-      52,
-      50,
-      54,
-      53
+      49
     ],
-    "min_ms": 50,
-    "median_ms": 56,
-    "max_ms": 405,
+    "min_ms": 49,
+    "median_ms": 60,
+    "max_ms": 81,
     "measurement": "MEASURED"
   },
-  "startup_ms": 50.0,
+  "startup_ms": 49.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 51000,
+  "memory_peak_kb": 50952,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

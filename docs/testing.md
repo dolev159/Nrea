@@ -76,12 +76,17 @@ fails still exits non-zero.
 | AI run summary (optional path) | `python scripts/test_summarize_ai_runs.py` |
 | AI Shield offline evaluation (optional path) | `python scripts/test_offline_eval.py` |
 | .NET reconstruction prep | `python scripts/test_dotnet_reconstruct_prep.py` |
-| Java reconstruction prep (optional path) | `python scripts/test_java_reconstruct_prep.py` |
+| Java reconstruction prep and artifact hygiene (optional path) | `python scripts/test_java_reconstruct_prep.py` |
 | Human benchmark harness | `python benchmarks/human/test_human_harness.py` |
 | Human benchmark self-test | `python scripts/human-benchmark.py --self-test` |
 
 `scripts/test_summarize_ai_runs.py` and `scripts/test_offline_eval.py` are skipped if not present. The other files are mandatory
 (`FAIL` if missing); their tests use the Python standard library only and make no network calls.
+`scripts/test_java_reconstruct_prep.py` also runs committed-evidence artifact hygiene
+regressions (expected artifact files only, no provenance/metrics inside `source/` or
+`javap/`, sizes/hashes matching `metrics.json` and `docs/java-reconstruction.md`, no
+personal/temp paths or secret literals, documented self-test literal `48804` overlap
+asserted present and disclosed, and a temporary deterministic prep re-run).
 
 ### 3. Node adapter and fixture tests (optional toolchain)
 
@@ -174,6 +179,7 @@ python scripts/test_run_ai_benchmark.py
 python scripts/test_summarize_ai_runs.py
 python scripts/test_offline_eval.py
 python scripts/test_dotnet_reconstruct_prep.py
+python scripts/test_java_reconstruct_prep.py
 python benchmarks/human/test_human_harness.py
 python scripts/human-benchmark.py --self-test
 

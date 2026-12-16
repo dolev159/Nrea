@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:30:50Z",
+  "generated_utc": "2026-12-16T19:49:00Z",
   "root_label": "js-large-terser",
   "profile": "standard",
   "policy_name": "nrea-standard",
@@ -107,8 +107,8 @@
     {
       "id": "external-gitleaks",
       "name": "External tool: gitleaks",
-      "status": "unknown",
-      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+      "status": "supported",
+      "detail": "Executed (gitleaks 8.30.1): exit code 0, no leaks reported (0 findings)."
     },
     {
       "id": "external-syft",

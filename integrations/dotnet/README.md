@@ -231,7 +231,7 @@ unexpected file fails (exit `1`), and a trusted public key without an Ed25519
 callback fails closed with `signature_unverifiable` (exit `1`).
 
 `NreaVerifierSelfTest/` is a separate console self-test that links
-`../NreaVerifier.cs` and runs 20 end-to-end checks against real `nrea keygen` /
+`../NreaVerifier.cs` and runs 21 end-to-end checks against real `nrea keygen` /
 `nrea protect` output (including non-ASCII paths and UTF-8 byte sort order,
 canonical bytes matching written manifest bytes, reformatted manifests
 cross-checked with `nrea verify`, canonical field tampering, wrong key, tampered
@@ -241,7 +241,8 @@ rejection, linked/reparse directories, manifest/signature/artifact entries and
 roots, bounded walk depth/file count and the 10,000-issue cap). The file-symlink
 check skips gracefully on hosts where symlink creation is not permitted (for
 example Windows without symlink privilege); reparse behavior is still exercised
-via directory junctions where available:
+via directory junctions where available, and a locked unexpected file is checked
+to fail closed on Windows:
 
 ```powershell
 dotnet run --project integrations/dotnet/NreaVerifierSelfTest -c Release -- target/release/nrea.exe

@@ -1,3 +1,4 @@
+scripts/pre-commit-nrea.sh text eol=lf
 fixtures/web-demo/release/** text eol=lf
 fixtures/unity-demo/il2cpp/** text eol=lf
 fixtures/unity-demo/il2cpp/**/global-metadata.dat -text -eol

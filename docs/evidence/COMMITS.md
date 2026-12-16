@@ -1,9 +1,15 @@
 # Commits made with the coding agent
 
-56 of 61 commits carry a `Coding-Agent:` trailer.
+62 of 67 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `db1dd4b` | 2026-12-16 | docs: record verified v0.8.0 release and cycle 13 state | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `50f7226` | 2026-12-16 | feat: protection cycle 13 (regression expansion, CLI presets, Java hygiene, security round 11 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `31ec4b2` | 2026-12-16 | merge: release v0.8.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b7c4c75` | 2026-12-16 | chore: release v0.8.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `918e40e` | 2026-12-16 | merge: protection R&D cycle 12 (CLI completions, CI packaging, docs/submission, offline eval, large-build benchmark) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1c09a75` | 2026-12-16 | docs: refresh cycle 12 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7c574f8` | 2026-12-16 | feat: protection cycle 12 (CLI completions, CI packaging, docs/submission, offline eval, large-build benchmark) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `2ca6099` | 2026-12-16 | merge: protection R&D cycle 11 (Web/Android/planner hardening, regression expansion, security round 10 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `48bbef2` | 2026-12-16 | docs: refresh cycle 11 evidence and Nexus log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

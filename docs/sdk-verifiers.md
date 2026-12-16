@@ -262,14 +262,14 @@ OpenJDK/Temurin 21.0.10 (`javac 21.0.10`); Python 3.12.10; `cryptography`
 throwaway and created in a temporary directory, then removed. Raw sanitized
 evidence is in `benchmarks/raw/sdk-verifiers/` (`summary.json`, `summary.txt`,
 per-suite logs, including `dotnet-selftest.log`); `summary.json` records
-`generated_utc: 2026-12-16T19:35:37Z`, overall `PASS` (including the R10-2
-.NET bounds/symlink self-test updates).
+`generated_utc: 2026-12-16T19:55:01Z`, overall `PASS` (including the R10-2
+.NET bounds/symlink self-test updates and R11-1 locked/unexpected-file regression).
 
 | Suite | Result | Count |
 | --- | --- | --- |
 | JavaScript (`node --test integrations/javascript/verify-manifest.test.mjs`) | PASS | 18 passed, 0 failed, 1 skipped (file symlink EPERM on Windows) |
 | .NET demo (`integrations/dotnet/NreaVerifierDemo/test-demo.ps1`) | PASS | 6 passed, 0 failed |
-| .NET self-test (`integrations/dotnet/NreaVerifierSelfTest`) | PASS | 19 passed, 0 failed, 1 skipped (file symlink privilege unavailable on Windows; directory-junction reparse tests passed) |
+| .NET self-test (`integrations/dotnet/NreaVerifierSelfTest`) | PASS | 20 passed, 0 failed, 1 skipped (file symlink privilege unavailable on Windows; directory-junction reparse and locked-unexpected-file tests passed) |
 | Java (`NreaVerifierSelfTest`) | PASS | 19 passed, 0 failed |
 | Python (`unittest`, 16 tests) | PASS | 16 passed, 0 failed |
 | Cross-language CLI matrix (JS/Java/Python on shared signed fixture) | PASS | 3/3: valid exit 0 + trusted true; tampered exit 1 + ok false |

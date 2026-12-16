@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:31:11Z",
+  "generated_utc": "2026-12-16T19:49:39Z",
   "artifact_label": "unity-il2cpp-corrupt",
   "artifact_files": 1,
   "artifact_bytes": 672,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
-      72,
-      74,
-      71,
-      73,
-      74,
+      61,
       63,
-      64,
-      75,
-      75,
-      73
+      65,
+      62,
+      62,
+      73,
+      62,
+      72,
+      59,
+      62
     ],
-    "min_ms": 63,
-    "median_ms": 73,
-    "max_ms": 75,
+    "min_ms": 59,
+    "median_ms": 62,
+    "max_ms": 73,
     "measurement": "MEASURED"
   },
-  "startup_ms": 63.0,
+  "startup_ms": 59.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 53628,
+  "memory_peak_kb": 54016,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

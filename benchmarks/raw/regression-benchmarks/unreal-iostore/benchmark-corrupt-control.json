@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:31:06Z",
+  "generated_utc": "2026-12-16T19:49:34Z",
   "artifact_label": "unreal-corrupt",
   "artifact_files": 1,
   "artifact_bytes": 32,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
-      79,
-      89,
+      66,
       78,
-      73,
-      76,
-      74,
-      70,
-      74,
+      87,
+      94,
+      86,
       71,
-      70
+      82,
+      77,
+      68,
+      67
     ],
-    "min_ms": 70,
-    "median_ms": 74,
-    "max_ms": 89,
+    "min_ms": 66,
+    "median_ms": 78,
+    "max_ms": 94,
     "measurement": "MEASURED"
   },
-  "startup_ms": 70.0,
+  "startup_ms": 66.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 54020,
+  "memory_peak_kb": 53908,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

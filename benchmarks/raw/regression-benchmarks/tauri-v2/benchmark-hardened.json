@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.7.0"
   },
-  "generated_utc": "2026-12-16T19:31:08Z",
+  "generated_utc": "2026-12-16T19:49:36Z",
   "artifact_label": "tauri-hardened",
   "artifact_files": 5,
   "artifact_bytes": 2614,
@@ -27,25 +27,25 @@
       0
     ],
     "raw_run_ms": [
+      74,
       77,
-      85,
-      71,
-      73,
-      71,
-      83,
-      84,
-      72,
-      73,
-      74
+      77,
+      77,
+      74,
+      77,
+      75,
+      82,
+      79,
+      90
     ],
-    "min_ms": 71,
-    "median_ms": 74,
-    "max_ms": 85,
+    "min_ms": 74,
+    "median_ms": 77,
+    "max_ms": 90,
     "measurement": "MEASURED"
   },
-  "startup_ms": 71.0,
+  "startup_ms": 74.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 53020,
+  "memory_peak_kb": 53008,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",

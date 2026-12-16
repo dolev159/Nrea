@@ -173,7 +173,7 @@ See [benchmark results](benchmark-results.md#functional-compatibility-timing-and
 
 ## 6. Regression suite snapshot — MEASURED
 
-Recorded 2026-12-16T19:31:16Z with the existing `nrea 0.7.0` release binary (`-SkipBuild`) on Windows
+Recorded 2026-12-16T19:49:48Z with the existing `nrea 0.7.0` release binary (`-SkipBuild`) on Windows
 10.0.19045, Node v24.14.1, Python 3.12.10, .NET 10.0.300, Terser 5.51.4, and
 javascript-obfuscator 5.12.0. No paid LLM or network calls were made. Raw evidence:
 [`benchmarks/raw/regression-benchmarks/summary.json`](../benchmarks/raw/regression-benchmarks/summary.json)
@@ -181,12 +181,22 @@ and [dashboard](../benchmarks/results/regression-benchmarks-dashboard.html).
 
 | Metric | Result | Status |
 | --- | --- | --- |
-| Scenarios executed / skipped / failed | 13 / 0 / 0 | **MEASURED** |
-| Variants executed / failed / skipped | 36 / 0 / 0 | **MEASURED** |
-| Functional variants measured / not measured | 35 / 1 (`python/protected`) | **MEASURED**; one variant **NOT MEASURED** |
-| Measured functional runs passed | 325 / 325 | **MEASURED** |
-| Asset-vault 5-run medians (encrypt / decrypt-keyfile / decrypt-keyring / rotate / decrypt-rotated) | 32 / 35 / 36 / 39 / 37 ms | **MEASURED** wall-clock; memory **NOT MEASURED** |
+| Scenarios executed / skipped / failed | 15 / 0 / 0 | **MEASURED** |
+| Variants executed / failed / skipped | 41 / 0 / 0 | **MEASURED** |
+| Functional variants measured / not measured | 40 / 1 (`python/protected`) | **MEASURED**; one variant **NOT MEASURED** |
+| Measured functional runs passed | 375 / 375 | **MEASURED** |
+| Asset-vault 5-run medians (encrypt / decrypt-keyfile / decrypt-keyring / rotate / decrypt-rotated) | 38 / 32 / 34 / 38 / 29 ms | **MEASURED** wall-clock; memory **NOT MEASURED** |
 | AI statistics checks | 9/9 expected-count/CI/determinism checks; 10/10 runs | **MEASURED**; memory **NOT MEASURED** |
+
+### Large synthetic tree performance — MEASURED
+
+Deterministic 64 MiB / 873-file synthetic tree (single Windows machine, 3 sequential runs,
+`nrea 0.7.0`): `nrea scan` median **2,714.582 ms** (86 findings, exit 1 expected), staged
+`nrea protect` median **4,859.616 ms** (86 → 0 findings, manifest), `nrea verify` median
+**83.987 ms** (788/788 verified); sampled peak memory 10,712 / 11,872 / 7,088 KiB. Synthetic
+placeholders only, noisy single-machine wall-clock, memory sampled every 5 ms. Evidence:
+[`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/) and
+[large-build benchmark](large-build-benchmark.md).
 
 `python/protected` is functionally **NOT MEASURED** because `nrea protect` removed 7 files including
 `app.py`, leaving no runnable entry point; scan findings dropped 9 → 0 and verify was OK. See
@@ -235,8 +245,8 @@ Generated buildathon evidence under [`docs/evidence/`](evidence/):
 
 | Evidence | Measured record | Link |
 | --- | --- | --- |
-| OpenCode sessions | Generated 2026-12-16 19:44 UTC by `python tools/evidence.py`; **99** sessions, all **105** ran only on `nexus-fireworks/*`; **23,211,672** input tokens and **6,767,484** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
-| Coding-agent commits | **53 of 58** commits carry a `Coding-Agent:` trailer. | [COMMITS.md](evidence/COMMITS.md) |
+| OpenCode sessions | Generated 2026-12-16 19:58 UTC by `python tools/evidence.py`; **109** sessions, all **109** ran only on `nexus-fireworks/*`; **24,352,012** input tokens and **7,006,945** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
+| Coding-agent commits | **62 of 67** commits carry a `Coding-Agent:` trailer. | [COMMITS.md](evidence/COMMITS.md) |
 | AI disclosure | OpenCode 1.19.6 + Fireworks Nexus Auto (`nexus-fireworks/auto`), track Indie; setup/scaffolding used Claude Code and was not routed through Nexus. | [AI-DISCLOSURE.md](AI-DISCLOSURE.md) |
 | Raw benchmark and dashboard files | Committed per-fixture raw JSON/reports and 30 rendered HTML dashboards. | [`benchmarks/raw/`](../benchmarks/raw/), [`benchmarks/results/`](../benchmarks/results/) |
 

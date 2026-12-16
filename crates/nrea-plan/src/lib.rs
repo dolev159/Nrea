@@ -1825,20 +1825,44 @@ fn map_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftAction {
         .target(f.path.clone())
         .rule(rule.to_string())
         .automated(false),
-        "html-integrity-advisory" => DraftAction::new(
-            p,
-            "build-config",
-            "Add Subresource Integrity to external scripts",
-            "Add integrity and crossorigin attributes to external script tags, or self-host pinned scripts.",
-        )
-        .target(f.path.clone())
-        .rule(rule.to_string())
-        .automated(false),
+        "html-integrity-advisory" => {
+            if rule == "NREA-WEB-018" {
+                DraftAction::new(
+                    p,
+                    "build-config",
+                    "Add crossorigin alongside Subresource Integrity",
+                    "Cross-origin SRI is only enforced when the request uses CORS. Add crossorigin=\"anonymous\" (or use-credentials where required) alongside integrity on cross-origin script/link tags and verify the CDN sends Access-Control-Allow-Origin; self-host pinned assets when CORS is not available.",
+                )
+                .target(f.path.clone())
+                .rule(rule.to_string())
+                .snippet("integrity=\"sha384-...\" crossorigin=\"anonymous\"")
+                .automated(false)
+            } else {
+                DraftAction::new(
+                    p,
+                    "build-config",
+                    "Add Subresource Integrity to external scripts and stylesheets",
+                    "Add integrity and crossorigin attributes to external script, stylesheet and preload tags, or self-host pinned assets. SRI protects only pinned external resources; validate hashes during the build.",
+                )
+                .target(f.path.clone())
+                .rule(rule.to_string())
+                .automated(false)
+            }
+        }
         "html-csp-advisory" => DraftAction::new(
             p,
             "build-config",
             "Deploy a Content-Security-Policy",
-            "Add a restrictive Content-Security-Policy (HTTP header preferred, meta tag fallback) for the web release.",
+            "Add a restrictive Content-Security-Policy (HTTP header preferred, meta tag fallback) for the web release; remove weak 'unsafe-inline'/'unsafe-eval'/wildcard sources and add companion security headers (HSTS, X-Content-Type-Options: nosniff, Referrer-Policy). Static file auditing cannot inspect HTTP response headers.",
+        )
+        .target(f.path.clone())
+        .rule(rule.to_string())
+        .automated(false),
+        "bundle-size-advisory" => DraftAction::new(
+            p,
+            "build-config",
+            "Review large JavaScript bundle size and obfuscation cost",
+            "A shipped JavaScript bundle exceeds the size advisory threshold. Split code, tree-shake and compress the bundle, and treat obfuscation as a build/performance cost rather than secrecy; keep authoritative logic and secrets server-side.",
         )
         .target(f.path.clone())
         .rule(rule.to_string())
@@ -4122,6 +4146,46 @@ mod tests {
             .as_deref()
             .unwrap_or("")
             .contains("-fvisibility=hidden")));
+    }
+
+    #[test]
+    fn web_advisory_rules_map_specific_actions() {
+        let p = plan(
+            &report(
+                vec![
+                    finding(
+                        "NREA-WEB-018",
+                        "low",
+                        "html-integrity-advisory",
+                        "index.html",
+                    ),
+                    finding(
+                        "NREA-WEB-020",
+                        "info",
+                        "bundle-size-advisory",
+                        "assets/app.js",
+                    ),
+                ],
+                vec!["index.html", "assets/app.js"],
+            ),
+            "standard",
+            "auto",
+        );
+        let crossorigin = action_for(&p, "NREA-WEB-018");
+        let crossorigin_action = crossorigin
+            .iter()
+            .find(|a| a.title.contains("crossorigin"))
+            .expect("NREA-WEB-018 should map to a crossorigin-specific action");
+        assert!(crossorigin_action.rationale.contains("CORS"));
+        let bundle = action_for(&p, "NREA-WEB-020");
+        let bundle_action = bundle
+            .iter()
+            .find(|a| a.title.contains("bundle size"))
+            .expect("NREA-WEB-020 should map to a bundle-size action");
+        assert!(bundle_action.rationale.contains("obfuscation"));
+        assert!(!bundle_action
+            .rationale
+            .contains("No automated NREA action mapping"));
     }
 
     #[test]

@@ -134,6 +134,7 @@ namespace NreaVerifierSelfTest
                 ("oversized manifest and signature are rejected before parsing", TestOversizedManifestAndSignature),
                 ("linked/reparse directories and entries are skipped and linked roots are rejected", TestLinkedDirectorySkipped),
                 ("symlinked manifest, signature and artifact files are not followed", TestSymlinkedFilesNotFollowed),
+                ("unreadable unexpected file fails closed", TestUnreadableUnexpectedFileFailsClosed),
                 ("bounded walk rejects excessive depth and file counts", TestBoundedWalk),
                 ("recorded issues are capped", TestIssueCap)
             };
@@ -632,6 +633,26 @@ namespace NreaVerifierSelfTest
             Check(
                 fileResult.Issues.Any(i => i.Kind == "missing" && i.Path == "app.txt"),
                 "expected missing issue for symlinked app.txt: " + FirstIssue(fileResult));
+        }
+
+        private static void TestUnreadableUnexpectedFileFailsClosed()
+        {
+            if (!OperatingSystem.IsWindows())
+                throw new SkipTestException("exclusive file lock simulation requires Windows");
+            string dir = CopyFixture("unreadable-unexpected");
+            string extra = Path.Combine(dir, "locked-extra.bin");
+            File.WriteAllBytes(extra, new byte[] { 1, 2, 3 });
+            using (var lockStream = new FileStream(extra, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var result = NreaVerifier.VerifyManifest(dir, _publicKeyHex, true, TestEd25519.Verify);
+                Check(!result.Ok, "unreadable unexpected file must fail verification");
+                Check(
+                    result.FilesUnexpected == 1,
+                    "unreadable unexpected file must increment FilesUnexpected, got " + result.FilesUnexpected);
+                Check(
+                    result.Issues.Any(i => i.Kind == "unexpected" && i.Path == "locked-extra.bin"),
+                    "expected unexpected issue for locked-extra.bin: " + FirstIssue(result));
+            }
         }
 
         private static void TestBoundedWalk()
