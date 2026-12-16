@@ -7,10 +7,10 @@ video, private Nexus dashboard screenshot, final HackerSquad form submission) ar
 
 - **Project:** NREA — Protect. Verify. Prove.
 - **Repository (public, MIT):** https://github.com/dolev159/Nrea
-- **Latest verified release:** **v0.7.0** — https://github.com/dolev159/Nrea/releases/tag/v0.7.0
-  (tag commit `3c465f9`; `ci` run 49883124285 and `secret-scan` run 49883124111 green; release
-  workflow run 49883501720 succeeded; Windows/Linux/macOS binaries + `.sha256` verified with
-  `scripts/verify-release.ps1`, Windows smoke `nrea 0.7.0`; hashes in
+- **Latest verified release:** **v0.8.0** — https://github.com/dolev159/Nrea/releases/tag/v0.8.0
+  (tag commit `31ec4b2`; `ci` run 49888217361 and `secret-scan` run 49888217179 green; release
+  workflow run 49888689753 succeeded; Windows/Linux/macOS binaries + `.sha256` verified with
+  `scripts/verify-release.ps1`, Windows smoke `nrea 0.8.0`; hashes in
   [`docs/release-verification.md`](release-verification.md)).
 - **Track:** Indie
 - **Coding agent / model option:** OpenCode 1.19.6 + Fireworks Nexus Auto
@@ -129,10 +129,10 @@ OpenCode with Fireworks Nexus Auto (see §3 and [`docs/AI-DISCLOSURE.md`](AI-DIS
   (`function_io`) benchmarks; failure classification and exact Clopper-Pearson confidence
   intervals (`scripts/summarize-ai-runs.py`); human task pack, protocol and local runner
   (`scripts/human-benchmark.py`, 11 tests, no sessions recorded).
-- **QA/release:** `scripts/verify-all.ps1` / `.sh` (40 steps, 39 passed, 0 failed, 1 opt-in e2e
-  skip at cycle 11), `scripts/verify-release.ps1` / `.sh`, SHA-pinned GitHub Actions, green-CI
-  release preflight, secret-scan hooks (`tools/secret_scan.py`) and seven published releases
-  (v0.1.0 through v0.7.0).
+- **QA/release:** `scripts/verify-all.ps1` / `.sh` (41 steps, 40 passed, 0 failed, 1 opt-in e2e
+  skip at cycle 12), `scripts/verify-release.ps1` / `.sh`, SHA-pinned GitHub Actions, green-CI
+  release preflight, secret-scan hooks (`tools/secret_scan.py`) and eight published releases
+  (v0.1.0 through v0.8.0).
 
 ### Measured results (MEASURED — first-party synthetic fixtures)
 
@@ -311,7 +311,7 @@ python scripts/validate-schemas.py
 python tools/secret_scan.py --all
 
 # Published release asset verification
-powershell -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -Tag v0.7.0
+powershell -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -Version v0.8.0
 ```
 
 Optional paid LLM harness (costs money; requires explicit `--confirm-spend` and owner approval —
@@ -389,7 +389,7 @@ and [`docs/benchmark-results.md`](benchmark-results.md) for the full, test-linke
 | Model option | **Nexus Auto** (`nexus-fireworks/auto`, open and closed weights), routed by Nexus CLI 0.12.8 |
 | AI assistance disclosure | [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md) (includes non-Nexus Claude Code setup/scaffolding note) |
 | Repository | https://github.com/dolev159/Nrea (public, MIT, default branch `main`) |
-| Release | https://github.com/dolev159/Nrea/releases/tag/v0.7.0 (verified live; three binaries + `.sha256`) |
+| Release | https://github.com/dolev159/Nrea/releases/tag/v0.8.0 (verified live; three binaries + `.sha256`) |
 | Builder/contributor info | Complete in the HackerSquad form with every contributor; repository owner account `dolev159` (owner action, NOT DONE) |
 | Submission platform | HackerSquad (NOT SUBMITTED yet) |
 
@@ -421,7 +421,7 @@ public repository**:
 
 Status: **NOT DONE** — must be recorded by a human speaker and uploaded with the HackerSquad
 submission. Script: [`docs/demo-video-script.md`](demo-video-script.md) (target 4–5 minutes,
-updated for v0.7.0, measured Nexus Auto runs, honest limits and server-side authority).
+updated for v0.8.0, measured Nexus Auto runs, honest limits and server-side authority).
 
 Official requirements:
 
@@ -447,7 +447,7 @@ Recording checklist (from `docs/demo-video-script.md`):
 
 - [ ] Terminal font large enough; no personal paths, keys, emails or tokens on screen.
 - [ ] Use temp directories and generated throwaway keys; never show real API keys or `.env` files.
-- [ ] Show real output from the actual `nrea 0.7.0` binary; re-run scripts before recording; do not
+- [ ] Show real output from the actual `nrea 0.8.0` binary; re-run scripts before recording; do not
       edit metrics or use simulated screenshots.
 - [ ] Human speaker audible throughout; no AI voiceover.
 - [ ] Upload to HackerSquad before the deadline **Mon Dec 21, 2026, 07:59 UTC**.
@@ -461,7 +461,7 @@ project awards, earn no judging points and are NOT DONE; launch drafts in
 ## 9. Links and evidence index
 
 - **Public repository:** https://github.com/dolev159/Nrea
-- **Release v0.7.0:** https://github.com/dolev159/Nrea/releases/tag/v0.7.0
+- **Release v0.8.0:** https://github.com/dolev159/Nrea/releases/tag/v0.8.0
 - **Release verification record:** [`docs/release-verification.md`](release-verification.md),
   [`docs/release-candidate.md`](release-candidate.md)
 - **Submission checklist:** [`docs/SUBMISSION-CHECKLIST.md`](SUBMISSION-CHECKLIST.md)

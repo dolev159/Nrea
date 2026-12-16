@@ -1,15 +1,22 @@
 # NREA status — 2026-12-16 (UTC)
 
-## v0.7.0 released & verified (cycle 10)
-- **v0.7.0 published & verified live**: tag commit `3c465f9` (cycle 10 merge `7c4ec86`), CI
-  49883124285 and secret-scan 49883124111 green; release workflow 49883501720 succeeded;
+## v0.8.0 released & verified (cycles 11-12)
+- **v0.8.0 published & verified live**: tag commit `31ec4b2` (cycles 11-12 merge `918e40e`), CI
+  49888217361 and secret-scan 49888217179 green; release workflow 49888689753 succeeded;
   Windows/Linux/macOS binaries + SHA-256 verified with `scripts/verify-release.ps1` (Windows
-  smoke `nrea 0.7.0`); hashes in `docs/release-verification.md`;
-  https://github.com/dolev159/Nrea/releases/tag/v0.7.0 .
+  smoke `nrea 0.8.0`); hashes in `docs/release-verification.md`;
+  https://github.com/dolev159/Nrea/releases/tag/v0.8.0 .
+- Cycles 11-12: Web Shield SRI/CSP/crossorigin/large-bundle advisories, Android DEX Kotlin
+  metadata marker, planner Tauri/IL2CPP integration, regression suite 15 scenarios/41 variants/
+  375 runs, security review round 10 fixes (R10-1..R10-6), CLI shell completions, Docker/
+  pre-commit/SARIF packaging, docs index/FAQ/leaderboard/SUBMISSION, offline/tool-assisted
+  evaluation mode, large-build benchmark (64 MiB: scan 2,714.582 ms / protect 4,859.616 ms /
+  verify 83.987 ms); `verify-all` 41 steps (40 pass, 1 skip); schema checked=112 failed=0.
+- **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
+  `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
   higher-budget Java sweep ($0.23624984, 18/18 tasks and 84/84 cases), CI supply-chain hardening
-  (SHA-pinned actions), security review round 9 remediation (R9-1..R9-7); `verify-all` 40 steps
-  (39 pass, 1 opt-in e2e skip); schema checked=111 failed=0.
+  (SHA-pinned actions), security review round 9 remediation (R9-1..R9-7).
 - **v0.6.0** verified live at `3448081` (release workflow 49877182599; Windows smoke
   `nrea 0.6.0`).
 - Cycle 9: Unity AssetBundle (UnityFS) auditing, Java source vs `javap` functional reconstruction

@@ -2,21 +2,22 @@
 
 ## Current status (verified live)
 
-- **Latest verified published release: v0.7.0.**
-  https://github.com/dolev159/Nrea/releases/tag/v0.7.0 — tag commit `3c465f9` (workspace version
-  `0.7.0`, cycle 10); `ci` run 49883124285 and `secret-scan` 49883124111 green; release workflow
-  run 49883501720 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish).
-  Assets: three binaries + `.sha256`, verified with `scripts/verify-release.ps1` (Windows smoke
-  `nrea 0.7.0`); hashes in `docs/release-verification.md`.
-- **Previous verified releases:** v0.6.0 (`3448081`, run 49877182599), v0.5.0 (`da58ca3`,
-  run 49873825180), v0.4.0 (`856ecdd`, run 49871298506), v0.3.0 (`ce950a2`, run 49841739667),
-  v0.2.0 (`0ea158e`), v0.1.0 (`d9c475c`).
+- **Latest verified published release: v0.8.0.**
+  https://github.com/dolev159/Nrea/releases/tag/v0.8.0 — tag commit `31ec4b2` (workspace version
+  `0.8.0`, cycles 11-12); `ci` run 49888217361 and `secret-scan` 49888217179 green; release
+  workflow run 49888689753 succeeded (preflight green-CI gate, Windows/Linux/macOS builds,
+  publish). Assets: three binaries + `.sha256`, verified with `scripts/verify-release.ps1`
+  (Windows smoke `nrea 0.8.0`); hashes in `docs/release-verification.md`.
+- **Previous verified releases:** v0.7.0 (`3c465f9`, run 49883501720), v0.6.0 (`3448081`,
+  run 49877182599), v0.5.0 (`da58ca3`, run 49873825180), v0.4.0 (`856ecdd`, run 49871298506),
+  v0.3.0 (`ce950a2`, run 49841739667), v0.2.0 (`0ea158e`), v0.1.0 (`d9c475c`).
 - **Previous releases:** **v0.2.0** (`0ea158e`, release workflow run 49838076975) and **v0.1.0**
   (`d9c475c`, release workflow run 49819283575), each with the same three binaries + checksums.
-- **Cycle 10 released in v0.7.0:** Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier
-  canonicalization, higher-budget Java sweep, CI supply-chain hardening, security review round 9
-  fixes; merged to `main` at `7c4ec86` (`ci` 49882148300, `secret-scan` 49882148243, `dogfood`
-  49882148104 green).
+- **Cycles 11-12 released in v0.8.0:** Web Shield SRI/CSP/crossorigin/large-bundle advisories,
+  Android DEX Kotlin metadata marker, planner Tauri/IL2CPP integration, regression expansion to 15
+  scenarios, security review round 10 fixes, CLI shell completions, Docker/pre-commit/SARIF
+  packaging, docs/SUBMISSION write-up, offline/tool-assisted evaluation mode and large-build
+  benchmark; merged to `main` at `918e40e` (release bump `31ec4b2`).
 
 ## Build and local verification
 
@@ -55,7 +56,7 @@ Every GitHub release provides x86_64 assets:
 
 Download URL pattern:
 `https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>` (use the verified tag, e.g.
-`v0.7.0`).
+`v0.8.0`).
 
 1. Download the binary and its `.sha256` from the GitHub release page (or `scripts/install.ps1` /
    `scripts/install.sh`, which verify the checksum before installing).
@@ -72,7 +73,7 @@ Download URL pattern:
    ./nrea --version
    ./nrea doctor
    ```
-   Expected for v0.7.0: `nrea 0.7.0`; `doctor` reports the platform and external tool status
+   Expected for v0.8.0: `nrea 0.8.0`; `doctor` reports the platform and external tool status
    (missing tools as UNKNOWN/SKIPPED).
 4. Quick smoke scan (from a checkout with `fixtures/generic-release`, or any release directory):
    ```sh
@@ -140,12 +141,12 @@ Status labels match `docs/support-matrix.md`:
 - **Peak memory:** MEASURED via `sysinfo` sampling when a command is provided; NOT MEASURED for
   non-executable fixtures such as `generic-release`.
 - **Install scripts default tag:** `scripts/install.ps1` and `scripts/install.sh` default to
-  `v0.7.0` (current release); pass `-Version` / `--version` explicitly to install another tag.
+  `v0.8.0` (current release); pass `-Version` / `--version` explicitly to install another tag.
 
 ## Gate status
 
 `RELEASE-GATES.md` records G01–G27 PASS with evidence for the release line (scope notes above)
 and executable-protection gates G1–G10. Do not mark any gate PASS for a new tag without evidence
-on that exact commit. v0.7.0 is verified live (green CI on `3c465f9`, release workflow 49883501720
-green, assets + checksums verified); previous v0.6.0 remains verified live at `3448081`
-(release workflow 49877182599).
+on that exact commit. v0.8.0 is verified live (green CI on `31ec4b2`, release workflow 49888689753
+green, assets + checksums verified); previous v0.7.0 remains verified live at `3c465f9`
+(release workflow 49883501720).

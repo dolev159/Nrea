@@ -218,6 +218,24 @@ build day. Success is measured by verified behavior and honest evidence, not tok
 - `verify-all.ps1`: 41 steps, 40 passed, 0 failed, 1 opt-in e2e skip; schema checked=112 failed=0;
   secret scan clean; commit `7c574f8` on `feat/protection-cycle12`.
 
+### 2026-12-16 - v0.8.0 released
+- v0.8.0 tag `31ec4b2` (cycles 11-12) published: release workflow 49888689753 green; live assets +
+  SHA-256 verified with `scripts/verify-release.ps1` (Windows smoke `nrea 0.8.0`); CI 49888217361
+  and secret-scan 49888217179 green; hashes in `docs/release-verification.md`.
+
+### 2026-12-16 - Protection R&D cycle 13 (branch feat/protection-cycle13)
+- Regression benchmark suite expanded to 15 scenarios / 41 variants / 375 measured functional runs
+  with `web-shield` (fixture-release/clean-control/single-bundle) and `secure-architecture`
+  (insecure/secure) scenarios; partial `-Scenario` runs remain non-destructive.
+- CLI policy presets `nrea init --preset game|app|agent|strict` + `--list-presets` (6 integration
+  tests + core unit tests); Java reconstruction artifact hygiene tests (18 tests total, R9-4
+  residual disclosure); security review round 11 (`docs/security-review-round11.md`, one Medium
+  R11-1 + four Low R11-2..R11-5 fixed: .NET unexpected unreadable fail-closed, offline evaluator
+  bounded no-link traversal, pre-commit LF pin, large-build probe assertion, planner Web rules/
+  `tauri` help); verify-all 41 steps 40 pass 1 skip; schema 112/0; secret scan clean; SDK verifier
+  matrix PASS (JS 18 pass/1 skip, .NET demo 6, .NET self-test 20 pass/1 skip, Java 19, Python 16,
+  cross-check 3/3).
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).
