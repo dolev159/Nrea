@@ -3,7 +3,7 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [Unreleased] — cycles 11-12 development branch
+## [0.8.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 12
 - CLI shell completions: `nrea completions <bash|zsh|fish|powershell>` generated from the clap
