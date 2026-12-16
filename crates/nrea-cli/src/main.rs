@@ -530,7 +530,9 @@ fn load_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
     }
     let text = String::from_utf8(bytes)
         .map_err(|_| format!("JSON input {} is not valid UTF-8", path.display()))?;
-    serde_json::from_str(&text).map_err(|e| format!("parse {}: {e}", path.display()))
+    let value = nrea_core::json::parse_unique_json(&text)
+        .map_err(|e| format!("parse {}: {e}", path.display()))?;
+    serde_json::from_value(value).map_err(|e| format!("parse {}: {e}", path.display()))
 }
 
 fn load_baseline_report(path: &Path) -> Result<ScanReport, String> {

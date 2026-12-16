@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 32 (branch feat/protection-cycle32)
+- Config and policy loaders reject symlink/reparse-point files (auto-discovered/explicit config,
+  policy regular file); integration test creates symlinks where supported; CLI reference updated.
+- Security review round 30 (`docs/security-review-round30.md`): no High/Medium; R30-1..R30-2 Low
+  fixed (duplicate JSON keys rejected at any depth via `nrea-core::json::parse_unique_json` for
+  policy/config/CLI/AI task loaders; schema drift test strengthened for types/enums/const/exact
+  suffix pattern; docs index round 30).
+
 ### 2026-12-17 - Protection R&D cycle 31 (branch feat/protection-cycle31)
 - Added automated policy schema/loader drift test in `nrea-core` (field names, required fields,
   `additionalProperties: false`, limit bounds, metadata prefix const, suffix control/ECMA pattern).

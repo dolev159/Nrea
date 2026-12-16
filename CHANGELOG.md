@@ -6,6 +6,17 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 32 (development branch)
+- Config and policy loaders now reject symlink/reparse-point files fail-closed (auto-discovered
+  `nrea.config.json`, explicit `--config`, and policy files; policy also requires a regular file);
+  integration test creates symlinks where supported and asserts exit 2 with a clear message;
+  CLI reference updated.
+- Security review round 30 (`docs/security-review-round30.md`) remediation: R30-1 duplicate JSON
+  object keys rejected at any depth via new `nrea-core::json::parse_unique_json`/`UniqueValue`
+  for policy, config, CLI JSON and AI task loaders (tests); R30-2 schema drift test strengthened to
+  check root/section object types, field types, enums, `schema_version` const and exact suffix
+  pattern; docs index round 30.
+
 ### Added — protection cycle 31 (development branch)
 - Added automated policy schema/loader drift test in `nrea-core`: reads
   `schemas/policy.schema.json` and asserts top-level/nested field names match serialized `Policy`,

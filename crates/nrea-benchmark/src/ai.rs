@@ -51,8 +51,10 @@ pub fn load_tasks(path: &Path) -> Result<TaskFile, String> {
     }
     let text = String::from_utf8(bytes)
         .map_err(|_| format!("tasks file {} is not valid UTF-8", path.display()))?;
-    let tf: TaskFile =
-        serde_json::from_str(&text).map_err(|e| format!("parse tasks {}: {e}", path.display()))?;
+    let value = nrea_core::json::parse_unique_json(&text)
+        .map_err(|e| format!("parse tasks {}: {e}", path.display()))?;
+    let tf: TaskFile = serde_json::from_value(value)
+        .map_err(|e| format!("parse tasks {}: {e}", path.display()))?;
     if tf.schema_version != "1.0" {
         return Err(format!(
             "unsupported task file schema_version {}",
