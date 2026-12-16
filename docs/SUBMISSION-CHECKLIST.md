@@ -77,6 +77,13 @@ Official submission materials required:
         2026-12-16T15:53:39Z, annotated tag `9d77a1073ed098d30b212ba9949e3c975bc4c22d` → commit
         `0ea158ec71e8a2897fc2f492134d84897babd5b8`. Assets: the same three binaries + `.sha256`
         files. Release workflow run 49838076975: success.
+      - **v0.6.0** — https://github.com/dolev159/Nrea/releases/tag/v0.6.0, tag commit `3448081`
+        (cycle 9: UnityFS auditing, Java reconstruction benchmark, app-side Java/Python verifiers,
+        planner cycle-8 integration, regression expansion, security round 8 fixes), published
+        2026-12-16. Release workflow run 49877182599 succeeded (attempt 4); `ci` 49877182568,
+        `secret-scan` 49877182620 and `dogfood` 49877182817 green on `3448081`. Assets: three
+        binaries + `.sha256`, verified with `scripts/verify-release.ps1` (Windows smoke
+        `nrea 0.6.0`; hashes in `docs/release-verification.md`).
       - **v0.5.0** — https://github.com/dolev159/Nrea/releases/tag/v0.5.0, tag commit `da58ca3`
         (cycle 8: Electron fuses, Android DEX, Unreal IoStore, Asset Vault keyring/rotation,
         native exports, AI statistics), published 2026-12-16. Release workflow run 49873825180
@@ -112,6 +119,10 @@ Official submission materials required:
       - `854923f` (cycle 7 merge) and `856ecdd` (v0.4.0 release) — `ci` 49846624146 and
         49846674127 success; `secret-scan` 49846624458 and 49846673991 success; release workflow
         49871298506 success.
+      - `3448081` (v0.6.0 release) — `ci` 49877182568, `secret-scan` 49877182620, `dogfood`
+        49877182817 and release workflow 49877182599 success.
+      - `7c4ec86` (cycle 10 merge) — `ci` 49882148300, `secret-scan` 49882148243 and `dogfood`
+        49882148104 success.
 - [x] **Secret scan on the working tree**: `python tools/secret_scan.py --all` (run before
       handoff; hooks also guard commits/pushes).
 
@@ -127,7 +138,8 @@ Official submission materials required:
       usage and estimated savings; hide email, API keys and billing details. Add the short note
       from `docs/nexus-dashboard-note.md`. Submitted privately with the entry, not committed.
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
-      final submission commit (the checked-in evidence was generated 2026-12-16 16:03 UTC).
+      final submission commit (the checked-in evidence was generated 2026-12-16 19:15 UTC and
+      committed on `feat/protection-cycle10`/main).
 - [x] **v0.3.0 tag / release verification** — DONE: version bumped to `0.3.0` (`ce950a2`), CI green,
       tag pushed, release workflow 49841739667 green, live assets + SHA-256 verified by
       `scripts/verify-release.ps1`/`.sh` (Windows/Linux smoke `nrea 0.3.0`); documented in

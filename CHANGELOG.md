@@ -28,6 +28,9 @@ SemVer once 1.0 ships.
   handling and tests; corrected Java artifact disclosure; summarizer finite aggregate costs and
   strict JSON (`allow_nan=False`); `verify-all` native-audit/native-exports self-tests and docs;
   UnityFS bundle discovery candidate cap before sorting with bounded-discovery test.
+- R9-1 release verification refresh: v0.6.0 release workflow 49877182599 succeeded and live assets
+  were verified with `scripts/verify-release.ps1` (Windows smoke `nrea 0.6.0`; sizes/hashes in
+  `docs/release-verification.md`); release-state docs updated to the live tag/CI/release records.
 
 ## [0.6.0] — 2026-12-16 (released)
 
