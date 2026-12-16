@@ -35,6 +35,10 @@
   `scripts/check-docs-links.py` integrated into both verify-all harnesses (413 local links /
   22 anchors / 0 broken); docs index links rounds 11-16; docs/testing updated; security review
   round 16 R16-1 doc/evidence drift fixed.
+- Post-release cycle 19 development branch: `--no-config` opt-out for auto-discovered
+  `nrea.config.json` (conflicts with explicit `--config`; 4 unit + 6 integration config tests;
+  CI trust-boundary docs updated); security review round 17 fixes (link checker root confinement/
+  UNC rejection/linear stripping; commit-count drift removed from SUBMISSION/leaderboard).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

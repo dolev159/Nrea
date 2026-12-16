@@ -292,6 +292,15 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   verified fixed; R16-1 Low doc/evidence drift fixed in cycle 18 (0.8.0 reference, punctuation,
   evidence regenerated on cycle 18).
 
+### 2026-12-16 - Protection R&D cycle 19 (branch feat/protection-cycle19)
+- Global `--no-config` opt-out for `./nrea.config.json` auto-discovery (conflicts with explicit
+  `--config` as usage error; config integration tests now 6 + 4 unit; docs/cli-reference and
+  README trust-boundary guidance updated).
+- Security review round 17 (`docs/security-review-round17.md`): no High/Medium; R17-1..R17-3 Low
+  fixed (link checker confines targets to repo root/rejects UNC and resolution errors; linear
+  inline-code stripping + slug input cap; hardcoded commit counts removed from SUBMISSION/
+  leaderboard in favor of evidence snapshot; docs/testing and docs/index updated).
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

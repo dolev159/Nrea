@@ -16,6 +16,18 @@ SemVer once 1.0 ships.
   rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
 - Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
 
+### Added — protection cycle 19 (development branch)
+- Global `--no-config` opt-out for the optional `nrea.config.json` auto-discovery: guarantees
+  built-in defaults in CI/trusted workflows; conflicts with explicit `--config` as a usage error
+  (exit 2); docs/cli-reference + README trust-boundary guidance updated; config integration tests
+  now 6 (4 unit + 6 integration).
+- Security review round 17 (`docs/security-review-round17.md`) remediation: R17-1 link checker
+  confines resolved targets to repo root, rejects UNC/network targets and resolution errors;
+  R17-2 linear inline-code stripping/slug input cap (hostile 100k-char line ~0.001 s);
+  R17-3 removed hardcoded commit-count claims from SUBMISSION/leaderboard (refer to
+  `docs/evidence/COMMITS.md`), docs/testing fast-mode table mentions link check, docs/index links
+  round 17.
+
 ### Added — protection cycle 18 (development branch)
 - Automated local documentation link/anchor checker `scripts/check-docs-links.py` (stdlib-only):
   scans `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and `docs/**/*.md`, checks relative file

@@ -124,7 +124,9 @@ checks only the current directory (it does not walk parent directories).
 | `policy` | no | Default policy JSON path for commands that accept `--policy <FILE>` (including `verify`, `compare`, `benchmark`, `sbom`, `ai benchmark`, `ai compare`); a relative path is resolved relative to the config file's directory, not the current working directory. |
 | `fail_on` | no | Default severity gate for `nrea scan` and `nrea ai scan` when `--fail-on` is omitted (`info`, `low`, `medium`, `high`, `critical`). |
 
-Precedence is always: explicit CLI flag > config value > built-in default.
+Use the global `--no-config` flag to ignore an auto-discovered
+`./nrea.config.json` (it conflicts with explicit `--config`, which is a usage
+error). Precedence is always: explicit CLI flag > config value > built-in default.
 For policy selection, an explicit `--policy <FILE>` wins over config `policy`,
 which wins over explicit `--profile`, which wins over config `profile`, which
 falls back to `standard`. The config applies to `scan`, `plan`, `protect`,
@@ -151,8 +153,9 @@ policy file it references are trusted project input. In a CI or shared
 checkout where contributors can modify files, a committed config can weaken
 default gates (`profile`, `policy`, `fail_on`). Pass explicit
 `--fail-on`/`--profile`/`--policy` flags or a `--config` path from a trusted
-location in CI, and protect `nrea.config.json`/policy files as base-branch
-files. CLI flags always override config values.
+location in CI (and `--no-config` to guarantee auto-discovery is disabled), and
+protect `nrea.config.json`/policy files as base-branch files. CLI flags always
+override config values.
 
 ```text
 nrea --config ./configs/nrea.config.json scan dist/

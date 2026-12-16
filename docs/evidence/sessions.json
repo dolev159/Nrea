@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 1355,
-    "tokens_in": 7076829,
-    "tokens_out": 1406489,
+    "assistant_messages": 1370,
+    "tokens_in": 7103828,
+    "tokens_out": 1423787,
     "files_changed": 0
   },
   {
@@ -1531,6 +1531,19 @@
     "assistant_messages": 35,
     "tokens_in": 277803,
     "tokens_out": 71388,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f5875d9ffei0JLzuvbvxdhnw",
+    "created_utc": "2026-12-16 20:59",
+    "title": "Security review round 17",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 20,
+    "tokens_in": 172438,
+    "tokens_out": 39935,
     "files_changed": 0
   }
 ]

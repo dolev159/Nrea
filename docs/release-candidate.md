@@ -29,7 +29,8 @@
   review round 14 fixes. Cycle 17 (also untagged) adds bounded LZ4/LZ4HC blocks-info decompression
   in the UnityFS adapter and complete-metadata parsing of the real Unity 6000.6.11f1 bundles.
   Cycle 18 (also untagged) adds an automated local docs link/anchor checker in both verify-all
-  harnesses and docs index updates.
+  harnesses and docs index updates. Cycle 19 (also untagged) adds a global `--no-config` opt-out
+  for auto-discovered CLI config and security review round 17 link-checker hardening fixes.
 
 ## Build and local verification
 

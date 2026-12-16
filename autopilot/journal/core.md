@@ -201,3 +201,20 @@
   7,783,335 out, 77/82 tagged commits); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-16 21:00 UTC — cycle 19 (branch feat/protection-cycle19)
+- Baseline: main `bfd4d0b` (cycle 18 merge; CI in progress/green).
+- Added global `--no-config` opt-out for `./nrea.config.json` auto-discovery (conflicts with
+  explicit `--config` exit 2); config integration tests 6 + unit 4; docs/cli-reference/README
+  trust-boundary guidance updated.
+- Security review round 17 (`docs/security-review-round17.md`): no High/Medium; 3 Low R17-1..R17-3
+  fixed: check-docs-links.py confines resolved targets to repo root, rejects UNC/network targets
+  and resolution errors (escape probe failed as expected); linear backtick-run inline-code
+  stripping + slug input cap (100k-char hostile line ~0.001 s); hardcoded commit-count claims
+  removed from SUBMISSION/leaderboard (refer to evidence snapshot), docs/testing fast-mode table
+  mentions link check, docs/index links round 17; link check 415 local links/22 anchors/0 broken.
+- Full verify-all PASS (42 steps: 41 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 19 committed at `d7f6723`; evidence refreshed at 21:04 UTC (119 sessions, 29,934,059 in /
+  7,840,568 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
