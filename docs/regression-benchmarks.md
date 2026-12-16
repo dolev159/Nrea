@@ -540,7 +540,7 @@ file and the dashboard. The temp work directory is removed and verified
 Run: `powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1`
 with default `-Runs 10` (no `-SkipBuild`); `schema_version: 1.1`; `generated_utc:
 2026-12-16T21:09:13Z`; `nrea_build: built` (the script ran
-`cargo build --release -p nrea-cli` into the existing `target/` in 17.64 s because Cargo
+`cargo build --release -p nrea-cli` into the existing `target/` because Cargo
 sources were newer than the existing binary, producing `nrea 0.8.0`);
 `temp_cleanup: ok`; all 16 scenarios executed, 0 skipped, 0 failed; 44 variants, 43
 variants with measured functional runs and 1 variant (`python/protected`) functionally

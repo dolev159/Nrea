@@ -239,8 +239,9 @@ reviewer; the only file written is this document.
 - **R18-1 fixed:** `scripts/check-docs-links.py` rejects NUL bytes in decoded `file_part`/`anchor`
   before path resolution (reports `target contains NUL byte`), catches `ValueError` alongside
   `OSError`/`RuntimeError` for resolution, guards `exists()`, and bounds `anchors_for` reads to
-  2 MiB. Probe `[bad](bad%00name.md)` / `[x](%00)` now reports clean broken-link failures (exit 1)
-  instead of an uncaught traceback; probe removed and clean tree passes.
+  2,097,152 characters (text-mode read bound). Probe `[bad](bad%00name.md)` / `[x](%00)` now reports clean broken-link failures (exit 1)
+  instead of an uncaught traceback; probe removed and clean tree passes. (Cycle-21 follow-up
+  replaced link/HTML/slug regexes with linear scanners; see round-19 remediation.)
 - **R18-2 fixed:** `crates/nrea-cli/src/main.rs` now rejects `no_config && config_path.is_some()`
   after clap parsing (`--config cannot be combined with --no-config`, exit 2) for all placements
   including split before/after subcommand and nested `ai scan`; integration test covers split and

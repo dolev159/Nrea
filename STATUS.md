@@ -43,6 +43,10 @@
   (3 variants; suite now 16 scenarios/44 variants/405 measured runs, refreshed evidence/dashboard);
   security review round 18 fixes (NUL-byte link targets, split/nested `--config`/`--no-config`
   conflict, bounded Markdown link slug).
+- Post-release cycle 21 development branch: docs link checker refactored for testing +
+  `scripts/test_check_docs_links.py` 4 unit tests integrated into both verify-all harnesses
+  (43 steps: 42 pass, 1 opt-in e2e skip); security review round 19 fixes (linear link/HTML/slug
+  scanners, trust-doc clarification, doc/count drift).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

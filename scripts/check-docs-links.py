@@ -29,13 +29,106 @@ FILES.extend(sorted((ROOT / "docs").rglob("*.md")))
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 BACKTICK_RUN_RE = re.compile(r"`+")
-LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
-HTML_LINK_RE = re.compile(r"""href=["']([^"']+)["']""")
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
-HTML_ANCHOR_RE = re.compile(r"""<a\s+[^>]*(?:name|id)=["']([^"']+)["']""", re.IGNORECASE)
+HTML_ATTR_RE = re.compile(r"""(?i)(?:name|id)\s*=\s*["']([^"']+)["']""")
 MAX_SLUG_INPUT = 4096
 MAX_ANCHOR_FILE_BYTES = 2 * 1024 * 1024
+
+
+def extract_markdown_targets(line: str) -> list[str]:
+    targets: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        open_idx = line.find("[", i)
+        if open_idx == -1:
+            break
+        close_idx = line.find("]", open_idx + 1)
+        if close_idx == -1:
+            break
+        if close_idx + 1 < n and line[close_idx + 1] == "(":
+            end_idx = line.find(")", close_idx + 2)
+            if end_idx == -1:
+                break
+            targets.append(line[close_idx + 2 : end_idx])
+            i = end_idx + 1
+        else:
+            i = close_idx + 1
+    return targets
+
+
+def extract_html_href_targets(line: str) -> list[str]:
+    targets: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        start = line.find("href=", i)
+        if start == -1:
+            break
+        pos = start + 5
+        if pos >= n or line[pos] not in ("'", '"'):
+            i = pos
+            continue
+        quote = line[pos]
+        end = line.find(quote, pos + 1)
+        if end == -1:
+            break
+        targets.append(line[pos + 1 : end])
+        i = end + 1
+    return targets
+
+
+def extract_html_anchor_ids(line: str) -> list[str]:
+    ids: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        start = line.find("<a", i)
+        if start == -1:
+            break
+        after = start + 2
+        if after < n and line[after].isspace():
+            end = line.find(">", after)
+            if end == -1:
+                break
+            tag = line[after:end]
+            match = HTML_ATTR_RE.search(tag)
+            if match:
+                ids.append(match.group(1))
+            i = end + 1
+        else:
+            i = after
+    return ids
+
+
+def strip_markdown_links(text: str) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        open_idx = -1
+        if text[i] == "[":
+            open_idx = i
+        elif text[i] == "!" and i + 1 < n and text[i + 1] == "[":
+            open_idx = i + 1
+        if open_idx != -1:
+            close_idx = text.find("]", open_idx + 1)
+            if close_idx != -1 and close_idx + 1 < n and text[close_idx + 1] == "(":
+                end_idx = text.find(")", close_idx + 2)
+                if end_idx != -1:
+                    out.append(text[open_idx + 1 : close_idx])
+                    i = end_idx + 1
+                    continue
+                out.append(text[i:])
+                break
+            if close_idx != -1:
+                out.append(text[i:open_idx] + text[open_idx:close_idx])
+                i = close_idx + 1
+                continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
 
 
 def strip_inline_code(line: str) -> str:
@@ -70,8 +163,7 @@ def strip_inline_code(line: str) -> str:
 
 
 def slugify(text: str) -> str:
-    text = text[:MAX_SLUG_INPUT]
-    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = strip_markdown_links(text[:MAX_SLUG_INPUT])
     text = text.replace("`", "").replace("*", "").lower()
     out = []
     for ch in text:
@@ -101,8 +193,8 @@ def anchors_for(path: Path, cache: dict[Path, set[str]]) -> set[str]:
                 continue
             if in_fence:
                 continue
-            for match in HTML_ANCHOR_RE.finditer(line):
-                anchors.add(match.group(1))
+            for anchor_id in extract_html_anchor_ids(line):
+                anchors.add(anchor_id)
             heading = HEADING_RE.match(line)
             if heading:
                 base = slugify(heading.group(2))
@@ -140,21 +232,26 @@ def parse_target(raw: str) -> str:
     return target
 
 
-def main() -> int:
-    verbose = "--verbose" in sys.argv[1:]
+def check_files(files: list[Path], root: Path) -> dict[str, object]:
+    root = Path(root).resolve()
     cache: dict[Path, set[str]] = {}
     broken: list[str] = []
     local_links = 0
     anchors_checked = 0
     files_checked = 0
-    for path in FILES:
+    for raw_path in files:
+        path = Path(raw_path)
         if not path.is_file():
             continue
         files_checked += 1
+        try:
+            label = path.resolve().relative_to(root)
+        except (OSError, RuntimeError, ValueError):
+            label = path
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         for number, line in strip_code(lines):
-            targets = [m.group(1) for m in LINK_RE.finditer(line)]
-            targets.extend(m.group(1) for m in HTML_LINK_RE.finditer(line))
+            targets = extract_markdown_targets(line)
+            targets.extend(extract_html_href_targets(line))
             for raw in targets:
                 target = parse_target(raw)
                 if not target or target.startswith("#") and len(target) == 1:
@@ -165,36 +262,28 @@ def main() -> int:
                 file_part = unquote(file_part)
                 anchor = unquote(anchor)
                 if "\x00" in file_part or "\x00" in anchor:
-                    broken.append(
-                        f"{path.relative_to(ROOT)}:{number}: target contains NUL byte {target}"
-                    )
+                    broken.append(f"{label}:{number}: target contains NUL byte {target}")
                     continue
                 if file_part:
                     if file_part.startswith(("\\\\", "//")):
-                        broken.append(
-                            f"{path.relative_to(ROOT)}:{number}: unsupported UNC/network target {target}"
-                        )
+                        broken.append(f"{label}:{number}: unsupported UNC/network target {target}")
                         continue
                     try:
                         resolved = (path.parent / file_part).resolve()
                     except (OSError, RuntimeError, ValueError):
-                        broken.append(
-                            f"{path.relative_to(ROOT)}:{number}: cannot resolve target {target}"
-                        )
+                        broken.append(f"{label}:{number}: cannot resolve target {target}")
                         continue
                     try:
-                        resolved.relative_to(ROOT)
+                        resolved.relative_to(root)
                     except ValueError:
-                        broken.append(
-                            f"{path.relative_to(ROOT)}:{number}: target escapes repository root {target}"
-                        )
+                        broken.append(f"{label}:{number}: target escapes repository root {target}")
                         continue
                     try:
                         exists = resolved.exists()
                     except (OSError, ValueError):
                         exists = False
                     if not exists:
-                        broken.append(f"{path.relative_to(ROOT)}:{number}: missing target {target}")
+                        broken.append(f"{label}:{number}: missing target {target}")
                         continue
                     local_links += 1
                 else:
@@ -203,15 +292,31 @@ def main() -> int:
                 if anchor and resolved.is_file() and resolved.suffix.lower() == ".md":
                     anchors_checked += 1
                     if anchor not in anchors_for(resolved, cache):
+                        try:
+                            target_label = resolved.relative_to(root)
+                        except ValueError:
+                            target_label = resolved
                         broken.append(
-                            f"{path.relative_to(ROOT)}:{number}: missing anchor #{anchor} in {resolved.relative_to(ROOT)}"
+                            f"{label}:{number}: missing anchor #{anchor} in {target_label}"
                         )
+    return {
+        "files_checked": files_checked,
+        "local_links": local_links,
+        "anchors_checked": anchors_checked,
+        "broken": broken,
+    }
+
+
+def main() -> int:
+    verbose = "--verbose" in sys.argv[1:]
+    result = check_files(FILES, ROOT)
+    broken = result["broken"]
     if verbose:
         for item in broken:
             print(item)
     print(
-        f"docs link check: files={files_checked} local_links={local_links} "
-        f"anchors={anchors_checked} broken={len(broken)}"
+        f"docs link check: files={result['files_checked']} local_links={result['local_links']} "
+        f"anchors={result['anchors_checked']} broken={len(broken)}"
     )
     if broken:
         for item in broken[:80]:

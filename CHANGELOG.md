@@ -16,6 +16,17 @@ SemVer once 1.0 ships.
   rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
 - Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
 
+### Added — protection cycle 21 (development branch)
+- Unit tests for the docs link/anchor checker: `scripts/test_check_docs_links.py` (stdlib
+  unittest, 4 tests covering valid links/anchors/code-fence skipping, missing/escape/UNC/NUL
+  targets, Markdown link/image slug normalization, linear hostile-line handling, external-anchor
+  no-read); `check-docs-links.py` refactored with testable `check_files(files, root)`; added to
+  both verify-all harnesses (43 steps: 42 pass, 1 opt-in e2e skip).
+- Security review round 19 (`docs/security-review-round19.md`) remediation: R19-1 link/HTML/slug
+  regexes replaced with linear scanners (hostile 8000x `<a ` line ~0.000 s); R19-2
+  `--config`/`--no-config` trust docs clarified; R19-3 TASKS counts/T26 refs/unsourced 17.64 s
+  removed/anchor read bound wording clarified; docs index round 19.
+
 ### Added — protection cycle 20 (development branch)
 - Unity AssetBundle (`unity-assetbundle`) regression benchmark scenario added to
   `scripts/regression-benchmarks.ps1` with `fixture-release`, `single-uncompressed` and
@@ -24,7 +35,8 @@ SemVer once 1.0 ships.
   1 NOT MEASURED `python/protected`), new variants 6/6 checks and 10/10 runs each with expected
   findings 7 (2x001, 4x002, 1x004) / 1 medium (001) / 1 info (002).
 - Security review round 18 (`docs/security-review-round18.md`) remediation: R18-1 docs-link
-  checker rejects NUL-byte targets/anchors, catches `ValueError` and bounds anchor reads (2 MiB);
+  checker rejects NUL-byte targets/anchors, catches `ValueError` and bounds anchor reads
+  (2,097,152-char text-mode bound);
   R18-2 `--config`/`--no-config` conflict enforced for split/nested global-flag placements (exit
   2, integration tests); R18-3 `slugify` restores bounded Markdown link/image text normalization.
 

@@ -311,6 +311,16 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-16 - Protection R&D cycle 21 (branch feat/protection-cycle21)
+- `scripts/check-docs-links.py` refactored to expose `check_files(files, root)`; added
+  `scripts/test_check_docs_links.py` (4 stdlib unittest tests: valid links/anchors/code skipping,
+  missing/escape/UNC/NUL targets, Markdown link/image slug normalization + linear hostile-line
+  handling, external-anchor no-read) and integrated into verify-all.ps1/verify-all.sh (43 steps:
+  42 pass, 1 opt-in e2e skip); docs/testing updated.
+- Security review round 19 (`docs/security-review-round19.md`): no High/Medium; R19-1..R19-3 Low
+  fixed (linear link/HTML/slug scanners, trust-doc clarification, TASKS/T26/count/17.64 s wording
+  drift; docs index round 19).
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).
