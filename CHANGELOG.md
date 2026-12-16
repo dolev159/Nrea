@@ -6,6 +6,16 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 29 (development branch)
+- Added CLI integration test combining policy `scan.ignore_globs` with `--baseline` on the native
+  audit fixture, asserting the embedded native capability count is corrected to
+  `0 native metadata finding(s) (3 suppressed by baseline)` with no stale pre-ignore count; added
+  unit test for the gitleaks exit-code-0 contained-count branch.
+- Security review round 27 (`docs/security-review-round27.md`) remediation: R27-1 schema/loader
+  parity fixed (top-level policy fields required; `limits.max_total_bytes`/`max_file_read_bytes`
+  bounds, `metadata_prefix` const `nrea-`, `private_dir_suffix` pattern in schema; loader tests
+  for partial top-level policies and limit ceilings; CLI reference updated; docs index round 27).
+
 ### Added — protection cycle 28 (development branch)
 - Policy files now reject unknown fields fail-closed at the top level and in `limits`, `scan`,
   `protect`, `assets`, `architecture`, and `verification` (serde `deny_unknown_fields`), matching

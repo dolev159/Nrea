@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 29 (branch feat/protection-cycle29)
+- Added CLI integration test combining policy `scan.ignore_globs` with `--baseline` on the native
+  audit fixture (embedded count corrected, stale pre-ignore count absent) and unit test for the
+  gitleaks exit-code-0 contained-count branch.
+- Security review round 27 (`docs/security-review-round27.md`): no High/Medium; R27-1 Low fixed
+  (schema/loader parity: top-level required fields, limit ceilings, prefix const, suffix pattern;
+  loader tests; CLI reference; docs index round 27).
+
 ### 2026-12-17 - Protection R&D cycle 28 (branch feat/protection-cycle28)
 - Policy files reject unknown fields fail-closed at top level and nested `limits`/`scan`/
   `protect`/`assets`/`architecture`/`verification` sections via serde `deny_unknown_fields`;

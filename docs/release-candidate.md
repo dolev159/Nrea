@@ -47,6 +47,8 @@
   security review round 25 fixes.
   Cycle 28 (also untagged) adds strict fail-closed policy unknown-field validation, a tightened
   policy schema and security review round 26 (no findings).
+  Cycle 29 (also untagged) adds ignore-globs/baseline integration coverage, gitleaks contained
+  branch unit coverage and security review round 27 fixes.
 
 ## Build and local verification
 

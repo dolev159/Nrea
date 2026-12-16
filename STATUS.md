@@ -73,6 +73,10 @@
   (top-level + nested sections; schema tightened with `additionalProperties: false`; core unit +
   CLI integration test); security review round 26 found no new Low/Medium/High/Critical findings
   and confirmed R25-1 fixed; docs index round 26.
+- Post-release cycle 29 development branch: integration test for `ignore_globs` + `--baseline`
+  native capability counts and unit test for gitleaks contained-count branch; security review
+  round 27 fixes (schema/loader parity for policy top-level required fields, limit ceilings,
+  prefix/suffix constraints; loader tests; CLI reference; docs index round 27).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
