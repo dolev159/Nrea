@@ -8,6 +8,7 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "check-docs-links.py"
@@ -138,6 +139,45 @@ class CheckDocsLinksTests(unittest.TestCase):
             result = CDL.check_files([docs / "index.md"], root)
             self.assertEqual(result["broken"], [])
             self.assertEqual(result["anchors_checked"], 1)
+
+    def test_oserror_guards_report_broken_entries_instead_of_skipping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "docs"
+            docs.mkdir()
+            a = docs / "a.md"
+            b = docs / "b.md"
+            a.write_text("# A\n", encoding="utf-8")
+            b.write_text("# B\n", encoding="utf-8")
+            real_is_file = Path.is_file
+
+            def deny_a(self):
+                if self.name == "a.md":
+                    raise OSError("denied")
+                return real_is_file(self)
+
+            with mock.patch.object(Path, "is_file", deny_a):
+                result = CDL.check_files([a, b], root)
+            self.assertEqual(result["files_checked"], 1)
+            self.assertEqual(len(result["broken"]), 1)
+            self.assertIn("cannot stat file", result["broken"][0])
+
+            with mock.patch.object(Path, "read_text", side_effect=OSError("denied")):
+                result = CDL.check_files([a], root)
+            self.assertEqual(len(result["broken"]), 1)
+            self.assertIn("cannot read file", result["broken"][0])
+
+            index = docs / "index.md"
+            index.write_text("[link](a.md#a)\n", encoding="utf-8")
+            with mock.patch.object(Path, "is_file", deny_a):
+                result = CDL.check_files([index], root)
+            self.assertEqual(len(result["broken"]), 1)
+            self.assertIn("cannot stat target a.md#a", result["broken"][0])
+
+            with mock.patch.object(Path, "open", side_effect=OSError("denied")):
+                self.assertEqual(CDL.anchors_for(a, {}), set())
+            result = CDL.check_files([index], root)
+            self.assertEqual(result["broken"], [])
 
     def test_missing_anchor_for_external_md_is_not_read(self):
         with tempfile.TemporaryDirectory() as tmp:

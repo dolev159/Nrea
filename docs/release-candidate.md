@@ -38,6 +38,8 @@
   Action/pre-commit wiring and security review round 20 fixes.
   Cycle 23 (also untagged) wires the docs link checker and baseline smoke test into CI and adds
   security review round 21 fixes.
+  Cycle 24 (also untagged) extends incremental baselines to `nrea ai scan --baseline` and adds
+  security review round 22 fixes.
 
 ## Build and local verification
 

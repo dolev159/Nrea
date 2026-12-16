@@ -250,16 +250,17 @@ def check_files(files: list[Path], root: Path) -> dict[str, object]:
     for raw_path in files:
         path = Path(raw_path)
         try:
-            is_file = path.is_file()
-        except OSError:
-            is_file = False
-        if not is_file:
-            continue
-        files_checked += 1
-        try:
             label = path.resolve().relative_to(root)
         except (OSError, RuntimeError, ValueError):
             label = path
+        try:
+            is_file = path.is_file()
+        except OSError:
+            broken.append(f"{label}: cannot stat file")
+            continue
+        if not is_file:
+            continue
+        files_checked += 1
         try:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
@@ -305,20 +306,22 @@ def check_files(files: list[Path], root: Path) -> dict[str, object]:
                 else:
                     resolved = path
                     local_links += 1
-                try:
-                    resolved_is_file = resolved.is_file()
-                except OSError:
-                    resolved_is_file = False
-                if anchor and resolved_is_file and resolved.suffix.lower() == ".md":
-                    anchors_checked += 1
-                    if anchor not in anchors_for(resolved, cache):
-                        try:
-                            target_label = resolved.relative_to(root)
-                        except ValueError:
-                            target_label = resolved
-                        broken.append(
-                            f"{label}:{number}: missing anchor #{anchor} in {target_label}"
-                        )
+                if anchor:
+                    try:
+                        resolved_is_file = resolved.is_file()
+                    except OSError:
+                        broken.append(f"{label}:{number}: cannot stat target {target}")
+                        continue
+                    if resolved_is_file and resolved.suffix.lower() == ".md":
+                        anchors_checked += 1
+                        if anchor not in anchors_for(resolved, cache):
+                            try:
+                                target_label = resolved.relative_to(root)
+                            except ValueError:
+                                target_label = resolved
+                            broken.append(
+                                f"{label}:{number}: missing anchor #{anchor} in {target_label}"
+                            )
     return {
         "files_checked": files_checked,
         "local_links": local_links,

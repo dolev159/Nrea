@@ -6,13 +6,26 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 24 (development branch)
+- `nrea ai scan --baseline <REPORT.json>` now supports incremental baselines too: findings are
+  filtered by stable id, AI summary counts and policy recommendations are recomputed from the
+  remaining findings, logic-marker counts stay task-derived, and `--html` dashboard scans are
+  filtered with the same baseline; shared `ai_scan_summary`/`ai_scan_recommendations` helpers in
+  `nrea-benchmark` keep output consistent; integration test covers suppression, recomputation and
+  new-finding gating.
+- Security review round 22 (`docs/security-review-round22.md`) remediation: R22-1 baseline
+  suppression annotates every capability detail mentioning findings (native/gitleaks included);
+  R22-2 docs-link checker reports `cannot stat file`/`cannot stat target` on OSError instead of
+  skipping (7 tests with OSError mocks); R22-3 docs/testing CI mapping/checklist corrected.
+
 ### Added — protection cycle 23 (development branch)
 - CI workflow integration: `.github/workflows/ci.yml` now runs the docs link checker and its unit
   tests in `schemas-and-secrets`, and an incremental baseline smoke test in `rust`
   (`nrea scan --baseline` suppresses all known findings on `fixtures/generic-release`); docs/testing
   CI mapping updated.
 - Hardened `scripts/check-docs-links.py` against unreadable in-root files (`is_file`/`read_text`/
-  `open` OSError guards report a clean broken-link failure instead of a traceback).
+  `open` OSError guards report clean broken-link failures or fail-closed empty anchors instead of
+  a traceback; cycle 24 extends stat errors to `cannot stat file`/`cannot stat target`).
 - Security review round 21 (`docs/security-review-round21.md`) remediation: R21-1 baseline
   suppression now updates the `exposure-scan` capability detail to remaining/suppressed counts
   (unit + integration JSON/HTML assertions); R21-2 HTML anchor scanning avoids whole-line

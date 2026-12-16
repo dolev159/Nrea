@@ -1,7 +1,7 @@
 use crate::bench::aggregate_sha256;
 use nrea_core::fsutil::{path_label, read_text_bounded, sha256_bytes, utc_now, walk, WalkOptions};
 use nrea_core::glob::{any_glob, path_has_extension};
-use nrea_core::model::{Finding, Severity};
+use nrea_core::model::{Finding, Severity, SeverityCounts};
 use nrea_core::policy::Policy;
 use nrea_core::{REPORT_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
 use nrea_scan::scan::is_text_like;
@@ -318,33 +318,20 @@ pub struct AiShieldScan {
     pub limitations: Vec<String>,
 }
 
-pub fn ai_scan(
-    root: &Path,
-    policy: &Policy,
-    tasks_path: Option<&Path>,
-) -> Result<AiShieldScan, String> {
-    let scan = scan_directory(root, policy)?;
-    let count_rule = |rule: &str| scan.findings.iter().filter(|f| f.rule_id == rule).count();
-    let mut marker_exposed = 0usize;
-    let mut marker_total = 0usize;
-    if let Some(tp) = tasks_path {
-        if tp.is_file() {
-            let tf = load_tasks(tp)?;
-            for t in &tf.tasks {
-                marker_total += 1;
-                let (e, _) = task_eval(root, t, policy);
-                if e {
-                    marker_exposed += 1;
-                }
-            }
-        }
-    }
-    let summary = json!({
-        "findings_total": scan.summary.total,
-        "critical": scan.summary.critical,
-        "high": scan.summary.high,
-        "medium": scan.summary.medium,
-        "low": scan.summary.low,
+/// Build the AI Shield scan summary from a finding list and task marker counts.
+pub fn ai_scan_summary(
+    findings: &[Finding],
+    marker_total: usize,
+    marker_exposed: usize,
+) -> serde_json::Value {
+    let count_rule = |rule: &str| findings.iter().filter(|f| f.rule_id == rule).count();
+    let counts = SeverityCounts::from_findings(findings);
+    json!({
+        "findings_total": counts.total,
+        "critical": counts.critical,
+        "high": counts.high,
+        "medium": counts.medium,
+        "low": counts.low,
         "shipped_source_files": count_rule("NREA-SRC-001"),
         "debug_symbols": count_rule("NREA-DBG-001"),
         "source_maps": count_rule("NREA-MAP-001"),
@@ -356,7 +343,12 @@ pub fn ai_scan(
         "logic_markers_total": marker_total,
         "logic_markers_exposed": marker_exposed,
         "measurement": "MEASURED"
-    });
+    })
+}
+
+/// Build policy-aware recommendations from a finding list.
+pub fn ai_scan_recommendations(findings: &[Finding], policy: &Policy) -> Vec<String> {
+    let count_rule = |rule: &str| findings.iter().filter(|f| f.rule_id == rule).count();
     let mut recommendations: Vec<String> = Vec::new();
     if count_rule("NREA-SRC-001") > 0 {
         recommendations.push("Remove source files from the public release and run `nrea protect` with the standard or hardened profile.".into());
@@ -383,6 +375,31 @@ pub fn ai_scan(
     if recommendations.is_empty() {
         recommendations.push("No AI-oriented exposure matched the policy. Re-run after each release build and keep a signed manifest for integrity.".into());
     }
+    recommendations
+}
+
+pub fn ai_scan(
+    root: &Path,
+    policy: &Policy,
+    tasks_path: Option<&Path>,
+) -> Result<AiShieldScan, String> {
+    let scan = scan_directory(root, policy)?;
+    let mut marker_exposed = 0usize;
+    let mut marker_total = 0usize;
+    if let Some(tp) = tasks_path {
+        if tp.is_file() {
+            let tf = load_tasks(tp)?;
+            for t in &tf.tasks {
+                marker_total += 1;
+                let (e, _) = task_eval(root, t, policy);
+                if e {
+                    marker_exposed += 1;
+                }
+            }
+        }
+    }
+    let summary = ai_scan_summary(&scan.findings, marker_total, marker_exposed);
+    let recommendations = ai_scan_recommendations(&scan.findings, policy);
     Ok(AiShieldScan {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: nrea_core::model::ToolInfo {

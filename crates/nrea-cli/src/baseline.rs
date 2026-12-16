@@ -7,19 +7,18 @@
 //! from the remaining findings; assets, completeness and capability metadata are
 //! preserved.
 
-use nrea_core::model::{ScanReport, SeverityCounts};
+use nrea_core::model::{Finding, ScanReport, SeverityCounts};
 use std::collections::BTreeMap;
 
 /// Remove findings whose id appears in `baseline`, consuming one baseline
 /// occurrence per suppressed finding. Returns the number of suppressed findings.
-pub fn apply_baseline(report: &mut ScanReport, baseline: &ScanReport) -> usize {
-    let pre_total = report.findings.len();
+pub fn filter_findings(findings: &mut Vec<Finding>, baseline: &ScanReport) -> usize {
     let mut remaining: BTreeMap<&str, usize> = BTreeMap::new();
     for finding in &baseline.findings {
         *remaining.entry(finding.id.as_str()).or_insert(0) += 1;
     }
     let mut suppressed = 0usize;
-    report.findings.retain(|finding| {
+    findings.retain(|finding| {
         if let Some(count) = remaining.get_mut(finding.id.as_str()) {
             if *count > 0 {
                 *count -= 1;
@@ -29,6 +28,15 @@ pub fn apply_baseline(report: &mut ScanReport, baseline: &ScanReport) -> usize {
         }
         true
     });
+    suppressed
+}
+
+/// Apply a baseline to a scan report, recomputing its summary and updating
+/// capability details that report finding counts. Returns the number of
+/// suppressed findings.
+pub fn apply_baseline(report: &mut ScanReport, baseline: &ScanReport) -> usize {
+    let pre_total = report.findings.len();
+    let suppressed = filter_findings(&mut report.findings, baseline);
     report.summary = SeverityCounts::from_findings(&report.findings);
     if suppressed > 0 {
         let post_total = report.findings.len();
@@ -44,6 +52,10 @@ pub fn apply_baseline(report: &mut ScanReport, baseline: &ScanReport) -> usize {
                         " Baseline suppressed {suppressed} finding(s); {post_total} remain."
                     ));
                 }
+            } else if capability.detail.to_ascii_lowercase().contains("finding") {
+                capability.detail.push_str(&format!(
+                    " Baseline suppressed {suppressed} finding(s); {post_total} total findings remain."
+                ));
             }
         }
     }
@@ -113,6 +125,24 @@ mod tests {
                 status: "supported".into(),
                 detail: "Scanned 2 files (96 bytes) with 3 findings.".into(),
             });
+        current
+            .capabilities
+            .push(nrea_core::model::CapabilityStatus {
+                id: "native-binary-metadata".into(),
+                name: "Native binary metadata".into(),
+                status: "supported".into(),
+                detail: "Inspected 2 native binary/binaries with 2 native metadata finding(s)."
+                    .into(),
+            });
+        current
+            .capabilities
+            .push(nrea_core::model::CapabilityStatus {
+                id: "external-gitleaks".into(),
+                name: "gitleaks".into(),
+                status: "supported".into(),
+                detail: "Executed (gitleaks): 1 finding(s) reported (exit code 1 = leaks found)."
+                    .into(),
+            });
         let baseline = report_with(&[
             ("NREA-SRC-001:a.ts", Severity::High),
             ("NREA-DOC-001:c.md", Severity::Medium),
@@ -127,6 +157,20 @@ mod tests {
         assert_eq!(
             current.capabilities[0].detail,
             "Scanned 2 files (96 bytes) with 1 findings (2 suppressed by baseline)."
+        );
+        assert!(
+            current.capabilities[1]
+                .detail
+                .ends_with("Baseline suppressed 2 finding(s); 1 total findings remain."),
+            "{}",
+            current.capabilities[1].detail
+        );
+        assert!(
+            current.capabilities[2]
+                .detail
+                .ends_with("Baseline suppressed 2 finding(s); 1 total findings remain."),
+            "{}",
+            current.capabilities[2].detail
         );
     }
 
