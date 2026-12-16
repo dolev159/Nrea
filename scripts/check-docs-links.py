@@ -28,17 +28,48 @@ FILES = [
 FILES.extend(sorted((ROOT / "docs").rglob("*.md")))
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
-INLINE_CODE_RE = re.compile(r"(`+)(?:(?!\1).)*\1")
+BACKTICK_RUN_RE = re.compile(r"`+")
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
 HTML_LINK_RE = re.compile(r"""href=["']([^"']+)["']""")
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 HTML_ANCHOR_RE = re.compile(r"""<a\s+[^>]*(?:name|id)=["']([^"']+)["']""", re.IGNORECASE)
+MAX_SLUG_INPUT = 4096
+
+
+def strip_inline_code(line: str) -> str:
+    """Replace inline code spans with spaces using a linear backtick-run pass."""
+    runs = [(m.start(), m.end(), m.end() - m.start()) for m in BACKTICK_RUN_RE.finditer(line)]
+    if not runs:
+        return line
+    next_same: list[int | None] = [None] * len(runs)
+    last_by_len: dict[int, int] = {}
+    for idx in range(len(runs) - 1, -1, -1):
+        length = runs[idx][2]
+        next_same[idx] = last_by_len.get(length)
+        last_by_len[length] = idx
+    out: list[str] = []
+    pos = 0
+    idx = 0
+    while idx < len(runs):
+        start, end, _length = runs[idx]
+        close = next_same[idx]
+        if close is not None:
+            out.append(line[pos:end])
+            out.append(" " * (runs[close][0] - end))
+            out.append(line[runs[close][0] : runs[close][1]])
+            pos = runs[close][1]
+            idx = close + 1
+        else:
+            out.append(line[pos:end])
+            pos = end
+            idx += 1
+    out.append(line[pos:])
+    return "".join(out)
 
 
 def slugify(text: str) -> str:
-    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = text.replace("`", "").replace("*", "").lower()
+    text = text[:MAX_SLUG_INPUT].replace("`", "").replace("*", "").lower()
     out = []
     for ch in text:
         if ch == " ":
@@ -89,7 +120,7 @@ def strip_code(lines: list[str]) -> list[tuple[int, str]]:
             continue
         if in_fence:
             continue
-        out.append((number, INLINE_CODE_RE.sub("", line)))
+        out.append((number, strip_inline_code(line)))
     return out
 
 
@@ -130,7 +161,25 @@ def main() -> int:
                 file_part = unquote(file_part)
                 anchor = unquote(anchor)
                 if file_part:
-                    resolved = (path.parent / file_part).resolve()
+                    if file_part.startswith(("\\\\", "//")):
+                        broken.append(
+                            f"{path.relative_to(ROOT)}:{number}: unsupported UNC/network target {target}"
+                        )
+                        continue
+                    try:
+                        resolved = (path.parent / file_part).resolve()
+                    except (OSError, RuntimeError):
+                        broken.append(
+                            f"{path.relative_to(ROOT)}:{number}: cannot resolve target {target}"
+                        )
+                        continue
+                    try:
+                        resolved.relative_to(ROOT)
+                    except ValueError:
+                        broken.append(
+                            f"{path.relative_to(ROOT)}:{number}: target escapes repository root {target}"
+                        )
+                        continue
                     if not resolved.exists():
                         broken.append(f"{path.relative_to(ROOT)}:{number}: missing target {target}")
                         continue

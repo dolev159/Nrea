@@ -52,8 +52,11 @@ const EXIT_ERROR: u8 = 2;
 )]
 struct Cli {
     /// Optional JSON config file (default: ./nrea.config.json if present)
-    #[arg(long, global = true, value_name = "PATH")]
+    #[arg(long, global = true, value_name = "PATH", conflicts_with = "no_config")]
     config: Option<PathBuf>,
+    /// Ignore ./nrea.config.json auto-discovery (cannot be combined with --config)
+    #[arg(long, global = true, default_value_t = false)]
+    no_config: bool,
     #[command(subcommand)]
     command: Commands,
 }
@@ -1869,9 +1872,10 @@ fn command_uses_config(command: &Commands) -> bool {
 fn run(cli: Cli) -> Result<u8, String> {
     let Cli {
         config: config_path,
+        no_config,
         command,
     } = cli;
-    let config = if config_path.is_some() || command_uses_config(&command) {
+    let config = if config_path.is_some() || (command_uses_config(&command) && !no_config) {
         Config::load(config_path.as_deref())?
     } else {
         None

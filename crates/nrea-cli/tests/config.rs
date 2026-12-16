@@ -261,6 +261,53 @@ fn config_profile_applies_to_plan_with_cli_override() {
 }
 
 #[test]
+fn no_config_flag_ignores_auto_discovery_and_conflicts_with_explicit_config() {
+    let t = TempDir::new("no-config");
+    let rel = t.path.join("release");
+    make_release(&rel);
+    let cfg = t.path.join("nrea.config.json");
+    fs::write(
+        &cfg,
+        r#"{"schema_version":"1.0","profile":"audit","fail_on":"critical"}"#,
+    )
+    .unwrap();
+
+    // Auto-discovery would make this scan pass (critical gate, audit profile).
+    let out = run_in(&t.path, &["scan", rel.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+
+    // --no-config restores built-in defaults (standard profile, high gate -> exit 1).
+    let report = t.path.join("no-config-scan.json");
+    let out = run_in(
+        &t.path,
+        &[
+            "--no-config",
+            "scan",
+            rel.to_str().unwrap(),
+            "--json",
+            report.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    let v = load_json(&report);
+    assert_eq!(v["profile"], "standard");
+    assert_eq!(v["policy_name"], "nrea-standard");
+
+    // Explicit --config and --no-config conflict as a usage error.
+    let out = run_in(
+        &t.path,
+        &[
+            "--no-config",
+            "--config",
+            cfg.to_str().unwrap(),
+            "scan",
+            rel.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(out.status.code(), Some(2));
+}
+
+#[test]
 fn config_profile_does_not_change_policy_file_only_commands() {
     let t = TempDir::new("policy-only");
     let rel = t.path.join("release");

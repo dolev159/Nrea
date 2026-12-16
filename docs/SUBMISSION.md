@@ -234,8 +234,9 @@ From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-16 2
   replies, token counts and files changed; machine-readable copy in
   [`docs/evidence/sessions.json`](evidence/sessions.json). Full session records stay private and
   can be shared with judges on request.
-- **Commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md) records **77 of 82** commits
-  carrying a `Coding-Agent:` trailer (`OpenCode (Fireworks Nexus, nexus-fireworks/auto)`).
+- **Commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md) lists the commits carrying a
+  `Coding-Agent:` trailer (`OpenCode (Fireworks Nexus, nexus-fireworks/auto)`); see the file for
+  the current snapshot counts (the count is taken when `tools/evidence.py` runs).
 - **Task log:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md) has one per-task row per meaningful task
   mapping the task to a commit hash (see the file for the current row list).
 - **Build timeline:** [`docs/nexus-build-log.md`](nexus-build-log.md) records the rules checks,

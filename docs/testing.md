@@ -42,7 +42,7 @@ Windows mode reset.
 
 | Mode | Command | What runs |
 |---|---|---|
-| Default | `verify-all.ps1` / `verify-all.sh` | Mandatory Rust gates, release build, secret scan, schema validation, Python tests, Node adapter/fixture tests. E2E is skipped with a note. |
+| Default | `verify-all.ps1` / `verify-all.sh` | Mandatory Rust gates, release build, secret scan, schema validation, docs link check, Python tests, Node adapter/fixture tests. E2E is skipped with a note. |
 | Fast iteration | `-SkipBuild` / `--skip-build` | Same as default without `cargo build --release -p nrea-cli`. |
 | Full qualification | `-RunE2E` / `--run-e2e` | Default steps plus the PowerShell end-to-end scripts present in the tree, run sequentially. |
 
