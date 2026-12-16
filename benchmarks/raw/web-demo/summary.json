@@ -1,0 +1,193 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "First-party synthetic web release fixture; adapter is experimental; no real web application, network, paid service, or execution of scanned files was involved.",
+    "generated_utc":  "2026-12-16T16:11:49Z",
+    "toolchain":  {
+                      "node":  "v24.14.1",
+                      "nrea":  "0.2.0"
+                  },
+    "fixture":  {
+                    "release_path":  "fixtures/web-demo/release",
+                    "tree_sha256":  "b522bbb25f5000d1467989038e468da1f178f4674e23a3d5211d15de11327d2b",
+                    "rebuild_idempotent":  true,
+                    "files_total":  13,
+                    "total_bytes":  4135,
+                    "index_html":  {
+                                       "path":  "index.html",
+                                       "bytes":  495,
+                                       "sha256":  "c4d804dff8b1307fcfb0d8626f5d6708957e42e216d0a138c640254eb36cf063"
+                                   },
+                    "minified_bundle":  {
+                                            "path":  "assets/app.3f9a2c7b.js",
+                                            "bytes":  751,
+                                            "sha256":  "0d2afe115372a98024582425a2e5108cccf11f9b01ef8cf6b6b29fb8bc0d8e3d",
+                                            "classification":  "minified",
+                                            "lines":  2,
+                                            "max_line_length":  709
+                                        },
+                    "readable_bundle":  {
+                                            "path":  "assets/app.7c1d9e42.js",
+                                            "bytes":  856,
+                                            "sha256":  "61e28a22e6b0e09e35e40faca2cd5a297aa90979367768c5630f5abe1adeaa3b",
+                                            "classification":  "readable",
+                                            "lines":  21,
+                                            "max_line_length":  86
+                                        },
+                    "source_map":  {
+                                       "path":  "assets/app.3f9a2c7b.js.map",
+                                       "bytes":  544,
+                                       "sha256":  "f750e947b5e6ae279a535340ffda3dd95364aaed5b303cceb1e1e160ba74503b",
+                                       "sources":  2,
+                                       "sources_content_entries":  2,
+                                       "sources_content_bytes":  321
+                                   },
+                    "development_vendor":  {
+                                               "path":  "assets/vendor.development.js",
+                                               "bytes":  375,
+                                               "sha256":  "19347931f58d6e920fb377312d78bfeeedea794fbe29e20e83f89a9b2c0115f6"
+                                           },
+                    "service_worker":  {
+                                           "path":  "sw.js",
+                                           "bytes":  130,
+                                           "sha256":  "7c90b4fd82c6d284207b0a467b825142d813b98d8b95132f219d1f81f4bd114d"
+                                       },
+                    "synthetic_env":  {
+                                          "path":  ".env",
+                                          "bytes":  136,
+                                          "sha256":  "d51474f25c78799f915939008f01f9a09d326162bc47f57ab7ed260a3e18a21c",
+                                          "generated_gitignored_placeholder":  true
+                                      }
+                },
+    "fixture_self_test":  {
+                              "command":  "node fixtures/web-demo/fixture-self-test.mjs",
+                              "exit_code":  0,
+                              "checks_passed":  12,
+                              "checks_total":  12,
+                              "passed":  true
+                          },
+    "adapter_tests":  {
+                          "command":  "node --test integrations/web/scan-web.test.mjs",
+                          "total":  15,
+                          "passed":  15,
+                          "failed":  0,
+                          "exit_code":  0
+                      },
+    "adapter_release_scan":  {
+                                 "tool":  "nrea-web-release-adapter",
+                                 "version":  "0.1.0",
+                                 "experimental":  true,
+                                 "files_found":  13,
+                                 "files_scanned":  13,
+                                 "js_files_found":  4,
+                                 "js_files_scanned":  4,
+                                 "js_bytes_scanned":  2112,
+                                 "bundles_minified":  1,
+                                 "bundles_readable":  3,
+                                 "source_maps_found":  1,
+                                 "source_maps_inspected":  1,
+                                 "text_files_scanned":  12,
+                                 "text_bytes_scanned":  4115,
+                                 "findings_total":  21,
+                                 "summary":  {
+                                                 "critical":  0,
+                                                 "high":  5,
+                                                 "medium":  7,
+                                                 "low":  6,
+                                                 "info":  3,
+                                                 "total":  21
+                                             },
+                                 "findings_by_rule":  {
+                                                          "NREA-WEB-004":  3,
+                                                          "NREA-WEB-008":  1,
+                                                          "NREA-WEB-015":  1,
+                                                          "NREA-WEB-002":  2,
+                                                          "NREA-WEB-012":  1,
+                                                          "NREA-WEB-013":  1,
+                                                          "NREA-WEB-ARCH-001":  2,
+                                                          "NREA-WEB-001":  1,
+                                                          "NREA-WEB-014":  1,
+                                                          "NREA-WEB-007":  1,
+                                                          "NREA-WEB-005":  1,
+                                                          "NREA-WEB-009":  1,
+                                                          "NREA-WEB-010":  1,
+                                                          "NREA-WEB-011":  1,
+                                                          "NREA-WEB-003":  2,
+                                                          "NREA-WEB-006":  1
+                                                      },
+                                 "gate":  {
+                                              "fail_on":  "high",
+                                              "exit_code":  1
+                                          }
+                             },
+    "adapter_bundle_scan":  {
+                                "target_kind":  "js-bundle",
+                                "root_label":  "app.3f9a2c7b.js",
+                                "bytes":  751,
+                                "classification":  "minified",
+                                "findings_total":  4,
+                                "summary":  {
+                                                "critical":  0,
+                                                "high":  0,
+                                                "medium":  1,
+                                                "low":  2,
+                                                "info":  1,
+                                                "total":  4
+                                            },
+                                "findings_by_rule":  {
+                                                         "NREA-WEB-002":  1,
+                                                         "NREA-WEB-012":  1,
+                                                         "NREA-WEB-013":  1,
+                                                         "NREA-WEB-ARCH-001":  1
+                                                     },
+                                "gate":  {
+                                             "fail_on":  "medium",
+                                             "exit_code":  1
+                                         }
+                            },
+    "adapter_clean_scan":  {
+                               "target_kind":  "release-directory",
+                               "root_label":  "clean-release",
+                               "files_scanned":  2,
+                               "findings_total":  0,
+                               "summary":  {
+                                               "critical":  0,
+                                               "high":  0,
+                                               "medium":  0,
+                                               "low":  0,
+                                               "info":  0,
+                                               "total":  0
+                                           },
+                               "gate":  {
+                                            "fail_on":  "low",
+                                            "exit_code":  0
+                                        }
+                           },
+    "core_scan_release":  {
+                              "tool":  "nrea",
+                              "version":  "0.2.0",
+                              "profile":  "standard",
+                              "root_label":  "release",
+                              "files_scanned":  13,
+                              "total_bytes":  4135,
+                              "findings_total":  12,
+                              "summary":  {
+                                              "critical":  0,
+                                              "high":  5,
+                                              "medium":  0,
+                                              "low":  7,
+                                              "info":  0,
+                                              "total":  12
+                                          },
+                              "findings_by_rule":  {
+                                                       "NREA-CFG-001":  2,
+                                                       "NREA-MAP-001":  1,
+                                                       "NREA-SRC-001":  2,
+                                                       "NREA-INT-001":  1,
+                                                       "NREA-META-001":  1,
+                                                       "NREA-ARCH-001":  5
+                                                   },
+                              "exit_code":  1
+                          },
+    "temp_dirs_removed":  true
+}

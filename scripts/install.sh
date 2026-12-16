@@ -2,7 +2,7 @@
 # Installs the NREA CLI on Linux x86_64 or macOS x86_64 with SHA-256 verification.
 set -eu
 
-DEFAULT_VERSION="v0.1.0"
+DEFAULT_VERSION="v0.3.0"
 VERSION="$DEFAULT_VERSION"
 INSTALL_DIR="${NREA_INSTALL_DIR:-$HOME/.local/bin}"
 LOCAL_BINARY=""
@@ -18,7 +18,7 @@ Usage:
   install.sh [--version <tag>] [--install-dir <dir>] [--local-binary <path>] [--local-checksum <path>]
 
 Options:
-  --version <tag>         Release tag to install (default: v0.1.0)
+  --version <tag>         Release tag to install (default: v0.3.0)
   --install-dir <dir>     Destination directory (default: $NREA_INSTALL_DIR or $HOME/.local/bin)
   --local-binary <path>   Install a local Linux/macOS binary instead of downloading
   --local-checksum <path> SHA-256 file for --local-binary (default: <local-binary>.sha256 if present)

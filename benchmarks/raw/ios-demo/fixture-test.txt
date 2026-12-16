@@ -1,0 +1,15 @@
+﻿Γ£פ committed IPA exists, lists expected entries and every CRC-32 is valid (20.2089ms)
+Γ£פ committed archive entry names are clean relative paths (6.122ms)
+Γ£פ Info.plist and synthetic CMS-wrapped provisioning profile parse as XML plists (5.6273ms)
+Γ£פ archive bytes contain no local absolute paths (0.6299ms)
+Γ£פ rebuilding ipa-src reproduces the committed archive bytes (36.1992ms)
+Γ£פ fixture release directory produces the expected adapter findings (192.1441ms)
+Γה╣ tests 6
+Γה╣ suites 0
+Γה╣ pass 6
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 1128.5991
+

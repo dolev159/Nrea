@@ -1,0 +1,4 @@
+{
+  "environment": "production",
+  "endpoint": "https://demo.invalid.example/api"
+}

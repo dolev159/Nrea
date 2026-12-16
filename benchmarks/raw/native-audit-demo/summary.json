@@ -1,0 +1,233 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "generated_utc":  "2026-12-16T16:11:19Z",
+    "fixture":  "fixtures/native-audit-demo",
+    "nrea_version":  "nrea 0.2.0",
+    "toolchain":  {
+                      "msvc_cl":  "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+                      "gcc":  "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+                      "ld":  "GNU ld (GNU Binutils for Ubuntu) 2.42",
+                      "strip":  "GNU strip (GNU Binutils for Ubuntu) 2.42",
+                      "objcopy":  "GNU objcopy (GNU Binutils for Ubuntu) 2.42",
+                      "uname":  "Linux 6.18.58.1-microsoft-standard-WSL2 x86_64",
+                      "pe_debug_flags":  [
+                                             "/O2",
+                                             "/MT",
+                                             "/Brepro",
+                                             "/Zi",
+                                             "/link /DEBUG /PDBALTPATH:native-audit-debug.pdb /Brepro /INCREMENTAL:NO"
+                                         ],
+                      "pe_stripped_flags":  [
+                                                "/O2",
+                                                "/MT",
+                                                "/Brepro",
+                                                "/link /Brepro /INCREMENTAL:NO (no /DEBUG, no /Zi)"
+                                            ],
+                      "elf_debug_flags":  [
+                                              "-O2",
+                                              "-g",
+                                              "-fdebug-prefix-map=\u003cwork\u003e=.",
+                                              "-ffile-prefix-map=\u003cwork\u003e=.",
+                                              "-Wl,--build-id=sha1"
+                                          ],
+                      "elf_stripped_flags":  [
+                                                 "-O2",
+                                                 "-s",
+                                                 "-fdebug-prefix-map=\u003cwork\u003e=.",
+                                                 "-ffile-prefix-map=\u003cwork\u003e=.",
+                                                 "-Wl,--build-id=sha1"
+                                             ],
+                      "elf_debuglink_flags":  [
+                                                  "-O2",
+                                                  "-g",
+                                                  "objcopy --only-keep-debug",
+                                                  "strip --strip-all",
+                                                  "objcopy --add-gnu-debuglink=native-audit-debuglink.debug"
+                                              ]
+                  },
+    "variants":  {
+                     "baseline":  {
+                                      "path":  "fixtures/native-audit-demo/release/baseline",
+                                      "scan_exit_code":  1,
+                                      "files_scanned":  4,
+                                      "total_bytes":  544288,
+                                      "completeness_complete":  true,
+                                      "findings_total":  6,
+                                      "findings_summary":  {
+                                                               "critical":  0,
+                                                               "high":  2,
+                                                               "medium":  3,
+                                                               "low":  1,
+                                                               "info":  0,
+                                                               "total":  6
+                                                           },
+                                      "findings_by_rule":  {
+                                                               "NREA-NATIVE-002":  2,
+                                                               "NREA-NATIVE-001":  1,
+                                                               "NREA-NATIVE-004":  2,
+                                                               "NREA-INT-001":  1
+                                                           },
+                                      "native_findings":  [
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-002",
+                                                                  "severity":  "high",
+                                                                  "path":  "linux/native-audit-debuglink.elf",
+                                                                  "evidence":  "ELF section \u0027.gnu_debuglink\u0027 references separate debug file \u0027native-audit-debuglink.debug\u0027. Separate debug files expose symbol and source-level metadata when shipped or discoverable."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-002",
+                                                                  "severity":  "high",
+                                                                  "path":  "win/native-audit-debug.exe",
+                                                                  "evidence":  "PE debug directory contains 1 CodeView PDB reference(s) to \u0027native-audit-debug.pdb\u0027. Embedded PDB paths expose build layout and symbol file names."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-001",
+                                                                  "severity":  "medium",
+                                                                  "path":  "linux/native-audit-debug.elf",
+                                                                  "evidence":  "ELF image contains 8 debug section(s) (1916 bytes total): .debug_aranges, .debug_info, .debug_abbrev, .debug_line, .debug_str, .debug_line_str, .debug_loclists, .debug_rnglists."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-004",
+                                                                  "severity":  "medium",
+                                                                  "path":  "linux/native-audit-debug.elf",
+                                                                  "evidence":  "ELF section \u0027.symtab\u0027 is present (37 symbol entries, 888 bytes; \u0027.strtab\u0027 is 514 bytes); local/global symbol names ease function and variable reconstruction."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-004",
+                                                                  "severity":  "medium",
+                                                                  "path":  "linux/native-audit-symbols.elf",
+                                                                  "evidence":  "ELF section \u0027.symtab\u0027 is present (37 symbol entries, 888 bytes; \u0027.strtab\u0027 is 514 bytes); local/global symbol names ease function and variable reconstruction."
+                                                              }
+                                                          ],
+                                      "native_capability":  {
+                                                                "detail":  "Inspected 4 native binary/binaries (1 PE, 3 ELF; 0 could not be inspected) with 5 native metadata finding(s). Headers, section tables, and debug-directory metadata only; binaries are not rewritten.",
+                                                                "status":  "supported"
+                                                            },
+                                      "protected_scan_findings_total":  5,
+                                      "protected_native_findings_count":  5,
+                                      "protect_exit_code":  1,
+                                      "verify_exit_code":  0,
+                                      "verify_ok":  true,
+                                      "scan_protected_exit_code":  1
+                                  },
+                     "stripped":  {
+                                      "path":  "fixtures/native-audit-demo/release/stripped",
+                                      "scan_exit_code":  0,
+                                      "files_scanned":  2,
+                                      "total_bytes":  155272,
+                                      "completeness_complete":  true,
+                                      "findings_total":  1,
+                                      "findings_summary":  {
+                                                               "critical":  0,
+                                                               "high":  0,
+                                                               "medium":  0,
+                                                               "low":  1,
+                                                               "info":  0,
+                                                               "total":  1
+                                                           },
+                                      "findings_by_rule":  {
+                                                               "NREA-INT-001":  1
+                                                           },
+                                      "native_findings":  [
+
+                                                          ],
+                                      "native_capability":  {
+                                                                "detail":  "Inspected 2 native binary/binaries (1 PE, 1 ELF; 0 could not be inspected) with 0 native metadata finding(s). Headers, section tables, and debug-directory metadata only; binaries are not rewritten.",
+                                                                "status":  "supported"
+                                                            },
+                                      "protected_scan_findings_total":  0,
+                                      "protected_native_findings_count":  0,
+                                      "protect_exit_code":  0,
+                                      "verify_exit_code":  0,
+                                      "verify_ok":  true,
+                                      "scan_protected_exit_code":  0
+                                  },
+                     "synthetic":  {
+                                       "path":  "fixtures/native-audit-demo/release/synthetic",
+                                       "scan_exit_code":  1,
+                                       "files_scanned":  1,
+                                       "total_bytes":  2344,
+                                       "completeness_complete":  true,
+                                       "findings_total":  4,
+                                       "findings_summary":  {
+                                                                "critical":  0,
+                                                                "high":  1,
+                                                                "medium":  2,
+                                                                "low":  1,
+                                                                "info":  0,
+                                                                "total":  4
+                                                            },
+                                       "findings_by_rule":  {
+                                                                "NREA-NATIVE-002":  1,
+                                                                "NREA-NATIVE-001":  1,
+                                                                "NREA-NATIVE-003":  1,
+                                                                "NREA-INT-001":  1
+                                                            },
+                                       "native_findings":  [
+                                                               {
+                                                                   "rule_id":  "NREA-NATIVE-002",
+                                                                   "severity":  "high",
+                                                                   "path":  "native-audit-synthetic.exe",
+                                                                   "evidence":  "PE debug directory contains 1 CodeView PDB reference(s) to \u0027synthetic-app.pdb\u0027 (directory components redacted). Embedded PDB paths expose build layout and symbol file names."
+                                                               },
+                                                               {
+                                                                   "rule_id":  "NREA-NATIVE-001",
+                                                                   "severity":  "medium",
+                                                                   "path":  "native-audit-synthetic.exe",
+                                                                   "evidence":  "PE image contains 1 debug section(s) (256 bytes total): .debug."
+                                                               },
+                                                               {
+                                                                   "rule_id":  "NREA-NATIVE-003",
+                                                                   "severity":  "medium",
+                                                                   "path":  "native-audit-synthetic.exe",
+                                                                   "evidence":  "PE COFF symbol table declares 2 symbol(s) (36 bytes at 18 bytes per entry); symbol names ease function and variable reconstruction."
+                                                               }
+                                                           ],
+                                       "native_capability":  {
+                                                                 "detail":  "Inspected 1 native binary/binaries (1 PE, 0 ELF; 0 could not be inspected) with 3 native metadata finding(s). Headers, section tables, and debug-directory metadata only; binaries are not rewritten.",
+                                                                 "status":  "supported"
+                                                             }
+                                   }
+                 },
+    "compare":  {
+                    "exit_code":  0,
+                    "left_files":  4,
+                    "right_files":  2,
+                    "left_bytes":  544288,
+                    "right_bytes":  155272,
+                    "bytes_delta":  -389016,
+                    "findings_resolved":  5,
+                    "findings_remaining":  1
+                },
+    "baseline_outputs":  [
+                             {
+                                 "path":  "fixtures/native-audit-demo/release/baseline/win/native-audit-debug.exe",
+                                 "bytes":  495104,
+                                 "sha256":  "03988657247a12bd45037f6b4e3c215dab445f460c39b573e37c888ac3bc2b68"
+                             },
+                             {
+                                 "path":  "fixtures/native-audit-demo/release/baseline/linux/native-audit-debug.elf",
+                                 "bytes":  18568,
+                                 "sha256":  "32505653227b367e8cf0d59ecf103f5099e44589c28c518571fdac6b72f6a14a"
+                             },
+                             {
+                                 "path":  "fixtures/native-audit-demo/release/baseline/linux/native-audit-symbols.elf",
+                                 "bytes":  16024,
+                                 "sha256":  "98a1821497b49ff2532c7574e24dcff0b46fd030c76fa1892702cc985bb2b13f"
+                             },
+                             {
+                                 "path":  "fixtures/native-audit-demo/release/baseline/linux/native-audit-debuglink.elf",
+                                 "bytes":  14592,
+                                 "sha256":  "a9a007721e6d585c4a81a571acfb233f4198e198650988e9126206fb5c5fa898"
+                             }
+                         ],
+    "dashboard":  "benchmarks/results/native-audit-demo-dashboard.html",
+    "notes":  [
+                  "MEASURED on the recorded toolchains and committed fixture binaries; sizes and hashes are from build-info.json.",
+                  "nrea protect stages binaries byte-identically and writes a manifest; it does not rewrite native code, so NREA-NATIVE-* findings remain in the protected baseline scan.",
+                  "Stripped PE/ELF binaries produce zero native findings; stripping removes metadata/symbols, not executable code or runtime strings.",
+                  "The synthetic PE is a parser fixture only and is not executed.",
+                  "The fixture binaries contain no personal paths; PDB/debuglink directory components are redacted in finding evidence."
+              ]
+}

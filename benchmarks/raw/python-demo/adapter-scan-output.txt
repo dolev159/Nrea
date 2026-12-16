@@ -1,0 +1,22 @@
+python-release-adapter (experimental): 12 file(s), 2/2 bytecode file(s) inspected, 18 finding(s) [critical=0 high=6 medium=5 low=2 info=5]
+  - [medium] NREA-PY-002 __pycache__/pricing_engine.cpython-312.pyc: Python bytecode cache artifact shipped (__pycache__)
+  - [high] NREA-PY-004 .env: Environment/configuration file (.env) shipped
+  - [high] NREA-PY-008 .env: Possible private key or credential pattern embedded in shipped text file
+  - [info] NREA-PY-010 .env: Synthetic placeholder marker observed in shipped text file
+  - [high] NREA-PY-001 app.py: Python source file shipped in release
+  - [medium] NREA-PY-004 config/dev.json: Python development configuration shipped
+  - [info] NREA-PY-010 config/dev.json: Synthetic placeholder marker observed in shipped text file
+  - [high] NREA-PY-004 config/local.env: Environment/configuration file (.env) shipped
+  - [info] NREA-PY-010 config/local.env: Synthetic placeholder marker observed in shipped text file
+  - [medium] NREA-PY-005 docs/design-notes.md: Internal developer documentation shipped
+  - [info] NREA-PY-010 docs/design-notes.md: Synthetic placeholder marker observed in shipped text file
+  - [low] NREA-PY-007 pricing_demo.egg-info/PKG-INFO: Python build metadata shipped (advisory)
+  - [info] NREA-PY-002 pricing_engine.pyc: Compiled Python bytecode (.pyc) shipped (advisory)
+  - [medium] NREA-PY-011 pricing_engine.pyc: Build or source path exposed in compiled Python bytecode
+  - [low] NREA-PY-007 pyproject.toml: Python build metadata shipped (advisory)
+  - [high] NREA-PY-001 src/pricing_engine.py: Python source file shipped in release
+  - [high] NREA-PY-001 tests/test_pricing.py: Python source file shipped in release
+  - [medium] NREA-PY-003 tests/test_pricing.py: Test files shipped in release
+  note: 1 __pycache__ directory observed
+report: benchmarks/raw/python-demo/adapter-scan.json
+python-release-adapter: 6 finding(s) at or above severity "high"

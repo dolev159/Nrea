@@ -1,0 +1,9 @@
+{
+  "demo": true,
+  "note": "Synthetic production runtime configuration; contains no secrets.",
+  "apiBaseUrl": "https://demo.invalid.example/api",
+  "tiers": [
+    { "id": "starter", "seats": 5, "monthlyUsd": 29 },
+    { "id": "studio", "seats": 25, "monthlyUsd": 99 }
+  ]
+}

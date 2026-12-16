@@ -1,0 +1,6 @@
+python-release-adapter (experimental): 1 file(s), 0/1 bytecode file(s) inspected, 2 finding(s) [critical=0 high=1 medium=0 low=0 info=1]
+  - [info] NREA-PY-002 broken.pyc: Compiled Python bytecode (.pyc) shipped (advisory)
+  - [high] NREA-PY-009 broken.pyc: Python bytecode file could not be audited
+  note: bytecode file could not be audited: broken.pyc (unsupported Python bytecode magic 0x4f4e)
+report: benchmarks/raw/python-demo/corrupt-pyc-scan.json
+python-release-adapter: 1 finding(s) at or above severity "high"

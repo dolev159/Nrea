@@ -1,0 +1,19 @@
+﻿android-apk-adapter (experimental): 1/1 archive(s), 15 finding(s) [critical=0 high=6 medium=5 low=0 info=4]
+  - [info] NREA-APK-017 nrea-android-demo.apk: Native libraries shipped inside APK archive
+  - [high] NREA-APK-008 nrea-android-demo.apk!AndroidManifest.xml: AndroidManifest declares android:debuggable="true"
+  - [medium] NREA-APK-013 nrea-android-demo.apk!AndroidManifest.xml: AndroidManifest allows cleartext HTTP traffic
+  - [medium] NREA-APK-014 nrea-android-demo.apk!AndroidManifest.xml: AndroidManifest declares android:allowBackup="true" (advisory)
+  - [medium] NREA-APK-015 nrea-android-demo.apk!AndroidManifest.xml#activity:com.example.nreademo.MainActivity: Exported Android app component declared
+  - [medium] NREA-APK-005 nrea-android-demo.apk!assets/config/dev.json: Development configuration shipped inside APK archive
+  - [info] NREA-APK-010 nrea-android-demo.apk!assets/config/dev.json: Synthetic placeholder marker observed in shipped text entry
+  - [high] NREA-APK-004 nrea-android-demo.apk!assets/config/local.env: Environment/configuration file (.env) shipped inside APK archive
+  - [high] NREA-APK-007 nrea-android-demo.apk!assets/config/local.env: Possible private key or credential pattern embedded in shipped text entry
+  - [info] NREA-APK-010 nrea-android-demo.apk!assets/config/local.env: Synthetic placeholder marker observed in shipped text entry
+  - [medium] NREA-APK-006 nrea-android-demo.apk!assets/docs/internal-notes.md: Internal developer notes shipped inside APK archive
+  - [info] NREA-APK-010 nrea-android-demo.apk!assets/docs/internal-notes.md: Synthetic placeholder marker observed in shipped text entry
+  - [high] NREA-APK-001 nrea-android-demo.apk!assets/src/PricingEngine.java: Source code file shipped inside APK archive
+  - [high] NREA-APK-002 nrea-android-demo.apk!assets/web/app.js.map: Source map exposing embedded original source inside APK archive
+  - [high] NREA-APK-003 nrea-android-demo.apk!proguard/mapping.txt: ProGuard/R8 deobfuscation mapping shipped inside APK archive
+report: benchmarks/raw/android-demo/apk-single-scan.json
+android-apk-adapter: 6 finding(s) at or above severity "high"
+

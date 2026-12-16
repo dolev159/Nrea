@@ -1,0 +1,24 @@
+web-release-adapter (experimental): 13 file(s), 4 JS bundle(s) (1 minified, 3 readable), 1/1 source map(s) inspected, 21 finding(s) [critical=0 high=5 medium=7 low=6 info=3]
+  - [high] NREA-WEB-004 .env: Environment/configuration file (.env) shipped
+  - [high] NREA-WEB-008 .env: Possible private key or credential pattern embedded in shipped web file
+  - [info] NREA-WEB-015 .env: Synthetic placeholder marker observed in shipped web file
+  - [medium] NREA-WEB-004 .gitignore: VCS metadata file (.git*) shipped
+  - [medium] NREA-WEB-002 assets/app.3f9a2c7b.js: Source map reference comment in shipped code
+  - [info] NREA-WEB-012 assets/app.3f9a2c7b.js: Dynamic code evaluation construct present (eval / new Function) (advisory)
+  - [low] NREA-WEB-013 assets/app.3f9a2c7b.js: debugger statement present in shipped JavaScript
+  - [low] NREA-WEB-ARCH-001 assets/app.3f9a2c7b.js: Possible client-side pricing, entitlement or license logic (advisory)
+  - [high] NREA-WEB-001 assets/app.3f9a2c7b.js.map: Source map exposes embedded original source (sourcesContent)
+  - [medium] NREA-WEB-002 assets/app.7c1d9e42.js: Source map reference comment in shipped code
+  - [low] NREA-WEB-014 assets/app.7c1d9e42.js: Internal TODO/FIXME-style comment present in shipped JavaScript
+  - [low] NREA-WEB-ARCH-001 assets/app.7c1d9e42.js: Possible client-side pricing, entitlement or license logic (advisory)
+  - [medium] NREA-WEB-007 assets/vendor.development.js: Development build or HMR markers shipped
+  - [medium] NREA-WEB-004 config/dev.json: Development configuration shipped
+  - [medium] NREA-WEB-005 docs/internal-notes.md: Internal documentation or README shipped in release
+  - [low] NREA-WEB-009 index.html: External script referenced without Subresource Integrity (advisory)
+  - [low] NREA-WEB-010 index.html: Content-Security-Policy meta tag not found in HTML (advisory)
+  - [info] NREA-WEB-011 index.html: Inline script block present in HTML (advisory)
+  - [high] NREA-WEB-003 src/pricing.test.ts: Web source file shipped in release
+  - [medium] NREA-WEB-006 src/pricing.test.ts: Test or spec file shipped in release
+  - [high] NREA-WEB-003 src/pricing.ts: Web source file shipped in release
+report: benchmarks/raw/web-demo/adapter-scan.json
+web-release-adapter: 5 finding(s) at or above severity "high"

@@ -1,0 +1,29 @@
+﻿Γ£פ classifiers recognize Android exposure policies (7.6006ms)
+Γ£פ clean APK passes with zero findings and a parsed manifest (14.0262ms)
+Γ£פ fixture APK produces expected findings and never echoes secret values (12.4618ms)
+Γ£פ hostile entry names are sanitized and reported as unsafe paths (4.1263ms)
+Γ£פ archive size limit skips before hashing (2.4867ms)
+Γ£פ entry limit truncates and reports limited coverage (4.4989ms)
+Γ£פ per-entry size limit and total inspected byte budget limit coverage (11.5244ms)
+Γ£פ text extraction budgets count skipped entries and limit coverage (11.0822ms)
+Γ£פ compression ratio cap marks entries uninspected with path rules only (6.6848ms)
+Γ£פ corrupt, truncated and empty archives fail closed (10.9145ms)
+Γ£פ ZIP64 and multi-disk archives fail closed (5.137ms)
+Γ£פ encrypted entries and unsupported compression are uninspected, not clean (3.4054ms)
+Γ£פ CRC-32 mismatch is a read error and uninspected (5.7208ms)
+Γ£פ duplicate entry names are reported as uninspected (2.5739ms)
+Γ£פ AXML debuggable detection and plain-text manifest fallback (6.4527ms)
+Γ£פ malformed or missing AndroidManifest.xml produces a coverage finding (7.9398ms)
+Γ£פ CLI writes JSON, gates on --fail-on, and handles usage errors (768.6319ms)
+Γ£פ report path hygiene and directory discovery bounds (9.0606ms)
+Γ£פ AAB single-file target is audited as a ZIP with a manifest coverage note (2.9848ms)
+Γ£פ temporary test directories are cleaned up (0.7631ms)
+Γה╣ tests 20
+Γה╣ suites 0
+Γה╣ pass 20
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 986.1766
+
