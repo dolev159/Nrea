@@ -1,0 +1,1026 @@
+{
+  "schema_version": "1.0",
+  "tool": "summarize-ai-runs",
+  "overall": {
+    "runs": 12,
+    "total_tasks": 42,
+    "passed": 22,
+    "failed": 20,
+    "success_rate": 0.52381,
+    "reported_cost_usd": 0.48150577,
+    "reasoning_tokens": 288696,
+    "completion_tokens": 293218,
+    "failure_counts": {
+      "none": 22,
+      "budget_exhausted": 9,
+      "timeout": 1,
+      "wrong_answer": 4,
+      "parse_error": 0,
+      "provider_error": 6,
+      "other": 0
+    },
+    "providers": [
+      "fireworks"
+    ],
+    "models": [
+      "accounts/fireworks/models/glm-5p3-flash",
+      "accounts/fireworks/models/minimax-m3p1-flash",
+      "auto"
+    ],
+    "observed_models": [
+      "deepseek-v4p1-flash-1214-ultrafast"
+    ],
+    "max_tokens": [
+      16384
+    ],
+    "suite_names": [
+      "js-protect-demo-functional-reconstruction",
+      "js-protect-demo-large-functional-reconstruction"
+    ],
+    "input_files": 15,
+    "ignored_non_benchmark_files": 3,
+    "skipped_files": []
+  },
+  "variants": {
+    "baseline": {
+      "runs": 6,
+      "total_tasks": 20,
+      "passed": 14,
+      "failed": 6,
+      "success_rate": 0.7,
+      "reported_cost_usd": 0.02791922,
+      "reasoning_tokens": 11038,
+      "completion_tokens": 13512,
+      "failure_counts": {
+        "none": 14,
+        "budget_exhausted": 0,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 6,
+        "other": 0
+      },
+      "providers": [
+        "fireworks"
+      ],
+      "models": [
+        "accounts/fireworks/models/glm-5p3-flash",
+        "accounts/fireworks/models/minimax-m3p1-flash",
+        "auto"
+      ],
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": [
+        16384
+      ],
+      "suite_names": [
+        "js-protect-demo-functional-reconstruction",
+        "js-protect-demo-large-functional-reconstruction"
+      ]
+    },
+    "obfuscated": {
+      "runs": 2,
+      "total_tasks": 8,
+      "passed": 4,
+      "failed": 4,
+      "success_rate": 0.5,
+      "reported_cost_usd": 0.18547269,
+      "reasoning_tokens": 112725,
+      "completion_tokens": 113469,
+      "failure_counts": {
+        "none": 4,
+        "budget_exhausted": 4,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "providers": [
+        "fireworks"
+      ],
+      "models": [
+        "auto"
+      ],
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": [
+        16384
+      ],
+      "suite_names": [
+        "js-protect-demo-large-functional-reconstruction"
+      ]
+    },
+    "strong2": {
+      "runs": 4,
+      "total_tasks": 14,
+      "passed": 4,
+      "failed": 10,
+      "success_rate": 0.285714,
+      "reported_cost_usd": 0.26811386,
+      "reasoning_tokens": 164933,
+      "completion_tokens": 166237,
+      "failure_counts": {
+        "none": 4,
+        "budget_exhausted": 5,
+        "timeout": 1,
+        "wrong_answer": 4,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "providers": [
+        "fireworks"
+      ],
+      "models": [
+        "auto"
+      ],
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": [
+        16384
+      ],
+      "suite_names": [
+        "js-protect-demo-functional-reconstruction",
+        "js-protect-demo-large-functional-reconstruction"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "file": "large-baseline-auto-run1.json",
+      "variant": "baseline",
+      "suite_name": "js-protect-demo-large-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 4,
+      "passed": 4,
+      "failed": 0,
+      "success_rate": 1.0,
+      "reported_cost_usd": 0.01454087,
+      "reasoning_tokens": 5183,
+      "completion_tokens": 6197,
+      "failure_counts": {
+        "none": 4,
+        "budget_exhausted": 0,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 2954,
+          "completion_tokens": 3361
+        },
+        {
+          "id": "F2",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 1786,
+          "completion_tokens": 2021
+        },
+        {
+          "id": "F3",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 257,
+          "completion_tokens": 411
+        },
+        {
+          "id": "F4",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 186,
+          "completion_tokens": 404
+        }
+      ]
+    },
+    {
+      "file": "large-baseline-auto-run2.json",
+      "variant": "baseline",
+      "suite_name": "js-protect-demo-large-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 4,
+      "passed": 4,
+      "failed": 0,
+      "success_rate": 1.0,
+      "reported_cost_usd": 0.00831708,
+      "reasoning_tokens": 4332,
+      "completion_tokens": 5346,
+      "failure_counts": {
+        "none": 4,
+        "budget_exhausted": 0,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 2329,
+          "completion_tokens": 2736
+        },
+        {
+          "id": "F2",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 1591,
+          "completion_tokens": 1826
+        },
+        {
+          "id": "F3",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 223,
+          "completion_tokens": 377
+        },
+        {
+          "id": "F4",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 189,
+          "completion_tokens": 407
+        }
+      ]
+    },
+    {
+      "file": "large-obfuscated-auto-run1.json",
+      "variant": "obfuscated",
+      "suite_name": "js-protect-demo-large-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 4,
+      "passed": 2,
+      "failed": 2,
+      "success_rate": 0.5,
+      "reported_cost_usd": 0.10581871,
+      "reasoning_tokens": 60384,
+      "completion_tokens": 60756,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 2,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        },
+        {
+          "id": "F2",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        },
+        {
+          "id": "F3",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 13483,
+          "completion_tokens": 13637
+        },
+        {
+          "id": "F4",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 14133,
+          "completion_tokens": 14351
+        }
+      ]
+    },
+    {
+      "file": "large-obfuscated-auto-run2.json",
+      "variant": "obfuscated",
+      "suite_name": "js-protect-demo-large-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 4,
+      "passed": 2,
+      "failed": 2,
+      "success_rate": 0.5,
+      "reported_cost_usd": 0.07965398,
+      "reasoning_tokens": 52341,
+      "completion_tokens": 52713,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 2,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        },
+        {
+          "id": "F2",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        },
+        {
+          "id": "F3",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 8858,
+          "completion_tokens": 9012
+        },
+        {
+          "id": "F4",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 10715,
+          "completion_tokens": 10933
+        }
+      ]
+    },
+    {
+      "file": "large-strong2-auto-run1.json",
+      "variant": "strong2",
+      "suite_name": "js-protect-demo-large-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 4,
+      "passed": 0,
+      "failed": 4,
+      "success_rate": 0.0,
+      "reported_cost_usd": 0.06818382,
+      "reasoning_tokens": 44421,
+      "completion_tokens": 44875,
+      "failure_counts": {
+        "none": 0,
+        "budget_exhausted": 1,
+        "timeout": 1,
+        "wrong_answer": 2,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        },
+        {
+          "id": "F2",
+          "success": false,
+          "failure_class": "wrong_answer",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 15542,
+          "completion_tokens": 15778
+        },
+        {
+          "id": "F3",
+          "success": false,
+          "failure_class": "timeout",
+          "finish_reason": null,
+          "error": "The read operation timed out",
+          "error_type": "TimeoutError",
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "id": "F4",
+          "success": false,
+          "failure_class": "wrong_answer",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 12495,
+          "completion_tokens": 12713
+        }
+      ]
+    },
+    {
+      "file": "large-strong2-auto-run2.json",
+      "variant": "strong2",
+      "suite_name": "js-protect-demo-large-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 4,
+      "passed": 0,
+      "failed": 4,
+      "success_rate": 0.0,
+      "reported_cost_usd": 0.093779,
+      "reasoning_tokens": 61291,
+      "completion_tokens": 61745,
+      "failure_counts": {
+        "none": 0,
+        "budget_exhausted": 2,
+        "timeout": 0,
+        "wrong_answer": 2,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        },
+        {
+          "id": "F2",
+          "success": false,
+          "failure_class": "wrong_answer",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 16028,
+          "completion_tokens": 16264
+        },
+        {
+          "id": "F3",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        },
+        {
+          "id": "F4",
+          "success": false,
+          "failure_class": "wrong_answer",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 12495,
+          "completion_tokens": 12713
+        }
+      ]
+    },
+    {
+      "file": "small-baseline-auto-run1.json",
+      "variant": "baseline",
+      "suite_name": "js-protect-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 3,
+      "failed": 0,
+      "success_rate": 1.0,
+      "reported_cost_usd": 0.00289662,
+      "reasoning_tokens": 711,
+      "completion_tokens": 934,
+      "failure_counts": {
+        "none": 3,
+        "budget_exhausted": 0,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 487,
+          "completion_tokens": 653
+        },
+        {
+          "id": "F2",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 161,
+          "completion_tokens": 193
+        },
+        {
+          "id": "F3",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 63,
+          "completion_tokens": 88
+        }
+      ]
+    },
+    {
+      "file": "small-baseline-auto-run2.json",
+      "variant": "baseline",
+      "suite_name": "js-protect-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 3,
+      "failed": 0,
+      "success_rate": 1.0,
+      "reported_cost_usd": 0.00216465,
+      "reasoning_tokens": 812,
+      "completion_tokens": 1035,
+      "failure_counts": {
+        "none": 3,
+        "budget_exhausted": 0,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 525,
+          "completion_tokens": 691
+        },
+        {
+          "id": "F2",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 193,
+          "completion_tokens": 225
+        },
+        {
+          "id": "F3",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 94,
+          "completion_tokens": 119
+        }
+      ]
+    },
+    {
+      "file": "small-baseline-glm-flash-run1.json",
+      "variant": "baseline",
+      "suite_name": "js-protect-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "accounts/fireworks/models/glm-5p3-flash",
+      "observed_models": [],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 0,
+      "failed": 3,
+      "success_rate": 0.0,
+      "reported_cost_usd": 0.0,
+      "reasoning_tokens": 0,
+      "completion_tokens": 0,
+      "failure_counts": {
+        "none": 0,
+        "budget_exhausted": 0,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 3,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": false,
+          "failure_class": "provider_error",
+          "finish_reason": null,
+          "error": "HTTP Error 403: Forbidden",
+          "error_type": "HTTPError",
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "id": "F2",
+          "success": false,
+          "failure_class": "provider_error",
+          "finish_reason": null,
+          "error": "HTTP Error 403: Forbidden",
+          "error_type": "HTTPError",
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "id": "F3",
+          "success": false,
+          "failure_class": "provider_error",
+          "finish_reason": null,
+          "error": "HTTP Error 403: Forbidden",
+          "error_type": "HTTPError",
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    {
+      "file": "small-baseline-minimax-flash-run1.json",
+      "variant": "baseline",
+      "suite_name": "js-protect-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "accounts/fireworks/models/minimax-m3p1-flash",
+      "observed_models": [],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 0,
+      "failed": 3,
+      "success_rate": 0.0,
+      "reported_cost_usd": 0.0,
+      "reasoning_tokens": 0,
+      "completion_tokens": 0,
+      "failure_counts": {
+        "none": 0,
+        "budget_exhausted": 0,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 3,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": false,
+          "failure_class": "provider_error",
+          "finish_reason": null,
+          "error": "HTTP Error 403: Forbidden",
+          "error_type": "HTTPError",
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "id": "F2",
+          "success": false,
+          "failure_class": "provider_error",
+          "finish_reason": null,
+          "error": "HTTP Error 403: Forbidden",
+          "error_type": "HTTPError",
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "id": "F3",
+          "success": false,
+          "failure_class": "provider_error",
+          "finish_reason": null,
+          "error": "HTTP Error 403: Forbidden",
+          "error_type": "HTTPError",
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    {
+      "file": "small-strong2-auto-run1.json",
+      "variant": "strong2",
+      "suite_name": "js-protect-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 2,
+      "failed": 1,
+      "success_rate": 0.666667,
+      "reported_cost_usd": 0.05943994,
+      "reasoning_tokens": 31205,
+      "completion_tokens": 31403,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 1,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 8048,
+          "completion_tokens": 8214
+        },
+        {
+          "id": "F2",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 6773,
+          "completion_tokens": 6805
+        },
+        {
+          "id": "F3",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        }
+      ]
+    },
+    {
+      "file": "small-strong2-auto-run2.json",
+      "variant": "strong2",
+      "suite_name": "js-protect-demo-functional-reconstruction",
+      "provider": "fireworks",
+      "model": "auto",
+      "observed_models": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ],
+      "max_tokens": 16384,
+      "max_artifact_chars": 60000,
+      "total_tasks": 3,
+      "passed": 2,
+      "failed": 1,
+      "success_rate": 0.666667,
+      "reported_cost_usd": 0.0467111,
+      "reasoning_tokens": 28016,
+      "completion_tokens": 28214,
+      "failure_counts": {
+        "none": 2,
+        "budget_exhausted": 1,
+        "timeout": 0,
+        "wrong_answer": 0,
+        "parse_error": 0,
+        "provider_error": 0,
+        "other": 0
+      },
+      "failure_class_source": "recorded",
+      "results": [
+        {
+          "id": "F1",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 5427,
+          "completion_tokens": 5593
+        },
+        {
+          "id": "F2",
+          "success": true,
+          "failure_class": "none",
+          "finish_reason": "stop",
+          "error": null,
+          "error_type": null,
+          "parse_mode": "answer_lines",
+          "verdict": null,
+          "reasoning_tokens": 6205,
+          "completion_tokens": 6237
+        },
+        {
+          "id": "F3",
+          "success": false,
+          "failure_class": "budget_exhausted",
+          "finish_reason": "length",
+          "error": "empty_content_reasoning_budget_exhausted",
+          "error_type": null,
+          "parse_mode": null,
+          "verdict": null,
+          "reasoning_tokens": 16384,
+          "completion_tokens": 16384
+        }
+      ]
+    }
+  ]
+}

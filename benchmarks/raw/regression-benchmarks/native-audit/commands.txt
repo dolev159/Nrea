@@ -1,0 +1,9 @@
+nrea scan fixtures/native-audit-demo/release/baseline/win --json scan-baseline-win.json
+fixtures/native-audit-demo/release/baseline/win/native-audit-debug.exe --self-test
+nrea benchmark fixtures/native-audit-demo/release/baseline/win --command "<artifact>/native-audit-debug.exe --self-test" --runs 10 --json benchmark-baseline-win.json
+nrea protect fixtures/native-audit-demo/release/baseline/win --output <WORK>/native-protected-baseline-win --json protect.json
+nrea verify <WORK>/native-protected-baseline-win --json verify-protected-baseline-win.json
+nrea compare fixtures/native-audit-demo/release/baseline/win <WORK>/native-protected-baseline-win --json compare-protected-baseline-win.json
+nrea scan fixtures/native-audit-demo/release/stripped/win --json scan-stripped-win.json
+fixtures/native-audit-demo/release/stripped/win/native-audit-stripped.exe --self-test
+nrea benchmark fixtures/native-audit-demo/release/stripped/win --command "<artifact>/native-audit-stripped.exe --self-test" --runs 10 --json benchmark-stripped-win.json

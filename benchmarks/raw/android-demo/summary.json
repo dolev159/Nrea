@@ -1,4 +1,4 @@
-﻿{
+{
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic Android-style APK fixture; adapter is experimental; no real Android SDK/Gradle build, real APK/AAB or device was tested.",

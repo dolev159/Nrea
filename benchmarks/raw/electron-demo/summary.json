@@ -1,4 +1,4 @@
-﻿{
+{
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic Electron-style ASAR fixture; adapter is experimental; no real Electron app or runtime was tested.",

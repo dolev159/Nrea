@@ -1,0 +1,1601 @@
+{
+    "schema_version":  "1.0",
+    "suite":  "regression-benchmarks",
+    "label":  "MEASURED",
+    "generated_utc":  "2026-12-16T16:23:27Z",
+    "command":  "powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1",
+    "runs_per_variant":  10,
+    "nrea_build":  "built",
+    "temp_cleanup":  "ok",
+    "toolchains":  {
+                       "nrea":  "nrea 0.3.0",
+                       "node":  "v24.14.1",
+                       "python":  "Python 3.12.10",
+                       "dotnet":  "10.0.300",
+                       "terser":  "5.51.4",
+                       "javascript_obfuscator":  "5.12.0",
+                       "powershell":  "5.1.19041.6456",
+                       "os":  "Microsoft Windows NT 10.0.19045.0"
+                   },
+    "totals":  {
+                   "scenarios_total":  6,
+                   "scenarios_executed":  6,
+                   "scenarios_skipped":  0,
+                   "scenarios_failed":  0,
+                   "variants_executed":  18,
+                   "variants_failed":  0,
+                   "variants_skipped":  0,
+                   "functional_variants_measured":  17,
+                   "functional_variants_not_measured":  1,
+                   "functional_runs_total":  170,
+                   "functional_runs_passed":  170
+               },
+    "scenarios":  [
+                      {
+                          "name":  "js-small",
+                          "fixture":  "fixtures/js-protect-demo/release",
+                          "reference_variant":  "baseline",
+                          "status":  "PASS",
+                          "skip_reason":  null,
+                          "expected_checks":  11,
+                          "findings_before_total":  2,
+                          "variants":  [
+                                           {
+                                               "name":  "baseline",
+                                               "role":  "baseline",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo/test.js \u003cartifact\u003e/app.js",
+                                               "artifact_files":  3,
+                                               "artifact_bytes":  2670,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  11,
+                                                                  "expected_checks":  11,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     83,
+                                                                                     75,
+                                                                                     142,
+                                                                                     86,
+                                                                                     90,
+                                                                                     93,
+                                                                                     77,
+                                                                                     70,
+                                                                                     102,
+                                                                                     93
+                                                                                 ],
+                                                                  "min_ms":  70,
+                                                                  "median_ms":  90,
+                                                                  "max_ms":  142
+                                                              },
+                                               "memory_peak_kb":  51092,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  3,
+                                                            "total_bytes":  2670,
+                                                            "findings_total":  2,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  2,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-INT-001":  1,
+                                                                                     "NREA-ARCH-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-baseline.json",
+                                                                "functional":  "functional-baseline.txt",
+                                                                "benchmark":  "benchmark-baseline.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "protected",
+                                               "role":  "protected",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo/test.js \u003cartifact\u003e/app.js",
+                                               "artifact_files":  3,
+                                               "artifact_bytes":  2670,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  11,
+                                                                  "expected_checks":  11,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     105,
+                                                                                     97,
+                                                                                     90,
+                                                                                     80,
+                                                                                     101,
+                                                                                     148,
+                                                                                     135,
+                                                                                     98,
+                                                                                     101,
+                                                                                     91
+                                                                                 ],
+                                                                  "min_ms":  80,
+                                                                  "median_ms":  101,
+                                                                  "max_ms":  148
+                                                              },
+                                               "memory_peak_kb":  51512,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  5,
+                                                            "total_bytes":  4646,
+                                                            "findings_total":  1,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  1,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-ARCH-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  2670,
+                                                               "right_bytes":  2670,
+                                                               "bytes_delta":  0,
+                                                               "findings_resolved":  0,
+                                                               "findings_remaining":  1
+                                                           },
+                                               "protect":  {
+                                                               "exit_code":  0,
+                                                               "files_copied":  3,
+                                                               "files_removed":  0,
+                                                               "files_archived":  0,
+                                                               "bytes_copied":  2670,
+                                                               "before_findings_total":  2,
+                                                               "after_findings_total":  1
+                                                           },
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-protected.json",
+                                                                "functional":  "functional-protected.txt",
+                                                                "benchmark":  "benchmark-protected.json",
+                                                                "verify":  "verify-protected.json",
+                                                                "compare":  "compare-protected.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "terser",
+                                               "role":  "hardened",
+                                               "status":  "PASS",
+                                               "adapter":  "js-terser",
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo/test.js \u003cartifact\u003e/app.js",
+                                               "artifact_files":  3,
+                                               "artifact_bytes":  1480,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  11,
+                                                                  "expected_checks":  11,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     79,
+                                                                                     81,
+                                                                                     79,
+                                                                                     73,
+                                                                                     69,
+                                                                                     74,
+                                                                                     71,
+                                                                                     70,
+                                                                                     73,
+                                                                                     71
+                                                                                 ],
+                                                                  "min_ms":  69,
+                                                                  "median_ms":  73,
+                                                                  "max_ms":  81
+                                                              },
+                                               "memory_peak_kb":  51480,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  5,
+                                                            "total_bytes":  3745,
+                                                            "findings_total":  1,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  1,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-ARCH-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  2670,
+                                                               "right_bytes":  1480,
+                                                               "bytes_delta":  -1190,
+                                                               "findings_resolved":  0,
+                                                               "findings_remaining":  1
+                                                           },
+                                               "protect":  null,
+                                               "harden":  {
+                                                              "exit_code":  0,
+                                                              "adapter":  "js-terser",
+                                                              "adapter_version":  "5.51.4",
+                                                              "artifact_bytes_before":  2670,
+                                                              "artifact_bytes_after":  1480,
+                                                              "manifest_written":  true
+                                                          },
+                                               "evidence":  {
+                                                                "scan":  "scan-terser.json",
+                                                                "functional":  "functional-terser.txt",
+                                                                "benchmark":  "benchmark-terser.json",
+                                                                "verify":  "verify-terser.json",
+                                                                "compare":  "compare-terser.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "obfuscated",
+                                               "role":  "hardened",
+                                               "status":  "PASS",
+                                               "adapter":  "js-obfuscator",
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo/test.js \u003cartifact\u003e/app.js",
+                                               "artifact_files":  3,
+                                               "artifact_bytes":  8598,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  11,
+                                                                  "expected_checks":  11,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     73,
+                                                                                     69,
+                                                                                     81,
+                                                                                     83,
+                                                                                     68,
+                                                                                     67,
+                                                                                     63,
+                                                                                     64,
+                                                                                     75,
+                                                                                     62
+                                                                                 ],
+                                                                  "min_ms":  62,
+                                                                  "median_ms":  69,
+                                                                  "max_ms":  83
+                                                              },
+                                               "memory_peak_kb":  52688,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  5,
+                                                            "total_bytes":  10893,
+                                                            "findings_total":  1,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  1,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-ARCH-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  2670,
+                                                               "right_bytes":  8598,
+                                                               "bytes_delta":  5928,
+                                                               "findings_resolved":  0,
+                                                               "findings_remaining":  1
+                                                           },
+                                               "protect":  null,
+                                               "harden":  {
+                                                              "exit_code":  0,
+                                                              "adapter":  "js-obfuscator",
+                                                              "adapter_version":  "5.12.0",
+                                                              "artifact_bytes_before":  2670,
+                                                              "artifact_bytes_after":  8598,
+                                                              "manifest_written":  true
+                                                          },
+                                               "evidence":  {
+                                                                "scan":  "scan-obfuscated.json",
+                                                                "functional":  "functional-obfuscated.txt",
+                                                                "benchmark":  "benchmark-obfuscated.json",
+                                                                "verify":  "verify-obfuscated.json",
+                                                                "compare":  "compare-obfuscated.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           }
+                                       ],
+                          "skipped_variants":  [
+
+                                               ],
+                          "failure_messages":  [
+
+                                               ],
+                          "notes":  [
+
+                                    ]
+                      },
+                      {
+                          "name":  "js-large",
+                          "fixture":  "fixtures/js-protect-demo-large/release",
+                          "reference_variant":  "baseline",
+                          "status":  "PASS",
+                          "skip_reason":  null,
+                          "expected_checks":  23,
+                          "findings_before_total":  3,
+                          "variants":  [
+                                           {
+                                               "name":  "baseline",
+                                               "role":  "baseline",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo-large/test.js \u003cartifact\u003e/app.js",
+                                               "artifact_files":  3,
+                                               "artifact_bytes":  8630,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  23,
+                                                                  "expected_checks":  23,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     90,
+                                                                                     65,
+                                                                                     75,
+                                                                                     64,
+                                                                                     67,
+                                                                                     65,
+                                                                                     68,
+                                                                                     66,
+                                                                                     68,
+                                                                                     55
+                                                                                 ],
+                                                                  "min_ms":  55,
+                                                                  "median_ms":  67,
+                                                                  "max_ms":  90
+                                                              },
+                                               "memory_peak_kb":  51584,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  3,
+                                                            "total_bytes":  8630,
+                                                            "findings_total":  3,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  3,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-INT-001":  1,
+                                                                                     "NREA-ARCH-001":  2
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-baseline.json",
+                                                                "functional":  "functional-baseline.txt",
+                                                                "benchmark":  "benchmark-baseline.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "protected",
+                                               "role":  "protected",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo-large/test.js \u003cartifact\u003e/app.js",
+                                               "artifact_files":  3,
+                                               "artifact_bytes":  8630,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  23,
+                                                                  "expected_checks":  23,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     70,
+                                                                                     69,
+                                                                                     78,
+                                                                                     65,
+                                                                                     61,
+                                                                                     62,
+                                                                                     61,
+                                                                                     66,
+                                                                                     72,
+                                                                                     70
+                                                                                 ],
+                                                                  "min_ms":  61,
+                                                                  "median_ms":  69,
+                                                                  "max_ms":  78
+                                                              },
+                                               "memory_peak_kb":  51776,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  5,
+                                                            "total_bytes":  10606,
+                                                            "findings_total":  2,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  2,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-ARCH-001":  2
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  8630,
+                                                               "right_bytes":  8630,
+                                                               "bytes_delta":  0,
+                                                               "findings_resolved":  0,
+                                                               "findings_remaining":  2
+                                                           },
+                                               "protect":  {
+                                                               "exit_code":  0,
+                                                               "files_copied":  3,
+                                                               "files_removed":  0,
+                                                               "files_archived":  0,
+                                                               "bytes_copied":  8630,
+                                                               "before_findings_total":  3,
+                                                               "after_findings_total":  2
+                                                           },
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-protected.json",
+                                                                "functional":  "functional-protected.txt",
+                                                                "benchmark":  "benchmark-protected.json",
+                                                                "verify":  "verify-protected.json",
+                                                                "compare":  "compare-protected.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "terser",
+                                               "role":  "hardened",
+                                               "status":  "PASS",
+                                               "adapter":  "js-terser",
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo-large/test.js \u003cartifact\u003e/app.js",
+                                               "artifact_files":  3,
+                                               "artifact_bytes":  4029,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  23,
+                                                                  "expected_checks":  23,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     77,
+                                                                                     65,
+                                                                                     70,
+                                                                                     63,
+                                                                                     64,
+                                                                                     69,
+                                                                                     65,
+                                                                                     68,
+                                                                                     90,
+                                                                                     90
+                                                                                 ],
+                                                                  "min_ms":  63,
+                                                                  "median_ms":  69,
+                                                                  "max_ms":  90
+                                                              },
+                                               "memory_peak_kb":  51856,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  5,
+                                                            "total_bytes":  6297,
+                                                            "findings_total":  2,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  2,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-ARCH-001":  2
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  8630,
+                                                               "right_bytes":  4029,
+                                                               "bytes_delta":  -4601,
+                                                               "findings_resolved":  0,
+                                                               "findings_remaining":  2
+                                                           },
+                                               "protect":  null,
+                                               "harden":  {
+                                                              "exit_code":  0,
+                                                              "adapter":  "js-terser",
+                                                              "adapter_version":  "5.51.4",
+                                                              "artifact_bytes_before":  8630,
+                                                              "artifact_bytes_after":  4029,
+                                                              "manifest_written":  true
+                                                          },
+                                               "evidence":  {
+                                                                "scan":  "scan-terser.json",
+                                                                "functional":  "functional-terser.txt",
+                                                                "benchmark":  "benchmark-terser.json",
+                                                                "verify":  "verify-terser.json",
+                                                                "compare":  "compare-terser.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           }
+                                       ],
+                          "skipped_variants":  [
+
+                                               ],
+                          "failure_messages":  [
+
+                                               ],
+                          "notes":  [
+
+                                    ]
+                      },
+                      {
+                          "name":  "wasm",
+                          "fixture":  "fixtures/js-protect-demo-wasm",
+                          "reference_variant":  "wasm",
+                          "status":  "PASS",
+                          "skip_reason":  null,
+                          "expected_checks":  19,
+                          "findings_before_total":  2,
+                          "variants":  [
+                                           {
+                                               "name":  "js-baseline",
+                                               "role":  "comparison-baseline",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo-wasm/test.js \u003cartifact\u003e",
+                                               "artifact_files":  3,
+                                               "artifact_bytes":  2499,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  19,
+                                                                  "expected_checks":  19,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     99,
+                                                                                     92,
+                                                                                     85,
+                                                                                     93,
+                                                                                     79,
+                                                                                     86,
+                                                                                     95,
+                                                                                     81,
+                                                                                     84,
+                                                                                     82
+                                                                                 ],
+                                                                  "min_ms":  79,
+                                                                  "median_ms":  86,
+                                                                  "max_ms":  99
+                                                              },
+                                               "memory_peak_kb":  51488,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  3,
+                                                            "total_bytes":  2499,
+                                                            "findings_total":  2,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  2,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-INT-001":  1,
+                                                                                     "NREA-ARCH-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-js-baseline.json",
+                                                                "functional":  "functional-js-baseline.txt",
+                                                                "benchmark":  "benchmark-js-baseline.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "wasm",
+                                               "role":  "baseline",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo-wasm/test.js \u003cartifact\u003e",
+                                               "artifact_files":  4,
+                                               "artifact_bytes":  3104,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  19,
+                                                                  "expected_checks":  19,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     92,
+                                                                                     94,
+                                                                                     88,
+                                                                                     93,
+                                                                                     84,
+                                                                                     79,
+                                                                                     78,
+                                                                                     75,
+                                                                                     79,
+                                                                                     97
+                                                                                 ],
+                                                                  "min_ms":  75,
+                                                                  "median_ms":  88,
+                                                                  "max_ms":  97
+                                                              },
+                                               "memory_peak_kb":  51596,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  4,
+                                                            "total_bytes":  3104,
+                                                            "findings_total":  2,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  2,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-INT-001":  1,
+                                                                                     "NREA-ARCH-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-wasm.json",
+                                                                "functional":  "functional-wasm.txt",
+                                                                "benchmark":  "benchmark-wasm.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "wasm-protected",
+                                               "role":  "protected",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "node fixtures/js-protect-demo-wasm/test.js \u003cartifact\u003e",
+                                               "artifact_files":  4,
+                                               "artifact_bytes":  3104,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  19,
+                                                                  "expected_checks":  19,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     88,
+                                                                                     76,
+                                                                                     84,
+                                                                                     87,
+                                                                                     83,
+                                                                                     81,
+                                                                                     67,
+                                                                                     69,
+                                                                                     69,
+                                                                                     55
+                                                                                 ],
+                                                                  "min_ms":  55,
+                                                                  "median_ms":  81,
+                                                                  "max_ms":  88
+                                                              },
+                                               "memory_peak_kb":  51868,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  6,
+                                                            "total_bytes":  5220,
+                                                            "findings_total":  1,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  1,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-ARCH-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  3104,
+                                                               "right_bytes":  3104,
+                                                               "bytes_delta":  0,
+                                                               "findings_resolved":  0,
+                                                               "findings_remaining":  1
+                                                           },
+                                               "protect":  {
+                                                               "exit_code":  0,
+                                                               "files_copied":  4,
+                                                               "files_removed":  0,
+                                                               "files_archived":  0,
+                                                               "bytes_copied":  3104,
+                                                               "before_findings_total":  2,
+                                                               "after_findings_total":  1
+                                                           },
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-wasm-protected.json",
+                                                                "functional":  "functional-wasm-protected.txt",
+                                                                "benchmark":  "benchmark-wasm-protected.json",
+                                                                "verify":  "verify-wasm-protected.json",
+                                                                "compare":  "compare-wasm-protected.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           }
+                                       ],
+                          "skipped_variants":  [
+
+                                               ],
+                          "failure_messages":  [
+
+                                               ],
+                          "notes":  [
+
+                                    ]
+                      },
+                      {
+                          "name":  "dotnet",
+                          "fixture":  "fixtures/dotnet-demo/artifacts/release",
+                          "reference_variant":  "baseline",
+                          "status":  "PASS",
+                          "skip_reason":  null,
+                          "expected_checks":  24,
+                          "findings_before_total":  9,
+                          "variants":  [
+                                           {
+                                               "name":  "baseline",
+                                               "role":  "baseline",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "\u003cartifact\u003e/Nrea.Demo.exe --self-test",
+                                               "artifact_files":  8,
+                                               "artifact_bytes":  190204,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  24,
+                                                                  "expected_checks":  24,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     71,
+                                                                                     64,
+                                                                                     59,
+                                                                                     57,
+                                                                                     99,
+                                                                                     108,
+                                                                                     80,
+                                                                                     59,
+                                                                                     73,
+                                                                                     55
+                                                                                 ],
+                                                                  "min_ms":  55,
+                                                                  "median_ms":  71,
+                                                                  "max_ms":  108
+                                                              },
+                                               "memory_peak_kb":  16792,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  1,
+                                                            "files_scanned":  8,
+                                                            "total_bytes":  190204,
+                                                            "findings_total":  9,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  3,
+                                                                                         "medium":  3,
+                                                                                         "low":  3,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-NATIVE-002":  2,
+                                                                                     "NREA-CFG-001":  1,
+                                                                                     "NREA-DBG-001":  1,
+                                                                                     "NREA-DOC-001":  1,
+                                                                                     "NREA-ASSET-001":  1,
+                                                                                     "NREA-INT-001":  1,
+                                                                                     "NREA-ARCH-001":  2
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-baseline.json",
+                                                                "functional":  "functional-baseline.txt",
+                                                                "benchmark":  "benchmark-baseline.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "protected",
+                                               "role":  "protected",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "\u003cartifact\u003e/Nrea.Demo.exe --self-test",
+                                               "artifact_files":  4,
+                                               "artifact_bytes":  175462,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  24,
+                                                                  "expected_checks":  24,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     62,
+                                                                                     61,
+                                                                                     69,
+                                                                                     57,
+                                                                                     71,
+                                                                                     59,
+                                                                                     69,
+                                                                                     72,
+                                                                                     72,
+                                                                                     70
+                                                                                 ],
+                                                                  "min_ms":  57,
+                                                                  "median_ms":  69,
+                                                                  "max_ms":  72
+                                                              },
+                                               "memory_peak_kb":  16744,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  1,
+                                                            "files_scanned":  6,
+                                                            "total_bytes":  179799,
+                                                            "findings_total":  2,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  2,
+                                                                                         "medium":  0,
+                                                                                         "low":  0,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-NATIVE-002":  2
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  190204,
+                                                               "right_bytes":  175462,
+                                                               "bytes_delta":  -14742,
+                                                               "findings_resolved":  6,
+                                                               "findings_remaining":  2
+                                                           },
+                                               "protect":  {
+                                                               "exit_code":  1,
+                                                               "files_copied":  4,
+                                                               "files_removed":  2,
+                                                               "files_archived":  2,
+                                                               "bytes_copied":  175462,
+                                                               "before_findings_total":  9,
+                                                               "after_findings_total":  2
+                                                           },
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-protected.json",
+                                                                "functional":  "functional-protected.txt",
+                                                                "benchmark":  "benchmark-protected.json",
+                                                                "verify":  "verify-protected.json",
+                                                                "compare":  "compare-protected.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "hardened-singlefile",
+                                               "role":  "hardened-fixture",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "\u003cartifact\u003e/Nrea.Demo.exe --self-test",
+                                               "artifact_files":  4,
+                                               "artifact_bytes":  178201,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  24,
+                                                                  "expected_checks":  24,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     60,
+                                                                                     61,
+                                                                                     63,
+                                                                                     61,
+                                                                                     57,
+                                                                                     69,
+                                                                                     60,
+                                                                                     57,
+                                                                                     56,
+                                                                                     57
+                                                                                 ],
+                                                                  "min_ms":  56,
+                                                                  "median_ms":  60,
+                                                                  "max_ms":  69
+                                                              },
+                                               "memory_peak_kb":  15684,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  1,
+                                                            "files_scanned":  4,
+                                                            "total_bytes":  178201,
+                                                            "findings_total":  7,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  2,
+                                                                                         "medium":  2,
+                                                                                         "low":  3,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-NATIVE-002":  1,
+                                                                                     "NREA-CFG-001":  1,
+                                                                                     "NREA-DOC-001":  1,
+                                                                                     "NREA-ASSET-001":  1,
+                                                                                     "NREA-INT-001":  1,
+                                                                                     "NREA-ARCH-001":  2
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  190204,
+                                                               "right_bytes":  178201,
+                                                               "bytes_delta":  -12003,
+                                                               "findings_resolved":  2,
+                                                               "findings_remaining":  7
+                                                           },
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-hardened-singlefile.json",
+                                                                "functional":  "functional-hardened-singlefile.txt",
+                                                                "benchmark":  "benchmark-hardened-singlefile.json",
+                                                                "compare":  "compare-hardened-singlefile.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           }
+                                       ],
+                          "skipped_variants":  [
+
+                                               ],
+                          "failure_messages":  [
+
+                                               ],
+                          "notes":  [
+
+                                    ]
+                      },
+                      {
+                          "name":  "native-audit",
+                          "fixture":  "fixtures/native-audit-demo/release",
+                          "reference_variant":  "baseline-win",
+                          "status":  "PASS",
+                          "skip_reason":  null,
+                          "expected_checks":  5,
+                          "findings_before_total":  2,
+                          "variants":  [
+                                           {
+                                               "name":  "baseline-win",
+                                               "role":  "baseline",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "\u003cartifact\u003e/native-audit-debug.exe --self-test",
+                                               "artifact_files":  1,
+                                               "artifact_bytes":  495104,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  5,
+                                                                  "expected_checks":  5,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     35,
+                                                                                     32,
+                                                                                     33,
+                                                                                     37,
+                                                                                     35,
+                                                                                     24,
+                                                                                     20,
+                                                                                     21,
+                                                                                     31,
+                                                                                     24
+                                                                                 ],
+                                                                  "min_ms":  20,
+                                                                  "median_ms":  32,
+                                                                  "max_ms":  37
+                                                              },
+                                               "memory_peak_kb":  3220,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  1,
+                                                            "files_scanned":  1,
+                                                            "total_bytes":  495104,
+                                                            "findings_total":  2,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  1,
+                                                                                         "medium":  0,
+                                                                                         "low":  1,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-NATIVE-002":  1,
+                                                                                     "NREA-INT-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-baseline-win.json",
+                                                                "functional":  "functional-baseline-win.txt",
+                                                                "benchmark":  "benchmark-baseline-win.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "protected-baseline-win",
+                                               "role":  "protected",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "\u003cartifact\u003e/native-audit-debug.exe --self-test",
+                                               "artifact_files":  1,
+                                               "artifact_bytes":  495104,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  5,
+                                                                  "expected_checks":  5,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     44,
+                                                                                     28,
+                                                                                     26,
+                                                                                     22,
+                                                                                     23,
+                                                                                     36,
+                                                                                     25,
+                                                                                     34,
+                                                                                     22,
+                                                                                     22
+                                                                                 ],
+                                                                  "min_ms":  22,
+                                                                  "median_ms":  26,
+                                                                  "max_ms":  44
+                                                              },
+                                               "memory_peak_kb":  3008,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  1,
+                                                            "files_scanned":  3,
+                                                            "total_bytes":  497031,
+                                                            "findings_total":  1,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  1,
+                                                                                         "medium":  0,
+                                                                                         "low":  0,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-NATIVE-002":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  495104,
+                                                               "right_bytes":  495104,
+                                                               "bytes_delta":  0,
+                                                               "findings_resolved":  0,
+                                                               "findings_remaining":  1
+                                                           },
+                                               "protect":  {
+                                                               "exit_code":  1,
+                                                               "files_copied":  1,
+                                                               "files_removed":  0,
+                                                               "files_archived":  0,
+                                                               "bytes_copied":  495104,
+                                                               "before_findings_total":  2,
+                                                               "after_findings_total":  1
+                                                           },
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-protected-baseline-win.json",
+                                                                "functional":  "functional-protected-baseline-win.txt",
+                                                                "benchmark":  "benchmark-protected-baseline-win.json",
+                                                                "verify":  "verify-protected-baseline-win.json",
+                                                                "compare":  "compare-protected-baseline-win.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "stripped-win",
+                                               "role":  "hardened-fixture",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "\u003cartifact\u003e/native-audit-stripped.exe --self-test",
+                                               "artifact_files":  1,
+                                               "artifact_bytes":  140800,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  5,
+                                                                  "expected_checks":  5,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     22,
+                                                                                     33,
+                                                                                     26,
+                                                                                     25,
+                                                                                     22,
+                                                                                     33,
+                                                                                     23,
+                                                                                     20,
+                                                                                     22,
+                                                                                     39
+                                                                                 ],
+                                                                  "min_ms":  20,
+                                                                  "median_ms":  25,
+                                                                  "max_ms":  39
+                                                              },
+                                               "memory_peak_kb":  3060,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  1,
+                                                            "total_bytes":  140800,
+                                                            "findings_total":  1,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  1,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-INT-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  495104,
+                                                               "right_bytes":  140800,
+                                                               "bytes_delta":  -354304,
+                                                               "findings_resolved":  1,
+                                                               "findings_remaining":  1
+                                                           },
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-stripped-win.json",
+                                                                "functional":  "functional-stripped-win.txt",
+                                                                "benchmark":  "benchmark-stripped-win.json",
+                                                                "compare":  "compare-stripped-win.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           }
+                                       ],
+                          "skipped_variants":  [
+
+                                               ],
+                          "failure_messages":  [
+
+                                               ],
+                          "notes":  [
+
+                                    ]
+                      },
+                      {
+                          "name":  "python",
+                          "fixture":  "fixtures/python-demo",
+                          "reference_variant":  "baseline",
+                          "status":  "PASS",
+                          "skip_reason":  null,
+                          "expected_checks":  10,
+                          "findings_before_total":  9,
+                          "variants":  [
+                                           {
+                                               "name":  "baseline",
+                                               "role":  "baseline",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "python \u003cartifact\u003e/app.py --self-test",
+                                               "artifact_files":  12,
+                                               "artifact_bytes":  7676,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  10,
+                                                                  "expected_checks":  10,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     122,
+                                                                                     95,
+                                                                                     107,
+                                                                                     181,
+                                                                                     181,
+                                                                                     158,
+                                                                                     169,
+                                                                                     142,
+                                                                                     96,
+                                                                                     99
+                                                                                 ],
+                                                                  "min_ms":  95,
+                                                                  "median_ms":  142,
+                                                                  "max_ms":  181
+                                                              },
+                                               "memory_peak_kb":  10692,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  1,
+                                                            "files_scanned":  12,
+                                                            "total_bytes":  7676,
+                                                            "findings_total":  9,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  7,
+                                                                                         "medium":  1,
+                                                                                         "low":  1,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-CFG-001":  3,
+                                                                                     "NREA-SEC-004":  1,
+                                                                                     "NREA-SRC-001":  3,
+                                                                                     "NREA-DOC-001":  1,
+                                                                                     "NREA-INT-001":  1
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-baseline.json",
+                                                                "functional":  "functional-baseline.txt",
+                                                                "benchmark":  "benchmark-baseline.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "protected",
+                                               "role":  "protected",
+                                               "status":  "PASS",
+                                               "adapter":  null,
+                                               "profile":  null,
+                                               "command_display":  "",
+                                               "artifact_files":  5,
+                                               "artifact_bytes":  3573,
+                                               "functional":  {
+                                                                  "measurement":  "NOT MEASURED",
+                                                                  "reason":  "nrea protect removed the .py runtime entry (app.py) as a source exposure; no runnable self-test remains in the staged output",
+                                                                  "self_test_exit_code":  null,
+                                                                  "self_test_checks":  null,
+                                                                  "expected_checks":  10,
+                                                                  "self_test_passed":  null,
+                                                                  "runs":  null,
+                                                                  "passed_runs":  null,
+                                                                  "failed_runs":  null,
+                                                                  "raw_run_ms":  [
+
+                                                                                 ],
+                                                                  "min_ms":  null,
+                                                                  "median_ms":  null,
+                                                                  "max_ms":  null
+                                                              },
+                                               "memory_peak_kb":  null,
+                                               "memory_measurement":  "NOT MEASURED",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  7,
+                                                            "total_bytes":  8976,
+                                                            "findings_total":  0,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  0,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+
+                                                                                 }
+                                                        },
+                                               "verify":  {
+                                                              "required":  true,
+                                                              "exit_code":  0,
+                                                              "ok":  true
+                                                          },
+                                               "compare":  {
+                                                               "exit_code":  0,
+                                                               "left_bytes":  7676,
+                                                               "right_bytes":  3573,
+                                                               "bytes_delta":  -4103,
+                                                               "findings_resolved":  8,
+                                                               "findings_remaining":  0
+                                                           },
+                                               "protect":  {
+                                                               "exit_code":  0,
+                                                               "files_copied":  5,
+                                                               "files_removed":  7,
+                                                               "files_archived":  0,
+                                                               "bytes_copied":  3573,
+                                                               "before_findings_total":  9,
+                                                               "after_findings_total":  0
+                                                           },
+                                               "harden":  null,
+                                               "evidence":  {
+                                                                "scan":  "scan-protected.json",
+                                                                "functional":  "functional-protected.txt",
+                                                                "benchmark":  "benchmark-protected.json",
+                                                                "verify":  "verify-protected.json",
+                                                                "compare":  "compare-protected.json"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           }
+                                       ],
+                          "skipped_variants":  [
+
+                                               ],
+                          "failure_messages":  [
+
+                                               ],
+                          "notes":  [
+
+                                    ]
+                      }
+                  ],
+    "dashboard":  "benchmarks/results/regression-benchmarks-dashboard.html",
+    "notes":  [
+                  "MEASURED values come from actual runs on this machine; wall-clock timings vary with machine load and are dominated by runtime startup (Node, Python, .NET) on these small fixtures.",
+                  "Peak memory is the maximum working-set/RSS sampled every 5 ms by nrea benchmark during the functional runs; spikes shorter than the sampling interval may be missed. Memory is NOT MEASURED when no command was provided.",
+                  "Functional checks and scan findings are deterministic; timing and memory are single-machine samples, not a speedup or penalty claim.",
+                  "nrea protect copies runtime files byte-identically and writes a manifest unless files are removed; js-terser/js-obfuscator variants rewrite app.js via nrea harden.",
+                  "The python protected tree has no runnable entry point because nrea protect removes .py source files (including app.py); its functional/runtime/memory result is NOT MEASURED rather than a pass.",
+                  "No paid LLM calls or network services are used by this suite."
+              ]
+}

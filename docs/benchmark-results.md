@@ -265,6 +265,23 @@ reconstructed in every run. This measures increased analysis cost under fixed bu
 guarantee that obfuscated logic cannot be reconstructed. Server-side isolation remains the real
 boundary.
 
+### Multi-model / route generalization research (MEASURED, single available route)
+
+`scripts/multi-model-research.ps1` queried `/v1/models` (62 IDs) and attempted explicit models
+(`glm-5p3-flash`, `minimax-m3p1-flash`, plus probes of `deepseek-v4p1-flash` and
+`firerouter/auto`); every explicit model call returned HTTP 403, so the key is restricted to
+`auto`. All 35 completed `auto` task calls routed to the observed model
+`deepseek-v4p1-flash-1214-ultrafast` (one call timed out without a model). 12 `auto`
+runs (2 per cell, max_tokens 16384, total reported cost **$0.48150577**): small baseline 3/3 ×2;
+small strong2 2/3 ×2 (F3 budget-exhausted); large baseline 4/4 ×2; large obfuscated 2/4 ×2
+(F1/F2 budget-exhausted); large strong2 0/4 strict ×2 (2/16 cases; wrong answers included lowercase
+currency codes / `same` vs `none`; F4 passed 2/4). Summarizer counts across 12 runs/42 tasks:
+`none=22, budget_exhausted=9, timeout=1, wrong_answer=4, provider_error=6`. **Cross-model
+generalization is NOT MEASURED**; raw `benchmarks/raw/multi-model-research/`, docs
+`docs/multi-model-research.md`. Also: Firecrawl deep research (`docs/research/firecrawl-deep-research.md`)
+records 2026 papers showing frontier LLM + decompiler MCP reconstruction up to 91.7% of obfuscated
+native programs (78.8% with virtualization), reinforcing that obfuscation is cost-raising only.
+
 ### WebAssembly (WAT-disassembly) functional reconstruction (MEASURED, Nexus Auto)
 
 `fixtures/js-protect-demo-wasm` compiles the same synthetic pricing/entitlement logic to a 393-byte

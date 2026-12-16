@@ -6,14 +6,14 @@
 #
 # Usage:
 #   bash scripts/verify-release.sh
-#   bash scripts/verify-release.sh --version v0.2.0
+#   bash scripts/verify-release.sh --version v0.3.0
 #   bash scripts/verify-release.sh --keep-downloads
 #   bash scripts/verify-release.sh --skip-smoke
 #
 # Exit codes: 0 all checks passed, 1 any check failed.
 set -u
 
-VERSION="v0.2.0"
+VERSION="v0.3.0"
 WORK_DIR=""
 KEEP_DOWNLOADS=0
 SKIP_SMOKE=0
@@ -22,7 +22,7 @@ REPO="dolev159/Nrea"
 usage() {
     cat <<'EOF'
 Usage: verify-release.sh [options]
-  --version <tag>     Release tag to verify (default: v0.2.0; use "latest" for latest)
+  --version <tag>     Release tag to verify (default: v0.3.0; use "latest" for latest)
   --work-dir <dir>    Empty/nonexistent directory for downloads (default: unique temp dir)
   --keep-downloads    Keep the work directory after verification
   --skip-smoke        Verify checksums only; skip Linux binary smoke checks
@@ -170,6 +170,7 @@ ROW_BYTES=()
 ROW_SHA=()
 ROW_SMOKE=()
 COMPUTED_LINES=()
+VERIFIED_BINARIES=()
 
 file_size() {
     wc -c < "$1" | tr -d '[:space:]'
@@ -215,6 +216,9 @@ for binary in "${BINARIES[@]}"; do
             FAILURES+=("Checksum file $binary.sha256 has unexpected format.")
         fi
     fi
+    if [ "$sha_status" = "MATCH" ]; then
+        VERIFIED_BINARIES+=("$binary")
+    fi
     ROW_ASSET+=("$binary")
     ROW_BYTES+=("$bytes")
     ROW_SHA+=("$sha_status")
@@ -246,6 +250,10 @@ if [ "$SKIP_SMOKE" -eq 1 ]; then
 elif [ "$UNAME_S" != "Linux" ]; then
     SMOKE_SUMMARY="SKIPPED (host is $UNAME_S, Linux binary cannot be executed here)"
     echo "Smoke checks skipped: host is $UNAME_S; only Linux smoke is supported by this script."
+elif [[ " ${VERIFIED_BINARIES[*]} " != *" nrea-linux-x86_64 "* ]]; then
+    SMOKE_SUMMARY="SKIPPED (checksum not verified)"
+    FAILURES+=("Linux smoke test refused: downloaded binary did not pass SHA-256 verification.")
+    echo "Smoke checks refused: checksum verification did not pass; binary was not executed."
 else
     linux_bin="$DOWNLOAD_DIR/nrea-linux-x86_64"
     chmod +x -- "$linux_bin" 2>/dev/null || true

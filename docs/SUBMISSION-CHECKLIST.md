@@ -57,13 +57,13 @@ with model option **Nexus Auto** (`nexus-fireworks/auto`).
         2026-12-16T15:53:39Z, annotated tag `9d77a1073ed098d30b212ba9949e3c975bc4c22d` → commit
         `0ea158ec71e8a2897fc2f492134d84897babd5b8`. Assets: the same three binaries + `.sha256`
         files. Release workflow run 49838076975: success.
-      - **v0.3.0** — **NOT VERIFIED / PENDING**. At the 2026-12-16 check time there is no remote
-        `v0.3.0` tag and `gh release view v0.3.0` returns "release not found"; GitHub API
-        `git/ref/tags/v0.3.0` returns 404. Candidate commit is `b574537` on `main` /
-        `feat/protection-cycle6`. Also note `Cargo.toml` workspace version is still `0.2.0` at
-        `b574537` (a binary built there reports `nrea 0.2.0`), so a version bump is needed before
-        tagging a 0.3.0 release. Leave this box unchecked until the tag, release assets and
-        checksums are verified live.
+      - **v0.3.0** — https://github.com/dolev159/Nrea/releases/tag/v0.3.0, tag commit `ce950a2`
+        (workspace version `0.3.0`), published 2026-12-16T16:07:29Z. Release workflow run
+        49841739667 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish);
+        `ci` 49841361603 and `secret-scan` 49841361630 green on `ce950a2`. Assets: the same three
+        binaries + `.sha256` files. Verified with `scripts/verify-release.ps1` and
+        `scripts/verify-release.sh` (hashes and smoke output in `docs/release-verification.md`);
+        Windows and Linux binaries report `nrea 0.3.0`.
 - [x] **CI evidence observed** (GitHub Actions):
       - `372e901` — `ci` run 49819818697: success (v0.1.0 line).
       - `0ea158e` — `ci` run 49837633535 success, `secret-scan` run 49837633465 success;
@@ -71,17 +71,19 @@ with model option **Nexus Auto** (`nexus-fireworks/auto`).
         `dogfood` run 49838077018 success, `release` run 49838076975 success.
       - `00ad85c` — `ci` run 49840341708 success, `secret-scan` run 49840341765 success,
         `dogfood` run 49840342075 success.
-      - `b574537` — `secret-scan` run 49840829524 success; `ci` run 49840829378 success
-        (completed 2026-12-16T16:05:04Z; `schemas-and-secrets` and `rust` jobs both success).
+      - `b574537` — `secret-scan` run 49840829524 success; `ci` run 49840829378 success.
+      - `ce950a2` (v0.3.0 tag commit) — `ci` run 49841361603 success, `secret-scan` run
+        49841361630 success, release workflow 49841739667 success.
+      - `18a1b5b` (cycle 6 merge) — `ci` 49843790358 success, `secret-scan` 49843790359 success,
+        `dogfood` 49843790353 success.
 - [x] **Secret scan on the working tree**: `python tools/secret_scan.py --all` (run before
       handoff; hooks also guard commits/pushes).
 
 ## Pending owner actions — NOT DONE
 
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
-      voiceover is prohibited. Script: `docs/demo-video-script.md` (note: the script still contains
-      stale lines about "no paid model calls were made" and "clean OS/VM install test is pending";
-      align those with `docs/benchmark-results.md` and `docs/release-candidate.md` before recording).
+      voiceover is prohibited. Script: `docs/demo-video-script.md` (updated to reflect measured
+      Nexus Auto LLM runs, honest limits, v0.3.0 release and server-side authority).
 - [ ] **Final project overview / submission write-up** — NOT DONE in HackerSquad. Draft material
       exists in `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval
       required before posting anywhere).
@@ -90,9 +92,11 @@ with model option **Nexus Auto** (`nexus-fireworks/auto`).
       from `docs/nexus-dashboard-note.md`. Submitted privately with the entry, not committed.
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
       final submission commit (the checked-in evidence was generated 2026-12-16 16:03 UTC).
-- [ ] **v0.3.0 tag / release verification (if releasing v0.3.0 before submission)** — NOT DONE:
-      bump version, tag from a green-CI commit, wait for the `release` workflow, verify live
-      release URL + assets + checksums, then update this checklist and `docs/release-candidate.md`.
+- [x] **v0.3.0 tag / release verification** — DONE: version bumped to `0.3.0` (`ce950a2`), CI green,
+      tag pushed, release workflow 49841739667 green, live assets + SHA-256 verified by
+      `scripts/verify-release.ps1`/`.sh` (Windows/Linux smoke `nrea 0.3.0`); documented in
+      `docs/release-candidate.md` and `docs/release-verification.md`. Cycle 6/7 changes remain
+      untagged on development branches pending a later release.
 - [ ] **HackerSquad submission** — NOT DONE. Submit before Mon Dec 21, 2026, 07:59 UTC with the
       public repo, demo video, track Indie, coding agent OpenCode + Nexus Auto, AI disclosure and
       private Nexus proof.

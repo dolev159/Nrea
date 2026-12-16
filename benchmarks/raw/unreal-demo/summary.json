@@ -1,4 +1,4 @@
-﻿{
+{
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic Unreal Engine style fixture; adapter is experimental; no real Unreal project, editor or runtime was tested.",

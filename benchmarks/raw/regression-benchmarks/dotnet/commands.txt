@@ -1,0 +1,9 @@
+nrea scan fixtures/dotnet-demo/artifacts/release --json scan-baseline.json
+fixtures/dotnet-demo/artifacts/release/Nrea.Demo.exe --self-test
+nrea benchmark fixtures/dotnet-demo/artifacts/release --command "<artifact>/Nrea.Demo.exe --self-test" --runs 10 --json benchmark-baseline.json
+nrea protect fixtures/dotnet-demo/artifacts/release --output <WORK>/dotnet-protected --json protect.json
+nrea verify <WORK>/dotnet-protected --json verify-protected.json
+nrea compare fixtures/dotnet-demo/artifacts/release <WORK>/dotnet-protected --json compare-protected.json
+nrea scan fixtures/dotnet-demo/artifacts/hardened-singlefile --json scan-hardened-singlefile.json
+fixtures/dotnet-demo/artifacts/hardened-singlefile/Nrea.Demo.exe --self-test
+nrea benchmark fixtures/dotnet-demo/artifacts/hardened-singlefile --command "<artifact>/Nrea.Demo.exe --self-test" --runs 10 --json benchmark-hardened-singlefile.json

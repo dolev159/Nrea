@@ -245,7 +245,17 @@ else
   run_node_test "node test: fixtures/android-demo/test-fixture.mjs" "fixtures/android-demo/test-fixture.mjs"
   run_node_test "node test: integrations/python/scan-python.test.mjs" "integrations/python/scan-python.test.mjs"
   run_node_test "node test: integrations/ios/scan-ipa.test.mjs" "integrations/ios/scan-ipa.test.mjs"
+  run_node_test "node test: fixtures/ios-demo/test-fixture.mjs" "fixtures/ios-demo/test-fixture.mjs"
   run_node_test "node test: integrations/web/scan-web.test.mjs" "integrations/web/scan-web.test.mjs"
+  run_node_test "node test: integrations/architecture/scan-architecture.test.mjs" "integrations/architecture/scan-architecture.test.mjs"
+
+  for self_test in fixtures/web-demo/fixture-self-test.mjs fixtures/architecture-demo/fixture-self-test.mjs; do
+    if [ -f "$self_test" ]; then
+      run_step "node test: $self_test" node "$self_test"
+    else
+      record_skip "node test: $self_test" "missing $self_test (optional)"
+    fi
+  done
 
   for variant in release baseline; do
     if [ ! -f fixtures/js-protect-demo-wasm/test.js ] || [ ! -f "fixtures/js-protect-demo-wasm/$variant/loader.js" ]; then
@@ -267,7 +277,7 @@ fi
 # ------------------------------------------------------------------
 echo
 echo "=== End-to-end suites (optional, opt-in) ==="
-E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1"
+E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1 scripts/architecture-e2e.ps1 scripts/native-audit-e2e.ps1 scripts/macho-audit-e2e.ps1"
 if [ "$RUN_E2E" -ne 1 ]; then
   record_skip "e2e suites" "not run by default; pass --run-e2e to run sequentially: $E2E_SCRIPTS"
 else

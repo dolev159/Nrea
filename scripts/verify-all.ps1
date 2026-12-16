@@ -393,7 +393,11 @@ try {
             @{ Name = 'node test: fixtures/android-demo/test-fixture.mjs'; Args = @('--test', 'fixtures/android-demo/test-fixture.mjs') },
             @{ Name = 'node test: integrations/python/scan-python.test.mjs'; Args = @('--test', 'integrations/python/scan-python.test.mjs') },
             @{ Name = 'node test: integrations/ios/scan-ipa.test.mjs'; Args = @('--test', 'integrations/ios/scan-ipa.test.mjs') },
-            @{ Name = 'node test: integrations/web/scan-web.test.mjs'; Args = @('--test', 'integrations/web/scan-web.test.mjs') }
+            @{ Name = 'node test: fixtures/ios-demo/test-fixture.mjs'; Args = @('--test', 'fixtures/ios-demo/test-fixture.mjs') },
+            @{ Name = 'node test: integrations/web/scan-web.test.mjs'; Args = @('--test', 'integrations/web/scan-web.test.mjs') },
+            @{ Name = 'node test: integrations/architecture/scan-architecture.test.mjs'; Args = @('--test', 'integrations/architecture/scan-architecture.test.mjs') },
+            @{ Name = 'node test: fixtures/web-demo/fixture-self-test.mjs'; Args = @('fixtures/web-demo/fixture-self-test.mjs') },
+            @{ Name = 'node test: fixtures/architecture-demo/fixture-self-test.mjs'; Args = @('fixtures/architecture-demo/fixture-self-test.mjs') }
         )
         foreach ($nt in $nodeTests) {
             $rel = $nt.Args[1]
@@ -443,7 +447,10 @@ try {
         'scripts/godot-e2e.ps1',
         'scripts/server-isolation-e2e.ps1',
         'scripts/ios-e2e.ps1',
-        'scripts/web-e2e.ps1'
+        'scripts/web-e2e.ps1',
+        'scripts/architecture-e2e.ps1',
+        'scripts/native-audit-e2e.ps1',
+        'scripts/macho-audit-e2e.ps1'
     )
     if (-not $RunE2E) {
         Add-Skip 'e2e suites' ('not run by default; pass -RunE2E to run sequentially: ' + ($e2eScripts -join ', '))

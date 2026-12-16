@@ -1,0 +1,12 @@
+nrea scan fixtures/js-protect-demo/release --json scan-baseline.json
+node fixtures/js-protect-demo/test.js fixtures/js-protect-demo/release/app.js
+nrea benchmark fixtures/js-protect-demo/release --command "node fixtures/js-protect-demo/test.js <artifact>/app.js" --runs 10 --json benchmark-baseline.json
+nrea protect fixtures/js-protect-demo/release --output <WORK>/js-small-protected --json protect.json
+nrea verify <WORK>/js-small-protected --json verify-protected.json
+nrea compare fixtures/js-protect-demo/release <WORK>/js-small-protected --json compare-protected.json
+nrea harden fixtures/js-protect-demo/release --output <WORK>/js-small-terser --adapter js-terser --target app.js --tool-dir tools/js-hardening --json harden-terser.json
+nrea verify <WORK>/js-small-terser --json verify-terser.json
+nrea compare fixtures/js-protect-demo/release <WORK>/js-small-terser --json compare-terser.json
+nrea harden fixtures/js-protect-demo/release --output <WORK>/js-small-obfuscated --adapter js-obfuscator --target app.js --tool-dir tools/js-hardening --json harden-obfuscated.json
+nrea verify <WORK>/js-small-obfuscated --json verify-obfuscated.json
+nrea compare fixtures/js-protect-demo/release <WORK>/js-small-obfuscated --json compare-obfuscated.json

@@ -1,0 +1,9 @@
+nrea scan fixtures/js-protect-demo-large/release --json scan-baseline.json
+node fixtures/js-protect-demo-large/test.js fixtures/js-protect-demo-large/release/app.js
+nrea benchmark fixtures/js-protect-demo-large/release --command "node fixtures/js-protect-demo-large/test.js <artifact>/app.js" --runs 10 --json benchmark-baseline.json
+nrea protect fixtures/js-protect-demo-large/release --output <WORK>/js-large-protected --json protect.json
+nrea verify <WORK>/js-large-protected --json verify-protected.json
+nrea compare fixtures/js-protect-demo-large/release <WORK>/js-large-protected --json compare-protected.json
+nrea harden fixtures/js-protect-demo-large/release --output <WORK>/js-large-terser --adapter js-terser --target app.js --tool-dir tools/js-hardening --json harden-terser.json
+nrea verify <WORK>/js-large-terser --json verify-terser.json
+nrea compare fixtures/js-protect-demo-large/release <WORK>/js-large-terser --json compare-terser.json

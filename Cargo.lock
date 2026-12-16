@@ -561,6 +561,7 @@ dependencies = [
  "nrea-core",
  "nrea-harden",
  "nrea-integrity",
+ "nrea-plan",
  "nrea-protect",
  "nrea-report",
  "nrea-scan",
@@ -598,6 +599,17 @@ dependencies = [
  "hex",
  "nrea-core",
  "rand_core 0.6.4",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "nrea-plan"
+version = "0.3.0"
+dependencies = [
+ "hex",
+ "nrea-core",
  "serde",
  "serde_json",
  "sha2",

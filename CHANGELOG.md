@@ -3,9 +3,34 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [0.3.0] — 2026-12-16 (released)
+## [0.4.0] — unreleased (cycle 7 development branch)
 
-### Added — protection cycle 6 (unreleased branch `feat/protection-cycle6`)
+### Added — protection cycle 7
+- Mach-O metadata auditing: bounded thin/fat 32/64-bit Mach-O parser with debug sections
+  (`NREA-NATIVE-001`), symbol table (`NREA-NATIVE-005`), fail-closed bounds; 21 native unit tests,
+  9 native_audit integration tests, synthetic fixtures (`fixtures/macho-audit-demo/`), e2e evidence
+  and `docs/native-auditing.md` update.
+- Policy protection planner (`nrea plan`): new `nrea-plan` crate, CLI command with JSON/Markdown
+  output, platform detection, rule-to-action mapping, deterministic plan schema
+  (`schemas/plan.schema.json`), 14 unit + 5 CLI tests, `docs/protection-planner.md`.
+- Secure Architecture analyzer adapter (`integrations/architecture/scan-architecture.mjs`):
+  multi-language client-side pricing/licensing/secret/gating heuristics and server-authority
+  evidence; 13 adapter tests + 9 fixture checks, `docs/architecture-assessment.md`.
+- Regression benchmark suite (`scripts/regression-benchmarks.ps1`): 6 scenarios/18 variants/170
+  functional runs, peak memory + timing evidence, dashboard and `docs/regression-benchmarks.md`.
+- Multi-model AI Shield research (`scripts/multi-model-research.ps1`, `docs/multi-model-research.md`):
+  12 `auto` runs (35 completed task calls, reported cost $0.48150577); explicit model IDs returned
+  HTTP 403 (key restricted to `auto`), so cross-model generalization is NOT MEASURED.
+- Firecrawl deep research (`docs/research/firecrawl-deep-research.md`): verified 2026 LLM
+  reverse-engineering papers (frontier LLM + decompiler MCP up to 91.7% functional reconstruction;
+  virtualization 78.8%), competitor notes (Obfuz/BitMono/DexGuard/iXGuard/BLA), platform gaps
+  (Electron fuses, Android DEX debug info, Unreal IoStore) and prioritized next steps.
+- Security review round 7 (`docs/security-review-round7.md`) and fixes: verify-release refuses to
+  execute binaries before checksum verification, native debug-size overflow fixed, linear scanners
+  for Android/iOS/Web manifest/plist/HTML/comment parsing, defensive provider response parsing in
+  AI harness, docs/QA coverage/BOM normalization.
+
+### Added — protection cycle 6
 - Native PE/ELF metadata auditing (Supported): built-in bounded parser for PE debug sections/CodeView
   PDB references (basename only)/COFF symbols and ELF `.debug*`/`.symtab`/`.gnu_debuglink`, fail-closed
   corrupt/unsupported; 15 unit + 5 integration tests; real MSVC/GCC fixtures baseline 5 native
@@ -34,6 +59,8 @@ SemVer once 1.0 ships.
 - AI Shield failure classification: `finish_reason`/`failure_class`/token usage/`failure_summary` in
   `scripts/run-ai-benchmark.py` (27 tests) and deterministic raw-run summarizer
   `scripts/summarize-ai-runs.py` (4 tests); methodology docs updated.
+
+## [0.3.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 5
 - Unreal Engine release auditing (Experimental): directory + bounded `.pak` layouts 8A/8B/9/10/11,

@@ -541,10 +541,21 @@ def call_openai_compatible(base_url, api_key, model, system, user, max_tokens):
         ],
     }
     data = post_json(url, headers, payload)
-    choice = data["choices"][0]
-    text = choice["message"]["content"] or ""
+    if not isinstance(data, dict):
+        raise ValueError("provider response is not a JSON object")
+    choices = data.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        raise ValueError("provider response has no valid choices")
+    choice = choices[0]
+    message = choice.get("message")
+    if not isinstance(message, dict):
+        message = {}
+    text = message.get("content") or ""
+    if not isinstance(text, str):
+        text = str(text)
     finish_reason = choice.get("finish_reason")
-    usage = dict(data.get("usage", {}))
+    raw_usage = data.get("usage")
+    usage = dict(raw_usage) if isinstance(raw_usage, dict) else {}
     usage["response_model"] = data.get("model")
     details = usage.get("completion_tokens_details")
     reasoning_tokens = details.get("reasoning_tokens") if isinstance(details, dict) else None

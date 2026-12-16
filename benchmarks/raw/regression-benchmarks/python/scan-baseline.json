@@ -1,0 +1,292 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.3.0"
+  },
+  "generated_utc": "2026-12-16T16:23:25Z",
+  "root_label": "python-release",
+  "profile": "standard",
+  "policy_name": "nrea-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 12,
+  "directories_scanned": 7,
+  "total_bytes": 7676,
+  "findings": [
+    {
+      "id": "NREA-CFG-001:.env",
+      "rule_id": "NREA-CFG-001",
+      "title": "Development configuration shipped in release artifact",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": ".env",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration file present (65-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
+    },
+    {
+      "id": "NREA-SEC-004:.env",
+      "rule_id": "NREA-SEC-004",
+      "title": "Possible secret assignment in release file",
+      "severity": "high",
+      "category": "secret-exposure",
+      "path": ".env",
+      "origin": "builtin-scanner",
+      "evidence": "Pattern matched in file content: [redacted 42 chars]",
+      "remediation": "Do not ship credentials or secret-like values. Move them server-side and use environment injection at runtime."
+    },
+    {
+      "id": "NREA-SRC-001:app.py",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "app.py",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1838-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-CFG-001:config/dev.json",
+      "rule_id": "NREA-CFG-001",
+      "title": "Development configuration shipped in release artifact",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "config/dev.json",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration file present (262-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
+    },
+    {
+      "id": "NREA-CFG-001:config/local.env",
+      "rule_id": "NREA-CFG-001",
+      "title": "Development configuration shipped in release artifact",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "config/local.env",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration file present (220-byte). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Ship only production configuration with no secrets; remove development config files from the release staging output."
+    },
+    {
+      "id": "NREA-SRC-001:src/pricing_engine.py",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "src/pricing_engine.py",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (970-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:tests/test_pricing.py",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "tests/test_pricing.py",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (272-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-DOC-001:docs/design-notes.md",
+      "rule_id": "NREA-DOC-001",
+      "title": "Internal design or developer notes shipped in release artifact",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "docs/design-notes.md",
+      "origin": "builtin-scanner",
+      "evidence": "Internal document present (476-byte); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Keep internal notes in the private repository; remove them from the release staging output."
+    },
+    {
+      "id": "NREA-INT-001:.",
+      "rule_id": "NREA-INT-001",
+      "title": "No NREA integrity manifest found in release root",
+      "severity": "low",
+      "category": "integrity-missing",
+      "path": ".",
+      "origin": "builtin-scanner",
+      "evidence": "nrea-manifest.json was not found at the release root.",
+      "remediation": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 7,
+    "medium": 1,
+    "low": 1,
+    "info": 0,
+    "total": 9
+  },
+  "assets": [
+    {
+      "path": ".env",
+      "sensitivity": "unknown",
+      "size": 65,
+      "sha256": "e94d4bb9c5cb9dcc8ef3bd0d101902ab8bc593d25510d5b94e4900f51409aca3",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "__pycache__/pricing_engine.cpython-312.pyc",
+      "sensitivity": "unknown",
+      "size": 1610,
+      "sha256": "a25e298845f9e1485c7b1525411574c8ed58469f7089dda26c2a624b9870c3e0",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "app.py",
+      "sensitivity": "unknown",
+      "size": 1838,
+      "sha256": "f0abda204f2d72e809b6848c3ce86dce661d2fe89e6f2709517591ac47540b86",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "config/dev.json",
+      "sensitivity": "unknown",
+      "size": 262,
+      "sha256": "f39f909415c934aa953517005421fce2689c3071c8c8a253f63c9f84164e417a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "config/local.env",
+      "sensitivity": "unknown",
+      "size": 220,
+      "sha256": "bb084f35905622cb69897538bdb1b89b0c5241f943cb8f62a3ff7b572ba1dfe1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "config/prod.json",
+      "sensitivity": "unknown",
+      "size": 73,
+      "sha256": "7ee351079ea73f5262e09160c7265b1622a2eae2b79637cc23242463fc8949ce",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "docs/design-notes.md",
+      "sensitivity": "public",
+      "size": 476,
+      "sha256": "f687d9e5a08bd828e3851e257f98d6362e8d82f7349981f17bc93827b69a0a47",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "pricing_demo.egg-info/PKG-INFO",
+      "sensitivity": "unknown",
+      "size": 121,
+      "sha256": "14f1a3a5375ab46a2fb1355602f3bd3737340b0a8c6df71bd85a30b62a2a4872",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "pricing_engine.pyc",
+      "sensitivity": "unknown",
+      "size": 1621,
+      "sha256": "712459c5003317745d1a64a0e5cd78460e0478ae34dbb60c9cc5e9bc06909a34",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "pyproject.toml",
+      "sensitivity": "unknown",
+      "size": 148,
+      "sha256": "414de68c583b5fc02d0bce3a8aa5f625eca9fdc82b6cf91939c07e2a3d3fa768",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "src/pricing_engine.py",
+      "sensitivity": "unknown",
+      "size": 970,
+      "sha256": "19481dddb0499c9d33e6ba3f8df2175a3913671892b018eb8cd6133972a85cd9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "tests/test_pricing.py",
+      "sensitivity": "unknown",
+      "size": 272,
+      "sha256": "5202138126bcbfc9940937179264bf7bd43a8d112b71fe0329d9fb2352cca3f0",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 12 files (7676 bytes) with 9 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 12 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "No .jar/.war archives present; entry-level Java archive inspection did not run for this release."
+    },
+    {
+      "id": "godot-pck-auditing",
+      "name": "Godot PCK archive auditing",
+      "status": "supported",
+      "detail": "No .pck archives present; Godot PCK entry-level inspection did not run for this release."
+    },
+    {
+      "id": "native-binary-metadata",
+      "name": "Native binary (PE/ELF/Mach-O) metadata auditing",
+      "status": "supported",
+      "detail": "No native PE/ELF/Mach-O binaries with recognized extensions (.exe/.dll/.sys/.so/.elf/.out/.dylib/.macho/.bundle/.o) present; bounded PE/ELF/Mach-O metadata inspection did not run for this release."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+    "Godot PCK (.pck) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4096 byte entry paths, 4 MiB per entry, 32 MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files.",
+    "Native binary (PE/ELF) auditing is read-only and bounded (max 256 MiB file, max 96 PE sections, max 4096 ELF sections, max 4 MiB ELF section-name table, 64 PE debug-directory entries, 4096 byte CodeView/debuglink path reads); Mach-O metadata auditing is read-only and bounded (max 4096 load commands, max 4096 sections, max 4 MiB load-command bytes, max 32 fat slices). It inspects headers, section tables, PE debug-directory CodeView records, ELF .symtab/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, and does not detect packers or obfuscators. Extensionless native executables are not classified. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries produce no native findings but remain executable and analyzable; rebuild releases without debug info (see docs/native-hardening.md and docs/native-auditing.md)."
+  ]
+}

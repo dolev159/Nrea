@@ -1,0 +1,208 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "generated_utc":  "2026-12-16T16:23:18Z",
+    "fixture":  "fixtures/macho-audit-demo",
+    "nrea_version":  "nrea 0.3.0",
+    "toolchain":  {
+                      "builder":  "fixtures/macho-audit-demo/build.py",
+                      "python":  "3.12.10",
+                      "external_compiler":  null,
+                      "note":  "Deterministic synthetic bytes only; no macOS/Xcode toolchain or real Mach-O binary involved."
+                  },
+    "variants":  {
+                     "baseline":  {
+                                      "path":  "fixtures/macho-audit-demo/release/baseline",
+                                      "scan_exit_code":  0,
+                                      "files_scanned":  4,
+                                      "total_bytes":  10656,
+                                      "completeness_complete":  true,
+                                      "findings_total":  8,
+                                      "findings_summary":  {
+                                                               "critical":  0,
+                                                               "high":  0,
+                                                               "medium":  7,
+                                                               "low":  1,
+                                                               "info":  0,
+                                                               "total":  8
+                                                           },
+                                      "findings_by_rule":  {
+                                                               "NREA-NATIVE-001":  3,
+                                                               "NREA-NATIVE-005":  4,
+                                                               "NREA-INT-001":  1
+                                                           },
+                                      "native_findings":  [
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-001",
+                                                                  "severity":  "medium",
+                                                                  "path":  "macho/native-audit-debug.dylib",
+                                                                  "evidence":  "Mach-O image contains 1 debug section(s) (64 bytes total): __debug_info."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-005",
+                                                                  "severity":  "medium",
+                                                                  "path":  "macho/native-audit-debug.dylib",
+                                                                  "evidence":  "Mach-O LC_SYMTAB declares 1 symbol(s) (16 bytes at 16 bytes per entry) and a 16-byte string table; symbol names are not read."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-001",
+                                                                  "severity":  "medium",
+                                                                  "path":  "macho/native-audit-debug.macho",
+                                                                  "evidence":  "Mach-O image contains 3 debug section(s) (224 bytes total): __debug_info, __debug_line, __debug_abbrev."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-005",
+                                                                  "severity":  "medium",
+                                                                  "path":  "macho/native-audit-debug.macho",
+                                                                  "evidence":  "Mach-O LC_SYMTAB declares 3 symbol(s) (48 bytes at 16 bytes per entry) and a 48-byte string table; symbol names are not read."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-001",
+                                                                  "severity":  "medium",
+                                                                  "path":  "macho/native-audit-fat.macho",
+                                                                  "evidence":  "Mach-O universal binary (2 slice(s)) contains 1 debug section(s) (96 bytes total): __debug_info."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-005",
+                                                                  "severity":  "medium",
+                                                                  "path":  "macho/native-audit-fat.macho",
+                                                                  "evidence":  "Mach-O LC_SYMTAB declares 2 symbol(s) (32 bytes at 16 bytes per entry) and a 24-byte string table; symbol names are not read."
+                                                              },
+                                                              {
+                                                                  "rule_id":  "NREA-NATIVE-005",
+                                                                  "severity":  "medium",
+                                                                  "path":  "macho/native-audit-symbols.macho",
+                                                                  "evidence":  "Mach-O LC_SYMTAB declares 2 symbol(s) (32 bytes at 16 bytes per entry) and a 32-byte string table; symbol names are not read."
+                                                              }
+                                                          ],
+                                      "native_capability":  {
+                                                                "detail":  "Inspected 4 native binary/binaries (0 PE, 0 ELF, 4 Mach-O; 0 could not be inspected) with 7 native metadata finding(s). Headers, section tables, load commands, and debug-directory metadata only; binaries are not rewritten.",
+                                                                "status":  "supported"
+                                                            },
+                                      "protected_scan_findings_total":  7,
+                                      "protected_native_findings_count":  7,
+                                      "protect_exit_code":  0,
+                                      "verify_exit_code":  0,
+                                      "verify_ok":  true,
+                                      "scan_protected_exit_code":  0
+                                  },
+                     "stripped":  {
+                                      "path":  "fixtures/macho-audit-demo/release/stripped",
+                                      "scan_exit_code":  0,
+                                      "files_scanned":  2,
+                                      "total_bytes":  784,
+                                      "completeness_complete":  true,
+                                      "findings_total":  1,
+                                      "findings_summary":  {
+                                                               "critical":  0,
+                                                               "high":  0,
+                                                               "medium":  0,
+                                                               "low":  1,
+                                                               "info":  0,
+                                                               "total":  1
+                                                           },
+                                      "findings_by_rule":  {
+                                                               "NREA-INT-001":  1
+                                                           },
+                                      "native_findings":  [
+
+                                                          ],
+                                      "native_capability":  {
+                                                                "detail":  "Inspected 2 native binary/binaries (0 PE, 0 ELF, 2 Mach-O; 0 could not be inspected) with 0 native metadata finding(s). Headers, section tables, load commands, and debug-directory metadata only; binaries are not rewritten.",
+                                                                "status":  "supported"
+                                                            },
+                                      "protected_scan_findings_total":  0,
+                                      "protected_native_findings_count":  0,
+                                      "protect_exit_code":  0,
+                                      "verify_exit_code":  0,
+                                      "verify_ok":  true,
+                                      "scan_protected_exit_code":  0
+                                  },
+                     "synthetic":  {
+                                       "path":  "fixtures/macho-audit-demo/release/synthetic",
+                                       "scan_exit_code":  0,
+                                       "files_scanned":  2,
+                                       "total_bytes":  988,
+                                       "completeness_complete":  true,
+                                       "findings_total":  4,
+                                       "findings_summary":  {
+                                                                "critical":  0,
+                                                                "high":  0,
+                                                                "medium":  3,
+                                                                "low":  1,
+                                                                "info":  0,
+                                                                "total":  4
+                                                            },
+                                       "findings_by_rule":  {
+                                                                "NREA-NATIVE-001":  2,
+                                                                "NREA-NATIVE-005":  1,
+                                                                "NREA-INT-001":  1
+                                                            },
+                                       "native_findings":  [
+                                                               {
+                                                                   "rule_id":  "NREA-NATIVE-001",
+                                                                   "severity":  "medium",
+                                                                   "path":  "native-audit-bundle.bundle",
+                                                                   "evidence":  "Mach-O image contains 1 debug section(s) (24 bytes total): __debug_line."
+                                                               },
+                                                               {
+                                                                   "rule_id":  "NREA-NATIVE-001",
+                                                                   "severity":  "medium",
+                                                                   "path":  "native-audit-object.o",
+                                                                   "evidence":  "Mach-O image contains 2 debug section(s) (60 bytes total): __debug_info, __debug_line."
+                                                               },
+                                                               {
+                                                                   "rule_id":  "NREA-NATIVE-005",
+                                                                   "severity":  "medium",
+                                                                   "path":  "native-audit-object.o",
+                                                                   "evidence":  "Mach-O LC_SYMTAB declares 4 symbol(s) (48 bytes at 12 bytes per entry) and a 64-byte string table; symbol names are not read."
+                                                               }
+                                                           ],
+                                       "native_capability":  {
+                                                                 "detail":  "Inspected 2 native binary/binaries (0 PE, 0 ELF, 2 Mach-O; 0 could not be inspected) with 3 native metadata finding(s). Headers, section tables, load commands, and debug-directory metadata only; binaries are not rewritten.",
+                                                                 "status":  "supported"
+                                                             }
+                                   }
+                 },
+    "compare":  {
+                    "exit_code":  0,
+                    "left_files":  4,
+                    "right_files":  2,
+                    "left_bytes":  10656,
+                    "right_bytes":  784,
+                    "bytes_delta":  -9872,
+                    "findings_resolved":  7,
+                    "findings_remaining":  1
+                },
+    "baseline_outputs":  [
+                             {
+                                 "path":  "fixtures/macho-audit-demo/release/baseline/macho/native-audit-debug.dylib",
+                                 "bytes":  544,
+                                 "sha256":  "2ffcae0760abdee170e125d30fc79c1e02e8772d7dcef9de89773e5ab459ff69"
+                             },
+                             {
+                                 "path":  "fixtures/macho-audit-demo/release/baseline/macho/native-audit-debug.macho",
+                                 "bytes":  960,
+                                 "sha256":  "d227ad3caf0d8df2dfa14cef8b2712ce980879acb272267775f29f7ed151b01e"
+                             },
+                             {
+                                 "path":  "fixtures/macho-audit-demo/release/baseline/macho/native-audit-fat.macho",
+                                 "bytes":  8656,
+                                 "sha256":  "6477a94b6ddcdac28bd74b64be1088fc48e28c46745580633500c509badd9a70"
+                             },
+                             {
+                                 "path":  "fixtures/macho-audit-demo/release/baseline/macho/native-audit-symbols.macho",
+                                 "bytes":  496,
+                                 "sha256":  "9b96bc1467789f7366dd7c55abc31de0fbf589d9c8d7f2690920cba23fd37b05"
+                             }
+                         ],
+    "dashboard":  "benchmarks/results/macho-audit-demo-dashboard.html",
+    "notes":  [
+                  "MEASURED on committed deterministic synthetic Mach-O fixtures; sizes and hashes are from build-info.json.",
+                  "Fixtures are synthetic parser artifacts only (Mach-O 64-bit LE, Mach-O 32-bit BE, and fat/universal); they are not executed and no real macOS/iOS Mach-O binary or Xcode toolchain was involved.",
+                  "Mach-O findings are Medium (NREA-NATIVE-001 debug sections, NREA-NATIVE-005 LC_SYMTAB), so the default High scan/protect gate returns exit 0 while findings remain reported.",
+                  "nrea protect stages Mach-O binaries byte-identically and writes a manifest; it does not rewrite native code, so NREA-NATIVE-* findings remain in the protected baseline scan.",
+                  "Stripped Mach-O binaries produce zero native findings; stripping removes metadata/symbols, not executable code or runtime strings.",
+                  "LC_UUID and LC_CODE_SIGNATURE are recorded as info-only metadata and do not produce findings; signatures are not verified."
+              ]
+}
