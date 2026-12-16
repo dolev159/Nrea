@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.8.0"
+  },
+  "generated_utc": "2026-12-16T21:09:02Z",
+  "artifact_label": "unity-assetbundle-fixture",
+  "artifact_files": 8,
+  "artifact_bytes": 18506,
+  "artifact_sha256": "a9457231d0a277920ead19b6931969d3a8c203e2a9f0a5d858db5db0349bfebd",
+  "functional": {
+    "command": "node scan-unityfs.mjs unity-assetbundle-fixture --json bench-report-fixture-release.json --fail-on none",
+    "runs": 10,
+    "passed": 10,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      85,
+      86,
+      92,
+      89,
+      84,
+      85,
+      86,
+      85,
+      84,
+      88
+    ],
+    "min_ms": 84,
+    "median_ms": 86,
+    "max_ms": 92,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 84.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 55492,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

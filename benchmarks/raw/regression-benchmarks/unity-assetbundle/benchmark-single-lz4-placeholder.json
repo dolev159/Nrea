@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.8.0"
+  },
+  "generated_utc": "2026-12-16T21:09:04Z",
+  "artifact_label": "unity-assetbundle-single-lz4-placeholder",
+  "artifact_files": 1,
+  "artifact_bytes": 214,
+  "artifact_sha256": "98f0d94d22303e66776557db68d03a924f39b2b7aaf60b9618fadcc67e3417ec",
+  "functional": {
+    "command": "node scan-unityfs.mjs lz4-compressed-info.bundle --json bench-report-single-lz4-placeholder.json --fail-on none",
+    "runs": 10,
+    "passed": 10,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      75,
+      77,
+      75,
+      76,
+      79,
+      83,
+      76,
+      76,
+      75,
+      82
+    ],
+    "min_ms": 75,
+    "median_ms": 76,
+    "max_ms": 83,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 75.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 53684,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

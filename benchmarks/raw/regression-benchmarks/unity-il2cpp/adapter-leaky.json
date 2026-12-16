@@ -4,7 +4,7 @@
     "name": "nrea-unity-il2cpp-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T19:49:37Z",
+  "generated_utc": "2026-12-16T21:08:59Z",
   "experimental": true,
   "root_label": "unity-il2cpp-leaky",
   "target_kind": "release-directory",

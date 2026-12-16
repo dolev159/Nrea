@@ -4,7 +4,7 @@
     "name": "nrea-web-release-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T19:49:39Z",
+  "generated_utc": "2026-12-16T21:09:04Z",
   "experimental": true,
   "root_label": "web-release-fixture",
   "target_kind": "release-directory",

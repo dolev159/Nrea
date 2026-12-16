@@ -2,20 +2,20 @@
     "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each python scripts/summarize-ai-runs.py subprocess (includes interpreter startup)",
     "runs":  10,
     "raw_run_ms":  [
-                       214,
-                       226,
-                       218,
-                       220,
-                       219,
-                       237,
-                       209,
-                       214,
-                       210,
-                       209
+                       269,
+                       271,
+                       238,
+                       238,
+                       238,
+                       251,
+                       241,
+                       235,
+                       230,
+                       229
                    ],
-    "min_ms":  209,
-    "median_ms":  218,
-    "max_ms":  237,
+    "min_ms":  229,
+    "median_ms":  238,
+    "max_ms":  271,
     "passed_exit_code_runs":  10,
     "checks":  [
                    {

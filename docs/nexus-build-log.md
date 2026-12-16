@@ -301,6 +301,16 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   inline-code stripping + slug input cap; hardcoded commit counts removed from SUBMISSION/
   leaderboard in favor of evidence snapshot; docs/testing and docs/index updated).
 
+### 2026-12-16 - Protection R&D cycle 20 (branch feat/protection-cycle20)
+- `unity-assetbundle` adapter-scan scenario added to `scripts/regression-benchmarks.ps1`
+  (`fixture-release`, `single-uncompressed`, `single-lz4-placeholder`); full suite raw
+  evidence/dashboard regenerated: 16 scenarios / 44 variants / 405 measured functional runs
+  passed (43 measured + 1 NOT MEASURED `python/protected`); new variants 6/6 checks and 10/10
+  runs each (findings 7 / 1 medium / 1 info).
+- Security review round 18 (`docs/security-review-round18.md`): no High/Medium; R18-1..R18-3 Low
+  fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
+  conflict enforced with tests, bounded Markdown link text normalization in slugify).
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

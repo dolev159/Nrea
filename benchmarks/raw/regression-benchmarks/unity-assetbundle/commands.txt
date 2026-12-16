@@ -1,0 +1,7 @@
+node --test fixtures/unity-demo/assetbundles/test-fixture.mjs  # run in temp copy with LF-normalized .mjs files (bundles byte-exact)
+node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-fixture --json adapter-fixture-release.json --fail-on high
+nrea benchmark <WORK>/unity-assetbundle-fixture --command "node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-fixture --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-fixture-release.json
+node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-uncompressed/pricing-uncompressed.bundle --json adapter-single-uncompressed.json --fail-on high
+nrea benchmark <WORK>/unity-assetbundle-single-uncompressed --command "node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-uncompressed/pricing-uncompressed.bundle --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-single-uncompressed.json
+node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-lz4-placeholder/lz4-compressed-info.bundle --json adapter-single-lz4-placeholder.json --fail-on high
+nrea benchmark <WORK>/unity-assetbundle-single-lz4-placeholder --command "node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-lz4-placeholder/lz4-compressed-info.bundle --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-single-lz4-placeholder.json

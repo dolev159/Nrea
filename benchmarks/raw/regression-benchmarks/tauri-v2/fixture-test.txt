@@ -1,9 +1,9 @@
-✔ fixture files exist and stay small (1.8934ms)
-✔ fixture contains no public-repo secret-scanner hazards (2.7221ms)
-✔ insecure fixture produces expected findings (16.1963ms)
-✔ hardened fixture is clean (1.5736ms)
-✔ fixture reports are path-clean and secret-redacted (3.7437ms)
-✔ fixture scans are deterministic apart from generated_utc (3.6668ms)
+✔ fixture files exist and stay small (2.0106ms)
+✔ fixture contains no public-repo secret-scanner hazards (2.8547ms)
+✔ insecure fixture produces expected findings (17.6078ms)
+✔ hardened fixture is clean (1.2849ms)
+✔ fixture reports are path-clean and secret-redacted (3.1491ms)
+✔ fixture scans are deterministic apart from generated_utc (3.7347ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -11,4 +11,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 99.3147
+ℹ duration_ms 101.1849

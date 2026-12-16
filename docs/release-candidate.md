@@ -31,6 +31,8 @@
   Cycle 18 (also untagged) adds an automated local docs link/anchor checker in both verify-all
   harnesses and docs index updates. Cycle 19 (also untagged) adds a global `--no-config` opt-out
   for auto-discovered CLI config and security review round 17 link-checker hardening fixes.
+  Cycle 20 (also untagged) adds the `unity-assetbundle` regression scenario (suite now 16
+  scenarios/44 variants/405 runs) and security review round 18 fixes.
 
 ## Build and local verification
 

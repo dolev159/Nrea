@@ -39,6 +39,10 @@
   `nrea.config.json` (conflicts with explicit `--config`; 4 unit + 6 integration config tests;
   CI trust-boundary docs updated); security review round 17 fixes (link checker root confinement/
   UNC rejection/linear stripping; commit-count drift removed from SUBMISSION/leaderboard).
+- Post-release cycle 20 development branch: `unity-assetbundle` regression benchmark scenario
+  (3 variants; suite now 16 scenarios/44 variants/405 measured runs, refreshed evidence/dashboard);
+  security review round 18 fixes (NUL-byte link targets, split/nested `--config`/`--no-config`
+  conflict, bounded Markdown link slug).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-unity-assetbundle-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T21:09:03Z",
+  "experimental": true,
+  "root_label": "lz4-compressed-info.bundle",
+  "target_kind": "assetbundle-file",
+  "limits": {
+    "maxBundles": 16,
+    "maxSearchDepth": 4,
+    "maxBundleBytes": 536870912,
+    "maxBlocksInfoBytes": 16777216,
+    "maxBlocks": 20000,
+    "maxNodes": 50000,
+    "maxStringLength": 4096,
+    "maxPathLength": 512,
+    "maxCompressionRatio": 100,
+    "maxUncompressedBytes": 4294967296,
+    "maxReportedNodes": 32
+  },
+  "bundles_found": 1,
+  "bundles_scanned": 1,
+  "bundles_truncated": false,
+  "bundles": [
+    {
+      "path": "lz4-compressed-info.bundle",
+      "bytes": 214,
+      "sha256": "d03b7192db4796093fcffc06c9abba8a4178468b1ca952b57e7f1d36ba26ca08",
+      "signature": "UnityFS",
+      "format_version": 8,
+      "unity_version": "2022.3.15f1",
+      "unity_revision": "2022.3.15f1-synthetic",
+      "declared_bundle_size": 214,
+      "compressed_blocks_info_size": 55,
+      "uncompressed_blocks_info_size": 116,
+      "flags_raw": 194,
+      "compression": "lz4",
+      "compression_code": 2,
+      "blocks_info_at_end": true,
+      "blocks_and_directory_combined": true,
+      "block_info_need_padding_at_start": false,
+      "encryption_status": "unencrypted",
+      "encryption_flag": false,
+      "blocks_info_offset": 159,
+      "blocks_info_ratio": 2.109090909090909,
+      "blocks_info_readable": false,
+      "complete": false,
+      "limited_reasons": [
+        "blocks-info-decompression-failed"
+      ],
+      "trailing_bytes": 0,
+      "data_area_start": 80,
+      "block_count": null,
+      "blocks_total_uncompressed": null,
+      "blocks_total_compressed": null,
+      "compressed_blocks": null,
+      "block_compression_counts": null,
+      "compression_ratio": null,
+      "node_count": null,
+      "node_paths": [],
+      "node_paths_truncated": false,
+      "unsafe_node_count": 0,
+      "unsafe_node_paths": [],
+      "unsafe_node_paths_truncated": false,
+      "suspicious_ratio": false,
+      "suspicious_uncompressed_size": false,
+      "error": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-UNITYFS-002:lz4-compressed-info.bundle",
+      "rule_id": "NREA-UNITYFS-002",
+      "title": "UnityFS AssetBundle metadata is compressed or encrypted (partial inspection)",
+      "severity": "info",
+      "category": "bundle-encryption",
+      "path": "lz4-compressed-info.bundle",
+      "origin": "nrea-unity-assetbundle-adapter",
+      "evidence": "UnityFS format 8 (Unity 2022.3.15f1, revision 2022.3.15f1-synthetic) declares blocks-info compression lz4 and encryption status unencrypted (blocks-info 55 stored / 116 uncompressed bytes, bundle 214 bytes); limited reasons: blocks-info-decompression-failed. The blocks-info/node table was not parsed (unsupported compression, failed decompression, or encryption/unknown status) and data blocks were not inspected.",
+      "remediation": "Informational: AssetBundle compression and bundle encryption are not DRM; client keys and decoders are extractable. Keep authoritative logic and secrets server-side and ship only client-safe assets."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 1,
+    "total": 1
+  },
+  "notes": [
+    "bundle lz4-compressed-info.bundle: blocks-info/node table was not parsed (blocks-info-decompression-failed); header facts only"
+  ]
+}

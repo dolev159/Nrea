@@ -16,6 +16,18 @@ SemVer once 1.0 ships.
   rebuild, and explicitly document the self-test literal overlap (R9-4 residual).
 - Security review round 11 (`docs/security-review-round11.md`) and any remediation recorded there.
 
+### Added — protection cycle 20 (development branch)
+- Unity AssetBundle (`unity-assetbundle`) regression benchmark scenario added to
+  `scripts/regression-benchmarks.ps1` with `fixture-release`, `single-uncompressed` and
+  `single-lz4-placeholder` variants; fixture self-test 7/7; full suite raw evidence/dashboard
+  refreshed: 16 scenarios / 44 variants / 405 measured functional runs passed (43 measured +
+  1 NOT MEASURED `python/protected`), new variants 6/6 checks and 10/10 runs each with expected
+  findings 7 (2x001, 4x002, 1x004) / 1 medium (001) / 1 info (002).
+- Security review round 18 (`docs/security-review-round18.md`) remediation: R18-1 docs-link
+  checker rejects NUL-byte targets/anchors, catches `ValueError` and bounds anchor reads (2 MiB);
+  R18-2 `--config`/`--no-config` conflict enforced for split/nested global-flag placements (exit
+  2, integration tests); R18-3 `slugify` restores bounded Markdown link/image text normalization.
+
 ### Added — protection cycle 19 (development branch)
 - Global `--no-config` opt-out for the optional `nrea.config.json` auto-discovery: guarantees
   built-in defaults in CI/trusted workflows; conflicts with explicit `--config` as a usage error

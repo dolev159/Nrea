@@ -1,15 +1,16 @@
 # Regression benchmarks: functional, performance, and memory
 
 `scripts/regression-benchmarks.ps1` is a reproducible regression measurement suite for
-NREA's first-party fixtures and cycle-8/cycle-10/cycle-13 surfaces. It measures each fixture
+NREA's first-party fixtures and cycle-8/cycle-10/cycle-13/cycle-20 surfaces. It measures each fixture
 **before** protection (`nrea scan` + functional self-test + `nrea benchmark`), **after**
 NREA protection (`nrea protect` into a temp copy, then scan/verify/compare/benchmark),
 and after NREA hardening (`nrea harden` with `js-terser` / `js-obfuscator` where
 applicable). It also measures fixture-provided hardened/stripped variants when present,
 and adds measured scenarios for the optional Electron fuse, Android APK/DEX, Unreal
-IoStore, Tauri v2 (cycle-10), Unity IL2CPP metadata (cycle-10), Web Shield release-bundle
-and Secure Architecture (cycle-13) adapters, the Asset Vault streaming/keyring/rotation
-workflow, and the deterministic AI statistics summarizer.
+IoStore, Tauri v2 (cycle-10), Unity IL2CPP metadata (cycle-10), Unity AssetBundle
+(UnityFS, cycle-20), Web Shield release-bundle and Secure Architecture (cycle-13)
+adapters, the Asset Vault streaming/keyring/rotation workflow, and the deterministic AI
+statistics summarizer.
 
 The suite makes **no paid LLM calls and no network calls**. It never modifies repository
 fixtures: protected/hardened copies, synthetic control inputs, asset-vault keys/assets,
@@ -33,6 +34,7 @@ Scenarios always run in this deterministic order (unless filtered with `-Scenari
 | `unreal-iostore` | `adapter-scan` | `fixtures/unreal-demo/release/Game/Content/Paks/Game-Windows.utoc` | `fixture-unencrypted`, `encrypted-control`, `corrupt-control` (synthetic controls built in temp) | fixture self-test 7/7; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
 | `tauri-v2` | `adapter-scan` | `fixtures/tauri-demo` (`insecure/`, `hardened/`) | `insecure`, `hardened` | fixture self-test 6/6; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
 | `unity-il2cpp` | `adapter-scan` | `fixtures/unity-demo/il2cpp` (`clean/`, `leaky/`) | `clean`, `leaky`, `corrupt-control` (corrupt-magic metadata generated in temp) | fixture self-test 5/5; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
+| `unity-assetbundle` | `adapter-scan` | `fixtures/unity-demo/assetbundles` (6 deterministic bundles) | `fixture-release`, `single-uncompressed`, `single-lz4-placeholder` | fixture self-test 7/7; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
 | `web-shield` | `adapter-scan` | `fixtures/web-demo/release` (+ temp clean control release, single minified bundle) | `fixture-release`, `clean-control`, `single-bundle` | fixture self-test 12/12; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
 | `secure-architecture` | `adapter-scan` | `fixtures/architecture-demo` (`insecure/`, `secure/`) | `insecure`, `secure` | fixture self-test 9/9; adapter gate exit/findings/rules — 6 checks/variant | Node.js |
 | `asset-vault` | `asset-crypto` | synthetic 3,145,851-byte asset + throwaway keys generated in temp | `encrypt`, `decrypt-keyfile`, `decrypt-keyring`, `rotate`, `decrypt-rotated` | 4 setup checks; 5/5 operation checks/variant; 5/5 fail-closed negative checks | release `nrea` with `nrea assets` subcommand |
@@ -43,8 +45,8 @@ Roles in `summary.json`:
 - `baseline`: the fixture's reference artifact for that scenario (for `wasm`, the WASM
   release is the reference; `js-baseline` is a `comparison-baseline`; for
   `electron-fuses`, `android-dex`, `unreal-iostore`, `tauri-v2`, `unity-il2cpp`,
-  `web-shield`, `secure-architecture`, `asset-vault` and `ai-statistics` the reference
-  variant is the first variant listed above).
+  `unity-assetbundle`, `web-shield`, `secure-architecture`, `asset-vault` and
+  `ai-statistics` the reference variant is the first variant listed above).
 - `protected`: output of `nrea protect <reference> --output <temp>/<name>-protected`.
 - `hardened`: output of `nrea harden <reference> --output <temp>/<name>-<variant> --adapter
   js-terser|js-obfuscator --target app.js --tool-dir tools/js-hardening`.
@@ -53,8 +55,10 @@ Roles in `summary.json`:
   `hardened`, `tauri-v2` `hardened`).
 - `exposure-fixture`: a fixture-provided variant with deliberate exposure placeholders
   (`unity-il2cpp` `leaky`).
-- `single-bundle`: a fixture-provided single JavaScript bundle variant (`web-shield`
-  `single-bundle`, the fixture minified bundle scanned alone).
+- `single-bundle`: a fixture-provided single-file bundle variant scanned alone
+  (`web-shield` `single-bundle`, the fixture minified JavaScript bundle;
+  `unity-assetbundle` `single-uncompressed` and `single-lz4-placeholder`, one
+  AssetBundle file each).
 - `secure-fixture`: a fixture-provided secure control tree (`secure-architecture`
   `secure`, thin client plus server authority).
 - `clean-control` / `encrypted-control` / `corrupt-control`: synthetic controls generated
@@ -65,7 +69,7 @@ Roles in `summary.json`:
 - `operation`: an Asset Vault CLI operation (`decrypt-keyfile`, `decrypt-keyring`,
   `rotate`, `decrypt-rotated`).
 
-### Adapter and cycle-8/cycle-10/cycle-13 scenario methodology
+### Adapter and cycle-8/cycle-10/cycle-13/cycle-20 scenario methodology
 
 - **`electron-fuses`**: copies `resources/electron.exe` (default-insecure fuse wire) and
   `resources/electron-hardened.exe` (hardened fuse wire) into temp directories and runs
@@ -109,6 +113,32 @@ Roles in `summary.json`:
   the binary `global-metadata.dat` untouched (5/5). These are metadata/static heuristic
   adapter scans only; no real Tauri build/runtime or Unity runtime/IL2CPP build/native
   binary is tested.
+- **`unity-assetbundle`** (cycle-20): stages a temp copy of the synthetic
+  `fixtures/unity-demo/assetbundles` fixture directory (the 6 deterministic bundles plus
+  the fixture builder/test files), a single-bundle directory containing only
+  `pricing-uncompressed.bundle`, and a single-bundle directory containing only
+  `lz4-compressed-info.bundle`, then runs `integrations/unity/scan-unityfs.mjs` with
+  `--fail-on high` for the gate check and `--fail-on none` for benchmark runs. Expected
+  findings: (1) `fixture-release` (the 6-bundle directory) must report exactly `7`
+  findings (critical 0, high 0, medium 3, low 0, info 4) with rule counts
+  `NREA-UNITYFS-001`:2 (`pricing-uncompressed.bundle`, `catalog-atend-v8.bundle`),
+  `NREA-UNITYFS-002`:4 (`lz4-compressed-info.bundle` -> `blocks-info-decompression-failed`,
+  `lzma-compressed-info.bundle` -> `blocks-info-compressed`, `encrypted-flag.bundle` ->
+  `bundle-encrypted`, `lz4-ratio-suspicious.bundle` -> `blocks-info-decompression-failed`),
+  and `NREA-UNITYFS-004`:1 (medium, `lz4-ratio-suspicious.bundle`) and gate exit `0` at
+  `--fail-on high`; (2) `single-uncompressed` (`pricing-uncompressed.bundle` alone) must
+  report `1` finding `NREA-UNITYFS-001` (medium) and gate exit `0`; (3)
+  `single-lz4-placeholder` (`lz4-compressed-info.bundle` alone) must report `1` info
+  finding `NREA-UNITYFS-002` (partial/uninspected; the fixture placeholder is not a real
+  LZ4 stream) and gate exit `0`. The fixture self-test runs `node --test
+  fixtures/unity-demo/assetbundles/test-fixture.mjs` in a temp copy of only
+  `fixtures/unity-demo/assetbundles` and `integrations/unity`, LF-normalizing only `.mjs`
+  text files and keeping the committed `.bundle` binaries byte-exact (7/7). The adapter
+  performs bounded metadata parsing only, including pure-JS LZ4/LZ4HC blocks-info
+  decompression in memory; data blocks are never read, decompressed or decrypted and
+  fixtures are never rewritten. The LZ4/LZMA placeholder fixtures are synthetic header
+  variants, not real compressed streams. Findings/gate exits are deterministic; timings
+  are noisy single-machine samples.
 - **`web-shield`** (cycle-13): stages a temp copy of `fixtures/web-demo` (so the
   gitignored `.env` placeholder can be generated in temp via `build-fixture.mjs` without
   touching repository fixtures), then runs `integrations/web/scan-web.mjs` with
@@ -169,8 +199,8 @@ A scenario or variant that needs a missing optional toolchain/artifact is record
 `skipped_variants` (variant-level skip), and does not fail the suite:
 
 - `node` missing → `js-small`, `js-large`, `wasm`, `electron-fuses`, `android-dex`,
-  `unreal-iostore`, `tauri-v2`, `unity-il2cpp`, `web-shield`, `secure-architecture`
-  skipped.
+  `unreal-iostore`, `tauri-v2`, `unity-il2cpp`, `unity-assetbundle`, `web-shield`,
+  `secure-architecture` skipped.
 - `tools/js-hardening/node_modules/terser` or `javascript-obfuscator` missing → only
   that hardened variant is skipped; baseline/protected still run.
 - `fixtures/dotnet-demo/artifacts/release` missing (gitignored; build with
@@ -186,7 +216,8 @@ A scenario or variant that needs a missing optional toolchain/artifact is record
   `integrations/unreal/scan-unreal.mjs` missing → skipped.
 - `tauri-v2` insecure/hardened fixture trees/test or `integrations/tauri/scan-tauri.mjs`
   missing → skipped. `unity-il2cpp` clean/leaky fixture trees/builder/test or
-  `integrations/unity/scan-il2cpp.mjs` missing → skipped.
+  `integrations/unity/scan-il2cpp.mjs` missing → skipped. `unity-assetbundle` fixture
+  bundles/builder/test or `integrations/unity/scan-unityfs.mjs` missing → skipped.
 - `web-shield` fixture release/minified bundle/builder/self-test or
   `integrations/web/scan-web.mjs` missing → skipped. `secure-architecture`
   insecure/secure fixture trees/self-test or `integrations/architecture/scan-architecture.mjs`
@@ -216,6 +247,10 @@ tolerant). `unity-il2cpp` runs its fixture self-test in a temp copy of only
 `Library/`/`Builds/` output) plus `integrations/unity`, with text fixture files
 normalized to LF and the binary `global-metadata.dat` left untouched, because the
 fixture test byte-compares committed files with the deterministic builder output.
+`unity-assetbundle` runs its `node --test` fixture self-test in a temp copy of only
+`fixtures/unity-demo/assetbundles` plus `integrations/unity`, LF-normalizing only `.mjs`
+text files and keeping the committed `.bundle` binaries byte-exact (7/7), because the
+fixture test byte-compares committed bundles with the deterministic builder output.
 `web-shield` and `secure-architecture` run their standalone fixture self-test scripts
 (`fixture-self-test.mjs`, not `node --test`) in temp copies of `fixtures/web-demo` and
 `fixtures/architecture-demo` with all copied text fixture files normalized to LF; the
@@ -248,6 +283,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmark
 
 # cycle-13 adapter scenarios only
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1 -Scenario web-shield,secure-architecture
+
+# Unity AssetBundle adapter scenario only
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1 -Scenario unity-assetbundle
 ```
 
 Flags: `-Runs <1..50>` (default `10`), `-SkipBuild` (use existing release binary even
@@ -360,6 +398,15 @@ node fixtures/unity-demo/il2cpp/build-fixtures.mjs --emit-case corrupt-magic <WO
 node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat --json adapter-corrupt-control.json --fail-on high
 nrea benchmark <WORK>/unity-il2cpp-corrupt --command "node integrations/unity/scan-il2cpp.mjs <WORK>/unity-il2cpp-corrupt/corrupt-magic.dat --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-corrupt-control.json
 
+# unity-assetbundle
+node --test fixtures/unity-demo/assetbundles/test-fixture.mjs  # run in temp copy with LF-normalized .mjs files (bundles byte-exact)
+node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-fixture --json adapter-fixture-release.json --fail-on high
+nrea benchmark <WORK>/unity-assetbundle-fixture --command "node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-fixture --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-fixture-release.json
+node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-uncompressed/pricing-uncompressed.bundle --json adapter-single-uncompressed.json --fail-on high
+nrea benchmark <WORK>/unity-assetbundle-single-uncompressed --command "node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-uncompressed/pricing-uncompressed.bundle --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-single-uncompressed.json
+node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-lz4-placeholder/lz4-compressed-info.bundle --json adapter-single-lz4-placeholder.json --fail-on high
+nrea benchmark <WORK>/unity-assetbundle-single-lz4-placeholder --command "node integrations/unity/scan-unityfs.mjs <WORK>/unity-assetbundle-single-lz4-placeholder/lz4-compressed-info.bundle --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-single-lz4-placeholder.json
+
 # web-shield
 node fixtures/web-demo/fixture-self-test.mjs  # run in temp copy with LF-normalized text fixtures
 node integrations/web/scan-web.mjs <WORK>/web-release-fixture --json adapter-fixture-release.json --fail-on high
@@ -443,6 +490,7 @@ benchmarks/raw/regression-benchmarks/
   unreal-iostore/ ...                  # fixture-unencrypted + encrypted/corrupt controls (fixture-test 7/7)
   tauri-v2/ ...                        # insecure + hardened (same layout, fixture-test 6/6)
   unity-il2cpp/ ...                    # clean + leaky + corrupt-control (same layout, fixture-test 5/5)
+  unity-assetbundle/ ...               # fixture-release + single-uncompressed + single-lz4-placeholder (same layout, fixture-test 7/7)
   web-shield/ ...                      # fixture-release + clean-control + single-bundle (same layout, fixture-test 12/12)
   secure-architecture/ ...             # insecure + secure (same layout, fixture-test 9/9)
   summary.partial.json                 # partial -Scenario run summary only (not written by full runs)
@@ -489,22 +537,22 @@ file and the dashboard. The temp work directory is removed and verified
 
 ## Measured results — 2026-12-16 (UTC)
 
-Run: `powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1
--SkipBuild` with default `-Runs 10`; `schema_version: 1.1`; `generated_utc:
-2026-12-16T19:49:48Z`; `nrea_build: existing (stale; -SkipBuild)` (used the existing
-`nrea 0.7.0` release binary built earlier in this session; `-SkipBuild` was requested
-after concurrent repository edits made some Cargo sources newer than that binary);
-`temp_cleanup: ok`; all 15 scenarios executed, 0 skipped, 0 failed; 41 variants, 40
+Run: `powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1`
+with default `-Runs 10` (no `-SkipBuild`); `schema_version: 1.1`; `generated_utc:
+2026-12-16T21:09:13Z`; `nrea_build: built` (the script ran
+`cargo build --release -p nrea-cli` into the existing `target/` in 17.64 s because Cargo
+sources were newer than the existing binary, producing `nrea 0.8.0`);
+`temp_cleanup: ok`; all 16 scenarios executed, 0 skipped, 0 failed; 44 variants, 43
 variants with measured functional runs and 1 variant (`python/protected`) functionally
-`NOT MEASURED`; 375/375 measured functional runs passed. Raw evidence:
+`NOT MEASURED`; 405/405 measured functional runs passed. Raw evidence:
 `benchmarks/raw/regression-benchmarks/summary.json` and per-scenario files above.
 Dashboard: `benchmarks/results/regression-benchmarks-dashboard.html`.
 
-Toolchains used (recorded in `summary.json`): nrea 0.7.0 (existing release binary with
-`-SkipBuild`), Node v24.14.1, Python 3.12.10, .NET 10.0.300, terser 5.51.4,
+Toolchains used (recorded in `summary.json`): nrea 0.8.0 (built from this repository into
+the existing `target/`), Node v24.14.1, Python 3.12.10, .NET 10.0.300, terser 5.51.4,
 javascript-obfuscator 5.12.0, electron fuse adapter 0.1.0, Android APK adapter 0.2.0,
 Unreal pak/IoStore adapter 0.2.0, Tauri v2 adapter 0.1.0, Unity IL2CPP adapter 0.1.0,
-Web Shield adapter 0.1.0, Secure Architecture adapter 0.1.0,
+Unity AssetBundle adapter 0.1.0, Web Shield adapter 0.1.0, Secure Architecture adapter 0.1.0,
 `summarize-ai-runs` schema 1.0, `nrea assets` streaming AES-256-GCM (keyring + rotate),
 PowerShell 5.1.19041.6456, Windows 10.0.19045.
 
@@ -527,47 +575,50 @@ applicable).
 
 | Scenario | Variant | Role | Functional checks | Runs passed | min / median / max ms | Peak mem KiB | Artifact bytes | Findings ref → variant | Verify |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| js-small | baseline | baseline | 11/11 | 10/10 | 50 / 50 / 63 | 51060 | 2670 | 2 → 2 | n/a |
-| js-small | protected | protected | 11/11 | 10/10 | 51 / 63 / 68 | 50872 | 2670 | 2 → 1 | ok |
-| js-small | terser | hardened | 11/11 | 10/10 | 49 / 60 / 81 | 50952 | 1480 | 2 → 1 | ok |
-| js-small | obfuscated | hardened | 11/11 | 10/10 | 47 / 49 / 75 | 51148 | 8598 | 2 → 1 | ok |
-| js-large | baseline | baseline | 23/23 | 10/10 | 46 / 62 / 64 | 50876 | 8630 | 3 → 3 | n/a |
-| js-large | protected | protected | 23/23 | 10/10 | 53 / 63 / 73 | 50892 | 8630 | 3 → 2 | ok |
-| js-large | terser | hardened | 23/23 | 10/10 | 61 / 65 / 80 | 51184 | 4029 | 3 → 2 | ok |
-| wasm | js-baseline | comparison-baseline | 19/19 | 10/10 | 49 / 50 / 51 | 51236 | 2499 | 2 → 2 | n/a |
-| wasm | wasm | baseline | 19/19 | 10/10 | 50 / 51 / 71 | 51316 | 3104 | 2 → 2 | n/a |
-| wasm | wasm-protected | protected | 19/19 | 10/10 | 51 / 61 / 64 | 51124 | 3104 | 2 → 1 | ok |
-| dotnet | baseline | baseline | 24/24 | 10/10 | 47 / 48 / 50 | 16428 | 190204 | 9 → 9 | n/a |
-| dotnet | protected | protected | 24/24 | 10/10 | 46 / 46 / 48 | 16788 | 175462 | 9 → 2 | ok |
-| dotnet | hardened-singlefile | hardened-fixture | 24/24 | 10/10 | 36 / 46 / 48 | 16816 | 178201 | 9 → 7 | n/a |
-| native-audit | baseline-win | baseline | 5/5 | 10/10 | 15 / 16 / 17 | 2032 | 495104 | 2 → 2 | n/a |
-| native-audit | protected-baseline-win | protected | 5/5 | 10/10 | 15 / 16 / 16 | 2032 | 495104 | 2 → 1 | ok |
-| native-audit | stripped-win | hardened-fixture | 5/5 | 10/10 | 16 / 16 / 17 | 2032 | 140800 | 2 → 1 | n/a |
-| python | baseline | baseline | 10/10 | 10/10 | 46 / 47 / 48 | 10488 | 7676 | 9 → 9 | n/a |
+| js-small | baseline | baseline | 11/11 | 10/10 | 54 / 57 / 70 | 50928 | 2670 | 2 → 2 | n/a |
+| js-small | protected | protected | 11/11 | 10/10 | 55 / 68 / 76 | 50868 | 2670 | 2 → 1 | ok |
+| js-small | terser | hardened | 11/11 | 10/10 | 50 / 60 / 68 | 50944 | 1480 | 2 → 1 | ok |
+| js-small | obfuscated | hardened | 11/11 | 10/10 | 56 / 66 / 74 | 51680 | 8598 | 2 → 1 | ok |
+| js-large | baseline | baseline | 23/23 | 10/10 | 69 / 75 / 84 | 51164 | 8630 | 3 → 3 | n/a |
+| js-large | protected | protected | 23/23 | 10/10 | 67 / 75 / 84 | 51332 | 8630 | 3 → 2 | ok |
+| js-large | terser | hardened | 23/23 | 10/10 | 58 / 67 / 82 | 50716 | 4029 | 3 → 2 | ok |
+| wasm | js-baseline | comparison-baseline | 19/19 | 10/10 | 51 / 64 / 67 | 51112 | 2499 | 2 → 2 | n/a |
+| wasm | wasm | baseline | 19/19 | 10/10 | 58 / 65 / 81 | 50756 | 3104 | 2 → 2 | n/a |
+| wasm | wasm-protected | protected | 19/19 | 10/10 | 63 / 72 / 80 | 50700 | 3104 | 2 → 1 | ok |
+| dotnet | baseline | baseline | 24/24 | 10/10 | 52 / 54 / 112 | 16756 | 190204 | 9 → 9 | n/a |
+| dotnet | protected | protected | 24/24 | 10/10 | 45 / 55 / 57 | 16748 | 175462 | 9 → 2 | ok |
+| dotnet | hardened-singlefile | hardened-fixture | 24/24 | 10/10 | 49 / 55 / 77 | 16792 | 178201 | 9 → 7 | n/a |
+| native-audit | baseline-win | baseline | 5/5 | 10/10 | 17 / 27 / 42 | 2820 | 495104 | 2 → 2 | n/a |
+| native-audit | protected-baseline-win | protected | 5/5 | 10/10 | 24 / 33 / 43 | 3208 | 495104 | 2 → 1 | ok |
+| native-audit | stripped-win | hardened-fixture | 5/5 | 10/10 | 23 / 26 / 41 | 3100 | 140800 | 2 → 1 | n/a |
+| python | baseline | baseline | 10/10 | 10/10 | 63 / 69 / 80 | 10648 | 7676 | 9 → 9 | n/a |
 | python | protected | protected | NOT MEASURED | NOT MEASURED | NOT MEASURED | NOT MEASURED | 3573 | 9 → 0 | ok |
-| electron-fuses | default-insecure | baseline | 6/6 | 10/10 | 66 / 70 / 85 | 53996 | 330 | 8 → 8 | n/a |
-| electron-fuses | hardened | hardened-fixture | 6/6 | 10/10 | 68 / 71 / 75 | 53696 | 322 | 8 → 0 | n/a |
-| android-dex | fixture-apk | baseline | 6/6 | 10/10 | 79 / 82 / 83 | 56056 | 5830 | 19 → 19 | n/a |
-| android-dex | stripped-control | clean-control | 6/6 | 10/10 | 71 / 81 / 84 | 53892 | 823 | 19 → 0 | n/a |
-| unreal-iostore | fixture-unencrypted | baseline | 6/6 | 10/10 | 76 / 77 / 89 | 53940 | 636 | 1 → 1 | n/a |
-| unreal-iostore | encrypted-control | encrypted-control | 6/6 | 10/10 | 73 / 77 / 98 | 54048 | 636 | 1 → 1 | n/a |
-| unreal-iostore | corrupt-control | corrupt-control | 6/6 | 10/10 | 66 / 78 / 94 | 53908 | 32 | 1 → 1 | n/a |
-| tauri-v2 | insecure | baseline | 6/6 | 10/10 | 71 / 72 / 74 | 53924 | 5988 | 35 → 35 | n/a |
-| tauri-v2 | hardened | hardened-fixture | 6/6 | 10/10 | 74 / 77 / 90 | 53008 | 2614 | 35 → 0 | n/a |
-| unity-il2cpp | clean | baseline | 6/6 | 10/10 | 71 / 85 / 88 | 55020 | 1089 | 3 → 3 | n/a |
-| unity-il2cpp | leaky | exposure-fixture | 6/6 | 10/10 | 70 / 72 / 89 | 55832 | 1580 | 3 → 5 | n/a |
-| unity-il2cpp | corrupt-control | corrupt-control | 6/6 | 10/10 | 59 / 62 / 73 | 54016 | 672 | 3 → 1 | n/a |
-| web-shield | fixture-release | baseline | 6/6 | 10/10 | 72 / 86 / 105 | 55396 | 4135 | 21 → 21 | n/a |
-| web-shield | clean-control | clean-control | 6/6 | 10/10 | 82 / 88 / 108 | 54712 | 707 | 21 → 0 | n/a |
-| web-shield | single-bundle | single-bundle | 6/6 | 10/10 | 67 / 74 / 87 | 53924 | 751 | 21 → 4 | n/a |
-| secure-architecture | insecure | baseline | 6/6 | 10/10 | 71 / 81 / 91 | 55452 | 2696 | 4 → 4 | n/a |
-| secure-architecture | secure | secure-fixture | 6/6 | 10/10 | 71 / 85 / 98 | 54996 | 2148 | 4 → 1 | n/a |
-| asset-vault | encrypt | baseline | 5/5 | 5/5 | 33 / 38 / 42 | NOT MEASURED | 3146298 | n/a | n/a |
-| asset-vault | decrypt-keyfile | operation | 5/5 | 5/5 | 29 / 32 / 35 | NOT MEASURED | 3145851 | n/a | n/a |
-| asset-vault | decrypt-keyring | operation | 5/5 | 5/5 | 30 / 34 / 37 | NOT MEASURED | 3145851 | n/a | n/a |
-| asset-vault | rotate | operation | 5/5 | 5/5 | 33 / 38 / 42 | NOT MEASURED | 3146298 | n/a | n/a |
-| asset-vault | decrypt-rotated | operation | 5/5 | 5/5 | 27 / 29 / 43 | NOT MEASURED | 3145851 | n/a | n/a |
-| ai-statistics | js-protect-demo-large | baseline | 9/9 | 10/10 | 209 / 218 / 237 | NOT MEASURED | 201896 | n/a | n/a |
+| electron-fuses | default-insecure | baseline | 6/6 | 10/10 | 76 / 81 / 95 | 54276 | 330 | 8 → 8 | n/a |
+| electron-fuses | hardened | hardened-fixture | 6/6 | 10/10 | 68 / 78 / 84 | 53768 | 322 | 8 → 0 | n/a |
+| android-dex | fixture-apk | baseline | 6/6 | 10/10 | 83 / 102 / 111 | 56424 | 5830 | 19 → 19 | n/a |
+| android-dex | stripped-control | clean-control | 6/6 | 10/10 | 75 / 78 / 81 | 55172 | 823 | 19 → 0 | n/a |
+| unreal-iostore | fixture-unencrypted | baseline | 6/6 | 10/10 | 71 / 76 / 78 | 53736 | 636 | 1 → 1 | n/a |
+| unreal-iostore | encrypted-control | encrypted-control | 6/6 | 10/10 | 74 / 77 / 93 | 54004 | 636 | 1 → 1 | n/a |
+| unreal-iostore | corrupt-control | corrupt-control | 6/6 | 10/10 | 74 / 78 / 88 | 54084 | 32 | 1 → 1 | n/a |
+| tauri-v2 | insecure | baseline | 6/6 | 10/10 | 85 / 90 / 324 | 54000 | 5988 | 35 → 35 | n/a |
+| tauri-v2 | hardened | hardened-fixture | 6/6 | 10/10 | 78 / 82 / 111 | 53404 | 2614 | 35 → 0 | n/a |
+| unity-il2cpp | clean | baseline | 6/6 | 10/10 | 75 / 85 / 88 | 55616 | 1089 | 3 → 3 | n/a |
+| unity-il2cpp | leaky | exposure-fixture | 6/6 | 10/10 | 84 / 88 / 90 | 55596 | 1580 | 3 → 5 | n/a |
+| unity-il2cpp | corrupt-control | corrupt-control | 6/6 | 10/10 | 64 / 76 / 92 | 53708 | 672 | 3 → 1 | n/a |
+| unity-assetbundle | fixture-release | baseline | 6/6 | 10/10 | 84 / 86 / 92 | 55492 | 18506 | 7 → 7 | n/a |
+| unity-assetbundle | single-uncompressed | single-bundle | 6/6 | 10/10 | 73 / 74 / 135 | 53800 | 373 | 7 → 1 | n/a |
+| unity-assetbundle | single-lz4-placeholder | single-bundle | 6/6 | 10/10 | 75 / 76 / 83 | 53684 | 214 | 7 → 1 | n/a |
+| web-shield | fixture-release | baseline | 6/6 | 10/10 | 82 / 88 / 90 | 55420 | 4135 | 21 → 21 | n/a |
+| web-shield | clean-control | clean-control | 6/6 | 10/10 | 78 / 88 / 90 | 54360 | 707 | 21 → 0 | n/a |
+| web-shield | single-bundle | single-bundle | 6/6 | 10/10 | 76 / 80 / 91 | 54360 | 751 | 21 → 4 | n/a |
+| secure-architecture | insecure | baseline | 6/6 | 10/10 | 86 / 91 / 109 | 55220 | 2696 | 4 → 4 | n/a |
+| secure-architecture | secure | secure-fixture | 6/6 | 10/10 | 81 / 84 / 87 | 54424 | 2148 | 4 → 1 | n/a |
+| asset-vault | encrypt | baseline | 5/5 | 5/5 | 30 / 33 / 34 | NOT MEASURED | 3146298 | n/a | n/a |
+| asset-vault | decrypt-keyfile | operation | 5/5 | 5/5 | 30 / 31 / 35 | NOT MEASURED | 3145851 | n/a | n/a |
+| asset-vault | decrypt-keyring | operation | 5/5 | 5/5 | 30 / 32 / 36 | NOT MEASURED | 3145851 | n/a | n/a |
+| asset-vault | rotate | operation | 5/5 | 5/5 | 35 / 35 / 40 | NOT MEASURED | 3146298 | n/a | n/a |
+| asset-vault | decrypt-rotated | operation | 5/5 | 5/5 | 31 / 35 / 46 | NOT MEASURED | 3145851 | n/a | n/a |
+| ai-statistics | js-protect-demo-large | baseline | 9/9 | 10/10 | 229 / 238 / 271 | NOT MEASURED | 201896 | n/a | n/a |
 
 Notes on individual rows:
 
@@ -604,6 +655,15 @@ Notes on individual rows:
   tree gate exit `0` with 3 findings, leaky tree gate exit `1` with 5 findings, and the
   temp-generated corrupt-magic control gate exit `1` with 1 high fail-closed
   `NREA-IL2CPP-004` finding; all three variants passed 6/6 checks.
+- `unity-assetbundle`: fixture self-test passed 7/7 in the temp copy with LF-normalized
+  `.mjs` files and byte-exact `.bundle` binaries; the staged 6-bundle fixture directory
+  (8 files / 18,506 bytes including the fixture builder/test files; the adapter scans
+  only `.bundle` files) gate exit `0` with 7 findings (0 high, 3 medium, 4 info:
+  `NREA-UNITYFS-001`:2, `NREA-UNITYFS-002`:4, `NREA-UNITYFS-004`:1); the single
+  `pricing-uncompressed.bundle` (1 file / 373 bytes) gate exit `0` with 1 medium
+  `NREA-UNITYFS-001`; the single `lz4-compressed-info.bundle` placeholder (1 file / 214
+  bytes) gate exit `0` with 1 info `NREA-UNITYFS-002` (partial/uninspected); all three
+  variants passed 6/6 checks.
 - `web-shield`: fixture self-test passed 12/12 in the LF-normalized temp copy; fixture
   release (`13` files, `4135` bytes) gate exit `1` with 21 findings (5 high, 7 medium,
   6 low, 3 info), temp-generated clean control (`2` files, `707` bytes) gate exit `0`
@@ -641,6 +701,9 @@ rule. Findings counts and gate exits are deterministic on these synthetic fixtur
 | unity-il2cpp | clean | nrea-unity-il2cpp-adapter 0.1.0 | release-directory | 0 / 0 | 3 / 3 | `NREA-IL2CPP-001`:1, `NREA-IL2CPP-002`:1, `NREA-IL2CPP-003`:1 | 5/5 pass |
 | unity-il2cpp | leaky | nrea-unity-il2cpp-adapter 0.1.0 | release-directory | 1 / 1 | 5 / 5 | `NREA-IL2CPP-001`:1, `NREA-IL2CPP-002`:1, `NREA-IL2CPP-003`:1, `NREA-IL2CPP-005`:1, `NREA-IL2CPP-006`:1 | 5/5 pass |
 | unity-il2cpp | corrupt-control | nrea-unity-il2cpp-adapter 0.1.0 | metadata-file | 1 / 1 | 1 / 1 | `NREA-IL2CPP-004`:1 (high, fail-closed) | 5/5 pass |
+| unity-assetbundle | fixture-release | nrea-unity-assetbundle-adapter 0.1.0 | assetbundle-directory | 0 / 0 | 7 / 7 | `NREA-UNITYFS-001`:2, `NREA-UNITYFS-002`:4, `NREA-UNITYFS-004`:1 | 7/7 pass |
+| unity-assetbundle | single-uncompressed | nrea-unity-assetbundle-adapter 0.1.0 | assetbundle-file | 0 / 0 | 1 / 1 | `NREA-UNITYFS-001`:1 (medium) | 7/7 pass |
+| unity-assetbundle | single-lz4-placeholder | nrea-unity-assetbundle-adapter 0.1.0 | assetbundle-file | 0 / 0 | 1 / 1 | `NREA-UNITYFS-002`:1 (info, partial/uninspected placeholder not real LZ4) | 7/7 pass |
 | web-shield | fixture-release | nrea-web-release-adapter 0.1.0 | release-directory | 1 / 1 | 21 / 21 | `NREA-WEB-001`:1, `NREA-WEB-002`:2, `NREA-WEB-003`:2, `NREA-WEB-004`:3, `NREA-WEB-005`:1, `NREA-WEB-006`:1, `NREA-WEB-007`:1, `NREA-WEB-008`:1, `NREA-WEB-009`:1, `NREA-WEB-010`:1, `NREA-WEB-011`:1, `NREA-WEB-012`:1, `NREA-WEB-013`:1, `NREA-WEB-014`:1, `NREA-WEB-015`:1, `NREA-WEB-ARCH-001`:2 | 12/12 pass |
 | web-shield | clean-control | nrea-web-release-adapter 0.1.0 | release-directory | 0 / 0 | 0 / 0 | none | 12/12 pass |
 | web-shield | single-bundle | nrea-web-release-adapter 0.1.0 | js-bundle | 0 / 0 | 4 / 4 | `NREA-WEB-002`:1 (medium), `NREA-WEB-012`:1 (info), `NREA-WEB-013`:1 (low), `NREA-WEB-ARCH-001`:1 (low) | 12/12 pass |
@@ -648,20 +711,27 @@ rule. Findings counts and gate exits are deterministic on these synthetic fixtur
 | secure-architecture | secure | nrea-architecture-adapter 0.1.0 | source-directory | 0 / 0 | 1 / 1 | `NREA-ARCHA-006`:1 (info, positive architecture signal) | 9/9 pass |
 
 Adapter timing is dominated by Node.js process startup on these tiny synthetic files
-(~59–108 ms per run in this run; timings varied with machine load).
+(~64–135 ms per run in this run, with a 324 ms max outlier for `tauri-v2/insecure` and a
+135 ms max for `unity-assetbundle/single-uncompressed`; timings varied with machine load).
 The Android fixture APK contains a debug `classes.dex` (4 `NREA-DEX-*` findings,
 including the low advisory `NREA-DEX-005` Kotlin metadata marker) and a stripped
 `classes2.dex`; the clean control is generated in temp and is not a committed fixture.
 The Tauri v2 fixtures are synthetic source/release trees (insecure vs hardened
 config/capabilities/exposures), and the Unity IL2CPP fixtures are synthetic metadata
 and text-placeholder trees (clean v29, leaky v31, plus a temp-generated corrupt-magic
-metadata file). The Web Shield fixture is the synthetic 13-file release tree (including
-the gitignored generated `.env` placeholder); its clean control is generated in temp
-and its single-bundle variant scans the fixture minified bundle alone. The Secure
-Architecture fixtures are synthetic insecure/secure JavaScript source trees (insecure
-client pricing/licensing/feature-gating/placeholder-secret files vs a thin client plus
-server authority file). The adapters are experimental and were not run against real
-Electron, Android, Unreal, Tauri, Unity, Web or multi-language application
+metadata file). The Unity AssetBundle fixtures are 6 deterministic synthetic UnityFS
+bundles (`pricing-uncompressed`, `catalog-atend-v8`, `lz4-compressed-info`,
+`lzma-compressed-info`, `encrypted-flag`, `lz4-ratio-suspicious`); the LZ4/LZMA
+placeholders are not real compressed streams. The adapter does bounded metadata parsing
+only, including pure-JS LZ4/LZ4HC blocks-info decompression in memory; data blocks are
+never read, decompressed or decrypted, and fixtures are never rewritten. The Web Shield
+fixture is the synthetic 13-file release tree (including the gitignored generated `.env`
+placeholder); its clean control is generated in temp and its single-bundle variant scans
+the fixture minified bundle alone. The Secure Architecture fixtures are synthetic
+insecure/secure JavaScript source trees (insecure client
+pricing/licensing/feature-gating/placeholder-secret files vs a thin client plus server
+authority file). The adapters are experimental and were not run against real Electron,
+Android, Unreal, Tauri, Unity (IL2CPP or AssetBundle), Web or multi-language application
 binaries/builds/codebases in this suite.
 
 ### Asset Vault details (MEASURED)
@@ -671,17 +741,17 @@ Setup: deterministic synthetic asset `asset.dat` of 3,145,851 bytes (3 MiB + 123
 `c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162`, AAD
 `assets/asset.dat:v1`, envelope 3,146,298 bytes (plaintext + 447 bytes overhead: magic/
 header + 4 × 28-byte chunk nonce/tag records). Two throwaway keys generated in temp:
-old `key_id` `62dfa1316833a659`, new `key_id` `9828f742406a9faf` (key IDs differ; key ID
+old `key_id` `30f295a90b23ef44`, new `key_id` `147f804b8f563a08` (key IDs differ; key ID
 derivation check passed; keyring directory has 2 entries). Key material and key paths
 never appear in raw evidence; only public `key_id` values, sizes and SHA-256 digests.
 
 | Variant / operation | Runs | min / median / max ms | Checks | Key ID / source | Envelope bytes | Chunks | Decrypted SHA-256 identical |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| encrypt | 5/5 | 33 / 38 / 42 | 5/5 | old `62dfa1316833a659` (key-file) | 3146298 | 4 | n/a (ciphertext; report plaintext hash matches) |
-| decrypt-keyfile | 5/5 | 29 / 32 / 35 | 5/5 | old `62dfa1316833a659` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
-| decrypt-keyring | 5/5 | 30 / 34 / 37 | 5/5 | old `62dfa1316833a659` (2-entry keyring) | 3146298 | 4 | yes (3,145,851 bytes) |
-| rotate | 5/5 | 33 / 38 / 42 | 5/5 | old `62dfa1316833a659` → new `9828f742406a9faf` | 3146298 | 4 | n/a (fresh stream; report plaintext hash matches) |
-| decrypt-rotated | 5/5 | 27 / 29 / 43 | 5/5 | new `9828f742406a9faf` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
+| encrypt | 5/5 | 30 / 33 / 34 | 5/5 | old `30f295a90b23ef44` (key-file) | 3146298 | 4 | n/a (ciphertext; report plaintext hash matches) |
+| decrypt-keyfile | 5/5 | 30 / 31 / 35 | 5/5 | old `30f295a90b23ef44` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
+| decrypt-keyring | 5/5 | 30 / 32 / 36 | 5/5 | old `30f295a90b23ef44` (2-entry keyring) | 3146298 | 4 | yes (3,145,851 bytes) |
+| rotate | 5/5 | 35 / 35 / 40 | 5/5 | old `30f295a90b23ef44` → new `147f804b8f563a08` | 3146298 | 4 | n/a (fresh stream; report plaintext hash matches) |
+| decrypt-rotated | 5/5 | 31 / 35 / 46 | 5/5 | new `147f804b8f563a08` (key-file) | 3146298 | 4 | yes (3,145,851 bytes) |
 
 Setup checks (4/4 passed): keygen exit codes `0/0`; `key_id` derivation
 (`sha256(key)` first 8 bytes); distinct key IDs; asset size 3,145,851 bytes. Negative
@@ -702,7 +772,7 @@ Input: existing local `benchmarks/raw/js-protect-demo-large` (30 JSON files insp
 
 | Metric | Value |
 | --- | --- |
-| Timed summarizer runs | 10/10 exit `0`; min / median / max 209 / 218 / 237 ms (Stopwatch wall-clock, Python startup included) |
+| Timed summarizer runs | 10/10 exit `0`; min / median / max 229 / 238 / 271 ms (Stopwatch wall-clock, Python startup included) |
 | Summarizer runs aggregated | 12 |
 | Task attempts (total tasks) | 48; passed 27, failed 21; task success rate 0.5625 |
 | Task-level 95% Clopper-Pearson two-sided CI | [0.411808, 0.705199] |
@@ -747,25 +817,25 @@ is why e.g. `js-small/protected` scans 5 files while its benchmark artifact is 3
 
 ## Honest interpretation
 
-- **Functional checks are deterministic** on these fixtures: all 375 measured benchmark
-  runs across 40 measured variants exited `0` and matched the expected check counts
-  (11, 23, 19, 24, 5, 10, 6, 6, 6, 6, 6, 6, 6, 5, 9 per scenario family); all
-  protected/hardened variants with manifests verified `ok: true`; the seven adapter
-  fixture self-tests passed 7/7, 8/8, 7/7, 6/6, 5/5, 12/12 and 9/9; adapter gate exits,
-  findings totals and rule counts matched expected values on both the gate and benchmark
-  runs; asset-vault setup (4/4), negative fail-closed (5/5) and operation checks (5/5
-  each) passed; AI statistics expected counts/CIs (9/9) and deterministic output hashes
-  passed. This is a regression signal on synthetic fixtures, not a proof for arbitrary
-  software.
-- **Timing is single-machine, shared-load noise.** This run was captured while other
-  agent/build processes were active on the same machine, and the run used `-SkipBuild`
-  with an existing `nrea 0.7.0` binary while concurrent repository edits were present.
-  This run shows load outliers such as `js-small/terser` max 81 ms (median 60 ms) and
-  `ai-statistics` max 237 ms (median 218 ms). Overlapping ranges (e.g. `js-small`
-  baseline 50–63 ms median 50 ms vs protected 51–68 ms median 63 ms; `js-large`
-  baseline 46–64 ms median 62 ms vs protected 53–73 ms median 63 ms) show this is load
-  noise, not a claimed speedup or penalty. **Do not claim a speedup or a penalty from
-  these medians** without a quiet, repeated run and a stable signal.
+- **Functional checks are deterministic** on these fixtures: all 405 measured benchmark
+  runs across 43 measured variants exited `0` and matched the expected check counts
+  (11, 23, 19, 24, 5, 10, 6, 6, 6, 6, 6, 6, 6, 6, 5, 9 per scenario family); all
+  protected/hardened variants with manifests verified `ok: true`; the eight adapter
+  fixture self-tests passed 7/7, 8/8, 7/7, 6/6, 5/5, 7/7, 12/12 and 9/9; adapter gate
+  exits, findings totals and rule counts matched expected values on both the gate and
+  benchmark runs; asset-vault setup (4/4), negative fail-closed (5/5) and operation
+  checks (5/5 each) passed; AI statistics expected counts/CIs (9/9) and deterministic
+  output hashes passed. This is a regression signal on synthetic fixtures, not a proof
+  for arbitrary software.
+- **Timing is single-machine, shared-load noise.** This run rebuilt `nrea 0.8.0` from
+  this repository into the existing `target/` (no `-SkipBuild`). It shows load outliers
+  such as `tauri-v2/insecure` max 324 ms (median 90 ms), `unity-assetbundle/
+  single-uncompressed` max 135 ms (median 74 ms), `dotnet/baseline` max 112 ms (median
+  54 ms), and `ai-statistics` max 271 ms (median 238 ms). Overlapping ranges (e.g.
+  `js-small` baseline 54–70 ms median 57 ms vs protected 55–76 ms median 68 ms;
+  `js-large` baseline 69–84 ms median 75 ms vs protected 67–84 ms median 75 ms) show
+  this is load noise, not a claimed speedup or penalty. **Do not claim a speedup or a
+  penalty from these medians** without a quiet, repeated run and a stable signal.
 - **Startup dominates.** These fixtures are tiny synthetic pricing/entitlement apps and
   tiny synthetic archive/binary fixtures; Node.js, Python, .NET, and CLI process
   startup dominates wall-clock time (tens of milliseconds), so code-transform or
@@ -773,18 +843,24 @@ is why e.g. `js-small/protected` scans 5 files while its benchmark artifact is 3
   runtime files byte-identically (except removed files and added metadata), so no
   runtime overhead is expected from protection alone.
 - **Adapter scans are synthetic-fixture measurements.** Electron, Android, Unreal,
-  Tauri v2, Unity IL2CPP, Web Shield and Secure Architecture adapters are experimental
-  optional Node tools; the suite runs them on the first-party synthetic fixtures and
-  temp-generated controls only. Findings/exit codes are deterministic and useful as
-  regression assertions; timings include Node startup and are not a performance claim
-  for real applications. The corrupt IoStore control proves fail-closed behavior on
-  truncated/too-small headers, and the corrupt-magic IL2CPP control proves fail-closed
-  behavior on a missing metadata magic, not general parser robustness. Tauri/Unity/Web/
-  Architecture findings are static heuristic metadata/config/text checks only; no real
-  Tauri app, updater signature, Unity runtime, IL2CPP native binary, production web
-  release/browser runtime or real multi-language application codebase is inspected.
-  The Web Shield clean control and Secure Architecture secure tree prove zero/positive
-  expected findings on the synthetic fixtures, not completeness on arbitrary code.
+  Tauri v2, Unity IL2CPP, Unity AssetBundle, Web Shield and Secure Architecture adapters
+  are experimental optional Node tools; the suite runs them on the first-party synthetic
+  fixtures and temp-generated controls only. Findings/exit codes are deterministic and
+  useful as regression assertions; timings include Node startup and are not a performance
+  claim for real applications. The corrupt IoStore control proves fail-closed behavior
+  on truncated/too-small headers, and the corrupt-magic IL2CPP control proves fail-closed
+  behavior on a missing metadata magic, not general parser robustness. The Unity
+  AssetBundle adapter does bounded metadata parsing only, including pure-JS LZ4/LZ4HC
+  blocks-info decompression in memory; data blocks are never read, decompressed or
+  decrypted and fixtures are never rewritten. Its LZ4/LZMA placeholder fixtures are
+  synthetic header variants, not real compressed streams; the single LZ4 placeholder
+  scan is partial/uninspected, not clean. Tauri/Unity/Web/Architecture findings are
+  static heuristic metadata/config/text checks only; no real Tauri app, updater
+  signature, Unity runtime, IL2CPP native binary, real Unity AssetBundle build,
+  production web release/browser runtime or real multi-language application codebase is
+  inspected in this suite. The Web Shield clean control and Secure Architecture secure
+  tree prove zero/positive expected findings on the synthetic fixtures, not completeness
+  on arbitrary code.
 - **Memory is MEASURED with a sampling caveat** for `nrea benchmark` scenarios (direct
   child working set sampled every 5 ms; short spikes may be missed). It is **NOT
   MEASURED** for `python/protected` (no command), `asset-vault` (Stopwatch timing only)
@@ -794,7 +870,7 @@ is why e.g. `js-small/protected` scans 5 files while its benchmark artifact is 3
   claim.
 - **Asset-vault timings are wall-clock process timings.** Each measurement includes
   `nrea.exe` process startup plus encrypt/decrypt/rotate of a 3,145,851-byte, 4-chunk
-  stream; memory is NOT MEASURED. The 5-run medians (29–38 ms in this run) are
+  stream; memory is NOT MEASURED. The 5-run medians (31–35 ms in this run) are
   single-machine samples and should not be extrapolated to throughput claims.
   Byte-identical SHA-256 checks, chunk/envelope-size checks, key-ID derivation, keyring
   lookup, rotation key-ID change, and five fail-closed negative checks are the
@@ -846,10 +922,10 @@ values) and is not hand-edited.
    self-test. The AI-statistics scenario needs the existing
    `benchmarks/raw/js-protect-demo-large` directory.
 2. Run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1`
-   (optionally `-Runs 5 -SkipBuild -Scenario js-small,wasm`, the cycle-8, cycle-10 or
-   cycle-13 lists above). Partial `-Scenario` runs replace only the selected scenario raw
-   directories and write `summary.partial.json`; `summary.json` and the dashboard are
-   left unchanged.
+   (optionally `-Runs 5 -SkipBuild -Scenario js-small,wasm`, or the scenario lists above
+   including `unity-assetbundle`). Partial `-Scenario` runs replace only the selected
+   scenario raw directories and write `summary.partial.json`; `summary.json` and the
+   dashboard are left unchanged.
 3. Inspect the console table, `benchmarks/raw/regression-benchmarks/summary.json`, and
    `benchmarks/results/regression-benchmarks-dashboard.html`.
 4. For a lower-noise timing comparison, close other workloads, run with a higher
@@ -884,19 +960,23 @@ Suggested integration (not applied here; `scripts/verify-all.ps1` is owned separ
 
 ## Limitations
 
-- Only the fifteen scenarios above are covered; other demo fixtures (Godot, Unity
+- Only the sixteen scenarios above are covered; other demo fixtures (Godot, Unity
   runtime builds, Java, iOS, generic-release, etc.) are out of scope for this
   suite (covered by their own E2E scripts).
-- The Electron/Android/Unreal/Tauri/Unity-IL2CPP/Web-Shield/Secure-Architecture adapter
-  scenarios scan synthetic first-party fixtures and temp-generated controls only; they
-  do not test real Electron binaries/apps, real Gradle/Android SDK APKs/AABs, real
-  Unreal Engine pak/IoStore files, real Tauri builds/updaters/runtimes, real Unity
-  IL2CPP builds/native binaries, real production web bundles/browser runtimes, or real
+- The Electron/Android/Unreal/Tauri/Unity-IL2CPP/Unity-AssetBundle/Web-Shield/
+  Secure-Architecture adapter scenarios scan synthetic first-party fixtures and
+  temp-generated controls only; they do not test real Electron binaries/apps, real
+  Gradle/Android SDK APKs/AABs, real Unreal Engine pak/IoStore files, real Tauri
+  builds/updaters/runtimes, real Unity IL2CPP builds/native binaries, real Unity
+  AssetBundle builds, real production web bundles/browser runtimes, or real
   multi-language application codebases. The adapters are experimental. The
-  `unity-il2cpp` scenario covers only the IL2CPP metadata adapter, not Unity
-  AssetBundle (`scan-unityfs.mjs`) auditing; `secure-architecture` here scans only the
-  synthetic JavaScript insecure/secure fixture trees (the adapter's Python/Java/Kotlin/
-  C#/Swift heuristics are covered by its own tests, not by this suite).
+  `unity-assetbundle` scenario covers only the synthetic UnityFS AssetBundle fixture
+  directory and two single-bundle targets, including LZ4/LZMA placeholders that are not
+  real compressed streams; real Unity AssetBundle build evidence is recorded separately
+  in `docs/unity-assetbundle-auditing.md` and is not part of this suite.
+  `secure-architecture` here scans only the synthetic JavaScript insecure/secure fixture
+  trees (the adapter's Python/Java/Kotlin/C#/Swift heuristics are covered by its own
+  tests, not by this suite).
 - `native-audit` benchmarks only the Windows PE self-test; ELF binaries through WSL
   and the synthetic parser-only PE are not benchmarked here.
 - The .NET fixture artifacts are gitignored; a fresh checkout skips the `dotnet`

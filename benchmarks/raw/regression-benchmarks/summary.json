@@ -2,17 +2,17 @@
     "schema_version":  "1.1",
     "suite":  "regression-benchmarks",
     "label":  "MEASURED",
-    "generated_utc":  "2026-12-16T19:49:48Z",
-    "command":  "powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1 -SkipBuild",
+    "generated_utc":  "2026-12-16T21:09:13Z",
+    "command":  "powershell -ExecutionPolicy Bypass -File scripts/regression-benchmarks.ps1",
     "runs_per_variant":  10,
     "run_overrides":  {
                           "asset-vault":  5,
                           "ai-statistics":  10
                       },
-    "nrea_build":  "existing (stale; -SkipBuild)",
+    "nrea_build":  "built",
     "temp_cleanup":  "ok",
     "toolchains":  {
-                       "nrea":  "nrea 0.7.0",
+                       "nrea":  "nrea 0.8.0",
                        "node":  "v24.14.1",
                        "python":  "Python 3.12.10",
                        "dotnet":  "10.0.300",
@@ -23,6 +23,7 @@
                        "unreal_pak_adapter":  "0.2.0",
                        "tauri_v2_adapter":  "0.1.0",
                        "unity_il2cpp_adapter":  "0.1.0",
+                       "unity_assetbundle_adapter":  "0.1.0",
                        "web_shield_adapter":  "0.1.0",
                        "secure_architecture_adapter":  "0.1.0",
                        "ai_summarizer":  "summarize-ai-runs schema 1.0",
@@ -31,17 +32,17 @@
                        "os":  "Microsoft Windows NT 10.0.19045.0"
                    },
     "totals":  {
-                   "scenarios_total":  15,
-                   "scenarios_executed":  15,
+                   "scenarios_total":  16,
+                   "scenarios_executed":  16,
                    "scenarios_skipped":  0,
                    "scenarios_failed":  0,
-                   "variants_executed":  41,
+                   "variants_executed":  44,
                    "variants_failed":  0,
                    "variants_skipped":  0,
-                   "functional_variants_measured":  40,
+                   "functional_variants_measured":  43,
                    "functional_variants_not_measured":  1,
-                   "functional_runs_total":  375,
-                   "functional_runs_passed":  375
+                   "functional_runs_total":  405,
+                   "functional_runs_passed":  405
                },
     "scenarios":  [
                       {
@@ -76,22 +77,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     63,
-                                                                                     50,
-                                                                                     50,
-                                                                                     50,
-                                                                                     50,
+                                                                                     60,
+                                                                                     57,
                                                                                      54,
-                                                                                     51,
-                                                                                     50,
-                                                                                     50,
-                                                                                     50
+                                                                                     56,
+                                                                                     56,
+                                                                                     57,
+                                                                                     57,
+                                                                                     70,
+                                                                                     59,
+                                                                                     62
                                                                                  ],
-                                                                  "min_ms":  50,
-                                                                  "median_ms":  50,
-                                                                  "max_ms":  63
+                                                                  "min_ms":  54,
+                                                                  "median_ms":  57,
+                                                                  "max_ms":  70
                                                               },
-                                               "memory_peak_kb":  51060,
+                                               "memory_peak_kb":  50928,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -147,22 +148,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     67,
-                                                                                     51,
-                                                                                     51,
-                                                                                     51,
-                                                                                     63,
-                                                                                     65,
+                                                                                     73,
+                                                                                     60,
                                                                                      68,
-                                                                                     65,
-                                                                                     51,
-                                                                                     53
+                                                                                     75,
+                                                                                     72,
+                                                                                     55,
+                                                                                     58,
+                                                                                     76,
+                                                                                     61,
+                                                                                     59
                                                                                  ],
-                                                                  "min_ms":  51,
-                                                                  "median_ms":  63,
-                                                                  "max_ms":  68
+                                                                  "min_ms":  55,
+                                                                  "median_ms":  68,
+                                                                  "max_ms":  76
                                                               },
-                                               "memory_peak_kb":  50872,
+                                               "memory_peak_kb":  50868,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -234,22 +235,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     70,
-                                                                                     68,
-                                                                                     81,
-                                                                                     57,
-                                                                                     57,
-                                                                                     63,
-                                                                                     55,
-                                                                                     55,
                                                                                      60,
-                                                                                     49
+                                                                                     68,
+                                                                                     64,
+                                                                                     55,
+                                                                                     50,
+                                                                                     54,
+                                                                                     65,
+                                                                                     56,
+                                                                                     55,
+                                                                                     66
                                                                                  ],
-                                                                  "min_ms":  49,
+                                                                  "min_ms":  50,
                                                                   "median_ms":  60,
-                                                                  "max_ms":  81
+                                                                  "max_ms":  68
                                                               },
-                                               "memory_peak_kb":  50952,
+                                               "memory_peak_kb":  50944,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -320,22 +321,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     48,
-                                                                                     48,
-                                                                                     47,
-                                                                                     61,
-                                                                                     49,
-                                                                                     48,
-                                                                                     47,
-                                                                                     49,
-                                                                                     75,
-                                                                                     72
+                                                                                     57,
+                                                                                     56,
+                                                                                     74,
+                                                                                     72,
+                                                                                     66,
+                                                                                     69,
+                                                                                     65,
+                                                                                     71,
+                                                                                     56,
+                                                                                     66
                                                                                  ],
-                                                                  "min_ms":  47,
-                                                                  "median_ms":  49,
-                                                                  "max_ms":  75
+                                                                  "min_ms":  56,
+                                                                  "median_ms":  66,
+                                                                  "max_ms":  74
                                                               },
-                                               "memory_peak_kb":  51148,
+                                               "memory_peak_kb":  51680,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -429,22 +430,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     64,
-                                                                                     61,
-                                                                                     62,
-                                                                                     61,
-                                                                                     62,
-                                                                                     60,
-                                                                                     62,
-                                                                                     62,
-                                                                                     58,
-                                                                                     46
+                                                                                     72,
+                                                                                     75,
+                                                                                     82,
+                                                                                     80,
+                                                                                     72,
+                                                                                     72,
+                                                                                     75,
+                                                                                     84,
+                                                                                     70,
+                                                                                     69
                                                                                  ],
-                                                                  "min_ms":  46,
-                                                                  "median_ms":  62,
-                                                                  "max_ms":  64
+                                                                  "min_ms":  69,
+                                                                  "median_ms":  75,
+                                                                  "max_ms":  84
                                                               },
-                                               "memory_peak_kb":  50876,
+                                               "memory_peak_kb":  51164,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -500,22 +501,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     63,
-                                                                                     53,
+                                                                                     75,
+                                                                                     74,
                                                                                      73,
-                                                                                     65,
-                                                                                     53,
-                                                                                     53,
-                                                                                     55,
+                                                                                     81,
+                                                                                     68,
                                                                                      67,
-                                                                                     66,
-                                                                                     60
+                                                                                     72,
+                                                                                     75,
+                                                                                     84,
+                                                                                     80
                                                                                  ],
-                                                                  "min_ms":  53,
-                                                                  "median_ms":  63,
-                                                                  "max_ms":  73
+                                                                  "min_ms":  67,
+                                                                  "median_ms":  75,
+                                                                  "max_ms":  84
                                                               },
-                                               "memory_peak_kb":  50892,
+                                               "memory_peak_kb":  51332,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -587,22 +588,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     65,
-                                                                                     64,
-                                                                                     65,
-                                                                                     65,
-                                                                                     62,
                                                                                      63,
+                                                                                     62,
                                                                                      67,
-                                                                                     80,
+                                                                                     82,
+                                                                                     69,
+                                                                                     70,
                                                                                      61,
-                                                                                     75
+                                                                                     70,
+                                                                                     60,
+                                                                                     58
                                                                                  ],
-                                                                  "min_ms":  61,
-                                                                  "median_ms":  65,
-                                                                  "max_ms":  80
+                                                                  "min_ms":  58,
+                                                                  "median_ms":  67,
+                                                                  "max_ms":  82
                                                               },
-                                               "memory_peak_kb":  51184,
+                                               "memory_peak_kb":  50716,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -696,22 +697,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     50,
-                                                                                     49,
-                                                                                     50,
+                                                                                     63,
+                                                                                     67,
+                                                                                     65,
+                                                                                     63,
+                                                                                     63,
                                                                                      51,
-                                                                                     50,
-                                                                                     49,
-                                                                                     50,
-                                                                                     51,
-                                                                                     51,
-                                                                                     50
+                                                                                     63,
+                                                                                     66,
+                                                                                     65,
+                                                                                     64
                                                                                  ],
-                                                                  "min_ms":  49,
-                                                                  "median_ms":  50,
-                                                                  "max_ms":  51
+                                                                  "min_ms":  51,
+                                                                  "median_ms":  64,
+                                                                  "max_ms":  67
                                                               },
-                                               "memory_peak_kb":  51236,
+                                               "memory_peak_kb":  51112,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -767,22 +768,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     71,
+                                                                                     62,
+                                                                                     59,
+                                                                                     61,
+                                                                                     58,
                                                                                      65,
-                                                                                     52,
-                                                                                     51,
-                                                                                     51,
-                                                                                     50,
-                                                                                     50,
-                                                                                     51,
-                                                                                     51,
-                                                                                     51
+                                                                                     68,
+                                                                                     81,
+                                                                                     70,
+                                                                                     68,
+                                                                                     64
                                                                                  ],
-                                                                  "min_ms":  50,
-                                                                  "median_ms":  51,
-                                                                  "max_ms":  71
+                                                                  "min_ms":  58,
+                                                                  "median_ms":  65,
+                                                                  "max_ms":  81
                                                               },
-                                               "memory_peak_kb":  51316,
+                                               "memory_peak_kb":  50756,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -838,22 +839,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
+                                                                                     72,
+                                                                                     74,
+                                                                                     68,
+                                                                                     78,
                                                                                      64,
                                                                                      63,
-                                                                                     62,
-                                                                                     60,
-                                                                                     59,
-                                                                                     63,
-                                                                                     60,
-                                                                                     61,
-                                                                                     58,
-                                                                                     51
+                                                                                     80,
+                                                                                     79,
+                                                                                     72,
+                                                                                     67
                                                                                  ],
-                                                                  "min_ms":  51,
-                                                                  "median_ms":  61,
-                                                                  "max_ms":  64
+                                                                  "min_ms":  63,
+                                                                  "median_ms":  72,
+                                                                  "max_ms":  80
                                                               },
-                                               "memory_peak_kb":  51124,
+                                               "memory_peak_kb":  50700,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -948,22 +949,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     48,
-                                                                                     49,
-                                                                                     47,
-                                                                                     49,
-                                                                                     48,
-                                                                                     48,
-                                                                                     48,
-                                                                                     47,
-                                                                                     49,
-                                                                                     50
+                                                                                     56,
+                                                                                     112,
+                                                                                     64,
+                                                                                     63,
+                                                                                     53,
+                                                                                     54,
+                                                                                     52,
+                                                                                     54,
+                                                                                     54,
+                                                                                     53
                                                                                  ],
-                                                                  "min_ms":  47,
-                                                                  "median_ms":  48,
-                                                                  "max_ms":  50
+                                                                  "min_ms":  52,
+                                                                  "median_ms":  54,
+                                                                  "max_ms":  112
                                                               },
-                                               "memory_peak_kb":  16428,
+                                               "memory_peak_kb":  16756,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -1024,22 +1025,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     47,
-                                                                                     46,
-                                                                                     47,
-                                                                                     46,
-                                                                                     48,
-                                                                                     46,
-                                                                                     46,
-                                                                                     46,
-                                                                                     46,
-                                                                                     47
+                                                                                     56,
+                                                                                     55,
+                                                                                     54,
+                                                                                     57,
+                                                                                     55,
+                                                                                     52,
+                                                                                     55,
+                                                                                     54,
+                                                                                     55,
+                                                                                     45
                                                                                  ],
-                                                                  "min_ms":  46,
-                                                                  "median_ms":  46,
-                                                                  "max_ms":  48
+                                                                  "min_ms":  45,
+                                                                  "median_ms":  55,
+                                                                  "max_ms":  57
                                                               },
-                                               "memory_peak_kb":  16788,
+                                               "memory_peak_kb":  16748,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -1111,22 +1112,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     46,
-                                                                                     46,
-                                                                                     46,
-                                                                                     37,
-                                                                                     45,
-                                                                                     46,
-                                                                                     36,
-                                                                                     47,
-                                                                                     46,
-                                                                                     48
+                                                                                     54,
+                                                                                     50,
+                                                                                     49,
+                                                                                     51,
+                                                                                     55,
+                                                                                     55,
+                                                                                     55,
+                                                                                     58,
+                                                                                     77,
+                                                                                     64
                                                                                  ],
-                                                                  "min_ms":  36,
-                                                                  "median_ms":  46,
-                                                                  "max_ms":  48
+                                                                  "min_ms":  49,
+                                                                  "median_ms":  55,
+                                                                  "max_ms":  77
                                                               },
-                                               "memory_peak_kb":  16816,
+                                               "memory_peak_kb":  16792,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -1217,22 +1218,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     15,
-                                                                                     16,
-                                                                                     15,
-                                                                                     16,
-                                                                                     16,
-                                                                                     15,
+                                                                                     20,
                                                                                      17,
-                                                                                     15,
-                                                                                     15,
-                                                                                     16
+                                                                                     19,
+                                                                                     42,
+                                                                                     28,
+                                                                                     27,
+                                                                                     30,
+                                                                                     28,
+                                                                                     26,
+                                                                                     25
                                                                                  ],
-                                                                  "min_ms":  15,
-                                                                  "median_ms":  16,
-                                                                  "max_ms":  17
+                                                                  "min_ms":  17,
+                                                                  "median_ms":  27,
+                                                                  "max_ms":  42
                                                               },
-                                               "memory_peak_kb":  2032,
+                                               "memory_peak_kb":  2820,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -1288,22 +1289,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     16,
-                                                                                     15,
-                                                                                     16,
-                                                                                     15,
-                                                                                     15,
-                                                                                     15,
-                                                                                     15,
-                                                                                     16,
-                                                                                     16,
-                                                                                     16
+                                                                                     32,
+                                                                                     28,
+                                                                                     24,
+                                                                                     30,
+                                                                                     41,
+                                                                                     43,
+                                                                                     43,
+                                                                                     30,
+                                                                                     38,
+                                                                                     33
                                                                                  ],
-                                                                  "min_ms":  15,
-                                                                  "median_ms":  16,
-                                                                  "max_ms":  16
+                                                                  "min_ms":  24,
+                                                                  "median_ms":  33,
+                                                                  "max_ms":  43
                                                               },
-                                               "memory_peak_kb":  2032,
+                                               "memory_peak_kb":  3208,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -1375,22 +1376,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     17,
-                                                                                     17,
-                                                                                     16,
-                                                                                     16,
-                                                                                     16,
-                                                                                     17,
-                                                                                     16,
-                                                                                     16,
-                                                                                     16,
-                                                                                     17
+                                                                                     41,
+                                                                                     32,
+                                                                                     25,
+                                                                                     25,
+                                                                                     26,
+                                                                                     37,
+                                                                                     23,
+                                                                                     25,
+                                                                                     25,
+                                                                                     26
                                                                                  ],
-                                                                  "min_ms":  16,
-                                                                  "median_ms":  16,
-                                                                  "max_ms":  17
+                                                                  "min_ms":  23,
+                                                                  "median_ms":  26,
+                                                                  "max_ms":  41
                                                               },
-                                               "memory_peak_kb":  2032,
+                                               "memory_peak_kb":  3100,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -1476,22 +1477,22 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     48,
-                                                                                     47,
-                                                                                     48,
-                                                                                     47,
-                                                                                     48,
-                                                                                     47,
-                                                                                     47,
-                                                                                     46,
-                                                                                     46,
-                                                                                     46
+                                                                                     64,
+                                                                                     63,
+                                                                                     67,
+                                                                                     72,
+                                                                                     79,
+                                                                                     68,
+                                                                                     69,
+                                                                                     68,
+                                                                                     80,
+                                                                                     74
                                                                                  ],
-                                                                  "min_ms":  46,
-                                                                  "median_ms":  47,
-                                                                  "max_ms":  48
+                                                                  "min_ms":  63,
+                                                                  "median_ms":  69,
+                                                                  "max_ms":  80
                                                               },
-                                               "memory_peak_kb":  10488,
+                                               "memory_peak_kb":  10648,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -1659,23 +1660,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     70,
-                                                                                     67,
-                                                                                     70,
-                                                                                     67,
-                                                                                     66,
-                                                                                     70,
-                                                                                     75,
-                                                                                     85,
-                                                                                     71,
-                                                                                     73
+                                                                                     90,
+                                                                                     81,
+                                                                                     93,
+                                                                                     95,
+                                                                                     82,
+                                                                                     76,
+                                                                                     80,
+                                                                                     78,
+                                                                                     79,
+                                                                                     79
                                                                                  ],
-                                                                  "min_ms":  66,
-                                                                  "median_ms":  70,
-                                                                  "max_ms":  85,
+                                                                  "min_ms":  76,
+                                                                  "median_ms":  81,
+                                                                  "max_ms":  95,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  53996,
+                                               "memory_peak_kb":  54276,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -1813,23 +1814,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     74,
-                                                                                     69,
-                                                                                     71,
-                                                                                     72,
-                                                                                     70,
-                                                                                     71,
+                                                                                     79,
+                                                                                     83,
+                                                                                     81,
+                                                                                     76,
                                                                                      75,
-                                                                                     72,
                                                                                      68,
-                                                                                     71
+                                                                                     76,
+                                                                                     78,
+                                                                                     84,
+                                                                                     78
                                                                                  ],
                                                                   "min_ms":  68,
-                                                                  "median_ms":  71,
-                                                                  "max_ms":  75,
+                                                                  "median_ms":  78,
+                                                                  "max_ms":  84,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  53696,
+                                               "memory_peak_kb":  53768,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -1976,23 +1977,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     79,
-                                                                                     79,
-                                                                                     81,
-                                                                                     79,
-                                                                                     80,
+                                                                                     111,
+                                                                                     101,
+                                                                                     106,
+                                                                                     91,
+                                                                                     88,
+                                                                                     90,
+                                                                                     106,
+                                                                                     109,
                                                                                      83,
-                                                                                     83,
-                                                                                     82,
-                                                                                     82,
-                                                                                     83
+                                                                                     102
                                                                                  ],
-                                                                  "min_ms":  79,
-                                                                  "median_ms":  82,
-                                                                  "max_ms":  83,
+                                                                  "min_ms":  83,
+                                                                  "median_ms":  102,
+                                                                  "max_ms":  111,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  56056,
+                                               "memory_peak_kb":  56424,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -2157,23 +2158,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     71,
-                                                                                     81,
-                                                                                     81,
-                                                                                     77,
+                                                                                     78,
+                                                                                     75,
                                                                                      79,
-                                                                                     81,
-                                                                                     84,
-                                                                                     80,
+                                                                                     75,
+                                                                                     79,
+                                                                                     75,
                                                                                      77,
-                                                                                     81
+                                                                                     81,
+                                                                                     79,
+                                                                                     75
                                                                                  ],
-                                                                  "min_ms":  71,
-                                                                  "median_ms":  81,
-                                                                  "max_ms":  84,
+                                                                  "min_ms":  75,
+                                                                  "median_ms":  78,
+                                                                  "max_ms":  81,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  53892,
+                                               "memory_peak_kb":  55172,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -2321,23 +2322,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     81,
+                                                                                     72,
+                                                                                     74,
+                                                                                     78,
+                                                                                     78,
+                                                                                     78,
+                                                                                     75,
+                                                                                     75,
+                                                                                     71,
                                                                                      76,
-                                                                                     84,
-                                                                                     89,
-                                                                                     82,
-                                                                                     77,
-                                                                                     77,
-                                                                                     77,
-                                                                                     77,
                                                                                      76
                                                                                  ],
-                                                                  "min_ms":  76,
-                                                                  "median_ms":  77,
-                                                                  "max_ms":  89,
+                                                                  "min_ms":  71,
+                                                                  "median_ms":  76,
+                                                                  "max_ms":  78,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  53940,
+                                               "memory_peak_kb":  53736,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -2454,23 +2455,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     77,
+                                                                                     84,
                                                                                      76,
+                                                                                     93,
+                                                                                     76,
+                                                                                     79,
                                                                                      77,
-                                                                                     77,
-                                                                                     98,
-                                                                                     77,
-                                                                                     87,
+                                                                                     92,
+                                                                                     75,
                                                                                      74,
-                                                                                     73,
-                                                                                     80
+                                                                                     77
                                                                                  ],
-                                                                  "min_ms":  73,
+                                                                  "min_ms":  74,
                                                                   "median_ms":  77,
-                                                                  "max_ms":  98,
+                                                                  "max_ms":  93,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  54048,
+                                               "memory_peak_kb":  54004,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -2587,23 +2588,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     66,
-                                                                                     78,
-                                                                                     87,
-                                                                                     94,
-                                                                                     86,
-                                                                                     71,
-                                                                                     82,
+                                                                                     80,
+                                                                                     76,
+                                                                                     74,
                                                                                      77,
-                                                                                     68,
-                                                                                     67
+                                                                                     85,
+                                                                                     85,
+                                                                                     88,
+                                                                                     76,
+                                                                                     76,
+                                                                                     78
                                                                                  ],
-                                                                  "min_ms":  66,
+                                                                  "min_ms":  74,
                                                                   "median_ms":  78,
-                                                                  "max_ms":  94,
+                                                                  "max_ms":  88,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  53908,
+                                               "memory_peak_kb":  54084,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -2750,23 +2751,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     73,
-                                                                                     71,
-                                                                                     72,
-                                                                                     71,
-                                                                                     71,
-                                                                                     71,
-                                                                                     73,
-                                                                                     74,
-                                                                                     72,
-                                                                                     72
+                                                                                     90,
+                                                                                     85,
+                                                                                     324,
+                                                                                     94,
+                                                                                     88,
+                                                                                     98,
+                                                                                     99,
+                                                                                     90,
+                                                                                     90,
+                                                                                     89
                                                                                  ],
-                                                                  "min_ms":  71,
-                                                                  "median_ms":  72,
-                                                                  "max_ms":  74,
+                                                                  "min_ms":  85,
+                                                                  "median_ms":  90,
+                                                                  "max_ms":  324,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  53924,
+                                               "memory_peak_kb":  54000,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -2967,23 +2968,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     74,
-                                                                                     77,
-                                                                                     77,
-                                                                                     77,
-                                                                                     74,
-                                                                                     77,
-                                                                                     75,
                                                                                      82,
                                                                                      79,
-                                                                                     90
+                                                                                     78,
+                                                                                     81,
+                                                                                     99,
+                                                                                     111,
+                                                                                     83,
+                                                                                     83,
+                                                                                     79,
+                                                                                     81
                                                                                  ],
-                                                                  "min_ms":  74,
-                                                                  "median_ms":  77,
-                                                                  "max_ms":  90,
+                                                                  "min_ms":  78,
+                                                                  "median_ms":  82,
+                                                                  "max_ms":  111,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  53008,
+                                               "memory_peak_kb":  53404,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -3131,23 +3132,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     88,
-                                                                                     84,
-                                                                                     88,
-                                                                                     77,
                                                                                      85,
+                                                                                     85,
+                                                                                     75,
                                                                                      86,
-                                                                                     86,
-                                                                                     82,
-                                                                                     71,
-                                                                                     71
+                                                                                     84,
+                                                                                     85,
+                                                                                     88,
+                                                                                     83,
+                                                                                     84,
+                                                                                     88
                                                                                  ],
-                                                                  "min_ms":  71,
+                                                                  "min_ms":  75,
                                                                   "median_ms":  85,
                                                                   "max_ms":  88,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  55020,
+                                               "memory_peak_kb":  55616,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -3270,23 +3271,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     72,
-                                                                                     73,
-                                                                                     72,
-                                                                                     70,
-                                                                                     71,
-                                                                                     83,
-                                                                                     89,
+                                                                                     90,
+                                                                                     85,
+                                                                                     87,
+                                                                                     88,
+                                                                                     90,
+                                                                                     88,
                                                                                      86,
-                                                                                     71,
-                                                                                     72
+                                                                                     84,
+                                                                                     88,
+                                                                                     88
                                                                                  ],
-                                                                  "min_ms":  70,
-                                                                  "median_ms":  72,
-                                                                  "max_ms":  89,
+                                                                  "min_ms":  84,
+                                                                  "median_ms":  88,
+                                                                  "max_ms":  90,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  55832,
+                                               "memory_peak_kb":  55596,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -3415,23 +3416,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     61,
-                                                                                     63,
-                                                                                     65,
-                                                                                     62,
-                                                                                     62,
-                                                                                     73,
-                                                                                     62,
-                                                                                     72,
-                                                                                     59,
-                                                                                     62
+                                                                                     74,
+                                                                                     76,
+                                                                                     74,
+                                                                                     78,
+                                                                                     64,
+                                                                                     74,
+                                                                                     75,
+                                                                                     92,
+                                                                                     90,
+                                                                                     76
                                                                                  ],
-                                                                  "min_ms":  59,
-                                                                  "median_ms":  62,
-                                                                  "max_ms":  73,
+                                                                  "min_ms":  64,
+                                                                  "median_ms":  76,
+                                                                  "max_ms":  92,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  54016,
+                                               "memory_peak_kb":  53708,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -3540,6 +3541,444 @@
                                     ]
                       },
                       {
+                          "name":  "unity-assetbundle",
+                          "kind":  "adapter-scan",
+                          "fixture":  "fixtures/unity-demo/assetbundles",
+                          "reference_variant":  "fixture-release",
+                          "status":  "PASS",
+                          "skip_reason":  null,
+                          "expected_checks":  6,
+                          "findings_before_total":  7,
+                          "fixture_self_test":  {
+                                                    "command":  "node --test fixtures/unity-demo/assetbundles/test-fixture.mjs",
+                                                    "execution":  "temp copy of fixtures/unity-demo/assetbundles and integrations/unity with LF-normalized .mjs files (committed .bundle binaries byte-exact)",
+                                                    "exit_code":  0,
+                                                    "passed_tests":  7,
+                                                    "expected_tests":  7,
+                                                    "passed":  true,
+                                                    "evidence":  "fixture-test.txt"
+                                                },
+                          "details":  null,
+                          "variants":  [
+                                           {
+                                               "name":  "fixture-release",
+                                               "role":  "baseline",
+                                               "status":  "PASS",
+                                               "adapter":  "unity-assetbundle",
+                                               "profile":  null,
+                                               "command_display":  "node integrations/unity/scan-unityfs.mjs \u003cartifact\u003e --fail-on none",
+                                               "artifact_files":  8,
+                                               "artifact_bytes":  18506,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  6,
+                                                                  "expected_checks":  6,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     85,
+                                                                                     86,
+                                                                                     92,
+                                                                                     89,
+                                                                                     84,
+                                                                                     85,
+                                                                                     86,
+                                                                                     85,
+                                                                                     84,
+                                                                                     88
+                                                                                 ],
+                                                                  "min_ms":  84,
+                                                                  "median_ms":  86,
+                                                                  "max_ms":  92,
+                                                                  "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
+                                                              },
+                                               "memory_peak_kb":  55492,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  0,
+                                                            "total_bytes":  18506,
+                                                            "findings_total":  7,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  3,
+                                                                                         "low":  0,
+                                                                                         "info":  4
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-UNITYFS-001":  2,
+                                                                                     "NREA-UNITYFS-002":  4,
+                                                                                     "NREA-UNITYFS-004":  1
+                                                                                 },
+                                                            "target_kind":  "assetbundle-directory",
+                                                            "adapter_tool":  "nrea-unity-assetbundle-adapter",
+                                                            "adapter_version":  "0.1.0",
+                                                            "gate_fail_on":  "high"
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)",
+                                               "details":  {
+                                                               "adapter_label":  "unity-assetbundle",
+                                                               "adapter_tool":  "nrea-unity-assetbundle-adapter",
+                                                               "adapter_version":  "0.1.0",
+                                                               "target_kind":  "assetbundle-directory",
+                                                               "gate_fail_on":  "high",
+                                                               "expected_gate_exit":  0,
+                                                               "gate_exit":  0,
+                                                               "expected_findings_total":  7,
+                                                               "expected_findings_by_rule":  {
+                                                                                                 "NREA-UNITYFS-001":  2,
+                                                                                                 "NREA-UNITYFS-002":  4,
+                                                                                                 "NREA-UNITYFS-004":  1
+                                                                                             },
+                                                               "benchmark_report_findings_total":  7,
+                                                               "benchmark_report_findings_by_rule":  {
+                                                                                                         "NREA-UNITYFS-001":  2,
+                                                                                                         "NREA-UNITYFS-002":  4,
+                                                                                                         "NREA-UNITYFS-004":  1
+                                                                                                     },
+                                                               "checks":  [
+                                                                              {
+                                                                                  "name":  "gate_exit",
+                                                                                  "expected":  0,
+                                                                                  "actual":  0,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "gate_findings_total",
+                                                                                  "expected":  7,
+                                                                                  "actual":  7,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "gate_findings_by_rule",
+                                                                                  "expected":  "{\"NREA-UNITYFS-001\":2,\"NREA-UNITYFS-002\":4,\"NREA-UNITYFS-004\":1}",
+                                                                                  "actual":  "{\"NREA-UNITYFS-001\":2,\"NREA-UNITYFS-002\":4,\"NREA-UNITYFS-004\":1}",
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_runs_passed",
+                                                                                  "expected":  "10/10",
+                                                                                  "actual":  "10/10",
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_report_findings_total",
+                                                                                  "expected":  7,
+                                                                                  "actual":  7,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_report_findings_by_rule",
+                                                                                  "expected":  "{\"NREA-UNITYFS-001\":2,\"NREA-UNITYFS-002\":4,\"NREA-UNITYFS-004\":1}",
+                                                                                  "actual":  "{\"NREA-UNITYFS-001\":2,\"NREA-UNITYFS-002\":4,\"NREA-UNITYFS-004\":1}",
+                                                                                  "passed":  true
+                                                                              }
+                                                                          ],
+                                                               "timing_method":  "nrea benchmark --command: wall-clock ms per adapter run; peak working set sampled every 5 ms"
+                                                           },
+                                               "evidence":  {
+                                                                "adapter_report":  "adapter-fixture-release.json",
+                                                                "adapter_output":  "adapter-output-fixture-release.txt",
+                                                                "benchmark":  "benchmark-fixture-release.json",
+                                                                "functional":  "functional-fixture-release.txt"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "single-uncompressed",
+                                               "role":  "single-bundle",
+                                               "status":  "PASS",
+                                               "adapter":  "unity-assetbundle",
+                                               "profile":  null,
+                                               "command_display":  "node integrations/unity/scan-unityfs.mjs \u003cartifact\u003e/pricing-uncompressed.bundle --fail-on none",
+                                               "artifact_files":  1,
+                                               "artifact_bytes":  373,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  6,
+                                                                  "expected_checks":  6,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     74,
+                                                                                     74,
+                                                                                     76,
+                                                                                     75,
+                                                                                     73,
+                                                                                     73,
+                                                                                     74,
+                                                                                     76,
+                                                                                     74,
+                                                                                     135
+                                                                                 ],
+                                                                  "min_ms":  73,
+                                                                  "median_ms":  74,
+                                                                  "max_ms":  135,
+                                                                  "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
+                                                              },
+                                               "memory_peak_kb":  53800,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  0,
+                                                            "total_bytes":  373,
+                                                            "findings_total":  1,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  1,
+                                                                                         "low":  0,
+                                                                                         "info":  0
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-UNITYFS-001":  1
+                                                                                 },
+                                                            "target_kind":  "assetbundle-file",
+                                                            "adapter_tool":  "nrea-unity-assetbundle-adapter",
+                                                            "adapter_version":  "0.1.0",
+                                                            "gate_fail_on":  "high"
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)",
+                                               "details":  {
+                                                               "adapter_label":  "unity-assetbundle",
+                                                               "adapter_tool":  "nrea-unity-assetbundle-adapter",
+                                                               "adapter_version":  "0.1.0",
+                                                               "target_kind":  "assetbundle-file",
+                                                               "gate_fail_on":  "high",
+                                                               "expected_gate_exit":  0,
+                                                               "gate_exit":  0,
+                                                               "expected_findings_total":  1,
+                                                               "expected_findings_by_rule":  {
+                                                                                                 "NREA-UNITYFS-001":  1
+                                                                                             },
+                                                               "benchmark_report_findings_total":  1,
+                                                               "benchmark_report_findings_by_rule":  {
+                                                                                                         "NREA-UNITYFS-001":  1
+                                                                                                     },
+                                                               "checks":  [
+                                                                              {
+                                                                                  "name":  "gate_exit",
+                                                                                  "expected":  0,
+                                                                                  "actual":  0,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "gate_findings_total",
+                                                                                  "expected":  1,
+                                                                                  "actual":  1,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "gate_findings_by_rule",
+                                                                                  "expected":  "{\"NREA-UNITYFS-001\":1}",
+                                                                                  "actual":  "{\"NREA-UNITYFS-001\":1}",
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_runs_passed",
+                                                                                  "expected":  "10/10",
+                                                                                  "actual":  "10/10",
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_report_findings_total",
+                                                                                  "expected":  1,
+                                                                                  "actual":  1,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_report_findings_by_rule",
+                                                                                  "expected":  "{\"NREA-UNITYFS-001\":1}",
+                                                                                  "actual":  "{\"NREA-UNITYFS-001\":1}",
+                                                                                  "passed":  true
+                                                                              }
+                                                                          ],
+                                                               "timing_method":  "nrea benchmark --command: wall-clock ms per adapter run; peak working set sampled every 5 ms"
+                                                           },
+                                               "evidence":  {
+                                                                "adapter_report":  "adapter-single-uncompressed.json",
+                                                                "adapter_output":  "adapter-output-single-uncompressed.txt",
+                                                                "benchmark":  "benchmark-single-uncompressed.json",
+                                                                "functional":  "functional-single-uncompressed.txt"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           },
+                                           {
+                                               "name":  "single-lz4-placeholder",
+                                               "role":  "single-bundle",
+                                               "status":  "PASS",
+                                               "adapter":  "unity-assetbundle",
+                                               "profile":  null,
+                                               "command_display":  "node integrations/unity/scan-unityfs.mjs \u003cartifact\u003e/lz4-compressed-info.bundle --fail-on none",
+                                               "artifact_files":  1,
+                                               "artifact_bytes":  214,
+                                               "functional":  {
+                                                                  "measurement":  "MEASURED",
+                                                                  "reason":  null,
+                                                                  "self_test_exit_code":  0,
+                                                                  "self_test_checks":  6,
+                                                                  "expected_checks":  6,
+                                                                  "self_test_passed":  true,
+                                                                  "runs":  10,
+                                                                  "passed_runs":  10,
+                                                                  "failed_runs":  0,
+                                                                  "raw_run_ms":  [
+                                                                                     75,
+                                                                                     77,
+                                                                                     75,
+                                                                                     76,
+                                                                                     79,
+                                                                                     83,
+                                                                                     76,
+                                                                                     76,
+                                                                                     75,
+                                                                                     82
+                                                                                 ],
+                                                                  "min_ms":  75,
+                                                                  "median_ms":  76,
+                                                                  "max_ms":  83,
+                                                                  "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
+                                                              },
+                                               "memory_peak_kb":  53684,
+                                               "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                               "scan":  {
+                                                            "exit_code":  0,
+                                                            "files_scanned":  0,
+                                                            "total_bytes":  214,
+                                                            "findings_total":  1,
+                                                            "findings_by_severity":  {
+                                                                                         "critical":  0,
+                                                                                         "high":  0,
+                                                                                         "medium":  0,
+                                                                                         "low":  0,
+                                                                                         "info":  1
+                                                                                     },
+                                                            "findings_by_rule":  {
+                                                                                     "NREA-UNITYFS-002":  1
+                                                                                 },
+                                                            "target_kind":  "assetbundle-file",
+                                                            "adapter_tool":  "nrea-unity-assetbundle-adapter",
+                                                            "adapter_version":  "0.1.0",
+                                                            "gate_fail_on":  "high"
+                                                        },
+                                               "verify":  {
+                                                              "required":  false,
+                                                              "exit_code":  null,
+                                                              "ok":  null
+                                                          },
+                                               "compare":  null,
+                                               "protect":  null,
+                                               "harden":  null,
+                                               "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)",
+                                               "details":  {
+                                                               "adapter_label":  "unity-assetbundle",
+                                                               "adapter_tool":  "nrea-unity-assetbundle-adapter",
+                                                               "adapter_version":  "0.1.0",
+                                                               "target_kind":  "assetbundle-file",
+                                                               "gate_fail_on":  "high",
+                                                               "expected_gate_exit":  0,
+                                                               "gate_exit":  0,
+                                                               "expected_findings_total":  1,
+                                                               "expected_findings_by_rule":  {
+                                                                                                 "NREA-UNITYFS-002":  1
+                                                                                             },
+                                                               "benchmark_report_findings_total":  1,
+                                                               "benchmark_report_findings_by_rule":  {
+                                                                                                         "NREA-UNITYFS-002":  1
+                                                                                                     },
+                                                               "checks":  [
+                                                                              {
+                                                                                  "name":  "gate_exit",
+                                                                                  "expected":  0,
+                                                                                  "actual":  0,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "gate_findings_total",
+                                                                                  "expected":  1,
+                                                                                  "actual":  1,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "gate_findings_by_rule",
+                                                                                  "expected":  "{\"NREA-UNITYFS-002\":1}",
+                                                                                  "actual":  "{\"NREA-UNITYFS-002\":1}",
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_runs_passed",
+                                                                                  "expected":  "10/10",
+                                                                                  "actual":  "10/10",
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_report_findings_total",
+                                                                                  "expected":  1,
+                                                                                  "actual":  1,
+                                                                                  "passed":  true
+                                                                              },
+                                                                              {
+                                                                                  "name":  "benchmark_report_findings_by_rule",
+                                                                                  "expected":  "{\"NREA-UNITYFS-002\":1}",
+                                                                                  "actual":  "{\"NREA-UNITYFS-002\":1}",
+                                                                                  "passed":  true
+                                                                              }
+                                                                          ],
+                                                               "timing_method":  "nrea benchmark --command: wall-clock ms per adapter run; peak working set sampled every 5 ms"
+                                                           },
+                                               "evidence":  {
+                                                                "adapter_report":  "adapter-single-lz4-placeholder.json",
+                                                                "adapter_output":  "adapter-output-single-lz4-placeholder.txt",
+                                                                "benchmark":  "benchmark-single-lz4-placeholder.json",
+                                                                "functional":  "functional-single-lz4-placeholder.txt"
+                                                            },
+                                               "failures":  [
+
+                                                            ]
+                                           }
+                                       ],
+                          "skipped_variants":  [
+
+                                               ],
+                          "failure_messages":  [
+
+                                               ],
+                          "notes":  [
+                                        "Synthetic UnityFS AssetBundle fixtures (6 deterministic bundles: uncompressed pricing, format-8 catalog-at-end, LZ4/LZMA placeholder-flagged, encrypted-flag and ratio-suspicious); LZ4/LZMA placeholders are not real compressed streams and no real Unity assets or Unity runtime are involved.",
+                                        "The experimental Unity AssetBundle adapter does bounded metadata parsing only, including pure-JS LZ4/LZ4HC blocks-info decompression in memory; data blocks are never read, decompressed or decrypted and fixtures are never rewritten. Findings/gate exits are deterministic; timings are noisy single-machine samples.",
+                                        "Directory scan expects 7 findings (0 high, 3 medium, 4 info; gate exit 0 at --fail-on high): NREA-UNITYFS-001=2 (pricing-uncompressed, catalog-atend-v8), NREA-UNITYFS-002=4 (lz4 placeholder -\u003e blocks-info-decompression-failed, lzma placeholder -\u003e blocks-info-compressed, encrypted-flag -\u003e bundle-encrypted, lz4-ratio-suspicious -\u003e decompression-failed), NREA-UNITYFS-004=1 (medium, ratio-suspicious). Single pricing bundle expects 1 medium NREA-UNITYFS-001; single LZ4 placeholder expects 1 info NREA-UNITYFS-002 (partial/uninspected, placeholder not real LZ4)."
+                                    ]
+                      },
+                      {
                           "name":  "web-shield",
                           "kind":  "adapter-scan",
                           "fixture":  "fixtures/web-demo/release",
@@ -3579,23 +4018,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     105,
-                                                                                     72,
-                                                                                     92,
-                                                                                     83,
-                                                                                     101,
                                                                                      86,
-                                                                                     84,
-                                                                                     84,
+                                                                                     90,
+                                                                                     89,
+                                                                                     82,
                                                                                      86,
-                                                                                     101
+                                                                                     90,
+                                                                                     89,
+                                                                                     88,
+                                                                                     84,
+                                                                                     88
                                                                                  ],
-                                                                  "min_ms":  72,
-                                                                  "median_ms":  86,
-                                                                  "max_ms":  105,
+                                                                  "min_ms":  82,
+                                                                  "median_ms":  88,
+                                                                  "max_ms":  90,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  55396,
+                                               "memory_peak_kb":  55420,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -3757,23 +4196,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     85,
-                                                                                     83,
-                                                                                     85,
-                                                                                     85,
-                                                                                     82,
+                                                                                     86,
+                                                                                     89,
                                                                                      88,
-                                                                                     108,
-                                                                                     108,
-                                                                                     97,
+                                                                                     89,
+                                                                                     88,
+                                                                                     90,
+                                                                                     86,
+                                                                                     78,
+                                                                                     88,
                                                                                      88
                                                                                  ],
-                                                                  "min_ms":  82,
+                                                                  "min_ms":  78,
                                                                   "median_ms":  88,
-                                                                  "max_ms":  108,
+                                                                  "max_ms":  90,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  54712,
+                                               "memory_peak_kb":  54360,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -3890,23 +4329,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     87,
-                                                                                     74,
-                                                                                     82,
-                                                                                     71,
-                                                                                     81,
-                                                                                     71,
-                                                                                     71,
-                                                                                     67,
-                                                                                     71,
-                                                                                     74
+                                                                                     84,
+                                                                                     91,
+                                                                                     84,
+                                                                                     76,
+                                                                                     80,
+                                                                                     90,
+                                                                                     78,
+                                                                                     78,
+                                                                                     80,
+                                                                                     76
                                                                                  ],
-                                                                  "min_ms":  67,
-                                                                  "median_ms":  74,
-                                                                  "max_ms":  87,
+                                                                  "min_ms":  76,
+                                                                  "median_ms":  80,
+                                                                  "max_ms":  91,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  53924,
+                                               "memory_peak_kb":  54360,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -4063,23 +4502,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     83,
-                                                                                     82,
-                                                                                     80,
-                                                                                     72,
-                                                                                     71,
-                                                                                     81,
-                                                                                     71,
-                                                                                     71,
+                                                                                     109,
+                                                                                     87,
+                                                                                     89,
+                                                                                     102,
+                                                                                     98,
+                                                                                     88,
                                                                                      91,
-                                                                                     85
+                                                                                     87,
+                                                                                     86,
+                                                                                     98
                                                                                  ],
-                                                                  "min_ms":  71,
-                                                                  "median_ms":  81,
-                                                                  "max_ms":  91,
+                                                                  "min_ms":  86,
+                                                                  "median_ms":  91,
+                                                                  "max_ms":  109,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  55452,
+                                               "memory_peak_kb":  55220,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  1,
@@ -4205,23 +4644,23 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     81,
-                                                                                     71,
                                                                                      83,
-                                                                                     80,
                                                                                      81,
+                                                                                     83,
+                                                                                     84,
+                                                                                     83,
                                                                                      85,
-                                                                                     88,
-                                                                                     86,
-                                                                                     86,
-                                                                                     98
+                                                                                     84,
+                                                                                     82,
+                                                                                     87,
+                                                                                     84
                                                                                  ],
-                                                                  "min_ms":  71,
-                                                                  "median_ms":  85,
-                                                                  "max_ms":  98,
+                                                                  "min_ms":  81,
+                                                                  "median_ms":  84,
+                                                                  "max_ms":  87,
                                                                   "timing_method":  "nrea benchmark --command (wall-clock + 5 ms working-set sampling)"
                                                               },
-                                               "memory_peak_kb":  54996,
+                                               "memory_peak_kb":  54424,
                                                "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                                "scan":  {
                                                             "exit_code":  0,
@@ -4342,8 +4781,8 @@
                           "details":  {
                                           "asset_bytes":  3145851,
                                           "asset_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
-                                          "old_key_id":  "62dfa1316833a659",
-                                          "new_key_id":  "9828f742406a9faf",
+                                          "old_key_id":  "30f295a90b23ef44",
+                                          "new_key_id":  "147f804b8f563a08",
                                           "keyring_entries":  2,
                                           "asset_runs_per_operation":  5,
                                           "setup_checks":  [
@@ -4379,7 +4818,7 @@
                                                                       "expected_exit_code":  1,
                                                                       "output_exists":  false,
                                                                       "passed":  true,
-                                                                      "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u002762dfa1316833a659\u0027 does not match supplied key key_id \u00279828f742406a9faf\u0027 (wrong key or tampered header)"
+                                                                      "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u002730f295a90b23ef44\u0027 does not match supplied key key_id \u0027147f804b8f563a08\u0027 (wrong key or tampered header)"
                                                                   },
                                                                   {
                                                                       "name":  "keyring_missing_key",
@@ -4387,7 +4826,7 @@
                                                                       "expected_exit_code":  1,
                                                                       "output_exists":  false,
                                                                       "passed":  true,
-                                                                      "output":  "nrea: error: authentication failed: no key in keyring matches stream header key_id \u002762dfa1316833a659\u0027"
+                                                                      "output":  "nrea: error: authentication failed: no key in keyring matches stream header key_id \u002730f295a90b23ef44\u0027"
                                                                   },
                                                                   {
                                                                       "name":  "wrong_aad_decrypt",
@@ -4403,7 +4842,7 @@
                                                                       "expected_exit_code":  1,
                                                                       "output_exists":  false,
                                                                       "passed":  true,
-                                                                      "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u00279828f742406a9faf\u0027 does not match supplied key key_id \u002762dfa1316833a659\u0027 (wrong key or tampered header)"
+                                                                      "output":  "nrea: error: authentication failed: key_id mismatch: stream header key_id \u0027147f804b8f563a08\u0027 does not match supplied key key_id \u002730f295a90b23ef44\u0027 (wrong key or tampered header)"
                                                                   },
                                                                   {
                                                                       "name":  "tampered_ciphertext",
@@ -4440,15 +4879,15 @@
                                                                   "passed_runs":  5,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     42,
-                                                                                     38,
-                                                                                     39,
                                                                                      33,
-                                                                                     33
+                                                                                     34,
+                                                                                     33,
+                                                                                     30,
+                                                                                     34
                                                                                  ],
-                                                                  "min_ms":  33,
-                                                                  "median_ms":  38,
-                                                                  "max_ms":  42,
+                                                                  "min_ms":  30,
+                                                                  "median_ms":  33,
+                                                                  "max_ms":  34,
                                                                   "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)"
                                                               },
                                                "memory_peak_kb":  null,
@@ -4465,7 +4904,7 @@
                                                "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)",
                                                "details":  {
                                                                "operation":  "encrypt",
-                                                               "key_id":  "62dfa1316833a659",
+                                                               "key_id":  "30f295a90b23ef44",
                                                                "plaintext_bytes":  3145851,
                                                                "plaintext_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
                                                                "envelope_bytes":  3146298,
@@ -4524,14 +4963,14 @@
                                                                   "passed_runs":  5,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
+                                                                                     30,
+                                                                                     31,
+                                                                                     30,
                                                                                      35,
-                                                                                     32,
-                                                                                     29,
-                                                                                     33,
-                                                                                     31
+                                                                                     32
                                                                                  ],
-                                                                  "min_ms":  29,
-                                                                  "median_ms":  32,
+                                                                  "min_ms":  30,
+                                                                  "median_ms":  31,
                                                                   "max_ms":  35,
                                                                   "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)"
                                                               },
@@ -4550,7 +4989,7 @@
                                                "details":  {
                                                                "operation":  "decrypt",
                                                                "key_source":  "key-file (old key)",
-                                                               "key_id":  "62dfa1316833a659",
+                                                               "key_id":  "30f295a90b23ef44",
                                                                "plaintext_bytes":  3145851,
                                                                "plaintext_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
                                                                "byte_identical":  true,
@@ -4610,15 +5049,15 @@
                                                                   "passed_runs":  5,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     37,
-                                                                                     34,
-                                                                                     31,
+                                                                                     32,
+                                                                                     35,
                                                                                      30,
+                                                                                     32,
                                                                                      36
                                                                                  ],
                                                                   "min_ms":  30,
-                                                                  "median_ms":  34,
-                                                                  "max_ms":  37,
+                                                                  "median_ms":  32,
+                                                                  "max_ms":  36,
                                                                   "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)"
                                                               },
                                                "memory_peak_kb":  null,
@@ -4637,7 +5076,7 @@
                                                                "operation":  "decrypt",
                                                                "key_source":  "keyring",
                                                                "keyring_entries":  2,
-                                                               "matched_key_id":  "62dfa1316833a659",
+                                                               "matched_key_id":  "30f295a90b23ef44",
                                                                "plaintext_bytes":  3145851,
                                                                "plaintext_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
                                                                "byte_identical":  true,
@@ -4697,15 +5136,15 @@
                                                                   "passed_runs":  5,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     33,
+                                                                                     35,
+                                                                                     36,
+                                                                                     35,
                                                                                      40,
-                                                                                     38,
-                                                                                     42,
-                                                                                     37
+                                                                                     35
                                                                                  ],
-                                                                  "min_ms":  33,
-                                                                  "median_ms":  38,
-                                                                  "max_ms":  42,
+                                                                  "min_ms":  35,
+                                                                  "median_ms":  35,
+                                                                  "max_ms":  40,
                                                                   "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)"
                                                               },
                                                "memory_peak_kb":  null,
@@ -4722,8 +5161,8 @@
                                                "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)",
                                                "details":  {
                                                                "operation":  "rotate",
-                                                               "old_key_id":  "62dfa1316833a659",
-                                                               "new_key_id":  "9828f742406a9faf",
+                                                               "old_key_id":  "30f295a90b23ef44",
+                                                               "new_key_id":  "147f804b8f563a08",
                                                                "key_ids_differ":  true,
                                                                "input_format":  "stream",
                                                                "format":  "stream",
@@ -4785,15 +5224,15 @@
                                                                   "passed_runs":  5,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     28,
-                                                                                     43,
-                                                                                     29,
                                                                                      32,
-                                                                                     27
+                                                                                     35,
+                                                                                     31,
+                                                                                     46,
+                                                                                     37
                                                                                  ],
-                                                                  "min_ms":  27,
-                                                                  "median_ms":  29,
-                                                                  "max_ms":  43,
+                                                                  "min_ms":  31,
+                                                                  "median_ms":  35,
+                                                                  "max_ms":  46,
                                                                   "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each nrea assets subprocess (includes process startup)"
                                                               },
                                                "memory_peak_kb":  null,
@@ -4811,7 +5250,7 @@
                                                "details":  {
                                                                "operation":  "decrypt-rotated",
                                                                "key_source":  "key-file (new key)",
-                                                               "key_id":  "9828f742406a9faf",
+                                                               "key_id":  "147f804b8f563a08",
                                                                "plaintext_bytes":  3145851,
                                                                "plaintext_sha256":  "c1dfec107e18567f102212e5cecae4a1675353d55bee9b9cedbc5025e9700162",
                                                                "byte_identical":  true,
@@ -4905,20 +5344,20 @@
                                                                   "passed_runs":  10,
                                                                   "failed_runs":  0,
                                                                   "raw_run_ms":  [
-                                                                                     214,
-                                                                                     226,
-                                                                                     218,
-                                                                                     220,
-                                                                                     219,
-                                                                                     237,
-                                                                                     209,
-                                                                                     214,
-                                                                                     210,
-                                                                                     209
+                                                                                     269,
+                                                                                     271,
+                                                                                     238,
+                                                                                     238,
+                                                                                     238,
+                                                                                     251,
+                                                                                     241,
+                                                                                     235,
+                                                                                     230,
+                                                                                     229
                                                                                  ],
-                                                                  "min_ms":  209,
-                                                                  "median_ms":  218,
-                                                                  "max_ms":  237,
+                                                                  "min_ms":  229,
+                                                                  "median_ms":  238,
+                                                                  "max_ms":  271,
                                                                   "timing_method":  "wall-clock ms via System.Diagnostics.Stopwatch around each python scripts/summarize-ai-runs.py subprocess (includes interpreter startup)"
                                                               },
                                                "memory_peak_kb":  null,
@@ -5053,8 +5492,9 @@
                   "Functional checks and scan findings are deterministic; timing and memory are single-machine samples, not a speedup or penalty claim.",
                   "nrea protect copies runtime files byte-identically and writes a manifest unless files are removed; js-terser/js-obfuscator variants rewrite app.js via nrea harden.",
                   "The python protected tree has no runnable entry point because nrea protect removes .py source files (including app.py); its functional/runtime/memory result is NOT MEASURED rather than a pass.",
-                  "electron-fuses, android-dex, unreal-iostore, tauri-v2 and unity-il2cpp scan synthetic first-party fixture artifacts/controls with the experimental optional Node adapters; adapter gate exit codes and findings counts are asserted as functional checks and timings use nrea benchmark (wall-clock + 5 ms working-set sampling).",
+                  "electron-fuses, android-dex, unreal-iostore, tauri-v2, unity-il2cpp and unity-assetbundle scan synthetic first-party fixture artifacts/controls with the experimental optional Node adapters; adapter gate exit codes and findings counts are asserted as functional checks and timings use nrea benchmark (wall-clock + 5 ms working-set sampling).",
                   "tauri-v2 scans synthetic insecure/hardened Tauri v2 source/release trees; unity-il2cpp scans synthetic clean/leaky IL2CPP metadata trees plus a temp-generated corrupt-magic metadata control that must fail closed (NREA-IL2CPP-004). These are metadata/static heuristic adapter scans only, not real Tauri or Unity runtime/IL2CPP builds.",
+                  "unity-assetbundle scans the synthetic 6-bundle UnityFS fixture directory plus single pricing-uncompressed and lz4-compressed-info placeholder bundles; LZ4/LZMA placeholders are not real streams, the adapter does bounded metadata parsing with pure-JS LZ4/LZ4HC blocks-info decompression, data blocks are never read/decompressed/decrypted and fixtures are never rewritten. Findings/gate exits are deterministic; timings are single-machine samples.",
                   "web-shield scans the synthetic web release fixture (plus a temp-generated clean control release and the fixture minified single bundle); secure-architecture scans the synthetic insecure/secure source trees. Both are experimental static heuristic Node adapters; adapter gate exits, findings totals and rule counts are asserted on both gate and benchmark reports.",
                   "asset-vault encrypt/decrypt/keyring/rotate timings are wall-clock Stopwatch measurements around each nrea assets subprocess (memory NOT MEASURED); throwaway keys live only in the removed temp work directory and raw evidence contains only public key_id values, SHA-256 digests and sizes.",
                   "ai-statistics runs the deterministic scripts/summarize-ai-runs.py on existing local raw JSON only (no provider/network calls); output hashes are compared across timed runs (min 2, default -Runs capped at 10); timing is wall-clock Stopwatch, memory NOT MEASURED.",

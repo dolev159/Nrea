@@ -293,7 +293,7 @@ fn no_config_flag_ignores_auto_discovery_and_conflicts_with_explicit_config() {
     assert_eq!(v["profile"], "standard");
     assert_eq!(v["policy_name"], "nrea-standard");
 
-    // Explicit --config and --no-config conflict as a usage error.
+    // Explicit --config and --no-config conflict as a usage error (same-level and split placement).
     let out = run_in(
         &t.path,
         &[
@@ -305,6 +305,39 @@ fn no_config_flag_ignores_auto_discovery_and_conflicts_with_explicit_config() {
         ],
     );
     assert_eq!(out.status.code(), Some(2));
+    for args in [
+        vec![
+            "--config",
+            cfg.to_str().unwrap(),
+            "scan",
+            rel.to_str().unwrap(),
+            "--no-config",
+        ],
+        vec![
+            "--no-config",
+            "scan",
+            rel.to_str().unwrap(),
+            "--config",
+            cfg.to_str().unwrap(),
+        ],
+        vec![
+            "--config",
+            cfg.to_str().unwrap(),
+            "ai",
+            "scan",
+            rel.to_str().unwrap(),
+            "--no-config",
+        ],
+    ] {
+        let out = run_in(&t.path, &args);
+        assert_eq!(
+            out.status.code(),
+            Some(2),
+            "args {args:?}: {}",
+            stderr(&out)
+        );
+        assert!(stderr(&out).contains("--no-config"), "{}", stderr(&out));
+    }
 }
 
 #[test]

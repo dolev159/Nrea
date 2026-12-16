@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 1370,
-    "tokens_in": 7103828,
-    "tokens_out": 1423787,
+    "assistant_messages": 1397,
+    "tokens_in": 7198388,
+    "tokens_out": 1453810,
     "files_changed": 0
   },
   {
@@ -1544,6 +1544,32 @@
     "assistant_messages": 20,
     "tokens_in": 172438,
     "tokens_out": 39935,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f51dbf1ffcdjVvKXre6ujLBF",
+    "created_utc": "2026-12-16 21:07",
+    "title": "Security review round 18",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 14,
+    "tokens_in": 215689,
+    "tokens_out": 37698,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7f516f96ffewRsrvOIOu6b3XA",
+    "created_utc": "2026-12-16 21:07",
+    "title": "UnityFS regression scenario",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 30,
+    "tokens_in": 214743,
+    "tokens_out": 44406,
     "files_changed": 0
   }
 ]

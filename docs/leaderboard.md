@@ -173,19 +173,21 @@ See [benchmark results](benchmark-results.md#functional-compatibility-timing-and
 
 ## 6. Regression suite snapshot — MEASURED
 
-Recorded 2026-12-16T19:49:48Z with the existing `nrea 0.7.0` release binary (`-SkipBuild`) on Windows
-10.0.19045, Node v24.14.1, Python 3.12.10, .NET 10.0.300, Terser 5.51.4, and
-javascript-obfuscator 5.12.0. No paid LLM or network calls were made. Raw evidence:
+Recorded 2026-12-16T21:09:13Z with `nrea 0.8.0` built from this repository into the existing
+`target/` (`cargo build --release -p nrea-cli`, 17.64 s) on Windows 10.0.19045, Node v24.14.1,
+Python 3.12.10, .NET 10.0.300, Terser 5.51.4, and javascript-obfuscator 5.12.0. No paid LLM or
+network calls were made. Raw evidence:
 [`benchmarks/raw/regression-benchmarks/summary.json`](../benchmarks/raw/regression-benchmarks/summary.json)
 and [dashboard](../benchmarks/results/regression-benchmarks-dashboard.html).
 
 | Metric | Result | Status |
 | --- | --- | --- |
-| Scenarios executed / skipped / failed | 15 / 0 / 0 | **MEASURED** |
-| Variants executed / failed / skipped | 41 / 0 / 0 | **MEASURED** |
-| Functional variants measured / not measured | 40 / 1 (`python/protected`) | **MEASURED**; one variant **NOT MEASURED** |
-| Measured functional runs passed | 375 / 375 | **MEASURED** |
-| Asset-vault 5-run medians (encrypt / decrypt-keyfile / decrypt-keyring / rotate / decrypt-rotated) | 38 / 32 / 34 / 38 / 29 ms | **MEASURED** wall-clock; memory **NOT MEASURED** |
+| Scenarios executed / skipped / failed | 16 / 0 / 0 | **MEASURED** |
+| Variants executed / failed / skipped | 44 / 0 / 0 | **MEASURED** |
+| Functional variants measured / not measured | 43 / 1 (`python/protected`) | **MEASURED**; one variant **NOT MEASURED** |
+| Measured functional runs passed | 405 / 405 | **MEASURED** |
+| Unity AssetBundle fixture scan (directory / single pricing / single LZ4 placeholder) | 6/6 checks each; 7 findings (0 high, 3 medium, 4 info) / 1 medium / 1 info; gate exit 0; fixture self-test 7/7 | **MEASURED** synthetic fixtures; LZ4/LZMA placeholders are not real streams; memory 53,684–55,492 KiB sampled |
+| Asset-vault 5-run medians (encrypt / decrypt-keyfile / decrypt-keyring / rotate / decrypt-rotated) | 33 / 31 / 32 / 35 / 35 ms | **MEASURED** wall-clock; memory **NOT MEASURED** |
 | AI statistics checks | 9/9 expected-count/CI/determinism checks; 10/10 runs | **MEASURED**; memory **NOT MEASURED** |
 
 ### Large synthetic tree performance — MEASURED
@@ -250,7 +252,7 @@ Generated buildathon evidence under [`docs/evidence/`](evidence/):
 
 | Evidence | Measured record | Link |
 | --- | --- | --- |
-| OpenCode sessions | Generated 2026-12-16 21:04 UTC by `python tools/evidence.py`; **119** sessions, all **119** ran only on `nexus-fireworks/*`; **29,934,059** input tokens and **7,840,568** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
+| OpenCode sessions | Generated 2026-12-16 21:13 UTC by `python tools/evidence.py`; **121** sessions, all **121** ran only on `nexus-fireworks/*`; **30,459,051** input tokens and **7,952,695** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
 | Coding-agent commits | Commits carrying a `Coding-Agent:` trailer are listed in [COMMITS.md](evidence/COMMITS.md) (counts snapshot at evidence generation time). | [COMMITS.md](evidence/COMMITS.md) |
 | AI disclosure | OpenCode 1.19.6 + Fireworks Nexus Auto (`nexus-fireworks/auto`), track Indie; setup/scaffolding used Claude Code and was not routed through Nexus. | [AI-DISCLOSURE.md](AI-DISCLOSURE.md) |
 | Raw benchmark and dashboard files | Committed per-fixture raw JSON/reports and 30 rendered HTML dashboards. | [`benchmarks/raw/`](../benchmarks/raw/), [`benchmarks/results/`](../benchmarks/results/) |

@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
-  "generated_utc": "2026-12-16T19:48:49Z",
+  "generated_utc": "2026-12-16T21:08:36Z",
   "source_label": "release",
   "output_label": "js-small-obfuscated",
   "adapter": "js-obfuscator",

@@ -230,12 +230,13 @@ reviewer; the only file written is this document.
 
 ## Post-review remediation (cycle 19 development branch)
 
-- **R17-1 fixed:** `scripts/check-docs-links.py` now rejects UNC/network targets (`\\\\`/`//`)
-  before path resolution, resolves targets with `Path.resolve()`, rejects any resolved path that
-  escapes the repository root (`relative_to(ROOT)` check), catches resolution errors, and only
-  checks anchors for files inside the repository. Probe with a temporary `docs/_linkcheck_probe.md`
-  containing `[escape](../../outside.md)` failed with `target escapes repository root` (exit 1);
-  probe removed and clean tree passes.
+- **R17-1 fixed:** `scripts/check-docs-links.py` now rejects backslash UNC/network targets
+  (`\\\\`) before path resolution (`//...` protocol-relative targets are skipped earlier as
+  external), resolves targets with `Path.resolve()`, rejects any resolved path that escapes the
+  repository root (`relative_to(ROOT)` check), catches resolution errors (including NUL-byte
+  targets after cycle-19 follow-up), and only checks anchors for files inside the repository.
+  Probe with a temporary `docs/_linkcheck_probe.md` containing `[escape](../../outside.md)` failed
+  with `target escapes repository root` (exit 1); probe removed and clean tree passes.
 - **R17-2 fixed:** replaced the tempered inline-code regex with a linear backtick-run pass
   (`strip_inline_code`) and capped `slugify` input at 4096 chars without link-rewrite regex
   backtracking. Probe on 100k-char hostile Markdown lines completed in ~0.001 s.
