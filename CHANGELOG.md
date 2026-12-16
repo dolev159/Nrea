@@ -3,7 +3,36 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [0.2.0] — unreleased branch `feat/executable-protection` (not merged/published pending owner authorization)
+## [0.2.0] — 2026-12-16 (released)
+
+### Added — protection cycle 5 (unreleased branch `feat/protection-cycle5`)
+- Unreal Engine release auditing (Experimental): directory + bounded `.pak` layouts 8A/8B/9/10/11,
+  15 adapter + 5 fixture tests, fail-closed corrupt/encrypted/frozen/unknown; `integrations/unreal/`,
+  `fixtures/unreal-demo/`, `scripts/unreal-e2e.ps1`, `docs/unreal-auditing.md`.
+- Godot PCK auditing: built-in bounded parser format v1/v2 (`crates/nrea-scan/src/godot.rs`),
+  5 integration + 42 nrea-scan unit tests, synthetic PCK v2 fixture self-test 15/15, fail-closed
+  corrupt/oversized/duplicate; `fixtures/godot-demo/`, `docs/godot-auditing.md`.
+- Server-isolation demo expanded to 28/28 tests: license `jti`/revocation, clock-skew/expiry,
+  server-computed feature entitlements and per-license quota; `docs/server-isolation.md`.
+- LLM reasoning-budget research: 7 Nexus Auto runs at 32768 tokens ($0.82763174) showing default
+  obfuscation 10/12 vs strong2 0/12 strict (mostly case/format mismatches, not semantic block);
+  `scripts/llm-budget-research.ps1`, `docs/llm-budget-research.md`.
+- Honest competitor comparison: `docs/competitor-comparison.md` (42 external sources).
+- Security review round 6 remediation (R6-1..R6-8) and release workflow green-CI preflight/least
+  privilege.
+
+### Added — release round 5 / README branding
+- README hero branding with supplied scorpion banner/emblem (`docs/assets/nrea-banner.webp`,
+  `docs/assets/nrea-emblem.webp`), updated verified capability/benchmark/platform sections and
+  honest reconstruction limitations (PR #1, merged into `main` for v0.2.0).
+- Security review round 5 fixes: Electron e2e scrub guard + clean regenerated evidence, WASM docs
+  aligned with 6 measured runs, JAR overflow budget exhaustion, asset schema `..` rejection,
+  required key `schema_version`, flag-attached path sanitizer, Java/WASM e2e drive-path hygiene,
+  `build-hardened.ps1` output-dir restriction.
+- Security review round 6 fixes (on `feat/protection-cycle5`): stale paid-LLM docs corrected
+  (js-large/dotnet/strong2), JAR read-error budget accounting, asset key `create_new` exclusive
+  creation + schema tests, comma-joined linker flag sanitizer, e2e hygiene extensions, release
+  workflow least-privilege + green-CI preflight gate, release-state docs.
 
 ### Added — executable protection (round 4)
 - Java hardened build evidence (`javac -g:none`): JAR −12.0%, debug-attribute finding cleared,
@@ -23,9 +52,9 @@ SemVer once 1.0 ships.
 - Java/JAR auditing (`crates/nrea-scan/src/jar.rs`, zip 9.5.1 MIT): shipped `.java` inside JARs,
   class debug attributes, dev configs/docs; `fixtures/java-demo`, `java_audit.rs`, `docs/java-auditing.md`.
 - Electron/ASAR adapter (Experimental): `integrations/electron/scan-asar.mjs` (@electron/asar 4.3.4 MIT),
-  `fixtures/electron-demo` real ASAR, 9 adapter tests, `scripts/electron-e2e.ps1`, `docs/electron-auditing.md`.
+  `fixtures/electron-demo` real ASAR, 12 adapter tests + 5 fixture tests, `scripts/electron-e2e.ps1`, `docs/electron-auditing.md`.
 - Signed asset distribution metadata: `crates/nrea-assets`, `nrea assets manifest/verify`, schema,
-  11 tests, `fixtures/asset-demo`, `docs/asset-protection.md`.
+  11 unit + 10 CLI tests (incl. AES-256-GCM encryption at rest), `fixtures/asset-demo`, `docs/asset-protection.md`.
 - Unity IL2CPP verification on Unity 6000.6.11f1 (6000.7.0f1 lacks module): real Release IL2CPP build,
   self-test 5/5 both, shipping size −29.54%, benchmark 5/5 both; `scripts/unity-il2cpp-e2e.ps1`,
   `docs/unity-il2cpp.md`.
@@ -45,7 +74,8 @@ SemVer once 1.0 ships.
 - Stronger JS obfuscation profiles (`NREA_JS_OBFUSCATOR_PROFILE=strong1..4`): all 11/11 functional,
   verify OK; strong2 reconstruction 2/3, 3/3, 2/3; `docs/js-hardening-research.md`.
 - Server-side isolation reference demo (Node stdlib server + thin client, Ed25519 license tokens,
-  rate limiting, body limits, 11/11 tests): `fixtures/server-isolation-demo/`, `docs/server-isolation.md`.
+  rate limiting, body limits; 28/28 tests after cycle-5 revocation/entitlement/quota expansion):
+  `fixtures/server-isolation-demo/`, `docs/server-isolation.md`.
 - Harden security regression tests (`crates/nrea-cli/tests/harden_security.rs`, 8 tests).
 - Security review round 3 fixes: case-insensitive/`..` mapping-dir bypass; protect private archive
   permissions and failure cleanup; bounded pipe drainer on normal exit; version sanitization;

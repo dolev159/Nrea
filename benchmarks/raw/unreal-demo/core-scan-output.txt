@@ -1,0 +1,3 @@
+﻿scanned 12 files (4839 bytes) in 'Game': 5 findings (critical 0, high 2, medium 2, low 1, info 0)
+policy gate: 2 finding(s) at or above 'high'
+

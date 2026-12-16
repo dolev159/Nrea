@@ -62,13 +62,17 @@ if ($insecureArch.Count -lt 1) {
 
 Write-Host "== raw evidence path hygiene =="
 $userPathPattern = '(?i)C:[\\/]+Users[\\/]+(?!Public\b)[A-Za-z0-9._-]+[\\/]'
+$anyDrivePath = '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]'
 $badFiles = @()
 Get-ChildItem -Path $rawDir -File | ForEach-Object {
     $content = Get-Content -Path $_.FullName -Raw
     if ($content -match $userPathPattern) { $badFiles += $_.Name }
+    if ($content -match $anyDrivePath) { $badFiles += "$($_.Name) (drive path)" }
+    if ($content.Contains($root)) { $badFiles += "$($_.Name) (repo path)" }
+    if ($env:TEMP -and $content.Contains($env:TEMP)) { $badFiles += "$($_.Name) (temp path)" }
 }
 if ($badFiles.Count -gt 0) {
-    throw "raw evidence contains Windows user paths: $($badFiles -join ', ')"
+    throw "raw evidence contains local absolute/temp/user paths: $($badFiles -join ', ')"
 }
-Write-Host "no C:\Users paths in raw evidence ($((Get-ChildItem -Path $rawDir -File).Count) files)"
+Write-Host "no local absolute/user/temp paths in raw evidence ($((Get-ChildItem -Path $rawDir -File).Count) files)"
 Write-Host "== server-isolation e2e done =="

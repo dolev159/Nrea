@@ -267,9 +267,10 @@ decrypt must use the same AAD.
   unsupported envelope); `2` usage or IO error (missing input/key, malformed
   key file, existing output path, same input and output, size limit).
 - **No overwrite:** `keygen`, `encrypt`, and `decrypt` refuse to overwrite an
-  existing output path. Output files are created exclusively; decrypted output
-  and key files are created with `0600` permissions on Unix. Failed decrypts
-  do not create an output file.
+  existing output path. Key files use `create_new` (O_EXCL semantics) with
+  `0600` permissions on Unix, so an existing key path is never replaced even
+  under a local race; decrypted output is created exclusively with `0600` on
+  Unix. Failed decrypts do not create an output file.
 - **Bounded whole-file mode:** input plaintext is capped at 256 MiB
   (`MAX_ASSET_ENCRYPT_BYTES`) with a clear error. The file is read into
   memory, encrypted/decrypted in one shot, and written; there is no streaming

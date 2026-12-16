@@ -340,6 +340,7 @@ fn audit_archive<R: Read + Seek>(
     }
 
     let mut budget: u64 = MAX_TOTAL_INSPECTED_BYTES;
+    let mut budget_exhausted_noted = false;
     let mut seen_names: HashSet<String> = HashSet::new();
     let mut debug_class_names: Vec<String> = Vec::new();
     let mut debug_with_source_file = 0usize;
@@ -469,6 +470,18 @@ fn audit_archive<R: Read + Seek>(
                 ));
                 continue;
             }
+            if budget == 0 {
+                audit.truncated = true;
+                audit.incomplete = true;
+                if !budget_exhausted_noted {
+                    budget_exhausted_noted = true;
+                    audit.notes.push(
+                        "class inspection budget exhausted; remaining class entries were not read"
+                            .to_string(),
+                    );
+                }
+                continue;
+            }
             let cap = budget.min(MAX_ENTRY_UNCOMPRESSED_BYTES);
             if declared_size > cap {
                 audit.truncated = true;
@@ -499,6 +512,14 @@ fn audit_archive<R: Read + Seek>(
                     audit
                         .notes
                         .push(format!("class entry '{entry_name}' could not be read: {e}"));
+                    // Count bytes actually decompressed before the error against the shared
+                    // budget so failing entries cannot bypass the total inspection cap.
+                    if data.len() as u64 > cap {
+                        audit.truncated = true;
+                        budget = 0;
+                    } else {
+                        budget = budget.saturating_sub(data.len() as u64);
+                    }
                     continue;
                 }
             }

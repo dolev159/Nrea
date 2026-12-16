@@ -117,6 +117,23 @@ build day. Success is measured by verified behavior and honest evidence, not tok
 - README hero branding installed from supplied ZIP; PR #1 opened against main (all checks green).
 - Owner granted free merge/release authorization; next: merge feat + PR #1 to main and publish v0.2.0.
 
+### 2026-12-16 — v0.2.0 released + Protection R&D cycle 5 (branch feat/protection-cycle5)
+- `feat/executable-protection` and README branding PR #1 merged into `main` at `0ea158e`; CI green;
+  release workflow green; v0.2.0 published with Windows/Linux/macOS binaries + SHA-256:
+  https://github.com/dolev159/Nrea/releases/tag/v0.2.0 .
+- Cycle 5 checkpoint `157d1cc` + `2492789`: Unreal release auditing (Experimental, directory +
+  bounded pak layouts 8A/8B/9/10/11, 15 adapter + 5 fixture tests, fail-closed); Godot PCK auditing
+  (built-in bounded parser format v1/v2, 5 integration + 42 nrea-scan unit tests, fixture self-test
+  15/15, fail-closed corrupt/oversized/duplicate); server-isolation demo expanded to 28/28 tests
+  (jti/revocation, clock skew, feature entitlements, per-license quota); honest competitor
+  comparison (42 external sources, vendor claims labeled unverified); security review round 6 with
+  R6-1..R6-8 fixes (stale paid-LLM docs corrected, JAR read-error budget, asset key create_new,
+  comma-flag sanitizer, e2e hygiene, release workflow green-CI preflight + least privilege).
+- LLM budget research (`docs/llm-budget-research.md`, 7 runs, $0.82763174): default obfuscation
+  10/12 at 32768 tokens (budget-limited at 16k); strong2 0/12 strict but 6/7 completed wrong
+  answers were numerically/structurally correct with lowercase currency / `same` vs `none`;
+  F3/F4 unresolved, 65536 not tested.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

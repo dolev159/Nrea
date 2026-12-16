@@ -1,6 +1,24 @@
 # NREA status — 2026-12-16 (UTC)
 
-## Latest cycle 4 (branch feat/executable-protection, merge authorized)
+## v0.2.0 released + cycle 5 (branch feat/protection-cycle5)
+- **v0.2.0 published**: `feat/executable-protection` and README branding PR #1 merged to `main`
+  (`0ea158e`), CI/secret-scan/dogfood green, release workflow green, Windows/Linux/macOS binaries
+  + SHA-256 at https://github.com/dolev159/Nrea/releases/tag/v0.2.0 .
+- Cycle 5 checkpoint (`157d1cc` on `feat/protection-cycle5`):
+  - Unreal release auditing (Experimental): directory + bounded `.pak` layouts 8A/8B/9/10/11,
+    15 adapter tests + 5 fixture tests, 19 findings on synthetic fixture, fail-closed
+    corrupt/encrypted/frozen/unknown; raw `benchmarks/raw/unreal-demo/`, `docs/unreal-auditing.md`.
+  - Server-isolation demo strengthened: 28/28 tests (license `jti`/revocation, clock-skew/expiry,
+    server-computed feature entitlements + per-license quota, stricter HTTP bounds); refreshed raw
+    evidence; `docs/server-isolation.md`.
+  - Honest competitor comparison: `docs/competitor-comparison.md` (42 external sources, access
+    date 2026-12-16 UTC, vendor claims explicitly labeled unverified).
+- Security review round 6 (`docs/security-review-round6.md`): no High/Critical code defect; R6-1
+  Medium stale paid-LLM docs fixed, R6-2..R6-9 fixes applied on this branch (JAR read-error budget,
+  asset key exclusive-create + schema tests, comma-flag sanitizer, e2e hygiene, release workflow
+  CI gate + least privilege, release-state docs).
+
+## Cycle 4 (branch feat/executable-protection, merged into main)
 - Java hardened build verified: `javac -g:none` JAR 8,192→7,207 B (−12.0%), `NREA-JAR-002` cleared
   (3/3 classes→0), self-test 17/17 and benchmark 10/10 both; raw `benchmarks/raw/java-hardening/`.
 - WASM benchmark: AssemblyScript 0.28.21 + wabt 1.0.39 (Apache-2.0); 393-byte app.wasm + loader,
@@ -10,10 +28,9 @@
   authenticated envelope + AAD, 0600 key, tamper/wrong-key fail closed; 11 unit + 10 CLI tests.
 - JAR scanner hardened: corrupt/empty/truncated/>64MiB fail closed (`complete=false`), compression
   ratio 100:1 cap, encrypted/duplicate entries flagged, clippy fixed; 4 new jar_security tests.
-- Extra tests: Electron/ASAR 12/12 + 5/5, server isolation 14/14, dotnet prep 8/8; ASAR size check
+- Extra tests: Electron/ASAR 12/12 + 5/5, server isolation 28/28, dotnet prep 8/8; ASAR size check
   before hashing, CRLF-normalized deterministic rebuild, stricter token claims.
-- README branding PR #1 open (checks green, MERGEABLE) — merge to main authorized; next: commit,
-  merge feat + PR #1 into main, verify CI green, publish v0.2.0.
+- README branding PR #1 merged to main and published in v0.2.0.
 
 ## Latest cycle 3 (branch feat/executable-protection, unmerged/unpushed)
 - Java/JAR auditing: built-in bounded JAR/WAR inspection (zip 9.5.1), Java fixture, 9 findings baseline
@@ -42,8 +59,9 @@
 - Stronger JS obfuscation profiles strong1..4 all pass 11/11 functional and verify OK; strong2
   functional reconstruction 2/3, 3/3, 2/3 (failures = 16k reasoning-budget exhaustion); no protection
   claim.
-- Server-side isolation reference demo: 11/11 tests (Ed25519 signed tokens, rate limit, body limit,
-  thin client no sensitive constants); docs/server-isolation.md.
+- Server-side isolation reference demo: 28/28 tests after cycle-5 expansion (Ed25519 signed tokens
+  with jti/revocation, clock skew, feature entitlements/quota, rate limit, body limit, thin client
+  no sensitive constants); docs/server-isolation.md.
 - Security review round 3 High finding (case-insensitive/`..` mapping-dir bypass) fixed + post-create
   canonical checks; Medium fixes: protect private permissions/cleanup, bounded pipe drainer on normal
   exit (2s grace), version sanitization, bounded tasks read, write_atomic cleanup/private mode.
@@ -101,12 +119,13 @@ HackerSquad submission.
 
 ## Honest gaps / not measured
 - Human software-understanding sessions: NOT MEASURED (task pack + protocol ready).
-- Peak memory: NOT MEASURED.
-- macOS: not verified (Linux + Windows verified).
+- Peak memory: MEASURED via `nrea benchmark` sysinfo 5 ms sampling when a command is provided;
+  NOT MEASURED honestly when no command/sampler is available.
+- macOS: binary published, runtime validation not verified (Linux + Windows verified).
 - Unity GUI window not clicked interactively; other Unity versions untested.
 - External tools other than gitleaks not installed here (UNKNOWN/SKIPPED).
-- CI and release workflows observed green on GitHub Actions (commit 372e901): `ci` and `secret-scan`
-  pass; `release` built and uploaded Windows/Linux/macOS assets for tag `v0.1.0`.
+- CI and release workflows green on GitHub Actions: `ci`/`secret-scan`/`dogfood` pass on `main`
+  `0ea158e`; `release` built and uploaded Windows/Linux/macOS assets for tags `v0.1.0` and `v0.2.0`.
 
 ## Next critical path
 1. Record human-narrated demo video and complete `docs/SUBMISSION-CHECKLIST.md`.

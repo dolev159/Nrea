@@ -1,10 +1,10 @@
 // Server-isolation reference demo for NREA (Node 24 stdlib only, no npm deps).
 // All data and rules here are synthetic demo values, not a real product.
 //
-// Trust boundary: the authoritative pricing rule, the plan/feature rank tables
-// and the Ed25519 signing key live in this server process only. The thin client
-// in ./client/ receives quotes and signed tokens over HTTP; it never receives
-// these rules or keys.
+// Trust boundary: the authoritative pricing rule, the plan/feature rank tables,
+// tier limits and the Ed25519 signing key live in this server process only. The
+// thin client in ./client/ receives quotes and signed tokens over HTTP; it never
+// receives these rules or keys.
 
 import http from "node:http";
 import crypto from "node:crypto";
@@ -15,10 +15,33 @@ import { pathToFileURL } from "node:url";
 export const SERVICE_NAME = "server-isolation-demo";
 export const DEFAULT_HOST = "127.0.0.1";
 export const MAX_BODY_BYTES = 16 * 1024;
+export const MAX_JSON_DEPTH = 8;
 export const DEFAULT_RATE_LIMIT = Object.freeze({ maxRequests: 30, windowMs: 60_000 });
+export const DEFAULT_CLOCK_SKEW_SECONDS = 30;
+export const MAX_CLOCK_SKEW_SECONDS = 300;
+export const MAX_REVOCATION_ENTRIES = 10_000;
 export const TIERS = Object.freeze(["starter", "pro", "enterprise"]);
 
+// Server-side synthetic per-tier limits (never shipped to the client).
+export const TIER_LIMITS = Object.freeze({
+  starter: Object.freeze({ maxSeats: 5, requestsPerMinute: 10 }),
+  pro: Object.freeze({ maxSeats: 25, requestsPerMinute: 30 }),
+  enterprise: Object.freeze({ maxSeats: 100_000, requestsPerMinute: 120 }),
+});
+
 const TOKEN_PREFIX = "nrea-demo-v1";
+const CONTROL_CHARS = /[\x00-\x1f\x7f]/;
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "::1"]);
+
+function isPrintableBoundedString(value, maxLength = 128) {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= maxLength &&
+    !CONTROL_CHARS.test(value)
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Server-side synthetic pricing rule (same rule as fixtures/dotnet-demo):
@@ -93,25 +116,54 @@ function hasFeature(tier, feature) {
 // ---------------------------------------------------------------------------
 // Ed25519 license token authority. Keypair is generated in memory at startup,
 // or loaded from a PKCS8 PEM file when options.keyFile / NREA_DEMO_KEY_FILE is
-// set. The private key never leaves the server process.
+// set. The private key never leaves the server process and file errors never
+// echo paths or key material.
 // ---------------------------------------------------------------------------
-function createLicenseAuthority({ keyFile } = {}) {
+function loadPrivateKey(keyFile) {
+  let pem;
+  try {
+    pem = fs.readFileSync(keyFile, "utf8").replace(/^\uFEFF/, "");
+  } catch {
+    throw new Error("key file could not be read");
+  }
+  let privateKey;
+  try {
+    privateKey = crypto.createPrivateKey(pem);
+  } catch {
+    throw new Error("key file is not a valid PKCS8 PEM key");
+  }
+  if (privateKey.asymmetricKeyType !== "ed25519") {
+    throw new Error("key file must contain an Ed25519 key");
+  }
+  return { privateKey, publicKey: crypto.createPublicKey(privateKey) };
+}
+
+function createLicenseAuthority({
+  keyFile,
+  clockSkewSeconds = DEFAULT_CLOCK_SKEW_SECONDS,
+  nowSeconds = () => Math.floor(Date.now() / 1000),
+} = {}) {
+  if (
+    !Number.isInteger(clockSkewSeconds) ||
+    clockSkewSeconds < 0 ||
+    clockSkewSeconds > MAX_CLOCK_SKEW_SECONDS
+  ) {
+    throw new Error(`clockSkewSeconds must be an integer between 0 and ${MAX_CLOCK_SKEW_SECONDS}`);
+  }
   let privateKey;
   let publicKey;
   if (keyFile) {
-    const pem = fs.readFileSync(keyFile, "utf8");
-    privateKey = crypto.createPrivateKey(pem);
-    publicKey = crypto.createPublicKey(privateKey);
+    ({ privateKey, publicKey } = loadPrivateKey(keyFile));
   } else {
     ({ privateKey, publicKey } = crypto.generateKeyPairSync("ed25519"));
   }
   const publicKeyPem = publicKey.export({ type: "spki", format: "pem" }).toString();
 
-  function issueToken({ sub = "demo-user", tier, seats = 1, ttlSeconds = 3600 } = {}) {
+  function issueToken({ sub = "demo-user", tier, seats = 1, ttlSeconds = 3600, jti } = {}) {
     if (typeof tier !== "string" || !TIERS.includes(tier)) {
       throw new Error(`invalid tier: ${String(tier)}`);
     }
-    if (typeof sub !== "string" || sub.length === 0 || sub.length > 128 || /[\x00-\x1f\x7f]/.test(sub)) {
+    if (!isPrintableBoundedString(sub, 128)) {
       throw new Error("sub must be a non-empty printable string up to 128 chars");
     }
     if (!Number.isInteger(seats) || seats < 1 || seats > 100000) {
@@ -120,8 +172,14 @@ function createLicenseAuthority({ keyFile } = {}) {
     if (!Number.isFinite(ttlSeconds) || ttlSeconds < -86400 || ttlSeconds > 86400) {
       throw new Error("ttlSeconds must be between -86400 and 86400");
     }
-    const iat = Math.floor(Date.now() / 1000);
-    const claims = { v: 1, sub, tier, seats, iat, exp: iat + Math.floor(ttlSeconds) };
+    let tokenId = jti;
+    if (tokenId === undefined) {
+      tokenId = crypto.randomBytes(16).toString("hex");
+    } else if (!isPrintableBoundedString(tokenId, 128)) {
+      throw new Error("jti must be a non-empty printable string up to 128 chars");
+    }
+    const iat = Math.floor(nowSeconds());
+    const claims = { v: 1, sub, tier, seats, iat, exp: iat + Math.floor(ttlSeconds), jti: tokenId };
     const payloadPart = Buffer.from(JSON.stringify(claims), "utf8").toString("base64url");
     const signingInput = `${TOKEN_PREFIX}.${payloadPart}`;
     const signature = crypto.sign(null, Buffer.from(signingInput, "utf8"), privateKey).toString("base64url");
@@ -158,10 +216,7 @@ function createLicenseAuthority({ keyFile } = {}) {
       typeof claims !== "object" ||
       Array.isArray(claims) ||
       claims.v !== 1 ||
-      typeof claims.sub !== "string" ||
-      claims.sub.length === 0 ||
-      claims.sub.length > 128 ||
-      /[\x00-\x1f\x7f]/.test(claims.sub) ||
+      !isPrintableBoundedString(claims.sub, 128) ||
       typeof claims.tier !== "string" ||
       !TIERS.includes(claims.tier) ||
       !Number.isInteger(claims.seats) ||
@@ -170,26 +225,144 @@ function createLicenseAuthority({ keyFile } = {}) {
       !Number.isInteger(claims.iat) ||
       !Number.isInteger(claims.exp) ||
       claims.exp - claims.iat > 86400 ||
-      claims.exp - claims.iat < -86400
+      claims.exp - claims.iat < -86400 ||
+      // jti is optional for backward compatibility with legacy tokens, but if
+      // present it must be a bounded printable string.
+      (claims.jti !== undefined && !isPrintableBoundedString(claims.jti, 128))
     ) {
       return { valid: false, reason: "malformed_claims" };
     }
-    if (claims.exp <= Math.floor(Date.now() / 1000)) {
+    const current = Math.floor(nowSeconds());
+    if (claims.iat > current + clockSkewSeconds) {
+      return { valid: false, reason: "token_not_yet_valid" };
+    }
+    if (claims.exp <= current - clockSkewSeconds) {
       return { valid: false, reason: "token_expired" };
     }
     return { valid: true, claims };
   }
 
-  return { publicKeyPem, issueToken, verifyToken };
+  return { publicKeyPem, issueToken, verifyToken, clockSkewSeconds };
 }
 
 // ---------------------------------------------------------------------------
-// In-memory per-IP sliding-window rate limiter (single process demo only).
+// Revocation list: revoked token IDs (jti) and/or subjects. Loaded from an
+// optional JSON file and/or environment/options; entries are validated and
+// never echoed in error messages.
 // ---------------------------------------------------------------------------
-function createRateLimiter({ maxRequests, windowMs }) {
+function toRevocationSet(values, label) {
+  if (values === undefined || values === null) {
+    return new Set();
+  }
+  const list = values instanceof Set ? [...values] : Array.isArray(values) ? values : null;
+  if (!list) {
+    throw new Error(`${label} must be an array of strings`);
+  }
+  if (list.length > MAX_REVOCATION_ENTRIES) {
+    throw new Error(`${label} exceeds ${MAX_REVOCATION_ENTRIES} entries`);
+  }
+  const set = new Set();
+  for (const value of list) {
+    if (!isPrintableBoundedString(value, 128)) {
+      throw new Error(`${label} entries must be non-empty printable strings up to 128 chars`);
+    }
+    set.add(value);
+  }
+  return set;
+}
+
+function parseListEnv(raw) {
+  if (typeof raw !== "string" || raw.trim() === "") {
+    return [];
+  }
+  return raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+}
+
+function readRevocationFile(file) {
+  let raw;
+  try {
+    raw = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "");
+  } catch {
+    throw new Error("revocation file could not be read");
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("revocation file must contain valid JSON");
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("revocation file must contain a JSON object");
+  }
+  const allowed = new Set(["revokedJti", "revokedSubjects"]);
+  for (const key of Object.keys(parsed)) {
+    if (!allowed.has(key)) {
+      throw new Error("revocation file has an unknown field");
+    }
+  }
+  const revokedJti = parsed.revokedJti ?? [];
+  const revokedSubjects = parsed.revokedSubjects ?? [];
+  if (!Array.isArray(revokedJti)) {
+    throw new Error("revocation file revokedJti must be an array");
+  }
+  if (!Array.isArray(revokedSubjects)) {
+    throw new Error("revocation file revokedSubjects must be an array");
+  }
+  return { revokedJti, revokedSubjects };
+}
+
+function createRevocationList({
+  revocationFile = null,
+  revokedJti = [],
+  revokedSubjects = [],
+  env = process.env,
+} = {}) {
+  const fromFile = revocationFile ? readRevocationFile(revocationFile) : { revokedJti: [], revokedSubjects: [] };
+  const jtiSet = toRevocationSet(
+    [
+      ...fromFile.revokedJti,
+      ...parseListEnv(env.NREA_REVOKED_JTI),
+      ...(revokedJti instanceof Set ? [...revokedJti] : Array.isArray(revokedJti) ? revokedJti : [revokedJti]),
+    ],
+    "revokedJti",
+  );
+  const subjectSet = toRevocationSet(
+    [
+      ...fromFile.revokedSubjects,
+      ...parseListEnv(env.NREA_REVOKED_SUBJECTS),
+      ...(revokedSubjects instanceof Set
+        ? [...revokedSubjects]
+        : Array.isArray(revokedSubjects)
+          ? revokedSubjects
+          : [revokedSubjects]),
+    ],
+    "revokedSubjects",
+  );
+  return {
+    enabled: jtiSet.size > 0 || subjectSet.size > 0,
+    isRevoked(claims) {
+      if (typeof claims.jti === "string" && jtiSet.has(claims.jti)) {
+        return "revoked_jti";
+      }
+      if (subjectSet.has(claims.sub)) {
+        return "revoked_subject";
+      }
+      return null;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// In-memory sliding-window limiter (single process demo only). Used both for
+// per-IP rate limiting and per-license request quotas; bounded key count.
+// ---------------------------------------------------------------------------
+function createSlidingWindowLimiter({ windowMs, maxKeys = 5000 }) {
   const hits = new Map();
   return {
-    check(key, now = Date.now()) {
+    check(key, maxRequests, now = Date.now()) {
       const cutoff = now - windowMs;
       let list = hits.get(key);
       if (!list) {
@@ -201,7 +374,7 @@ function createRateLimiter({ maxRequests, windowMs }) {
       }
       if (list.length >= maxRequests) {
         const retryAfterSeconds = Math.max(1, Math.ceil((list[0] + windowMs - now) / 1000));
-        return { allowed: false, retryAfterSeconds };
+        return { allowed: false, retryAfterSeconds, remaining: 0 };
       }
       list.push(now);
       if (hits.size > 1000) {
@@ -211,14 +384,39 @@ function createRateLimiter({ maxRequests, windowMs }) {
           }
         }
         // Hard cap on tracked keys to bound memory under address-spoofing floods.
-        if (hits.size > 5000) {
+        if (hits.size > maxKeys) {
           const oldest = hits.keys().next().value;
           if (oldest !== undefined) hits.delete(oldest);
         }
       }
-      return { allowed: true };
+      return { allowed: true, remaining: Math.max(0, maxRequests - list.length) };
     },
   };
+}
+
+function resolveLicenseQuota(options = {}) {
+  const windowMs = options.windowMs ?? 60_000;
+  if (!Number.isInteger(windowMs) || windowMs < 50 || windowMs > 3_600_000) {
+    throw new Error("licenseQuota.windowMs must be an integer between 50 and 3600000");
+  }
+  const overrides = options.maxRequestsByTier ?? {};
+  if (overrides === null || typeof overrides !== "object" || Array.isArray(overrides)) {
+    throw new Error("licenseQuota.maxRequestsByTier must be an object");
+  }
+  for (const key of Object.keys(overrides)) {
+    if (!TIERS.includes(key)) {
+      throw new Error("licenseQuota.maxRequestsByTier has an unknown tier");
+    }
+  }
+  const maxRequestsByTier = {};
+  for (const tier of TIERS) {
+    const value = overrides[tier] ?? TIER_LIMITS[tier].requestsPerMinute;
+    if (!Number.isInteger(value) || value < 1 || value > 100000) {
+      throw new Error(`licenseQuota.maxRequestsByTier.${tier} must be an integer between 1 and 100000`);
+    }
+    maxRequestsByTier[tier] = value;
+  }
+  return { windowMs, maxRequestsByTier: Object.freeze(maxRequestsByTier) };
 }
 
 function normalizeIp(remoteAddress) {
@@ -240,6 +438,14 @@ class HttpError extends Error {
   }
 }
 
+function resolveRequestId(req) {
+  const incoming = req.headers["x-request-id"];
+  if (typeof incoming === "string" && REQUEST_ID_PATTERN.test(incoming)) {
+    return incoming;
+  }
+  return crypto.randomUUID();
+}
+
 function sendJson(res, status, payload, extraHeaders = {}) {
   if (res.writableEnded) {
     return;
@@ -250,9 +456,30 @@ function sendJson(res, status, payload, extraHeaders = {}) {
     "content-length": Buffer.byteLength(body),
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
     ...extraHeaders,
   });
   res.end(body);
+}
+
+function exceedsJsonDepth(root, maxDepth) {
+  const stack = [[root, 1]];
+  while (stack.length > 0) {
+    const [node, depth] = stack.pop();
+    if (node === null || typeof node !== "object") {
+      continue;
+    }
+    if (depth > maxDepth) {
+      return true;
+    }
+    const children = Array.isArray(node) ? node : Object.values(node);
+    for (const child of children) {
+      if (child !== null && typeof child === "object") {
+        stack.push([child, depth + 1]);
+      }
+    }
+  }
+  return false;
 }
 
 function readJsonBody(req, maxBytes) {
@@ -266,10 +493,16 @@ function readJsonBody(req, maxBytes) {
 
     const header = req.headers["content-length"];
     if (header !== undefined) {
-      const declared = Number(header);
-      if (!Number.isFinite(declared) || declared < 0) {
+      const raw = typeof header === "string" ? header.trim() : "";
+      if (!/^\d{1,16}$/.test(raw)) {
         req.resume();
-        reject(new HttpError(400, "invalid_content_length", "Content-Length must be a non-negative number"));
+        reject(new HttpError(400, "invalid_content_length", "Content-Length must be a non-negative integer"));
+        return;
+      }
+      const declared = Number(raw);
+      if (!Number.isSafeInteger(declared) || declared < 0) {
+        req.resume();
+        reject(new HttpError(400, "invalid_content_length", "Content-Length must be a non-negative integer"));
         return;
       }
       if (declared > maxBytes) {
@@ -318,6 +551,10 @@ function readJsonBody(req, maxBytes) {
         reject(new HttpError(400, "invalid_json_object", "Request body must be a JSON object"));
         return;
       }
+      if (exceedsJsonDepth(parsed, MAX_JSON_DEPTH)) {
+        reject(new HttpError(400, "json_too_deep", `JSON nesting exceeds ${MAX_JSON_DEPTH} levels`));
+        return;
+      }
       resolve(parsed);
     });
 
@@ -333,7 +570,7 @@ function readJsonBody(req, maxBytes) {
 
 function validateQuoteInput(body) {
   const errors = [];
-  const { seats, tier, annual, loyaltyMonths } = body;
+  const { seats, tier, annual, loyaltyMonths, licenseToken } = body;
   if (!Number.isInteger(seats) || seats < 1 || seats > 10000) {
     errors.push("seats must be an integer between 1 and 10000");
   }
@@ -349,6 +586,12 @@ function validateQuoteInput(body) {
   ) {
     errors.push("loyaltyMonths must be an integer between 0 and 600 when provided");
   }
+  if (
+    licenseToken !== undefined &&
+    (typeof licenseToken !== "string" || licenseToken.length === 0 || licenseToken.length > 4096)
+  ) {
+    errors.push("licenseToken must be a non-empty string up to 4096 characters when provided");
+  }
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -359,6 +602,7 @@ function validateQuoteInput(body) {
       tier,
       annual: annual === true,
       loyaltyMonths: loyaltyMonths === undefined ? 0 : loyaltyMonths,
+      licenseToken,
     },
   };
 }
@@ -383,22 +627,99 @@ function validateAccessInput(body) {
 // ---------------------------------------------------------------------------
 export async function createServer(options = {}) {
   const host = options.host ?? DEFAULT_HOST;
+  if (typeof host !== "string" || !LOOPBACK_HOSTS.has(host)) {
+    throw new Error("server must bind to a loopback address (127.0.0.1 or ::1)");
+  }
   const port = options.port ?? 0;
   const maxBodyBytes = options.maxBodyBytes ?? MAX_BODY_BYTES;
+  if (!Number.isInteger(maxBodyBytes) || maxBodyBytes < 1 || maxBodyBytes > MAX_BODY_BYTES) {
+    throw new Error(`maxBodyBytes must be an integer between 1 and ${MAX_BODY_BYTES}`);
+  }
   const rateLimitMax = options.rateLimit?.maxRequests ?? DEFAULT_RATE_LIMIT.maxRequests;
   const rateLimitWindowMs = options.rateLimit?.windowMs ?? DEFAULT_RATE_LIMIT.windowMs;
+  if (!Number.isInteger(rateLimitMax) || rateLimitMax < 1 || rateLimitMax > 100000) {
+    throw new Error("rateLimit.maxRequests must be an integer between 1 and 100000");
+  }
+  if (!Number.isInteger(rateLimitWindowMs) || rateLimitWindowMs < 50 || rateLimitWindowMs > 3_600_000) {
+    throw new Error("rateLimit.windowMs must be an integer between 50 and 3600000");
+  }
+  const clockSkewSeconds = options.clockSkewSeconds ?? DEFAULT_CLOCK_SKEW_SECONDS;
   const keyFile = options.keyFile ?? process.env.NREA_DEMO_KEY_FILE ?? null;
-  const authority = createLicenseAuthority({ keyFile });
-  const limiter = createRateLimiter({ maxRequests: rateLimitMax, windowMs: rateLimitWindowMs });
-  const endpoints = { quote: "/api/quote", access: "/api/entitlement" };
+  const revocationFile =
+    options.revocationFile ??
+    process.env.NREA_DEMO_REVOCATION_FILE ??
+    process.env.NREA_REVOKED_JTI_FILE ??
+    null;
+  const revocation = createRevocationList({
+    revocationFile,
+    revokedJti: options.revokedJti,
+    revokedSubjects: options.revokedSubjects,
+  });
+  const authority = createLicenseAuthority({ keyFile, clockSkewSeconds });
+  const quotaConfig = resolveLicenseQuota(options.licenseQuota);
+  const ipLimiter = createSlidingWindowLimiter({ windowMs: rateLimitWindowMs });
+  const licenseQuotaLimiter = createSlidingWindowLimiter({ windowMs: quotaConfig.windowMs });
+  const endpoints = { quote: "/api/quote", access: "/api/entitlement", features: "/api/features" };
+
+  function verifyAndAuthorize(token) {
+    const verified = authority.verifyToken(token);
+    if (!verified.valid) {
+      return { ok: false, status: 401, body: { error: "invalid_token", reason: verified.reason } };
+    }
+    const claims = verified.claims;
+    const revokedReason = revocation.isRevoked(claims);
+    if (revokedReason) {
+      return {
+        ok: false,
+        status: 403,
+        body: { error: "token_revoked", reason: revokedReason, message: "License token has been revoked." },
+      };
+    }
+    const tierLimit = TIER_LIMITS[claims.tier];
+    if (claims.seats > tierLimit.maxSeats) {
+      return {
+        ok: false,
+        status: 403,
+        body: {
+          error: "seat_limit_exceeded",
+          message: `License seats exceed the ${claims.tier} tier limit.`,
+          maxSeats: tierLimit.maxSeats,
+        },
+      };
+    }
+    return { ok: true, claims, tierLimit };
+  }
+
+  function consumeLicenseQuota(claims) {
+    const maxRequests = quotaConfig.maxRequestsByTier[claims.tier];
+    // Keyed by subject so re-issuing a token does not reset the license quota.
+    const result = licenseQuotaLimiter.check(`sub:${claims.sub}`, maxRequests);
+    if (!result.allowed) {
+      return {
+        ok: false,
+        status: 429,
+        body: {
+          error: "license_quota_exceeded",
+          message: "License request quota exceeded; retry later.",
+          retryAfterSeconds: result.retryAfterSeconds,
+          limitPerWindow: maxRequests,
+          windowMs: quotaConfig.windowMs,
+        },
+        headers: { "retry-after": String(result.retryAfterSeconds) },
+      };
+    }
+    return { ok: true, remaining: result.remaining, limit: maxRequests };
+  }
 
   async function handle(req, res) {
+    const requestId = resolveRequestId(req);
+    const respond = (status, payload, headers = {}) =>
+      sendJson(res, status, payload, { "x-request-id": requestId, ...headers });
     try {
-      const limit = limiter.check(normalizeIp(req.socket.remoteAddress));
+      const limit = ipLimiter.check(normalizeIp(req.socket.remoteAddress), rateLimitMax);
       if (!limit.allowed) {
         req.resume();
-        sendJson(
-          res,
+        respond(
           429,
           {
             error: "rate_limited",
@@ -423,10 +744,10 @@ export async function createServer(options = {}) {
       if (pathname === "/health") {
         if (method !== "GET") {
           req.resume();
-          sendJson(res, 405, { error: "method_not_allowed", message: "Use GET /health" }, { allow: "GET" });
+          respond(405, { error: "method_not_allowed", message: "Use GET /health" }, { allow: "GET" });
           return;
         }
-        sendJson(res, 200, {
+        respond(200, {
           status: "ok",
           service: SERVICE_NAME,
           endpoints,
@@ -434,8 +755,15 @@ export async function createServer(options = {}) {
             algorithm: "Ed25519",
             format: "nrea-demo-v1.<base64url-claims>.<base64url-signature>",
             publicKeyPem: authority.publicKeyPem,
+            clockSkewSeconds,
           },
-          limits: { maxBodyBytes, rateLimitPerMinute: rateLimitMax },
+          revocation: { enabled: revocation.enabled },
+          limits: {
+            maxBodyBytes,
+            maxJsonDepth: MAX_JSON_DEPTH,
+            rateLimitPerMinute: rateLimitMax,
+            licenseQuotaWindowMs: quotaConfig.windowMs,
+          },
         });
         return;
       }
@@ -443,7 +771,7 @@ export async function createServer(options = {}) {
       if (pathname === endpoints.quote) {
         if (method !== "POST") {
           req.resume();
-          sendJson(res, 405, { error: "method_not_allowed", message: "Use POST /api/quote" }, { allow: "POST" });
+          respond(405, { error: "method_not_allowed", message: "Use POST /api/quote" }, { allow: "POST" });
           return;
         }
         const body = await readJsonBody(req, maxBodyBytes);
@@ -451,15 +779,41 @@ export async function createServer(options = {}) {
         if (!validation.ok) {
           throw new HttpError(400, "invalid_request", "Quote request is invalid", validation.errors);
         }
-        sendJson(res, 200, computeQuote(validation.value));
+        if (validation.value.licenseToken !== undefined) {
+          const auth = verifyAndAuthorize(validation.value.licenseToken);
+          if (!auth.ok) {
+            respond(auth.status, auth.body);
+            return;
+          }
+          if (validation.value.tier !== auth.claims.tier) {
+            respond(403, {
+              error: "tier_mismatch",
+              message: "Quote tier must match the license tier.",
+            });
+            return;
+          }
+          if (validation.value.seats > auth.claims.seats) {
+            respond(403, {
+              error: "seat_limit_exceeded",
+              message: "Requested seats exceed the licensed seat count.",
+              maxSeats: auth.claims.seats,
+            });
+            return;
+          }
+          const quota = consumeLicenseQuota(auth.claims);
+          if (!quota.ok) {
+            respond(quota.status, quota.body, quota.headers);
+            return;
+          }
+        }
+        respond(200, computeQuote(validation.value));
         return;
       }
 
       if (pathname === endpoints.access) {
         if (method !== "POST") {
           req.resume();
-          sendJson(
-            res,
+          respond(
             405,
             { error: "method_not_allowed", message: "Use POST /api/entitlement" },
             { allow: "POST" },
@@ -471,22 +825,86 @@ export async function createServer(options = {}) {
         if (!validation.ok) {
           throw new HttpError(400, "invalid_request", "Access request is invalid", validation.errors);
         }
-        const verified = authority.verifyToken(validation.value.licenseToken);
-        if (!verified.valid) {
-          sendJson(res, 401, { entitled: false, error: "invalid_token", reason: verified.reason });
+        const auth = verifyAndAuthorize(validation.value.licenseToken);
+        if (!auth.ok) {
+          respond(auth.status, { entitled: false, ...auth.body });
+          return;
+        }
+        const quota = consumeLicenseQuota(auth.claims);
+        if (!quota.ok) {
+          respond(quota.status, { entitled: false, ...quota.body }, quota.headers);
           return;
         }
         const feature = validation.value.feature;
-        sendJson(res, 200, {
-          entitled: hasFeature(verified.claims.tier, feature),
-          tier: verified.claims.tier,
+        respond(200, {
+          entitled: hasFeature(auth.claims.tier, feature),
+          tier: auth.claims.tier,
           feature,
         });
         return;
       }
 
+      if (pathname === endpoints.features) {
+        if (method !== "GET") {
+          req.resume();
+          respond(
+            405,
+            { error: "method_not_allowed", message: "Use GET /api/features" },
+            { allow: "GET" },
+          );
+          return;
+        }
+        const header = req.headers.authorization;
+        let token = null;
+        if (typeof header === "string") {
+          const match = /^Bearer\s+(\S+)$/i.exec(header.trim());
+          if (match) {
+            token = match[1];
+          }
+        }
+        if (!token) {
+          const reason =
+            typeof header === "string" && header.trim().length > 0
+              ? "malformed_authorization"
+              : "missing_token";
+          respond(401, {
+            error: "invalid_token",
+            reason,
+            message: "Authorization: Bearer <licenseToken> is required",
+          });
+          return;
+        }
+        const auth = verifyAndAuthorize(token);
+        if (!auth.ok) {
+          respond(auth.status, auth.body);
+          return;
+        }
+        const quota = consumeLicenseQuota(auth.claims);
+        if (!quota.ok) {
+          respond(quota.status, quota.body, quota.headers);
+          return;
+        }
+        const features = {};
+        for (const feature of FeatureRanks.keys()) {
+          features[feature] = hasFeature(auth.claims.tier, feature);
+        }
+        respond(200, {
+          tier: auth.claims.tier,
+          subject: auth.claims.sub,
+          features,
+          quota: {
+            seats: auth.claims.seats,
+            maxSeats: auth.tierLimit.maxSeats,
+            requestsLimit: quota.limit,
+            windowMs: quotaConfig.windowMs,
+            requestsRemaining: quota.remaining,
+          },
+        });
+        return;
+      }
+
       req.resume();
-      sendJson(res, 404, { error: "not_found", message: "Unknown route" });
+      respond(404, { error: "not_found", message: "Unknown route" });
     } catch (error) {
       if (res.writableEnded) {
         return;
@@ -496,9 +914,9 @@ export async function createServer(options = {}) {
         if (error.details) {
           payload.details = error.details;
         }
-        sendJson(res, error.status, payload);
+        respond(error.status, payload);
       } else {
-        sendJson(res, 500, { error: "internal_error", message: "Unexpected server error" });
+        respond(500, { error: "internal_error", message: "Unexpected server error" });
       }
     }
   }
@@ -527,7 +945,7 @@ export async function createServer(options = {}) {
   if (!address || typeof address === "string") {
     throw new Error("server did not bind to a TCP port");
   }
-  const url = `http://${host}:${address.port}`;
+  const url = host === "::1" ? `http://[::1]:${address.port}` : `http://${host}:${address.port}`;
   let closing = null;
   function close() {
     if (!closing) {
@@ -548,6 +966,9 @@ export async function createServer(options = {}) {
     authority,
     issueToken: authority.issueToken,
     verifyToken: authority.verifyToken,
+    clockSkewSeconds: authority.clockSkewSeconds,
+    revocation,
+    quotaConfig,
     close,
   };
 }
@@ -555,8 +976,9 @@ export async function createServer(options = {}) {
 // ---------------------------------------------------------------------------
 // CLI entry point
 // ---------------------------------------------------------------------------
-function parsePortArg(argv) {
-  let port = Number(process.env.NREA_DEMO_PORT ?? 0);
+export function parseCliArgs(argv, env = process.env) {
+  let port = Number(env.NREA_DEMO_PORT ?? 0);
+  let revocationFile = env.NREA_DEMO_REVOCATION_FILE ?? env.NREA_REVOKED_JTI_FILE ?? null;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--port") {
@@ -566,9 +988,15 @@ function parsePortArg(argv) {
       }
       port = Number(raw);
       i += 1;
+    } else if (arg === "--revoked-jti-file") {
+      const raw = argv[i + 1];
+      if (raw === undefined) {
+        throw new Error("--revoked-jti-file requires a value");
+      }
+      revocationFile = raw;
+      i += 1;
     } else if (arg === "--help" || arg === "-h") {
-      console.log("Usage: node server.mjs [--port <0-65535>]");
-      process.exit(0);
+      return { help: true, port: 0, revocationFile: null };
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
@@ -576,7 +1004,10 @@ function parsePortArg(argv) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error("Port must be an integer between 0 and 65535");
   }
-  return port;
+  if (revocationFile !== null && (typeof revocationFile !== "string" || revocationFile.length === 0)) {
+    throw new Error("--revoked-jti-file requires a file path");
+  }
+  return { help: false, port, revocationFile };
 }
 
 const isDirectRun = process.argv[1]
@@ -585,8 +1016,12 @@ const isDirectRun = process.argv[1]
 
 if (isDirectRun) {
   try {
-    const port = parsePortArg(process.argv.slice(2));
-    const instance = await createServer({ port });
+    const args = parseCliArgs(process.argv.slice(2));
+    if (args.help) {
+      console.log("Usage: node server.mjs [--port <0-65535>] [--revoked-jti-file <json>]");
+      process.exit(0);
+    }
+    const instance = await createServer({ port: args.port, revocationFile: args.revocationFile });
     const demoToken = instance.issueToken({ sub: "demo-user", tier: "pro", seats: 12, ttlSeconds: 3600 });
     console.log(`listening ${instance.url}`);
     console.log(`demo-token ${demoToken}`);

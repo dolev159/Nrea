@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-unreal-pak-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T15:53:23Z",
+  "experimental": true,
+  "root_label": "Game-Windows.pak",
+  "target_kind": "pak-archive",
+  "limits": {
+    "maxArchives": 16,
+    "maxSearchDepth": 6,
+    "maxEntries": 50000,
+    "maxDirFiles": 5000,
+    "maxTextFiles": 200,
+    "maxTextBytes": 262144,
+    "maxTotalTextBytes": 2097152,
+    "maxArchiveBytes": 268435456,
+    "maxIndexBytes": 33554432,
+    "maxPathLength": 512
+  },
+  "files": {
+    "files_found": 0,
+    "files_scanned": 0,
+    "files_truncated": false,
+    "text": {
+      "files_scanned": 0,
+      "bytes_scanned": 0,
+      "skipped_size_limit": 0,
+      "skipped_file_budget": 0,
+      "skipped_byte_budget": 0,
+      "skipped_read_error": 0
+    }
+  },
+  "archives_found": 1,
+  "archives_scanned": 1,
+  "archives_truncated": false,
+  "archives": [
+    {
+      "path": "Game-Windows.pak",
+      "bytes": 3042,
+      "sha256": "5d46c3fbd68b937dcd25424fa0600b7aa05955f57d6b372b8a2ebe9dac9a13bf",
+      "pak_version": 8,
+      "pak_layout": "8B",
+      "mount_point": "(root)",
+      "encrypted_index": false,
+      "entries_total": 8,
+      "entries_scanned": 8,
+      "entries_truncated": false,
+      "entries_deleted": 0,
+      "entries_compressed": 0,
+      "entries_encrypted": 0,
+      "entries_uninspected": 0,
+      "entries_read_errors": 0,
+      "text": {
+        "files_scanned": 6,
+        "bytes_scanned": 1498,
+        "skipped_size_limit": 0,
+        "skipped_file_budget": 0,
+        "skipped_byte_budget": 0,
+        "skipped_read_error": 0
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-PAK-001:Game-Windows.pak!Binaries/Win64/Game.pdb",
+      "rule_id": "NREA-PAK-001",
+      "title": "Debug symbol file shipped",
+      "severity": "high",
+      "category": "debug-symbol-exposure",
+      "path": "Game-Windows.pak!Binaries/Win64/Game.pdb",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "Entry matches debug-symbol policy (121-byte file). Debug symbols make reverse engineering and crash analysis easier.",
+      "remediation": "Do not ship .pdb/.debug/.sym symbol files in the release tree or inside .pak archives. Archive symbols privately for crash symbolication."
+    },
+    {
+      "id": "NREA-PAK-006:Game-Windows.pak!Config/DefaultEditor.ini",
+      "rule_id": "NREA-PAK-006",
+      "title": "Unreal editor configuration (DefaultEditor*.ini) shipped",
+      "severity": "medium",
+      "category": "config-exposure",
+      "path": "Game-Windows.pak!Config/DefaultEditor.ini",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "Entry matches Config/DefaultEditor*.ini policy (143-byte file). Development configuration and project descriptors can leak internal endpoints, flags, or structure.",
+      "remediation": "Remove .env, editor/dev configs and .uproject files from the shipped release and .pak; ship only production runtime configuration with no secrets."
+    },
+    {
+      "id": "NREA-PAK-006:Game-Windows.pak!Config/local.env",
+      "rule_id": "NREA-PAK-006",
+      "title": "Environment/configuration file (.env) shipped",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "Game-Windows.pak!Config/local.env",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "Entry matches .env policy (194-byte file). Development configuration and project descriptors can leak internal endpoints, flags, or structure.",
+      "remediation": "Remove .env, editor/dev configs and .uproject files from the shipped release and .pak; ship only production runtime configuration with no secrets."
+    },
+    {
+      "id": "NREA-PAK-010:Game-Windows.pak!Config/local.env",
+      "rule_id": "NREA-PAK-010",
+      "title": "Synthetic placeholder marker observed in shipped text file",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": "Game-Windows.pak!Config/local.env",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded text extraction on the NREA synthetic Unreal fixture."
+    },
+    {
+      "id": "NREA-PAK-007:Game-Windows.pak!docs/dev-notes.md",
+      "rule_id": "NREA-PAK-007",
+      "title": "Internal developer notes shipped",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "Game-Windows.pak!docs/dev-notes.md",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "Internal developer notes present (294-byte file); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Keep internal notes in the private repository and exclude them from the release and .pak archives."
+    },
+    {
+      "id": "NREA-PAK-010:Game-Windows.pak!docs/dev-notes.md",
+      "rule_id": "NREA-PAK-010",
+      "title": "Synthetic placeholder marker observed in shipped text file",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": "Game-Windows.pak!docs/dev-notes.md",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded text extraction on the NREA synthetic Unreal fixture."
+    },
+    {
+      "id": "NREA-PAK-003:Game-Windows.pak!Source/Game/Pricing.cpp",
+      "rule_id": "NREA-PAK-003",
+      "title": "C/C++ source or header file shipped",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "Game-Windows.pak!Source/Game/Pricing.cpp",
+      "origin": "nrea-unreal-pak-adapter",
+      "evidence": "Entry matches shipped C/C++ source policy (438-byte file).",
+      "remediation": "Remove C/C++ sources and headers before packaging or packing into .pak; ship compiled binaries only."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 3,
+    "medium": 2,
+    "low": 0,
+    "info": 2,
+    "total": 7
+  },
+  "notes": []
+}

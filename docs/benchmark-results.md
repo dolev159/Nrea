@@ -252,10 +252,18 @@ max_tokens 16384, 3 runs per variant; raw `benchmarks/raw/js-protect-demo-large/
 
 Honest interpretation: on the larger fixture, default/strong obfuscation **did** reduce completed correct
 answers at the fixed 16k-token budget — failures were dominated by reasoning-budget exhaustion and
-incomplete answers, not by proven semantic impossibility, and a larger budget was not tested. Baseline
-and Terser were fully reconstructed in every run. This measures increased analysis cost under a fixed
-budget; it is not a guarantee that obfuscated logic cannot be reconstructed. Server-side isolation
-remains the real boundary.
+incomplete answers, not by proven semantic impossibility. A 32,768-token follow-up
+(`benchmarks/raw/llm-budget-research/`, `docs/llm-budget-research.md`, 7 runs, reported cost
+$0.82763174) measured: baseline control 4/4; default obfuscated **2/4, 4/4, 4/4 (10/12)** — the
+earlier default failures were mostly budget-limited; strong2 **0/4 in all 3 runs strictly**, but
+5/12 tasks were budget-exhausted and 6 of the 7 completed wrong-answer tasks were numerically and
+structurally correct with lowercase currency codes (`eur`/`usd`/`jpy`/`kwd`/`gbp`) or `direction:
+"same"` instead of `"none"` — only F4 run 1 had genuine feature-map value errors. Strong2 therefore
+did not semantically block F1/F2 numeric reconstruction at 32k tokens; F3/F4 remain unresolved
+between semantic difficulty and budget needs (65,536 not tested). Baseline and Terser were fully
+reconstructed in every run. This measures increased analysis cost under fixed budgets; it is not a
+guarantee that obfuscated logic cannot be reconstructed. Server-side isolation remains the real
+boundary.
 
 ### WebAssembly (WAT-disassembly) functional reconstruction (MEASURED, Nexus Auto)
 
@@ -304,13 +312,39 @@ the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protec
   correctly flags/archives/removes; do not ship it. Raw `benchmarks/raw/unity-demo-il2cpp/`, docs
   `docs/unity-il2cpp.md`.
 
+### Godot PCK auditing (MEASURED on synthetic fixture)
+
+Built-in bounded PCK parser (`crates/nrea-scan/src/godot.rs`, format v1/v2) on `fixtures/godot-demo`:
+`game.pck` 1,880 bytes, format v2 (engine 4.3.0), 10 entries (4 runtime + 6 intentional exposures),
+deterministic rebuild SHA-256 `71c0c1c4...5dc329`, fixture self-test 15/15 checks. Baseline scan 11
+findings (6 high, 4 medium, 1 low: 3 loose + 7 PCK + 1 advisory), `complete=true`; PCK findings
+`NREA-PCK-001` (shipped scripts) ×1, `NREA-PCK-002` (dev config/debug) ×4, `NREA-PCK-003` (internal
+docs) ×1, `NREA-PCK-004` (secret marker, redacted) ×1. `nrea protect` removes 3 loose exposures and
+copies `game.pck` byte-for-byte; protected scan 7 PCK-only findings, `nrea verify` OK (1/1). Corrupt
+PCK fails closed (`complete=false`, clear note). 42 `nrea-scan` unit tests + 5 `godot_audit`
+integration tests. Raw `benchmarks/raw/godot-demo/`, docs `docs/godot-auditing.md`. Honest: not
+tested with real Godot editor/export output; no PCK decryption/rewriting; `NREA-SEC-004` JSON-quoted
+key syntax gap noted in docs.
+
+### Unreal Engine adapter (Experimental, MEASURED on synthetic fixture)
+
+`integrations/unreal/scan-unreal.mjs` (Node stdlib, 15 adapter tests + 5 fixture tests) on
+`fixtures/unreal-demo` (real synthetic Unreal pak v8, 3,042 bytes, 8 entries, deterministic rebuild):
+directory + pak scan 19 findings (high 9, medium 5, info 5; 11 loose files + 1 archive), single-pak
+scan 7 findings (high 3, medium 2, info 2); core `nrea scan` on fixture tree 5 findings (high 2,
+medium 2, low 1). Pak layouts 8A/8B/9/10/11 supported; frozen v9, legacy, encrypted/corrupt/truncated
+fail closed; compressed/encrypted entries reported uninspected. Raw `benchmarks/raw/unreal-demo/`,
+docs `docs/unreal-auditing.md`. Honest: not tested against real Unreal editor/runtime output; IoStore
+(`.utoc`/`.ucas`) and pak signing out of scope; no pak decryption or rewriting.
+
 ### Server-side isolation reference demo (MEASURED)
 
-`fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 14/14 tests including
-signed Ed25519 license tokens, quote/entitlement endpoints, 400/401/404/405/413/415/429 handling,
-rate limiting, and static check that client source contains no pricing/entitlement logic. NREA scan:
-thin client 0 architecture findings; insecure embedded-logic example 1 architecture finding.
-Details: `docs/server-isolation.md`.
+`fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 28/28 tests including
+signed Ed25519 license tokens with `jti`/revocation, clock-skew/expiry handling, server-computed
+feature entitlements and per-license quota, quote/entitlement endpoints, 400/401/403/404/405/413/
+415/429 handling, rate limiting, and static check that client source contains no pricing/entitlement
+logic. NREA scan: thin client 0 architecture findings; insecure embedded-logic example 1
+architecture finding. Details: `docs/server-isolation.md`.
 
 ## Not measured (honest gaps)
 

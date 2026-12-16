@@ -54,20 +54,20 @@ pub fn is_text_like(path: &str) -> bool {
     TEXT_EXTENSIONS.iter().any(|e| lower.ends_with(e))
 }
 
-fn redact(s: &str) -> String {
+pub(crate) fn redact(s: &str) -> String {
     let len = s.chars().count();
     format!("[redacted {len} chars]")
 }
 
-struct SecretRule {
-    rule_id: &'static str,
-    title: &'static str,
-    regex: Regex,
-    severity: Severity,
-    remediation: &'static str,
+pub(crate) struct SecretRule {
+    pub(crate) rule_id: &'static str,
+    pub(crate) title: &'static str,
+    pub(crate) regex: Regex,
+    pub(crate) severity: Severity,
+    pub(crate) remediation: &'static str,
 }
 
-fn secret_rules() -> Vec<SecretRule> {
+pub(crate) fn secret_rules() -> Vec<SecretRule> {
     let mk = |rule_id, title, pattern: &str, severity, remediation| SecretRule {
         rule_id,
         title,
@@ -145,6 +145,11 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
     let mut jar_class_files = 0usize;
     let mut jar_truncated = false;
     let mut jar_incomplete = false;
+    let mut pcks_scanned = 0usize;
+    let mut pck_failures = 0usize;
+    let mut pck_entries = 0usize;
+    let mut pck_truncated = false;
+    let mut pck_incomplete = false;
 
     for file in &walked.files {
         let rel = &file.rel;
@@ -426,6 +431,27 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
                 }
             }
         }
+
+        // Godot PCK archive auditing (read-only, bounded). PCK files are
+        // binary assets and are never extracted or rewritten.
+        if crate::godot::is_godot_pck(rel) {
+            match crate::godot::scan_pck_file(rel, &file.abs, policy) {
+                Ok(audit) => {
+                    pcks_scanned += 1;
+                    pck_entries += audit.entries;
+                    pck_truncated = pck_truncated || audit.truncated;
+                    pck_incomplete = pck_incomplete || audit.incomplete;
+                    for note in audit.notes {
+                        notes.push(format!("Godot PCK '{rel}': {note}"));
+                    }
+                    findings.extend(audit.findings);
+                }
+                Err(e) => {
+                    pck_failures += 1;
+                    notes.push(format!("Godot PCK '{rel}' could not be inspected: {e}"));
+                }
+            }
+        }
     }
 
     if policy.scan.check_manifest && !manifest_present {
@@ -503,6 +529,24 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             },
         },
         CapabilityStatus {
+            id: "godot-pck-auditing".into(),
+            name: "Godot PCK archive auditing".into(),
+            status: "supported".into(),
+            detail: if pcks_scanned == 0 && pck_failures == 0 {
+                "No .pck archives present; Godot PCK entry-level inspection did not run for this release.".into()
+            } else if pck_truncated || pck_incomplete {
+                format!(
+                    "Audited {} Godot PCK archive(s) ({} entries; {} archive(s) could not be opened); inspection bounds or unreadable entries made PCK results incomplete. PCK contents are reported, not rewritten.",
+                    pcks_scanned, pck_entries, pck_failures
+                )
+            } else {
+                format!(
+                    "Audited {} Godot PCK archive(s) ({} entries; {} archive(s) could not be opened). PCK contents are reported, not rewritten.",
+                    pcks_scanned, pck_entries, pck_failures
+                )
+            },
+        },
+        CapabilityStatus {
             id: "binary-rewriting".into(),
             name: "Native binary rewriting / virtualization".into(),
             status: "unsupported".into(),
@@ -523,6 +567,14 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             crate::jar::MAX_ENTRY_UNCOMPRESSED_BYTES / (1024 * 1024),
             crate::jar::MAX_TOTAL_INSPECTED_BYTES / (1024 * 1024),
             crate::jar::MAX_ENTRY_COMPRESSION_RATIO
+        ),
+        format!(
+            "Godot PCK (.pck) auditing is read-only and bounded (max {} MiB archive file, {} entries, {} byte entry paths, {} MiB per entry, {} MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files.",
+            crate::godot::MAX_ARCHIVE_BYTES / (1024 * 1024),
+            crate::godot::MAX_PCK_ENTRIES,
+            crate::godot::MAX_PATH_LENGTH,
+            crate::godot::MAX_ENTRY_INSPECTED_BYTES / (1024 * 1024),
+            crate::godot::MAX_TOTAL_INSPECTED_BYTES / (1024 * 1024)
         ),
     ];
     if walked.truncated {
@@ -560,6 +612,34 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
                 .into(),
         );
     }
+    if pck_truncated {
+        limitations.push(
+            "Godot PCK inspection hit entry, path, or byte bounds; PCK findings may be incomplete."
+                .into(),
+        );
+        notes.push(
+            "Godot PCK inspection was truncated by the built-in entry/path/byte limits.".into(),
+        );
+    }
+    if pck_failures > 0 {
+        limitations.push(format!(
+            "{pck_failures} Godot PCK archive(s) could not be inspected (unreadable, corrupt, empty, encrypted directory, unsupported format version/flags, or larger than the {} MiB archive size limit); findings for those archives are not claimed and results are incomplete.",
+            crate::godot::MAX_ARCHIVE_BYTES / (1024 * 1024)
+        ));
+        notes.push(format!(
+            "{pck_failures} Godot PCK archive(s) could not be inspected; see completeness.notes for per-archive reasons."
+        ));
+    }
+    if pck_incomplete {
+        limitations.push(
+            "Godot PCK inspection skipped unreadable, duplicate, encrypted, unsupported, removal, empty, or unsafe-path entries; PCK findings may be incomplete."
+                .into(),
+        );
+        notes.push(
+            "Godot PCK inspection was incomplete because one or more archive entries could not be fully inspected."
+                .into(),
+        );
+    }
     if !skipped.is_empty() {
         notes.push(format!(
             "{} entries were skipped (symlinks/reparse points or limits); see completeness.skipped.",
@@ -567,7 +647,13 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
         ));
     }
 
-    let complete = !walked.truncated && !jar_truncated && !jar_incomplete && jar_failures == 0;
+    let complete = !walked.truncated
+        && !jar_truncated
+        && !jar_incomplete
+        && jar_failures == 0
+        && !pck_truncated
+        && !pck_incomplete
+        && pck_failures == 0;
     let report = ScanReport {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: ToolInfo {

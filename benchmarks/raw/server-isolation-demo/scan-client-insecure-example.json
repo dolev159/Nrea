@@ -4,14 +4,14 @@
     "name": "nrea",
     "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T15:12:53Z",
+  "generated_utc": "2026-12-16T15:57:47Z",
   "root_label": "client-insecure-example",
   "profile": "standard",
   "policy_name": "nrea-standard",
   "policy_schema_version": "1.0",
   "files_scanned": 1,
   "directories_scanned": 1,
-  "total_bytes": 1917,
+  "total_bytes": 1969,
   "findings": [
     {
       "id": "NREA-INT-001:.",
@@ -48,8 +48,8 @@
     {
       "path": "app.mjs",
       "sensitivity": "unknown",
-      "size": 1917,
-      "sha256": "74f03738fa0feeb5d4516f490f86c272dc504d30a47f409786092dd1a11c0080",
+      "size": 1969,
+      "sha256": "172e6142b4412d9a883d6546248fb28d1976169de5b7fd64f79185273adde3ae",
       "reason": "no asset classification rule matched"
     }
   ],
@@ -58,13 +58,25 @@
       "id": "exposure-scan",
       "name": "Built-in IP exposure scanner",
       "status": "supported",
-      "detail": "Scanned 1 files (1917 bytes) with 2 findings."
+      "detail": "Scanned 1 files (1969 bytes) with 2 findings."
     },
     {
       "id": "asset-inventory",
       "name": "Asset inventory and classification",
       "status": "supported",
       "detail": "Classified 1 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "No .jar/.war archives present; entry-level Java archive inspection did not run for this release."
+    },
+    {
+      "id": "godot-pck-auditing",
+      "name": "Godot PCK archive auditing",
+      "status": "supported",
+      "detail": "No .pck archives present; Godot PCK entry-level inspection did not run for this release."
     },
     {
       "id": "binary-rewriting",
@@ -112,6 +124,8 @@
     "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
     "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
     "Keep secrets and authoritative business decisions on a server you control.",
-    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean."
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+    "Godot PCK (.pck) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4096 byte entry paths, 4 MiB per entry, 32 MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files."
   ]
 }

@@ -1,0 +1,93 @@
+﻿{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "Synthetic Unreal Engine style fixture; adapter is experimental; no real Unreal project, editor or runtime was tested.",
+    "generated_utc":  "2026-12-16T15:53:23Z",
+    "fixture_archive":  {
+                            "path":  "fixtures/unreal-demo/release/Game/Content/Paks/Game-Windows.pak",
+                            "bytes":  3042,
+                            "sha256":  "5d46c3fbd68b937dcd25424fa0600b7aa05955f57d6b372b8a2ebe9dac9a13bf",
+                            "rebuild_idempotent":  true,
+                            "pak_version":  8,
+                            "pak_layout":  "8B",
+                            "entries_scanned":  8
+                        },
+    "adapter_release_tree":  {
+                                 "tool":  "nrea-unreal-pak-adapter",
+                                 "version":  "0.1.0",
+                                 "experimental":  true,
+                                 "root_label":  "Game",
+                                 "archives_found":  1,
+                                 "archives_scanned":  1,
+                                 "loose_files_scanned":  11,
+                                 "entries_scanned":  8,
+                                 "text_files_scanned":  6,
+                                 "text_bytes_scanned":  1498,
+                                 "findings_total":  19,
+                                 "summary":  {
+                                                 "critical":  0,
+                                                 "high":  9,
+                                                 "medium":  5,
+                                                 "low":  0,
+                                                 "info":  5,
+                                                 "total":  19
+                                             },
+                                 "findings_by_rule":  {
+                                                          "NREA-PAK-001":  2,
+                                                          "NREA-PAK-006":  5,
+                                                          "NREA-PAK-010":  5,
+                                                          "NREA-PAK-007":  2,
+                                                          "NREA-PAK-003":  2,
+                                                          "NREA-PAK-004":  1,
+                                                          "NREA-PAK-005":  2
+                                                      },
+                                 "gate":  {
+                                              "fail_on":  "high",
+                                              "exit_code":  1
+                                          }
+                             },
+    "adapter_single_pak":  {
+                               "target_kind":  "pak-archive",
+                               "root_label":  "Game-Windows.pak",
+                               "entries_scanned":  8,
+                               "findings_total":  7,
+                               "summary":  {
+                                               "critical":  0,
+                                               "high":  3,
+                                               "medium":  2,
+                                               "low":  0,
+                                               "info":  2,
+                                               "total":  7
+                                           },
+                               "gate":  {
+                                            "fail_on":  "high",
+                                            "exit_code":  1
+                                        }
+                           },
+    "core_scan_fixture_tree":  {
+                                   "tool":  "nrea",
+                                   "version":  "0.2.0",
+                                   "profile":  "standard",
+                                   "root_label":  "Game",
+                                   "files_scanned":  12,
+                                   "total_bytes":  4839,
+                                   "findings_total":  5,
+                                   "summary":  {
+                                                   "critical":  0,
+                                                   "high":  2,
+                                                   "medium":  2,
+                                                   "low":  1,
+                                                   "info":  0,
+                                                   "total":  5
+                                               },
+                                   "findings_by_rule":  {
+                                                            "NREA-CFG-001":  1,
+                                                            "NREA-SRC-001":  1,
+                                                            "NREA-DBG-001":  1,
+                                                            "NREA-DOC-001":  1,
+                                                            "NREA-INT-001":  1
+                                                        },
+                                   "exit_code":  1
+                               },
+    "temp_dirs":  "none created by e2e; adapter parses pak in memory; tests remove their temp dirs"
+}

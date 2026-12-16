@@ -1,7 +1,8 @@
 # Large synthetic JavaScript executable-protection benchmark
 
 Date: 2026-12-16 (UTC). Branch: `feat/executable-protection`. Status: fixture, functional
-tests, task suite, and measured local e2e evidence (no paid LLM calls were made).
+tests, task suite, measured local e2e evidence, and measured Nexus Auto functional-reconstruction
+runs (3 independent runs per variant; total reported cost $0.679639).
 Tools: `nrea` 0.2.0 release CLI, Node v24.14.1, `terser` 5.51.4, `javascript-obfuscator`
 5.12.0.
 
@@ -159,11 +160,27 @@ Raw evidence (UTF-8, local paths scrubbed): `benchmarks/raw/js-protect-demo-larg
 `functional-*.txt`, `compare-*.json`, supporting `scan-*.json`, and `sizes.json`. Dashboard:
 `benchmarks/results/js-protect-demo-large-dashboard.html`.
 
-## 5. LLM functional-reconstruction commands (not run here)
+## 5. LLM functional-reconstruction results (MEASURED, Nexus Auto)
 
-No paid API calls were made in this task. The main agent can run the existing harness against
-the baseline and the three variants built above (same task suite, temperature 0, max tokens
-16384, default 60,000 artifact chars; requires `--confirm-spend` and `FIREWORKS_API_KEY`):
+Nexus Auto (`--provider fireworks --model auto`, temperature 0, max tokens 16384, default 60,000
+artifact chars, owner-authorized allowance) was run 3 times per variant against the same task
+suite. Raw evidence: `benchmarks/raw/js-protect-demo-large/llm-reconstruct-*.json` (12 files).
+
+| Variant | Run 1 | Run 2 | Run 3 | Reported cost (3 runs) |
+| --- | --- | --- | --- | --- |
+| Baseline (`release`) | 4/4 | 4/4 | 4/4 | $0.031428 |
+| Terser | 4/4 | 4/4 | 4/4 | $0.041688 |
+| Default obfuscated | 1/4 | 1/4 | 1/4 | $0.304861 |
+| Strong2 | 0/4 | 0/4 | 0/4 | $0.301663 |
+
+Honest interpretation: at the fixed 16k-token budget, minification did not reduce reconstruction
+of this 7.8 KB module, while default obfuscated and strong2 variants reduced completed answers;
+failures were dominated by reasoning-budget exhaustion and timeouts, not proven semantic
+impossibility. Higher-budget follow-up research is recorded separately in
+`docs/llm-budget-research.md`.
+
+Reproduction commands (each spends API credits; requires `--confirm-spend` and
+`FIREWORKS_API_KEY` in the environment, never commit keys):
 
 ```sh
 python scripts/run-ai-benchmark.py --provider fireworks --model auto \
@@ -199,10 +216,10 @@ report. Results are `MEASURED` only when the provider call actually completes.
 
 ## 6. Honest limitations
 
-- **No LLM results yet.** This document reports only local functional/size/runtime/memory
-  measurements. Whether readable vs Terser vs default obfuscated vs strong2 changes Nexus Auto's
-  functional reconstruction success rate on this larger fixture is UNMEASURED until the commands
-  above are run with owner approval and spending.
+- **Fixed-budget LLM result is not a semantic boundary.** Baseline and Terser were reconstructed
+  4/4 in all 3 runs at 16k tokens; default obfuscated was 1/4 and strong2 0/4 in all 3 runs, but
+  failures were dominated by reasoning-budget exhaustion/timeouts. Higher-budget follow-up is in
+  `docs/llm-budget-research.md`; neither result is a protection guarantee.
 - **Obfuscation is not an absolute boundary.** The code must still execute in the same runtime
   and decrypt its strings; control-flow flattening, RC4 string arrays, wrapper functions, and
   call transforms raise analysis cost but do not make behavior unobservable. Keep authoritative

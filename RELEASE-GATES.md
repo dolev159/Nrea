@@ -37,6 +37,9 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 - GitHub Actions `ci` + `secret-scan`: green on commit `372e901` (run 49819818697).
 - GitHub Actions `release`: green on tag `v0.1.0` (run 49819283575); assets Windows/Linux/macOS with
   SHA-256 checksums at https://github.com/dolev159/Nrea/releases/tag/v0.1.0 .
+- GitHub Actions `ci` + `secret-scan` + `dogfood`: green on `main` `0ea158e` (run 49837633535);
+  GitHub Actions `release`: green on tag `v0.2.0` (run 49838076975); assets Windows/Linux/macOS with
+  SHA-256 checksums at https://github.com/dolev159/Nrea/releases/tag/v0.2.0 .
 
 ## Executable-protection gates (branch feat/executable-protection, 2026-12-16)
 
@@ -46,12 +49,12 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G2 | Real AI software-understanding and functional reconstruction benchmarks | PASS | `function_io` task type + `benchmarks/tasks/js-protect-demo.json` (11 cases); `scripts/test_run_ai_benchmark.py` 22 tests; 9 measured runs × 3 variants (`llm-reconstruct-*.json`) |
 | G3 | Repeated reproducible measurements with raw evidence | PASS | 3 independent runs per variant for LLM exposure + functional reconstruction; raw answers/verdicts/usage/cost committed; variance computed |
 | G4 | Functional compatibility, runtime and memory measurements | PASS | JS 10/10 & 11/11; .NET self-test 10/10; Unity player 5/5; native all vectors identical; peak memory measured via sysinfo sampling |
-| G5 | Independent security audits; no known critical defects | PASS (round 1 + round 2) | `docs/security-review.md`, `docs/security-review-round2.md`; High findings fixed with regression tests (`truncated_verify_walk_fails_closed`, relative boundary tests) |
+| G5 | Independent security audits; no known critical defects | PASS (rounds 1–5) | `docs/security-review.md`, `docs/security-review-round2.md`, `docs/security-review-round3.md`, `docs/security-review-round4.md`, `docs/security-review-round5.md`; High findings fixed with regression tests (`truncated_verify_walk_fails_closed`, relative boundary tests); round-5 Medium/Low findings remediated |
 | G6 | All mandatory tests pass on exact candidate | PASS | `cargo test --workspace` Windows + WSL Linux; 93 tests (incl. harden 3, security_extra 16, fuzz_like 5, report_llm 5, provenance 4); clippy/fmt clean |
 | G7 | Professional CLI, integrations, reports, installation | PASS | `nrea harden` CLI + reports; Unity/.NET/JS/native integrations; installers; dashboards |
-| G8 | Honest competitor comparison and support matrix | PASS | `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
+| G8 | Honest competitor comparison and support matrix | PASS | `docs/competitor-comparison.md`, `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
 | G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
-| G10 | Submission-ready candidate before deadline | IN_PROGRESS (branch not merged/published pending owner authorization) | dev branch `feat/executable-protection`; v0.2.0 tag/release intentionally NOT published per latest owner instruction |
+| G10 | Submission-ready candidate before deadline | PASS | v0.2.0 merged to `main` at `0ea158e` (PR #1 README branding merged); CI green on `0ea158e`; release v0.2.0 published at https://github.com/dolev159/Nrea/releases/tag/v0.2.0 with Windows/Linux/macOS binaries + SHA-256 checksums |
 
 ## Release decision
 

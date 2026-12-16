@@ -80,15 +80,31 @@ fn sanitize_token(tok: &str) -> String {
     if looks_like_path_token(tok) || Path::new(tok).is_absolute() {
         basename_any(tok)
     } else if tok.starts_with('-') {
+        // Handle both flag-attached paths (`-I/home/x`) and separator-joined
+        // compiler/linker flags (`-Wl,-rpath,/home/x`, `-Xclang,...`).
         if let Some(idx) = tok.find(['/', '\\']) {
-            let (flag, rest) = tok.split_at(idx);
-            if flag.len() > 1
-                && flag[1..]
+            let (prefix, rest) = tok.split_at(idx);
+            if prefix.len() > 1
+                && (prefix[1..]
                     .chars()
                     .all(|c| c.is_ascii_alphabetic() || c == '-')
+                    || prefix.contains(',')
+                    || prefix.contains('='))
                 && (rest.starts_with('/') || rest.starts_with('\\'))
             {
-                return format!("{flag}{}", basename_any(rest));
+                let clean = basename_any(rest);
+                let sep = prefix
+                    .chars()
+                    .rev()
+                    .find(|c| *c == ',' || *c == '=')
+                    .map(|c| c.to_string())
+                    .unwrap_or_default();
+                return if sep.is_empty() {
+                    format!("{prefix}{clean}")
+                } else {
+                    let head = prefix.trim_end_matches([',', '=']);
+                    format!("{head}{sep}{clean}")
+                };
             }
         }
         tok.to_string()
@@ -516,6 +532,19 @@ mod tests {
         );
         assert!(sanitized.contains("app.exe"), "unexpected: {sanitized}");
         assert!(sanitized.contains("--self-test"), "unexpected: {sanitized}");
+        let linker = vec![
+            "cc".to_string(),
+            "-Wl,-rpath,/home/alice/lib".to_string(),
+            "-Xclang,/opt/private/inc".to_string(),
+        ];
+        let sanitized = sanitize_command(&linker);
+        assert!(!sanitized.contains("alice"), "leaked path: {sanitized}");
+        assert!(!sanitized.contains("private"), "leaked path: {sanitized}");
+        assert!(
+            sanitized.contains("-Wl,-rpath,lib"),
+            "unexpected: {sanitized}"
+        );
+        assert!(sanitized.contains("-Xclang,inc"), "unexpected: {sanitized}");
     }
 
     #[test]

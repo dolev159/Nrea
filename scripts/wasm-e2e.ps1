@@ -275,9 +275,10 @@ try {
     $sizesPath = Join-Path $raw 'sizes.json'
     Write-Utf8NoBom -Path $sizesPath -Text (($summary | ConvertTo-Json -Depth 10) + "`n")
 
-    # Scrub personal/absolute paths from all raw evidence before rendering the dashboard.
+    # Scrub personal/absolute paths from all text raw evidence before rendering the dashboard.
+    $textExtensions = @('.json', '.txt', '.html', '.md', '.js', '.wat')
     foreach ($file in @(Get-ChildItem -Path $raw -Recurse -File)) {
-        if ($file.Extension -in @('.json', '.txt')) {
+        if ($file.Extension -in $textExtensions) {
             $text = [System.IO.File]::ReadAllText($file.FullName)
             $scrubbed = Scrub-Text -Text $text
             if ($scrubbed -ne $text) {
@@ -319,13 +320,11 @@ try {
         foreach ($needle in $needles) {
             if ($text.Contains($needle)) { throw "unscrubbed path remains in $($file.FullName)" }
         }
-        if ($file.Extension -in @('.json', '.txt', '.html')) {
-            if ([regex]::IsMatch($text, '[A-Za-z]:[\\/]+Users[\\/]+', 'IgnoreCase')) {
-                throw "personal user path pattern remains in $($file.Name)"
-            }
-            if ([regex]::IsMatch($text, '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]')) {
-                throw "absolute drive path remains in $($file.Name)"
-            }
+        if ([regex]::IsMatch($text, '[A-Za-z]:[\\/]+Users[\\/]+', 'IgnoreCase')) {
+            throw "personal user path pattern remains in $($file.Name)"
+        }
+        if ([regex]::IsMatch($text, '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]')) {
+            throw "absolute drive path remains in $($file.Name)"
         }
     }
 
