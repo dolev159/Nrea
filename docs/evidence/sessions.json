@@ -10,7 +10,6 @@
     "assistant_messages": 1,
     "tokens_in": 37892,
     "tokens_out": 272,
-    "cache_read": 0,
     "files_changed": 0
   },
   {
@@ -24,7 +23,6 @@
     "assistant_messages": 1,
     "tokens_in": 33989,
     "tokens_out": 3,
-    "cache_read": 3782,
     "files_changed": 0
   }
 ]

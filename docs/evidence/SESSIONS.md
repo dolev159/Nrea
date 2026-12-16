@@ -1,11 +1,11 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 13:23 UTC by `python tools/evidence.py`.
-Source: OpenCode's own session store (`opencode session list` / `opencode export`).
+Generated 2026-12-16 13:29 UTC by `python tools/evidence.py`.
+Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
 - Sessions: **2**, of which **2** ran only on Fireworks Nexus (`nexus-fireworks/*`).
 - Tokens: 71,881 in, 275 out.
-- Full exports are kept private and can be shared with the judges on request.
+- Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
