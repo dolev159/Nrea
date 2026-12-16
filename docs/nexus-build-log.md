@@ -185,6 +185,13 @@ build day. Success is measured by verified behavior and honest evidence, not tok
 - `verify-all.ps1`: 40 steps, 39 passed, 0 failed, 1 opt-in e2e skip; schema checked=111 failed=0;
   secret scan clean; commit `30d4296` on `feat/protection-cycle10`.
 
+### 2026-12-16 - v0.6.0 verification + v0.7.0 released
+- v0.6.0 assets verified live (release workflow 49877182599; Windows smoke `nrea 0.6.0`; hashes in
+  `docs/release-verification.md`); release-state docs refreshed for R9-1.
+- v0.7.0 tag `3c465f9` (cycle 10) published: release workflow 49883501720 green; live assets +
+  SHA-256 verified with `scripts/verify-release.ps1` (Windows smoke `nrea 0.7.0`); CI
+  49883124285 and secret-scan 49883124111 green.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

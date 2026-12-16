@@ -1,9 +1,15 @@
 # Commits made with the coding agent
 
-44 of 49 commits carry a `Coding-Agent:` trailer.
+50 of 55 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `3c465f9` | 2026-12-16 | merge: release v0.7.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a416958` | 2026-12-16 | chore: release v0.7.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c8eb35e` | 2026-12-16 | merge: verified v0.6.0 release docs and cycle 10 state (R9-1) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b9bca39` | 2026-12-16 | docs: record verified v0.6.0 release and cycle 10 state (R9-1) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7c4ec86` | 2026-12-16 | merge: protection R&D cycle 10 (Tauri/IL2CPP auditing, .NET canonical verifier, supply-chain hardening, round 9 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0dbe380` | 2026-12-16 | docs: refresh cycle 10 evidence and Nexus log | OpenCode (Fireworks Nexus, nexus-Fireworks/auto) |
 | `30d4296` | 2026-12-16 | feat: protection cycle 10 (Tauri/IL2CPP auditing, .NET canonical verifier, supply-chain hardening, round 9 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `3448081` | 2026-12-16 | chore: release v0.6.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ebcb3e6` | 2026-12-16 | merge: protection R&D cycle 9 (UnityFS, Java reconstruction, SDK verifiers, planner integration, regression expansion, security round 8 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

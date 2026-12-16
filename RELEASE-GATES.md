@@ -59,7 +59,7 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G7 | Professional CLI, integrations, reports, installation | PASS | `nrea harden` CLI + reports; Unity/.NET/JS/native integrations; installers; dashboards |
 | G8 | Honest competitor comparison and support matrix | PASS | `docs/competitor-comparison.md`, `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
 | G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
-| G10 | Submission-ready candidate before deadline | PASS | v0.6.0 verified live at tag commit `3448081` (release workflow 49877182599, assets + SHA-256 verified with `scripts/verify-release.ps1`, Windows smoke `nrea 0.6.0`); cycle 10 merged to main `7c4ec86` (Tauri v2/Unity IL2CPP auditing, .NET verifier canonicalization, higher-budget Java sweep, CI supply-chain hardening, security round 9 fixes) with green CI, untagged. |
+| G10 | Submission-ready candidate before deadline | PASS | v0.7.0 verified live at tag commit `3c465f9` (release workflow 49883501720, assets + SHA-256 verified with `scripts/verify-release.ps1`, Windows smoke `nrea 0.7.0`; cycle 10: Tauri v2/Unity IL2CPP auditing, .NET verifier canonicalization, higher-budget Java sweep, CI supply-chain hardening, security round 9 fixes); v0.6.0 also verified live at `3448081` (workflow 49877182599). |
 
 ## Release decision
 

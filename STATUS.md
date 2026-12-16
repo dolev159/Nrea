@@ -1,15 +1,17 @@
 # NREA status — 2026-12-16 (UTC)
 
-## v0.6.0 released & verified + cycle 10 merged
-- **v0.6.0 published & verified live**: tag commit `3448081` (cycle 9 merge `ebcb3e6`), CI,
-  secret-scan and dogfood green; release workflow 49877182599 succeeded; Windows/Linux/macOS
-  binaries + SHA-256 verified with `scripts/verify-release.ps1` (Windows smoke `nrea 0.6.0`);
-  hashes in `docs/release-verification.md`; https://github.com/dolev159/Nrea/releases/tag/v0.6.0 .
-- **Cycle 10 merged to main `7c4ec86`** (CI 49882148300, secret-scan 49882148243, dogfood
-  49882148104 green; untagged): Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier
-  canonicalization, higher-budget Java sweep ($0.23624984, 18/18 tasks and 84/84 cases), CI
-  supply-chain hardening (SHA-pinned actions), security review round 9 remediation
-  (R9-1..R9-7); `verify-all` 40 steps (39 pass, 1 opt-in e2e skip); schema checked=111 failed=0.
+## v0.7.0 released & verified (cycle 10)
+- **v0.7.0 published & verified live**: tag commit `3c465f9` (cycle 10 merge `7c4ec86`), CI
+  49883124285 and secret-scan 49883124111 green; release workflow 49883501720 succeeded;
+  Windows/Linux/macOS binaries + SHA-256 verified with `scripts/verify-release.ps1` (Windows
+  smoke `nrea 0.7.0`); hashes in `docs/release-verification.md`;
+  https://github.com/dolev159/Nrea/releases/tag/v0.7.0 .
+- Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
+  higher-budget Java sweep ($0.23624984, 18/18 tasks and 84/84 cases), CI supply-chain hardening
+  (SHA-pinned actions), security review round 9 remediation (R9-1..R9-7); `verify-all` 40 steps
+  (39 pass, 1 opt-in e2e skip); schema checked=111 failed=0.
+- **v0.6.0** verified live at `3448081` (release workflow 49877182599; Windows smoke
+  `nrea 0.6.0`).
 - Cycle 9: Unity AssetBundle (UnityFS) auditing, Java source vs `javap` functional reconstruction
   benchmark ($0.17060089, 2/3 tasks both), app-side Java/Python verifiers + JS canonicalization
   fix (19/16/15 tests), planner cycle-8 rule/platform integration (17+7 tests), regression suite

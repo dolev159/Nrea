@@ -38,9 +38,9 @@ Official submission materials required:
       (`nexus-fireworks/auto`), track Indie — `docs/AI-DISCLOSURE.md`.
 - [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (includes the non-Nexus setup/scaffolding
       note for Claude Code).
-- [x] **Meaningful Nexus usage evidence** (generated 2026-12-16 19:15 UTC):
+- [x] **Meaningful Nexus usage evidence** (generated 2026-12-16 19:25 UTC):
       - `docs/evidence/SESSIONS.md`: 90 sessions, all 90 ran only on `nexus-fireworks/*`;
-        19,918,467 input tokens and 6,104,464 output tokens. Private full session records are
+        19,992,407 input tokens and 6,135,309 output tokens. Private full session records are
         available to judges on request; the public summary is `docs/evidence/SESSIONS.md` +
         `docs/evidence/sessions.json`.
       - `docs/evidence/COMMITS.md`: commits carrying the `Coding-Agent: OpenCode (Fireworks Nexus,
@@ -77,6 +77,13 @@ Official submission materials required:
         2026-12-16T15:53:39Z, annotated tag `9d77a1073ed098d30b212ba9949e3c975bc4c22d` → commit
         `0ea158ec71e8a2897fc2f492134d84897babd5b8`. Assets: the same three binaries + `.sha256`
         files. Release workflow run 49838076975: success.
+      - **v0.7.0** — https://github.com/dolev159/Nrea/releases/tag/v0.7.0, tag commit `3c465f9`
+        (cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
+        higher-budget Java sweep, CI supply-chain hardening, security round 9 fixes), published
+        2026-12-16. Release workflow run 49883501720 succeeded; `ci` 49883124285 and
+        `secret-scan` 49883124111 green on `3c465f9`. Assets: three binaries + `.sha256`, verified
+        with `scripts/verify-release.ps1` (Windows smoke `nrea 0.7.0`; hashes in
+        `docs/release-verification.md`).
       - **v0.6.0** — https://github.com/dolev159/Nrea/releases/tag/v0.6.0, tag commit `3448081`
         (cycle 9: UnityFS auditing, Java reconstruction benchmark, app-side Java/Python verifiers,
         planner cycle-8 integration, regression expansion, security round 8 fixes), published
@@ -123,6 +130,8 @@ Official submission materials required:
         49877182817 and release workflow 49877182599 success.
       - `7c4ec86` (cycle 10 merge) — `ci` 49882148300, `secret-scan` 49882148243 and `dogfood`
         49882148104 success.
+      - `3c465f9` (v0.7.0 release) — `ci` 49883124285, `secret-scan` 49883124111 and release
+        workflow 49883501720 success.
 - [x] **Secret scan on the working tree**: `python tools/secret_scan.py --all` (run before
       handoff; hooks also guard commits/pushes).
 
@@ -138,7 +147,7 @@ Official submission materials required:
       usage and estimated savings; hide email, API keys and billing details. Add the short note
       from `docs/nexus-dashboard-note.md`. Submitted privately with the entry, not committed.
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
-      final submission commit (the checked-in evidence was generated 2026-12-16 19:15 UTC and
+      final submission commit (the checked-in evidence was generated 2026-12-16 19:25 UTC and
       committed on `feat/protection-cycle10`/main).
 - [x] **v0.3.0 tag / release verification** — DONE: version bumped to `0.3.0` (`ce950a2`), CI green,
       tag pushed, release workflow 49841739667 green, live assets + SHA-256 verified by
