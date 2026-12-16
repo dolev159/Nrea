@@ -1,0 +1,19 @@
+﻿Γ£פ GET /health reports status, advertised endpoints and public token info (25.6905ms)
+Γ£פ POST /api/quote returns authoritative quotes matching the .NET demo rule (16.1419ms)
+Γ£פ POST /api/quote rejects malformed JSON, non-object JSON and invalid fields (20.7868ms)
+Γ£פ POST /api/entitlement validates signed tokens and applies server-side rank tables (16.9385ms)
+Γ£פ POST /api/entitlement rejects forged, tampered, foreign-key, expired and malformed tokens (12.1722ms)
+Γ£פ request bodies are bounded to 16 KB (2.8681ms)
+Γ£פ wrong methods and unknown routes return 405/404 with Allow headers (5.5674ms)
+Γ£פ default rate limit allows 30 requests per minute per IP, then returns 429 (38.6755ms)
+Γ£פ thin client source contains no pricing constants, rank tables or sensitive keywords (8.3224ms)
+Γ£פ thin client prints authoritative quote and access results from the server (564.0682ms)
+Γ£פ stolen/offline client cannot produce an authoritative quote without the server (82.0775ms)
+Γה╣ tests 11
+Γה╣ suites 0
+Γה╣ pass 11
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 916.2169

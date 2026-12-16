@@ -194,7 +194,19 @@ pub fn ai_benchmark(
     policy: &Policy,
 ) -> Result<AiBenchmark, String> {
     let tf = load_tasks(tasks_path)?;
-    let tasks_bytes = fs::read(tasks_path).map_err(|e| format!("read tasks: {e}"))?;
+    let tasks_bytes = {
+        use std::io::Read;
+        const MAX_TASKS_BYTES: u64 = 2 * 1024 * 1024;
+        let file = fs::File::open(tasks_path).map_err(|e| format!("read tasks: {e}"))?;
+        let mut bytes = Vec::new();
+        file.take(MAX_TASKS_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| format!("read tasks: {e}"))?;
+        if bytes.len() as u64 > MAX_TASKS_BYTES {
+            return Err("tasks file exceeds size limit".into());
+        }
+        bytes
+    };
     let tasks_file_sha256 = sha256_bytes(&tasks_bytes);
     let (_, _, base_sha) = aggregate_sha256(baseline, policy)?;
     let prot_sha = match protected {

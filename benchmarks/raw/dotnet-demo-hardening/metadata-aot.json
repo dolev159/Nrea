@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "file": "Nrea.Demo.exe",
+  "size_bytes": 1033728,
+  "printable_strings_ge4": 12799,
+  "known_identifiers_found": [
+    "ComputeQuote",
+    "Entitlements",
+    "Fingerprint",
+    "GetOption",
+    "Has",
+    "PricingEngine",
+    "Program",
+    "Quote",
+    "VolumeRateBps"
+  ],
+  "known_identifiers_hits": 52,
+  "known_constants_found": [
+    "pro"
+  ],
+  "known_constants_hits": 2,
+  "measurement": "MEASURED (plaintext ASCII string scan of assembly bytes)",
+  "limitations": [
+    "Counts plaintext strings only; does not decompile IL or measure semantic recoverability.",
+    "Absence of a plaintext name does not prove the logic cannot be reconstructed."
+  ]
+}

@@ -61,6 +61,19 @@ Residual notes: process-tree kill for grandchildren is not implemented (detached
 local TOCTOU races remain a documented limitation of unprivileged local verification; human benchmark
 sessions remain NOT MEASURED.
 
+## Round 3 review — fixes applied (see `docs/security-review-round3.md`)
+
+- **High:** harden mapping-dir boundary bypass via case-insensitive/`..` paths fixed: lexical path
+  normalization, component-wise case-insensitive comparison on Windows, and post-create canonical
+  containment checks; regression tests added.
+- **Medium:** protect private archive dir now 0700 and archived files 0600 on Unix; failure cleanup
+  guards remove created output/private dirs; external tool normal-exit pipe draining is bounded by a
+  2 s grace (descendant-holding-pipes test); `sanitize_version` rejects embedded `/`, `\`, `..`;
+  bounded second read in `ai_benchmark`; `write_atomic` cleans temp on write error and no longer
+  forces 0600 on public reports (private key writes use `write_atomic_private`).
+- **Low:** harden honors `write_manifest=false`, rejects targets in excluded dirs, dry-run wording
+  clarified; 97+ tests passing (new `harden_security.rs` 8 tests, descendant pipe test).
+
 ## Residual risks and limitations (documented, not hidden)
 
 - Client-side verification is tamper evidence, not an unbypassable boundary; an attacker controlling

@@ -141,7 +141,12 @@ fn sanitize_version(raw: &str) -> Option<String> {
         .take(MAX_VERSION_CHARS)
         .collect();
     let trimmed = cleaned.trim();
-    if trimmed.is_empty() || looks_like_path(trimmed) {
+    if trimmed.is_empty()
+        || looks_like_path(trimmed)
+        || trimmed.contains('/')
+        || trimmed.contains('\\')
+        || trimmed.contains("..")
+    {
         None
     } else {
         Some(trimmed.to_string())
@@ -829,6 +834,17 @@ mod tests {
             .unwrap();
         assert_eq!(cap.status, "supported");
         assert!(report.summary.total >= 1);
+    }
+
+    #[test]
+    fn sanitize_version_rejects_paths_and_traversal() {
+        assert!(sanitize_version("/home/alice/secret/osv-scanner").is_none());
+        assert!(sanitize_version("osv-scanner version /home/alice/secret/osv-scanner").is_none());
+        assert!(sanitize_version("tool ../bin/x").is_none());
+        assert_eq!(
+            sanitize_version("gitleaks 8.30.1").as_deref(),
+            Some("gitleaks 8.30.1")
+        );
     }
 
     #[test]

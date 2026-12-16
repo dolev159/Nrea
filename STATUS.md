@@ -1,5 +1,22 @@
 # NREA status — 2026-12-16 (UTC)
 
+## Latest cycle (branch feat/executable-protection, unmerged/unpushed)
+- .NET deployment hardening verified: single-file FDD 4 files/178KB; trimmed self-contained 12.8MB;
+  Native AOT 1.04MB, 35ms median, 5.4MB peak RAM (baseline 190KB, 65ms, 16.4MB); all self-test 24/24.
+- .NET decompiler-assisted functional reconstruction measured (ILSpy + Nexus Auto, 3 runs):
+  protected 2/2, obfuscated 2/2 every run — honest finding that Obfuscar renaming/string hiding did
+  not prevent functional reconstruction once decompiled.
+- Stronger JS obfuscation profiles strong1..4 all pass 11/11 functional and verify OK; strong2
+  functional reconstruction 2/3, 3/3, 2/3 (failures = 16k reasoning-budget exhaustion); no protection
+  claim.
+- Server-side isolation reference demo: 11/11 tests (Ed25519 signed tokens, rate limit, body limit,
+  thin client no sensitive constants); docs/server-isolation.md.
+- Security review round 3 High finding (case-insensitive/`..` mapping-dir bypass) fixed + post-create
+  canonical checks; Medium fixes: protect private permissions/cleanup, bounded pipe drainer on normal
+  exit (2s grace), version sanitization, bounded tasks read, write_atomic cleanup/private mode.
+- Tests: 97+ tests (harden_security 8 new, descendant pipe test, version sanitize test) pass Windows;
+  clippy/fmt clean; next: commit/push checkpoint on branch, continue R&D.
+
 ## Branch checkpoint: feat/executable-protection (unmerged, not pushed per owner instruction)
 - Added `nrea harden` executable-code hardening: JS Terser/javascript-obfuscator, .NET Obfuscar
   (with private mapping archive); verified functional compatibility (JS 10/10+11/11, .NET self-test

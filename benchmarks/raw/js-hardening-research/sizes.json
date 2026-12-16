@@ -1,0 +1,227 @@
+﻿{
+    "schema_version":  "1.0",
+    "generated_utc":  "2026-12-16T15:12:37Z",
+    "fixture":  "fixtures/js-protect-demo/release",
+    "node_version":  "v24.14.1",
+    "javascript_obfuscator_version":  "5.12.0",
+    "measurement":  "MEASURED (nrea benchmark 10 runs; wall clock and peak working set vary by machine load)",
+    "notes":  [
+                  "Research experiment: variants produced via nrea harden --adapter js-obfuscator with env NREA_JS_OBFUSCATOR_PROFILE; default profile output is unchanged.",
+                  "Defensive boundaries kept disabled in every profile: debugProtection, selfDefending, deadCodeInjection, disableConsoleOutput.",
+                  "Obfuscation is not an absolute boundary; this measures only functional compatibility, size, runtime and memory on one small synthetic fixture."
+              ],
+    "variants":  [
+                     {
+                         "variant":  "baseline",
+                         "profile":  null,
+                         "adapter":  null,
+                         "app_js_bytes":  2093,
+                         "app_js_sha256":  "31097feb766ae34ee6fdaf0cd2a40f2ca9d925b94bab04f920978a76eefe833c",
+                         "artifact_files":  3,
+                         "artifact_bytes":  2581,
+                         "self_test_passed":  true,
+                         "cli_output_matches_baseline":  true,
+                         "verify_ok":  null
+                     },
+                     {
+                         "variant":  "default",
+                         "profile":  null,
+                         "adapter":  "js-obfuscator",
+                         "app_js_bytes":  8189,
+                         "app_js_sha256":  "845be8e0838596050dfc4aa292d06bfd1269cd8fe9c36c8d00497e390f7de351",
+                         "artifact_files":  3,
+                         "artifact_bytes":  8677,
+                         "self_test_passed":  true,
+                         "cli_output_matches_baseline":  true,
+                         "verify_ok":  true
+                     },
+                     {
+                         "variant":  "strong1",
+                         "profile":  "strong1",
+                         "adapter":  "js-obfuscator",
+                         "app_js_bytes":  12785,
+                         "app_js_sha256":  "bc3b501d144a879c843d0c7cc201340a386beaa469dcb485fdb2df2b1c167db1",
+                         "artifact_files":  3,
+                         "artifact_bytes":  13273,
+                         "self_test_passed":  true,
+                         "cli_output_matches_baseline":  true,
+                         "verify_ok":  true
+                     },
+                     {
+                         "variant":  "strong2",
+                         "profile":  "strong2",
+                         "adapter":  "js-obfuscator",
+                         "app_js_bytes":  16155,
+                         "app_js_sha256":  "ad75f16c85f531569264b8503016de13fd19637e0607349fd2ee77d912cfa077",
+                         "artifact_files":  3,
+                         "artifact_bytes":  16643,
+                         "self_test_passed":  true,
+                         "cli_output_matches_baseline":  true,
+                         "verify_ok":  true
+                     },
+                     {
+                         "variant":  "strong3",
+                         "profile":  "strong3",
+                         "adapter":  "js-obfuscator",
+                         "app_js_bytes":  16041,
+                         "app_js_sha256":  "1586770103b71018025ef5a42ae51f6adec9297af2775d75e86684f2f52589e3",
+                         "artifact_files":  3,
+                         "artifact_bytes":  16529,
+                         "self_test_passed":  true,
+                         "cli_output_matches_baseline":  true,
+                         "verify_ok":  true
+                     },
+                     {
+                         "variant":  "strong4",
+                         "profile":  "strong4",
+                         "adapter":  "js-obfuscator",
+                         "app_js_bytes":  10682,
+                         "app_js_sha256":  "5a18a9300433d0cc4e45e1f80bb79270676f130783b0b9fefe60072c6d09ce18",
+                         "artifact_files":  3,
+                         "artifact_bytes":  11170,
+                         "self_test_passed":  true,
+                         "cli_output_matches_baseline":  true,
+                         "verify_ok":  true
+                     }
+                 ],
+    "benchmarks":  {
+                       "baseline":  {
+                                        "runs":  10,
+                                        "passed":  10,
+                                        "failed":  0,
+                                        "raw_run_ms":  [
+                                                           84,
+                                                           75,
+                                                           98,
+                                                           211,
+                                                           106,
+                                                           107,
+                                                           87,
+                                                           96,
+                                                           98,
+                                                           90
+                                                       ],
+                                        "min_ms":  75,
+                                        "median_ms":  98,
+                                        "max_ms":  211,
+                                        "startup_ms":  75.0,
+                                        "memory_peak_kb":  53000,
+                                        "measurement":  "MEASURED"
+                                    },
+                       "default":  {
+                                       "runs":  10,
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "raw_run_ms":  [
+                                                          88,
+                                                          90,
+                                                          79,
+                                                          77,
+                                                          75,
+                                                          103,
+                                                          159,
+                                                          134,
+                                                          96,
+                                                          80
+                                                      ],
+                                       "min_ms":  75,
+                                       "median_ms":  90,
+                                       "max_ms":  159,
+                                       "startup_ms":  75.0,
+                                       "memory_peak_kb":  53184,
+                                       "measurement":  "MEASURED"
+                                   },
+                       "strong1":  {
+                                       "runs":  10,
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "raw_run_ms":  [
+                                                          99,
+                                                          99,
+                                                          92,
+                                                          95,
+                                                          80,
+                                                          81,
+                                                          82,
+                                                          78,
+                                                          81,
+                                                          81
+                                                      ],
+                                       "min_ms":  78,
+                                       "median_ms":  82,
+                                       "max_ms":  99,
+                                       "startup_ms":  78.0,
+                                       "memory_peak_kb":  56696,
+                                       "measurement":  "MEASURED"
+                                   },
+                       "strong2":  {
+                                       "runs":  10,
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "raw_run_ms":  [
+                                                          101,
+                                                          108,
+                                                          109,
+                                                          114,
+                                                          105,
+                                                          106,
+                                                          97,
+                                                          116,
+                                                          110,
+                                                          99
+                                                      ],
+                                       "min_ms":  97,
+                                       "median_ms":  108,
+                                       "max_ms":  116,
+                                       "startup_ms":  97.0,
+                                       "memory_peak_kb":  56620,
+                                       "measurement":  "MEASURED"
+                                   },
+                       "strong3":  {
+                                       "runs":  10,
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "raw_run_ms":  [
+                                                          63,
+                                                          67,
+                                                          65,
+                                                          66,
+                                                          76,
+                                                          74,
+                                                          65,
+                                                          65,
+                                                          79,
+                                                          75
+                                                      ],
+                                       "min_ms":  63,
+                                       "median_ms":  67,
+                                       "max_ms":  79,
+                                       "startup_ms":  63.0,
+                                       "memory_peak_kb":  56896,
+                                       "measurement":  "MEASURED"
+                                   },
+                       "strong4":  {
+                                       "runs":  10,
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "raw_run_ms":  [
+                                                          75,
+                                                          69,
+                                                          71,
+                                                          74,
+                                                          76,
+                                                          85,
+                                                          81,
+                                                          74,
+                                                          73,
+                                                          102
+                                                      ],
+                                       "min_ms":  69,
+                                       "median_ms":  75,
+                                       "max_ms":  102,
+                                       "startup_ms":  69.0,
+                                       "memory_peak_kb":  53972,
+                                       "measurement":  "MEASURED"
+                                   }
+                   }
+}

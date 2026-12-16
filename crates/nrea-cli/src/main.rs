@@ -519,7 +519,7 @@ fn cmd_harden(
     let r = &outcome.report;
     if dry_run {
         println!(
-            "harden dry-run: adapter '{}' via {} would transform {} target(s) in '{}' -> '{}' (zero filesystem writes)",
+            "harden dry-run: adapter '{}' via {} would transform {} target(s) in '{}' -> '{}' (zero output/mapping writes)",
             r.adapter,
             r.tool_command,
             r.targets.len(),

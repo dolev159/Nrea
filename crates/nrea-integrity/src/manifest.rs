@@ -74,7 +74,7 @@ pub fn save_private_key(path: &Path, key: &KeyMaterial) -> Result<(), String> {
         "warning": "Private signing key. Keep it secret, keep it outside release artifacts, and never commit it."
     });
     let text = serde_json::to_string_pretty(&body).map_err(|e| e.to_string())?;
-    write_atomic(path, format!("{text}\n").as_bytes())
+    nrea_core::fsutil::write_atomic_private(path, format!("{text}\n").as_bytes())
 }
 
 pub fn save_public_key(path: &Path, key: &KeyMaterial) -> Result<(), String> {

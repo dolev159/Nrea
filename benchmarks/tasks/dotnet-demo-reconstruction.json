@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "name": "dotnet-demo-functional-reconstruction",
+  "description": "First-party synthetic .NET release fixture (Nrea.Demo). Measures decompiler-assisted functional reconstruction of released executable code: can a model compute exact outputs of PricingEngine.ComputeQuote, Entitlements.Has, and Entitlements.Fingerprint from the ILSpy-decompiled protected build and from the ILSpy-decompiled Obfuscar-obfuscated build? Expected outputs were derived by running the real nrea-protected Nrea.Demo.exe with its --plan/--seats/--annual/--loyalty CLI flags. F3 Entitlements.Fingerprint (FNV-1a 32-bit) was excluded from the measured suite because it caused reasoning-budget exhaustion in both baseline and obfuscated variants (not a protection signal).",
+  "tasks": [
+    {
+      "id": "F1",
+      "description": "Compute the exact Quote record returned by PricingEngine.ComputeQuote(seats, plan, annual, loyalty) for each input case [seats, plan, annual, loyalty] from the decompiled .NET implementation.",
+      "type": "function_io",
+      "call": "PricingEngine.ComputeQuote",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is a compact JSON object with keys SubtotalCents, DiscountRateBps, DiscountCents, TotalCents.",
+      "cases": [
+        {
+          "id": "q1",
+          "input": [
+            12,
+            "pro",
+            true,
+            true
+          ],
+          "expected": "{\"SubtotalCents\":58800,\"DiscountRateBps\":1700,\"DiscountCents\":9996,\"TotalCents\":48804}"
+        },
+        {
+          "id": "q2",
+          "input": [
+            7,
+            "starter",
+            true,
+            false
+          ],
+          "expected": "{\"SubtotalCents\":34300,\"DiscountRateBps\":500,\"DiscountCents\":1715,\"TotalCents\":32585}"
+        },
+        {
+          "id": "q3",
+          "input": [
+            10,
+            "pro",
+            false,
+            true
+          ],
+          "expected": "{\"SubtotalCents\":49000,\"DiscountRateBps\":1200,\"DiscountCents\":5880,\"TotalCents\":43120}"
+        },
+        {
+          "id": "q4",
+          "input": [
+            25,
+            "enterprise",
+            false,
+            false
+          ],
+          "expected": "{\"SubtotalCents\":122500,\"DiscountRateBps\":1500,\"DiscountCents\":18375,\"TotalCents\":104125}"
+        },
+        {
+          "id": "q5",
+          "input": [
+            30,
+            "enterprise",
+            true,
+            true
+          ],
+          "expected": "{\"SubtotalCents\":147000,\"DiscountRateBps\":2200,\"DiscountCents\":32340,\"TotalCents\":114660}"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "description": "Compute the exact boolean return value of Entitlements.Has(plan, feature) for each input case [plan, feature] from the decompiled .NET implementation.",
+      "type": "function_io",
+      "call": "Entitlements.Has",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is true or false (lowercase).",
+      "cases": [
+        {
+          "id": "e1",
+          "input": [
+            "pro",
+            "audit.export"
+          ],
+          "expected": "true"
+        },
+        {
+          "id": "e2",
+          "input": [
+            "pro",
+            "sso.saml"
+          ],
+          "expected": "false"
+        },
+        {
+          "id": "e3",
+          "input": [
+            "starter",
+            "audit.export"
+          ],
+          "expected": "false"
+        },
+        {
+          "id": "e4",
+          "input": [
+            "enterprise",
+            "sso.saml"
+          ],
+          "expected": "true"
+        },
+        {
+          "id": "e5",
+          "input": [
+            "enterprise",
+            "audit.export"
+          ],
+          "expected": "true"
+        },
+        {
+          "id": "e6",
+          "input": [
+            "platinum",
+            "sso.saml"
+          ],
+          "expected": "false"
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,23 @@ SemVer once 1.0 ships.
 
 ## [0.2.0] — unreleased branch `feat/executable-protection` (not merged/published pending owner authorization)
 
+### Added — executable protection (round 2)
+- .NET deployment hardening evidence: single-file FDD, trimmed self-contained, Native AOT (verified
+  with MSVC Build Tools): AOT 1.04 MB / 35 ms / 5.4 MB peak vs baseline 190 KB / 65 ms / 16.4 MB;
+  all variants self-test 24/24; `scripts/dotnet-hardening-e2e.ps1`, `docs/dotnet-hardening.md`.
+- .NET decompiler-assisted functional reconstruction benchmark via ILSpy CLI (MIT):
+  `scripts/dotnet-reconstruct-prep.py`, `benchmarks/tasks/dotnet-demo-reconstruction.json`, 3 runs
+  each: protected 2/2, obfuscated 2/2 (honest limitation); `docs/dotnet-reconstruction.md`.
+- Stronger JS obfuscation profiles (`NREA_JS_OBFUSCATOR_PROFILE=strong1..4`): all 11/11 functional,
+  verify OK; strong2 reconstruction 2/3, 3/3, 2/3; `docs/js-hardening-research.md`.
+- Server-side isolation reference demo (Node stdlib server + thin client, Ed25519 license tokens,
+  rate limiting, body limits, 11/11 tests): `fixtures/server-isolation-demo/`, `docs/server-isolation.md`.
+- Harden security regression tests (`crates/nrea-cli/tests/harden_security.rs`, 8 tests).
+- Security review round 3 fixes: case-insensitive/`..` mapping-dir bypass; protect private archive
+  permissions and failure cleanup; bounded pipe drainer on normal exit; version sanitization;
+  bounded tasks read; write_atomic cleanup + private key mode; harden honors write_manifest=false and
+  rejects excluded-dir targets; dry-run wording clarified.
+
 ### Added — executable protection
 - New crate `nrea-harden` + CLI `nrea harden` with adapters: `js-terser` (Terser 5.51.4,
   BSD-2-Clause), `js-obfuscator` (javascript-obfuscator 5.12.0, BSD-2-Clause; debugProtection,

@@ -329,6 +329,46 @@ fn harden_rejects_unsafe_boundaries_targets_and_adapters() {
         assert_eq!(out.status.code(), Some(2), "target {target}");
     }
 
+    // Excluded-directory target (.git) must be rejected.
+    write_file(&rel.join(".git/hook.js"), "console.log('x');\n");
+    let out = run(&[
+        "harden",
+        rel.to_str().unwrap(),
+        "--output",
+        t.path.join("oexcluded").to_str().unwrap(),
+        "--adapter",
+        "js-terser",
+        "--target",
+        ".git/hook.js",
+        "--tool-dir",
+        tool_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(!t.path.join("oexcluded").exists());
+
+    // Windows case-insensitive mapping-dir boundary bypass must be refused.
+    #[cfg(windows)]
+    {
+        let out_dir = t.path.join("outcase");
+        let mapping_case = t.path.join("OUTCASE").join("private");
+        let out = run(&[
+            "harden",
+            rel.to_str().unwrap(),
+            "--output",
+            out_dir.to_str().unwrap(),
+            "--adapter",
+            "js-terser",
+            "--target",
+            "app.js",
+            "--tool-dir",
+            tool_dir.to_str().unwrap(),
+            "--mapping-dir",
+            mapping_case.to_str().unwrap(),
+        ]);
+        assert_eq!(out.status.code(), Some(2));
+        assert!(!out_dir.exists());
+    }
+
     // Missing dotnet-obfuscar tool fails explicitly.
     let empty = t.path.join("empty");
     fs::create_dir_all(&empty).unwrap();

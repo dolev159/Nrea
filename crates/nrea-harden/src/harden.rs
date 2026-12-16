@@ -188,6 +188,23 @@ fn tool_version_for(adapter: &str, exe: &Path) -> Option<String> {
     }
 }
 
+fn lexical_normalize(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut out = PathBuf::new();
+    for comp in path.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !out.pop() {
+                    out.push("..");
+                }
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
 fn absolutize(p: &Path) -> PathBuf {
     let abs = if p.is_absolute() {
         p.to_path_buf()
@@ -196,19 +213,53 @@ fn absolutize(p: &Path) -> PathBuf {
             .unwrap_or_else(|_| PathBuf::from("."))
             .join(p)
     };
-    if let Ok(c) = abs.canonicalize() {
-        return c;
-    }
-    if let Some(parent) = abs.parent() {
-        if let Some(name) = abs.file_name() {
-            return absolutize(parent).join(name);
+    lexical_normalize(&abs)
+}
+
+fn canonical_or_lexical(p: &Path) -> PathBuf {
+    let mut cur = p.to_path_buf();
+    let mut tail: Vec<std::ffi::OsString> = Vec::new();
+    loop {
+        if let Ok(c) = cur.canonicalize() {
+            let mut full = c;
+            for t in tail.iter().rev() {
+                full.push(t);
+            }
+            return full;
+        }
+        match cur.file_name() {
+            Some(name) => {
+                tail.push(name.to_os_string());
+                if !cur.pop() {
+                    return p.to_path_buf();
+                }
+            }
+            None => return p.to_path_buf(),
         }
     }
-    abs
+}
+
+fn path_key(p: &Path) -> Vec<String> {
+    let abs = absolutize(p);
+    let canon = canonical_or_lexical(&abs);
+    let lowered = cfg!(windows);
+    canon
+        .components()
+        .map(|c| {
+            let s = c.as_os_str().to_string_lossy().into_owned();
+            if lowered {
+                s.to_lowercase()
+            } else {
+                s
+            }
+        })
+        .collect()
 }
 
 fn path_is_inside(child: &Path, parent: &Path) -> bool {
-    absolutize(child).starts_with(absolutize(parent))
+    let c = path_key(child);
+    let p = path_key(parent);
+    c.len() >= p.len() && c[..p.len()] == p[..]
 }
 
 fn xml_escape(s: &str) -> String {
@@ -453,6 +504,17 @@ fn transform_dotnet(
                 let mut mapping_archive = None;
                 if mapping_src.is_file() {
                     ensure_private_dir(mapping_dir, "mapping archive")?;
+                    let mapping_canon = mapping_dir
+                        .canonicalize()
+                        .map_err(|e| format!("canonicalize mapping dir: {e}"))?;
+                    if path_is_inside(&mapping_canon, output_canon)
+                        || path_is_inside(output_canon, &mapping_canon)
+                    {
+                        return Err(
+                            "mapping archive directory must be outside the public output directory"
+                                .into(),
+                        );
+                    }
                     let bytes =
                         fs::read(&mapping_src).map_err(|e| format!("read Mapping.txt: {e}"))?;
                     let dest = mapping_dir.join("Mapping.txt");
@@ -549,6 +611,12 @@ pub fn harden_release(
     {
         return Err("policy requires a signed manifest but no --sign-key was provided".into());
     }
+    if signing_key.is_some() && !policy.protect.write_manifest {
+        return Err(
+            "--sign-key requires a manifest; use a profile/policy with write_manifest enabled"
+                .into(),
+        );
+    }
     let before_scan = scan_directory(root, policy)?;
     let source_label = path_label(root);
     let output_label = path_label(&opts.output);
@@ -560,6 +628,18 @@ pub fn harden_release(
             .map_err(|_| format!("target not found in source artifact: {t}"))?;
         if is_link_or_reparse(&meta) || !meta.is_file() {
             return Err(format!("target is not a regular file: {t}"));
+        }
+        if rel.components().any(|c| {
+            let name = c.as_os_str().to_string_lossy();
+            policy
+                .scan
+                .excluded_dirs
+                .iter()
+                .any(|d| d.eq_ignore_ascii_case(&name))
+        }) {
+            return Err(format!(
+                "target '{t}' is inside a policy-excluded directory and would not be copied"
+            ));
         }
     }
 
@@ -686,6 +766,12 @@ pub fn harden_release(
             }
             let (_details, map) =
                 transform_dotnet(&tool_exe, &output_canon, &normalized_targets, &mapping_dir)?;
+            if mapping_dir.exists()
+                && (path_is_inside(&mapping_dir, &source_canon)
+                    || path_is_inside(&source_canon, &mapping_dir))
+            {
+                return Err("mapping archive directory must be outside the source artifact".into());
+            }
             mapping_archive = map;
             for (t, before_sha, before_size) in before {
                 let rel = validate_rel(&t)?;
@@ -736,13 +822,22 @@ pub fn harden_release(
         compute_hashes: true,
         exclude_dirs: policy.scan.excluded_dirs.clone(),
     };
-    let manifest = build_manifest(&output_canon, &policy.protect.metadata_prefix, &mopts)?;
-    write_manifest(&output_canon, &manifest)?;
+    let mut manifest_written = false;
     let mut manifest_signed = false;
-    if let Some(key) = &signing_key {
-        let env = sign_manifest(&manifest, key)?;
-        write_signature(&output_canon, &env)?;
-        manifest_signed = true;
+    if policy.protect.write_manifest {
+        let manifest = build_manifest(&output_canon, &policy.protect.metadata_prefix, &mopts)?;
+        write_manifest(&output_canon, &manifest)?;
+        manifest_written = true;
+        if let Some(key) = &signing_key {
+            let env = sign_manifest(&manifest, key)?;
+            write_signature(&output_canon, &env)?;
+            manifest_signed = true;
+        }
+    } else {
+        notes.push(
+            "Policy write_manifest=false: no integrity manifest was written for the hardened output."
+                .into(),
+        );
     }
     let after_scan = scan_directory(&output_canon, policy)?;
     let bytes_after: u64 = changes.iter().fold(bytes_before, |acc, c| {
@@ -784,7 +879,7 @@ pub fn harden_release(
         artifact_files: files,
         before_findings: before_scan.summary.clone(),
         after_findings: after_scan.summary.clone(),
-        manifest_written: true,
+        manifest_written,
         manifest_signed,
         mapping_archive,
         rollback: "Original artifact is unchanged. Discard the hardened output and re-run from the original artifact to roll back.".into(),

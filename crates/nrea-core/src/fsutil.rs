@@ -495,7 +495,9 @@ pub fn copy_file_within(
     Ok(copied)
 }
 
-pub fn write_atomic(path: &Path, bytes: &[u8]) -> NreaResult<()> {
+fn write_atomic_mode(path: &Path, bytes: &[u8], private: bool) -> NreaResult<()> {
+    #[cfg(not(unix))]
+    let _ = private;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
     }
@@ -514,14 +516,17 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> NreaResult<()> {
         let mut opts = fs::OpenOptions::new();
         opts.write(true).create_new(true);
         #[cfg(unix)]
-        {
+        if private {
             use std::os::unix::fs::OpenOptionsExt;
             opts.mode(0o600);
         }
         match opts.open(&tmp) {
             Ok(mut f) => {
-                f.write_all(bytes)
-                    .map_err(|e| format!("write {}: {e}", tmp.display()))?;
+                if let Err(e) = f.write_all(bytes) {
+                    drop(f);
+                    let _ = fs::remove_file(&tmp);
+                    return Err(format!("write {}: {e}", tmp.display()));
+                }
                 tmp_opt = Some(tmp);
                 break;
             }
@@ -534,6 +539,15 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> NreaResult<()> {
         let _ = fs::remove_file(&tmp);
         format!("rename {}: {e}", path.display())
     })
+}
+
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> NreaResult<()> {
+    write_atomic_mode(path, bytes, false)
+}
+
+/// Atomic write for secret material (private keys, mappings): 0600 on Unix, exclusive create.
+pub fn write_atomic_private(path: &Path, bytes: &[u8]) -> NreaResult<()> {
+    write_atomic_mode(path, bytes, true)
 }
 
 #[cfg(test)]

@@ -88,6 +88,18 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   boundary bypass); both fixed with regression tests plus Medium/Low hardening.
 - All work committed on development branch only; not merged/pushed per latest owner instruction.
 
+### 2026-12-16 — Protection R&D cycle 2 (branch feat/executable-protection)
+- .NET deployment hardening variants verified (single-file, trimmed, Native AOT; all self-test 24/24).
+- .NET decompiler-assisted reconstruction benchmark (ILSpy + Nexus Auto, 3 runs): protected 2/2,
+  obfuscated 2/2 — honest evidence that symbol renaming/string hiding alone does not stop
+  decompiler-assisted functional reconstruction.
+- Stronger JS obfuscation profiles strong1..4 verified functional; strong2 reconstruction 2/3, 3/3,
+  2/3 (budget exhaustion on F3); no protection overclaim.
+- Server-side isolation reference demo with Ed25519 tokens/rate limits (11/11 tests).
+- Security review round 3: High mapping-dir case/`..` bypass fixed; Medium/Low hardening fixed;
+  8 new harden security tests + descendant pipe test; clippy/fmt/tests green.
+- All on development branch; no merge/push/release without owner authorization.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

@@ -1,0 +1,36 @@
+{
+  "artifact_sha256": "8aa3978ab5581882722a6074dcacb734c7f2b62b442727b51eb518397f7c8724",
+  "artifact_size_bytes": 12288,
+  "command": "tools/.tools/ilspycmd/ilspycmd.cmd \"<WORK>/protected/Nrea.Demo.dll\" > Decompiled.cs",
+  "commands": {
+    "decompile_obfuscated": "tools/.tools/ilspycmd/ilspycmd.cmd \"<WORK>/obfuscated/Nrea.Demo.dll\" > Decompiled.cs",
+    "decompile_protected": "tools/.tools/ilspycmd/ilspycmd.cmd \"<WORK>/protected/Nrea.Demo.dll\" > Decompiled.cs",
+    "harden": "target/release/nrea.exe harden <WORK>/protected --output <WORK>/obfuscated --adapter dotnet-obfuscar --target Nrea.Demo.dll --tool-dir tools/.tools/obfuscar",
+    "protect": "target/release/nrea.exe protect fixtures/dotnet-demo/artifacts/release --output <WORK>/protected"
+  },
+  "decompilation": {
+    "exit_code": 0,
+    "stderr": "",
+    "stderr_encoding": "utf-8",
+    "stdout_encoding": "utf-8"
+  },
+  "decompiled_bytes": 6876,
+  "decompiled_file": "Decompiled.cs",
+  "decompiled_lines": 216,
+  "decompiled_sha256": "dabaefae72218a24210a4fe02b76cb692ee8cb2fff035a5954e44640a2d86495",
+  "decompiler": {
+    "library": "ICSharpCode.Decompiler",
+    "library_version": "11.3.0.10298",
+    "license": "MIT",
+    "package": "ilspycmd (NuGet .NET tool)",
+    "tool": "ilspycmd",
+    "version": "11.3.0.10298"
+  },
+  "description": "Baseline protected release assembly decompiled with ILSpy CLI.",
+  "output_normalization": "stdout decoded (UTF-8 or BOM-prefixed UTF-16), line endings normalized to LF, written as UTF-8 without BOM, personal/absolute paths scrubbed",
+  "path_scrub_replacements": 0,
+  "schema_version": "1.0",
+  "source_variant": "protected",
+  "source_variant_description": "baseline protected build (`nrea protect` output, no Obfuscar pass)",
+  "target_assembly": "Nrea.Demo.dll"
+}

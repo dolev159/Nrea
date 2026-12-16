@@ -186,6 +186,66 @@ reconstructed correctly in 8/9 runs; the one failure was a 16k-token reasoning-b
 a wrong answer). Basic JS obfuscation is therefore not a sufficient IP-protection boundary for small
 client-side logic; server-side authoritative logic and stronger isolation remain necessary.
 
+### Stronger JavaScript obfuscation profiles (MEASURED, research)
+
+`NREA_JS_OBFUSCATOR_PROFILE=strong1|strong2|strong3|strong4` (opt-in env var in
+`tools/js-hardening/nrea-js-obfuscator.mjs`; default unchanged; debugProtection/selfDefending/
+deadCodeInjection/disableConsoleOutput remain false). Raw: `benchmarks/raw/js-hardening-research/`,
+details `docs/js-hardening-research.md`.
+
+| Variant | app.js bytes | Functional 11/11 | verify | Median 10 runs |
+|---|---:|---|---|---:|
+| baseline | 2,093 | PASS | — | 98 ms |
+| default | 8,189 | PASS | OK | 90 ms |
+| strong1 (flattening 1.0, RC4, function wrappers) | 12,785 | PASS | OK | 82 ms |
+| strong2 (+ stringArrayCallsTransform, hex indexes) | 16,155 | PASS | OK | 108 ms |
+| strong3 (Terser pre-minify + strong2) | 16,041 | PASS | OK | 67 ms |
+| strong4 (mangled names + base64/rc4) | 10,682 | PASS | OK | 75 ms |
+
+All deterministic across two runs (identical SHA-256); all verified OK; timings noisy on this tiny
+script. **Functional reconstruction with strong2** (Nexus Auto, 3 runs, 16384 max tokens):
+2/3 (F3 reasoning-budget exhaustion), 3/3, 2/3 — F1/F2 passed every run. Stronger obfuscation still
+did not stop functional reconstruction of this small logic; it only increased token/time cost.
+
+### .NET deployment hardening variants (MEASURED, .NET SDK 10.0.300)
+
+Raw: `benchmarks/raw/dotnet-demo-hardening/`, details `docs/dotnet-hardening.md`. All variants passed
+self-test 24 checks (10 runs each):
+
+| Variant | Files | Bytes | Median test time | Peak memory | Plaintext identifiers | Plaintext strings |
+|---|---:|---:|---:|---:|---|---:|
+| baseline publish | 8 | 190,204 | 65 ms | 16,400 KB | 24/24 | 164 |
+| single-file (framework-dependent) | 4 | 178,201 | 60 ms | 15,692 KB | 24/24 | 2,369 |
+| trimmed self-contained | 4 | 12,786,903 | 88 ms | 14,704 KB | 24/24 | 154,509 |
+| Native AOT | 4 | 1,035,698 | 35 ms | 5,464 KB | 9/24 | 12,799 |
+
+Notes: Native AOT succeeded because MSVC Build Tools exist on this machine (cl.exe not on PATH);
+trimming requires SelfContained + win-x64; Obfuscar is incompatible with single-file (no DLL).
+Single-file/trimmed retain IL and identifiers; AOT reduces plaintext metadata/strings and size,
+but is not obfuscation (constants/logic remain). NuGet warning NU1903 for ILCompiler 10.0.8 noted.
+
+### .NET decompiler-assisted functional reconstruction (MEASURED, Nexus Auto)
+
+`scripts/dotnet-reconstruct-prep.py` produces protected and Obfuscar-obfuscated builds, decompiles
+`Nrea.Demo.dll` with ILSpy CLI 11.3.0.10298 (MIT), scrubs personal paths, and records metrics
+(`benchmarks/raw/dotnet-reconstruction/`). Protected decompiled C#: 6,876 bytes, 24/24 identifiers,
+7/7 constants; obfuscated: 24,573 bytes, 0/24 identifiers, 0/7 constants, 5/5 mapping names present.
+Task suite `benchmarks/tasks/dotnet-demo-reconstruction.json` (2 tasks, 11 cases: ComputeQuote 5,
+Entitlements.Has 6; Fingerprint excluded because FNV caused reasoning-budget exhaustion in both
+variants). **Result (3 runs each, 16384 max tokens): protected 2/2 every run; obfuscated 2/2 every
+run.** Raw answers in `benchmarks/raw/dotnet-reconstruction/llm-*.json`. Honest conclusion:
+Obfuscar hid identifiers/strings but a model with decompiled output still reconstructed all function
+outputs; decompilation-assisted analysis is a proxy, and server-side isolation remains the real
+boundary. Details: `docs/dotnet-reconstruction.md`.
+
+### Server-side isolation reference demo (MEASURED)
+
+`fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 11/11 tests including
+signed Ed25519 license tokens, quote/entitlement endpoints, 400/401/404/405/413/415/429 handling,
+rate limiting, and static check that client source contains no pricing/entitlement logic. NREA scan:
+thin client 0 architecture findings; insecure embedded-logic example 1 architecture finding.
+Details: `docs/server-isolation.md`.
+
 ## Not measured (honest gaps)
 
 - **Human software-understanding success** — runnable harness (`scripts/human-benchmark.py`), tests

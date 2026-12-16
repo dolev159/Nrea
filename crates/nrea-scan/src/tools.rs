@@ -2,8 +2,13 @@ use std::env;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
+
+/// After the direct child exits, wait at most this long for pipe-drainer threads before
+/// detaching them (a descendant holding stdout/stderr must not hang the caller).
+const DRAIN_GRACE: Duration = Duration::from_secs(2);
 
 /// Maximum bytes captured from each child stream. Extra output is drained and discarded
 /// so the child never blocks on a full OS pipe while our memory stays bounded.
@@ -46,24 +51,56 @@ pub fn tool_version(name: &str) -> Option<String> {
     }
 }
 
-fn spawn_drainer<R: Read + Send + 'static>(mut reader: R) -> thread::JoinHandle<Vec<u8>> {
-    thread::spawn(move || {
-        let mut captured: Vec<u8> = Vec::new();
+struct Drainer {
+    handle: thread::JoinHandle<()>,
+    buffer: Arc<Mutex<Vec<u8>>>,
+    done: mpsc::Receiver<()>,
+}
+
+fn spawn_drainer<R: Read + Send + 'static>(mut reader: R) -> Drainer {
+    let buffer = Arc::new(Mutex::new(Vec::new()));
+    let thread_buffer = Arc::clone(&buffer);
+    let (tx, done) = mpsc::sync_channel(1);
+    let handle = thread::spawn(move || {
         let mut buf = [0u8; 8192];
         loop {
             match reader.read(&mut buf) {
                 Ok(0) => break,
                 Ok(n) => {
-                    if captured.len() < MAX_CAPTURE_BYTES {
-                        let take = (MAX_CAPTURE_BYTES - captured.len()).min(n);
-                        captured.extend_from_slice(&buf[..take]);
+                    if let Ok(mut captured) = thread_buffer.lock() {
+                        if captured.len() < MAX_CAPTURE_BYTES {
+                            let take = (MAX_CAPTURE_BYTES - captured.len()).min(n);
+                            captured.extend_from_slice(&buf[..take]);
+                        }
                     }
                 }
                 Err(_) => break,
             }
         }
-        captured
-    })
+        let _ = tx.send(());
+    });
+    Drainer {
+        handle,
+        buffer,
+        done,
+    }
+}
+
+impl Drainer {
+    /// Wait up to `grace` for the reader thread to finish; if a descendant holds the pipe open,
+    /// detach the thread and return the bytes captured so far.
+    fn finish(self, grace: Duration) -> Vec<u8> {
+        match self.done.recv_timeout(grace) {
+            Ok(()) => {
+                let _ = self.handle.join();
+            }
+            Err(_) => {
+                // Detach the blocked reader thread instead of joining indefinitely.
+                drop(self.handle);
+            }
+        }
+        self.buffer.lock().map(|b| b.clone()).unwrap_or_default()
+    }
 }
 
 /// Run a tool with a timeout and bounded stdout/stderr capture.
@@ -120,11 +157,18 @@ pub fn run_with_timeout(
             }
         }
     };
+    let drain_deadline = Instant::now() + DRAIN_GRACE;
     let stdout = stdout_handle
-        .map(|h| h.join().unwrap_or_default())
+        .map(|d| {
+            let remaining = drain_deadline.saturating_duration_since(Instant::now());
+            d.finish(remaining)
+        })
         .unwrap_or_default();
     let stderr = stderr_handle
-        .map(|h| h.join().unwrap_or_default())
+        .map(|d| {
+            let remaining = drain_deadline.saturating_duration_since(Instant::now());
+            d.finish(remaining)
+        })
         .unwrap_or_default();
     Ok((
         status.code().unwrap_or(-1),
@@ -176,6 +220,24 @@ mod tests {
         .unwrap();
         assert_eq!(res.0, 0);
         assert!(res.1.contains("nrea-ok"));
+    }
+
+    #[test]
+    fn descendant_holding_pipes_does_not_hang_normal_exit() {
+        let py = match python() {
+            Some(p) => p,
+            None => return,
+        };
+        // Parent exits 0 immediately after spawning a child that inherits stdout/stderr and sleeps.
+        let code = "import subprocess,sys; subprocess.Popen([sys.executable,'-c','import time; time.sleep(5)']); print('parent-done')";
+        let start = Instant::now();
+        let res = run_with_timeout(&py, &["-c", code], Duration::from_secs(10), None).unwrap();
+        assert_eq!(res.0, 0);
+        assert!(
+            start.elapsed() < Duration::from_secs(4),
+            "hung on descendant pipes"
+        );
+        assert!(res.1.contains("parent-done"));
     }
 
     #[test]
