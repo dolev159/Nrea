@@ -172,20 +172,90 @@ pub fn plan_actions(
     Ok(actions)
 }
 
-fn absolutize(p: &Path) -> PathBuf {
-    if let Ok(c) = p.canonicalize() {
-        return c;
-    }
-    if let Some(parent) = p.parent() {
-        if let Some(name) = p.file_name() {
-            return absolutize(parent).join(name);
+fn lexical_normalize(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut out = PathBuf::new();
+    for comp in path.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !out.pop() {
+                    out.push("..");
+                }
+            }
+            other => out.push(other.as_os_str()),
         }
     }
-    p.to_path_buf()
+    out
+}
+
+fn absolutize(p: &Path) -> PathBuf {
+    let abs = if p.is_absolute() {
+        p.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(p)
+    };
+    lexical_normalize(&abs)
+}
+
+fn canonical_or_lexical(p: &Path) -> PathBuf {
+    let mut cur = p.to_path_buf();
+    let mut tail: Vec<std::ffi::OsString> = Vec::new();
+    loop {
+        if let Ok(c) = cur.canonicalize() {
+            let mut full = c;
+            for t in tail.iter().rev() {
+                full.push(t);
+            }
+            return full;
+        }
+        match cur.file_name() {
+            Some(name) => {
+                tail.push(name.to_os_string());
+                if !cur.pop() {
+                    return p.to_path_buf();
+                }
+            }
+            None => return p.to_path_buf(),
+        }
+    }
+}
+
+fn path_key(p: &Path) -> Vec<String> {
+    let abs = absolutize(p);
+    let canon = canonical_or_lexical(&abs);
+    let lowered = cfg!(windows);
+    canon
+        .components()
+        .map(|c| {
+            let s = c.as_os_str().to_string_lossy().into_owned();
+            if lowered {
+                s.to_lowercase()
+            } else {
+                s
+            }
+        })
+        .collect()
 }
 
 fn path_is_inside(child: &Path, parent: &Path) -> bool {
-    absolutize(child).starts_with(absolutize(parent))
+    let c = path_key(child);
+    let p = path_key(parent);
+    c.len() >= p.len() && c[..p.len()] == p[..]
+}
+
+struct DirCleanup {
+    path: Option<PathBuf>,
+}
+
+impl Drop for DirCleanup {
+    fn drop(&mut self) {
+        if let Some(p) = self.path.take() {
+            let _ = fs::remove_dir_all(p);
+        }
+    }
 }
 
 fn predicted_remaining(
@@ -219,7 +289,6 @@ pub fn protect_release(
     opts: &ProtectOptions,
 ) -> Result<ProtectOutcome, String> {
     policy.validate()?;
-    let before_scan = scan_directory(root, policy)?;
     let source_canon = root
         .canonicalize()
         .map_err(|e| format!("canonicalize source {}: {e}", root.display()))?;
@@ -227,12 +296,25 @@ pub fn protect_release(
     if !source_meta.is_dir() {
         return Err(format!("source is not a directory: {}", root.display()));
     }
+    // Validate all write boundaries before scanning (external adapters may be expensive)
+    // and before creating any directories.
     if opts.output == root || path_is_inside(&opts.output, &source_canon) {
         return Err("output directory must not be the source or inside the source artifact".into());
     }
     if path_is_inside(&source_canon, &opts.output) {
         return Err("output directory must not contain the source artifact".into());
     }
+    if let Some(pd) = &opts.private_dir {
+        if absolutize(pd).starts_with(absolutize(&opts.output)) {
+            return Err(
+                "private archive directory must be outside the public output directory".into(),
+            );
+        }
+        if path_is_inside(pd, &source_canon) || path_is_inside(&source_canon, pd) {
+            return Err("private archive directory must be outside the source artifact".into());
+        }
+    }
+    let before_scan = scan_directory(root, policy)?;
 
     let mut actions = plan_actions(root, policy, &before_scan)?;
     let source_label = path_label(root);
@@ -298,7 +380,7 @@ pub fn protect_release(
             manifest_signed: false,
             private_archive_dir: None,
             rollback:
-                "Dry-run performed zero filesystem writes. Re-run without --dry-run to apply."
+                "Dry-run performed zero output/archive filesystem writes (optional external scanner adapters may still use OS temp files). Re-run without --dry-run to apply."
                     .into(),
             notes,
         };
@@ -324,6 +406,7 @@ pub fn protect_release(
     }
 
     // Prepare output directory: must not exist with content.
+    let created_output = !opts.output.exists();
     if opts.output.exists() {
         let is_dir = opts.output.is_dir();
         if !is_dir {
@@ -348,6 +431,19 @@ pub fn protect_release(
         .output
         .canonicalize()
         .map_err(|e| format!("canonicalize output: {e}"))?;
+    if output_canon == source_canon
+        || path_is_inside(&output_canon, &source_canon)
+        || path_is_inside(&source_canon, &output_canon)
+    {
+        return Err("output directory must not overlap the source artifact".into());
+    }
+    let mut cleanup_output = DirCleanup {
+        path: if created_output {
+            Some(output_canon.clone())
+        } else {
+            None
+        },
+    };
 
     let archive_needed = actions.iter().any(|a| a.kind == "archive");
     let private_dir = opts.private_dir.clone().unwrap_or_else(|| {
@@ -359,11 +455,18 @@ pub fn protect_release(
             .unwrap_or_else(|| "release".into());
         parent.join(format!("{name}{}", policy.protect.private_dir_suffix))
     });
+    let mut created_private = false;
     let private_canon = if archive_needed {
-        if absolutize(&private_dir).starts_with(absolutize(&opts.output)) {
+        if path_is_inside(&private_dir, &opts.output) || path_is_inside(&opts.output, &private_dir)
+        {
             return Err(
                 "private archive directory must be outside the public output directory".into(),
             );
+        }
+        if path_is_inside(&private_dir, &source_canon)
+            || path_is_inside(&source_canon, &private_dir)
+        {
+            return Err("private archive directory must be outside the source artifact".into());
         }
         if private_dir.exists() {
             let is_dir = private_dir.is_dir();
@@ -379,21 +482,40 @@ pub fn protect_release(
                 ));
             }
         } else {
+            created_private = true;
             fs::create_dir_all(&private_dir).map_err(|e| {
                 format!("create private archive dir {}: {e}", private_dir.display())
             })?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = fs::set_permissions(&private_dir, fs::Permissions::from_mode(0o700));
+            }
         }
         let pc = private_dir
             .canonicalize()
             .map_err(|e| format!("canonicalize private dir: {e}"))?;
-        if pc.starts_with(&output_canon) {
+        if path_is_inside(&pc, &output_canon) || path_is_inside(&output_canon, &pc) {
             return Err(
                 "private archive directory must be outside the public output directory".into(),
             );
         }
+        if pc == source_canon
+            || path_is_inside(&pc, &source_canon)
+            || path_is_inside(&source_canon, &pc)
+        {
+            return Err("private archive directory must be outside the source artifact".into());
+        }
         Some(pc)
     } else {
         None
+    };
+    let mut cleanup_private = DirCleanup {
+        path: if created_private {
+            private_canon.clone()
+        } else {
+            None
+        },
     };
 
     // Copy/hold back files according to plan.
@@ -435,6 +557,12 @@ pub fn protect_release(
                     .as_ref()
                     .ok_or_else(|| "internal error: archive dir missing".to_string())?;
                 let copied = copy_file_within(&file.abs, pc, rel, max_file_bytes)?;
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    let archived_path = pc.join(validate_rel(rel)?);
+                    let _ = fs::set_permissions(&archived_path, fs::Permissions::from_mode(0o600));
+                }
                 files_archived += 1;
                 actions[idx].status = "applied".into();
                 let archive_label = private_dir
@@ -548,6 +676,8 @@ pub fn protect_release(
         &output_canon.join(ACTIONS_FILE),
         format!("{actions_text}\n").as_bytes(),
     )?;
+    cleanup_output.path = None;
+    cleanup_private.path = None;
 
     Ok(ProtectOutcome {
         report,

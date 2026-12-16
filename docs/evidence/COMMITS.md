@@ -1,9 +1,18 @@
 # Commits made with the coding agent
 
-8 of 12 commits carry a `Coding-Agent:` trailer.
+17 of 22 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `f190fc3` | 2026-12-16 | feat: add Java/WASM hardening evidence, asset encryption, hardened JAR scanner and round-5 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ac9dc7f` | 2026-12-16 | feat: add Java/JAR auditing, Electron ASAR adapter, signed asset metadata, Unity IL2CPP verification and round-4 security fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `81d3481` | 2026-12-16 | feat: .NET AOT/decompile benchmarks, strong JS profiles, server isolation demo, security review round 3 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `be39afe` | 2026-12-16 | fix: reject symlinks in ensure_within and add harden security regression tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2789abe` | 2026-12-16 | feat: add executable-code hardening (JS/.NET), hardened Unity/native builds, functional reconstruction benchmark and security fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `850e197` | 2026-12-16 | feat: v0.2.0 checkpoint — memory measurement, LLM dashboard, human harness, installers, Unity 6000.6, core hardening | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7903651` | 2026-12-16 | docs: add public roadmap and code of conduct | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `38c4ea3` | 2026-12-16 | docs: authorize releases and pushes from green-CI commits in agent rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `62bff4a` | 2026-12-16 | docs: record green CI, v0.1.0 release assets and final Nexus evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `372e901` | 2026-12-16 | fix: satisfy clippy needless_bool for non-Windows is_link_or_reparse | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d9c475c` | 2026-12-16 | ci: make release workflow idempotent on existing tag releases | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e91b291` | 2026-12-16 | docs: log second-wave verification session and refresh evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

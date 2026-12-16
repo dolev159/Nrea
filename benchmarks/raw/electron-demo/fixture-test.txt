@@ -1,0 +1,14 @@
+﻿Γ£פ committed app.asar exists and lists the expected synthetic entries (3.764ms)
+Γ£פ committed archive entry names are safe relative paths (1.1458ms)
+Γ£פ archive bytes contain no local absolute paths (1.1504ms)
+Γ£פ extracts to a temp directory and synthetic app logic runs via Node (120.3495ms)
+Γ£פ rebuilding app-src reproduces the committed archive bytes (60.4476ms)
+Γה╣ tests 5
+Γה╣ suites 0
+Γה╣ pass 5
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 369.4141
+

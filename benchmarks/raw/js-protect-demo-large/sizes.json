@@ -1,0 +1,162 @@
+{
+    "schema_version":  "1.0",
+    "generated_utc":  "2026-12-16T15:23:31Z",
+    "fixture":  "fixtures/js-protect-demo-large/release",
+    "task_suite":  "benchmarks/tasks/js-protect-demo-large.json",
+    "dashboard":  "benchmarks/results/js-protect-demo-large-dashboard.html",
+    "nrea_version":  "nrea 0.2.0",
+    "node_version":  "v24.14.1",
+    "terser_version":  "5.51.4",
+    "javascript_obfuscator_version":  "5.12.0",
+    "measurement":  "MEASURED (nrea benchmark 10 runs; wall clock and peak working set vary by machine load)",
+    "notes":  [
+                  "Variants produced via nrea harden --adapter js-terser or js-obfuscator; strong2 sets NREA_JS_OBFUSCATOR_PROFILE=strong2.",
+                  "Default js-obfuscator profile output is unchanged. Defensive boundaries kept disabled in every profile: debugProtection, selfDefending, deadCodeInjection, disableConsoleOutput.",
+                  "All hardened variants must pass the 23-check functional self-test and nrea verify before their benchmark numbers are used.",
+                  "Obfuscation is not an absolute boundary; this measures functional compatibility, size, runtime and memory on one synthetic fixture. No LLM reconstruction calls were made by this script."
+              ],
+    "variants":  [
+                     {
+                         "variant":  "baseline",
+                         "profile":  null,
+                         "adapter":  null,
+                         "app_js_bytes":  7834,
+                         "app_js_sha256":  "a16f4cd952c9afaee5ee96f5c21bb88e5d5f351fc779308cc0cdebe96fdf3f39",
+                         "artifact_files":  3,
+                         "artifact_bytes":  8378,
+                         "self_test_passed":  true,
+                         "self_test_checks":  23,
+                         "verify_ok":  null
+                     },
+                     {
+                         "variant":  "terser",
+                         "profile":  null,
+                         "adapter":  "js-terser",
+                         "app_js_bytes":  3469,
+                         "app_js_sha256":  "66e6176b1ef8983092279286c04ebc9a952abacbcdf0f173bdb499f287ee0ce5",
+                         "artifact_files":  3,
+                         "artifact_bytes":  4013,
+                         "self_test_passed":  true,
+                         "self_test_checks":  23,
+                         "verify_ok":  true
+                     },
+                     {
+                         "variant":  "obfuscated",
+                         "profile":  null,
+                         "adapter":  "js-obfuscator",
+                         "app_js_bytes":  20014,
+                         "app_js_sha256":  "6a408bbea4d856de1c0a7023dc57c0e358fdf03e4bdb06b6fa1b046397e6de06",
+                         "artifact_files":  3,
+                         "artifact_bytes":  20558,
+                         "self_test_passed":  true,
+                         "self_test_checks":  23,
+                         "verify_ok":  true
+                     },
+                     {
+                         "variant":  "strong2",
+                         "profile":  "strong2",
+                         "adapter":  "js-obfuscator",
+                         "app_js_bytes":  50850,
+                         "app_js_sha256":  "e3cad473f56a82e3906ccb27307661e8c32d4393c085ffcd69d84db944303b95",
+                         "artifact_files":  3,
+                         "artifact_bytes":  51394,
+                         "self_test_passed":  true,
+                         "self_test_checks":  23,
+                         "verify_ok":  true
+                     }
+                 ],
+    "benchmarks":  {
+                       "baseline":  {
+                                        "runs":  10,
+                                        "passed":  10,
+                                        "failed":  0,
+                                        "raw_run_ms":  [
+                                                           86,
+                                                           74,
+                                                           72,
+                                                           71,
+                                                           59,
+                                                           69,
+                                                           55,
+                                                           55,
+                                                           79,
+                                                           73
+                                                       ],
+                                        "min_ms":  55,
+                                        "median_ms":  72,
+                                        "max_ms":  86,
+                                        "startup_ms":  55.0,
+                                        "memory_peak_kb":  49336,
+                                        "measurement":  "MEASURED"
+                                    },
+                       "terser":  {
+                                      "runs":  10,
+                                      "passed":  10,
+                                      "failed":  0,
+                                      "raw_run_ms":  [
+                                                         58,
+                                                         74,
+                                                         71,
+                                                         95,
+                                                         76,
+                                                         77,
+                                                         81,
+                                                         75,
+                                                         71,
+                                                         89
+                                                     ],
+                                      "min_ms":  58,
+                                      "median_ms":  76,
+                                      "max_ms":  95,
+                                      "startup_ms":  58.0,
+                                      "memory_peak_kb":  49744,
+                                      "measurement":  "MEASURED"
+                                  },
+                       "obfuscated":  {
+                                          "runs":  10,
+                                          "passed":  10,
+                                          "failed":  0,
+                                          "raw_run_ms":  [
+                                                             191,
+                                                             106,
+                                                             92,
+                                                             104,
+                                                             76,
+                                                             76,
+                                                             76,
+                                                             85,
+                                                             75,
+                                                             80
+                                                         ],
+                                          "min_ms":  75,
+                                          "median_ms":  85,
+                                          "max_ms":  191,
+                                          "startup_ms":  75.0,
+                                          "memory_peak_kb":  46868,
+                                          "measurement":  "MEASURED"
+                                      },
+                       "strong2":  {
+                                       "runs":  10,
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "raw_run_ms":  [
+                                                          76,
+                                                          69,
+                                                          71,
+                                                          75,
+                                                          90,
+                                                          85,
+                                                          72,
+                                                          69,
+                                                          69,
+                                                          71
+                                                      ],
+                                       "min_ms":  69,
+                                       "median_ms":  72,
+                                       "max_ms":  90,
+                                       "startup_ms":  69.0,
+                                       "memory_peak_kb":  49452,
+                                       "measurement":  "MEASURED"
+                                   }
+                   }
+}

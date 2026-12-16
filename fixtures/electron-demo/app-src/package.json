@@ -1,0 +1,8 @@
+{
+  "name": "nrea-electron-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic Electron-style app used only to demonstrate NREA ASAR release auditing.",
+  "main": "main.js",
+  "license": "MIT"
+}

@@ -1,0 +1,1242 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:02:08Z",
+  "root_label": "baseline-protected",
+  "profile": "standard",
+  "policy_name": "unity-demo-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 167,
+  "directories_scanned": 16,
+  "total_bytes": 95975835,
+  "findings": [],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "assets": [
+    {
+      "path": "D3D12/D3D12Core.dll",
+      "sensitivity": "unknown",
+      "size": 5027640,
+      "sha256": "eddf4cff4eda8162624b88694ad2adf4b09bc5aee6339191f39adf8ae48b41e7",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/EmbedRuntime/MonoPosixHelper.dll",
+      "sensitivity": "unknown",
+      "size": 145320,
+      "sha256": "87927287b2a4a40e8cf9846988e861fb115d1ddda781aa2e6c1ff736b202aef3",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
+      "sensitivity": "unknown",
+      "size": 7136688,
+      "sha256": "b43fb1f515c5cab09ab53d65cf86fbffe384537ca26da0f55e541a88ab0d66e6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/2.0/Browsers/Compat.browser",
+      "sensitivity": "unknown",
+      "size": 1605,
+      "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/2.0/DefaultWsdlHelpGenerator.aspx",
+      "sensitivity": "unknown",
+      "size": 60575,
+      "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/2.0/machine.config",
+      "sensitivity": "unknown",
+      "size": 29066,
+      "sha256": "e91782a27fa39fc6c1d6ee8b08529f5d35052310d0006034b878eb04b8f2af30",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/2.0/settings.map",
+      "sensitivity": "unknown",
+      "size": 2622,
+      "sha256": "49c6160f9d54af4270a3b4e997fc4a8301f79b9e2070118fa46ddbcbbc44f9a2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/2.0/web.config",
+      "sensitivity": "unknown",
+      "size": 11635,
+      "sha256": "cf2b54339e069b9e42f7d6795eecbf562c50c1011f4ca8f65f578fe52d97ff92",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.0/Browsers/Compat.browser",
+      "sensitivity": "unknown",
+      "size": 1605,
+      "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.0/DefaultWsdlHelpGenerator.aspx",
+      "sensitivity": "unknown",
+      "size": 60575,
+      "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.0/machine.config",
+      "sensitivity": "unknown",
+      "size": 33598,
+      "sha256": "e60aec2c5115d65b3acb3c55ea21576dbd770f579166c017125571e46ae560ed",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.0/settings.map",
+      "sensitivity": "unknown",
+      "size": 2622,
+      "sha256": "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.0/web.config",
+      "sensitivity": "unknown",
+      "size": 18802,
+      "sha256": "e38bb8cc68fe5b4edecdfd288d094b9e8ced7629039b2a347682aba0d8bd7492",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.5/Browsers/Compat.browser",
+      "sensitivity": "unknown",
+      "size": 1605,
+      "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.5/DefaultWsdlHelpGenerator.aspx",
+      "sensitivity": "unknown",
+      "size": 60575,
+      "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.5/machine.config",
+      "sensitivity": "unknown",
+      "size": 34056,
+      "sha256": "ee950004b576fb28dc85f4b0435ed04bf96612de2e8b53be84d07afe85a0de6c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.5/settings.map",
+      "sensitivity": "unknown",
+      "size": 2622,
+      "sha256": "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/4.5/web.config",
+      "sensitivity": "unknown",
+      "size": 18811,
+      "sha256": "c4cbddd4fd9347b58cc5a72b36dc4ba1ad2bb699e65869d05cd3fb9865f0d824",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/browscap.ini",
+      "sensitivity": "unknown",
+      "size": 311984,
+      "sha256": "4ddd50f31fb968f30bedefc253a46dc3f2890192d05cdaa9e0a64a056eee807e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/config",
+      "sensitivity": "unknown",
+      "size": 3815,
+      "sha256": "5776169973a26a387b8b3e5c0f2301a7ab9a6dd7c7d3efa22a96abc47fbf8662",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "MonoBleedingEdge/etc/mono/mconfig/config.xml",
+      "sensitivity": "unknown",
+      "size": 25817,
+      "sha256": "0c56e34c69124510fa8c19e7b4c2ca6c1c4ff460ae19f798dd0ca035809e396d",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo.exe",
+      "sensitivity": "unknown",
+      "size": 575488,
+      "sha256": "7f9c820919ec26686c2eb043e2c920a0c045c5fe78350df93638f22f1b745f54",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/Assembly-CSharp.dll",
+      "sensitivity": "unknown",
+      "size": 6144,
+      "sha256": "9194b6cb6fd70dc92d9389f62ca34e107d425fe8daca420e112be98c41a89f5b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/Mono.Security.dll",
+      "sensitivity": "unknown",
+      "size": 241152,
+      "sha256": "205c812647fab63b2d10899e7334af7f0e3a28a63fee46878e82db7600429369",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Buffers.dll",
+      "sensitivity": "unknown",
+      "size": 4608,
+      "sha256": "762f8fdbe975e05b76be5fe996c53ce7c75e4a2830f2f50b02a5948ef6ba0aeb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Collections.Immutable.dll",
+      "sensitivity": "unknown",
+      "size": 252712,
+      "sha256": "ff85e7211e9b2934be690c76c0c357a7b2309faf4eeedc3a5f355c6c909a9a19",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.ComponentModel.Composition.dll",
+      "sensitivity": "unknown",
+      "size": 257024,
+      "sha256": "3f6525c61204b60ce8cecf180bb0d6cfb1987b35474433cbc6c7edc6e27e3080",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Configuration.dll",
+      "sensitivity": "unknown",
+      "size": 124928,
+      "sha256": "cc4db1eaa12b7bbb2845140699e02d6e63f46b98129ffc0b429cfd4d75081c98",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Core.dll",
+      "sensitivity": "unknown",
+      "size": 1113088,
+      "sha256": "0f9320825f6411560e58c2567a390e3160ce86ce7a7403194de8b0e9dcb90018",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Data.DataSetExtensions.dll",
+      "sensitivity": "unknown",
+      "size": 29696,
+      "sha256": "f3827f2178ef30abc35a9ab3e44f0473e76aa7630216b1baf4228ffc07a632d5",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Data.dll",
+      "sensitivity": "unknown",
+      "size": 2125312,
+      "sha256": "7eeeb3c3ebe0a57dcd6ebfbbf9f30a677b2719893b73caef8b2ed22d8d50464b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Drawing.dll",
+      "sensitivity": "unknown",
+      "size": 489984,
+      "sha256": "8ef2ccef225bcbd1c8dc3650c12f03bf502bf23514b9d267e20d5c74c7713ee7",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.EnterpriseServices.dll",
+      "sensitivity": "unknown",
+      "size": 44544,
+      "sha256": "e834a396e85e3eda7877983312eabc9f4045a32107bde64d08e808728f8e241e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.IO.Compression.FileSystem.dll",
+      "sensitivity": "unknown",
+      "size": 18432,
+      "sha256": "36ef0a7347ac2e14da2897f04b68d79cdcdf517cddea61042ff53356416861b2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.IO.Compression.dll",
+      "sensitivity": "unknown",
+      "size": 114688,
+      "sha256": "f47739f3f23b0e57c37a54630bb29a94e56c36081fb231a20f4bb7188ce3a0ba",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Memory.dll",
+      "sensitivity": "unknown",
+      "size": 4608,
+      "sha256": "c4f030a2cba7da7cdcf493257c24560e203d355904aee490d645a935842f834a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Net.Http.dll",
+      "sensitivity": "unknown",
+      "size": 122880,
+      "sha256": "c3bb39b91fede30ef4eb6db052454993f36757415d224dc31956dbe0d13900a1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Numerics.dll",
+      "sensitivity": "unknown",
+      "size": 119296,
+      "sha256": "07a02d25473ad2b25e6baaef2f17ce37d3e3ed2de4138a3c0da85fa90fa47b31",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Reflection.Metadata.dll",
+      "sensitivity": "unknown",
+      "size": 514856,
+      "sha256": "04655f70ffa341a94cef207001771b4b74d66965c6c84dafa9987314f50da518",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Runtime.CompilerServices.Unsafe.dll",
+      "sensitivity": "unknown",
+      "size": 19256,
+      "sha256": "fd67abc4c4af10affbcd42fd68a2a7bc361b26714afe6965d4d0d139459d8297",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Runtime.Serialization.dll",
+      "sensitivity": "unknown",
+      "size": 934400,
+      "sha256": "ea179d8dfd6bfa2ef1059a346f89a8e5e1e11062567bbfb38235888847a3cbe0",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Security.dll",
+      "sensitivity": "unknown",
+      "size": 320000,
+      "sha256": "208733b85dcf00ef0ce2f313f8ca4c80d345486a70fd16a691d6e04d0b69aa8c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.ServiceModel.Internals.dll",
+      "sensitivity": "unknown",
+      "size": 215040,
+      "sha256": "8c4811b07f4bb1106f98c3794ae1bf746359855acbf93284a2664310fe04e241",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Transactions.dll",
+      "sensitivity": "unknown",
+      "size": 35328,
+      "sha256": "e8a94ed54cbda157ff214aa71c60caeec47197687bfd65c6bce76fed0f22ba60",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Xml.Linq.dll",
+      "sensitivity": "unknown",
+      "size": 136704,
+      "sha256": "6e89534ddd3bb67078747ca6e747731570280416444588ac508b856fda07d758",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.Xml.dll",
+      "sensitivity": "unknown",
+      "size": 3160064,
+      "sha256": "92deda080091da94648d1e1e2be41a66bce925d68e4cd8684541c80b651ce17e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/System.dll",
+      "sensitivity": "unknown",
+      "size": 2641920,
+      "sha256": "2e41fe284101bb8e091da84778b5ef50c1996c304bdc2d5bc1187d9bb8742d23",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/Unity.Scripting.dll",
+      "sensitivity": "unknown",
+      "size": 76200,
+      "sha256": "76fa0b1fdbc7a9ac2f95d5b80b3b872aeee89bf7072ffd1163ac916f16351b69",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.AIModule.dll",
+      "sensitivity": "unknown",
+      "size": 90536,
+      "sha256": "261a1fa549042ced6b34dce65754f36def7cd91aabdc03814fbecf5d222c6719",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.AMDModule.dll",
+      "sensitivity": "unknown",
+      "size": 26544,
+      "sha256": "3fa49009da60b60d74c49c1cac14fdaf872f08a7b6b45ea3419168434533a1d8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.AccessibilityModule.dll",
+      "sensitivity": "unknown",
+      "size": 51120,
+      "sha256": "0b9b48aeefde4025e34ecf2a41074f300dc8da97acc29c8710ed01e40d94bd64",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.AdaptivePerformanceModule.dll",
+      "sensitivity": "unknown",
+      "size": 166312,
+      "sha256": "f6d5f8679be6b04927f4248b7338243869b7b8f14be2d86878a3346bc7a77ae6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.AndroidJNIModule.dll",
+      "sensitivity": "unknown",
+      "size": 127920,
+      "sha256": "4986a3d5a85cd6d7792d4a80c9ef1432bbaa75d806f52ec081aa7e657614463c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.AnimationModule.dll",
+      "sensitivity": "unknown",
+      "size": 223656,
+      "sha256": "e5a47e9c62d629fe5948d9f313055fb6853a67d6941cebebdffdcf1e62270cc9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.AssetBundleModule.dll",
+      "sensitivity": "unknown",
+      "size": 44968,
+      "sha256": "a8b6c0536e36018974c12c956691f24ba5efdc6cbed0738acadc1514c39af9ad",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.AudioModule.dll",
+      "sensitivity": "unknown",
+      "size": 163752,
+      "sha256": "67e97c11016c0f7badd5e1c055d62510ad5d9843ba8a033f601e97ab84bdd707",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.BurstModule.dll",
+      "sensitivity": "unknown",
+      "size": 339888,
+      "sha256": "fd8b3cff671d7985064c9ce142acd1e2c955a353a9865f7cb64a22d669e0c7cb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ClothModule.dll",
+      "sensitivity": "unknown",
+      "size": 40368,
+      "sha256": "5c41b3186000a0a9f37d0874685005b9f9c261c1408ef9823a77753496a257ef",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ClusterInputModule.dll",
+      "sensitivity": "unknown",
+      "size": 31656,
+      "sha256": "cde832f431cda547d726199101567177c8ff6306241c7101305bd591ac9df9d2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ClusterRendererModule.dll",
+      "sensitivity": "unknown",
+      "size": 30120,
+      "sha256": "d1dc0b83e6fd27979a19e8d661945862756dbc3f3d83496b9240827268cdba1b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ContentLoadModule.dll",
+      "sensitivity": "unknown",
+      "size": 61360,
+      "sha256": "d0540169552eda204f93d6737ae0a9056f9c77de27eb137d59b8f8dceb13f51b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.CoreModule.dll",
+      "sensitivity": "unknown",
+      "size": 2069928,
+      "sha256": "027cd06d65d9284e3786990cac9d871ad1581106fdde4d66e9d1bffad4f7c718",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.CrashReportingModule.dll",
+      "sensitivity": "unknown",
+      "size": 30128,
+      "sha256": "4b3ad7d515cc06ab407fc86441887ccf71f96109c3e5e0aa226e7eaf5b09b7ad",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.DSPGraphModule.dll",
+      "sensitivity": "unknown",
+      "size": 35248,
+      "sha256": "dea4380c05cbfe73b477998e40d1c5d8e3ab3a65530504bb4d1514c1de5e1e01",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.DirectorModule.dll",
+      "sensitivity": "unknown",
+      "size": 45488,
+      "sha256": "40b7e01bc00dbe6cc4ed4a8ca37c64235d72f9c460b18c2da0129d0303877d00",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.GIModule.dll",
+      "sensitivity": "unknown",
+      "size": 27560,
+      "sha256": "8603571b5a88c06b49407aef2358db41bb7694c7ea3752e31b13f5f23da03bbb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.GameCenterModule.dll",
+      "sensitivity": "unknown",
+      "size": 48552,
+      "sha256": "b6d1395b48345bc1cb0167f70e17036b49a0f6357c82512692ab0a3524fc1678",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll",
+      "sensitivity": "unknown",
+      "size": 14256,
+      "sha256": "f6a2e737170041b7282b4c01f924c45d1d7e61ff0d398718d02f53c21d998bed",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.GridModule.dll",
+      "sensitivity": "unknown",
+      "size": 35248,
+      "sha256": "dbefccad92092a7d515a4d6eb13012457ba77f38910c69f6872efb7ecf4b7b89",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.HierarchyCoreModule.dll",
+      "sensitivity": "unknown",
+      "size": 108456,
+      "sha256": "7e10cd77d8ce25d256f01d050dc1a730993bc3bbe0f699eef6f88d65cd97e33d",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.HierarchyModule.dll",
+      "sensitivity": "unknown",
+      "size": 119208,
+      "sha256": "c508c3e348efdbfdde860d7ff3a088ee768704687c79eed28d063e0594be416e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.HotReloadModule.dll",
+      "sensitivity": "unknown",
+      "size": 27568,
+      "sha256": "2b199e24005bef626665473798a66a5a6e0832190635245a1831f9dc76fafb9c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.IMGUIModule.dll",
+      "sensitivity": "unknown",
+      "size": 168360,
+      "sha256": "03fdfd2dbe039ad10e42baed413129c433e09ffbd086bc46433b54ed03848d05",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.IdentifiersModule.dll",
+      "sensitivity": "unknown",
+      "size": 17840,
+      "sha256": "b03d4070c82cdc6d43ee67153babca140c17a9e9a06137c2a0a70451623f0752",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ImageConversionModule.dll",
+      "sensitivity": "unknown",
+      "size": 35760,
+      "sha256": "74214e07e7ce9c8e0fa274bf9b5cc52110097bb8fe56668cb8a75b6686c16b51",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.InputForUIModule.dll",
+      "sensitivity": "unknown",
+      "size": 57264,
+      "sha256": "f064fe368ddc5e68da3d90fa3b037216b053babc1912a51e9c555f3cdb4001f1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.InputLegacyModule.dll",
+      "sensitivity": "unknown",
+      "size": 44456,
+      "sha256": "cb12e7736f071dfdde92733efe52110e973d3be1c3e1a85332f858fbc3928309",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.InputModule.dll",
+      "sensitivity": "unknown",
+      "size": 34736,
+      "sha256": "5a44954e9c2dfe22a471d69cd36bc0de8b86c166f773dc365e94838b91778e12",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.InsightsModule.dll",
+      "sensitivity": "unknown",
+      "size": 44968,
+      "sha256": "cd8ec333e466655826fcedb471a89cdef110d12e008de753dcedb077629212c7",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.JSONSerializeModule.dll",
+      "sensitivity": "unknown",
+      "size": 30632,
+      "sha256": "53525cfd7bf365479027c7fa36a6b10204dfdd2b21b21408a0478d165e435f88",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.LocalizationModule.dll",
+      "sensitivity": "unknown",
+      "size": 31664,
+      "sha256": "778b00e1a74254ca588e735381b895d556982a5136faef259e60d2b7a0fbe1fb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.LocalizationRuntimeModule.dll",
+      "sensitivity": "unknown",
+      "size": 161200,
+      "sha256": "db2a9cc5d98d63ec83dd13f6f08c86e700bd8a1f4e83f20bb9797f573c646a3f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ManagedKernelModule.dll",
+      "sensitivity": "unknown",
+      "size": 523688,
+      "sha256": "19756fb71069f5f043b0618fb9cfb16e4cb4b159045517d810afea42a1a1955d",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.MarshallingModule.dll",
+      "sensitivity": "unknown",
+      "size": 112040,
+      "sha256": "7fd57854d4e864507b10ea3f6655e10bed19906219eb5254a17109ab755aa87a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.MathematicsModule.dll",
+      "sensitivity": "unknown",
+      "size": 741296,
+      "sha256": "33b109311ca808bca171aa5420ec2dc27464848d311b4d50785a692387235e1f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.MultiplayerModule.dll",
+      "sensitivity": "unknown",
+      "size": 20392,
+      "sha256": "23aa0e1774110d29c753af1fe4963d028a5b3da058a9fb9f7a77256fa146ec37",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.NVIDIAModule.dll",
+      "sensitivity": "unknown",
+      "size": 42928,
+      "sha256": "c08a0067250419ddfc0e94facaac3dcff0fb7f1f7ecd14307762541389d2b361",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ParticleSystemModule.dll",
+      "sensitivity": "unknown",
+      "size": 174512,
+      "sha256": "944d0d927563fdaa1bbcc9662a1bcb5d32876944d2397f35e1807292e88068ba",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.PerformanceReportingModule.dll",
+      "sensitivity": "unknown",
+      "size": 28584,
+      "sha256": "a3374359853c475142c33527318dcc6c31e48bc2b05f9bc9d069cb8483879522",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.Physics2DModule.dll",
+      "sensitivity": "unknown",
+      "size": 231856,
+      "sha256": "a3741aeaa9a6cb5013406ace69dc488b2aa6d63eaba946299779f733c38f27f2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.PhysicsBackendPhysXModule.dll",
+      "sensitivity": "unknown",
+      "size": 14248,
+      "sha256": "9cdd0a6c3009e756b4241fbf90c9bc5266516517cbae55765ed31befc18306ce",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.PhysicsCore2DModule.dll",
+      "sensitivity": "unknown",
+      "size": 632232,
+      "sha256": "62b01918d7463960b6d31f2a58abda4dd4d2b1a4d8a2ff38deb1fc0321876e44",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.PhysicsModule.dll",
+      "sensitivity": "unknown",
+      "size": 191920,
+      "sha256": "54951975c6eb9abcc13f44cf4b0aff9d3e04e06ef8fad6bb5216fe9787eb0e5a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.PropertiesModule.dll",
+      "sensitivity": "unknown",
+      "size": 128432,
+      "sha256": "ca78df8a40c65a2042c6c895dffd8e8553af66127485a2e4d734537fee625c25",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.RenderAs2DModule.dll",
+      "sensitivity": "unknown",
+      "size": 30120,
+      "sha256": "58cdbbb740fc6185e7d1c50d4c879429f04a536817824e209e4f6b9fde2182f4",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+      "sensitivity": "unknown",
+      "size": 27568,
+      "sha256": "763ee069316143ad04c09c8b22703ce6c533d1d1b5ef2605b0c8ebfe2cf6ed35",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ScreenCaptureModule.dll",
+      "sensitivity": "unknown",
+      "size": 31152,
+      "sha256": "4bc2e68173feed497973c32d5542baf7477922b4b87ab4de28fa57f0c40931f0",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ScriptingModule.dll",
+      "sensitivity": "unknown",
+      "size": 71592,
+      "sha256": "d9585a18399ffd8946787b613098181b83cfa1dad24e845ddfa8d36c00a953c9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll",
+      "sensitivity": "unknown",
+      "size": 27568,
+      "sha256": "1b9b8963f60bfec291cb3c95e7c76ccfcf32cc0e7d680e0fb094c53ac1c1d2a1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.SmartStringsModule.dll",
+      "sensitivity": "unknown",
+      "size": 178600,
+      "sha256": "44da44b4452223eb909daf2dddbf90d2cdfd3350f80afe76e1f0ec23a363fa37",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.SpriteMaskModule.dll",
+      "sensitivity": "unknown",
+      "size": 33192,
+      "sha256": "43539db0381cbda1ac8ad041358a0c1dd23b8891f4a9a86352d27543accb37d5",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.SpriteShapeModule.dll",
+      "sensitivity": "unknown",
+      "size": 36776,
+      "sha256": "c084cbdf83d1e98aaf43777b5ee6eefaf423d13b9dedd67bdc6006ec8122a7e7",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.StreamingModule.dll",
+      "sensitivity": "unknown",
+      "size": 30120,
+      "sha256": "1fa4da4b10e1c89e5db1a0bed1266ba59e8600a8fb1da711ee86ac1e13b61bc1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.SubsystemsModule.dll",
+      "sensitivity": "unknown",
+      "size": 47528,
+      "sha256": "8a949cf0a239115c0d5d6aae4ac09f892e54a727ef6ba949360325adf4c79c5e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TLSModule.dll",
+      "sensitivity": "unknown",
+      "size": 35752,
+      "sha256": "1504afed3c28b28d94c34e8b24334bc85ae53cb44b474242be97e4fccb0c9556",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TerrainModule.dll",
+      "sensitivity": "unknown",
+      "size": 136616,
+      "sha256": "6db2f339dd15b4e956ced68cca1580ac77a0b1f3a73fc84963e0777cf6269228",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TerrainPhysicsModule.dll",
+      "sensitivity": "unknown",
+      "size": 30128,
+      "sha256": "fc299bf9f53f8946aa95d12d59e0faf5585928ed8e1fdba50ce58207ea5c1642",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TetgenModule.dll",
+      "sensitivity": "unknown",
+      "size": 27560,
+      "sha256": "a795c5590e3651383e4f18f01a0c6da9717ae56ade044c9764faaea701285feb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TextCoreFontEngineModule.dll",
+      "sensitivity": "unknown",
+      "size": 96168,
+      "sha256": "c06484a0493f8821e2de01fae72e0fbeaa630daaa3db9f1249ea32cfe74636e0",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TextCoreTextEngineModule.dll",
+      "sensitivity": "unknown",
+      "size": 338856,
+      "sha256": "66773df4ba16b318312db53c5a5ea6d9dc8c1dc0c89ddc22ef87f339d1e54b0b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TextRenderingModule.dll",
+      "sensitivity": "unknown",
+      "size": 40880,
+      "sha256": "c241148fd509b1634aa53de82a0327941e2399d6216d6af7f907306d9433e670",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TilemapModule.dll",
+      "sensitivity": "unknown",
+      "size": 79792,
+      "sha256": "b17e912107241631548a549d6121821e4e421a35272a962c40ea7bcc7748d23a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.TimelineFoundationModule.dll",
+      "sensitivity": "unknown",
+      "size": 168872,
+      "sha256": "5d7845f2031b5b63bb272775fbb92a2e3a9224da94a531267a34248072cb909a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.U2DRuntimeModule.dll",
+      "sensitivity": "unknown",
+      "size": 75184,
+      "sha256": "59a69c049070d4a6e7729d9a95e32722de5027d062cfad3cb3c0888c3699b5c7",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UICommonModule.dll",
+      "sensitivity": "unknown",
+      "size": 36264,
+      "sha256": "513f97050ecc9336ae2314b4e965da44edac35ec7b47991d5d6ef434379bab91",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UIElementsModule.dll",
+      "sensitivity": "unknown",
+      "size": 2969000,
+      "sha256": "d270c364af0b383ed9195257c3d20716437b2d09a73fff3bdcff147694672c3b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UIModule.dll",
+      "sensitivity": "unknown",
+      "size": 60848,
+      "sha256": "6e0c3b88f676bb89fb8bce3faf8e7889c4bdf9b6ac4e78c76da3d4e6f5fabb88",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UmbraModule.dll",
+      "sensitivity": "unknown",
+      "size": 27560,
+      "sha256": "83d287c3de473211e288d8f9ce39010270fd426fa94b77feb6cb5b6e35921e1c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll",
+      "sensitivity": "unknown",
+      "size": 51120,
+      "sha256": "1cca78ce062d400c141f0728222a245336a644db11d3beacfdb1edf78a95118b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityAnalyticsModule.dll",
+      "sensitivity": "unknown",
+      "size": 63408,
+      "sha256": "1174195d19dfe598542bab8223a53bfe348105a0ad54653c3337bbceefaa11e8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityConnectModule.dll",
+      "sensitivity": "unknown",
+      "size": 32168,
+      "sha256": "8e900d59e65579ccce27767030d795fb0283ccf3c13e66990cbbdad0d5aec750",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityConsentModule.dll",
+      "sensitivity": "unknown",
+      "size": 17328,
+      "sha256": "236315d10476a38fd8d101b2f098483563e8ab0ab4272486af1fd547af666caa",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityCurlModule.dll",
+      "sensitivity": "unknown",
+      "size": 29616,
+      "sha256": "7cf986dbddc9aed012877b4c65c69d392eaedd34b7c19a08bc6adfa8f417b771",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll",
+      "sensitivity": "unknown",
+      "size": 32176,
+      "sha256": "67304a6f590030711cf731bb4051e3a66363eff004d4e062a6b29abfe6bedd5e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestAudioModule.dll",
+      "sensitivity": "unknown",
+      "size": 31664,
+      "sha256": "19810633ac5b17c00dcc752e9d28b084901c90facff654f0385aa98527810cc4",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestModule.dll",
+      "sensitivity": "unknown",
+      "size": 83880,
+      "sha256": "8c36ba041b0d603815f39e2ade2fc5edf897125e9afd9a93b40626d0d8163881",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestTextureModule.dll",
+      "sensitivity": "unknown",
+      "size": 31152,
+      "sha256": "e8e935d838b6dda8da10914bfa647d1c50154c042020e95901c11ab79f970f5b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestWWWModule.dll",
+      "sensitivity": "unknown",
+      "size": 36272,
+      "sha256": "845bde5ea0dca3af4ca00e9350bcdb1dd7b5e38bd2adf2d506fb5a2ccbcc01cc",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.VFXModule.dll",
+      "sensitivity": "unknown",
+      "size": 85424,
+      "sha256": "07473a5692297ff113b86bcfd3d9b118a0c30731f9635f9b4a4e23607856a153",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.VectorGraphicsModule.dll",
+      "sensitivity": "unknown",
+      "size": 235440,
+      "sha256": "ca94e8b99f1bcf2268872b7fa577c23c5a622bf3fc5cffa6ea16c7a26fb40b10",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.VehiclesModule.dll",
+      "sensitivity": "unknown",
+      "size": 35760,
+      "sha256": "016d9311fce66c9d3b2cfea1d872a5ed0b1038ca46660cf5203a7ada66b41bc1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.VideoModule.dll",
+      "sensitivity": "unknown",
+      "size": 49576,
+      "sha256": "92f8f16c6194001b89c492b590892abba3816acb4b06104bb2c20e14bfa0f172",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.VirtualTexturingModule.dll",
+      "sensitivity": "unknown",
+      "size": 46504,
+      "sha256": "535522a84f9bdb0b92fbd12a00e4a0f0628ddc3787345d0fa82707c9607810d6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.WindModule.dll",
+      "sensitivity": "unknown",
+      "size": 31152,
+      "sha256": "478cdf0f73cbe8a9d06a2ba8e6ea57e6adbaea3a3f4af6d7c7d26e292cfd5911",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.WindowingModule.dll",
+      "sensitivity": "unknown",
+      "size": 37800,
+      "sha256": "215180f8b3aa549ef68309a74c1773952b96b7a14ae0421b4a38610ae34333cd",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.WindowsWindowingModule.dll",
+      "sensitivity": "unknown",
+      "size": 15280,
+      "sha256": "429d715fe98b411b33739753d203b8f7204fed3f38afca12a83f2eaa1dff2157",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.XRModule.dll",
+      "sensitivity": "unknown",
+      "size": 99760,
+      "sha256": "31d708cd2b6f30dab5ac5372d41e3e0e4db9e80810af1e60f786c4450f085c60",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/UnityEngine.dll",
+      "sensitivity": "unknown",
+      "size": 258480,
+      "sha256": "554f4352f1da0f95c0c237bb610b0867a0992bdfc3e20400efdfbcd1e2f35652",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/mscorlib.dll",
+      "sensitivity": "unknown",
+      "size": 4632064,
+      "sha256": "9e65dd99c2d5b0c6b76f2132c25ea145fc06c2a71844921647af08e0ae1c1fa3",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Managed/netstandard.dll",
+      "sensitivity": "unknown",
+      "size": 90112,
+      "sha256": "6ae62e082dc494a2433984177f60ca4db5fae69b1f360a8b33754172b310b8c5",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Resources/unity default resources",
+      "sensitivity": "unknown",
+      "size": 1103392,
+      "sha256": "93d895c89a0978d8c8af938456b9934d93a6e3d88771ceb4814be661f5d80755",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Resources/unity_builtin_extra",
+      "sensitivity": "unknown",
+      "size": 1240304,
+      "sha256": "b27d675b64a51a3b6597b5ce14513c50b17ca1f77131b7de7c2c00e2f1a735bb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/RuntimeInitializeOnLoads.json",
+      "sensitivity": "unknown",
+      "size": 13,
+      "sha256": "6a33c1efd5944feb0cb1e012e26b30c3f43fec918e5643e72ab945a9c504ff13",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/ScriptingAssemblies.json",
+      "sensitivity": "unknown",
+      "size": 3511,
+      "sha256": "aed9b3c6f959f1a151b098a8d87c46a6aee042cb0fd5121734e369e7f2395e82",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/app.info",
+      "sensitivity": "unknown",
+      "size": 30,
+      "sha256": "ed2224c4bb91d5b9f8eaa576ca85c53c95f038cc4d28f34affdb16fb33a1e16b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/boot.config",
+      "sensitivity": "unknown",
+      "size": 182,
+      "sha256": "0cd6dff9ba411deb4d6ee1f8df29413be45bb985a69a45596db8725b87cd1ed1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/globalgamemanagers",
+      "sensitivity": "unknown",
+      "size": 23972,
+      "sha256": "e046578d5e12ae67994897fb0966a3fa614973efa2a5eb00f6b4ace1d5c413dc",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/globalgamemanagers.assets",
+      "sensitivity": "unknown",
+      "size": 2272,
+      "sha256": "61f9a78558cf1de4bb052f0cdc6745c08e78386802abbf25cb5e23de72891b0b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/globalgamemanagers.assets.resS",
+      "sensitivity": "unknown",
+      "size": 2796240,
+      "sha256": "39dd38fcd8dd95d41d6d55fe16a448d29fe2c31d9a162c825c24c6d99a893d7a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/level0",
+      "sensitivity": "unknown",
+      "size": 1136,
+      "sha256": "c72fd988d8caa546742cf5b5f33c8f9ddb64d848100ea0f9fc95864d55185f27",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/sharedassets0.assets",
+      "sensitivity": "unknown",
+      "size": 12240,
+      "sha256": "933fc8ff598b5dd0e78f3d0136e6264505c385df53d4480a76aa8e8a6f669141",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/sharedassets0.assets.resS",
+      "sensitivity": "unknown",
+      "size": 524288,
+      "sha256": "87a4847eade1de49f6aac782a74b9929acbdb3c0f8b36d7750474215f1880479",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "UnityCrashHandler64.exe",
+      "sensitivity": "unknown",
+      "size": 1550248,
+      "sha256": "d65b5e1990b588605264f95b6b196bb01ad10a7984f6a4db2c4e791dcde680be",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "UnityPlayer.dll",
+      "sensitivity": "unknown",
+      "size": 40528296,
+      "sha256": "f763ee9c23e8b83583d2cb0577f73f8079a4c722c2e8b36a00e9cfa05a207b83",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "concrt140.dll",
+      "sensitivity": "unknown",
+      "size": 374200,
+      "sha256": "54716f0738af891f283d213b5c8d11b25896bb8ee3097d301eae718560cf974e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "dstorage.dll",
+      "sensitivity": "unknown",
+      "size": 206904,
+      "sha256": "cae65787f61514bec6f012f44546e68b19e39d8854a9ab52af813370d44b272a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "dstoragecore.dll",
+      "sensitivity": "unknown",
+      "size": 1482784,
+      "sha256": "cf85b19a92a8276f8baca0db9bbcd60735bad50768deb303d310e84d5f4fdd11",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "msvcp140.dll",
+      "sensitivity": "unknown",
+      "size": 643512,
+      "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "msvcp140_1.dll",
+      "sensitivity": "unknown",
+      "size": 35768,
+      "sha256": "206c931bf90fdad8816de3b5e2ef80b2bcaa9406c89ecc05fe6fddffe251e982",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "msvcp140_2.dll",
+      "sensitivity": "unknown",
+      "size": 274872,
+      "sha256": "d50d7883f20d1dc6191768d3746f52dd9cac89c346ffaed5be1f110c2f34a838",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "msvcp140_atomic_wait.dll",
+      "sensitivity": "unknown",
+      "size": 57792,
+      "sha256": "3d0cbfaa1bf3eecf5a3f4491d2960ee803cb994f30292c6adc4a07c498f60e2b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "msvcp140_codecvt_ids.dll",
+      "sensitivity": "unknown",
+      "size": 31160,
+      "sha256": "8a65c7596ef2e6938731f5a1058e7e40145b6d97967cc649231a076b9a608d78",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "vcruntime140.dll",
+      "sensitivity": "unknown",
+      "size": 178616,
+      "sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "vcruntime140_1.dll",
+      "sensitivity": "unknown",
+      "size": 50112,
+      "sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "vcruntime140_threads.dll",
+      "sensitivity": "unknown",
+      "size": 38840,
+      "sha256": "40f39e8cee5f5a531b4010e18b807e8fe265b908dc58f959ecb7ebc6ea6cb11a",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 167 files (95975835 bytes) with 0 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 165 files using policy asset rules."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean."
+  ]
+}

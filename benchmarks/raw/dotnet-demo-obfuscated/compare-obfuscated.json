@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:02:06Z",
+  "left_label": "dotnet-protected",
+  "right_label": "dotnet-obfuscated",
+  "left_files": 4,
+  "right_files": 4,
+  "left_bytes": 175462,
+  "right_bytes": 177510,
+  "bytes_delta": 2048,
+  "left_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "right_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "removed_files": [],
+  "added_files": [],
+  "changed_files": [
+    "Nrea.Demo.dll"
+  ],
+  "findings_resolved": 0,
+  "findings_remaining": 0,
+  "notes": [
+    "Comparison is based on file hashes and policy scan results; it does not prove functional equivalence. Run functional tests separately."
+  ]
+}

@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 151,
-    "tokens_in": 412670,
-    "tokens_out": 226826,
+    "assistant_messages": 402,
+    "tokens_in": 1045269,
+    "tokens_out": 527436,
     "files_changed": 0
   },
   {
@@ -153,6 +153,409 @@
     "assistant_messages": 15,
     "tokens_in": 68601,
     "tokens_out": 27858,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c12ffeU5OQmokbfluSld",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Memory measurement in benchmark",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 27,
+    "tokens_in": 71845,
+    "tokens_out": 17918,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c13ffermFH1apDT7Bx35",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Dashboard LLM benchmark section",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 16,
+    "tokens_in": 65056,
+    "tokens_out": 23421,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c0fffe3mVX80kBh3FMS2",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Core fuzz-like robustness tests",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 22,
+    "tokens_in": 156962,
+    "tokens_out": 51432,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c02ffeNjBXZ6CVA2WeYC",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Install scripts and dogfood workflow",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 128112,
+    "tokens_out": 53746,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c03ffe6aON1YMpFhxgiZ",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Unity 6000.6 second version test",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 22,
+    "tokens_in": 73293,
+    "tokens_out": 25129,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80bb4c00ffe9wnTz3N5tU7itT",
+    "created_utc": "2026-12-16 14:32",
+    "title": "Human benchmark harness",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 25,
+    "tokens_in": 95830,
+    "tokens_out": 57256,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80b5754effegN0nQOO2ZCDHbU",
+    "created_utc": "2026-12-16 14:38",
+    "title": "autopilot smoke test",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 1,
+    "tokens_in": 2437,
+    "tokens_out": 3,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80b2fce2ffepaWzvn1cho0G3t",
+    "created_utc": "2026-12-16 14:41",
+    "title": "autopilot core #1",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 4,
+    "tokens_in": 10905,
+    "tokens_out": 723,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80a771f6ffdnLL2JYKMMVMsKD",
+    "created_utc": "2026-12-16 14:53",
+    "title": "Unity hardened build verification",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 30,
+    "tokens_in": 151783,
+    "tokens_out": 64484,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80a771f5ffe4jM1K0EfNAAyet",
+    "created_utc": "2026-12-16 14:53",
+    "title": "Native hardening demo and evidence",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 30,
+    "tokens_in": 126729,
+    "tokens_out": 35975,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80a771f3ffeW2Q6SEZv20plpm",
+    "created_utc": "2026-12-16 14:53",
+    "title": "AI Shield functional reconstruction tasks",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 18,
+    "tokens_in": 82199,
+    "tokens_out": 31308,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80a771ecffeQHPn4z87JNrFjE",
+    "created_utc": "2026-12-16 14:53",
+    "title": "Protection audit and research docs",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 318791,
+    "tokens_out": 37241,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d80a771d0ffeIPGkflSMFV9XEm",
+    "created_utc": "2026-12-16 14:53",
+    "title": "Independent security review round 2",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 21,
+    "tokens_in": 150163,
+    "tokens_out": 38258,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8097e296ffdhdtV1ZvPjMbLcy",
+    "created_utc": "2026-12-16 15:10",
+    "title": ".NET deployment hardening variants",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 24,
+    "tokens_in": 112079,
+    "tokens_out": 35466,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8097e295ffek1Jx4iIV0tQPAy",
+    "created_utc": "2026-12-16 15:10",
+    "title": ".NET decompile reconstruction benchmark prep",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 32,
+    "tokens_in": 123669,
+    "tokens_out": 59299,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8097e293fferAfzDplwPcypLp",
+    "created_utc": "2026-12-16 15:10",
+    "title": "Stronger JS obfuscation experiments",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 96564,
+    "tokens_out": 17772,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8097e28bffeGMeo2f6zuw30JL",
+    "created_utc": "2026-12-16 15:10",
+    "title": "Security review round 3",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 36,
+    "tokens_in": 281844,
+    "tokens_out": 61588,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8097e28cffeGHHTtCMXsa6MJM",
+    "created_utc": "2026-12-16 15:10",
+    "title": "Server-side isolation reference demo",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 21,
+    "tokens_in": 88164,
+    "tokens_out": 57429,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d8097e28affe0YBkH9uBYjspQI",
+    "created_utc": "2026-12-16 15:10",
+    "title": "Extra harden regression tests",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 18,
+    "tokens_in": 172669,
+    "tokens_out": 30494,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d808fe155ffePxnpE5VVmI9Lfv",
+    "created_utc": "2026-12-16 15:19",
+    "title": "Java fixture and JAR auditing",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 59,
+    "tokens_in": 188186,
+    "tokens_out": 59891,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d808fe153ffegJcGPoA3WWjNID",
+    "created_utc": "2026-12-16 15:19",
+    "title": "Electron ASAR fixture and scanner",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 38,
+    "tokens_in": 200386,
+    "tokens_out": 71044,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d808fe156ffdLYM7g7eSWPuRwU",
+    "created_utc": "2026-12-16 15:19",
+    "title": "Unity IL2CPP feasibility and verification",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 29,
+    "tokens_in": 145681,
+    "tokens_out": 56691,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d808fe140ffeidCfKq7CmkvmND",
+    "created_utc": "2026-12-16 15:19",
+    "title": "Signed asset distribution metadata",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 57,
+    "tokens_in": 185966,
+    "tokens_out": 76651,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d808fe146ffeZ84Kb0RZ0WuRjj",
+    "created_utc": "2026-12-16 15:19",
+    "title": "Security review round 4",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 49,
+    "tokens_in": 380829,
+    "tokens_out": 80898,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d808fe144ffebb0KZCTf6UJ20T",
+    "created_utc": "2026-12-16 15:19",
+    "title": "Larger JS reconstruction benchmark fixture",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 105956,
+    "tokens_out": 47832,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d807e1eb3ffep9tXZXMmmBkxjZ",
+    "created_utc": "2026-12-16 15:39",
+    "title": "Java hardened build evidence",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 106570,
+    "tokens_out": 44668,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d807e1eb2ffessexuaJ60H57wP",
+    "created_utc": "2026-12-16 15:39",
+    "title": "WebAssembly protection benchmark",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 40,
+    "tokens_in": 142289,
+    "tokens_out": 40052,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d807e1eafffeAIy2rPklxdNANo",
+    "created_utc": "2026-12-16 15:39",
+    "title": "Asset encryption-at-rest workflow",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 33,
+    "tokens_in": 115210,
+    "tokens_out": 41491,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d807e1e9dffeTjGwRE7tcs8EkC",
+    "created_utc": "2026-12-16 15:39",
+    "title": "JAR scanner hardening and tests",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 40,
+    "tokens_in": 253721,
+    "tokens_out": 44371,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d807e1e9effeku4TB3dFLbcd5S",
+    "created_utc": "2026-12-16 15:39",
+    "title": "Security review round 5",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 59,
+    "tokens_in": 385474,
+    "tokens_out": 79639,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d807e1e9affe5pFJcxi8J4I2uq",
+    "created_utc": "2026-12-16 15:39",
+    "title": "Extra tests for electron/server/prep",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 17,
+    "tokens_in": 109929,
+    "tokens_out": 36786,
     "files_changed": 0
   }
 ]

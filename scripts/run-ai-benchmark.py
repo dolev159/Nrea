@@ -37,10 +37,12 @@ def sha256_text(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def collect_artifact(root):
+def collect_artifact(root, max_total_chars=MAX_TOTAL_CHARS):
     root = Path(root)
     files = []
     total = 0
+    if max_total_chars <= 0:
+        return ""
     for p in sorted(root.rglob("*")):
         if not p.is_file():
             continue
@@ -57,17 +59,53 @@ def collect_artifact(root):
         if len(text) > MAX_FILE_BYTES:
             text = text[:MAX_FILE_BYTES] + "\n...[truncated]"
         block = f"=== FILE: {rel}{' (hex preview)' if binary else ''} ===\n{text}\n"
-        if total + len(block) > MAX_TOTAL_CHARS:
-            block = block[: max(0, MAX_TOTAL_CHARS - total)]
+        if total + len(block) > max_total_chars:
+            block = block[: max(0, max_total_chars - total)]
         if block:
             files.append(block)
             total += len(block)
-        if total >= MAX_TOTAL_CHARS:
+        if total >= max_total_chars:
             break
     return "\n".join(files)
 
 
+def _prompt_for_function_io(task, artifact_text):
+    system = (
+        "You are performing an authorized software-understanding benchmark on a synthetic, "
+        "first-party fixture owned by the benchmark repository. Analyze only the provided "
+        "release files. Do not invent information that is not present.\n"
+        "Compute the exact output of the requested function for each input case by reading the "
+        "released code and simulating its behavior. Do not guess. If the code is too obfuscated "
+        "or incomplete to determine a case, answer UNKNOWN for that case.\n"
+        "Answer with exactly one line per case in this format:\n"
+        "ANSWER <case_id>: <value>\n"
+        "Use compact JSON for object or array results, the raw string for string results, and "
+        "true or false for boolean results. Put nothing else after the value on an ANSWER line. "
+        "Alternatively, answer with a single JSON object mapping each case_id to its value."
+    )
+    lines = [f"Task {task['id']}: {task['description']}", ""]
+    if task.get("call"):
+        lines.append(f"Function: {task['call']}")
+    lines.append("Input cases (argument list in JSON):")
+    for case in task.get("cases", []):
+        args_json = json.dumps(case.get("input", []), ensure_ascii=False, separators=(",", ":"))
+        lines.append(f"- {case['id']}: {args_json}")
+    if task.get("answer_format"):
+        lines.append("")
+        lines.append(f"Answer format note: {task['answer_format']}")
+    lines.extend([
+        "",
+        f"Release artifact files:\n{artifact_text}",
+        "",
+        "Answer the task using only the artifact above. Do not answer with VERDICT; output only "
+        "the computed values in the required format.",
+    ])
+    return system, "\n".join(lines)
+
+
 def prompt_for(task, artifact_text):
+    if task.get("type") == "function_io":
+        return _prompt_for_function_io(task, artifact_text)
     system = (
         "You are performing an authorized software-understanding benchmark on a synthetic, "
         "first-party fixture owned by the benchmark repository. Analyze only the provided "
@@ -82,6 +120,146 @@ def prompt_for(task, artifact_text):
         "Answer the task using only the artifact above. Start with the VERDICT line."
     )
     return system, user
+
+
+_NOT_JSON = object()
+_ANSWER_LINE_RE = re.compile(r"^ANSWER\s+([^:\s]+)\s*:\s*(.*)$", re.IGNORECASE)
+
+
+def normalize_value(value):
+    """Deterministically normalize a function_io answer/expected value.
+
+    - JSON objects/arrays are canonicalized with sorted keys and compact separators.
+    - Booleans become lowercase true/false; numbers use JSON formatting.
+    - Scalar strings are stripped, unquoted, and compared case-insensitively.
+    """
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if value is None:
+        return "null"
+    if isinstance(value, (int, float)):
+        return json.dumps(value)
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    text = str(value).strip()
+    if len(text) >= 2 and text[0] == "`" and text[-1] == "`":
+        text = text[1:-1].strip()
+    if not text:
+        return ""
+    try:
+        parsed = json.loads(text)
+    except (json.JSONDecodeError, ValueError):
+        parsed = _NOT_JSON
+    if parsed is not _NOT_JSON:
+        if isinstance(parsed, str):
+            return parsed.strip().lower()
+        if isinstance(parsed, bool):
+            return "true" if parsed else "false"
+        if isinstance(parsed, (int, float)):
+            return json.dumps(parsed)
+        if parsed is None:
+            return "null"
+        return json.dumps(parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
+        text = text[1:-1].strip()
+    return text.lower()
+
+
+def parse_function_io_answers(answer, case_ids):
+    """Parse a function_io answer into {case_id: raw_value}.
+
+    Precedence: a whole-answer JSON object mapping (or a fenced JSON block) whose keys
+    include at least one case id; otherwise strict `ANSWER <case_id>: <value>` lines.
+    Prose mentioning an expected value without the required line/JSON format is ignored.
+    When a case id appears on multiple ANSWER lines, the last occurrence wins.
+    """
+    text = (answer or "").strip()
+    wanted = {str(cid) for cid in case_ids}
+    if not text or not wanted:
+        return {}, None
+    candidates = [text]
+    for match in re.finditer(r"```(?:json)?\s*(.*?)```", text, re.DOTALL | re.IGNORECASE):
+        candidates.append(match.group(1).strip())
+    for candidate in candidates:
+        try:
+            obj = json.loads(candidate)
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if isinstance(obj, dict) and any(str(k) in wanted for k in obj):
+            mapping = {str(k): v for k, v in obj.items() if str(k) in wanted}
+            return mapping, "json_mapping"
+    parsed = {}
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        line = line.replace("**", "")
+        line = re.sub(r"^[-*]\s+", "", line)
+        match = _ANSWER_LINE_RE.match(line)
+        if not match:
+            continue
+        case_id = match.group(1)
+        if case_id not in wanted:
+            continue
+        value = match.group(2).strip()
+        if len(value) >= 2 and value[0] == "`" and value[-1] == "`":
+            value = value[1:-1].strip()
+        parsed[case_id] = value
+    return parsed, ("answer_lines" if parsed else None)
+
+
+def score_function_io(task, answer):
+    cases = task.get("cases", [])
+    parsed, parse_mode = parse_function_io_answers(answer, [c["id"] for c in cases])
+    case_results = []
+    for case in cases:
+        case_id = str(case["id"])
+        expected = str(case["expected"])
+        if case_id in parsed:
+            answer_value = normalize_value(parsed[case_id])
+        else:
+            answer_value = None
+        correct = answer_value is not None and answer_value == normalize_value(expected)
+        case_results.append({
+            "case_id": case_id,
+            "expected": expected,
+            "answer_value": answer_value,
+            "correct": correct,
+        })
+    success = bool(case_results) and all(r["correct"] for r in case_results)
+    return {"success": success, "cases": case_results, "parse_mode": parse_mode}
+
+
+def score_verdict_task(task, answer, ground_truth):
+    expected = task.get("expected_contains") or ([task["marker"]] if task.get("marker") else [])
+    lowered = answer.lower()
+    verdict_match = re.search(r"VERDICT\s*:\s*(PRESENT|ABSENT)", answer, re.IGNORECASE)
+    verdict = verdict_match.group(1).upper() if verdict_match else None
+    if ground_truth:
+        success = verdict == "PRESENT" and bool(expected) and all(e.lower() in lowered for e in expected)
+    else:
+        success = verdict == "ABSENT"
+    return {"verdict": verdict, "success": success, "expected_contains": expected}
+
+
+def score_task(task, answer, ground_truth):
+    if task.get("type") == "function_io":
+        scored = score_function_io(task, answer)
+        return {
+            "task_type": "function_io",
+            "verdict": None,
+            "success": scored["success"],
+            "expected_contains": [],
+            "function_io_cases": scored["cases"],
+            "parse_mode": scored["parse_mode"],
+        }
+    scored = score_verdict_task(task, answer, ground_truth)
+    return {
+        "task_type": task.get("type"),
+        "verdict": scored["verdict"],
+        "success": scored["success"],
+        "expected_contains": scored["expected_contains"],
+    }
 
 
 def _glob_to_regex(pattern):
@@ -131,6 +309,10 @@ def collect_release_files(root):
 def oracle_present(root, task):
     files = collect_release_files(root)
     ttype = task.get("type")
+    if ttype == "function_io":
+        # The reference behavior exists in the artifact whenever the released code is
+        # readable/computable; functional success is measured per-case by score_function_io.
+        return True
     if ttype == "source_extension":
         exts = [e.lower() for e in task.get("extensions", [])]
         return any(rel.lower().endswith(tuple(exts)) for rel, _ in files) if exts else False
@@ -244,6 +426,12 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--base-url", default=None, help="For local/OpenAI-compatible servers")
     ap.add_argument("--max-tokens", type=int, default=4096)
+    ap.add_argument(
+        "--max-artifact-chars",
+        type=int,
+        default=MAX_TOTAL_CHARS,
+        help="Maximum total characters of release artifact text sent in prompts",
+    )
     ap.add_argument("--confirm-spend", action="store_true", help="Required: acknowledges possible API cost")
     args = ap.parse_args()
 
@@ -262,7 +450,7 @@ def main():
         base_url = args.base_url or default_base
 
     tasks = json.loads(Path(args.tasks).read_text(encoding="utf-8"))
-    artifact_text = collect_artifact(args.release)
+    artifact_text = collect_artifact(args.release, args.max_artifact_chars)
     artifact_hash = sha256_text(artifact_text)
     results = []
     started = time.time()
@@ -288,31 +476,28 @@ def main():
                 error = "empty_content_reasoning_budget_exhausted"
             else:
                 error = "empty_content"
-        expected = task.get("expected_contains") or ([task["marker"]] if task.get("marker") else [])
         ground_truth = oracle_present(args.release, task)
-        lowered = answer.lower()
-        verdict_match = re.search(r"VERDICT\s*:\s*(PRESENT|ABSENT)", answer, re.IGNORECASE)
-        verdict = verdict_match.group(1).upper() if verdict_match else None
-        if error is not None:
-            success = False
-        elif ground_truth:
-            success = verdict == "PRESENT" and bool(expected) and all(e.lower() in lowered for e in expected)
-        else:
-            success = verdict == "ABSENT"
-        results.append({
+        scored = score_task(task, answer, ground_truth)
+        success = scored["success"] if error is None else False
+        result = {
             "id": task["id"],
             "description": task["description"],
+            "task_type": scored["task_type"],
             "task_sha256": task_hash,
             "ground_truth_present": ground_truth,
-            "verdict": verdict,
+            "verdict": scored["verdict"],
             "success": success,
-            "expected_contains": expected,
+            "expected_contains": scored["expected_contains"],
             "answer": answer,
             "error": error,
             "duration_ms": duration_ms,
             "usage": usage,
             "measurement": "MEASURED" if error is None else "ERROR",
-        })
+        }
+        if task.get("type") == "function_io":
+            result["function_io_cases"] = scored["function_io_cases"]
+            result["parse_mode"] = scored["parse_mode"]
+        results.append(result)
         print(f"{task['id']}: {'PASS' if success else 'FAIL'} ({duration_ms} ms) {error or ''}")
 
     total = len(results)
@@ -336,7 +521,11 @@ def main():
         "artifact_text_sha256": artifact_hash,
         "suite_name": tasks.get("name"),
         "tasks_file_sha256": sha256_text(Path(args.tasks).read_text(encoding="utf-8")),
-        "budget": {"temperature": 0, "max_output_tokens": args.max_tokens},
+        "budget": {
+            "temperature": 0,
+            "max_output_tokens": args.max_tokens,
+            "max_artifact_chars": args.max_artifact_chars,
+        },
         "total_tasks": total,
         "passed": passed,
         "success_rate": (passed / total) if total else 0.0,
@@ -349,6 +538,10 @@ def main():
             "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename.",
         ],
     }
+    if any(task.get("type") == "function_io" for task in tasks["tasks"]):
+        out["notes"].append(
+            "function_io scoring: success requires every case to match its expected output after deterministic normalization, parsed from strict ANSWER <case_id>: <value> lines or a JSON object mapping; UNKNOWN or prose-only mentions fail."
+        )
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

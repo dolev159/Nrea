@@ -11,9 +11,39 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 const TEXT_EXTENSIONS: &[&str] = &[
-    ".txt", ".md", ".json", ".xml", ".config", ".cs", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
-    ".rs", ".c", ".h", ".cpp", ".py", ".java", ".kt", ".html", ".css", ".yml", ".yaml", ".toml",
-    ".ini", ".env", ".ps1", ".sh", ".bat", ".rules", ".dat", ".map",
+    ".txt",
+    ".md",
+    ".json",
+    ".xml",
+    ".config",
+    ".cs",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".rs",
+    ".c",
+    ".h",
+    ".cpp",
+    ".py",
+    ".java",
+    ".kt",
+    ".html",
+    ".css",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".ini",
+    ".env",
+    ".properties",
+    ".ps1",
+    ".sh",
+    ".bat",
+    ".rules",
+    ".dat",
+    ".map",
 ];
 
 pub fn is_text_like(path: &str) -> bool {
@@ -25,13 +55,8 @@ pub fn is_text_like(path: &str) -> bool {
 }
 
 fn redact(s: &str) -> String {
-    let chars: Vec<char> = s.chars().collect();
-    if chars.len() <= 6 {
-        "***".to_string()
-    } else {
-        let head: String = chars.iter().take(3).collect();
-        format!("{head}…[redacted {} chars]", chars.len())
-    }
+    let len = s.chars().count();
+    format!("[redacted {len} chars]")
 }
 
 struct SecretRule {
@@ -114,6 +139,12 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
 
     let secrets = secret_rules();
     let mut manifest_present = false;
+    let mut jars_scanned = 0usize;
+    let mut jar_failures = 0usize;
+    let mut jar_entries = 0usize;
+    let mut jar_class_files = 0usize;
+    let mut jar_truncated = false;
+    let mut jar_incomplete = false;
 
     for file in &walked.files {
         let rel = &file.rel;
@@ -261,8 +292,12 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             }
         }
 
-        // Development configurations.
-        if any_glob(&policy.scan.dev_config_globs, rel) || lower.ends_with(".env") {
+        // Development configurations (generic policy globs plus Java/Spring-style
+        // dev config names such as application-dev.properties or config/dev.properties).
+        if any_glob(&policy.scan.dev_config_globs, rel)
+            || lower.ends_with(".env")
+            || crate::jar::is_java_dev_config(rel)
+        {
             findings.push(Finding {
                 id: format!("NREA-CFG-001:{rel}"),
                 rule_id: "NREA-CFG-001".into(),
@@ -368,6 +403,29 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
                 }
             }
         }
+
+        // Java archive auditing (read-only, bounded). JAR/WAR files are binary
+        // assets, so they are not treated as text or source files; findings are
+        // emitted for exposed entries and class debug attributes inside them.
+        if crate::jar::is_java_archive(rel) {
+            match crate::jar::scan_jar_file(rel, &file.abs, policy) {
+                Ok(audit) => {
+                    jars_scanned += 1;
+                    jar_entries += audit.entries;
+                    jar_class_files += audit.class_files;
+                    jar_truncated = jar_truncated || audit.truncated;
+                    jar_incomplete = jar_incomplete || audit.incomplete;
+                    for note in audit.notes {
+                        notes.push(format!("Java archive '{rel}': {note}"));
+                    }
+                    findings.extend(audit.findings);
+                }
+                Err(e) => {
+                    jar_failures += 1;
+                    notes.push(format!("Java archive '{rel}' could not be inspected: {e}"));
+                }
+            }
+        }
     }
 
     if policy.scan.check_manifest && !manifest_present {
@@ -432,6 +490,19 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             detail: format!("Classified {} files using policy asset rules.", assets.len()),
         },
         CapabilityStatus {
+            id: "jar-auditing".into(),
+            name: "Java archive (JAR/WAR) auditing".into(),
+            status: "supported".into(),
+            detail: if jars_scanned == 0 && jar_failures == 0 {
+                "No .jar/.war archives present; entry-level Java archive inspection did not run for this release.".into()
+            } else {
+                format!(
+                    "Audited {} Java archive(s) ({} entries, {} class files; {} archive(s) could not be opened). Archives are reported, not rewritten.",
+                    jars_scanned, jar_entries, jar_class_files, jar_failures
+                )
+            },
+        },
+        CapabilityStatus {
             id: "binary-rewriting".into(),
             name: "Native binary rewriting / virtualization".into(),
             status: "unsupported".into(),
@@ -445,11 +516,47 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
         "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.".into(),
         "Keep secrets and authoritative business decisions on a server you control.".into(),
         "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.".into(),
+        format!(
+            "Java archive (.jar/.war) auditing is read-only and bounded (max {} MiB archive file, {} entries, {} MiB per entry, {} MiB total inspected, max {}:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+            crate::jar::MAX_ARCHIVE_BYTES / (1024 * 1024),
+            crate::jar::MAX_JAR_ENTRIES,
+            crate::jar::MAX_ENTRY_UNCOMPRESSED_BYTES / (1024 * 1024),
+            crate::jar::MAX_TOTAL_INSPECTED_BYTES / (1024 * 1024),
+            crate::jar::MAX_ENTRY_COMPRESSION_RATIO
+        ),
     ];
     if walked.truncated {
         limitations.push("Scan was truncated by policy limits; results are incomplete.".into());
         notes.push(
             "Scan hit configured depth/file/byte limits; increase limits only for trusted inputs."
+                .into(),
+        );
+    }
+    if jar_truncated {
+        limitations.push(
+            "Java archive inspection hit entry, byte, or compression-ratio bounds; archive findings may be incomplete."
+                .into(),
+        );
+        notes.push(
+            "Java archive inspection was truncated by the built-in entry/byte/ratio limits.".into(),
+        );
+    }
+    if jar_failures > 0 {
+        limitations.push(format!(
+            "{jar_failures} Java archive(s) could not be inspected (unreadable, corrupt, empty, or larger than the {} MiB archive size limit); findings for those archives are not claimed and results are incomplete.",
+            crate::jar::MAX_ARCHIVE_BYTES / (1024 * 1024)
+        ));
+        notes.push(format!(
+            "{jar_failures} Java archive(s) could not be inspected; see completeness.notes for per-archive reasons."
+        ));
+    }
+    if jar_incomplete {
+        limitations.push(
+            "Java archive inspection skipped unreadable, duplicate, encrypted, or unsupported entries; archive findings may be incomplete."
+                .into(),
+        );
+        notes.push(
+            "Java archive inspection was incomplete because one or more archive entries could not be fully inspected."
                 .into(),
         );
     }
@@ -460,7 +567,7 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
         ));
     }
 
-    let complete = !walked.truncated;
+    let complete = !walked.truncated && !jar_truncated && !jar_incomplete && jar_failures == 0;
     let report = ScanReport {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: ToolInfo {

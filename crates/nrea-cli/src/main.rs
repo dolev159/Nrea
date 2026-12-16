@@ -1,14 +1,22 @@
 use clap::{Parser, Subcommand};
+use nrea_assets::{
+    build_asset_manifest, canonical_asset_manifest_bytes, decrypt_file, encrypt_file,
+    generate_asset_key, load_asset_key, save_asset_key, sign_asset_manifest, verify_asset_manifest,
+    write_asset_manifest_to, write_asset_signature_to, ASSET_MANIFEST_FILE, ASSET_SIGNATURE_FILE,
+};
 use nrea_benchmark::{
     ai_benchmark, ai_scan, benchmark_artifact, compare_directories, split_command,
 };
-use nrea_core::fsutil::{path_label, sha256_file, utc_now, walk, write_atomic, WalkOptions};
+use nrea_core::fsutil::{
+    path_label, sha256_bytes, sha256_file, utc_now, walk, write_atomic, WalkOptions,
+};
 use nrea_core::model::{
     BenchmarkResult, CompareReport, DoctorReport, ProtectReport, ScanReport, Severity, ToolCheck,
     ToolInfo, VerificationReport,
 };
 use nrea_core::policy::{Policy, Profile};
 use nrea_core::{POLICY_FILE, REPORT_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
+use nrea_harden::{harden_release, HardenOptions};
 use nrea_integrity::{
     create_statement, generate_keypair, load_public_key, load_signing_key, save_private_key,
     save_public_key, sign_statement, verify_directory, verify_provenance, write_provenance,
@@ -20,6 +28,7 @@ use nrea_scan::scan_directory;
 use nrea_scan::tools::{find_tool, tool_version};
 use serde_json::json;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -104,6 +113,39 @@ enum Commands {
         html: Option<PathBuf>,
         #[arg(long)]
         sarif: Option<PathBuf>,
+    },
+    /// Transform actual executable code in a staged copy (JS minify/obfuscate, .NET obfuscate)
+    Harden {
+        dir: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        /// Adapter: js-terser | js-obfuscator | dotnet-obfuscar
+        #[arg(long)]
+        adapter: String,
+        /// Relative target file inside the release (repeatable, e.g. app.js or Nrea.Demo.dll)
+        #[arg(long = "target")]
+        targets: Vec<String>,
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        /// Directory containing the adapter tool/wrapper scripts (or env NREA_JS_HARDENING_DIR / NREA_OBFUSCAR)
+        #[arg(long)]
+        tool_dir: Option<PathBuf>,
+        /// Private directory for tool mapping files (never inside public output)
+        #[arg(long)]
+        mapping_dir: Option<PathBuf>,
+        #[arg(long)]
+        sign_key: Option<PathBuf>,
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Build and verify signed asset distribution manifests
+    Assets {
+        #[command(subcommand)]
+        command: AssetsCommands,
     },
     /// Create and sign an in-toto Statement v1 / SLSA-style provenance attestation for a prepared release
     Attest {
@@ -190,11 +232,86 @@ enum Commands {
         benchmark: Option<PathBuf>,
         #[arg(long)]
         ai: Option<PathBuf>,
+        /// Directory containing llm-baseline.json and llm-protected.json (each loaded if present)
+        #[arg(long)]
+        llm_dir: Option<PathBuf>,
+        /// Path to an LLM baseline benchmark JSON (overrides --llm-dir baseline)
+        #[arg(long)]
+        llm_baseline: Option<PathBuf>,
+        /// Path to an LLM protected benchmark JSON (overrides --llm-dir protected)
+        #[arg(long)]
+        llm_protected: Option<PathBuf>,
     },
     /// NREA AI Shield: AI-oriented exposure assessment and reconstruction benchmarks
     Ai {
         #[command(subcommand)]
         command: AiCommands,
+    },
+}
+
+#[derive(Subcommand)]
+enum AssetsCommands {
+    /// Build a deterministic asset distribution manifest (optionally signed)
+    Manifest {
+        dir: PathBuf,
+        #[arg(long, default_value = "standard")]
+        profile: String,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        /// Output manifest path (default: <dir>/nrea-assets.json)
+        #[arg(long)]
+        output: Option<PathBuf>,
+        /// Ed25519 private signing key JSON; writes nrea-assets.sig.json next to the manifest
+        #[arg(long)]
+        sign_key: Option<PathBuf>,
+        /// Write a JSON summary report of the generated manifest
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Verify an asset manifest, its asset hashes/coverage, and optional signature
+    Verify {
+        dir: PathBuf,
+        /// Trusted Ed25519 public key (64-char hex or JSON/hex file)
+        #[arg(long)]
+        public_key: Option<String>,
+        #[arg(long, default_value_t = false)]
+        require_signature: bool,
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
+    /// Generate a random AES-256-GCM key for encrypting private assets at rest
+    Keygen {
+        /// Output path for the asset encryption key JSON (must not exist; use a .key suffix)
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Encrypt a private asset at rest with AES-256-GCM (never overwrites output)
+    Encrypt {
+        /// Input asset file to encrypt
+        input: PathBuf,
+        /// Output encrypted asset envelope JSON (must not exist)
+        #[arg(long)]
+        output: PathBuf,
+        /// Asset encryption key JSON (from `nrea assets keygen`; keep secret)
+        #[arg(long)]
+        key_file: PathBuf,
+        /// Optional associated data (UTF-8) authenticated with the ciphertext
+        #[arg(long)]
+        aad: Option<String>,
+    },
+    /// Decrypt an asset encrypted by `nrea assets encrypt` (never overwrites output)
+    Decrypt {
+        /// Input encrypted asset envelope JSON
+        input: PathBuf,
+        /// Output decrypted asset file (must not exist)
+        #[arg(long)]
+        output: PathBuf,
+        /// Asset encryption key JSON (from `nrea assets keygen`; keep secret)
+        #[arg(long)]
+        key_file: PathBuf,
+        /// Associated data (UTF-8) that must match the value used at encryption
+        #[arg(long)]
+        aad: Option<String>,
     },
 }
 
@@ -287,7 +404,19 @@ fn print_json<T: serde::Serialize>(value: &T) -> Result<(), String> {
 }
 
 fn load_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
-    let text = fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    const MAX_JSON_INPUT_BYTES: u64 = 64 * 1024 * 1024;
+    let file = fs::File::open(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let mut bytes = Vec::new();
+    file.take(MAX_JSON_INPUT_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("read {}: {e}", path.display()))?;
+    if bytes.len() as u64 > MAX_JSON_INPUT_BYTES {
+        return Err(format!(
+            "JSON input exceeds size limit ({MAX_JSON_INPUT_BYTES} bytes): {}",
+            path.display()
+        ));
+    }
+    let text = String::from_utf8_lossy(&bytes);
     serde_json::from_str(&text).map_err(|e| format!("parse {}: {e}", path.display()))
 }
 
@@ -437,6 +566,74 @@ fn cmd_protect(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn cmd_harden(
+    dir: &Path,
+    output: &Path,
+    adapter: &str,
+    targets: &[String],
+    dry_run: bool,
+    profile: &str,
+    policy_path: &Option<PathBuf>,
+    tool_dir: &Option<PathBuf>,
+    mapping_dir: &Option<PathBuf>,
+    sign_key: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path)?;
+    let opts = HardenOptions {
+        output: output.to_path_buf(),
+        adapter: adapter.to_string(),
+        targets: targets.to_vec(),
+        dry_run,
+        tool_dir: tool_dir.clone(),
+        mapping_dir: mapping_dir.clone(),
+        sign_key: sign_key.clone(),
+    };
+    let outcome = harden_release(dir, &policy, &opts)?;
+    if let Some(p) = json_out {
+        write_json(p, &outcome.report)?;
+    }
+    let r = &outcome.report;
+    if dry_run {
+        println!(
+            "harden dry-run: adapter '{}' via {} would transform {} target(s) in '{}' -> '{}' (zero output/mapping writes)",
+            r.adapter,
+            r.tool_command,
+            r.targets.len(),
+            r.source_label,
+            r.output_label
+        );
+        return Ok(EXIT_OK);
+    }
+    println!(
+        "hardened '{}' -> '{}' with adapter '{}' ({}): {} file(s), {} -> {} bytes",
+        r.source_label,
+        r.output_label,
+        r.adapter,
+        r.adapter_version.as_deref().unwrap_or("version unknown"),
+        r.artifact_files,
+        r.artifact_bytes_before,
+        r.artifact_bytes_after
+    );
+    for c in &r.changes {
+        println!(
+            "  {} {}: {} -> {} bytes ({})",
+            c.status, c.path, c.before_size, c.after_size, c.detail
+        );
+    }
+    println!(
+        "manifest written: {}, signed: {}, mapping archive: {}",
+        r.manifest_written,
+        r.manifest_signed,
+        r.mapping_archive.as_deref().unwrap_or("none")
+    );
+    for n in &r.notes {
+        println!("  note: {n}");
+    }
+    Ok(EXIT_OK)
+}
+
 fn cmd_attest(
     dir: &Path,
     sign_key: &Path,
@@ -479,6 +676,225 @@ fn cmd_attest(
         envelope.public_key
     );
     Ok(EXIT_OK)
+}
+
+fn cmd_assets_manifest(
+    dir: &Path,
+    profile: &str,
+    policy_path: &Option<PathBuf>,
+    output: &Option<PathBuf>,
+    sign_key: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path)?;
+    // Validate/load signing key before writing any manifest side effects.
+    let signing_key = match sign_key {
+        Some(key_path) => {
+            if !key_path.is_file() {
+                return Err(format!("signing key not found: {}", key_path.display()));
+            }
+            Some(load_signing_key(key_path)?)
+        }
+        None => None,
+    };
+    let manifest = build_asset_manifest(dir, &policy, &policy.protect.metadata_prefix)?;
+    let manifest_path = output
+        .clone()
+        .unwrap_or_else(|| dir.join(ASSET_MANIFEST_FILE));
+    let sig_dir = manifest_path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let sig_path = sig_dir.join(ASSET_SIGNATURE_FILE);
+    write_asset_manifest_to(&manifest_path, &manifest)?;
+    let signed = if let Some(key) = signing_key {
+        let envelope = sign_asset_manifest(&manifest, &key)?;
+        write_asset_signature_to(&sig_path, &envelope)?;
+        true
+    } else {
+        // Remove a stale signature when regenerating an unsigned manifest.
+        if sig_path.exists() {
+            fs::remove_file(&sig_path)
+                .map_err(|e| format!("remove stale signature {}: {e}", sig_path.display()))?;
+        }
+        false
+    };
+    let mut public_assets = 0usize;
+    let mut authenticated_assets = 0usize;
+    let mut private_assets = 0usize;
+    for asset in &manifest.assets {
+        match asset.distribution.as_str() {
+            "public" => public_assets += 1,
+            "authenticated" => authenticated_assets += 1,
+            "private" => private_assets += 1,
+            _ => {}
+        }
+    }
+    if let Some(p) = json_out {
+        let canonical = canonical_asset_manifest_bytes(&manifest)?;
+        let manifest_sha256 = sha256_bytes(&canonical);
+        let report = json!({
+            "schema_version": "1.0",
+            "tool": { "name": TOOL_NAME, "version": TOOL_VERSION },
+            "artifact_label": &manifest.artifact_label,
+            "generated_utc": &manifest.generated_utc,
+            "asset_count": manifest.asset_count,
+            "total_bytes": manifest.total_bytes,
+            "public_assets": public_assets,
+            "authenticated_assets": authenticated_assets,
+            "private_assets": private_assets,
+            "manifest_sha256": manifest_sha256,
+            "signed": signed,
+            "signature_present": signed,
+        });
+        write_json(p, &report)?;
+    }
+    println!(
+        "asset manifest '{}': {} assets ({} bytes) -> {} (public: {}, authenticated: {}, private: {})",
+        manifest.artifact_label,
+        manifest.asset_count,
+        manifest.total_bytes,
+        manifest_path.display(),
+        public_assets,
+        authenticated_assets,
+        private_assets
+    );
+    if signed {
+        println!("signature: signed -> {}", sig_path.display());
+    } else {
+        println!("signature: unsigned (pass --sign-key to sign)");
+    }
+    Ok(EXIT_OK)
+}
+
+fn cmd_assets_verify(
+    dir: &Path,
+    public_key: &Option<String>,
+    require_signature: bool,
+    json_out: &Option<PathBuf>,
+) -> Result<u8, String> {
+    let mut key_error: Option<String> = None;
+    let trusted = match public_key {
+        Some(spec) => match load_public_key(spec) {
+            Ok(key) => Some(key),
+            Err(e) => {
+                key_error = Some(e);
+                None
+            }
+        },
+        None => None,
+    };
+    let mut report = verify_asset_manifest(dir, trusted.as_ref(), require_signature)?;
+    if let Some(e) = key_error {
+        report.valid = false;
+        report.signature_trusted = Some(false);
+        report
+            .notes
+            .retain(|n| !n.contains("no trusted --public-key was supplied"));
+        report.issues.push(format!(
+            "[signature_invalid] {ASSET_SIGNATURE_FILE}: cannot load trusted public key: {e}"
+        ));
+    }
+    if let Some(p) = json_out {
+        write_json(p, &report)?;
+    }
+    println!(
+        "assets verify '{}': {} (assets {}: public {}, authenticated {}, private {}; signature: {}, trusted: {})",
+        path_label(dir),
+        if report.valid { "OK" } else { "FAILED" },
+        report.asset_count,
+        report.public_assets,
+        report.authenticated_assets,
+        report.private_assets,
+        match report.signature_ok {
+            Some(true) => "valid",
+            Some(false) => "INVALID",
+            None => "none",
+        },
+        match report.signature_trusted {
+            Some(true) => "yes",
+            Some(false) => "no",
+            None => "unknown",
+        }
+    );
+    for n in &report.notes {
+        println!("  note: {n}");
+    }
+    for i in &report.issues {
+        eprintln!("  {i}");
+    }
+    Ok(if report.valid { EXIT_OK } else { EXIT_GATE })
+}
+
+fn cmd_assets_keygen(out: &Path) -> Result<u8, String> {
+    let key = generate_asset_key();
+    save_asset_key(out, &key)?;
+    println!(
+        "wrote asset encryption key {} (KEEP SECRET, never commit or ship; AES-256-GCM)",
+        out.display()
+    );
+    println!(
+        "Keep it server-side or offline with a .key suffix (covered by .gitignore), rotate on exposure, and never ship it in release artifacts."
+    );
+    Ok(EXIT_OK)
+}
+
+fn cmd_assets_encrypt(
+    input: &Path,
+    output: &Path,
+    key_file: &Path,
+    aad: &Option<String>,
+) -> Result<u8, String> {
+    let key = load_asset_key(key_file)?;
+    let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
+    let outcome = encrypt_file(input, output, &key, aad_bytes)?;
+    println!(
+        "encrypted '{}' -> '{}': algorithm {}, plaintext {} bytes, envelope {} bytes, nonce {}, aad_sha256 {}, plaintext_sha256 {}",
+        path_label(input),
+        path_label(output),
+        outcome.algorithm,
+        outcome.plaintext_bytes,
+        outcome.envelope_bytes,
+        outcome.nonce,
+        outcome.aad_sha256,
+        outcome.plaintext_sha256
+    );
+    println!(
+        "note: encryption at rest only; a client that can decrypt the asset can still be observed at runtime."
+    );
+    Ok(EXIT_OK)
+}
+
+fn cmd_assets_decrypt(
+    input: &Path,
+    output: &Path,
+    key_file: &Path,
+    aad: &Option<String>,
+) -> Result<u8, String> {
+    let key = load_asset_key(key_file)?;
+    let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
+    match decrypt_file(input, output, &key, aad_bytes) {
+        Ok(outcome) => {
+            println!(
+                "decrypted '{}' -> '{}': algorithm {}, plaintext {} bytes, plaintext_sha256 {}, aad_sha256 {}",
+                path_label(input),
+                path_label(output),
+                outcome.algorithm,
+                outcome.plaintext_bytes,
+                outcome.plaintext_sha256,
+                outcome.aad_sha256
+            );
+            Ok(EXIT_OK)
+        }
+        Err(e)
+            if e.starts_with("authentication failed")
+                || e.starts_with("invalid encrypted asset") =>
+        {
+            eprintln!("nrea: error: {e}");
+            Ok(EXIT_GATE)
+        }
+        Err(e) => Err(e),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -730,6 +1146,58 @@ fn cmd_sbom(
     Ok(EXIT_OK)
 }
 
+fn resolve_llm_path(
+    dir: &Option<PathBuf>,
+    explicit: &Option<PathBuf>,
+    file_name: &str,
+) -> Result<Option<PathBuf>, String> {
+    if let Some(p) = explicit {
+        if !p.is_file() {
+            return Err(format!("LLM benchmark file not found: {}", p.display()));
+        }
+        return Ok(Some(p.clone()));
+    }
+    if let Some(d) = dir {
+        let candidate = d.join(file_name);
+        if candidate.is_file() {
+            return Ok(Some(candidate));
+        }
+    }
+    Ok(None)
+}
+
+fn load_llm_bundle(
+    llm_dir: &Option<PathBuf>,
+    llm_baseline: &Option<PathBuf>,
+    llm_protected: &Option<PathBuf>,
+) -> Result<Option<serde_json::Value>, String> {
+    if let Some(d) = llm_dir {
+        if !d.is_dir() {
+            return Err(format!(
+                "LLM benchmark directory not found: {}",
+                d.display()
+            ));
+        }
+    }
+    let baseline_path = resolve_llm_path(llm_dir, llm_baseline, "llm-baseline.json")?;
+    let protected_path = resolve_llm_path(llm_dir, llm_protected, "llm-protected.json")?;
+    let baseline: Option<serde_json::Value> = match &baseline_path {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    let protected: Option<serde_json::Value> = match &protected_path {
+        Some(p) => Some(load_json(p)?),
+        None => None,
+    };
+    if baseline.is_none() && protected.is_none() {
+        return Ok(None);
+    }
+    Ok(Some(json!({
+        "baseline": baseline,
+        "protected": protected
+    })))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn cmd_report(
     input: &Path,
@@ -740,6 +1208,9 @@ fn cmd_report(
     verify: &Option<PathBuf>,
     benchmark: &Option<PathBuf>,
     ai: &Option<PathBuf>,
+    llm_dir: &Option<PathBuf>,
+    llm_baseline: &Option<PathBuf>,
+    llm_protected: &Option<PathBuf>,
 ) -> Result<u8, String> {
     let scan: ScanReport = load_json(input)?;
     let protect_r: Option<ProtectReport> = match protect {
@@ -762,6 +1233,7 @@ fn cmd_report(
         Some(p) => Some(load_json(p)?),
         None => None,
     };
+    let llm_v = load_llm_bundle(llm_dir, llm_baseline, llm_protected)?;
     let text = match format {
         "html" => {
             let extras = DashboardExtras {
@@ -772,6 +1244,7 @@ fn cmd_report(
                 functional: bench_r.as_ref().and_then(|b| b.functional.as_ref()),
                 ai_benchmark: ai_v.as_ref(),
                 human_benchmark: None,
+                llm: llm_v.as_ref(),
                 sbom_status: None,
                 provenance_status: None,
             };
@@ -1136,6 +1609,60 @@ fn run(cli: Cli) -> Result<u8, String> {
             &html,
             &sarif,
         ),
+        Commands::Harden {
+            dir,
+            output,
+            adapter,
+            targets,
+            dry_run,
+            profile,
+            policy,
+            tool_dir,
+            mapping_dir,
+            sign_key,
+            json,
+        } => cmd_harden(
+            &dir,
+            &output,
+            &adapter,
+            &targets,
+            dry_run,
+            &profile,
+            &policy,
+            &tool_dir,
+            &mapping_dir,
+            &sign_key,
+            &json,
+        ),
+        Commands::Assets { command } => match command {
+            AssetsCommands::Manifest {
+                dir,
+                profile,
+                policy,
+                output,
+                sign_key,
+                json,
+            } => cmd_assets_manifest(&dir, &profile, &policy, &output, &sign_key, &json),
+            AssetsCommands::Verify {
+                dir,
+                public_key,
+                require_signature,
+                json,
+            } => cmd_assets_verify(&dir, &public_key, require_signature, &json),
+            AssetsCommands::Keygen { out } => cmd_assets_keygen(&out),
+            AssetsCommands::Encrypt {
+                input,
+                output,
+                key_file,
+                aad,
+            } => cmd_assets_encrypt(&input, &output, &key_file, &aad),
+            AssetsCommands::Decrypt {
+                input,
+                output,
+                key_file,
+                aad,
+            } => cmd_assets_decrypt(&input, &output, &key_file, &aad),
+        },
         Commands::Attest {
             dir,
             sign_key,
@@ -1189,8 +1716,21 @@ fn run(cli: Cli) -> Result<u8, String> {
             verify,
             benchmark,
             ai,
+            llm_dir,
+            llm_baseline,
+            llm_protected,
         } => cmd_report(
-            &input, &format, &output, &protect, &compare, &verify, &benchmark, &ai,
+            &input,
+            &format,
+            &output,
+            &protect,
+            &compare,
+            &verify,
+            &benchmark,
+            &ai,
+            &llm_dir,
+            &llm_baseline,
+            &llm_protected,
         ),
         Commands::Ai { command } => match command {
             AiCommands::Scan {

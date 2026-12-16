@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 14:28 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 15:48 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **12**, of which **12** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 1,401,311 in, 516,416 out.
+- Sessions: **43**, of which **43** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 6,663,201 in, 2,195,982 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 151 | 412,670 | 226,826 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 402 | 1,045,269 | 527,436 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -21,3 +21,34 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 13:55 | `ses_d80dcced1ffeMEdLzwwB0XS5rn` | Extra security integration tests | nexus-fireworks/auto | 14 | 91,140 | 27,351 | 0 |
 | 2026-12-16 13:55 | `ses_d80dcced5ffeI0CxEK70g2aZSY` | Dashboard HTML polish | nexus-fireworks/auto | 7 | 70,582 | 38,744 | 0 |
 | 2026-12-16 13:55 | `ses_d80dcced6ffeYLvphlzd6TfTS5` | App-side verifier SDKs | nexus-fireworks/auto | 15 | 68,601 | 27,858 | 0 |
+| 2026-12-16 14:32 | `ses_d80bb4c12ffeU5OQmokbfluSld` | Memory measurement in benchmark | nexus-fireworks/auto | 27 | 71,845 | 17,918 | 0 |
+| 2026-12-16 14:32 | `ses_d80bb4c13ffermFH1apDT7Bx35` | Dashboard LLM benchmark section | nexus-fireworks/auto | 16 | 65,056 | 23,421 | 0 |
+| 2026-12-16 14:32 | `ses_d80bb4c0fffe3mVX80kBh3FMS2` | Core fuzz-like robustness tests | nexus-fireworks/auto | 22 | 156,962 | 51,432 | 0 |
+| 2026-12-16 14:32 | `ses_d80bb4c02ffeNjBXZ6CVA2WeYC` | Install scripts and dogfood workflow | nexus-fireworks/auto | 23 | 128,112 | 53,746 | 0 |
+| 2026-12-16 14:32 | `ses_d80bb4c03ffe6aON1YMpFhxgiZ` | Unity 6000.6 second version test | nexus-fireworks/auto | 22 | 73,293 | 25,129 | 0 |
+| 2026-12-16 14:32 | `ses_d80bb4c00ffe9wnTz3N5tU7itT` | Human benchmark harness | nexus-fireworks/auto | 25 | 95,830 | 57,256 | 0 |
+| 2026-12-16 14:38 | `ses_d80b5754effegN0nQOO2ZCDHbU` | autopilot smoke test | nexus-fireworks/auto | 1 | 2,437 | 3 | 0 |
+| 2026-12-16 14:41 | `ses_d80b2fce2ffepaWzvn1cho0G3t` | autopilot core #1 | nexus-fireworks/auto | 4 | 10,905 | 723 | 0 |
+| 2026-12-16 14:53 | `ses_d80a771f6ffdnLL2JYKMMVMsKD` | Unity hardened build verification | nexus-fireworks/auto | 30 | 151,783 | 64,484 | 0 |
+| 2026-12-16 14:53 | `ses_d80a771f5ffe4jM1K0EfNAAyet` | Native hardening demo and evidence | nexus-fireworks/auto | 30 | 126,729 | 35,975 | 0 |
+| 2026-12-16 14:53 | `ses_d80a771f3ffeW2Q6SEZv20plpm` | AI Shield functional reconstruction tasks | nexus-fireworks/auto | 18 | 82,199 | 31,308 | 0 |
+| 2026-12-16 14:53 | `ses_d80a771ecffeQHPn4z87JNrFjE` | Protection audit and research docs | nexus-fireworks/auto | 23 | 318,791 | 37,241 | 0 |
+| 2026-12-16 14:53 | `ses_d80a771d0ffeIPGkflSMFV9XEm` | Independent security review round 2 | nexus-fireworks/auto | 21 | 150,163 | 38,258 | 0 |
+| 2026-12-16 15:10 | `ses_d8097e296ffdhdtV1ZvPjMbLcy` | .NET deployment hardening variants | nexus-fireworks/auto | 24 | 112,079 | 35,466 | 0 |
+| 2026-12-16 15:10 | `ses_d8097e295ffek1Jx4iIV0tQPAy` | .NET decompile reconstruction benchmark prep | nexus-fireworks/auto | 32 | 123,669 | 59,299 | 0 |
+| 2026-12-16 15:10 | `ses_d8097e293fferAfzDplwPcypLp` | Stronger JS obfuscation experiments | nexus-fireworks/auto | 23 | 96,564 | 17,772 | 0 |
+| 2026-12-16 15:10 | `ses_d8097e28bffeGMeo2f6zuw30JL` | Security review round 3 | nexus-fireworks/auto | 36 | 281,844 | 61,588 | 0 |
+| 2026-12-16 15:10 | `ses_d8097e28cffeGHHTtCMXsa6MJM` | Server-side isolation reference demo | nexus-fireworks/auto | 21 | 88,164 | 57,429 | 0 |
+| 2026-12-16 15:10 | `ses_d8097e28affe0YBkH9uBYjspQI` | Extra harden regression tests | nexus-fireworks/auto | 18 | 172,669 | 30,494 | 0 |
+| 2026-12-16 15:19 | `ses_d808fe155ffePxnpE5VVmI9Lfv` | Java fixture and JAR auditing | nexus-fireworks/auto | 59 | 188,186 | 59,891 | 0 |
+| 2026-12-16 15:19 | `ses_d808fe153ffegJcGPoA3WWjNID` | Electron ASAR fixture and scanner | nexus-fireworks/auto | 38 | 200,386 | 71,044 | 0 |
+| 2026-12-16 15:19 | `ses_d808fe156ffdLYM7g7eSWPuRwU` | Unity IL2CPP feasibility and verification | nexus-fireworks/auto | 29 | 145,681 | 56,691 | 0 |
+| 2026-12-16 15:19 | `ses_d808fe140ffeidCfKq7CmkvmND` | Signed asset distribution metadata | nexus-fireworks/auto | 57 | 185,966 | 76,651 | 0 |
+| 2026-12-16 15:19 | `ses_d808fe146ffeZ84Kb0RZ0WuRjj` | Security review round 4 | nexus-fireworks/auto | 49 | 380,829 | 80,898 | 0 |
+| 2026-12-16 15:19 | `ses_d808fe144ffebb0KZCTf6UJ20T` | Larger JS reconstruction benchmark fixture | nexus-fireworks/auto | 26 | 105,956 | 47,832 | 0 |
+| 2026-12-16 15:39 | `ses_d807e1eb3ffep9tXZXMmmBkxjZ` | Java hardened build evidence | nexus-fireworks/auto | 26 | 106,570 | 44,668 | 0 |
+| 2026-12-16 15:39 | `ses_d807e1eb2ffessexuaJ60H57wP` | WebAssembly protection benchmark | nexus-fireworks/auto | 40 | 142,289 | 40,052 | 0 |
+| 2026-12-16 15:39 | `ses_d807e1eafffeAIy2rPklxdNANo` | Asset encryption-at-rest workflow | nexus-fireworks/auto | 33 | 115,210 | 41,491 | 0 |
+| 2026-12-16 15:39 | `ses_d807e1e9dffeTjGwRE7tcs8EkC` | JAR scanner hardening and tests | nexus-fireworks/auto | 40 | 253,721 | 44,371 | 0 |
+| 2026-12-16 15:39 | `ses_d807e1e9effeku4TB3dFLbcd5S` | Security review round 5 | nexus-fireworks/auto | 59 | 385,474 | 79,639 | 0 |
+| 2026-12-16 15:39 | `ses_d807e1e9affe5pFJcxi8J4I2uq` | Extra tests for electron/server/prep | nexus-fireworks/auto | 17 | 109,929 | 36,786 | 0 |

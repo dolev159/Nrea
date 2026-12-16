@@ -1,0 +1,32 @@
+{
+    "schema":  "nrea.unity.hardened.buildlog.v1",
+    "evidenceName":  "unity-demo-hardened",
+    "label":  "hardened",
+    "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Hardened",
+    "unityExeVersionDir":  "6000.7.0f1",
+    "unityExitCode":  0,
+    "outputLabel":  "Builds/Windows64-Hardened/NreaUnityDemo.exe",
+    "buildFolderLabel":  "Builds/Windows64-Hardened",
+    "buildResultOk":  true,
+    "buildResultLines":  [
+                             "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=71942402 time=00:00:17.0648232 output=\u003cproject\u003e\\Builds\\Windows64-Hardened\\NreaUnityDemo.exe"
+                         ],
+    "compileErrorCount":  0,
+    "compileErrors":  [
+
+                      ],
+    "compileWarningCount":  0,
+    "compileWarnings":  [
+
+                        ],
+    "nreaLogLines":  [
+                         "[NREA Shield] Build metadata written to \u003cproject\u003e\\Builds\\Windows64-Hardened\\nrea-build-metadata.json",
+                         "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=71942402 time=00:00:17.0648232 output=\u003cproject\u003e\\Builds\\Windows64-Hardened\\NreaUnityDemo.exe",
+                         "[NreaDemo] Hardened build metadata written to \u003cproject\u003e\\Builds\\Windows64-Hardened\\nrea-hardened-build-metadata.json"
+                     ],
+    "removedBuiltInModules":  [
+
+                              ],
+    "builtFromTempCopy":  true,
+    "hookScanOnBuild":  false
+}

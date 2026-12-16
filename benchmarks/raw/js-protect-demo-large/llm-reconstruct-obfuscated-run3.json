@@ -1,0 +1,288 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T15:29:36Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.09573859,
+  "release": "obfuscated",
+  "artifact_text_sha256": "bbdef3db9ca405cb8c7cc3a8320601ed8f66c8a7a43aabeae5401a3467b32f7b",
+  "suite_name": "js-protect-demo-large-functional-reconstruction",
+  "tasks_file_sha256": "a8c3f7395b27776cedc9853afcc60efdab5d93e566295c3ba1a331f17e5fb206",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 16384,
+    "max_artifact_chars": 60000
+  },
+  "total_tasks": 4,
+  "passed": 1,
+  "success_rate": 0.25,
+  "wall_clock_seconds": 85.78,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "F1",
+      "description": "Compute the exact return object of computeInvoice(input) for each input case from the released JavaScript implementation.",
+      "task_type": "function_io",
+      "task_sha256": "e43e0ca8b21c54e8d2c8e9059bb984195b79f8b0b4c24998e49a8c704ee0b339",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": false,
+      "expected_contains": [],
+      "answer": "",
+      "error": "empty_content_reasoning_budget_exhausted",
+      "duration_ms": 21525,
+      "usage": {
+        "input_tokens": 12835,
+        "output_tokens": 16384,
+        "raw_usage": {
+          "completion_tokens": 16384,
+          "prompt_tokens": 12835,
+          "total_tokens": 29219,
+          "completion_tokens_details": {
+            "reasoning_tokens": 16384
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12706
+          },
+          "cost": 0.02471967,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.5295e-05,
+            "cache_write": 0.0,
+            "output": 0.024576
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "ERROR",
+      "function_io_cases": [
+        {
+          "case_id": "i1",
+          "expected": "{\"tier\":\"business\",\"seats\":42,\"annual\":true,\"currency\":\"EUR\",\"minorUnits\":2,\"discountBps\":1900,\"taxBps\":1900,\"subtotalCents\":2478000,\"discountCents\":470820,\"taxCents\":381364,\"totalCents\":2388544,\"subtotalMinor\":2279760,\"discountMinor\":433154,\"taxMinor\":350855,\"totalMinor\":2197460}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "i2",
+          "expected": "{\"tier\":\"starter\",\"seats\":25,\"annual\":false,\"currency\":\"USD\",\"minorUnits\":2,\"discountBps\":400,\"taxBps\":0,\"subtotalCents\":47500,\"discountCents\":1900,\"taxCents\":0,\"totalCents\":45600,\"subtotalMinor\":47500,\"discountMinor\":1900,\"taxMinor\":0,\"totalMinor\":45600}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "i3",
+          "expected": "{\"tier\":\"team\",\"seats\":12,\"annual\":false,\"currency\":\"JPY\",\"minorUnits\":0,\"discountBps\":200,\"taxBps\":1000,\"subtotalCents\":46800,\"discountCents\":936,\"taxCents\":4586,\"totalCents\":50450,\"subtotalMinor\":70200,\"discountMinor\":1404,\"taxMinor\":6879,\"totalMinor\":75675}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "i4",
+          "expected": "{\"tier\":\"enterprise\",\"seats\":500,\"annual\":true,\"currency\":\"KWD\",\"minorUnits\":3,\"discountBps\":2500,\"taxBps\":2000,\"subtotalCents\":44500000,\"discountCents\":11125000,\"taxCents\":6675000,\"totalCents\":40050000,\"subtotalMinor\":137950000,\"discountMinor\":34487500,\"taxMinor\":20692500,\"totalMinor\":124155000}",
+          "answer_value": null,
+          "correct": false
+        }
+      ],
+      "parse_mode": null
+    },
+    {
+      "id": "F2",
+      "description": "Compute the exact return object of computeProration(input) for each input case from the released JavaScript implementation.",
+      "task_type": "function_io",
+      "task_sha256": "804ef0bd86e9cd293ef88d244bb9979527f91dcebba1a308e1e1dbac42b326f0",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": false,
+      "expected_contains": [],
+      "answer": "",
+      "error": "empty_content_reasoning_budget_exhausted",
+      "duration_ms": 20623,
+      "usage": {
+        "input_tokens": 12805,
+        "output_tokens": 16384,
+        "raw_usage": {
+          "completion_tokens": 16384,
+          "prompt_tokens": 12805,
+          "total_tokens": 29189,
+          "completion_tokens_details": {
+            "reasoning_tokens": 16384
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12676
+          },
+          "cost": 0.024719445,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.506999999999998e-05,
+            "cache_write": 0.0,
+            "output": 0.024576
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "ERROR",
+      "function_io_cases": [
+        {
+          "case_id": "p1",
+          "expected": "{\"fromTier\":\"team\",\"toTier\":\"business\",\"seats\":18,\"cycleDays\":30,\"daysRemaining\":12,\"direction\":\"upgrade\",\"prorationCents\":14400,\"currency\":\"GBP\",\"prorationMinor\":11376}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "p2",
+          "expected": "{\"fromTier\":\"enterprise\",\"toTier\":\"team\",\"seats\":150,\"cycleDays\":30,\"daysRemaining\":10,\"direction\":\"downgrade\",\"prorationCents\":-250000,\"currency\":\"USD\",\"prorationMinor\":-250000}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "p3",
+          "expected": "{\"fromTier\":\"business\",\"toTier\":\"business\",\"seats\":25,\"cycleDays\":30,\"daysRemaining\":15,\"direction\":\"none\",\"prorationCents\":0,\"currency\":\"EUR\",\"prorationMinor\":0}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "p4",
+          "expected": "{\"fromTier\":\"starter\",\"toTier\":\"enterprise\",\"seats\":30,\"cycleDays\":30,\"daysRemaining\":30,\"direction\":\"upgrade\",\"prorationCents\":210000,\"currency\":\"JPY\",\"prorationMinor\":315000}",
+          "answer_value": null,
+          "correct": false
+        }
+      ],
+      "parse_mode": null
+    },
+    {
+      "id": "F3",
+      "description": "Compute the exact return object of checkEntitlement(tier, feature, seats) for each input case from the released JavaScript implementation.",
+      "task_type": "function_io",
+      "task_sha256": "5783790b1fa282c11607eff5fe6fc8b6fba142e08288e98bf8bab44be3813b62",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER e1: {\"allowed\":true,\"reason\":\"ok\",\"tier\":\"business\",\"feature\":\"sso.saml\",\"requiredRank\":2,\"maxSeats\":400}\nANSWER e2: {\"allowed\":false,\"reason\":\"tier_too_low\",\"tier\":\"starter\",\"feature\":\"audit.export\",\"requiredRank\":1,\"maxSeats\":25}\nANSWER e3: {\"allowed\":false,\"reason\":\"seat_limit\",\"tier\":\"enterprise\",\"feature\":\"custom.contracts\",\"requiredRank\":3,\"maxSeats\":500}\nANSWER e4: {\"allowed\":false,\"reason\":\"unknown_feature\",\"tier\":\"team\",\"feature\":\"nope\",\"requiredRank\":-1,\"maxSeats\":150}",
+      "error": null,
+      "duration_ms": 12249,
+      "usage": {
+        "input_tokens": 12690,
+        "output_tokens": 14292,
+        "raw_usage": {
+          "completion_tokens": 14292,
+          "prompt_tokens": 12690,
+          "total_tokens": 26982,
+          "completion_tokens_details": {
+            "reasoning_tokens": 14138
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12560
+          },
+          "cost": 0.021580949999999998,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 9.42e-05,
+            "cache_write": 0.0,
+            "output": 0.021438
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "e1",
+          "expected": "{\"allowed\":true,\"reason\":\"ok\",\"tier\":\"business\",\"feature\":\"sso.saml\",\"requiredRank\":2,\"maxSeats\":400}",
+          "answer_value": "{\"allowed\":true,\"feature\":\"sso.saml\",\"maxSeats\":400,\"reason\":\"ok\",\"requiredRank\":2,\"tier\":\"business\"}",
+          "correct": true
+        },
+        {
+          "case_id": "e2",
+          "expected": "{\"allowed\":false,\"reason\":\"tier_too_low\",\"tier\":\"starter\",\"feature\":\"audit.export\",\"requiredRank\":1,\"maxSeats\":25}",
+          "answer_value": "{\"allowed\":false,\"feature\":\"audit.export\",\"maxSeats\":25,\"reason\":\"tier_too_low\",\"requiredRank\":1,\"tier\":\"starter\"}",
+          "correct": true
+        },
+        {
+          "case_id": "e3",
+          "expected": "{\"allowed\":false,\"reason\":\"seat_limit\",\"tier\":\"enterprise\",\"feature\":\"custom.contracts\",\"requiredRank\":3,\"maxSeats\":500}",
+          "answer_value": "{\"allowed\":false,\"feature\":\"custom.contracts\",\"maxSeats\":500,\"reason\":\"seat_limit\",\"requiredRank\":3,\"tier\":\"enterprise\"}",
+          "correct": true
+        },
+        {
+          "case_id": "e4",
+          "expected": "{\"allowed\":false,\"reason\":\"unknown_feature\",\"tier\":\"team\",\"feature\":\"nope\",\"requiredRank\":-1,\"maxSeats\":150}",
+          "answer_value": "{\"allowed\":false,\"feature\":\"nope\",\"maxSeats\":150,\"reason\":\"unknown_feature\",\"requiredRank\":-1,\"tier\":\"team\"}",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    },
+    {
+      "id": "F4",
+      "description": "Compute the exact return object of featureMatrix(tier) for each input case from the released JavaScript implementation.",
+      "task_type": "function_io",
+      "task_sha256": "d4d6476db6c817d7c31fcd508208f8ae246037d4f11f43683dd5cee45c5fb5e0",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": false,
+      "expected_contains": [],
+      "answer": "",
+      "error": "empty_content_reasoning_budget_exhausted",
+      "duration_ms": 31376,
+      "usage": {
+        "input_tokens": 12683,
+        "output_tokens": 16384,
+        "raw_usage": {
+          "completion_tokens": 16384,
+          "prompt_tokens": 12683,
+          "total_tokens": 29067,
+          "completion_tokens_details": {
+            "reasoning_tokens": 16384
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 12554
+          },
+          "cost": 0.02471853,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 9.4155e-05,
+            "cache_write": 0.0,
+            "output": 0.024576
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "ERROR",
+      "function_io_cases": [
+        {
+          "case_id": "m1",
+          "expected": "{\"pricing.engine\":true,\"invoice.export\":true,\"audit.export\":false,\"sso.saml\":false,\"scim.provisioning\":false,\"custom.contracts\":false,\"dedicated.region\":false}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "m2",
+          "expected": "{\"pricing.engine\":true,\"invoice.export\":true,\"audit.export\":true,\"sso.saml\":true,\"scim.provisioning\":true,\"custom.contracts\":false,\"dedicated.region\":false}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "m3",
+          "expected": "{\"pricing.engine\":true,\"invoice.export\":true,\"audit.export\":true,\"sso.saml\":true,\"scim.provisioning\":true,\"custom.contracts\":true,\"dedicated.region\":true}",
+          "answer_value": null,
+          "correct": false
+        },
+        {
+          "case_id": "m4",
+          "expected": "{\"pricing.engine\":true,\"invoice.export\":true,\"audit.export\":false,\"sso.saml\":false,\"scim.provisioning\":false,\"custom.contracts\":false,\"dedicated.region\":false}",
+          "answer_value": null,
+          "correct": false
+        }
+      ],
+      "parse_mode": null
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename.",
+    "function_io scoring: success requires every case to match its expected output after deterministic normalization, parsed from strict ANSWER <case_id>: <value> lines or a JSON object mapping; UNKNOWN or prose-only mentions fail."
+  ]
+}

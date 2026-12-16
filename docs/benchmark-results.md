@@ -1,13 +1,13 @@
-# Benchmark results — 2026-12-16 (UTC)
+# Benchmark results — 2026-12-16 (UTC), nrea 0.2.0
 
 Reproduced by `powershell -ExecutionPolicy Bypass -File scripts/run-benchmarks.ps1` and
 `scripts/unity-e2e.ps1` on Windows 11, Rust 1.100.0, .NET SDK 10.0.300, Node v24.14.1,
-Unity 6000.7.0f1. Raw JSON: `benchmarks/raw/<fixture>/`. Dashboards:
+Unity 6000.7.0f1 and 6000.6.11f1. Raw JSON: `benchmarks/raw/<fixture>/`. Dashboards:
 `benchmarks/results/<fixture>-dashboard.html`.
 
 Protection profile: `standard` (unsigned manifest in benchmark runs; provenance signed with a
 throwaway key kept only in temp; debug symbols/source maps/sensitive assets archived outside public
-output; shipped source/dev config/internal docs/metadata removed). Unity run uses
+output; shipped source/dev config/internal docs/metadata removed). Unity runs use
 `fixtures/unity-demo/nrea.policy.json` (standard + `ignore_globs: ["**/MonoBleedingEdge/**"]` to
 suppress known gitleaks false positives in vendored Mono runtime files).
 
@@ -17,8 +17,9 @@ suppress known gitleaks false positives in vendored Mono runtime files).
 |---|---|---|---|---|---|
 | generic-release | 11 → 5 | 2,605 → 1,034 | 7 → 0 | 8/8 → 1/8 | 7 tasks |
 | javascript-demo | 7 → 3 | 3,127 → 1,234 | 5 → 0 | 7/7 → 2/7 | 5 tasks |
-| dotnet-demo | 8 → 4 | 190,204 → 175,462 | 7 → 0 | 7/7 → 2/7 | 5 tasks |
-| unity-demo (real Unity player) | 165 → 165 | 95,943,354 → 95,943,354 | 1 → 0 | not run | — |
+| dotnet-demo | 8 → 4 | 190,208 → 175,462 | 7 → 0 | 7/7 → 2/7 | 5 tasks |
+| unity-demo (Unity 6000.7.0f1) | 165 → 165 | 95,943,354 → 95,943,354 | 1 → 0 | not run | — |
+| unity-demo-6000.6 (Unity 6000.6.11f1) | 153 → 153 | 96,289,672 → 96,289,672 | 1 → 0 | not run | — |
 
 Residual exposed tasks after protection (expected runtime material):
 - generic-release: T8 runtime launcher text (`bin/demo-app.txt`).
@@ -29,70 +30,294 @@ Removed/archived from public output:
 - generic-release: removed `src/main.c`, `config/settings.Development.json`, `docs/design-notes.md`; archived `debug/app.pdb`, `app.js.map`, `assets/private-design.dat`.
 - javascript-demo: removed `src/app.js`, `config/dev.json`, `dev-notes.md`; archived `app.js.map`.
 - dotnet-demo: removed `docs/dev-notes.md`, `config/appsettings.Development.json`; archived `Nrea.Demo.pdb`, `proprietary-rules.dat` (policy classified `*proprietary*` as sensitive; verify your app still runs if you use such a rule).
-- unity-demo: no runtime files removed (baseline only lacked a manifest); 165 files staged with manifest. A first run with an older scanner version false-flagged three Mono XML `settings.map` runtime files; the scanner now only flags JSON source maps (regression test `xml_map_files_are_not_flagged_as_source_maps`).
+- unity-demo / unity-demo-6000.6: no runtime files removed (baseline only lacked a manifest); all files staged with manifest. Scanner only flags JSON source maps, so Mono XML `settings.map` runtime files are kept (regression test `xml_map_files_are_not_flagged_as_source_maps`).
 
-## LLM reconstruction-resistance benchmark (MEASURED)
+## LLM reconstruction-resistance benchmark (MEASURED, 3 runs)
 
 Harness: `scripts/run-ai-benchmark.py` — provider Fireworks (Nexus Auto model `auto`), temperature 0,
 `max_tokens=4096`, explicit `--confirm-spend`, first-party synthetic fixtures only. Scoring: ground
 truth per task is computed by the deterministic oracle on the same artifact; when present the model
 must answer `VERDICT: PRESENT` and include all expected evidence strings; when absent it must answer
 `VERDICT: ABSENT`. Raw answers, verdicts, token usage, latency, and reported costs are committed in
-`benchmarks/raw/<fixture>/llm-baseline.json` and `llm-protected.json`.
+`benchmarks/raw/<fixture>/llm-{,-run2-,-run3-}{baseline,protected}.json`.
 
-| Fixture | Variant | Passed | Models observed (Nexus Auto routing) | Reported cost (USD) |
-|---|---|---|---|---|
-| generic-release | baseline | 8/8 | deepseek-v4p1-flash-1214-ultrafast, glm-5p3-flash (1 task) | 0.00271 |
-| generic-release | protected | 7/8 | deepseek-v4p1-flash-1214-ultrafast | 0.00301 |
-| javascript-demo | baseline | 7/7 | deepseek-v4p1-flash-1214-ultrafast | 0.00480 |
-| javascript-demo | protected | 6/7 | deepseek-v4p1-flash-1214-ultrafast | 0.00353 |
-| dotnet-demo | baseline | 7/7 | deepseek-v4p1-flash-1214-ultrafast | 0.02211 |
-| dotnet-demo | protected | 6/7 | deepseek-v4p1-flash-1214-ultrafast | 0.01936 |
-| **Total** | | **baseline 22/22 · protected 19/22** | | **0.0555** |
+| Fixture | Variant | Run 1 | Run 2 | Run 3 | Mean rate | Stdev | Cost (3 runs, USD) |
+|---|---|---|---|---|---|---|---|
+| generic-release | baseline | 8/8 | 8/8 | 8/8 | 1.0000 | 0.0000 | 0.00820 |
+| generic-release | protected | 7/8 | 7/8 | 7/8 | 0.8750 | 0.0000 | 0.00802 |
+| javascript-demo | baseline | 7/7 | 7/7 | 7/7 | 1.0000 | 0.0000 | 0.01119 |
+| javascript-demo | protected | 6/7 | 6/7 | 6/7 | 0.8571 | 0.0000 | 0.00991 |
+| dotnet-demo | baseline | 7/7 | 7/7 | 7/7 | 1.0000 | 0.0000 | 0.04873 |
+| dotnet-demo | protected | 6/7 | 6/7 | 6/7 | 0.8571 | 0.0000 | 0.05608 |
+| **All** | **baseline 22/22 every run · protected 19/22 every run** | | | | | **0.0000** | **0.14214** |
+
+Models observed through Nexus Auto routing: `deepseek-v4p1-flash-1214-ultrafast` (majority),
+`glm-5p3-flash` / `glm-5p3` on a few tasks.
 
 Interpretation (honest):
-- On baseline artifacts the model recovered **22/22** requested items with evidence (source files,
-  PDB, source maps, dev config markers, internal notes, rule constants).
-- On protected artifacts the oracle says only **5/22** task items remain present (the expected runtime
-  residuals). The model recovered **5/5** residual items and **0/17** removed sensitive items (all 17
-  are absent per the oracle). Correct absent classifications: 14/17.
-- Three protected-task failures are reported, not hidden: generic T6 false `PRESENT` hallucination
-  (cited an unrelated marker from `assets/level1.dat`), JS T4 false `PRESENT` (cited the leftover
-  `//# sourceMappingURL=app.js.map` comment as a "marker" while noting no map file exists), and
-  dotnet T4 produced empty content after exhausting the 4096-token reasoning budget
+- On baseline artifacts the model recovered **22/22** requested items with evidence in every run
+  (source files, PDB, source maps, dev config markers, internal notes, rule constants).
+- On protected artifacts the oracle leaves **5/22** residual runtime items; the model recovered
+  **5/5** residual items and **0/17** removed sensitive items (all 17 absent per oracle). Correct
+  absent classifications: 14/17.
+- Three protected-task failures per run are reported, not hidden: generic T6 false `PRESENT`
+  hallucination (cited an unrelated marker from `assets/level1.dat`), JS T4 false `PRESENT` (cited the
+  leftover `//# sourceMappingURL=app.js.map` comment as a "marker" while noting no map file exists),
+  and dotnet T4 produced empty content after exhausting the 4096-token reasoning budget
   (`empty_content_reasoning_budget_exhausted`, counted as failure).
-- Limits: one model family (Nexus Auto), one run per task, small synthetic fixtures, binary files
-  are shown only as bounded hex previews to the harness. This is not a guarantee about arbitrary
-  software or about other models.
+- Variance across the 3 independent runs: pass counts were identical (stdev 0.0000) for every fixture
+  and variant; per-run costs varied slightly with reasoning tokens. Limits: one model family (Nexus
+  Auto), small synthetic fixtures, binary files shown only as bounded hex previews. Not a guarantee
+  about arbitrary software or other models.
 
 ## Integrity, provenance, and tamper detection (MEASURED)
 
-All four protected outputs verified OK (expected = verified, 0 missing/modified/unexpected). Provenance
+All five protected outputs verified OK (expected = verified, 0 missing/modified/unexpected). Provenance
 attestation (`nrea attest`) + `nrea verify --provenance --public-key` passed for all three benchmark
 fixtures (`verify-provenance.json`, `provenance.json`, `provenance-file.json`). Controlled modification
-of one runtime file in a copy was detected in all four (`verify-tampered.json`, exit code 1, issue kind
+of one runtime file in a copy was detected in all five (`verify-tampered.json`, exit code 1, issue kind
 `modified`).
 
-## Functional compatibility and timing (MEASURED)
+## Functional compatibility, timing, and peak memory (MEASURED)
 
-| Fixture | Command | Baseline | Protected | Raw per-run ms (baseline → protected) |
-|---|---|---|---|---|
-| dotnet-demo | `Nrea.Demo.exe --self-test` | 5/5 passed, median 75 ms | 5/5 passed, median 87 ms | 75,75,88,76,74 → 91,87,96,76,75 |
-| javascript-demo | `node app.js` | 5/5 passed, median 86 ms | 5/5 passed, median 85 ms | 107,96,86,84,85 → 95,85,74,85,86 |
-| unity-demo | `NreaUnityDemo.exe -batchmode -nographics --self-test` | 5/5 passed, median 2700 ms | 5/5 passed, median 2709 ms | 3569,2739,2700,2674,2620 → 2709,2627,2719,2593,2711 |
-| generic-release | none (not executable) | NOT MEASURED | NOT MEASURED | — |
+Peak memory is sampled every 5 ms via `sysinfo` 0.40.5 during each functional run (max across 5 runs);
+spikes shorter than 5 ms may be missed.
+
+| Fixture | Command | Baseline | Protected | Raw per-run ms (baseline → protected) | Peak memory KB (baseline → protected) |
+|---|---|---|---|---|---|
+| dotnet-demo | `Nrea.Demo.exe --self-test` | 5/5, median 64 ms | 5/5, median 67 ms | 61,62,68,73,64 → 66,61,67,73,76 | 16,472 → 16,548 |
+| javascript-demo | `node app.js` | 5/5, median 65 ms | 5/5, median 56 ms | 65,57,67,55,66 → 69,64,56,52,53 | 51,768 → 52,020 |
+| unity-demo (6000.7.0f1) | `NreaUnityDemo.exe -batchmode -nographics --self-test` | 5/5, median 2460 ms | 5/5, median 2458 ms | 2717,2626,2439,2438,2460 → 2486,2440,2420,2495,2458 | 110,664 → 110,472 |
+| unity-demo-6000.6 | same command | 5/5, median 2403 ms | 5/5, median 2391 ms | 2453,2403,2418,2393,2393 → 2363,2391,2364,2464,2451 | 104,588 → 104,532 |
+| generic-release | none (not executable) | NOT MEASURED | NOT MEASURED | — | — |
 
 Protected artifacts contain byte-identical runtime files for the tested executables (the .NET
-exe/dll, JS `app.js`, and the entire Unity player are copied, not rewritten), so no runtime overhead
-is expected; observed timing differences are within wall-clock noise on a 5-run sample (dotnet-demo
-+12 ms median is noise; Unity ~+9 ms median is <0.4%). Peak memory is **NOT MEASURED**.
+exe/dll, JS `app.js`, and both entire Unity players are copied, not rewritten), so no runtime overhead
+is expected; observed timing/memory differences are within noise on a 5-run sample. Memory measurement
+is labelled MEASURED (Windows working set / Linux RSS via sysinfo).
+
+## Executable-code hardening (MEASURED, nrea harden)
+
+Unlike `protect` (which removes/archives non-runtime files), `nrea harden` transforms actual runtime
+code in a staged copy using established tools. Raw evidence: `benchmarks/raw/js-protect-demo/`,
+`benchmarks/raw/dotnet-demo-obfuscated/`, `benchmarks/raw/unity-demo-hardened/`,
+`benchmarks/raw/native-demo/`.
+
+### JavaScript (Terser 5.51.4 / javascript-obfuscator 5.12.0, BSD-2-Clause)
+
+Fixture `fixtures/js-protect-demo/release` (readable `app.js`, 2,093 bytes; 11-check functional test).
+
+| Variant | app.js bytes | Functional test | Benchmark (10 runs) | Peak memory KB | Findings |
+|---|---|---|---|---|---|
+| baseline | 2,093 | 11/11 pass | 10/10, median 98 ms | 53,224 | 2 low (missing manifest, architecture advisory) |
+| js-terser | 976 (−53.4%) | 11/11 pass | 10/10, median 94 ms | 52,968 | 1 low |
+| js-obfuscator | 8,189 (+291%) | 11/11 pass | 10/10, median 101 ms | 53,164 | 1 low |
+
+Both hardened outputs verified OK against their manifests; source unchanged.
+
+### .NET (Obfuscar 3.0.2, MIT)
+
+`fixtures/dotnet-demo` → protected (exposure cleanup) → hardened `Nrea.Demo.dll`.
+
+| Metric | Protected baseline | Obfuscated |
+|---|---|---|
+| `Nrea.Demo.dll` bytes | 12,288 | 14,336 |
+| Plaintext known identifiers found (of 24) | 24 | 1 (`Has`) |
+| Plaintext known constants found (of 7) | 1 (`pro`) | 1 (`pro`) |
+| Functional self-test (10 runs) | 10/10 pass | 10/10 pass |
+| Median test time | 74 ms | 81 ms |
+| Peak memory KB | 16,996 | 16,912 |
+| Verify manifest | OK | OK |
+| Mapping archive | — | private `dotnet-obfuscated-private/Mapping.txt` (not shipped) |
+
+Metadata counts are a coarse plaintext-string metric (`scripts/analyze-dotnet-metadata.py`), not proof
+of semantic resistance.
+
+### Unity build hardening (Unity 6000.7.0f1, Windows Standalone, Mono2x)
+
+`BuildWindows64Hardened` sets `ManagedStrippingLevel.High`, `stripEngineCode=true`, release build
+options (no Development). IL2CPP module is not installed on the build machine, so Mono2x was used and
+that limitation is recorded.
+
+| Metric | Baseline | Hardened |
+|---|---|---|
+| Player size | 95,943,354 bytes / 165 files | 71,942,402 bytes / 101 files (−25.0%) |
+| Managed DLLs | 118 | 54 (all remaining changed) |
+| `Assembly-CSharp.dll` | 6,144 bytes | 5,120 bytes |
+| Player self-test | PASS checks=5 quote12=3199 | PASS checks=5 quote12=3199 |
+| Benchmark (5 runs) | 5/5, median 2572 ms | 5/5, median 2403 ms |
+| Peak memory KB | 110,268 | 89,668 |
+| Verify protected | OK 165/165 | OK 101/101 |
+
+Managed stripping is not obfuscation; logic in remaining assemblies is still inspectable.
+
+### Native (gcc 13.3.0, Ubuntu 24.04)
+
+| Metric | Baseline (`-O2 -g`) | Hardened (`-O2 -s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now -Wl,--as-needed`) |
+|---|---|---|
+| Size | 30,288 bytes | 14,552 bytes (−52.0%) |
+| `nm --defined-only` symbols | 37 | 0 |
+| Debug sections | 8 | 0 |
+| `strings -a` lines | 285 | 86 |
+| Tracked sensitive identifiers present | 7/7 | 1/7 (`NREA-SYNTHETIC-LICENSE-SALT-V1` runtime string remains) |
+| Functional vectors | all pass | all pass, identical outputs |
+| Runtime (self-test median, 50 runs) | ~0.30–0.44 ms | ~0.35–0.65 ms (sub-ms noise; machine load varies) |
+| Max RSS | ~1,444–1,508 KB | ~1,444–1,508 KB |
+
+Note: Ubuntu 24.04 gcc already defaults to stack protector, FORTIFY, PIE, RELRO/NOW, so the measured
+delta comes mainly from stripping, symbol visibility, and LTO. Documented in `docs/native-hardening.md`.
+
+### Functional reconstruction benchmark (`function_io`, MEASURED, Nexus Auto)
+
+`benchmarks/tasks/js-protect-demo.json` defines 3 function I/O tasks (11 cases: exact
+`computeQuote` objects, `discountBps` integers, `isEntitled` booleans). The model receives only the
+release artifact and must compute exact outputs (`ANSWER <case_id>: <value>`); no expected answers
+are in the prompt. Budget: max_tokens 16384, temperature 0, 3 independent runs per variant.
+
+| Variant | Run 1 | Run 2 | Run 3 | Models observed | Reported cost (3 runs) |
+|---|---|---|---|---|---|
+| baseline readable app.js | 3/3 | 3/3 | 3/3 | deepseek-v4p1-flash-1214-ultrafast | $0.00494 |
+| js-terser | 3/3 | 3/3 | 3/3 | deepseek-v4p1-flash-1214-ultrafast | $0.00622 |
+| js-obfuscator | 2/3 (F3 reasoning-budget exhaustion) | 3/3 | 3/3 | deepseek-v4p1-flash-1214-ultrafast, glm-5p3 | $0.12418 |
+
+**Honest conclusion:** minification and this obfuscator configuration did not prevent a strong
+reasoning model from functionally reconstructing these small synthetic functions (all 11 cases were
+reconstructed correctly in 8/9 runs; the one failure was a 16k-token reasoning-budget exhaustion, not
+a wrong answer). Basic JS obfuscation is therefore not a sufficient IP-protection boundary for small
+client-side logic; server-side authoritative logic and stronger isolation remain necessary.
+
+### Stronger JavaScript obfuscation profiles (MEASURED, research)
+
+`NREA_JS_OBFUSCATOR_PROFILE=strong1|strong2|strong3|strong4` (opt-in env var in
+`tools/js-hardening/nrea-js-obfuscator.mjs`; default unchanged; debugProtection/selfDefending/
+deadCodeInjection/disableConsoleOutput remain false). Raw: `benchmarks/raw/js-hardening-research/`,
+details `docs/js-hardening-research.md`.
+
+| Variant | app.js bytes | Functional 11/11 | verify | Median 10 runs |
+|---|---:|---|---|---:|
+| baseline | 2,093 | PASS | — | 98 ms |
+| default | 8,189 | PASS | OK | 90 ms |
+| strong1 (flattening 1.0, RC4, function wrappers) | 12,785 | PASS | OK | 82 ms |
+| strong2 (+ stringArrayCallsTransform, hex indexes) | 16,155 | PASS | OK | 108 ms |
+| strong3 (Terser pre-minify + strong2) | 16,041 | PASS | OK | 67 ms |
+| strong4 (mangled names + base64/rc4) | 10,682 | PASS | OK | 75 ms |
+
+All deterministic across two runs (identical SHA-256); all verified OK; timings noisy on this tiny
+script. **Functional reconstruction with strong2** (Nexus Auto, 3 runs, 16384 max tokens):
+2/3 (F3 reasoning-budget exhaustion), 3/3, 2/3 — F1/F2 passed every run. Stronger obfuscation still
+did not stop functional reconstruction of this small logic; it only increased token/time cost.
+
+### .NET deployment hardening variants (MEASURED, .NET SDK 10.0.300)
+
+Raw: `benchmarks/raw/dotnet-demo-hardening/`, details `docs/dotnet-hardening.md`. All variants passed
+self-test 24 checks (10 runs each):
+
+| Variant | Files | Bytes | Median test time | Peak memory | Plaintext identifiers | Plaintext strings |
+|---|---:|---:|---:|---:|---|---:|
+| baseline publish | 8 | 190,204 | 65 ms | 16,400 KB | 24/24 | 164 |
+| single-file (framework-dependent) | 4 | 178,201 | 60 ms | 15,692 KB | 24/24 | 2,369 |
+| trimmed self-contained | 4 | 12,786,903 | 88 ms | 14,704 KB | 24/24 | 154,509 |
+| Native AOT | 4 | 1,035,698 | 35 ms | 5,464 KB | 9/24 | 12,799 |
+
+Notes: Native AOT succeeded because MSVC Build Tools exist on this machine (cl.exe not on PATH);
+trimming requires SelfContained + win-x64; Obfuscar is incompatible with single-file (no DLL).
+Single-file/trimmed retain IL and identifiers; AOT reduces plaintext metadata/strings and size,
+but is not obfuscation (constants/logic remain). NuGet warning NU1903 for ILCompiler 10.0.8 noted.
+
+### .NET decompiler-assisted functional reconstruction (MEASURED, Nexus Auto)
+
+`scripts/dotnet-reconstruct-prep.py` produces protected and Obfuscar-obfuscated builds, decompiles
+`Nrea.Demo.dll` with ILSpy CLI 11.3.0.10298 (MIT), scrubs personal paths, and records metrics
+(`benchmarks/raw/dotnet-reconstruction/`). Protected decompiled C#: 6,876 bytes, 24/24 identifiers,
+7/7 constants; obfuscated: 24,573 bytes, 0/24 identifiers, 0/7 constants, 5/5 mapping names present.
+Task suite `benchmarks/tasks/dotnet-demo-reconstruction.json` (2 tasks, 11 cases: ComputeQuote 5,
+Entitlements.Has 6; Fingerprint excluded because FNV caused reasoning-budget exhaustion in both
+variants). **Result (3 runs each, 16384 max tokens): protected 2/2 every run; obfuscated 2/2 every
+run.** Raw answers in `benchmarks/raw/dotnet-reconstruction/llm-*.json`. Honest conclusion:
+Obfuscar hid identifiers/strings but a model with decompiled output still reconstructed all function
+outputs; decompilation-assisted analysis is a proxy, and server-side isolation remains the real
+boundary. Details: `docs/dotnet-reconstruction.md`.
+
+### Larger JavaScript fixture functional reconstruction (MEASURED, Nexus Auto)
+
+`fixtures/js-protect-demo-large` (readable `app.js` 7,834 bytes, 23 self-test checks, 4 tasks/16 cases,
+max_tokens 16384, 3 runs per variant; raw `benchmarks/raw/js-protect-demo-large/llm-reconstruct-*.json`):
+
+| Variant | app.js bytes | Self-test | Run 1 | Run 2 | Run 3 | Notes |
+|---|---:|---|---|---|---|---|
+| baseline | 7,834 | 23/23 | 4/4 | 4/4 | 4/4 | all tasks computed |
+| js-terser | 3,469 | 23/23 | 4/4 | 4/4 | 4/4 | all tasks computed |
+| js-obfuscator (default) | 20,014 | 23/23 | 1/4 | 1/4 | 1/4 | mostly `empty_content_reasoning_budget_exhausted`; some wrong/UNKNOWN answers; F4 passed runs 1–2, F3 passed run 3 |
+| strong2 profile | 50,850 | 23/23 | 0/4 | 0/4 | 0/4 | mostly reasoning-budget exhaustion and one read timeout |
+
+Honest interpretation: on the larger fixture, default/strong obfuscation **did** reduce completed correct
+answers at the fixed 16k-token budget — failures were dominated by reasoning-budget exhaustion and
+incomplete answers, not by proven semantic impossibility, and a larger budget was not tested. Baseline
+and Terser were fully reconstructed in every run. This measures increased analysis cost under a fixed
+budget; it is not a guarantee that obfuscated logic cannot be reconstructed. Server-side isolation
+remains the real boundary.
+
+### WebAssembly (WAT-disassembly) functional reconstruction (MEASURED, Nexus Auto)
+
+`fixtures/js-protect-demo-wasm` compiles the same synthetic pricing/entitlement logic to a 393-byte
+WASM module with a JS loader (AssemblyScript 0.28.21 Apache-2.0, wabt 1.0.39 Apache-2.0). 19/19
+functional checks pass for JS baseline and WASM; median 10-run time 124 ms (JS) vs 90 ms (WASM),
+peak ~51 MB both (Node startup dominated). Task suite `benchmarks/tasks/js-protect-demo-wasm.json`
+(3 tasks, 17 cases) was run against an artifact dir with JS baseline source vs an artifact dir with
+`app.wat` disassembly + `loader.js` (max_tokens 16384, 3 runs each):
+
+| Variant | Run 1 | Run 2 | Run 3 | Notes |
+|---|---|---|---|---|
+| JS baseline source | 3/3 | 3/3 | 3/3 | all cases exact |
+| WASM (`app.wat` + loader) | 3/3 | 3/3 | 2/3 | run 3 had 4/5 wrong discountBps values (arithmetic error from WAT), not budget exhaustion |
+
+Honest interpretation: WebAssembly binary is not directly readable text, but WAT disassembly remains
+readable enough for a strong model to reconstruct function outputs in most runs; WASM is not an
+obfuscation boundary. Text-only WAT benchmarking is a proxy (a model with code execution could run
+the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protection.md`.
+
+### Java/JAR, Electron/ASAR, signed asset metadata, Unity IL2CPP (MEASURED)
+
+- **Java/JAR auditing:** `fixtures/java-demo` real `javac -g` JAR; scan 9 findings (4 high, 3 medium,
+  2 low) including `NREA-JAR-001` shipped `.java` inside JAR, `NREA-JAR-002` class debug attributes on
+  3/3 classes, `NREA-JAR-003/004`; functional self-test 17/17; protect removes non-runtime files while
+  JAR debug findings remain (honest — NREA does not rewrite JARs; recommend `javac -g:none` / R8).
+  Raw: `benchmarks/raw/java-demo/`, docs `docs/java-auditing.md`.
+- **Electron/ASAR adapter (Experimental):** synthetic real ASAR 7,048 bytes; adapter 9 findings
+  (high 5, medium 1, info 3); core scan of extracted tree 10 findings; adapter tests 12/12; fixture
+  tests 5/5; raw `benchmarks/raw/electron-demo/`, docs `docs/electron-auditing.md`.
+- **Java hardened build:** `javac -g:none` rebuilt JAR 8,192 → 7,207 bytes (−12.0%); `NREA-JAR-002`
+  debug-attribute finding 3/3 classes → 0; self-test 17/17 and benchmark 10/10 both; median 186 → 157 ms
+  (JVM startup noise); protected findings 4 → 3; raw `benchmarks/raw/java-hardening/`, docs
+  `docs/java-hardening.md`.
+- **Signed asset distribution metadata:** `nrea assets manifest/verify`; fixture 5 assets (public 2,
+  authenticated 2, private 1); signed verify OK with trusted key; raw `benchmarks/raw/asset-demo/`,
+  docs `docs/asset-protection.md`. AES-256-GCM encryption-at-rest (`aes-gcm` 0.11.1 Apache-2.0/MIT):
+  `nrea assets keygen/encrypt/decrypt`, 245-byte asset → 760-byte authenticated envelope, decrypt
+  byte-identical, tamper/wrong-key fail closed; 11 unit + 10 CLI tests.
+- **Unity IL2CPP (verified on Unity 6000.6.11f1):** IL2CPP module present on 6000.6.11f1 (absent on
+  6000.7.0f1); real IL2CPP Release build succeeded (0 errors/warnings), player self-test 5/5 with
+  identical marker, `Assembly-CSharp.dll` absent, `GameAssembly.dll` 7,340,544 bytes +
+  `global-metadata.dat` 2,168,570 bytes; shipping files (excluding backup folder) 67,841,903 bytes
+  (−29.54% vs Mono baseline 96,289,672); benchmark 5/5 both (median 2862 → 2332 ms; peak memory
+  104,212 → 78,860 KiB). Generated backup folder contains 159 C++ files and a 77.9 MB PDB that NREA
+  correctly flags/archives/removes; do not ship it. Raw `benchmarks/raw/unity-demo-il2cpp/`, docs
+  `docs/unity-il2cpp.md`.
+
+### Server-side isolation reference demo (MEASURED)
+
+`fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 14/14 tests including
+signed Ed25519 license tokens, quote/entitlement endpoints, 400/401/404/405/413/415/429 handling,
+rate limiting, and static check that client source contains no pricing/entitlement logic. NREA scan:
+thin client 0 architecture findings; insecure embedded-logic example 1 architecture finding.
+Details: `docs/server-isolation.md`.
 
 ## Not measured (honest gaps)
 
-- **Human software-understanding success** — task pack ready (`benchmarks/tasks/human-tasks.md`), no
-  participant sessions recorded.
-- **Peak memory overhead** — no portable sampler.
-- **macOS** — not verified on a macOS machine.
+- **Human software-understanding success** — runnable harness (`scripts/human-benchmark.py`), tests
+  (11), protocol (`docs/human-benchmark.md`) and task pack (`benchmarks/tasks/human-tasks.md`) are
+  ready; no participant sessions recorded yet (**NOT MEASURED**; no fabricated results).
+- **macOS runtime** — release binary built by CI workflow, but not runtime-verified on a macOS machine.
 - **Unity GUI window** — compiled in the Editor assembly but not clicked interactively in batchmode;
   other Unity versions (including declared minimum 2022.3) not independently verified.
 - **External tools other than gitleaks** — syft/osv-scanner/trivy/cosign are not installed on the
@@ -100,7 +325,7 @@ is expected; observed timing differences are within wall-clock noise on a 5-run 
 
 ## Interpretation limits
 
-These results cover four synthetic fixtures and the `standard` policy. They show that NREA removes
-accidental non-runtime exposure, detects tampering, verifies provenance, and does not break the tested
-apps (including a real Unity player). They do not prove arbitrary software is protected against a
-determined analyst.
+These results cover five synthetic fixture variants and the `standard` policy. They show that NREA
+removes accidental non-runtime exposure, detects tampering, verifies provenance, and does not break
+the tested apps (including two real Unity players). They do not prove arbitrary software is protected
+against a determined analyst.

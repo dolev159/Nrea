@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:40:32Z",
+  "left_label": "baseline",
+  "right_label": "hardened",
+  "left_files": 4,
+  "right_files": 4,
+  "left_bytes": 11750,
+  "right_bytes": 10765,
+  "bytes_delta": -985,
+  "left_findings": {
+    "critical": 0,
+    "high": 4,
+    "medium": 3,
+    "low": 2,
+    "info": 0,
+    "total": 9
+  },
+  "right_findings": {
+    "critical": 0,
+    "high": 4,
+    "medium": 2,
+    "low": 2,
+    "info": 0,
+    "total": 8
+  },
+  "removed_files": [],
+  "added_files": [],
+  "changed_files": [
+    "app.jar"
+  ],
+  "findings_resolved": 1,
+  "findings_remaining": 8,
+  "notes": [
+    "Comparison is based on file hashes and policy scan results; it does not prove functional equivalence. Run functional tests separately.",
+    "Protected artifact still has medium-or-higher findings; review the right-side scan."
+  ]
+}

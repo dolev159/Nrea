@@ -6,10 +6,21 @@ optional: they run only when the tool is found on `PATH` and
 every external adapter is reported as `skipped` (not clean) and no external
 process is started.
 
+Known limitation: external tools scan the target root with their own traversal
+rules; NREA policy limits (`max_depth`, `max_files`, `max_total_bytes`) and
+symlink rules are enforced by NREA's built-in scanner and traversal, not by the
+external tool process. Each external run is bounded by a 60 s timeout, output
+capture is capped at 4 MiB per stream, and gitleaks writes its JSON report into
+a fresh private temp directory (0700 on Unix) that is deleted immediately after
+a bounded, symlink-checked read. Tool output paths containing `..` are reduced
+to a safe basename before they enter reports.
+
 Missing, skipped, timed-out, or failed tools are reported honestly in the scan
 report `capabilities` list as `unknown` or `skipped` with a detail that says
 "UNKNOWN, not clean" / "SKIPPED, not clean". A missing tool is never reported
-as a clean result.
+as a clean result. stdout/stderr capture is capped at 4 MiB per stream, so a
+reported syft SBOM byte count is the captured size (not the full output size
+when larger).
 
 Reports never include absolute personal paths, temp file paths, or raw secret
 values. Capability details contain tool names/versions and relative paths only.
@@ -25,9 +36,10 @@ values. Capability details contain tool names/versions and relative paths only.
   gitleaks detect --no-git --redact --source <root> --report-format json --report-path <tempfile>
   ```
 
-- The temp report file is created under the OS temp directory with a unique
-  name (`nrea-gitleaks-<pid>-<nanos>-<seq>.json`), read at most 16 MiB, and
-  deleted immediately after reading (also on failure).
+- A fresh private temp directory (`nrea-gitleaks-<pid>-<nanos>-<seq>/`, mode 0700
+  on Unix) is created under the OS temp directory; the report file `report.json`
+  inside it is read at most 16 MiB after a symlink/regular-file check, and the
+  directory is deleted immediately after reading (also on failure).
 - Exit codes: `0` = no leaks reported; `1` = leaks found (not an error); any
   other exit code, spawn failure, or timeout is reported as `unknown`.
 - Parsed fields: `RuleID`, `File`, `StartLine`, `Description`. `Match` and

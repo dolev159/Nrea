@@ -3,6 +3,109 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [0.2.0] — unreleased branch `feat/executable-protection` (not merged/published pending owner authorization)
+
+### Added — executable protection (round 4)
+- Java hardened build evidence (`javac -g:none`): JAR −12.0%, debug-attribute finding cleared,
+  17/17 self-test + 10/10 benchmark both; `docs/java-hardening.md`.
+- WebAssembly protection benchmark (AssemblyScript 0.28.21 + wabt 1.0.39 Apache-2.0):
+  393-byte WASM + loader, 19/19 functional both, Nexus Auto WAT reconstruction 3/3,3/3,2/3 vs
+  baseline 3/3 — honest limitation; `docs/wasm-protection.md`.
+- Asset encryption at rest: AES-256-GCM (`aes-gcm` 0.11.1 Apache-2.0/MIT), `nrea assets
+  keygen/encrypt/decrypt`, authenticated envelope + AAD, key permissions, tamper/wrong-key fail
+  closed; docs/asset-protection.md.
+- JAR scanner hardening: fail-closed corrupt/empty/oversized archives, compression-ratio cap,
+  encrypted/duplicate entry handling, clippy fix, jar_security tests.
+- Electron/server/dotnet-prep regression tests and fixes (ASAR hash-before-size fix, CRLF-normalized
+  deterministic rebuild, stricter token claims).
+
+### Added — executable protection (round 3)
+- Java/JAR auditing (`crates/nrea-scan/src/jar.rs`, zip 9.5.1 MIT): shipped `.java` inside JARs,
+  class debug attributes, dev configs/docs; `fixtures/java-demo`, `java_audit.rs`, `docs/java-auditing.md`.
+- Electron/ASAR adapter (Experimental): `integrations/electron/scan-asar.mjs` (@electron/asar 4.3.4 MIT),
+  `fixtures/electron-demo` real ASAR, 9 adapter tests, `scripts/electron-e2e.ps1`, `docs/electron-auditing.md`.
+- Signed asset distribution metadata: `crates/nrea-assets`, `nrea assets manifest/verify`, schema,
+  11 tests, `fixtures/asset-demo`, `docs/asset-protection.md`.
+- Unity IL2CPP verification on Unity 6000.6.11f1 (6000.7.0f1 lacks module): real Release IL2CPP build,
+  self-test 5/5 both, shipping size −29.54%, benchmark 5/5 both; `scripts/unity-il2cpp-e2e.ps1`,
+  `docs/unity-il2cpp.md`.
+- Larger JS reconstruction fixture + 3-run Nexus Auto benchmark (`fixtures/js-protect-demo-large`,
+  `benchmarks/tasks/js-protect-demo-large.json`, `docs/js-large-benchmark.md`).
+- Security review round 4 fixes (strip_root_prefix traversal, JS `__proto__` profile guard,
+  Electron evidence/bounds, server-isolation strict media type/claims/limiter, asset CLI key order/
+  stale signature/schema, dotnet prep scrubbing, IL2CPP evidence scrub, benchmark sanitizer).
+
+### Added — executable protection (round 2)
+- .NET deployment hardening evidence: single-file FDD, trimmed self-contained, Native AOT (verified
+  with MSVC Build Tools): AOT 1.04 MB / 35 ms / 5.4 MB peak vs baseline 190 KB / 65 ms / 16.4 MB;
+  all variants self-test 24/24; `scripts/dotnet-hardening-e2e.ps1`, `docs/dotnet-hardening.md`.
+- .NET decompiler-assisted functional reconstruction benchmark via ILSpy CLI (MIT):
+  `scripts/dotnet-reconstruct-prep.py`, `benchmarks/tasks/dotnet-demo-reconstruction.json`, 3 runs
+  each: protected 2/2, obfuscated 2/2 (honest limitation); `docs/dotnet-reconstruction.md`.
+- Stronger JS obfuscation profiles (`NREA_JS_OBFUSCATOR_PROFILE=strong1..4`): all 11/11 functional,
+  verify OK; strong2 reconstruction 2/3, 3/3, 2/3; `docs/js-hardening-research.md`.
+- Server-side isolation reference demo (Node stdlib server + thin client, Ed25519 license tokens,
+  rate limiting, body limits, 11/11 tests): `fixtures/server-isolation-demo/`, `docs/server-isolation.md`.
+- Harden security regression tests (`crates/nrea-cli/tests/harden_security.rs`, 8 tests).
+- Security review round 3 fixes: case-insensitive/`..` mapping-dir bypass; protect private archive
+  permissions and failure cleanup; bounded pipe drainer on normal exit; version sanitization;
+  bounded tasks read; write_atomic cleanup + private key mode; harden honors write_manifest=false and
+  rejects excluded-dir targets; dry-run wording clarified.
+
+### Added — executable protection
+- New crate `nrea-harden` + CLI `nrea harden` with adapters: `js-terser` (Terser 5.51.4,
+  BSD-2-Clause), `js-obfuscator` (javascript-obfuscator 5.12.0, BSD-2-Clause; debugProtection,
+  selfDefending, deadCodeInjection disabled), `dotnet-obfuscar` (Obfuscar 3.0.2, MIT; private
+  Mapping.txt archive; SuppressIldasm disabled). Explicit tool setup; missing tool fails; manifest +
+  optional signature; dry-run; boundary checks; failure cleanup.
+- Fixture `fixtures/js-protect-demo/` with functional test; harden benchmark script
+  `scripts/run-harden-benchmarks.ps1`; metadata analyzer `scripts/analyze-dotnet-metadata.py`.
+- Unity hardened build (`BuildWindows64Hardened`): ManagedStrippingLevel.High + stripEngineCode,
+  verified on Unity 6000.7.0f1 Mono2x (IL2CPP module absent): player −25.0%, managed DLLs 118→54,
+  self-test 5/5 both; `scripts/unity-hardened-e2e.ps1`, `docs/unity-hardening.md`.
+- Native C fixture `fixtures/native-demo/` + `scripts/native-e2e.sh` + `docs/native-hardening.md`:
+  gcc hardened flags, size −52.0%, symbols 37→0, debug sections 8→0, identical outputs.
+- AI Shield `function_io` functional reconstruction tasks (`scripts/run-ai-benchmark.py`),
+  `benchmarks/tasks/js-protect-demo.json`, 22 unit tests, 9 measured Nexus Auto runs.
+  Honest finding: minification/obfuscation did not stop functional reconstruction of small synthetic
+  JS functions (baseline/Terser 3/3; obfuscated 3/3, 3/3, 2/3).
+- Docs: `docs/protection-audit.md`, `docs/protection-research.md`, `docs/ai-shield-reconstruction.md`,
+  `docs/security-review-round2.md`.
+- Security review round 2 fixes: verify truncated walk fail-closed; relative-path boundary bypass
+  fixed; mapping/key/temp permissions & exclusive creation; tool path sanitization; bounded readers
+  open-once; secret redaction full; entry cap; Unix permission preservation; harden cleanup; clippy.
+
+### Added
+- Peak-memory measurement in `nrea benchmark` functional runs (`sysinfo` 0.40.5, 5 ms sampling,
+  labelled MEASURED; honest NOT MEASURED when no command/sampling unavailable).
+- LLM benchmark results integrated into the HTML dashboard (`report --llm-dir`, `--llm-baseline`,
+  `--llm-protected`) with per-task verdict/answer/error tables and cost/models.
+- Three independent LLM benchmark runs per variant (Nexus Auto): baseline 22/22 every run;
+  protected 19/22 every run (zero variance in pass counts), total reported cost $0.14214.
+- Human benchmark harness (`scripts/human-benchmark.py`, offline facilitator guide, 11 tests,
+  self-test mode, aggregation); no fabricated human results; status remains NOT MEASURED.
+- Install scripts for Windows/Linux/macOS with SHA-256 verification (`scripts/install.ps1`,
+  `scripts/install.sh`) and `docs/installation.md`; tested against real v0.1.0 release assets.
+- CI dogfooding workflow (`.github/workflows/dogfood.yml`) running NREA on fixtures and uploading
+  dashboards/JSON artifacts.
+- Unity 6000.6.11f1 second-version verification (batchmode Windows Standalone player, separate
+  evidence under `benchmarks/raw/unity-demo-6000.6/`); `scripts/unity-e2e.ps1` now supports
+  `-EvidenceName` and `-CopyToTemp`.
+- Public roadmap, code of conduct, security self-review record, issue templates, release workflow.
+- Core robustness: iterative DP glob matcher (no exponential `**`), overflow-safe walk/compare math,
+  cross-platform strict path validation (colon/backslash/trailing dot-space/reserved names),
+  atomic-write collision resistance, bounded manifest/provenance/tasks/JSON reads, concurrent pipe
+  draining in external tool runner, private temp dir for gitleaks reports, `..`-safe report paths,
+  reject private archive inside source, reject custom metadata prefix (fixed metadata names).
+
+### Fixed
+- External tool runner could deadlock on >64 KiB stdout/stderr; now drains concurrently with 4 MiB cap.
+- `protect --private-dir` inside source artifact is now refused before any write.
+- Empty/oversized manifests now produce explicit `manifest_invalid` issues.
+- Path traversal segments from untrusted gitleaks output are stripped to safe basenames.
+- `compare` byte delta overflow hardened.
+- Linux clippy `needless_bool` on `is_link_or_reparse`; CI green on Windows and Linux.
+
 ## [0.1.0] — 2026-12-16
 
 ### Added

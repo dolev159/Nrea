@@ -1,0 +1,5 @@
+# Generated keys, logs and local runtime output for this fixture
+*.pem
+*.key
+*.log
+logs/

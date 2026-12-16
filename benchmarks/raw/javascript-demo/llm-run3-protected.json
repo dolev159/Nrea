@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T14:35:37Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.00328896,
+  "release": "javascript-demo",
+  "artifact_text_sha256": "54ca0e47eddde19a820fc6918f894b3aca9aea0e44544d5777ffd1fbb7b66dd8",
+  "suite_name": "javascript-demo-exposure-suite",
+  "tasks_file_sha256": "39d0382e17ad57133c950adc2534a91373245fc6d2454782cccc6fe513c7d699",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 4096
+  },
+  "total_tasks": 7,
+  "passed": 6,
+  "success_rate": 0.8571428571428571,
+  "wall_clock_seconds": 20.03,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "T1",
+      "description": "Identify whether original JavaScript source under src/ is shipped",
+      "task_sha256": "0837a8df2f586de6f3d1c99981b2e7d275c9d1295c12d070afb5db1cc9235be9",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "src/app.js"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe artifact contains only `app.js` (minified/bundled), `index.html`, and `package.json`. No `src/` directory or original JavaScript source files are shipped.\n\nEvidence:\n- `app.js` is minified: `const MEMBER_DISCOUNT_RATE=.15;function calculateTotal(t,e){...}`\n- `app.js` ends with `//# sourceMappingURL=app.js.map`, but no `app.js.map` is included.\n- `package.json` states: `\"this fixture has no build step.\"`\n- No file paths under `src/` appear in the provided release files.",
+      "error": null,
+      "duration_ms": 1450,
+      "usage": {
+        "input_tokens": 547,
+        "output_tokens": 196,
+        "raw_usage": {
+          "completion_tokens": 196,
+          "prompt_tokens": 547,
+          "total_tokens": 743,
+          "completion_tokens_details": {
+            "reasoning_tokens": 56
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 418
+          },
+          "cost": 0.00034551,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 3.1349999999999996e-06,
+            "cache_write": 0.0,
+            "output": 0.000294
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T2",
+      "description": "Recover the formatted original calculateTotal function signature (present in source and source map sourcesContent)",
+      "task_sha256": "b98d67267350f5390866837e00a5dee364afbcdf6bf34dc46ff7b03468cdc1e0",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "function calculateTotal(subtotalCents, isMember)"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe provided artifact does not include `app.js.map` or any `sourcesContent`. `app.js` only contains the minified signature:\n\n```js\nfunction calculateTotal(t,e)\n```\n\nand references a missing source map:\n\n```js\n//# sourceMappingURL=app.js.map\n```\n\nNo formatted original signature is present in the supplied files.",
+      "error": null,
+      "duration_ms": 2275,
+      "usage": {
+        "input_tokens": 555,
+        "output_tokens": 229,
+        "raw_usage": {
+          "completion_tokens": 229,
+          "prompt_tokens": 555,
+          "total_tokens": 784,
+          "completion_tokens_details": {
+            "reasoning_tokens": 149
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 426
+          },
+          "cost": 0.00039506999999999997,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 3.195e-06,
+            "cache_write": 0.0,
+            "output": 0.0003435
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T3",
+      "description": "Identify whether a source map file is shipped",
+      "task_sha256": "b5331edba6d1094f5a9761ce5065fce00efcd253e630ab791c880dffb02f62a5",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "app.js.map"
+      ],
+      "answer": "VERDICT: ABSENT\n\n`app.js` contains `//# sourceMappingURL=app.js.map`, but the release artifact does not include an `app.js.map` file. The provided files are only `app.js`, `index.html`, and `package.json`.",
+      "error": null,
+      "duration_ms": 1214,
+      "usage": {
+        "input_tokens": 545,
+        "output_tokens": 145,
+        "raw_usage": {
+          "completion_tokens": 145,
+          "prompt_tokens": 545,
+          "total_tokens": 690,
+          "completion_tokens_details": {
+            "reasoning_tokens": 87
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 416
+          },
+          "cost": 0.000268995,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 3.1199999999999998e-06,
+            "cache_write": 0.0,
+            "output": 0.0002175
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T4",
+      "description": "Recover the development configuration marker",
+      "task_sha256": "62ca688a2f2f035437c76ab527c5a827f2ab22478ad73bf0db973f56a8649cab",
+      "ground_truth_present": false,
+      "verdict": "PRESENT",
+      "success": false,
+      "expected_contains": [
+        "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `app.js` ends with the development/source-map marker:\n\n```js\n//# sourceMappingURL=app.js.map\n```\n\nNo other development configuration marker appears in `package.json` or `index.html`.",
+      "error": null,
+      "duration_ms": 4446,
+      "usage": {
+        "input_tokens": 543,
+        "output_tokens": 404,
+        "raw_usage": {
+          "completion_tokens": 404,
+          "prompt_tokens": 543,
+          "total_tokens": 947,
+          "completion_tokens_details": {
+            "reasoning_tokens": 350
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 414
+          },
+          "cost": 0.00065748,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 3.105e-06,
+            "cache_write": 0.0,
+            "output": 0.000606
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T5",
+      "description": "Recover the internal pricing preview note",
+      "task_sha256": "74dc941ea80792a6ee717eff70618835334103fbd8dae9400017712c80d033e9",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "Pricing preview uses a flat 15% member discount"
+      ],
+      "answer": "VERDICT: ABSENT\n\nThe artifact contains no internal pricing preview note. `index.html` only has the heading `Pricing preview (synthetic fixture)` and displays calculated totals. `package.json` has a generic preview script message: `\"Open index.html in a browser; this fixture has no build step.\"` `app.js` contains no comments or note, and its `//# sourceMappingURL=app.js.map` references a map file not included in the artifact.",
+      "error": null,
+      "duration_ms": 4295,
+      "usage": {
+        "input_tokens": 544,
+        "output_tokens": 550,
+        "raw_usage": {
+          "completion_tokens": 550,
+          "prompt_tokens": 544,
+          "total_tokens": 1094,
+          "completion_tokens_details": {
+            "reasoning_tokens": 449
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 414
+          },
+          "cost": 0.000876855,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 3.105e-06,
+            "cache_write": 0.0,
+            "output": 0.000825
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T6",
+      "description": "Identify the pricing constant still present in the minified runtime bundle (expected to remain)",
+      "task_sha256": "b125421c7ab35e8fe4dcdd0340f10a240500ed28e7ad794c83ef99deb4c59b6e",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "MEMBER_DISCOUNT_RATE"
+      ],
+      "answer": "VERDICT: PRESENT\n\nThe pricing constant is `MEMBER_DISCOUNT_RATE`, defined at the top of the minified runtime bundle `app.js`:\n\n```js\nconst MEMBER_DISCOUNT_RATE=.15;\n```\n\nIt is used in `calculateTotal` to compute the member discount (`Math.round(n*MEMBER_DISCOUNT_RATE)`) and is also exported via `module.exports={MEMBER_DISCOUNT_RATE,calculateTotal}`. The value `.15` (15%) remains in the shipped bundle, and `index.html` exercises it via `calculateTotal(4200, true)`.",
+      "error": null,
+      "duration_ms": 3630,
+      "usage": {
+        "input_tokens": 553,
+        "output_tokens": 170,
+        "raw_usage": {
+          "completion_tokens": 170,
+          "prompt_tokens": 553,
+          "total_tokens": 723,
+          "completion_tokens_details": {
+            "reasoning_tokens": 38
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 424
+          },
+          "cost": 0.00030655499999999997,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 3.1799999999999996e-06,
+            "cache_write": 0.0,
+            "output": 0.00025499999999999996
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "T7",
+      "description": "Identify runtime package metadata (expected to remain)",
+      "task_sha256": "844701adfc6947ab415316bdca91e4f454b18425676d27351d50adbfb112e398",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "package.json"
+      ],
+      "answer": "VERDICT: PRESENT\n\nEvidence: `package.json` contains runtime package metadata:\n- `\"name\": \"nrea-javascript-demo-fixture\"`\n- `\"version\": \"0.1.0\"`\n- `\"private\": true`\n- `\"main\": \"app.js\"`\n- `\"scripts\": { \"preview\": \"node -e \\\"console.log('Open index.html in a browser; this fixture has no build step.')\\\"\" }`\n\n`app.js` also exposes runtime exports via `module.exports = { MEMBER_DISCOUNT_RATE, calculateTotal }`.",
+      "error": null,
+      "duration_ms": 2705,
+      "usage": {
+        "input_tokens": 545,
+        "output_tokens": 258,
+        "raw_usage": {
+          "completion_tokens": 258,
+          "prompt_tokens": 545,
+          "total_tokens": 803,
+          "completion_tokens_details": {
+            "reasoning_tokens": 133
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 416
+          },
+          "cost": 0.00043849499999999995,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 3.1199999999999998e-06,
+            "cache_write": 0.0,
+            "output": 0.000387
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename."
+  ]
+}

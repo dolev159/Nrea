@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "payload_type": "application/vnd.in-toto+json",
-  "public_key": "223930b19d608192f1b344b76b4bbe219ac9d4f14cec01f972f5e01bcad3b6b0",
-  "statement_sha256": "b641da83627a2afedd900d39507f3c59f1a7e4c9a61efdbcba5f82ca0fb40520",
-  "signature": "a64affec81873b9e3b59d8d9cfbe4f1f69dffc2f9f7d56974ce83444c865b15ee4fc1248b253a0801b1cab2bb431e1053e8ed13cff87f6316a249b18ae1a900f",
+  "public_key": "8f30ca72132538fa2df624cedaa876f813c250aa7086dd165a82c5c02870d96b",
+  "statement_sha256": "e61159d6a065732fe7a46ec1e91e8dc04ab4e843c6996faa5f7415ba923f08f3",
+  "signature": "2cefb2e5051771b68d7167137572f05cfab8ce578832b635365486e5fa6e2b049ea9d5b8934f73d76f872718e3b59577ab61924f344d90ac72c0de198c5eed01",
   "statement": {
     "_type": "https://in-toto.io/Statement/v1",
     "subject": [
@@ -23,7 +23,7 @@
           "policy_name": "nrea-standard",
           "tool": {
             "name": "nrea",
-            "version": "0.1.0"
+            "version": "0.2.0"
           },
           "manifest_sha256": "a38f2da549de48e32026da2f45b9d22885583ce2a73e55ce91269861d6a3c47d",
           "file_count": 3
@@ -34,8 +34,8 @@
           "id": "nrea"
         },
         "metadata": {
-          "invocation_id": "nrea-252ce9fd9bfa5665141f76d6a2e71415",
-          "generated_utc": "2026-12-16T14:06:34Z"
+          "invocation_id": "nrea-8ca8a4a95d2de803ba6162067d6ddbf1",
+          "generated_utc": "2026-12-16T14:48:12Z"
         }
       }
     }

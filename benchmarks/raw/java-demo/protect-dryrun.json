@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:34:23Z",
+  "source_label": "release",
+  "output_label": "protected",
+  "profile": "standard",
+  "dry_run": true,
+  "actions": [
+    {
+      "id": "remove:config/dev.properties",
+      "kind": "remove",
+      "path": "config/dev.properties",
+      "status": "planned",
+      "purpose": "Remove development configuration from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-CFG-001 (high) — Ship only production configuration; dev configs are excluded from the staged release."
+    },
+    {
+      "id": "remove:docs/design-notes.md",
+      "kind": "remove",
+      "path": "docs/design-notes.md",
+      "status": "planned",
+      "purpose": "Remove internal documentation from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-DOC-001 (medium) — Internal design/developer notes stay in the private repository."
+    },
+    {
+      "id": "remove:src/demo/PricingEngine.java",
+      "kind": "remove",
+      "path": "src/demo/PricingEngine.java",
+      "status": "planned",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) — Source files are not runtime material; originals remain untouched in the source artifact and repository."
+    },
+    {
+      "id": "write_manifest:nrea-manifest.json",
+      "kind": "write_manifest",
+      "path": "nrea-manifest.json",
+      "status": "planned",
+      "purpose": "Write deterministic SHA-256 manifest for the staged release",
+      "reversible": true,
+      "destination": "nrea-manifest.json",
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release."
+    }
+  ],
+  "files_copied": 0,
+  "files_removed": 0,
+  "files_archived": 0,
+  "bytes_copied": 0,
+  "before_findings": {
+    "critical": 0,
+    "high": 4,
+    "medium": 3,
+    "low": 2,
+    "info": 0,
+    "total": 9
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 2,
+    "medium": 2,
+    "low": 0,
+    "info": 0,
+    "total": 4
+  },
+  "manifest_written": false,
+  "manifest_signed": false,
+  "private_archive_dir": null,
+  "rollback": "Dry-run performed zero output/archive filesystem writes (optional external scanner adapters may still use OS temp files). Re-run without --dry-run to apply.",
+  "notes": [
+    "Original source artifact is never modified; rollback is simply re-running from the original artifact.",
+    "Archived files are written outside the public output directory."
+  ]
+}

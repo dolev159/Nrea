@@ -1,0 +1,35 @@
+{
+    "schema":  "nrea.unity.il2cpp.buildlog.v1",
+    "evidenceName":  "unity-demo-il2cpp",
+    "label":  "baseline",
+    "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64",
+    "unityExeVersionDir":  "6000.6.11f1",
+    "unityExitCode":  0,
+    "wallClockSeconds":  29.899,
+    "outputLabel":  "Builds/Windows64/NreaUnityDemo.exe",
+    "buildFolderLabel":  "Builds/Windows64",
+    "buildResultOk":  true,
+    "buildResultLines":  [
+                             "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=96289672 time=00:00:14.1573774 output=\u003cproject\u003e\\Builds\\Windows64\\NreaUnityDemo.exe"
+                         ],
+    "compileErrorCount":  0,
+    "compileErrors":  [
+
+                      ],
+    "compileWarningCount":  0,
+    "compileWarnings":  [
+
+                        ],
+    "nreaLogLines":  [
+                         "[NREA Shield] Build metadata written to \u003cproject\u003e\\Builds\\Windows64\\nrea-build-metadata.json",
+                         "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=96289672 time=00:00:14.1573774 output=\u003cproject\u003e\\Builds\\Windows64\\NreaUnityDemo.exe"
+                     ],
+    "removedBuiltInModules":  [
+                                  "com.unity.modules.localizationruntime",
+                                  "com.unity.modules.smartstrings",
+                                  "com.unity.modules.spritemask"
+                              ],
+    "builtFromTempCopy":  true,
+    "hookScanOnBuild":  false,
+    "measurement":  "MEASURED"
+}

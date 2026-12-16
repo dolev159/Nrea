@@ -68,13 +68,13 @@
         "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED)."
       }
     ],
-    "timestamp": "2026-12-16T14:06:29Z",
+    "timestamp": "2026-12-16T14:48:09Z",
     "tools": {
       "components": [
         {
           "name": "nrea",
           "type": "application",
-          "version": "0.1.0"
+          "version": "0.2.0"
         }
       ]
     }

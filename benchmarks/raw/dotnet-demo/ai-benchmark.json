@@ -2,15 +2,15 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T14:06:52Z",
+  "generated_utc": "2026-12-16T14:48:24Z",
   "suite_name": "dotnet-demo-exposure-suite",
   "tasks_file_sha256": "44da3e0d8b702ee26561d131a3312c65d63906ae822c96ba9b824d963a42d56b",
   "baseline_label": "release",
-  "baseline_artifact_sha256": "ecafb75cea0d49efe362dc9843b4bba403aaec22d0f412e227cd66615ea5dd59",
+  "baseline_artifact_sha256": "d58f8418670d1b847eba24dba317dd8581998b08be3fca589382b0286e2696d6",
   "protected_label": "protected",
-  "protected_artifact_sha256": "318eaec9d3b7f5f4523a99d8247f0720cb335afecff44c1dadf969b9563dacfd",
+  "protected_artifact_sha256": "0ad5807b4b0a56116e7c63e36a5c488de9ff528961f5069430d52ec1bb919b02",
   "tasks": [
     {
       "id": "T1",

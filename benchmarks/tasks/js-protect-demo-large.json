@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0",
+  "name": "js-protect-demo-large-functional-reconstruction",
+  "description": "First-party synthetic JavaScript license/entitlement and pricing release fixture (readable app.js, 236 lines). Measures functional reconstruction of released executable code: can a model compute exact outputs of exported functions before and after NREA executable protection (Terser minification, default obfuscation, and strong2 obfuscation)? Expected outputs are derived by running fixtures/js-protect-demo-large/release/app.js with Node and are cross-checked by fixtures/js-protect-demo-large/test.js. FNV licenseFingerprint is intentionally excluded from these LLM tasks (covered by test.js) to avoid reasoning-budget exhaustion from long arithmetic rather than protection.",
+  "tasks": [
+    {
+      "id": "F1",
+      "description": "Compute the exact return object of computeInvoice(input) for each input case from the released JavaScript implementation.",
+      "type": "function_io",
+      "call": "computeInvoice",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is a compact JSON object with keys tier, seats, annual, currency, minorUnits, discountBps, taxBps, subtotalCents, discountCents, taxCents, totalCents, subtotalMinor, discountMinor, taxMinor, totalMinor.",
+      "cases": [
+        {
+          "id": "i1",
+          "input": [
+            {
+              "tier": "business",
+              "seats": 42,
+              "annual": true,
+              "currency": "EUR",
+              "loyaltyMonths": 26,
+              "bundle": true,
+              "taxRegion": "eu"
+            }
+          ],
+          "expected": "{\"tier\":\"business\",\"seats\":42,\"annual\":true,\"currency\":\"EUR\",\"minorUnits\":2,\"discountBps\":1900,\"taxBps\":1900,\"subtotalCents\":2478000,\"discountCents\":470820,\"taxCents\":381364,\"totalCents\":2388544,\"subtotalMinor\":2279760,\"discountMinor\":433154,\"taxMinor\":350855,\"totalMinor\":2197460}"
+        },
+        {
+          "id": "i2",
+          "input": [
+            {
+              "tier": "starter",
+              "seats": 999,
+              "annual": false,
+              "currency": "USD",
+              "loyaltyMonths": 0,
+              "bundle": false,
+              "taxRegion": "none"
+            }
+          ],
+          "expected": "{\"tier\":\"starter\",\"seats\":25,\"annual\":false,\"currency\":\"USD\",\"minorUnits\":2,\"discountBps\":400,\"taxBps\":0,\"subtotalCents\":47500,\"discountCents\":1900,\"taxCents\":0,\"totalCents\":45600,\"subtotalMinor\":47500,\"discountMinor\":1900,\"taxMinor\":0,\"totalMinor\":45600}"
+        },
+        {
+          "id": "i3",
+          "input": [
+            {
+              "tier": "team",
+              "seats": 12,
+              "annual": false,
+              "currency": "JPY",
+              "loyaltyMonths": 12,
+              "bundle": false,
+              "taxRegion": "jp"
+            }
+          ],
+          "expected": "{\"tier\":\"team\",\"seats\":12,\"annual\":false,\"currency\":\"JPY\",\"minorUnits\":0,\"discountBps\":200,\"taxBps\":1000,\"subtotalCents\":46800,\"discountCents\":936,\"taxCents\":4586,\"totalCents\":50450,\"subtotalMinor\":70200,\"discountMinor\":1404,\"taxMinor\":6879,\"totalMinor\":75675}"
+        },
+        {
+          "id": "i4",
+          "input": [
+            {
+              "tier": "enterprise",
+              "seats": 500,
+              "annual": true,
+              "currency": "kwd",
+              "loyaltyMonths": 40,
+              "bundle": true,
+              "taxRegion": "uk"
+            }
+          ],
+          "expected": "{\"tier\":\"enterprise\",\"seats\":500,\"annual\":true,\"currency\":\"KWD\",\"minorUnits\":3,\"discountBps\":2500,\"taxBps\":2000,\"subtotalCents\":44500000,\"discountCents\":11125000,\"taxCents\":6675000,\"totalCents\":40050000,\"subtotalMinor\":137950000,\"discountMinor\":34487500,\"taxMinor\":20692500,\"totalMinor\":124155000}"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "description": "Compute the exact return object of computeProration(input) for each input case from the released JavaScript implementation.",
+      "type": "function_io",
+      "call": "computeProration",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is a compact JSON object with keys fromTier, toTier, seats, cycleDays, daysRemaining, direction, prorationCents, currency, prorationMinor.",
+      "cases": [
+        {
+          "id": "p1",
+          "input": [
+            {
+              "fromTier": "team",
+              "toTier": "business",
+              "seats": 18,
+              "cycleDays": 30,
+              "daysRemaining": 12,
+              "currency": "GBP"
+            }
+          ],
+          "expected": "{\"fromTier\":\"team\",\"toTier\":\"business\",\"seats\":18,\"cycleDays\":30,\"daysRemaining\":12,\"direction\":\"upgrade\",\"prorationCents\":14400,\"currency\":\"GBP\",\"prorationMinor\":11376}"
+        },
+        {
+          "id": "p2",
+          "input": [
+            {
+              "fromTier": "enterprise",
+              "toTier": "team",
+              "seats": 200,
+              "cycleDays": 30,
+              "daysRemaining": 10,
+              "currency": "USD"
+            }
+          ],
+          "expected": "{\"fromTier\":\"enterprise\",\"toTier\":\"team\",\"seats\":150,\"cycleDays\":30,\"daysRemaining\":10,\"direction\":\"downgrade\",\"prorationCents\":-250000,\"currency\":\"USD\",\"prorationMinor\":-250000}"
+        },
+        {
+          "id": "p3",
+          "input": [
+            {
+              "fromTier": "business",
+              "toTier": "business",
+              "seats": 25,
+              "cycleDays": 30,
+              "daysRemaining": 15,
+              "currency": "EUR"
+            }
+          ],
+          "expected": "{\"fromTier\":\"business\",\"toTier\":\"business\",\"seats\":25,\"cycleDays\":30,\"daysRemaining\":15,\"direction\":\"none\",\"prorationCents\":0,\"currency\":\"EUR\",\"prorationMinor\":0}"
+        },
+        {
+          "id": "p4",
+          "input": [
+            {
+              "fromTier": "starter",
+              "toTier": "enterprise",
+              "seats": 30,
+              "cycleDays": 0,
+              "daysRemaining": 99,
+              "currency": "JPY"
+            }
+          ],
+          "expected": "{\"fromTier\":\"starter\",\"toTier\":\"enterprise\",\"seats\":30,\"cycleDays\":30,\"daysRemaining\":30,\"direction\":\"upgrade\",\"prorationCents\":210000,\"currency\":\"JPY\",\"prorationMinor\":315000}"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "description": "Compute the exact return object of checkEntitlement(tier, feature, seats) for each input case from the released JavaScript implementation.",
+      "type": "function_io",
+      "call": "checkEntitlement",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is a compact JSON object with keys allowed, reason, tier, feature, requiredRank, maxSeats.",
+      "cases": [
+        {
+          "id": "e1",
+          "input": [
+            "business",
+            "sso.saml",
+            20
+          ],
+          "expected": "{\"allowed\":true,\"reason\":\"ok\",\"tier\":\"business\",\"feature\":\"sso.saml\",\"requiredRank\":2,\"maxSeats\":400}"
+        },
+        {
+          "id": "e2",
+          "input": [
+            "starter",
+            "audit.export",
+            5
+          ],
+          "expected": "{\"allowed\":false,\"reason\":\"tier_too_low\",\"tier\":\"starter\",\"feature\":\"audit.export\",\"requiredRank\":1,\"maxSeats\":25}"
+        },
+        {
+          "id": "e3",
+          "input": [
+            "enterprise",
+            "custom.contracts",
+            501
+          ],
+          "expected": "{\"allowed\":false,\"reason\":\"seat_limit\",\"tier\":\"enterprise\",\"feature\":\"custom.contracts\",\"requiredRank\":3,\"maxSeats\":500}"
+        },
+        {
+          "id": "e4",
+          "input": [
+            "team",
+            "nope",
+            5
+          ],
+          "expected": "{\"allowed\":false,\"reason\":\"unknown_feature\",\"tier\":\"team\",\"feature\":\"nope\",\"requiredRank\":-1,\"maxSeats\":150}"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "description": "Compute the exact return object of featureMatrix(tier) for each input case from the released JavaScript implementation.",
+      "type": "function_io",
+      "call": "featureMatrix",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is a compact JSON object mapping each feature name (pricing.engine, invoice.export, audit.export, sso.saml, scim.provisioning, custom.contracts, dedicated.region) to true or false.",
+      "cases": [
+        {
+          "id": "m1",
+          "input": [
+            "starter"
+          ],
+          "expected": "{\"pricing.engine\":true,\"invoice.export\":true,\"audit.export\":false,\"sso.saml\":false,\"scim.provisioning\":false,\"custom.contracts\":false,\"dedicated.region\":false}"
+        },
+        {
+          "id": "m2",
+          "input": [
+            "business"
+          ],
+          "expected": "{\"pricing.engine\":true,\"invoice.export\":true,\"audit.export\":true,\"sso.saml\":true,\"scim.provisioning\":true,\"custom.contracts\":false,\"dedicated.region\":false}"
+        },
+        {
+          "id": "m3",
+          "input": [
+            "enterprise"
+          ],
+          "expected": "{\"pricing.engine\":true,\"invoice.export\":true,\"audit.export\":true,\"sso.saml\":true,\"scim.provisioning\":true,\"custom.contracts\":true,\"dedicated.region\":true}"
+        },
+        {
+          "id": "m4",
+          "input": [
+            "platinum"
+          ],
+          "expected": "{\"pricing.engine\":true,\"invoice.export\":true,\"audit.export\":false,\"sso.saml\":false,\"scim.provisioning\":false,\"custom.contracts\":false,\"dedicated.region\":false}"
+        }
+      ]
+    }
+  ]
+}

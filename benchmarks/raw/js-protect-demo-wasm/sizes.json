@@ -1,0 +1,106 @@
+{
+    "schema_version":  "1.0",
+    "generated_utc":  "2026-12-16T15:42:32Z",
+    "fixture":  "fixtures/js-protect-demo-wasm",
+    "wasm_release":  "fixtures/js-protect-demo-wasm/release",
+    "js_baseline":  "fixtures/js-protect-demo-wasm/baseline",
+    "task_suite":  "benchmarks/tasks/js-protect-demo-wasm.json",
+    "dashboard":  "benchmarks/results/js-protect-demo-wasm-dashboard.html",
+    "llm_artifacts":  {
+                          "wasm":  "benchmarks/raw/js-protect-demo-wasm/llm-artifact-wasm",
+                          "baseline":  "benchmarks/raw/js-protect-demo-wasm/llm-artifact-baseline"
+                      },
+    "nrea_version":  "nrea 0.2.0",
+    "node_version":  "v24.14.1",
+    "assemblyscript_version":  "0.28.21",
+    "wabt_version":  "1.0.39",
+    "wasm_sha256":  "9334f230d32e0c2bb21b964436b4a426f3472587d9946b18bd3c25046abbb01d",
+    "wasm_bytes":  393,
+    "wat_bytes":  3030,
+    "measurement":  "MEASURED (nrea benchmark 10 runs; wall clock and peak working set vary by machine load)",
+    "notes":  [
+                  "Comparison basis: baseline-js is a plain JavaScript equivalent with the same numeric API (computeQuote(seats,tierIndex,annual,loyaltyMonths), isEntitled(tierIndex,featureIndex)) and the same logic as the WASM release, so only the implementation medium differs.",
+                  "wasm-release is app.wasm compiled from tools/wasm-hardening/assembly/index.ts by AssemblyScript with a thin loader.js; the rule logic is in the WASM binary, not in JS.",
+                  "app.wasm is a binary; nrea scan classifies it as binary/unknown rather than parsing WASM instructions, so scan results are not a proof of protection.",
+                  "All variants must pass the 19-check functional self-test; the WASM release is also staged through nrea protect and verified with nrea verify.",
+                  "WASM is not obfuscation: app.wat (wasm2wat disassembly) recovers the logic. No LLM reconstruction calls were made by this script."
+              ],
+    "variants":  [
+                     {
+                         "variant":  "baseline-js",
+                         "artifact_dir":  "fixtures/js-protect-demo-wasm/baseline",
+                         "artifact_files":  3,
+                         "artifact_bytes":  2427,
+                         "logic_bytes":  2052,
+                         "logic_sha256":  "ef95e3855838823981a7ae8baf293b4ad4fcaf69fb1cb411538bcaf089d845c2",
+                         "loader_bytes":  128,
+                         "self_test_passed":  true,
+                         "self_test_checks":  19,
+                         "scan_exit_code":  1,
+                         "verify_ok":  null
+                     },
+                     {
+                         "variant":  "wasm-release",
+                         "artifact_dir":  "fixtures/js-protect-demo-wasm/release",
+                         "artifact_files":  4,
+                         "artifact_bytes":  3023,
+                         "logic_bytes":  393,
+                         "logic_sha256":  "9334f230d32e0c2bb21b964436b4a426f3472587d9946b18bd3c25046abbb01d",
+                         "loader_bytes":  2167,
+                         "wat_bytes":  3030,
+                         "self_test_passed":  true,
+                         "self_test_checks":  19,
+                         "staged_protected_checks":  19,
+                         "scan_exit_code":  1,
+                         "verify_ok":  true
+                     }
+                 ],
+    "benchmarks":  {
+                       "baseline-js":  {
+                                           "runs":  10,
+                                           "passed":  10,
+                                           "failed":  0,
+                                           "raw_run_ms":  [
+                                                              94,
+                                                              89,
+                                                              90,
+                                                              124,
+                                                              132,
+                                                              201,
+                                                              137,
+                                                              138,
+                                                              112,
+                                                              111
+                                                          ],
+                                           "min_ms":  89,
+                                           "median_ms":  124,
+                                           "max_ms":  201,
+                                           "startup_ms":  89.0,
+                                           "memory_peak_kb":  50908,
+                                           "measurement":  "MEASURED"
+                                       },
+                       "wasm-release":  {
+                                            "runs":  10,
+                                            "passed":  10,
+                                            "failed":  0,
+                                            "raw_run_ms":  [
+                                                               88,
+                                                               91,
+                                                               89,
+                                                               111,
+                                                               107,
+                                                               90,
+                                                               91,
+                                                               88,
+                                                               89,
+                                                               87
+                                                           ],
+                                            "min_ms":  87,
+                                            "median_ms":  90,
+                                            "max_ms":  111,
+                                            "startup_ms":  87.0,
+                                            "memory_peak_kb":  51204,
+                                            "measurement":  "MEASURED"
+                                        }
+                   }
+}

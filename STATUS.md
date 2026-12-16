@@ -1,5 +1,76 @@
 # NREA status — 2026-12-16 (UTC)
 
+## Latest cycle 4 (branch feat/executable-protection, merge authorized)
+- Java hardened build verified: `javac -g:none` JAR 8,192→7,207 B (−12.0%), `NREA-JAR-002` cleared
+  (3/3 classes→0), self-test 17/17 and benchmark 10/10 both; raw `benchmarks/raw/java-hardening/`.
+- WASM benchmark: AssemblyScript 0.28.21 + wabt 1.0.39 (Apache-2.0); 393-byte app.wasm + loader,
+  19/19 functional both; Nexus Auto WAT functional reconstruction 3/3, 3/3, 2/3 vs JS baseline 3/3
+  all runs — honest: WAT remains reconstructible; WASM not an obfuscation boundary.
+- Asset encryption at rest: AES-256-GCM (aes-gcm 0.11.1), `nrea assets keygen/encrypt/decrypt`,
+  authenticated envelope + AAD, 0600 key, tamper/wrong-key fail closed; 11 unit + 10 CLI tests.
+- JAR scanner hardened: corrupt/empty/truncated/>64MiB fail closed (`complete=false`), compression
+  ratio 100:1 cap, encrypted/duplicate entries flagged, clippy fixed; 4 new jar_security tests.
+- Extra tests: Electron/ASAR 12/12 + 5/5, server isolation 14/14, dotnet prep 8/8; ASAR size check
+  before hashing, CRLF-normalized deterministic rebuild, stricter token claims.
+- README branding PR #1 open (checks green, MERGEABLE) — merge to main authorized; next: commit,
+  merge feat + PR #1 into main, verify CI green, publish v0.2.0.
+
+## Latest cycle 3 (branch feat/executable-protection, unmerged/unpushed)
+- Java/JAR auditing: built-in bounded JAR/WAR inspection (zip 9.5.1), Java fixture, 9 findings baseline
+  incl. JAR source/debug attributes, 17/17 self-test; raw `benchmarks/raw/java-demo/`.
+- Electron/ASAR adapter (Experimental): synthetic real ASAR, 9 adapter tests + 4 fixture tests,
+  9 adapter findings + 10 core findings on extracted tree; raw `benchmarks/raw/electron-demo/`.
+- Signed asset distribution metadata: new `nrea-assets` crate + `nrea assets manifest/verify`,
+  Ed25519 signature, schema, fixture and 11 tests; raw `benchmarks/raw/asset-demo/`.
+- Unity IL2CPP verified on Unity 6000.6.11f1 (6000.7.0f1 lacks module): Release IL2CPP build,
+  self-test 5/5 both, shipping size −29.54%, benchmark 5/5 both, memory 104→79 MB; raw
+  `benchmarks/raw/unity-demo-il2cpp/`.
+- Larger JS fixture (7,834 B app.js, 23 checks, 16 task cases) LLM reconstruction: baseline 4/4 and
+  Terser 4/4 all 3 runs; obfuscated 1/4 all runs (mostly reasoning-budget exhaustion); strong2 0/4
+  all runs (budget exhaustion/timeouts) — honest fixed-budget analysis-cost finding.
+- Security review round 4 fixes: strip_root_prefix traversal, JS __proto__ profile, Electron privacy/
+  bounds, server isolation hardening, asset CLI order/stale sig, dotnet prep scrubbing, IL2CPP
+  evidence scrubbing, benchmark sanitizer; fmt/clippy/tests/schemas/Node/Python tests green.
+- Next: README branding upgrade PR on dedicated branch; continue R&D.
+
+## Latest cycle (branch feat/executable-protection, unmerged/unpushed)
+- .NET deployment hardening verified: single-file FDD 4 files/178KB; trimmed self-contained 12.8MB;
+  Native AOT 1.04MB, 35ms median, 5.4MB peak RAM (baseline 190KB, 65ms, 16.4MB); all self-test 24/24.
+- .NET decompiler-assisted functional reconstruction measured (ILSpy + Nexus Auto, 3 runs):
+  protected 2/2, obfuscated 2/2 every run — honest finding that Obfuscar renaming/string hiding did
+  not prevent functional reconstruction once decompiled.
+- Stronger JS obfuscation profiles strong1..4 all pass 11/11 functional and verify OK; strong2
+  functional reconstruction 2/3, 3/3, 2/3 (failures = 16k reasoning-budget exhaustion); no protection
+  claim.
+- Server-side isolation reference demo: 11/11 tests (Ed25519 signed tokens, rate limit, body limit,
+  thin client no sensitive constants); docs/server-isolation.md.
+- Security review round 3 High finding (case-insensitive/`..` mapping-dir bypass) fixed + post-create
+  canonical checks; Medium fixes: protect private permissions/cleanup, bounded pipe drainer on normal
+  exit (2s grace), version sanitization, bounded tasks read, write_atomic cleanup/private mode.
+- Tests: 97+ tests (harden_security 8 new, descendant pipe test, version sanitize test) pass Windows;
+  clippy/fmt clean; next: commit/push checkpoint on branch, continue R&D.
+
+## Branch checkpoint: feat/executable-protection (unmerged, not pushed per owner instruction)
+- Added `nrea harden` executable-code hardening: JS Terser/javascript-obfuscator, .NET Obfuscar
+  (with private mapping archive); verified functional compatibility (JS 10/10+11/11, .NET self-test
+  10/10, verify OK).
+- Added Unity hardened build (Managed Stripping High + Strip Engine Code, Mono2x because IL2CPP module
+  absent): player size 95.9MB → 71.9MB (−25.0%), managed DLLs 118→54, self-test 5/5 both.
+- Added native gcc hardened fixture/evidence: size −52.0%, symbols 37→0, debug sections 8→0, outputs
+  identical, runtime salt string remains.
+- Added AI Shield `function_io` functional reconstruction benchmark (22 tests, 9 measured Nexus Auto
+  runs): baseline/Terser 3/3 all runs; obfuscated 3/3 in 2 runs, 2/3 in 1 run (budget exhaustion).
+  **Honest finding:** minification/obfuscation did not stop functional reconstruction of small
+  synthetic JS logic by a strong reasoning model; documented as limitation, not protection claim.
+- Fixed independent security review round 2 High findings (verify truncated walk fail-closed;
+  relative-path boundary bypass) plus Medium/Low hardening; clippy/fmt/tests green (93 tests).
+- Latest raw evidence: harden benchmarks, Unity hardened, native, LLM function_io; docs:
+  protection-audit, protection-research, unity-hardening, native-hardening, ai-shield-reconstruction,
+  security-review-round2.
+- Next: stronger executable-protection research (server-side isolation, IL2CPP when available, .NET
+  Native AOT, WASM/native logic), larger/more realistic reconstruction tasks, then owner-authorized
+  merge/release v0.2.0.
+
 **Current stage:** v0.1.0 release-ready (all mandatory gates G01–G27 pass with evidence; scope notes
 documented). Remaining non-gate deliverables: git tag/release binaries, human-narrated demo video,
 HackerSquad submission.

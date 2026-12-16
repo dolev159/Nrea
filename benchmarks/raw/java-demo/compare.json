@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:34:23Z",
+  "left_label": "release",
+  "right_label": "protected",
+  "left_files": 4,
+  "right_files": 1,
+  "left_bytes": 11660,
+  "right_bytes": 8192,
+  "bytes_delta": -3468,
+  "left_findings": {
+    "critical": 0,
+    "high": 4,
+    "medium": 3,
+    "low": 2,
+    "info": 0,
+    "total": 9
+  },
+  "right_findings": {
+    "critical": 0,
+    "high": 2,
+    "medium": 2,
+    "low": 0,
+    "info": 0,
+    "total": 4
+  },
+  "removed_files": [
+    "config/dev.properties",
+    "docs/design-notes.md",
+    "src/demo/PricingEngine.java"
+  ],
+  "added_files": [],
+  "changed_files": [],
+  "findings_resolved": 4,
+  "findings_remaining": 4,
+  "notes": [
+    "Comparison is based on file hashes and policy scan results; it does not prove functional equivalence. Run functional tests separately.",
+    "Protected artifact still has medium-or-higher findings; review the right-side scan."
+  ]
+}

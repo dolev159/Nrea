@@ -16,6 +16,8 @@ nrea-integrity = { path = "../nrea-integrity" }
 nrea-protect = { path = "../nrea-protect" }
 nrea-report = { path = "../nrea-report" }
 nrea-benchmark = { path = "../nrea-benchmark" }
+nrea-harden = { path = "../nrea-harden" }
+nrea-assets = { path = "../nrea-assets" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

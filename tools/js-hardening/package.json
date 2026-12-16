@@ -1,0 +1,10 @@
+{
+  "name": "nrea-js-hardening-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Optional NREA JS hardening adapters: terser and javascript-obfuscator (both BSD-2-Clause).",
+  "dependencies": {
+    "terser": "5.51.4",
+    "javascript-obfuscator": "5.12.0"
+  }
+}

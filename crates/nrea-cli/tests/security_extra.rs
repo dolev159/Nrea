@@ -1092,3 +1092,194 @@ fn benchmark_nonzero_command_fails_gate() {
         .iter()
         .any(|c| c.as_i64().unwrap() != 0));
 }
+
+#[test]
+fn private_dir_inside_source_is_refused_without_touching_source() {
+    let t = TempDir::new("privatesrc");
+    let rel = t.path.join("release");
+    write_file(&rel.join("runtime.bin"), "runtime");
+    write_file(&rel.join("debug/app.pdb"), "pdb placeholder");
+    write_file(&rel.join("src/main.c"), "int main(){return 0;}\n");
+    let before = snapshot_tree(&rel);
+    let out_dir = t.path.join("out");
+    let inside_source = rel.join("private-archive");
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        out_dir.to_str().unwrap(),
+        "--private-dir",
+        inside_source.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(!inside_source.exists());
+    assert!(!out_dir.exists());
+    assert_eq!(before, snapshot_tree(&rel));
+}
+
+#[test]
+fn manifest_size_limit_and_empty_manifest_are_rejected() {
+    let t = TempDir::new("manifestlimits");
+    let rel = t.path.join("release");
+    write_file(&rel.join("runtime.bin"), "runtime");
+    let out_dir = t.path.join("out");
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        out_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let vj = t.path.join("v.json");
+    let manifest_path = out_dir.join("nrea-manifest.json");
+    let original = fs::read(&manifest_path).unwrap();
+
+    // Empty manifest must produce an explicit manifest_invalid issue.
+    fs::write(&manifest_path, b"").unwrap();
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let v = load_json(&vj);
+    assert!(v["issues"].as_array().unwrap().iter().any(|i| {
+        i["kind"] == "manifest_invalid" && i["detail"].as_str().unwrap_or("").contains("empty")
+    }));
+
+    // Oversized manifest (> 16 MiB) must be rejected by the bounded reader.
+    fs::write(&manifest_path, vec![b' '; 16 * 1024 * 1024 + 16]).unwrap();
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let v = load_json(&vj);
+    assert!(v["issues"].as_array().unwrap().iter().any(|i| {
+        i["kind"] == "manifest_invalid" && i["detail"].as_str().unwrap_or("").contains("size limit")
+    }));
+
+    fs::write(&manifest_path, original).unwrap();
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+}
+
+#[test]
+fn truncated_verify_walk_fails_closed() {
+    let t = TempDir::new("verifytrunc");
+    let rel = t.path.join("release");
+    write_file(&rel.join("runtime.bin"), "runtime");
+    let policy_path = t.path.join("policy.json");
+    let mut p = nrea_core::policy::Policy::for_profile(nrea_core::policy::Profile::Standard);
+    p.limits.max_depth = 2;
+    write_file(&policy_path, &p.to_pretty_json());
+    let out_dir = t.path.join("out");
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        out_dir.to_str().unwrap(),
+        "--policy",
+        policy_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    // Add an unexpected file deeper than max_depth=2: verification must NOT report ok.
+    write_file(&out_dir.join("a/b/c/hidden.bin"), "hidden payload");
+    let vj = t.path.join("v.json");
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--policy",
+        policy_path.to_str().unwrap(),
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let v = load_json(&vj);
+    assert_eq!(v["ok"], false);
+    assert!(v["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|i| { i["kind"] == "verification_incomplete" }));
+}
+
+#[test]
+fn relative_output_inside_source_is_refused() {
+    let t = TempDir::new("relbound");
+    let rel = t.path.join("release");
+    write_file(&rel.join("runtime.bin"), "runtime");
+    write_file(&rel.join("debug/app.pdb"), "pdb");
+    // Run from inside the source with a relative --output: must be refused.
+    let out = Command::new(nrea_bin())
+        .current_dir(&rel)
+        .args(["protect", ".", "--output", "out"])
+        .output()
+        .expect("run nrea");
+    assert_eq!(out.status.code(), Some(2));
+    assert!(!rel.join("out").exists());
+    assert!(!rel.join("out-private").exists());
+}
+
+#[test]
+fn relative_mapping_dir_inside_output_is_refused() {
+    let t = TempDir::new("relmap");
+    let rel = t.path.join("release");
+    write_file(&rel.join("app.js"), "module.exports = { x: 1 };\n");
+    let out_dir = t.path.join("out");
+    // --output absolute, --mapping-dir relative pointing inside that output.
+    let out = Command::new(nrea_bin())
+        .current_dir(&t.path)
+        .args([
+            "harden",
+            rel.to_str().unwrap(),
+            "--output",
+            out_dir.to_str().unwrap(),
+            "--adapter",
+            "js-terser",
+            "--target",
+            "app.js",
+            "--mapping-dir",
+            "out/private",
+        ])
+        .output()
+        .expect("run nrea");
+    assert_eq!(out.status.code(), Some(2));
+    assert!(!out_dir.exists());
+}
+
+#[test]
+fn custom_metadata_prefix_is_rejected() {
+    let t = TempDir::new("prefix");
+    let rel = t.path.join("release");
+    write_file(&rel.join("runtime.bin"), "runtime");
+    let policy = t.path.join("policy.json");
+    let mut p = nrea_core::policy::Policy::for_profile(nrea_core::policy::Profile::Standard);
+    p.protect.metadata_prefix = "custom-".into();
+    write_file(&policy, &p.to_pretty_json());
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+    let out = run(&[
+        "protect",
+        rel.to_str().unwrap(),
+        "--output",
+        t.path.join("out").to_str().unwrap(),
+        "--policy",
+        policy.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(!t.path.join("out").exists());
+}

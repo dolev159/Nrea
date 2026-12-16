@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark light"><title>NREA security report — client</title><style>
+:root{--bg:#070b16;--panel:#111a2e;--panel2:#162139;--line:#253250;--line2:#31416a;--text:#e9eef9;--muted:#95a3bf;--accent:#5b8cff;--crit:#ff4d6d;--high:#ff8a4c;--med:#ffd166;--low:#4cc9f0;--info:#8b9bb4;--ok:#3ddc97;--radius:14px;--shadow:0 12px 34px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 520px at 12% -12%,rgba(91,140,255,.16),transparent 62%),radial-gradient(900px 480px at 100% 0,rgba(138,99,255,.12),transparent 58%),var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--accent);color:#061021;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none}
+.skip-link:focus{left:8px}
+.topnav{position:sticky;top:0;z-index:50;background:rgba(7,11,22,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topnav-inner{max-width:1320px;margin:0 auto;padding:9px 28px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:800;letter-spacing:.14em;color:var(--accent);font-size:12px;white-space:nowrap}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--text);background:var(--panel2);outline:none}
+.hero{padding:34px 28px 26px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(20,32,66,.75),rgba(7,11,22,.2) 65%)}
+.hero-inner{max-width:1320px;margin:0 auto}
+.eyebrow{margin:0 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:0 0 12px;font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+main{max-width:1320px;margin:0 auto;padding:8px 28px 56px}
+main:focus{outline:none}
+section{scroll-margin-top:72px;padding-top:10px}
+h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:3px solid var(--accent);line-height:1.3;overflow-wrap:anywhere}
+h3{font-size:14px;margin:18px 0 8px;color:var(--muted);letter-spacing:.02em}
+p{margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:14px 0 18px}
+.card{background:linear-gradient(180deg,var(--panel),rgba(17,26,46,.72));border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.card .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.card .v{font-size:22px;font-weight:700;margin-top:5px;overflow-wrap:anywhere;line-height:1.3}
+.card .v.small{font-size:15px;font-weight:650}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid var(--line);background:rgba(17,26,46,.6);border-radius:999px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.meta .pill{white-space:normal;overflow-wrap:anywhere}
+.sev-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 16px}
+.sev-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--info);border-radius:12px;padding:12px 14px}
+.sev-card.critical{border-top-color:var(--crit)}
+.sev-card.high{border-top-color:var(--high)}
+.sev-card.medium{border-top-color:var(--med)}
+.sev-card.low{border-top-color:var(--low)}
+.sev-card.info{border-top-color:var(--info)}
+.sev-k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.sev-n{font-size:26px;font-weight:750;line-height:1.2;margin-top:2px}
+.sev-card.critical .sev-n{color:var(--crit)}
+.sev-card.high .sev-n{color:var(--high)}
+.sev-card.medium .sev-n{color:var(--med)}
+.sev-card.low .sev-n{color:var(--low)}
+.sev-card.info .sev-n{color:var(--info)}
+.sev-pct{color:var(--muted);font-size:11.5px}
+.severity-panel{display:grid;grid-template-columns:minmax(170px,210px) 1fr;gap:24px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:8px 0 14px}
+.donut-wrap{display:flex;justify-content:center}
+.donut{width:100%;max-width:190px;height:auto;display:block}
+.donut-track{fill:none;stroke:var(--panel2);stroke-width:16}
+.donut-seg{fill:none;stroke-width:16}
+.donut-seg.critical{stroke:var(--crit)}
+.donut-seg.high{stroke:var(--high)}
+.donut-seg.medium{stroke:var(--med)}
+.donut-seg.low{stroke:var(--low)}
+.donut-seg.info{stroke:var(--info)}
+.donut-total{fill:var(--text);font-size:24px;font-weight:750;text-anchor:middle;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.donut-sub{fill:var(--muted);font-size:8.5px;letter-spacing:1.2px;text-anchor:middle;text-transform:uppercase;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.bars{min-width:0}
+.bar-row{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;margin:7px 0}
+.bar-label{color:var(--muted);font-size:12.5px;font-weight:600}
+.bar-track{background:var(--panel2);height:12px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.03)}
+.bar-fill{height:100%;border-radius:999px}
+.bar-fill.critical{background:linear-gradient(90deg,#e63a5b,var(--crit))}
+.bar-fill.high{background:linear-gradient(90deg,#f07a3c,var(--high))}
+.bar-fill.medium{background:linear-gradient(90deg,#f2c14e,var(--med))}
+.bar-fill.low{background:linear-gradient(90deg,#39b6dd,var(--low))}
+.bar-fill.info{background:linear-gradient(90deg,#7b8aa3,var(--info))}
+.bar-count{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:11px 14px;margin:10px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.note.ok{color:var(--ok);border-left-color:var(--ok)}
+.note b{color:var(--text)}
+.note code{color:var(--text)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12px}
+code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#071021;white-space:nowrap}
+.badge.critical{background:var(--crit)}
+.badge.high{background:var(--high)}
+.badge.medium{background:var(--med)}
+.badge.low{background:var(--low)}
+.badge.info{background:var(--info)}
+.ok{color:var(--ok);font-weight:700}
+.bad{color:var(--crit);font-weight:700}
+.warn{color:var(--med);font-weight:700}
+ul{margin:6px 0 14px 20px;padding:0}
+li{margin:4px 0;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);margin:10px 0 18px;background:var(--panel);box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+table{width:100%;border-collapse:collapse;margin:0}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px;overflow-wrap:anywhere}
+th{background:var(--panel2);color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(91,140,255,.04)}
+td.mono{font-size:12px;word-break:break-word}
+.cell-details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none;display:inline}
+.cell-details summary::-webkit-details-marker{display:none}
+.cell-details summary::after{content:" ▾"}
+.cell-details[open] summary::after{content:" ▴"}
+.cell-details .full{margin-top:6px;color:var(--text);white-space:pre-wrap}
+.findings-tools{display:none;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 12px}
+.js .findings-tools{display:flex}
+.search-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#findings-search{flex:1 1 240px;min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--text);font:inherit;font-size:13px;outline:none}
+#findings-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.25)}
+.filter-group{display:flex;flex-wrap:wrap;gap:6px}
+.filter-btn{cursor:pointer;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;transition:background .15s,color .15s,border-color .15s}
+.filter-btn:hover{color:var(--text);border-color:var(--accent)}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#061021}
+.filter-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.filter-count{color:var(--muted);font-size:12px;margin-left:auto;font-variant-numeric:tabular-nums}
+.json-block{margin:0;white-space:pre-wrap;word-break:break-word;color:var(--text)}
+footer{border-top:1px solid var(--line);padding:22px 28px;color:var(--muted);font-size:12px}
+.footer-inner{max-width:1320px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top-link{color:var(--accent);text-decoration:none;font-weight:700}
+.top-link:hover{text-decoration:underline}
+.back-to-top{position:fixed;right:18px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);color:var(--text);text-decoration:none;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;box-shadow:var(--shadow)}
+.back-to-top:hover,.back-to-top:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+@media (max-width:760px){
+.topnav-inner,.hero,main,footer{padding-left:16px;padding-right:16px}
+.topnav-inner{padding-top:8px;padding-bottom:8px}
+.hero{padding-top:26px;padding-bottom:20px}
+main{padding-bottom:44px}
+.severity-panel{grid-template-columns:1fr;gap:16px}
+.bar-row{grid-template-columns:72px 1fr 34px}
+.filter-count{margin-left:0;width:100%}
+.back-to-top{right:12px;bottom:12px;padding:8px 12px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{
+:root{--bg:#fff;--panel:#fff;--panel2:#f2f4f8;--line:#c7cfdd;--line2:#aeb8ca;--text:#111;--muted:#4a5568;--accent:#1d4ed8;--crit:#b91c1c;--high:#c2410c;--med:#a16207;--low:#0369a1;--info:#4b5563;--ok:#15803d}
+body{background:#fff;color:#111;font-size:10.5pt}
+.topnav,.back-to-top,.skip-link,.findings-tools,.hero .meta{display:none!important}
+.hero{padding:0 0 10px;border-bottom:1px solid var(--line);background:none}
+main{max-width:none;padding:0}
+section{scroll-margin-top:0}
+h2{margin-top:18px}
+.card,.sev-card,.severity-panel,.note,.table-wrap{box-shadow:none}
+.card,.sev-card,.note,.table-wrap,tr{break-inside:avoid}
+.table-wrap{overflow:visible}
+.card:hover{transform:none}
+footer{padding:12px 0 0}
+.top-link{display:none}
+a{color:inherit;text-decoration:none}
+.badge{color:#111;background:#fff!important;border:1px solid #888}
+.donut-track{stroke:#e5e7eb}
+.cell-details summary::after{content:""}
+@page{margin:12mm}
+}
+</style></head><body id="top"><a class="skip-link" href="#main">Skip to report content</a><nav class="topnav" aria-label="Report sections"><div class="topnav-inner"><span class="brand">NREA</span><div class="nav-links"><a href="#summary">Summary</a><a href="#severity">Severity</a><a href="#findings">Findings</a><a href="#integrity">Integrity</a><a href="#sbom">SBOM</a><a href="#performance">Performance</a><a href="#ai-shield">AI Shield</a><a href="#human-benchmark">Human</a><a href="#assets">Assets</a><a href="#capabilities">Capabilities</a><a href="#completeness">Completeness</a><a href="#limitations">Limitations</a></div></div></nav><header class="hero"><div class="hero-inner"><p class="eyebrow">NREA — Protect. Verify. Prove.</p><h1>NREA security report — client</h1><div class="meta"><span class="pill">generated 2026-12-16T15:12:52Z</span><span class="pill">nrea 0.2.0</span><span class="pill">profile standard</span></div></div></header><main id="main" tabindex="-1"><section id="summary" aria-labelledby="h-summary"><h2 id="h-summary">Artifact summary</h2><div class="grid"><div class="card"><div class="k">Artifact</div><div class="v small">client</div></div><div class="card"><div class="k">Files scanned</div><div class="v">1</div></div><div class="card"><div class="k">Bytes scanned</div><div class="v">4507</div></div><div class="card"><div class="k">Findings</div><div class="v">1</div></div><div class="card"><div class="k">Completeness</div><div class="v">complete</div></div><div class="card"><div class="k">Scan policy</div><div class="v small">nrea-standard</div></div></div></section><section id="severity" aria-labelledby="h-severity"><h2 id="h-severity">Severity distribution</h2><div class="sev-cards"><div class="sev-card critical"><div class="sev-k">Critical</div><div class="sev-n">0</div><div class="sev-pct">0.0% of findings</div></div><div class="sev-card high"><div class="sev-k">High</div><div class="sev-n">0</div><div class="sev-pct">0.0% of findings</div></div><div class="sev-card medium"><div class="sev-k">Medium</div><div class="sev-n">0</div><div class="sev-pct">0.0% of findings</div></div><div class="sev-card low"><div class="sev-k">Low</div><div class="sev-n">1</div><div class="sev-pct">100.0% of findings</div></div><div class="sev-card info"><div class="sev-k">Info</div><div class="sev-n">0</div><div class="sev-pct">0.0% of findings</div></div></div><div class="severity-panel"><div class="donut-wrap"><svg class="donut" viewBox="0 0 140 140" role="img" aria-label="Severity distribution donut chart: 1 total findings"><circle class="donut-track" cx="70" cy="70" r="54"/><g><circle class="donut-seg low" cx="70" cy="70" r="54" stroke-dasharray="337.79 1.50" stroke-dashoffset="-0.00" transform="rotate(-90 70 70)"><title>Low: 1</title></circle></g><text class="donut-total" x="70" y="72">1</text><text class="donut-sub" x="70" y="88">findings</text></svg></div><div class="bars"><div class="bar-row"><div class="bar-label">Critical</div><div class="bar-track"><div class="bar-fill critical" style="width:0.0%"></div></div><div class="bar-count">0</div></div><div class="bar-row"><div class="bar-label">High</div><div class="bar-track"><div class="bar-fill high" style="width:0.0%"></div></div><div class="bar-count">0</div></div><div class="bar-row"><div class="bar-label">Medium</div><div class="bar-track"><div class="bar-fill medium" style="width:0.0%"></div></div><div class="bar-count">0</div></div><div class="bar-row"><div class="bar-label">Low</div><div class="bar-track"><div class="bar-fill low" style="width:100.0%"></div></div><div class="bar-count">1</div></div><div class="bar-row"><div class="bar-label">Info</div><div class="bar-track"><div class="bar-fill info" style="width:0.0%"></div></div><div class="bar-count">0</div></div></div></div><div class="note">NREA does not invent a universal security score. Findings are exposure indicators; counts are not a guarantee of protection. Severity reflects policy-defined exposure, not exploitability.</div></section><section id="findings" aria-labelledby="h-findings"><h2 id="h-findings">Exposure findings</h2><div class="findings-tools"><label class="search-label" for="findings-search">Search findings</label><input type="search" id="findings-search" placeholder="Search rule, path, title, evidence…" autocomplete="off" spellcheck="false"><div class="filter-group" role="group" aria-label="Filter findings by severity"><button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All (1)</button><button type="button" class="filter-btn" data-filter="critical" aria-pressed="false">Critical (0)</button><button type="button" class="filter-btn" data-filter="high" aria-pressed="false">High (0)</button><button type="button" class="filter-btn" data-filter="medium" aria-pressed="false">Medium (0)</button><button type="button" class="filter-btn" data-filter="low" aria-pressed="false">Low (1)</button><button type="button" class="filter-btn" data-filter="info" aria-pressed="false">Info (0)</button></div><span class="filter-count" id="findings-count" role="status" aria-live="polite">Showing 1 of 1 findings</span></div><div class="table-wrap"><table id="findings-table"><thead><tr><th scope="col">Severity</th><th scope="col">Rule</th><th scope="col">Path</th><th scope="col">Title</th><th scope="col">Evidence</th><th scope="col">Remediation</th></tr></thead><tbody><tr data-severity="low"><td><span class="badge low">low</span></td><td class="mono">NREA-INT-001</td><td class="mono">.</td><td>No NREA integrity manifest found in release root</td><td>nrea-manifest.json was not found at the release root.</td><td><details class="cell-details"><summary title="Expand full text">Run `nrea protect &lt;release&gt; --output &lt;staged&gt;` to generate a deterministic SHA-256 manifes…</summary><div class="full">Run `nrea protect &lt;release&gt; --output &lt;staged&gt;` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`.</div></details></td></tr></tbody></table></div><div class="note" id="findings-no-match" hidden>No findings match the current search or severity filter.</div></section><section id="integrity" aria-labelledby="h-integrity"><h2 id="h-integrity">Integrity verification</h2><div class="note">Not run in this report.</div></section><section id="sbom" aria-labelledby="h-sbom"><h2 id="h-sbom">SBOM &amp; provenance</h2><div class="note">SBOM status: not run<br>Provenance status: not checked (no attestation verifier configured)</div></section><section id="performance" aria-labelledby="h-performance"><h2 id="h-performance">Functional compatibility &amp; performance</h2><div class="note">Functional test not run in this report.</div></section><section id="ai-shield" aria-labelledby="h-ai-shield"><h2 id="h-ai-shield">NREA AI Shield — reconstruction-resistance evaluation</h2><div class="note">AI Shield benchmark not run for this report. Run <code>nrea ai benchmark &lt;fixture&gt; --protected &lt;protected&gt;</code> to produce baseline vs protected measurements.</div><h3>LLM reconstruction benchmark</h3><div class="note">LLM model benchmark runs are not attached to this report (NOT MEASURED). Pass <code>--llm-dir</code> or <code>--llm-baseline</code>/<code>--llm-protected</code> to <code>nrea report</code> to include measured runs.</div></section><section id="human-benchmark" aria-labelledby="h-human-benchmark"><h2 id="h-human-benchmark">Human benchmark</h2><div class="note">No human participant results recorded yet (NOT MEASURED). Equivalent task definitions are available in <code>benchmarks/tasks/</code>.</div></section><section id="assets" aria-labelledby="h-assets"><h2 id="h-assets">Asset inventory</h2><div class="table-wrap"><table><thead><tr><th scope="col">Path</th><th scope="col">Sensitivity</th><th scope="col">Bytes</th><th scope="col">SHA-256</th><th scope="col">Reason</th></tr></thead><tbody><tr><td class="mono">client.mjs</td><td>unknown</td><td>4507</td><td class="mono">aad8441298bedc514fde54f0f8d4f92b1b211b7e7d73443d7cf9f0573e39bb5d</td><td>no asset classification rule matched</td></tr></tbody></table></div></section><section id="capabilities" aria-labelledby="h-capabilities"><h2 id="h-capabilities">Capabilities &amp; unsupported items</h2><div class="table-wrap"><table><thead><tr><th scope="col">Capability</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody><tr><td>Built-in IP exposure scanner</td><td><span class="pill">supported</span></td><td>Scanned 1 files (4507 bytes) with 1 findings.</td></tr><tr><td>Asset inventory and classification</td><td><span class="pill">supported</span></td><td>Classified 1 files using policy asset rules.</td></tr><tr><td>Native binary rewriting / virtualization</td><td><span class="pill">unsupported</span></td><td>NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings.</td></tr><tr><td>External tool: gitleaks</td><td><span class="pill">supported</span></td><td>Executed (gitleaks 8.30.1): exit code 0, no leaks reported (0 findings).</td></tr><tr><td>External tool: syft</td><td><span class="pill">unknown</span></td><td>Not installed on PATH; optional external check skipped (UNKNOWN, not clean).</td></tr><tr><td>External tool: osv-scanner</td><td><span class="pill">unknown</span></td><td>Not installed on PATH; optional external check skipped (UNKNOWN, not clean).</td></tr><tr><td>External tool: trivy</td><td><span class="pill">unknown</span></td><td>Not installed on PATH; optional external check skipped (UNKNOWN, not clean).</td></tr><tr><td>External tool: cosign</td><td><span class="pill">unknown</span></td><td>Not installed on PATH; optional external check skipped (UNKNOWN, not clean).</td></tr></tbody></table></div></section><section id="completeness" aria-labelledby="h-completeness"><h2 id="h-completeness">Scan completeness</h2><div class="note">Complete: <b>true</b> · directories scanned: 1 · skipped entries: 0</div></section><section id="limitations" aria-labelledby="h-limitations"><h2 id="h-limitations">Known limitations</h2><ul><li>Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.</li><li>NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.</li><li>Keep secrets and authoritative business decisions on a server you control.</li><li>Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.</li></ul></section></main><footer><div class="footer-inner"><span>Generated locally by NREA. No telemetry, no cloud upload. Protect. Verify. Prove.</span><a class="top-link" href="#top">Back to top ↑</a></div></footer><a class="back-to-top" href="#top" aria-label="Back to top">↑ Top</a><script>
+(function () {
+  document.documentElement.classList.add('js');
+  var table = document.getElementById('findings-table');
+  if (!table || !table.tBodies || !table.tBodies.length) return;
+  var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+  var search = document.getElementById('findings-search');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var count = document.getElementById('findings-count');
+  var noMatch = document.getElementById('findings-no-match');
+  var total = rows.length;
+  var active = 'all';
+  function apply() {
+    var q = search ? search.value.trim().toLowerCase() : '';
+    var shown = 0;
+    rows.forEach(function (row) {
+      var sev = row.getAttribute('data-severity') || '';
+      var matchSev = active === 'all' || sev === active;
+      var matchText = !q || (row.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var show = matchSev && matchText;
+      row.hidden = !show;
+      if (show) shown++;
+    });
+    if (count) count.textContent = 'Showing ' + shown + ' of ' + total + ' findings';
+    if (noMatch) noMatch.hidden = shown !== 0;
+    buttons.forEach(function (btn) {
+      var on = btn.getAttribute('data-filter') === active;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  if (search) search.addEventListener('input', apply);
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      active = btn.getAttribute('data-filter') || 'all';
+      apply();
+    });
+  });
+  window.addEventListener('beforeprint', function () {
+    var details = document.querySelectorAll('details');
+    for (var i = 0; i < details.length; i++) details[i].open = true;
+  });
+})();
+</script></body></html>

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T14:50:17Z",
+  "root_label": "tamper",
+  "manifest_present": true,
+  "manifest_ok": true,
+  "signature_present": false,
+  "signature_ok": null,
+  "signature_trusted": null,
+  "files_expected": 153,
+  "files_verified": 152,
+  "files_missing": 0,
+  "files_modified": 1,
+  "files_unexpected": 0,
+  "ok": false,
+  "issues": [
+    {
+      "kind": "modified",
+      "path": "NreaUnityDemo_Data/Managed/Assembly-CSharp.dll",
+      "detail": "expected sha256 44c5f5520ae4cba91dbcda767090f66af4c43de53307f771aec6c353f058144e (4608 bytes), found 425ef83d711d1bdabda596ef4c3f7a13c7b6f6f269b203b4bb02dba0a03652e7 (4611 bytes)"
+    }
+  ],
+  "notes": [
+    "Manifest is unsigned; integrity only (no authenticity). Use protect --sign-key to sign."
+  ]
+}

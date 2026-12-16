@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_utc": "2026-12-16T14:06:51Z",
+  "generated_utc": "2026-12-16T14:48:23Z",
   "root_label": "protected",
   "profile": "standard",
   "policy_name": "nrea-standard",
@@ -33,14 +33,14 @@
       "path": "Nrea.Demo.dll",
       "sensitivity": "unknown",
       "size": 12288,
-      "sha256": "3c17946d4fb71a00254dcdaa4cbff2608caccb3f3352148ccd8091a57f86d471",
+      "sha256": "ea14872a4fa5b419b7581bf1c9e01a6137833b48a125a673beb5b2ade25c8b19",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "Nrea.Demo.exe",
       "sensitivity": "unknown",
       "size": 162304,
-      "sha256": "e04f79587fe36dad3945854de820595bf1fdc3656a5ef0da19b60fb8b29c3a9a",
+      "sha256": "33880b367b51fdcffd1e98786ff343a3b61d38b6694098f0d2fa1226e560d829",
       "reason": "no asset classification rule matched"
     },
     {

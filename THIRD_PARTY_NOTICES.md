@@ -19,6 +19,9 @@ Verification date: **2026-12-16** (UTC). Crate versions were verified against th
 | `regex` | 1.13.2 | MIT OR Apache-2.0 | Built-in secret/pattern scanning |
 | `rand_core` | 0.6.4 | MIT OR Apache-2.0 | OS randomness for key generation |
 | `getrandom` | 0.2.17 | MIT OR Apache-2.0 | OS entropy backend |
+| `sysinfo` | 0.40.5 | MIT | Peak memory sampling in benchmarks |
+| `zip` | 9.5.1 | MIT | Bounded JAR/WAR archive inspection |
+| `aes-gcm` | 0.11.1 | Apache-2.0 OR MIT | AES-256-GCM authenticated encryption at rest for private assets |
 
 Notes:
 - `ed25519-dalek` is **BSD-3-Clause**; its transitive dependencies (for example `curve25519-dalek`,
@@ -43,6 +46,21 @@ or run. Their own licenses govern their use:
 
 If these tools are absent, NREA's built-in scanning and verification features continue to work;
 external-tool capabilities are reported as UNKNOWN/SKIPPED rather than downloaded automatically.
+
+## Optional hardening / analysis tools (not vendored; installed by the user)
+
+| Tool | Version tested | License | Role |
+|---|---|---|---|
+| Terser | 5.51.4 | BSD-2-Clause | Optional JS minify/mangle adapter (`tools/js-hardening`, installed via npm; node_modules git-ignored) |
+| javascript-obfuscator | 5.12.0 | BSD-2-Clause | Optional JS identifier/string/control-flow obfuscation adapter (debug/self-defending tricks disabled) |
+| Obfuscar.GlobalTool | 3.0.2 | MIT | Optional .NET symbol/string obfuscation adapter (`tools/.tools`, git-ignored) |
+| ILSpy CLI (ilspycmd) | 11.3.0.10298 | MIT | Optional decompiler used only in the decompiler-assisted .NET reconstruction benchmark (`tools/.tools`, git-ignored) |
+| @electron/asar | 4.3.4 | MIT | Optional ASAR archive listing/extraction for the Electron adapter (`tools/electron-asar`; transitive BlueOak-1.0.0/MIT packages per lockfile) |
+| AssemblyScript | 0.28.21 | Apache-2.0 | Optional WASM benchmark fixture compiler (`tools/wasm-hardening`, node_modules git-ignored) |
+| wabt | 1.0.39 | Apache-2.0 | Optional `wasm2wat` disassembly for the WASM reconstruction benchmark |
+
+These tools are not bundled in NREA releases; adapters fail explicitly when a required tool is missing.
+`node_modules` and `.tools` directories are git-ignored.
 
 ## Other ecosystem components
 

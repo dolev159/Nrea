@@ -7,9 +7,11 @@
 //! secret values.
 
 use crate::tools::{find_tool, run_with_timeout, tool_version};
+use nrea_core::fsutil::is_link_or_reparse;
 use nrea_core::model::{CapabilityStatus, Finding, Severity};
 use serde::Deserialize;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -98,18 +100,38 @@ fn unknown_missing(tool: &str) -> CapabilityStatus {
     )
 }
 
-fn unique_temp_report_path() -> PathBuf {
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let seq = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
-    std::env::temp_dir().join(format!(
-        "nrea-gitleaks-{}-{}-{}.json",
-        std::process::id(),
-        nanos,
-        seq
-    ))
+/// Create a fresh private temp directory (0700 on Unix) and return (dir, report_path).
+fn create_private_report_path() -> Result<(PathBuf, PathBuf), String> {
+    let base = std::env::temp_dir();
+    for _ in 0..16 {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let seq = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+        let dir = base.join(format!(
+            "nrea-gitleaks-{}-{}-{}",
+            std::process::id(),
+            nanos,
+            seq
+        ));
+        #[allow(unused_mut)]
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        match builder.create(&dir) {
+            Ok(()) => {
+                let report = dir.join("report.json");
+                return Ok((dir, report));
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("cannot create private temp dir: {e}")),
+        }
+    }
+    Err("cannot create private temp dir".to_string())
 }
 
 fn sanitize_version(raw: &str) -> Option<String> {
@@ -119,7 +141,12 @@ fn sanitize_version(raw: &str) -> Option<String> {
         .take(MAX_VERSION_CHARS)
         .collect();
     let trimmed = cleaned.trim();
-    if trimmed.is_empty() || looks_like_path(trimmed) {
+    if trimmed.is_empty()
+        || looks_like_path(trimmed)
+        || trimmed.contains('/')
+        || trimmed.contains('\\')
+        || trimmed.contains("..")
+    {
         None
     } else {
         Some(trimmed.to_string())
@@ -127,7 +154,15 @@ fn sanitize_version(raw: &str) -> Option<String> {
 }
 
 fn looks_like_path(s: &str) -> bool {
-    if s.contains('\\') || s.contains(":/") || s.contains(":\\") {
+    if s.starts_with('/')
+        || s.starts_with("\\\\")
+        || s.contains('\\')
+        || s.contains(":/")
+        || s.contains(":\\")
+    {
+        return true;
+    }
+    if s.contains("..") {
         return true;
     }
     let bytes = s.as_bytes();
@@ -189,9 +224,24 @@ fn run_gitleaks(root: &Path) -> (Vec<Finding>, CapabilityStatus) {
         return (Vec::new(), unknown_missing("gitleaks"));
     };
     let version = version_suffix("gitleaks", &exe);
-    let report_path = unique_temp_report_path();
+    let canonical_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let (report_dir, report_path) = match create_private_report_path() {
+        Ok(v) => v,
+        Err(_) => {
+            return (
+                Vec::new(),
+                capability(
+                    "gitleaks",
+                    "unknown",
+                    format!(
+                        "gitleaks{version} could not create a private temp report location; external check result is UNKNOWN, not clean."
+                    ),
+                ),
+            );
+        }
+    };
     let report_arg = report_path.to_string_lossy().into_owned();
-    let root_arg = root.to_string_lossy().into_owned();
+    let root_arg = canonical_root.to_string_lossy().into_owned();
     let args = [
         "detect",
         "--no-git",
@@ -209,7 +259,7 @@ fn run_gitleaks(root: &Path) -> (Vec<Finding>, CapabilityStatus) {
         Ok(_) => read_gitleaks_report(&report_path, root),
         Err(_) => Err("gitleaks did not complete".to_string()),
     };
-    let _ = fs::remove_file(&report_path);
+    let _ = fs::remove_dir_all(&report_dir);
 
     match run {
         Err(err) => {
@@ -304,7 +354,9 @@ fn run_syft(root: &Path) -> CapabilityStatus {
         return unknown_missing("syft");
     };
     let version = version_suffix("syft", &exe);
-    let root_arg = root.to_string_lossy().into_owned();
+    // Canonicalize the root so a relative path beginning with '-' can never be parsed as a flag.
+    let canonical_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let root_arg = canonical_root.to_string_lossy().into_owned();
     let args = [root_arg.as_str(), "-o", "cyclonedx-json"];
     match run_with_timeout(&exe, &args, SYFT_TIMEOUT, None) {
         Ok((0, stdout, _)) => {
@@ -353,11 +405,22 @@ fn run_syft(root: &Path) -> CapabilityStatus {
 }
 
 fn read_gitleaks_report(path: &Path, root: &Path) -> Result<Vec<Finding>, String> {
-    let meta = fs::metadata(path).map_err(|_| "report file missing".to_string())?;
+    let meta = fs::symlink_metadata(path).map_err(|_| "report file missing".to_string())?;
+    if is_link_or_reparse(&meta) || !meta.is_file() {
+        return Err("report path is not a regular file".to_string());
+    }
     if meta.len() > MAX_GITLEAKS_REPORT_BYTES {
         return Err("report file exceeds size limit".to_string());
     }
-    let text = fs::read_to_string(path).map_err(|_| "report file unreadable".to_string())?;
+    let file = fs::File::open(path).map_err(|_| "report file unreadable".to_string())?;
+    let mut bytes = Vec::new();
+    file.take(MAX_GITLEAKS_REPORT_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "report file unreadable".to_string())?;
+    if bytes.len() as u64 > MAX_GITLEAKS_REPORT_BYTES {
+        return Err("report file exceeds size limit".to_string());
+    }
+    let text = String::from_utf8_lossy(&bytes);
     parse_gitleaks_findings(&text, root)
 }
 
@@ -484,11 +547,22 @@ fn is_absolute_like(s: &str) -> bool {
 }
 
 fn normalize_relative_path(raw: &str) -> String {
-    let mut out = normalize_slashes(raw.trim());
-    while let Some(rest) = out.strip_prefix("./") {
-        out = rest.to_string();
+    let cleaned = normalize_slashes(raw.trim());
+    let segments: Vec<&str> = cleaned
+        .split('/')
+        .filter(|s| !s.is_empty() && *s != ".")
+        .collect();
+    // Untrusted tool output must not inject parent traversal segments into reports.
+    if segments.contains(&"..") {
+        return segments
+            .iter()
+            .rev()
+            .find(|s| **s != "..")
+            .copied()
+            .unwrap_or("unknown")
+            .to_string();
     }
-    out.trim_start_matches('/').to_string()
+    segments.join("/")
 }
 
 fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
@@ -499,12 +573,20 @@ fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
             bases.push(canon);
         }
     }
+    let safe_rel = |rel: String| -> Option<String> {
+        let cleaned = normalize_relative_path(&rel);
+        if cleaned.is_empty() || cleaned == "unknown" || is_absolute_like(&cleaned) {
+            None
+        } else {
+            Some(cleaned)
+        }
+    };
     if let Ok(canon_file) = raw_path.canonicalize() {
         for base in &bases {
             if let Ok(stripped) = canon_file.strip_prefix(base) {
                 let rel = normalize_slashes(&stripped.to_string_lossy());
-                if !rel.is_empty() && !is_absolute_like(&rel) {
-                    return Some(rel);
+                if let Some(safe) = safe_rel(rel) {
+                    return Some(safe);
                 }
             }
         }
@@ -512,8 +594,8 @@ fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
     for base in &bases {
         if let Ok(stripped) = raw_path.strip_prefix(base) {
             let rel = normalize_slashes(&stripped.to_string_lossy());
-            if !rel.is_empty() && !is_absolute_like(&rel) {
-                return Some(rel);
+            if let Some(safe) = safe_rel(rel) {
+                return Some(safe);
             }
         }
     }
@@ -526,8 +608,8 @@ fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
             if let Some(prefix) = raw_norm.get(..base_trim.len()) {
                 if prefix.eq_ignore_ascii_case(base_trim) {
                     let rest = raw_norm[base_trim.len()..].trim_start_matches('/');
-                    if !rest.is_empty() {
-                        return Some(rest.to_string());
+                    if let Some(safe) = safe_rel(rest.to_string()) {
+                        return Some(safe);
                     }
                 }
             }
@@ -538,6 +620,18 @@ fn strip_root_prefix(raw: &str, root: &Path) -> Option<String> {
 
 /// Convert a gitleaks `File` value into a relative path that never exposes an
 /// absolute personal path in the scan report.
+fn safe_basename(raw: &str) -> String {
+    let normalized = normalize_slashes(raw.trim());
+    let segments: Vec<&str> = normalized
+        .split('/')
+        .filter(|s| !s.is_empty() && *s != "." && *s != "..")
+        .collect();
+    segments
+        .last()
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
 fn relative_finding_path(raw: &str, root: &Path) -> String {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
@@ -553,12 +647,13 @@ fn relative_finding_path(raw: &str, root: &Path) -> String {
     if let Some(rel) = strip_root_prefix(trimmed, root) {
         return rel;
     }
-    // Never emit an absolute path: fall back to the file name only.
-    raw_path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| "<redacted-path>".to_string())
+    // Never emit an absolute path: fall back to the final path segment (cross-platform).
+    let base = safe_basename(trimmed);
+    if base == "unknown" {
+        "<redacted-path>".to_string()
+    } else {
+        base
+    }
 }
 
 #[cfg(test)]
@@ -747,5 +842,31 @@ mod tests {
             .unwrap();
         assert_eq!(cap.status, "supported");
         assert!(report.summary.total >= 1);
+    }
+
+    #[test]
+    fn sanitize_version_rejects_paths_and_traversal() {
+        assert!(sanitize_version("/home/alice/secret/osv-scanner").is_none());
+        assert!(sanitize_version("osv-scanner version /home/alice/secret/osv-scanner").is_none());
+        assert!(sanitize_version("tool ../bin/x").is_none());
+        assert_eq!(
+            sanitize_version("gitleaks 8.30.1").as_deref(),
+            Some("gitleaks 8.30.1")
+        );
+    }
+
+    #[test]
+    fn relative_path_normalization_rejects_parent_traversal() {
+        assert_eq!(normalize_relative_path("../../etc/passwd"), "passwd");
+        assert_eq!(
+            normalize_relative_path("a/../../b/secret.txt"),
+            "secret.txt"
+        );
+        assert_eq!(normalize_relative_path("./src/app.js"), "src/app.js");
+        assert_eq!(
+            normalize_relative_path("/abs/path/file.txt"),
+            "abs/path/file.txt"
+        );
+        assert_eq!(normalize_relative_path(".."), "unknown");
     }
 }

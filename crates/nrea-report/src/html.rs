@@ -28,6 +28,8 @@ pub struct DashboardExtras<'a> {
     pub functional: Option<&'a FunctionalTestResult>,
     pub ai_benchmark: Option<&'a Value>,
     pub human_benchmark: Option<&'a Value>,
+    /// Combined LLM benchmark bundle: `{"baseline": <run>, "protected": <run>}`.
+    pub llm: Option<&'a Value>,
     pub sbom_status: Option<&'a str>,
     pub provenance_status: Option<&'a str>,
 }
@@ -690,6 +692,11 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     } else {
         h.push_str("<div class=\"note\">AI Shield benchmark not run for this report. Run <code>nrea ai benchmark &lt;fixture&gt; --protected &lt;protected&gt;</code> to produce baseline vs protected measurements.</div>");
     }
+    if let Some(llm) = extras.llm {
+        render_llm_section(&mut h, llm);
+    } else {
+        h.push_str("<h3>LLM reconstruction benchmark</h3><div class=\"note\">LLM model benchmark runs are not attached to this report (NOT MEASURED). Pass <code>--llm-dir</code> or <code>--llm-baseline</code>/<code>--llm-protected</code> to <code>nrea report</code> to include measured runs.</div>");
+    }
     h.push_str("</section>");
 
     // Human benchmark.
@@ -837,6 +844,258 @@ fn render_ai_section(h: &mut String, ai: &Value) {
                 .map(str::to_string)
                 .unwrap_or_else(|| n.to_string());
             h.push_str(&format!("<li>{}</li>", esc(&text)));
+        }
+        h.push_str("</ul>");
+    }
+}
+
+fn llm_text(v: &Value, key: &str) -> String {
+    match v.get(key) {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Null) | None => "n/a".into(),
+        Some(other) => other.to_string(),
+    }
+}
+
+fn llm_number(v: &Value, key: &str) -> Option<f64> {
+    v.get(key).and_then(|x| x.as_f64())
+}
+
+fn llm_passed_total(run: &Value) -> Option<(u64, u64)> {
+    match (
+        run.get("passed").and_then(|v| v.as_u64()),
+        run.get("total_tasks").and_then(|v| v.as_u64()),
+    ) {
+        (Some(p), Some(t)) => Some((p, t)),
+        _ => None,
+    }
+}
+
+fn llm_rate(run: &Value) -> Option<f64> {
+    run.get("success_rate").and_then(|v| v.as_f64())
+}
+
+fn llm_observed_models(run: &Value) -> Vec<String> {
+    run.get("observed_models")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .map(|x| {
+                    x.as_str()
+                        .map(str::to_string)
+                        .unwrap_or_else(|| x.to_string())
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn llm_budget(run: &Value) -> String {
+    match run.get("budget") {
+        Some(b) if !b.is_null() => format!(
+            "temperature {}, max_output_tokens {}",
+            llm_text(b, "temperature"),
+            llm_text(b, "max_output_tokens")
+        ),
+        _ => "n/a".into(),
+    }
+}
+
+fn render_llm_tasks(h: &mut String, label: &str, run: Option<&Value>) {
+    h.push_str(&format!("<h3>{} — LLM per-task results</h3>", esc(label)));
+    let Some(r) = run else {
+        h.push_str("<div class=\"note\">Run not attached.</div>");
+        return;
+    };
+    let results = r.get("results").and_then(|v| v.as_array());
+    let Some(results) = results else {
+        h.push_str("<div class=\"note\">No per-task results recorded.</div>");
+        return;
+    };
+    if results.is_empty() {
+        h.push_str("<div class=\"note\">No per-task results recorded.</div>");
+        return;
+    }
+    h.push_str("<div class=\"table-wrap\"><table><thead><tr><th scope=\"col\">Task</th><th scope=\"col\">Description</th><th scope=\"col\">Ground truth present</th><th scope=\"col\">Verdict</th><th scope=\"col\">Success</th><th scope=\"col\">Error</th><th scope=\"col\">Answer</th></tr></thead><tbody>");
+    for t in results {
+        let gt = match t.get("ground_truth_present").and_then(|v| v.as_bool()) {
+            Some(true) => "yes".to_string(),
+            Some(false) => "no".to_string(),
+            None => "n/a".to_string(),
+        };
+        let success = match t.get("success").and_then(|v| v.as_bool()) {
+            Some(true) => "<span class=\"ok\">pass</span>".to_string(),
+            Some(false) => "<span class=\"bad\">fail</span>".to_string(),
+            None => "<span class=\"warn\">n/a</span>".to_string(),
+        };
+        let error = match t.get("error") {
+            Some(Value::String(s)) if !s.is_empty() => cell_detail(s),
+            Some(Value::String(_)) | Some(Value::Null) | None => "—".into(),
+            Some(other) => cell_detail(&other.to_string()),
+        };
+        let answer = match t.get("answer") {
+            Some(Value::String(s)) if !s.is_empty() => cell_detail(s),
+            Some(Value::String(_)) | Some(Value::Null) | None => "—".into(),
+            Some(other) => cell_detail(&other.to_string()),
+        };
+        h.push_str(&format!(
+            "<tr><td class=\"mono\">{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+            esc(&llm_text(t, "id")),
+            esc(&llm_text(t, "description")),
+            esc(&gt),
+            esc(&llm_text(t, "verdict")),
+            success,
+            error,
+            answer,
+        ));
+    }
+    h.push_str("</tbody></table></div>");
+}
+
+fn render_llm_section(h: &mut String, llm: &Value) {
+    let baseline = llm.get("baseline").filter(|v| !v.is_null());
+    let protected = llm.get("protected").filter(|v| !v.is_null());
+    if baseline.is_none() && protected.is_none() {
+        h.push_str("<h3>LLM reconstruction benchmark</h3><div class=\"note\">LLM model benchmark runs are not attached to this report (NOT MEASURED).</div>");
+        return;
+    }
+    h.push_str("<h3>LLM reconstruction benchmark (MEASURED)</h3>");
+
+    let pass_card = |run: Option<&Value>| -> String {
+        match run {
+            Some(r) => match llm_passed_total(r) {
+                Some((p, t)) => {
+                    let rate = llm_rate(r)
+                        .map(|x| format!("{:.1}%", x * 100.0))
+                        .unwrap_or_else(|| "n/a".into());
+                    format!("{p}/{t} ({rate})")
+                }
+                None => "n/a".into(),
+            },
+            None => "not attached".into(),
+        }
+    };
+    let provider_model = |run: Option<&Value>| -> String {
+        match run {
+            Some(r) => format!("{} / {}", llm_text(r, "provider"), llm_text(r, "model")),
+            None => "not attached".into(),
+        }
+    };
+
+    let mut observed: Vec<String> = Vec::new();
+    for run in [baseline, protected].into_iter().flatten() {
+        for m in llm_observed_models(run) {
+            if !observed.contains(&m) {
+                observed.push(m);
+            }
+        }
+    }
+    let observed_text = if observed.is_empty() {
+        "n/a".into()
+    } else {
+        observed.join(", ")
+    };
+    let budget_text = baseline
+        .or(protected)
+        .map(llm_budget)
+        .unwrap_or_else(|| "n/a".into());
+    let cost_total: f64 = [baseline, protected]
+        .into_iter()
+        .flatten()
+        .filter_map(|r| llm_number(r, "reported_cost_usd"))
+        .sum();
+    let wall_total: f64 = [baseline, protected]
+        .into_iter()
+        .flatten()
+        .filter_map(|r| llm_number(r, "wall_clock_seconds"))
+        .sum();
+
+    h.push_str("<div class=\"grid\">");
+    let cards = [
+        ("Provider / model (baseline)", provider_model(baseline)),
+        ("Provider / model (protected)", provider_model(protected)),
+        ("Observed models", observed_text),
+        ("Budget", budget_text),
+        ("Baseline passed", pass_card(baseline)),
+        ("Protected passed", pass_card(protected)),
+        ("Reported cost (USD)", format!("${cost_total:.6}")),
+        ("Wall clock", format!("{wall_total:.1} s")),
+    ];
+    for (k, v) in cards {
+        h.push_str(&format!(
+            "<div class=\"card\"><div class=\"k\">{}</div><div class=\"v small\">{}</div></div>",
+            esc(k),
+            esc(&v)
+        ));
+    }
+    h.push_str("</div>");
+
+    h.push_str("<div class=\"table-wrap\"><table><thead><tr><th scope=\"col\">Run</th><th scope=\"col\">Measurement</th><th scope=\"col\">Provider</th><th scope=\"col\">Model</th><th scope=\"col\">Observed models</th><th scope=\"col\">Budget</th><th scope=\"col\">Passed</th><th scope=\"col\">Success rate</th><th scope=\"col\">Reported cost USD</th><th scope=\"col\">Wall clock (s)</th><th scope=\"col\">Release</th><th scope=\"col\">Suite</th><th scope=\"col\">Generated (UTC)</th></tr></thead><tbody>");
+    for (label, run) in [("Baseline", baseline), ("Protected", protected)] {
+        let Some(r) = run else { continue };
+        let observed_row = llm_observed_models(r).join(", ");
+        let observed_row = if observed_row.is_empty() {
+            "n/a".to_string()
+        } else {
+            observed_row
+        };
+        let passed_total = match llm_passed_total(r) {
+            Some((p, t)) => format!("{p}/{t}"),
+            None => "n/a".into(),
+        };
+        let rate = llm_rate(r)
+            .map(|x| format!("{:.1}%", x * 100.0))
+            .unwrap_or_else(|| "n/a".into());
+        h.push_str(&format!(
+            "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+            esc(label),
+            esc(&llm_text(r, "measurement")),
+            esc(&llm_text(r, "provider")),
+            esc(&llm_text(r, "model")),
+            esc(&observed_row),
+            esc(&llm_budget(r)),
+            esc(&passed_total),
+            esc(&rate),
+            esc(&llm_text(r, "reported_cost_usd")),
+            esc(&llm_text(r, "wall_clock_seconds")),
+            esc(&llm_text(r, "release")),
+            esc(&llm_text(r, "suite_name")),
+            esc(&llm_text(r, "generated_utc")),
+        ));
+    }
+    h.push_str("</tbody></table></div>");
+
+    render_llm_tasks(h, "Baseline", baseline);
+    render_llm_tasks(h, "Protected", protected);
+
+    h.push_str("<h3>LLM notes &amp; limitations</h3>");
+    let mut notes: Vec<String> = Vec::new();
+    for run in [baseline, protected].into_iter().flatten() {
+        if let Some(arr) = run.get("notes").and_then(|v| v.as_array()) {
+            for n in arr {
+                notes.push(
+                    n.as_str()
+                        .map(str::to_string)
+                        .unwrap_or_else(|| n.to_string()),
+                );
+            }
+        }
+    }
+    if let Some(arr) = llm.get("notes").and_then(|v| v.as_array()) {
+        for n in arr {
+            notes.push(
+                n.as_str()
+                    .map(str::to_string)
+                    .unwrap_or_else(|| n.to_string()),
+            );
+        }
+    }
+    if notes.is_empty() {
+        h.push_str("<div class=\"note\">No notes recorded for the attached LLM runs.</div>");
+    } else {
+        h.push_str("<ul>");
+        for n in &notes {
+            h.push_str(&format!("<li>{}</li>", esc(n)));
         }
         h.push_str("</ul>");
     }
@@ -1082,6 +1341,7 @@ mod tests {
             functional: Some(&functional),
             ai_benchmark: Some(&ai),
             human_benchmark: Some(&human),
+            llm: None,
             sbom_status: Some("<script>alert('sbom')</script>"),
             provenance_status: Some("<img src=x onerror=alert('provenance')>"),
         };
@@ -1153,6 +1413,131 @@ mod tests {
         assert!(html.contains("class=\"donut\""));
         assert!(html.contains("@media print"));
         assert!(html.contains("href=\"#top\""));
+    }
+
+    #[test]
+    fn llm_section_renders_measured_runs_and_escapes_malicious_payloads() {
+        let scan = minimal_scan();
+        let llm = json!({
+            "baseline": {
+                "schema_version": "1.0",
+                "generated_utc": "2026-12-16T14:16:26Z",
+                "provider": "fireworks-test",
+                "model": "test-auto",
+                "observed_models": ["obs-model-alpha", "obs-model-beta"],
+                "reported_cost_usd": 0.0025,
+                "release": "fixture-release",
+                "suite_name": "fixture-suite",
+                "budget": {"temperature": 0, "max_output_tokens": 4096},
+                "total_tasks": 4,
+                "passed": 3,
+                "success_rate": 0.75,
+                "wall_clock_seconds": 12.5,
+                "measurement": "MEASURED",
+                "results": [{
+                    "id": "<script>alert('llm-id')</script>",
+                    "description": "<img src=x onerror=alert('llm-desc')>",
+                    "ground_truth_present": true,
+                    "verdict": "PRESENT",
+                    "success": true,
+                    "error": "<img src=x onerror=alert('llm-error')>",
+                    "answer": "<script>alert('llm-answer')</script><img src=x onerror=alert('llm-img')>",
+                    "measurement": "MEASURED"
+                }],
+                "notes": ["<script>alert('llm-note')</script>"]
+            },
+            "protected": {
+                "schema_version": "1.0",
+                "generated_utc": "2026-12-16T14:16:56Z",
+                "provider": "fireworks-test",
+                "model": "test-auto",
+                "observed_models": ["obs-model-beta"],
+                "reported_cost_usd": 0.0015,
+                "release": "fixture-release",
+                "suite_name": "fixture-suite",
+                "budget": {"temperature": 0, "max_output_tokens": 4096},
+                "total_tasks": 4,
+                "passed": 1,
+                "success_rate": 0.25,
+                "wall_clock_seconds": 10.0,
+                "measurement": "MEASURED",
+                "results": [{
+                    "id": "T1",
+                    "description": "plain task",
+                    "ground_truth_present": false,
+                    "verdict": "ABSENT",
+                    "success": false,
+                    "error": null,
+                    "answer": "VERDICT: ABSENT",
+                    "measurement": "MEASURED"
+                }],
+                "notes": ["protected note"]
+            }
+        });
+        let extras = DashboardExtras {
+            llm: Some(&llm),
+            ..DashboardExtras::default()
+        };
+        let html = render_dashboard("LLM report", &scan, &extras);
+
+        for raw in [
+            "<script>alert('llm-id')",
+            "<script>alert('llm-answer')",
+            "<script>alert('llm-note')",
+            "<img src=x onerror=alert('llm-desc')",
+            "<img src=x onerror=alert('llm-error')",
+            "<img src=x onerror=alert('llm-img')",
+        ] {
+            assert!(!html.contains(raw), "raw payload leaked: {raw}");
+        }
+        assert_eq!(html.matches("<script").count(), 1);
+        assert_eq!(html.matches("</script>").count(), 1);
+        assert!(!html.contains("<img"));
+        assert!(!html.contains("http://"));
+        assert!(!html.contains("https://"));
+
+        for needle in [
+            "LLM reconstruction benchmark (MEASURED)",
+            "fireworks-test",
+            "test-auto",
+            "obs-model-alpha",
+            "obs-model-beta",
+            "temperature 0, max_output_tokens 4096",
+            "3/4 (75.0%)",
+            "1/4 (25.0%)",
+            "$0.004000",
+            "22.5 s",
+            "fixture-suite",
+            "&lt;script&gt;alert(&#39;llm-answer&#39;)&lt;/script&gt;",
+            "&lt;img src=x onerror=alert(&#39;llm-img&#39;)&gt;",
+            "&lt;script&gt;alert(&#39;llm-note&#39;)&lt;/script&gt;",
+            "protected note",
+            "LLM per-task results",
+        ] {
+            assert!(
+                html.contains(needle),
+                "missing rendered LLM content: {needle}"
+            );
+        }
+    }
+
+    #[test]
+    fn llm_section_without_attached_runs_reports_not_measured() {
+        let scan = minimal_scan();
+        let html = render_dashboard("No LLM", &scan, &DashboardExtras::default());
+        assert!(html.contains("LLM reconstruction benchmark"));
+        assert!(html
+            .contains("LLM model benchmark runs are not attached to this report (NOT MEASURED)."));
+        assert!(!html.contains("LLM reconstruction benchmark (MEASURED)"));
+
+        let empty = json!({"baseline": null, "protected": null});
+        let extras = DashboardExtras {
+            llm: Some(&empty),
+            ..DashboardExtras::default()
+        };
+        let html = render_dashboard("No LLM", &scan, &extras);
+        assert!(html.contains("NOT MEASURED"));
+        assert!(!html.contains("LLM reconstruction benchmark (MEASURED)"));
     }
 
     #[test]

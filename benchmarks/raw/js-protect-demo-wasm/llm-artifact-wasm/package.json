@@ -1,0 +1,8 @@
+{
+  "name": "nrea-js-protect-demo-wasm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "First-party WebAssembly-protected release fixture for NREA executable-protection benchmarks.",
+  "main": "loader.js",
+  "license": "MIT"
+}

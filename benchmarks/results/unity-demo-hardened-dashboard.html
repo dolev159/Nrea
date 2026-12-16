@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NREA Unity build hardening - baseline vs hardened</title>
+<style>
+:root{--bg:#070b16;--panel:#111a2e;--panel2:#162139;--line:#253250;--text:#e9eef9;--muted:#95a3bf;--accent:#5b8cff;--ok:#3ddc97;--warn:#ffd166;--changed:#ff8a4c;--radius:14px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 520px at 12% -12%,rgba(91,140,255,.16),transparent 62%),var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:34px 28px 24px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(20,32,66,.75),rgba(7,11,22,.2) 65%)}
+.wrap{max-width:1280px;margin:0 auto}main{padding:8px 28px 56px}.eyebrow{margin:0 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:0 0 10px;font-size:clamp(24px,4vw,34px);line-height:1.15}.sub{margin:0;color:var(--muted)}h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:3px solid var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0}
+.card{background:linear-gradient(180deg,var(--panel),rgba(17,26,46,.72));border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.card .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.card .v{font-size:20px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:10px 0 18px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--panel2);color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border-bottom:0}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12px}code{color:#cfe0ff;overflow-wrap:anywhere}
+pre{background:#0a1020;border:1px solid var(--line);border-radius:10px;padding:13px 15px;overflow-x:auto;white-space:pre-wrap}
+.badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}.badge.changed{background:rgba(255,138,76,.18);color:var(--changed);border:1px solid rgba(255,138,76,.45)}.badge.same{background:rgba(61,220,151,.14);color:var(--ok);border:1px solid rgba(61,220,151,.35)}
+ul{color:var(--muted);padding-left:22px}li{margin:5px 0}.note{color:var(--muted);font-size:12.5px}footer{border-top:1px solid var(--line);padding:18px 28px;color:var(--muted);font-size:12px}
+</style></head>
+<body>
+<header><div class="wrap"><p class="eyebrow">NREA / Unity build hardening</p><h1>Unity 6000.7.0f1 baseline vs hardened player</h1><p class="sub">Measured end-to-end on StandaloneWindows64. Generated 2026-12-16T15:02:35Z. All numbers are MEASURED from the real Unity build and NREA runs.</p></div></header>
+<main class="wrap">
+<div class="cards">
+<div class="card"><div class="k">Unity version</div><div class="v">6000.7.0f1</div></div>
+<div class="card"><div class="k">Scripting backend</div><div class="v">Mono2x</div></div>
+<div class="card"><div class="k">Managed stripping</div><div class="v">High</div></div>
+<div class="card"><div class="k">Strip engine code</div><div class="v">True</div></div>
+<div class="card"><div class="k">Development build</div><div class="v">False</div></div>
+<div class="card"><div class="k">Runtime bytes delta</div><div class="v">-24000952</div></div>
+<div class="card"><div class="k">Changed runtime files</div><div class="v">55</div></div>
+<div class="card"><div class="k">Self-test</div><div class="v">PASS both</div></div>
+</div>
+
+<section><h2>Build hardening settings (read back after build)</h2>
+<table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>
+<tr><td>Target platform / NamedBuildTarget</td><td>StandaloneWindows64 / Standalone</td></tr>
+<tr><td>Scripting backend</td><td>Mono2x</td></tr>
+<tr><td>IL2CPP module detected</td><td>False &mdash; No *il2cpp* variation under PlaybackEngines/windowsstandalonesupport/Variations; kept Mono2x honestly (IL2CPP not available).</td></tr>
+<tr><td>IL2CPP compiler configuration</td><td>NotApplicable</td></tr>
+<tr><td>Managed stripping level</td><td>High (requested High)</td></tr>
+<tr><td>stripEngineCode</td><td>True (requested True)</td></tr>
+<tr><td>Build options</td><td>None; Development=False</td></tr>
+<tr><td>Build result / errors / warnings</td><td>Succeeded; errors=0, warnings=0</td></tr>
+<tr><td>Build size (runtime files)</td><td>71,942,402 B (68.61 MiB) across 101 files; summary.totalSize=71,942,402 B (68.61 MiB)</td></tr>
+</tbody></table></section>
+
+<section><h2>Build results and artifact comparison</h2>
+<table><thead><tr><th>Metric</th><th>Baseline</th><th>Hardened</th><th>Delta</th></tr></thead><tbody>
+<tr><td>Unity batchmode exit / compile errors / compile warnings</td><td>0 / 0 / 0</td><td>0 / 0 / 0</td><td>&mdash;</td></tr>
+<tr><td>Hook metadata size</td><td>95,943,354 B (91.50 MiB)</td><td>71,942,402 B (68.61 MiB)</td><td>-24,000,952 B (-22.89 MiB) runtime delta</td></tr>
+<tr><td>Runtime files (excluding root nrea-* metadata)</td><td>165</td><td>101</td><td>-64</td></tr>
+<tr><td>Runtime bytes</td><td>95,943,354 B (91.50 MiB)</td><td>71,942,402 B (68.61 MiB)</td><td>-24,000,952 B (-22.89 MiB)</td></tr>
+<tr><td>Composite artifact SHA-256</td><td><code>e6a0081af9edf6c019d3a5064415b9a829f097ed5eb972bf3990682139a83fa9</code></td><td><code>84264fe194b4bca81ee648787a12e15d67c79152573aa75bd59164a6711e343a</code></td><td>&mdash;</td></tr>
+<tr><td>Changed / added / removed files</td><td colspan="3">55 changed, 0 added, 64 removed</td></tr>
+</tbody></table></section>
+
+<section><h2>Player self-test</h2>
+<table><thead><tr><th>Build</th><th>Exit code</th><th>Marker</th><th>Passed</th></tr></thead><tbody>
+<tr><td>baseline</td><td>0</td><td><code>NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199</code></td><td>True</td></tr>
+<tr><td>hardened</td><td>0</td><td><code>NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199</code></td><td>True</td></tr>
+<tr><td colspan="4">Markers equal: <strong>True</strong></td></tr>
+</tbody></table></section>
+
+<section><h2>Benchmark: 5 functional runs with memory sampling</h2>
+<table><thead><tr><th>Build</th><th>Functional</th><th>Min</th><th>Median</th><th>Max</th><th>Startup</th><th>Peak working set</th><th>Raw run ms</th></tr></thead><tbody>
+<tr><td>baseline</td><td>5/5 (failed 0)</td><td>2550 ms</td><td>2572 ms</td><td>2853 ms</td><td>2550.0 ms</td><td>110268 KiB (107.68 MiB)</td><td>2572, 2573, 2550, 2569, 2853</td></tr>
+<tr><td>hardened</td><td>5/5 (failed 0)</td><td>2369 ms</td><td>2403 ms</td><td>2422 ms</td><td>2369.0 ms</td><td>89668 KiB (87.57 MiB)</td><td>2403, 2420, 2369, 2422, 2394</td></tr>
+</tbody></table>
+<p class="note">Memory is the peak working set sampled every 5 ms during the functional runs by NREA. Timings vary with machine load; raw per-run values are included.</p></section>
+
+<section><h2>Changed runtime artifact files</h2>
+<table><thead><tr><th>Path</th><th>Baseline bytes</th><th>Hardened bytes</th><th>Delta bytes</th><th>SHA-256 (prefix)</th></tr></thead><tbody>
+<tr><td><code>NreaUnityDemo_Data/boot.config</code></td><td>182</td><td>182</td><td>0</td><td><code>0cd6dff9ba411deb</code> &rarr; <code>6b58da342ee3975f</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/Assembly-CSharp.dll</code></td><td>6144</td><td>5120</td><td>-1024</td><td><code>9194b6cb6fd70dc9</code> &rarr; <code>379550db7020fbc5</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/Mono.Security.dll</code></td><td>241152</td><td>120320</td><td>-120832</td><td><code>205c812647fab63b</code> &rarr; <code>af221c0219278131</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/mscorlib.dll</code></td><td>4632064</td><td>2355200</td><td>-2276864</td><td><code>9e65dd99c2d5b0c6</code> &rarr; <code>5a79665739b0af4e</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Configuration.dll</code></td><td>124928</td><td>55296</td><td>-69632</td><td><code>cc4db1eaa12b7bbb</code> &rarr; <code>40f0a011f415568b</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Core.dll</code></td><td>1113088</td><td>49664</td><td>-1063424</td><td><code>0f9320825f641156</code> &rarr; <code>37b897a3c0d3fe4e</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.dll</code></td><td>2641920</td><td>1107456</td><td>-1534464</td><td><code>2e41fe284101bb8e</code> &rarr; <code>e1f1a0c55e20ff2d</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Numerics.dll</code></td><td>119296</td><td>24576</td><td>-94720</td><td><code>07a02d25473ad2b2</code> &rarr; <code>1d61015453993551</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Runtime.CompilerServices.Unsafe.dll</code></td><td>19256</td><td>5120</td><td>-14136</td><td><code>fd67abc4c4af10af</code> &rarr; <code>7717057c4f373f23</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Xml.dll</code></td><td>3160064</td><td>1487872</td><td>-1672192</td><td><code>92deda080091da94</code> &rarr; <code>784fe79ca7196e89</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/Unity.Scripting.dll</code></td><td>76200</td><td>46080</td><td>-30120</td><td><code>76fa0b1fdbc7a9ac</code> &rarr; <code>de0dc55380b2bf0c</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AccessibilityModule.dll</code></td><td>51120</td><td>24064</td><td>-27056</td><td><code>0b9b48aeefde4025</code> &rarr; <code>86577c75c2fcc072</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AdaptivePerformanceModule.dll</code></td><td>166312</td><td>135168</td><td>-31144</td><td><code>f6d5f8679be6b049</code> &rarr; <code>66a53873151511f7</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AIModule.dll</code></td><td>90536</td><td>18432</td><td>-72104</td><td><code>261a1fa549042ced</code> &rarr; <code>e22340b72f79c1e9</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AndroidJNIModule.dll</code></td><td>127920</td><td>63488</td><td>-64432</td><td><code>4986a3d5a85cd6d7</code> &rarr; <code>8b786c9ba504ef06</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AnimationModule.dll</code></td><td>223656</td><td>25600</td><td>-198056</td><td><code>e5a47e9c62d629fe</code> &rarr; <code>cdef394efa48c8dc</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AssetBundleModule.dll</code></td><td>44968</td><td>16896</td><td>-28072</td><td><code>a8b6c0536e360189</code> &rarr; <code>2d752c96e7cf73c8</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AudioModule.dll</code></td><td>163752</td><td>33280</td><td>-130472</td><td><code>67e97c11016c0f7b</code> &rarr; <code>49e25db8286eb546</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.BurstModule.dll</code></td><td>339888</td><td>38400</td><td>-301488</td><td><code>fd8b3cff671d7985</code> &rarr; <code>a3102f17692ebb21</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ContentLoadModule.dll</code></td><td>61360</td><td>23040</td><td>-38320</td><td><code>d0540169552eda20</code> &rarr; <code>e6465e0cd09db0fc</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.CoreModule.dll</code></td><td>2069928</td><td>386048</td><td>-1683880</td><td><code>027cd06d65d9284e</code> &rarr; <code>0a514f97ca83e2b5</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.DirectorModule.dll</code></td><td>45488</td><td>21504</td><td>-23984</td><td><code>40b7e01bc00dbe6c</code> &rarr; <code>08fde5c49f4645a6</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.dll</code></td><td>258480</td><td>65024</td><td>-193456</td><td><code>554f4352f1da0f95</code> &rarr; <code>902f525b3f6e801b</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.GridModule.dll</code></td><td>35248</td><td>17408</td><td>-17840</td><td><code>dbefccad92092a7d</code> &rarr; <code>248e82bb5255a35a</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.HierarchyCoreModule.dll</code></td><td>108456</td><td>23552</td><td>-84904</td><td><code>7e10cd77d8ce25d2</code> &rarr; <code>0bdc54b2ee8d9476</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.IMGUIModule.dll</code></td><td>168360</td><td>59392</td><td>-108968</td><td><code>03fdfd2dbe039ad1</code> &rarr; <code>20c2d22586e2876c</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.InputForUIModule.dll</code></td><td>57264</td><td>33792</td><td>-23472</td><td><code>f064fe368ddc5e68</code> &rarr; <code>35b883674f59b056</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.InputLegacyModule.dll</code></td><td>44456</td><td>21504</td><td>-22952</td><td><code>cb12e7736f071dfd</code> &rarr; <code>5a267918c526070d</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.InputModule.dll</code></td><td>34736</td><td>19456</td><td>-15280</td><td><code>5a44954e9c2dfe22</code> &rarr; <code>3289915ace798565</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ManagedKernelModule.dll</code></td><td>523688</td><td>51712</td><td>-471976</td><td><code>19756fb71069f5f0</code> &rarr; <code>0dafa2a96cbb0921</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.MarshallingModule.dll</code></td><td>112040</td><td>23552</td><td>-88488</td><td><code>7fd57854d4e86450</code> &rarr; <code>178302eddf208152</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.MathematicsModule.dll</code></td><td>741296</td><td>12288</td><td>-729008</td><td><code>33b109311ca808bc</code> &rarr; <code>2e21191beb0d242b</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ParticleSystemModule.dll</code></td><td>174512</td><td>21504</td><td>-153008</td><td><code>944d0d927563fdaa</code> &rarr; <code>a3698996815475c6</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.Physics2DModule.dll</code></td><td>231856</td><td>23552</td><td>-208304</td><td><code>a3741aeaa9a6cb50</code> &rarr; <code>934d564635d33afe</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.PhysicsCore2DModule.dll</code></td><td>632232</td><td>103936</td><td>-528296</td><td><code>62b01918d7463960</code> &rarr; <code>33374b36a4968438</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.PhysicsModule.dll</code></td><td>191920</td><td>31232</td><td>-160688</td><td><code>54951975c6eb9abc</code> &rarr; <code>3eea423c77ff15c5</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.PropertiesModule.dll</code></td><td>128432</td><td>41472</td><td>-86960</td><td><code>ca78df8a40c65a20</code> &rarr; <code>7e6e226212de468a</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ScriptingModule.dll</code></td><td>71592</td><td>27648</td><td>-43944</td><td><code>d9585a18399ffd89</code> &rarr; <code>18a003b912e76447</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.SubsystemsModule.dll</code></td><td>47528</td><td>27648</td><td>-19880</td><td><code>8a949cf0a239115c</code> &rarr; <code>e22f94245ad52f76</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TerrainModule.dll</code></td><td>136616</td><td>26112</td><td>-110504</td><td><code>6db2f339dd15b4e9</code> &rarr; <code>fc0e582c8729e6fe</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TextCoreFontEngineModule.dll</code></td><td>96168</td><td>31232</td><td>-64936</td><td><code>c06484a0493f8821</code> &rarr; <code>a610a022cb9ed97f</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TextCoreTextEngineModule.dll</code></td><td>338856</td><td>237568</td><td>-101288</td><td><code>66773df4ba16b318</code> &rarr; <code>2a2219aa8eb1ac57</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TextRenderingModule.dll</code></td><td>40880</td><td>7168</td><td>-33712</td><td><code>c241148fd509b163</code> &rarr; <code>9bb12fe4eca76ae1</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TilemapModule.dll</code></td><td>79792</td><td>31744</td><td>-48048</td><td><code>b17e912107241631</code> &rarr; <code>e0dff19da00b2345</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.U2DRuntimeModule.dll</code></td><td>75184</td><td>51200</td><td>-23984</td><td><code>59a69c049070d4a6</code> &rarr; <code>a4d9a5ca52930dbf</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UICommonModule.dll</code></td><td>36264</td><td>10752</td><td>-25512</td><td><code>513f97050ecc9336</code> &rarr; <code>20ebbc1f3919a533</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UIElementsModule.dll</code></td><td>2969000</td><td>13312</td><td>-2955688</td><td><code>d270c364af0b383e</code> &rarr; <code>882533ce80854787</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UIModule.dll</code></td><td>60848</td><td>19968</td><td>-40880</td><td><code>6e0c3b88f676bb89</code> &rarr; <code>3d878a81e27b6a6b</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll</code></td><td>51120</td><td>34304</td><td>-16816</td><td><code>1cca78ce062d400c</code> &rarr; <code>21c6e2532a148de8</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityAnalyticsModule.dll</code></td><td>63408</td><td>20992</td><td>-42416</td><td><code>1174195d19dfe598</code> &rarr; <code>9546cf4d34d55ded</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityConsentModule.dll</code></td><td>17328</td><td>5120</td><td>-12208</td><td><code>236315d10476a38f</code> &rarr; <code>b7f1e2db067d933a</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestModule.dll</code></td><td>83880</td><td>17920</td><td>-65960</td><td><code>8c36ba041b0d6038</code> &rarr; <code>b448fc746018391e</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.VFXModule.dll</code></td><td>85424</td><td>23040</td><td>-62384</td><td><code>07473a5692297ff1</code> &rarr; <code>872c4feeec31d430</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.VideoModule.dll</code></td><td>49576</td><td>7680</td><td>-41896</td><td><code>92f8f16c6194001b</code> &rarr; <code>a07de2b88e1dc6c5</code></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.XRModule.dll</code></td><td>99760</td><td>29184</td><td>-70576</td><td><code>31d708cd2b6f30da</code> &rarr; <code>2b95dc34ce875979</code></td></tr>
+</tbody></table></section>
+
+<section><h2>Key files</h2>
+<table><thead><tr><th>Path</th><th>Baseline size</th><th>Hardened size</th><th>Baseline SHA-256</th><th>Hardened SHA-256</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>NreaUnityDemo.exe</code></td><td>575,488 B</td><td>575,488 B</td><td><code>7f9c820919ec26686c2eb043e2c920a0c045c5fe78350df93638f22f1b745f54</code></td><td><code>7f9c820919ec26686c2eb043e2c920a0c045c5fe78350df93638f22f1b745f54</code></td><td><span class="badge same">same</span></td></tr>
+<tr><td><code>UnityPlayer.dll</code></td><td>40,528,296 B (38.65 MiB)</td><td>40,528,296 B (38.65 MiB)</td><td><code>f763ee9c23e8b83583d2cb0577f73f8079a4c722c2e8b36a00e9cfa05a207b83</code></td><td><code>f763ee9c23e8b83583d2cb0577f73f8079a4c722c2e8b36a00e9cfa05a207b83</code></td><td><span class="badge same">same</span></td></tr>
+<tr><td><code>UnityCrashHandler64.exe</code></td><td>1,550,248 B (1.48 MiB)</td><td>1,550,248 B (1.48 MiB)</td><td><code>d65b5e1990b588605264f95b6b196bb01ad10a7984f6a4db2c4e791dcde680be</code></td><td><code>d65b5e1990b588605264f95b6b196bb01ad10a7984f6a4db2c4e791dcde680be</code></td><td><span class="badge same">same</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/Assembly-CSharp.dll</code></td><td>6,144 B</td><td>5,120 B</td><td><code>9194b6cb6fd70dc92d9389f62ca34e107d425fe8daca420e112be98c41a89f5b</code></td><td><code>379550db7020fbc5fad2d519773bccce71314ab7623071db488e479bc8fa9bf5</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/globalgamemanagers</code></td><td>23,972 B</td><td>23,972 B</td><td><code>e046578d5e12ae67994897fb0966a3fa614973efa2a5eb00f6b4ace1d5c413dc</code></td><td><code>e046578d5e12ae67994897fb0966a3fa614973efa2a5eb00f6b4ace1d5c413dc</code></td><td><span class="badge same">same</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/globalgamemanagers.assets</code></td><td>2,272 B</td><td>2,272 B</td><td><code>61f9a78558cf1de4bb052f0cdc6745c08e78386802abbf25cb5e23de72891b0b</code></td><td><code>61f9a78558cf1de4bb052f0cdc6745c08e78386802abbf25cb5e23de72891b0b</code></td><td><span class="badge same">same</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/boot.config</code></td><td>182 B</td><td>182 B</td><td><code>0cd6dff9ba411deb4d6ee1f8df29413be45bb985a69a45596db8725b87cd1ed1</code></td><td><code>6b58da342ee3975fc9e19e132732fc631981406b2fd62a3167a57c2ecbf3d9c4</code></td><td><span class="badge changed">changed</span></td></tr>
+</tbody></table></section>
+
+<section><h2>Managed assemblies</h2>
+<table><thead><tr><th>Path</th><th>Baseline size</th><th>Hardened size</th><th>Baseline SHA-256 (prefix)</th><th>Hardened SHA-256 (prefix)</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>NreaUnityDemo_Data/Managed/Assembly-CSharp.dll</code></td><td>6,144 B</td><td>5,120 B</td><td><code>9194b6cb6fd70dc9</code></td><td><code>379550db7020fbc5</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/Mono.Security.dll</code></td><td>241,152 B</td><td>120,320 B</td><td><code>205c812647fab63b</code></td><td><code>af221c0219278131</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/mscorlib.dll</code></td><td>4,632,064 B (4.42 MiB)</td><td>2,355,200 B (2.25 MiB)</td><td><code>9e65dd99c2d5b0c6</code></td><td><code>5a79665739b0af4e</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/netstandard.dll</code></td><td>90,112 B</td><td>absent</td><td><code>6ae62e082dc494a2</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Buffers.dll</code></td><td>4,608 B</td><td>absent</td><td><code>762f8fdbe975e05b</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Collections.Immutable.dll</code></td><td>252,712 B</td><td>absent</td><td><code>ff85e7211e9b2934</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.ComponentModel.Composition.dll</code></td><td>257,024 B</td><td>absent</td><td><code>3f6525c61204b60c</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Configuration.dll</code></td><td>124,928 B</td><td>55,296 B</td><td><code>cc4db1eaa12b7bbb</code></td><td><code>40f0a011f415568b</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Core.dll</code></td><td>1,113,088 B (1.06 MiB)</td><td>49,664 B</td><td><code>0f9320825f641156</code></td><td><code>37b897a3c0d3fe4e</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Data.DataSetExtensions.dll</code></td><td>29,696 B</td><td>absent</td><td><code>f3827f2178ef30ab</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Data.dll</code></td><td>2,125,312 B (2.03 MiB)</td><td>absent</td><td><code>7eeeb3c3ebe0a57d</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.dll</code></td><td>2,641,920 B (2.52 MiB)</td><td>1,107,456 B (1.06 MiB)</td><td><code>2e41fe284101bb8e</code></td><td><code>e1f1a0c55e20ff2d</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Drawing.dll</code></td><td>489,984 B</td><td>absent</td><td><code>8ef2ccef225bcbd1</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.EnterpriseServices.dll</code></td><td>44,544 B</td><td>absent</td><td><code>e834a396e85e3eda</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.IO.Compression.dll</code></td><td>114,688 B</td><td>absent</td><td><code>f47739f3f23b0e57</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.IO.Compression.FileSystem.dll</code></td><td>18,432 B</td><td>absent</td><td><code>36ef0a7347ac2e14</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Memory.dll</code></td><td>4,608 B</td><td>absent</td><td><code>c4f030a2cba7da7c</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Net.Http.dll</code></td><td>122,880 B</td><td>absent</td><td><code>c3bb39b91fede30e</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Numerics.dll</code></td><td>119,296 B</td><td>24,576 B</td><td><code>07a02d25473ad2b2</code></td><td><code>1d61015453993551</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Reflection.Metadata.dll</code></td><td>514,856 B</td><td>absent</td><td><code>04655f70ffa341a9</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Runtime.CompilerServices.Unsafe.dll</code></td><td>19,256 B</td><td>5,120 B</td><td><code>fd67abc4c4af10af</code></td><td><code>7717057c4f373f23</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Runtime.Serialization.dll</code></td><td>934,400 B</td><td>absent</td><td><code>ea179d8dfd6bfa2e</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Security.dll</code></td><td>320,000 B</td><td>absent</td><td><code>208733b85dcf00ef</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.ServiceModel.Internals.dll</code></td><td>215,040 B</td><td>absent</td><td><code>8c4811b07f4bb110</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Transactions.dll</code></td><td>35,328 B</td><td>absent</td><td><code>e8a94ed54cbda157</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Xml.dll</code></td><td>3,160,064 B (3.01 MiB)</td><td>1,487,872 B (1.42 MiB)</td><td><code>92deda080091da94</code></td><td><code>784fe79ca7196e89</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/System.Xml.Linq.dll</code></td><td>136,704 B</td><td>absent</td><td><code>6e89534ddd3bb670</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/Unity.Scripting.dll</code></td><td>76,200 B</td><td>46,080 B</td><td><code>76fa0b1fdbc7a9ac</code></td><td><code>de0dc55380b2bf0c</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AccessibilityModule.dll</code></td><td>51,120 B</td><td>24,064 B</td><td><code>0b9b48aeefde4025</code></td><td><code>86577c75c2fcc072</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AdaptivePerformanceModule.dll</code></td><td>166,312 B</td><td>135,168 B</td><td><code>f6d5f8679be6b049</code></td><td><code>66a53873151511f7</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AIModule.dll</code></td><td>90,536 B</td><td>18,432 B</td><td><code>261a1fa549042ced</code></td><td><code>e22340b72f79c1e9</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AMDModule.dll</code></td><td>26,544 B</td><td>absent</td><td><code>3fa49009da60b60d</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AndroidJNIModule.dll</code></td><td>127,920 B</td><td>63,488 B</td><td><code>4986a3d5a85cd6d7</code></td><td><code>8b786c9ba504ef06</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AnimationModule.dll</code></td><td>223,656 B</td><td>25,600 B</td><td><code>e5a47e9c62d629fe</code></td><td><code>cdef394efa48c8dc</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AssetBundleModule.dll</code></td><td>44,968 B</td><td>16,896 B</td><td><code>a8b6c0536e360189</code></td><td><code>2d752c96e7cf73c8</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.AudioModule.dll</code></td><td>163,752 B</td><td>33,280 B</td><td><code>67e97c11016c0f7b</code></td><td><code>49e25db8286eb546</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.BurstModule.dll</code></td><td>339,888 B</td><td>38,400 B</td><td><code>fd8b3cff671d7985</code></td><td><code>a3102f17692ebb21</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ClothModule.dll</code></td><td>40,368 B</td><td>absent</td><td><code>5c41b3186000a0a9</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ClusterInputModule.dll</code></td><td>31,656 B</td><td>absent</td><td><code>cde832f431cda547</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ClusterRendererModule.dll</code></td><td>30,120 B</td><td>absent</td><td><code>d1dc0b83e6fd2797</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ContentLoadModule.dll</code></td><td>61,360 B</td><td>23,040 B</td><td><code>d0540169552eda20</code></td><td><code>e6465e0cd09db0fc</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.CoreModule.dll</code></td><td>2,069,928 B (1.97 MiB)</td><td>386,048 B</td><td><code>027cd06d65d9284e</code></td><td><code>0a514f97ca83e2b5</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.CrashReportingModule.dll</code></td><td>30,128 B</td><td>absent</td><td><code>4b3ad7d515cc06ab</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.DirectorModule.dll</code></td><td>45,488 B</td><td>21,504 B</td><td><code>40b7e01bc00dbe6c</code></td><td><code>08fde5c49f4645a6</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.dll</code></td><td>258,480 B</td><td>65,024 B</td><td><code>554f4352f1da0f95</code></td><td><code>902f525b3f6e801b</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.DSPGraphModule.dll</code></td><td>35,248 B</td><td>absent</td><td><code>dea4380c05cbfe73</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.GameCenterModule.dll</code></td><td>48,552 B</td><td>absent</td><td><code>b6d1395b48345bc1</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.GIModule.dll</code></td><td>27,560 B</td><td>absent</td><td><code>8603571b5a88c06b</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll</code></td><td>14,256 B</td><td>absent</td><td><code>f6a2e737170041b7</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.GridModule.dll</code></td><td>35,248 B</td><td>17,408 B</td><td><code>dbefccad92092a7d</code></td><td><code>248e82bb5255a35a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.HierarchyCoreModule.dll</code></td><td>108,456 B</td><td>23,552 B</td><td><code>7e10cd77d8ce25d2</code></td><td><code>0bdc54b2ee8d9476</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.HierarchyModule.dll</code></td><td>119,208 B</td><td>absent</td><td><code>c508c3e348efdbfd</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.HotReloadModule.dll</code></td><td>27,568 B</td><td>absent</td><td><code>2b199e24005bef62</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.IdentifiersModule.dll</code></td><td>17,840 B</td><td>absent</td><td><code>b03d4070c82cdc6d</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ImageConversionModule.dll</code></td><td>35,760 B</td><td>absent</td><td><code>74214e07e7ce9c8e</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.IMGUIModule.dll</code></td><td>168,360 B</td><td>59,392 B</td><td><code>03fdfd2dbe039ad1</code></td><td><code>20c2d22586e2876c</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.InputForUIModule.dll</code></td><td>57,264 B</td><td>33,792 B</td><td><code>f064fe368ddc5e68</code></td><td><code>35b883674f59b056</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.InputLegacyModule.dll</code></td><td>44,456 B</td><td>21,504 B</td><td><code>cb12e7736f071dfd</code></td><td><code>5a267918c526070d</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.InputModule.dll</code></td><td>34,736 B</td><td>19,456 B</td><td><code>5a44954e9c2dfe22</code></td><td><code>3289915ace798565</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.InsightsModule.dll</code></td><td>44,968 B</td><td>absent</td><td><code>cd8ec333e4666558</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.JSONSerializeModule.dll</code></td><td>30,632 B</td><td>absent</td><td><code>53525cfd7bf36547</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.LocalizationModule.dll</code></td><td>31,664 B</td><td>absent</td><td><code>778b00e1a74254ca</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.LocalizationRuntimeModule.dll</code></td><td>161,200 B</td><td>absent</td><td><code>db2a9cc5d98d63ec</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ManagedKernelModule.dll</code></td><td>523,688 B</td><td>51,712 B</td><td><code>19756fb71069f5f0</code></td><td><code>0dafa2a96cbb0921</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.MarshallingModule.dll</code></td><td>112,040 B</td><td>23,552 B</td><td><code>7fd57854d4e86450</code></td><td><code>178302eddf208152</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.MathematicsModule.dll</code></td><td>741,296 B</td><td>12,288 B</td><td><code>33b109311ca808bc</code></td><td><code>2e21191beb0d242b</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.MultiplayerModule.dll</code></td><td>20,392 B</td><td>absent</td><td><code>23aa0e1774110d29</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.NVIDIAModule.dll</code></td><td>42,928 B</td><td>absent</td><td><code>c08a0067250419dd</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ParticleSystemModule.dll</code></td><td>174,512 B</td><td>21,504 B</td><td><code>944d0d927563fdaa</code></td><td><code>a3698996815475c6</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.PerformanceReportingModule.dll</code></td><td>28,584 B</td><td>absent</td><td><code>a3374359853c4751</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.Physics2DModule.dll</code></td><td>231,856 B</td><td>23,552 B</td><td><code>a3741aeaa9a6cb50</code></td><td><code>934d564635d33afe</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.PhysicsBackendPhysXModule.dll</code></td><td>14,248 B</td><td>absent</td><td><code>9cdd0a6c3009e756</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.PhysicsCore2DModule.dll</code></td><td>632,232 B</td><td>103,936 B</td><td><code>62b01918d7463960</code></td><td><code>33374b36a4968438</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.PhysicsModule.dll</code></td><td>191,920 B</td><td>31,232 B</td><td><code>54951975c6eb9abc</code></td><td><code>3eea423c77ff15c5</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.PropertiesModule.dll</code></td><td>128,432 B</td><td>41,472 B</td><td><code>ca78df8a40c65a20</code></td><td><code>7e6e226212de468a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.RenderAs2DModule.dll</code></td><td>30,120 B</td><td>absent</td><td><code>58cdbbb740fc6185</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll</code></td><td>27,568 B</td><td>absent</td><td><code>763ee069316143ad</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ScreenCaptureModule.dll</code></td><td>31,152 B</td><td>absent</td><td><code>4bc2e68173feed49</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ScriptingModule.dll</code></td><td>71,592 B</td><td>27,648 B</td><td><code>d9585a18399ffd89</code></td><td><code>18a003b912e76447</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll</code></td><td>27,568 B</td><td>absent</td><td><code>1b9b8963f60bfec2</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.SmartStringsModule.dll</code></td><td>178,600 B</td><td>absent</td><td><code>44da44b4452223eb</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.SpriteMaskModule.dll</code></td><td>33,192 B</td><td>absent</td><td><code>43539db0381cbda1</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.SpriteShapeModule.dll</code></td><td>36,776 B</td><td>absent</td><td><code>c084cbdf83d1e98a</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.StreamingModule.dll</code></td><td>30,120 B</td><td>absent</td><td><code>1fa4da4b10e1c89e</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.SubsystemsModule.dll</code></td><td>47,528 B</td><td>27,648 B</td><td><code>8a949cf0a239115c</code></td><td><code>e22f94245ad52f76</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TerrainModule.dll</code></td><td>136,616 B</td><td>26,112 B</td><td><code>6db2f339dd15b4e9</code></td><td><code>fc0e582c8729e6fe</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TerrainPhysicsModule.dll</code></td><td>30,128 B</td><td>absent</td><td><code>fc299bf9f53f8946</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TetgenModule.dll</code></td><td>27,560 B</td><td>absent</td><td><code>a795c5590e365138</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TextCoreFontEngineModule.dll</code></td><td>96,168 B</td><td>31,232 B</td><td><code>c06484a0493f8821</code></td><td><code>a610a022cb9ed97f</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TextCoreTextEngineModule.dll</code></td><td>338,856 B</td><td>237,568 B</td><td><code>66773df4ba16b318</code></td><td><code>2a2219aa8eb1ac57</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TextRenderingModule.dll</code></td><td>40,880 B</td><td>7,168 B</td><td><code>c241148fd509b163</code></td><td><code>9bb12fe4eca76ae1</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TilemapModule.dll</code></td><td>79,792 B</td><td>31,744 B</td><td><code>b17e912107241631</code></td><td><code>e0dff19da00b2345</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TimelineFoundationModule.dll</code></td><td>168,872 B</td><td>absent</td><td><code>5d7845f2031b5b63</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.TLSModule.dll</code></td><td>35,752 B</td><td>absent</td><td><code>1504afed3c28b28d</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.U2DRuntimeModule.dll</code></td><td>75,184 B</td><td>51,200 B</td><td><code>59a69c049070d4a6</code></td><td><code>a4d9a5ca52930dbf</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UICommonModule.dll</code></td><td>36,264 B</td><td>10,752 B</td><td><code>513f97050ecc9336</code></td><td><code>20ebbc1f3919a533</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UIElementsModule.dll</code></td><td>2,969,000 B (2.83 MiB)</td><td>13,312 B</td><td><code>d270c364af0b383e</code></td><td><code>882533ce80854787</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UIModule.dll</code></td><td>60,848 B</td><td>19,968 B</td><td><code>6e0c3b88f676bb89</code></td><td><code>3d878a81e27b6a6b</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UmbraModule.dll</code></td><td>27,560 B</td><td>absent</td><td><code>83d287c3de473211</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll</code></td><td>51,120 B</td><td>34,304 B</td><td><code>1cca78ce062d400c</code></td><td><code>21c6e2532a148de8</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityAnalyticsModule.dll</code></td><td>63,408 B</td><td>20,992 B</td><td><code>1174195d19dfe598</code></td><td><code>9546cf4d34d55ded</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityConnectModule.dll</code></td><td>32,168 B</td><td>absent</td><td><code>8e900d59e65579cc</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityConsentModule.dll</code></td><td>17,328 B</td><td>5,120 B</td><td><code>236315d10476a38f</code></td><td><code>b7f1e2db067d933a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityCurlModule.dll</code></td><td>29,616 B</td><td>absent</td><td><code>7cf986dbddc9aed0</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll</code></td><td>32,176 B</td><td>absent</td><td><code>67304a6f59003071</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestAudioModule.dll</code></td><td>31,664 B</td><td>absent</td><td><code>19810633ac5b17c0</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestModule.dll</code></td><td>83,880 B</td><td>17,920 B</td><td><code>8c36ba041b0d6038</code></td><td><code>b448fc746018391e</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestTextureModule.dll</code></td><td>31,152 B</td><td>absent</td><td><code>e8e935d838b6dda8</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.UnityWebRequestWWWModule.dll</code></td><td>36,272 B</td><td>absent</td><td><code>845bde5ea0dca3af</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.VectorGraphicsModule.dll</code></td><td>235,440 B</td><td>absent</td><td><code>ca94e8b99f1bcf22</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.VehiclesModule.dll</code></td><td>35,760 B</td><td>absent</td><td><code>016d9311fce66c9d</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.VFXModule.dll</code></td><td>85,424 B</td><td>23,040 B</td><td><code>07473a5692297ff1</code></td><td><code>872c4feeec31d430</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.VideoModule.dll</code></td><td>49,576 B</td><td>7,680 B</td><td><code>92f8f16c6194001b</code></td><td><code>a07de2b88e1dc6c5</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.VirtualTexturingModule.dll</code></td><td>46,504 B</td><td>absent</td><td><code>535522a84f9bdb0b</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.WindModule.dll</code></td><td>31,152 B</td><td>absent</td><td><code>478cdf0f73cbe8a9</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.WindowingModule.dll</code></td><td>37,800 B</td><td>absent</td><td><code>215180f8b3aa549e</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.WindowsWindowingModule.dll</code></td><td>15,280 B</td><td>absent</td><td><code>429d715fe98b411b</code></td><td><code>n/a</code></td><td><span class="badge changed">changed</span></td></tr>
+<tr><td><code>NreaUnityDemo_Data/Managed/UnityEngine.XRModule.dll</code></td><td>99,760 B</td><td>29,184 B</td><td><code>31d708cd2b6f30da</code></td><td><code>2b95dc34ce875979</code></td><td><span class="badge changed">changed</span></td></tr>
+</tbody></table></section>
+
+<section><h2>Scan, protect and verify</h2>
+<table><thead><tr><th>Build</th><th>Original scan findings</th><th>Protect (standard)</th><th>Verify protected</th><th>Protected scan findings</th></tr></thead><tbody>
+<tr><td>baseline</td><td>1 (C:0 H:0 M:0 L:1 I:0)</td><td>165 files / 95,943,354 B (91.50 MiB); findings 1 &rarr; 0</td><td>True (165/165 verified, modified 0)</td><td>0</td></tr>
+<tr><td>hardened</td><td>1 (C:0 H:0 M:0 L:1 I:0)</td><td>101 files / 71,942,402 B (68.61 MiB); findings 1 &rarr; 0</td><td>True (101/101 verified, modified 0)</td><td>0</td></tr>
+</tbody></table></section>
+
+<section><h2>Honest limitations</h2>
+<ul>
+<li>IL2CPP module availability: No *il2cpp* variation under PlaybackEngines/windowsstandalonesupport/Variations; kept Mono2x honestly (IL2CPP not available).</li>
+<li>Managed stripping reduces metadata/code and engine code but does not obfuscate business logic; client-side checks remain inspectable and tamper-evident at best, not tamper-proof.</li>
+<li>NREA <code>protect</code> here writes a deterministic integrity manifest and archives/removes policy findings; it is separate from Unity build-level hardening.</li>
+<li>Unity build summaries on this editor version can report zero total time in hook metadata; measured folder sizes and NREA benchmark numbers are used instead.</li>
+</ul></section>
+
+<section><h2>Reproduce</h2>
+<pre>powershell -ExecutionPolicy Bypass -File scripts/unity-hardened-e2e.ps1</pre>
+<p class="note">Raw evidence: <code>benchmarks/raw/unity-demo-hardened/</code>. Dashboard: <code>benchmarks/results/unity-demo-hardened-dashboard.html</code>.</p></section>
+</main>
+<footer>NREA - Protect. Verify. Prove. Measurement labels: MEASURED. Generated from real Unity batchmode and NREA CLI runs.</footer>
+</body></html>

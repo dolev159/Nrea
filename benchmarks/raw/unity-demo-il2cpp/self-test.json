@@ -1,0 +1,16 @@
+{
+    "schema":  "nrea.unity.il2cpp.selftest.v1",
+    "evidenceName":  "unity-demo-il2cpp",
+    "baseline":  {
+                     "exitCode":  0,
+                     "marker":  "NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199",
+                     "passed":  true
+                 },
+    "il2cpp":  {
+                   "exitCode":  0,
+                   "marker":  "NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199",
+                   "passed":  true
+               },
+    "markersEqual":  true,
+    "measurement":  "MEASURED"
+}

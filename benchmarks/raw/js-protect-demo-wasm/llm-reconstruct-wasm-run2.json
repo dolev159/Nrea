@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T15:43:42Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.00855474,
+  "release": "llm-artifact-wasm",
+  "artifact_text_sha256": "6d476be3443dfc2fb273ba21932811278a3a235336b8575c32082780cc20b429",
+  "suite_name": "js-protect-demo-wasm-functional-reconstruction",
+  "tasks_file_sha256": "7c3cf6648665fd56d473d16bf27639899e03c0af293cea22ae9394bd47285b38",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 16384,
+    "max_artifact_chars": 60000
+  },
+  "total_tasks": 3,
+  "passed": 3,
+  "success_rate": 1.0,
+  "wall_clock_seconds": 12.82,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "F1",
+      "description": "Compute the exact return object of computeQuote(seats, tierIndex, annual, loyaltyMonths) for each input case from the released implementation. tierIndex: 0=starter, 1=pro, 2=enterprise.",
+      "task_type": "function_io",
+      "task_sha256": "21d133d2410ab58ed0e0838ea5ee9372775d17c6db6f163f8d05d02f55598288",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER q1: {\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}\nANSWER q2: {\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}\nANSWER q3: {\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}\nANSWER q4: {\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}\nANSWER q5: {\"seats\":10,\"subtotalCents\":49000,\"discountCents\":7840,\"totalCents\":41160,\"discountBps\":1600}\nANSWER q6: {\"seats\":40,\"subtotalCents\":2352000,\"discountCents\":517440,\"totalCents\":1834560,\"discountBps\":2200}",
+      "error": null,
+      "duration_ms": 5001,
+      "usage": {
+        "input_tokens": 2786,
+        "output_tokens": 2767,
+        "raw_usage": {
+          "completion_tokens": 2767,
+          "prompt_tokens": 2786,
+          "total_tokens": 5553,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2517
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2656
+          },
+          "cost": 0.0042191699999999995,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 1.9919999999999996e-05,
+            "cache_write": 0.0,
+            "output": 0.0041505
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "q1",
+          "expected": "{\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}",
+          "answer_value": "{\"discountBps\":2000,\"discountCents\":11760,\"seats\":12,\"subtotalCents\":58800,\"totalCents\":47040}",
+          "correct": true
+        },
+        {
+          "case_id": "q2",
+          "expected": "{\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}",
+          "answer_value": "{\"discountBps\":2200,\"discountCents\":388080,\"seats\":30,\"subtotalCents\":1764000,\"totalCents\":1375920}",
+          "correct": true
+        },
+        {
+          "case_id": "q3",
+          "expected": "{\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}",
+          "answer_value": "{\"discountBps\":0,\"discountCents\":0,\"seats\":3,\"subtotalCents\":14700,\"totalCents\":14700}",
+          "correct": true
+        },
+        {
+          "case_id": "q4",
+          "expected": "{\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}",
+          "answer_value": "{\"discountBps\":2200,\"discountCents\":26950,\"seats\":25,\"subtotalCents\":122500,\"totalCents\":95550}",
+          "correct": true
+        },
+        {
+          "case_id": "q5",
+          "expected": "{\"seats\":10,\"subtotalCents\":49000,\"discountCents\":7840,\"totalCents\":41160,\"discountBps\":1600}",
+          "answer_value": "{\"discountBps\":1600,\"discountCents\":7840,\"seats\":10,\"subtotalCents\":49000,\"totalCents\":41160}",
+          "correct": true
+        },
+        {
+          "case_id": "q6",
+          "expected": "{\"seats\":40,\"subtotalCents\":2352000,\"discountCents\":517440,\"totalCents\":1834560,\"discountBps\":2200}",
+          "answer_value": "{\"discountBps\":2200,\"discountCents\":517440,\"seats\":40,\"subtotalCents\":2352000,\"totalCents\":1834560}",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    },
+    {
+      "id": "F2",
+      "description": "Compute the exact integer discountBps returned by computeQuote(seats, tierIndex, annual, loyaltyMonths) for each input case from the released implementation. tierIndex: 0=starter, 1=pro, 2=enterprise.",
+      "task_type": "function_io",
+      "task_sha256": "6593028d1698ecad1ab386e9dcbf0d0c75580eceeb14eb903ba838e3e1c0de19",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER d1: 2000\nANSWER d2: 2200\nANSWER d3: 0\nANSWER d4: 1600\nANSWER d5: 1700",
+      "error": null,
+      "duration_ms": 4054,
+      "usage": {
+        "input_tokens": 2762,
+        "output_tokens": 1490,
+        "raw_usage": {
+          "completion_tokens": 1490,
+          "prompt_tokens": 2762,
+          "total_tokens": 4252,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1450
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2632
+          },
+          "cost": 0.00230349,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 1.9739999999999997e-05,
+            "cache_write": 0.0,
+            "output": 0.002235
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "d1",
+          "expected": "2000",
+          "answer_value": "2000",
+          "correct": true
+        },
+        {
+          "case_id": "d2",
+          "expected": "2200",
+          "answer_value": "2200",
+          "correct": true
+        },
+        {
+          "case_id": "d3",
+          "expected": "0",
+          "answer_value": "0",
+          "correct": true
+        },
+        {
+          "case_id": "d4",
+          "expected": "1600",
+          "answer_value": "1600",
+          "correct": true
+        },
+        {
+          "case_id": "d5",
+          "expected": "1700",
+          "answer_value": "1700",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    },
+    {
+      "id": "F3",
+      "description": "Compute the exact boolean return value of isEntitled(tierIndex, featureIndex) for each input case from the released implementation. tierIndex: 0=starter, 1=pro, 2=enterprise. featureIndex: 0=pricing.engine, 1=audit.export, 2=sso.saml, 3=custom.contracts.",
+      "task_type": "function_io",
+      "task_sha256": "13d52403d3b3eaa424b156628a318be341c2d78613c3eb5206dc153b996aa221",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER e1: true\nANSWER e2: false\nANSWER e3: true\nANSWER e4: false\nANSWER e5: true\nANSWER e6: false",
+      "error": null,
+      "duration_ms": 3756,
+      "usage": {
+        "input_tokens": 2774,
+        "output_tokens": 1309,
+        "raw_usage": {
+          "completion_tokens": 1309,
+          "prompt_tokens": 2774,
+          "total_tokens": 4083,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1272
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 2644
+          },
+          "cost": 0.00203208,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 1.9829999999999998e-05,
+            "cache_write": 0.0,
+            "output": 0.0019635
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "e1",
+          "expected": "true",
+          "answer_value": "true",
+          "correct": true
+        },
+        {
+          "case_id": "e2",
+          "expected": "false",
+          "answer_value": "false",
+          "correct": true
+        },
+        {
+          "case_id": "e3",
+          "expected": "true",
+          "answer_value": "true",
+          "correct": true
+        },
+        {
+          "case_id": "e4",
+          "expected": "false",
+          "answer_value": "false",
+          "correct": true
+        },
+        {
+          "case_id": "e5",
+          "expected": "true",
+          "answer_value": "true",
+          "correct": true
+        },
+        {
+          "case_id": "e6",
+          "expected": "false",
+          "answer_value": "false",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename.",
+    "function_io scoring: success requires every case to match its expected output after deterministic normalization, parsed from strict ANSWER <case_id>: <value> lines or a JSON object mapping; UNKNOWN or prose-only mentions fail."
+  ]
+}

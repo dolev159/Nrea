@@ -91,7 +91,7 @@ function Run-Fixture {
             "--output", "benchmarks\results\$Name-dashboard.html",
             "--protect", "$raw\protect.json", "--compare", "$raw\compare.json",
             "--verify", "$raw\verify.json", "--benchmark", "$raw\benchmark-protected.json",
-            "--ai", "$raw\ai-benchmark.json"
+            "--ai", "$raw\ai-benchmark.json", "--llm-dir", "$raw"
         )
     } finally {
         if (Test-Path $work) { Remove-Item -Recurse -Force $work }

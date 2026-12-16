@@ -1,0 +1,16 @@
+{
+  "name": "nrea-electron-asar-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Optional NREA Electron/ASAR adapter tooling: @electron/asar (MIT) used to pack the synthetic fixture and read ASAR headers.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@electron/asar": "4.3.4"
+  },
+  "scripts": {
+    "asar": "node asar-cli.mjs"
+  }
+}

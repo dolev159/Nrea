@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:23:29Z",
+  "source_label": "release",
+  "output_label": "js-large-strong2",
+  "adapter": "js-obfuscator",
+  "adapter_version": "5.12.0",
+  "tool_command": "node nrea-js-obfuscator.mjs",
+  "dry_run": false,
+  "targets": [
+    "app.js"
+  ],
+  "changes": [
+    {
+      "path": "app.js",
+      "status": "rewritten",
+      "before_sha256": "a16f4cd952c9afaee5ee96f5c21bb88e5d5f351fc779308cc0cdebe96fdf3f39",
+      "after_sha256": "e3cad473f56a82e3906ccb27307661e8c32d4393c085ffcd69d84db944303b95",
+      "before_size": 7834,
+      "after_size": 50850,
+      "detail": "{\"tool\":\"javascript-obfuscator\",\"version\":\"5.12.0\",\"bytes_in\":7834,\"bytes_out\":50850,\"profile\":\"strong2\"}"
+    }
+  ],
+  "artifact_bytes_before": 8378,
+  "artifact_bytes_after": 51394,
+  "artifact_files": 3,
+  "before_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 3,
+    "info": 0,
+    "total": 3
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 2,
+    "info": 0,
+    "total": 2
+  },
+  "manifest_written": true,
+  "manifest_signed": false,
+  "mapping_archive": null,
+  "rollback": "Original artifact is unchanged. Discard the hardened output and re-run from the original artifact to roll back.",
+  "notes": [
+    "Original source artifact is never modified; rollback is re-running from the original artifact.",
+    "This adapter transforms executable code; run functional compatibility tests after hardening.",
+    "Hardening is not an absolute boundary: a determined analyst can still observe runtime behavior.",
+    "Run `nrea verify` and functional tests on the hardened output before shipping."
+  ]
+}

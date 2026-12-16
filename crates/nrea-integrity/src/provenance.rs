@@ -3,14 +3,43 @@
 
 use crate::manifest::is_metadata_file;
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
-use nrea_core::fsutil::{path_label, sha256_bytes, utc_now, validate_rel, write_atomic};
+use nrea_core::fsutil::{
+    is_link_or_reparse, path_label, sha256_bytes, utc_now, validate_rel, write_atomic,
+};
 use nrea_core::model::Manifest;
 use nrea_core::policy::Policy;
 use nrea_core::{MANIFEST_FILE, TOOL_NAME, TOOL_VERSION};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::Read;
 use std::path::Path;
+
+const MAX_METADATA_BYTES: u64 = 16 * 1024 * 1024;
+
+fn read_bounded(path: &Path, label: &str) -> Result<Vec<u8>, String> {
+    let meta = fs::symlink_metadata(path).map_err(|e| format!("read {label}: {e}"))?;
+    if is_link_or_reparse(&meta) || !meta.is_file() {
+        return Err(format!("{label} is not a regular file"));
+    }
+    let file = fs::File::open(path).map_err(|e| format!("read {label}: {e}"))?;
+    let opened = file.metadata().map_err(|e| format!("read {label}: {e}"))?;
+    if !opened.is_file() || opened.len() > MAX_METADATA_BYTES {
+        return Err(format!(
+            "{label} exceeds size limit ({MAX_METADATA_BYTES} bytes)"
+        ));
+    }
+    let mut bytes = Vec::new();
+    file.take(MAX_METADATA_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("read {label}: {e}"))?;
+    if bytes.len() as u64 > MAX_METADATA_BYTES {
+        return Err(format!(
+            "{label} exceeds size limit ({MAX_METADATA_BYTES} bytes)"
+        ));
+    }
+    Ok(bytes)
+}
 
 /// File name written at the root of a prepared release directory.
 pub const PROVENANCE_FILE: &str = "nrea-provenance.json";
@@ -132,8 +161,7 @@ pub fn create_statement(
             path_label(root)
         ));
     }
-    let manifest_bytes =
-        fs::read(&manifest_path).map_err(|e| format!("read {MANIFEST_FILE}: {e}"))?;
+    let manifest_bytes = read_bounded(&manifest_path, MANIFEST_FILE)?;
     let manifest: Manifest = serde_json::from_slice(&manifest_bytes)
         .map_err(|e| format!("parse {MANIFEST_FILE}: {e}"))?;
     let manifest_sha256 = sha256_bytes(&manifest_bytes);
@@ -214,8 +242,8 @@ pub fn write_provenance(root: &Path, env: &ProvenanceEnvelope) -> Result<(), Str
 /// Read the provenance envelope from the root of a prepared release.
 pub fn read_provenance(root: &Path) -> Result<ProvenanceEnvelope, String> {
     let path = root.join(PROVENANCE_FILE);
-    let text = fs::read_to_string(&path).map_err(|e| format!("read {PROVENANCE_FILE}: {e}"))?;
-    serde_json::from_str(&text).map_err(|e| format!("parse {PROVENANCE_FILE}: {e}"))
+    let bytes = read_bounded(&path, PROVENANCE_FILE)?;
+    serde_json::from_slice(&bytes).map_err(|e| format!("parse {PROVENANCE_FILE}: {e}"))
 }
 
 /// Verify the provenance attestation in `root`.
@@ -259,12 +287,10 @@ pub fn verify_provenance(
         });
     }
 
-    let env: ProvenanceEnvelope = match fs::read_to_string(&path)
-        .map_err(|e| format!("read provenance: {e}"))
-        .and_then(|t| {
-            serde_json::from_str::<ProvenanceEnvelope>(&t)
-                .map_err(|e| format!("parse provenance: {e}"))
-        }) {
+    let env: ProvenanceEnvelope = match read_bounded(&path, PROVENANCE_FILE).and_then(|bytes| {
+        serde_json::from_slice::<ProvenanceEnvelope>(&bytes)
+            .map_err(|e| format!("parse provenance: {e}"))
+    }) {
         Ok(env) => env,
         Err(e) => {
             issues.push(format!("[provenance_invalid] {PROVENANCE_FILE}: {e}"));
@@ -316,7 +342,7 @@ pub fn verify_provenance(
 
     let manifest_path = root.join(MANIFEST_FILE);
     let manifest_sha = if manifest_path.is_file() {
-        match fs::read(&manifest_path) {
+        match read_bounded(&manifest_path, MANIFEST_FILE) {
             Ok(bytes) => Some(sha256_bytes(&bytes)),
             Err(e) => {
                 issues.push(format!(

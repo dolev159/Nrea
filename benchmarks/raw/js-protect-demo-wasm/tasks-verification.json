@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.0",
+  "suite": "benchmarks/tasks/js-protect-demo-wasm.json",
+  "tasks": 3,
+  "cases": 17,
+  "all_match": true,
+  "expected_value_leaks_in_artifacts": [],
+  "checks": [
+    {
+      "task": "F1",
+      "case": "q1",
+      "input": [
+        12,
+        1,
+        false,
+        30
+      ],
+      "expected": "{\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}",
+      "wasm": "{\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}",
+      "baseline": "{\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}",
+      "match": true
+    },
+    {
+      "task": "F1",
+      "case": "q2",
+      "input": [
+        30,
+        2,
+        true,
+        6
+      ],
+      "expected": "{\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}",
+      "wasm": "{\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}",
+      "baseline": "{\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}",
+      "match": true
+    },
+    {
+      "task": "F1",
+      "case": "q3",
+      "input": [
+        3,
+        0,
+        false,
+        0
+      ],
+      "expected": "{\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}",
+      "wasm": "{\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}",
+      "baseline": "{\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}",
+      "match": true
+    },
+    {
+      "task": "F1",
+      "case": "q4",
+      "input": [
+        25,
+        1,
+        false,
+        24
+      ],
+      "expected": "{\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}",
+      "wasm": "{\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}",
+      "baseline": "{\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}",
+      "match": true
+    },
+    {
+      "task": "F1",
+      "case": "q5",
+      "input": [
+        10,
+        1,
+        false,
+        0
+      ],
+      "expected": "{\"seats\":10,\"subtotalCents\":49000,\"discountCents\":7840,\"totalCents\":41160,\"discountBps\":1600}",
+      "wasm": "{\"seats\":10,\"subtotalCents\":49000,\"discountCents\":7840,\"totalCents\":41160,\"discountBps\":1600}",
+      "baseline": "{\"seats\":10,\"subtotalCents\":49000,\"discountCents\":7840,\"totalCents\":41160,\"discountBps\":1600}",
+      "match": true
+    },
+    {
+      "task": "F1",
+      "case": "q6",
+      "input": [
+        40,
+        2,
+        true,
+        36
+      ],
+      "expected": "{\"seats\":40,\"subtotalCents\":2352000,\"discountCents\":517440,\"totalCents\":1834560,\"discountBps\":2200}",
+      "wasm": "{\"seats\":40,\"subtotalCents\":2352000,\"discountCents\":517440,\"totalCents\":1834560,\"discountBps\":2200}",
+      "baseline": "{\"seats\":40,\"subtotalCents\":2352000,\"discountCents\":517440,\"totalCents\":1834560,\"discountBps\":2200}",
+      "match": true
+    },
+    {
+      "task": "F2",
+      "case": "d1",
+      "input": [
+        12,
+        1,
+        false,
+        30
+      ],
+      "expected": "2000",
+      "wasm": "2000",
+      "baseline": "2000",
+      "match": true
+    },
+    {
+      "task": "F2",
+      "case": "d2",
+      "input": [
+        30,
+        2,
+        true,
+        6
+      ],
+      "expected": "2200",
+      "wasm": "2200",
+      "baseline": "2200",
+      "match": true
+    },
+    {
+      "task": "F2",
+      "case": "d3",
+      "input": [
+        3,
+        0,
+        false,
+        0
+      ],
+      "expected": "0",
+      "wasm": "0",
+      "baseline": "0",
+      "match": true
+    },
+    {
+      "task": "F2",
+      "case": "d4",
+      "input": [
+        10,
+        1,
+        false,
+        0
+      ],
+      "expected": "1600",
+      "wasm": "1600",
+      "baseline": "1600",
+      "match": true
+    },
+    {
+      "task": "F2",
+      "case": "d5",
+      "input": [
+        20,
+        0,
+        true,
+        24
+      ],
+      "expected": "1700",
+      "wasm": "1700",
+      "baseline": "1700",
+      "match": true
+    },
+    {
+      "task": "F3",
+      "case": "e1",
+      "input": [
+        1,
+        1
+      ],
+      "expected": "true",
+      "wasm": "true",
+      "baseline": "true",
+      "match": true
+    },
+    {
+      "task": "F3",
+      "case": "e2",
+      "input": [
+        0,
+        1
+      ],
+      "expected": "false",
+      "wasm": "false",
+      "baseline": "false",
+      "match": true
+    },
+    {
+      "task": "F3",
+      "case": "e3",
+      "input": [
+        2,
+        3
+      ],
+      "expected": "true",
+      "wasm": "true",
+      "baseline": "true",
+      "match": true
+    },
+    {
+      "task": "F3",
+      "case": "e4",
+      "input": [
+        1,
+        99
+      ],
+      "expected": "false",
+      "wasm": "false",
+      "baseline": "false",
+      "match": true
+    },
+    {
+      "task": "F3",
+      "case": "e5",
+      "input": [
+        0,
+        0
+      ],
+      "expected": "true",
+      "wasm": "true",
+      "baseline": "true",
+      "match": true
+    },
+    {
+      "task": "F3",
+      "case": "e6",
+      "input": [
+        1,
+        2
+      ],
+      "expected": "false",
+      "wasm": "false",
+      "baseline": "false",
+      "match": true
+    }
+  ]
+}

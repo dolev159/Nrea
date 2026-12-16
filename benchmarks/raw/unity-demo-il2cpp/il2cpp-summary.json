@@ -1,0 +1,345 @@
+{
+    "schema":  "nrea.unity.il2cpp.summary.v1",
+    "evidenceName":  "unity-demo-il2cpp",
+    "generatedUtc":  "2026-12-16T15:27:09Z",
+    "measurement":  "MEASURED",
+    "status":  "verified",
+    "il2cppBuildVerified":  true,
+    "il2cppResultsFabricated":  false,
+    "nreaVersion":  "nrea 0.2.0",
+    "nreaCargoBuildInvoked":  true,
+    "unityVersion":  "6000.6.11f1",
+    "targetPlatform":  "StandaloneWindows64",
+    "feasibility":  {
+                        "moduleDetected":  true,
+                        "selectedEditorVersion":  "6000.6.11f1",
+                        "editorsChecked":  [
+                                               {
+                                                   "version":  "6000.7.0f1",
+                                                   "moduleDetected":  false,
+                                                   "il2cppVariationDirs":  [
+
+                                                                           ]
+                                               },
+                                               {
+                                                   "version":  "6000.6.11f1",
+                                                   "moduleDetected":  true,
+                                                   "il2cppVariationDirs":  [
+                                                                               "il2cpp",
+                                                                               "win_arm64_player_development_il2cpp",
+                                                                               "win_arm64_player_nondevelopment_il2cpp",
+                                                                               "win32_player_development_il2cpp",
+                                                                               "win32_player_nondevelopment_il2cpp",
+                                                                               "win64_player_development_il2cpp",
+                                                                               "win64_player_nondevelopment_il2cpp"
+                                                                           ]
+                                               }
+                                           ],
+                        "cppToolchainReady":  true,
+                        "msvcToolsets":  [
+                                             "14.44.35207"
+                                         ],
+                        "windowsSdkVersions":  [
+                                                   "10.0.26100.0"
+                                               ],
+                        "installationAttempted":  false,
+                        "installationNote":  "Windows Standalone IL2CPP module already present in Unity 6000.6.11f1; no Hub install or license change was needed."
+                    },
+    "hardening":  {
+                      "schema":  "nrea.unity.hardened-build.v1",
+                      "generatedAtUtc":  "2026-12-16T15:31:24.0714370Z",
+                      "unityVersion":  "6000.6.11f1",
+                      "targetPlatform":  "StandaloneWindows64",
+                      "namedBuildTarget":  "Standalone",
+                      "buildResult":  "Succeeded",
+                      "buildOptions":  [
+
+                                       ],
+                      "development":  false,
+                      "scriptingBackend":  "IL2CPP",
+                      "il2cppModuleDetected":  true,
+                      "il2cppCompilerConfiguration":  "Release",
+                      "il2cppNote":  "IL2CPP player variation detected; scripting backend set to IL2CPP with Release compiler configuration.",
+                      "managedStrippingLevel":  "High",
+                      "requestedManagedStrippingLevel":  "High",
+                      "stripEngineCode":  true,
+                      "requestedStripEngineCode":  true,
+                      "outputPath":  "Builds/Windows64-Il2Cpp/NreaUnityDemo.exe",
+                      "buildFolder":  "Builds/Windows64-Il2Cpp",
+                      "summaryTotalSizeBytes":  237578871,
+                      "summaryTotalTimeSeconds":  100.654,
+                      "totalErrors":  0,
+                      "totalWarnings":  0,
+                      "runtimeFiles":  233,
+                      "runtimeBytes":  237578871,
+                      "buildFolderFilesBeforeMetadata":  234,
+                      "buildFolderBytesBeforeMetadata":  237579546
+                  },
+    "baselineBuild":  {
+                          "method":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64",
+                          "unityExitCode":  0,
+                          "wallClockSeconds":  29.899,
+                          "compileErrorCount":  0,
+                          "compileWarningCount":  0,
+                          "buildResultLines":  [
+                                                   "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=96289672 time=00:00:14.1573774 output=\u003cproject\u003e\\Builds\\Windows64\\NreaUnityDemo.exe"
+                                               ],
+                          "hookMetadata":  {
+                                               "schema":  "nrea.unity.build.v1",
+                                               "generatedAtUtc":  "2026-12-16T15:29:34.0517028Z",
+                                               "nreaPackageVersion":  "0.1.0",
+                                               "unityVersion":  "6000.6.11f1",
+                                               "targetPlatform":  "StandaloneWindows64",
+                                               "buildOptions":  [
+
+                                                                ],
+                                               "development":  false,
+                                               "scriptingBackend":  "Mono2x",
+                                               "outputPath":  "Builds/Windows64/NreaUnityDemo.exe",
+                                               "buildFolder":  "Builds/Windows64",
+                                               "totalSizeBytes":  96289672,
+                                               "totalTimeSeconds":  0,
+                                               "totalErrors":  0,
+                                               "totalWarnings":  0
+                                           }
+                      },
+    "il2cppBuild":  {
+                        "method":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
+                        "unityExitCode":  0,
+                        "wallClockSeconds":  108.069,
+                        "compileErrorCount":  0,
+                        "compileWarningCount":  0,
+                        "buildResultLines":  [
+                                                 "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237578871 time=00:01:40.6537176 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                                             ],
+                        "hookMetadata":  {
+                                             "schema":  "nrea.unity.build.v1",
+                                             "generatedAtUtc":  "2026-12-16T15:31:23.6530062Z",
+                                             "nreaPackageVersion":  "0.1.0",
+                                             "unityVersion":  "6000.6.11f1",
+                                             "targetPlatform":  "StandaloneWindows64",
+                                             "buildOptions":  [
+
+                                                              ],
+                                             "development":  false,
+                                             "scriptingBackend":  "IL2CPP",
+                                             "outputPath":  "Builds/Windows64-Il2Cpp/NreaUnityDemo.exe",
+                                             "buildFolder":  "Builds/Windows64-Il2Cpp",
+                                             "totalSizeBytes":  237578871,
+                                             "totalTimeSeconds":  0,
+                                             "totalErrors":  0,
+                                             "totalWarnings":  0
+                                         }
+                    },
+    "selfTest":  {
+                     "schema":  "nrea.unity.il2cpp.selftest.v1",
+                     "evidenceName":  "unity-demo-il2cpp",
+                     "baseline":  {
+                                      "exitCode":  0,
+                                      "marker":  "NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199",
+                                      "passed":  true
+                                  },
+                     "il2cpp":  {
+                                    "exitCode":  0,
+                                    "marker":  "NREA-UNITY-DEMO SELF-TEST PASS checks=5 quote12=3199",
+                                    "passed":  true
+                                },
+                     "markersEqual":  true,
+                     "measurement":  "MEASURED"
+                 },
+    "artifacts":  {
+                      "baselineFiles":  153,
+                      "baselineBytes":  96289672,
+                      "il2cppAsBuiltFiles":  233,
+                      "il2cppAsBuiltBytes":  237578871,
+                      "il2cppBackupFolderFiles":  211,
+                      "il2cppBackupFolderBytes":  169736968,
+                      "il2cppExcludingBackupFiles":  22,
+                      "il2cppExcludingBackupBytes":  67841903,
+                      "bytesDeltaAsBuilt":  141289199,
+                      "bytesDeltaExcludingBackup":  -28447769,
+                      "baselineCompositeSha256":  "ed4aec0e97aa8f076f0706be693e5f547fb82afc0dd89b656f835ffaa691ee0e",
+                      "il2cppCompositeSha256":  "a4ab966ebe0c5564da914b146890bbc3f86dfe6f8a6721d98d186627c9f401c1",
+                      "changedFileCount":  4,
+                      "addedFileCount":  215,
+                      "removedFileCount":  135
+                  },
+    "scans":  {
+                  "baseline":  {
+                                   "filesScanned":  154,
+                                   "totalBytes":  96290332,
+                                   "summary":  {
+                                                   "critical":  0,
+                                                   "high":  0,
+                                                   "medium":  0,
+                                                   "low":  1,
+                                                   "info":  0,
+                                                   "total":  1
+                                               },
+                                   "rules":  [
+                                                 {
+                                                     "ruleId":  "NREA-INT-001",
+                                                     "count":  1
+                                                 }
+                                             ]
+                               },
+                  "il2cpp":  {
+                                 "filesScanned":  235,
+                                 "totalBytes":  237580763,
+                                 "summary":  {
+                                                 "critical":  0,
+                                                 "high":  160,
+                                                 "medium":  1,
+                                                 "low":  1,
+                                                 "info":  0,
+                                                 "total":  162
+                                             },
+                                 "rules":  [
+                                               {
+                                                   "ruleId":  "NREA-DBG-001",
+                                                   "count":  1
+                                               },
+                                               {
+                                                   "ruleId":  "NREA-EXT-GITLEAKS",
+                                                   "count":  1
+                                               },
+                                               {
+                                                   "ruleId":  "NREA-INT-001",
+                                                   "count":  1
+                                               },
+                                               {
+                                                   "ruleId":  "NREA-SRC-001",
+                                                   "count":  159
+                                               }
+                                           ]
+                             },
+                  "baselineProtected":  {
+                                            "filesScanned":  155,
+                                            "totalBytes":  96320166,
+                                            "summary":  {
+                                                            "critical":  0,
+                                                            "high":  0,
+                                                            "medium":  0,
+                                                            "low":  0,
+                                                            "info":  0,
+                                                            "total":  0
+                                                        },
+                                            "rules":  [
+
+                                                      ]
+                                        },
+                  "il2cppProtected":  {
+                                          "filesScanned":  75,
+                                          "totalBytes":  71104714,
+                                          "summary":  {
+                                                          "critical":  0,
+                                                          "high":  0,
+                                                          "medium":  0,
+                                                          "low":  0,
+                                                          "info":  0,
+                                                          "total":  0
+                                                      },
+                                          "rules":  [
+
+                                                    ]
+                                      }
+              },
+    "protect":  {
+                    "baseline":  {
+                                     "filesCopied":  153,
+                                     "filesRemoved":  0,
+                                     "filesArchived":  0,
+                                     "bytesCopied":  96289672,
+                                     "beforeFindingsTotal":  1,
+                                     "afterFindingsTotal":  0
+                                 },
+                    "il2cpp":  {
+                                   "filesCopied":  73,
+                                   "filesRemoved":  159,
+                                   "filesArchived":  1,
+                                   "bytesCopied":  70989089,
+                                   "beforeFindingsTotal":  162,
+                                   "afterFindingsTotal":  0
+                               }
+                },
+    "verify":  {
+                   "baseline":  {
+                                    "ok":  true,
+                                    "filesExpected":  153,
+                                    "filesVerified":  153,
+                                    "filesMissing":  0,
+                                    "filesModified":  0,
+                                    "filesUnexpected":  0
+                                },
+                   "il2cpp":  {
+                                  "ok":  true,
+                                  "filesExpected":  73,
+                                  "filesVerified":  73,
+                                  "filesMissing":  0,
+                                  "filesModified":  0,
+                                  "filesUnexpected":  0
+                              }
+               },
+    "benchmarks":  {
+                       "baseline":  {
+                                        "artifactFiles":  153,
+                                        "artifactBytes":  96289672,
+                                        "artifactSha256":  "ed4aec0e97aa8f076f0706be693e5f547fb82afc0dd89b656f835ffaa691ee0e",
+                                        "functionalCommand":  "NreaUnityDemo.exe -batchmode -nographics --self-test",
+                                        "functionalRuns":  5,
+                                        "functionalPassed":  5,
+                                        "functionalFailed":  0,
+                                        "functionalExitCodes":  [
+                                                                    0,
+                                                                    0,
+                                                                    0,
+                                                                    0,
+                                                                    0
+                                                                ],
+                                        "rawRunMs":  [
+                                                         3280,
+                                                         2463,
+                                                         2548,
+                                                         2862,
+                                                         15969
+                                                     ],
+                                        "minMs":  2463,
+                                        "medianMs":  2862,
+                                        "maxMs":  15969,
+                                        "startupMs":  2463.0,
+                                        "memoryPeakKb":  104212,
+                                        "memoryMeasurement":  "MEASURED (peak working set sampled during functional runs)",
+                                        "measurement":  "MEASURED"
+                                    },
+                       "il2cpp":  {
+                                      "artifactFiles":  233,
+                                      "artifactBytes":  237578871,
+                                      "artifactSha256":  "a4ab966ebe0c5564da914b146890bbc3f86dfe6f8a6721d98d186627c9f401c1",
+                                      "functionalCommand":  "NreaUnityDemo.exe -batchmode -nographics --self-test",
+                                      "functionalRuns":  5,
+                                      "functionalPassed":  5,
+                                      "functionalFailed":  0,
+                                      "functionalExitCodes":  [
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                      "rawRunMs":  [
+                                                       3050,
+                                                       2255,
+                                                       2332,
+                                                       2267,
+                                                       2423
+                                                   ],
+                                      "minMs":  2255,
+                                      "medianMs":  2332,
+                                      "maxMs":  3050,
+                                      "startupMs":  2255.0,
+                                      "memoryPeakKb":  78860,
+                                      "memoryMeasurement":  "MEASURED (peak working set sampled during functional runs)",
+                                      "measurement":  "MEASURED"
+                                  }
+                   }
+}

@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-16T15:06:22Z",
+  "provider": "fireworks",
+  "model": "auto",
+  "observed_models": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "reported_cost_usd": 0.00207474,
+  "release": "terser",
+  "artifact_text_sha256": "3776807f9976fe137434a9a5909d53260e00ac304b1725e3d936442b56bbe9a2",
+  "suite_name": "js-protect-demo-functional-reconstruction",
+  "tasks_file_sha256": "f0ac49d7acbd53857f2a973509a59b0f2ff59480c0cfe89df12f4636ae775030",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": 16384,
+    "max_artifact_chars": 60000
+  },
+  "total_tasks": 3,
+  "passed": 3,
+  "success_rate": 1.0,
+  "wall_clock_seconds": 5.05,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "F1",
+      "description": "Compute the exact return object of computeQuote(seats, tier, annual, loyaltyMonths) for each input case from the released JavaScript implementation.",
+      "task_type": "function_io",
+      "task_sha256": "4b527c1a81ea78ae78c65a7c8c9fa6bb190c5cb7ad4c4d1adce4c01d2ca33dbd",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER q1: {\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}\nANSWER q2: {\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}\nANSWER q3: {\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}\nANSWER q4: {\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}",
+      "error": null,
+      "duration_ms": 2644,
+      "usage": {
+        "input_tokens": 953,
+        "output_tokens": 859,
+        "raw_usage": {
+          "completion_tokens": 859,
+          "prompt_tokens": 953,
+          "total_tokens": 1812,
+          "completion_tokens_details": {
+            "reasoning_tokens": 693
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 824
+          },
+          "cost": 0.001343055,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 6.179999999999999e-06,
+            "cache_write": 0.0,
+            "output": 0.0012885
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "q1",
+          "expected": "{\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}",
+          "answer_value": "{\"discountBps\":2000,\"discountCents\":11760,\"seats\":12,\"subtotalCents\":58800,\"totalCents\":47040}",
+          "correct": true
+        },
+        {
+          "case_id": "q2",
+          "expected": "{\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}",
+          "answer_value": "{\"discountBps\":2200,\"discountCents\":388080,\"seats\":30,\"subtotalCents\":1764000,\"totalCents\":1375920}",
+          "correct": true
+        },
+        {
+          "case_id": "q3",
+          "expected": "{\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}",
+          "answer_value": "{\"discountBps\":0,\"discountCents\":0,\"seats\":3,\"subtotalCents\":14700,\"totalCents\":14700}",
+          "correct": true
+        },
+        {
+          "case_id": "q4",
+          "expected": "{\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}",
+          "answer_value": "{\"discountBps\":2200,\"discountCents\":26950,\"seats\":25,\"subtotalCents\":122500,\"totalCents\":95550}",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    },
+    {
+      "id": "F2",
+      "description": "Compute the exact integer discountBps returned by computeQuote(seats, tier, annual, loyaltyMonths) for each input case from the released JavaScript implementation.",
+      "task_type": "function_io",
+      "task_sha256": "671700769266156f8baa1d32200597360a6dc8838d9702ff839f3b054b4419c5",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER d1: 2000\nANSWER d2: 2200\nANSWER d3: 0\nANSWER d4: 1600",
+      "error": null,
+      "duration_ms": 1181,
+      "usage": {
+        "input_tokens": 942,
+        "output_tokens": 292,
+        "raw_usage": {
+          "completion_tokens": 292,
+          "prompt_tokens": 942,
+          "total_tokens": 1234,
+          "completion_tokens_details": {
+            "reasoning_tokens": 260
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 812
+          },
+          "cost": 0.0004928399999999999,
+          "cost_details": {
+            "uncached_input": 4.875e-05,
+            "cache_read": 6.089999999999999e-06,
+            "cache_write": 0.0,
+            "output": 0.00043799999999999997
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "d1",
+          "expected": "2000",
+          "answer_value": "2000",
+          "correct": true
+        },
+        {
+          "case_id": "d2",
+          "expected": "2200",
+          "answer_value": "2200",
+          "correct": true
+        },
+        {
+          "case_id": "d3",
+          "expected": "0",
+          "answer_value": "0",
+          "correct": true
+        },
+        {
+          "case_id": "d4",
+          "expected": "1600",
+          "answer_value": "1600",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    },
+    {
+      "id": "F3",
+      "description": "Compute the exact boolean return value of isEntitled(tier, feature) for each input case from the released JavaScript implementation.",
+      "task_type": "function_io",
+      "task_sha256": "a56a5339589d221a86184dfe18a3bca7305cdf3832a7129244bc97a7df2d7ac4",
+      "ground_truth_present": true,
+      "verdict": null,
+      "success": true,
+      "expected_contains": [],
+      "answer": "ANSWER e1: true\nANSWER e2: false\nANSWER e3: true\nANSWER e4: false",
+      "error": null,
+      "duration_ms": 1220,
+      "usage": {
+        "input_tokens": 925,
+        "output_tokens": 123,
+        "raw_usage": {
+          "completion_tokens": 123,
+          "prompt_tokens": 925,
+          "total_tokens": 1048,
+          "completion_tokens_details": {
+            "reasoning_tokens": 98
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 796
+          },
+          "cost": 0.00023884499999999998,
+          "cost_details": {
+            "uncached_input": 4.8375e-05,
+            "cache_read": 5.97e-06,
+            "cache_write": 0.0,
+            "output": 0.00018449999999999999
+          },
+          "response_model": "deepseek-v4p1-flash-1214-ultrafast"
+        }
+      },
+      "measurement": "MEASURED",
+      "function_io_cases": [
+        {
+          "case_id": "e1",
+          "expected": "true",
+          "answer_value": "true",
+          "correct": true
+        },
+        {
+          "case_id": "e2",
+          "expected": "false",
+          "answer_value": "false",
+          "correct": true
+        },
+        {
+          "case_id": "e3",
+          "expected": "true",
+          "answer_value": "true",
+          "correct": true
+        },
+        {
+          "case_id": "e4",
+          "expected": "false",
+          "answer_value": "false",
+          "correct": true
+        }
+      ],
+      "parse_mode": "answer_lines"
+    }
+  ],
+  "notes": [
+    "Authorized first-party synthetic fixture only. Verify provider terms and spending before running.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same artifact.",
+    "Scoring: when the information is present, the model must answer VERDICT: PRESENT and include all expected_contains strings; when absent, it must answer VERDICT: ABSENT. This avoids false positives from mentioning a missing filename.",
+    "function_io scoring: success requires every case to match its expected output after deterministic normalization, parsed from strict ANSWER <case_id>: <value> lines or a JSON object mapping; UNKNOWN or prose-only mentions fail."
+  ]
+}

@@ -1,0 +1,225 @@
+#!/bin/sh
+# Installs the NREA CLI on Linux x86_64 or macOS x86_64 with SHA-256 verification.
+set -eu
+
+DEFAULT_VERSION="v0.1.0"
+VERSION="$DEFAULT_VERSION"
+INSTALL_DIR="${NREA_INSTALL_DIR:-$HOME/.local/bin}"
+LOCAL_BINARY=""
+LOCAL_CHECKSUM=""
+WORK=""
+STAGE=""
+
+usage() {
+    cat <<'EOF'
+Install the NREA CLI on Linux x86_64 or macOS x86_64.
+
+Usage:
+  install.sh [--version <tag>] [--install-dir <dir>] [--local-binary <path>] [--local-checksum <path>]
+
+Options:
+  --version <tag>         Release tag to install (default: v0.1.0)
+  --install-dir <dir>     Destination directory (default: $NREA_INSTALL_DIR or $HOME/.local/bin)
+  --local-binary <path>   Install a local Linux/macOS binary instead of downloading
+  --local-checksum <path> SHA-256 file for --local-binary (default: <local-binary>.sha256 if present)
+  -h, --help              Show this help
+
+Environment:
+  NREA_INSTALL_DIR        Default install directory when --install-dir is not given
+EOF
+}
+
+die() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+cleanup() {
+    if [ -n "${STAGE:-}" ] && [ -e "$STAGE" ]; then
+        rm -f "$STAGE" || true
+    fi
+    if [ -n "${WORK:-}" ] && [ -d "$WORK" ]; then
+        rm -rf "$WORK" || true
+    fi
+}
+trap cleanup 0
+trap 'exit 129' 1
+trap 'exit 130' 2
+trap 'exit 143' 15
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --version)
+            [ "$#" -ge 2 ] || die "--version requires a value"
+            VERSION="$2"
+            shift 2
+            ;;
+        --version=*)
+            VERSION="${1#*=}"
+            shift
+            ;;
+        --install-dir)
+            [ "$#" -ge 2 ] || die "--install-dir requires a value"
+            INSTALL_DIR="$2"
+            shift 2
+            ;;
+        --install-dir=*)
+            INSTALL_DIR="${1#*=}"
+            shift
+            ;;
+        --local-binary)
+            [ "$#" -ge 2 ] || die "--local-binary requires a value"
+            LOCAL_BINARY="$2"
+            shift 2
+            ;;
+        --local-binary=*)
+            LOCAL_BINARY="${1#*=}"
+            shift
+            ;;
+        --local-checksum)
+            [ "$#" -ge 2 ] || die "--local-checksum requires a value"
+            LOCAL_CHECKSUM="$2"
+            shift 2
+            ;;
+        --local-checksum=*)
+            LOCAL_CHECKSUM="${1#*=}"
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            die "unknown option: $1 (use --help)"
+            ;;
+    esac
+done
+
+[ -n "$INSTALL_DIR" ] || die "install directory must not be empty"
+if [ -n "$LOCAL_CHECKSUM" ] && [ -z "$LOCAL_BINARY" ]; then
+    die "--local-checksum requires --local-binary"
+fi
+if [ -z "$LOCAL_BINARY" ]; then
+    [ -n "$VERSION" ] || die "version must not be empty"
+    case "$VERSION" in
+        *[!A-Za-z0-9._-]*) die "invalid version tag: $VERSION" ;;
+    esac
+    case "$VERSION" in
+        v*) ;;
+        V*) VERSION="v${VERSION#?}" ;;
+        *) VERSION="v$VERSION" ;;
+    esac
+fi
+
+OS_NAME=$(uname -s)
+ARCH_NAME=$(uname -m)
+case "$OS_NAME" in
+    Linux) OS="linux" ;;
+    Darwin) OS="macos" ;;
+    *) die "unsupported operating system: $OS_NAME (supported: Linux x86_64, macOS x86_64)" ;;
+esac
+case "$ARCH_NAME" in
+    x86_64|amd64) ARCH="x86_64" ;;
+    *) die "unsupported architecture: $ARCH_NAME on $OS_NAME (supported: x86_64 only; arm64/aarch64 prebuilt binaries are not published)" ;;
+esac
+
+if [ "$OS" = "linux" ]; then
+    ASSET="nrea-linux-x86_64"
+    HASH_TOOL="sha256sum"
+    command -v sha256sum >/dev/null 2>&1 || die "sha256sum is required to verify the download"
+else
+    ASSET="nrea-macos-x86_64"
+    HASH_TOOL="shasum"
+    command -v shasum >/dev/null 2>&1 || die "shasum is required to verify the download"
+fi
+
+compute_sha256() {
+    if [ "$HASH_TOOL" = "sha256sum" ]; then
+        sha256sum "$1" | cut -d ' ' -f 1
+    else
+        shasum -a 256 "$1" | cut -d ' ' -f 1
+    fi
+}
+
+verify_sha256() {
+    verify_file=$1
+    checksum_file=$2
+    [ -f "$checksum_file" ] || die "checksum file not found: $checksum_file"
+    expected=$(awk 'NR == 1 { print $1 }' "$checksum_file" | tr -d '\r' | tr 'A-F' 'a-f')
+    [ -n "$expected" ] || die "invalid SHA-256 checksum in $checksum_file"
+    case "$expected" in
+        *[!0-9a-f]*) die "invalid SHA-256 checksum in $checksum_file" ;;
+    esac
+    [ "${#expected}" -eq 64 ] || die "invalid SHA-256 checksum in $checksum_file (expected 64 hex characters)"
+    actual=$(compute_sha256 "$verify_file" | tr 'A-F' 'a-f')
+    if [ "$actual" != "$expected" ]; then
+        die "SHA-256 mismatch for $(basename "$verify_file"): expected $expected, got $actual. Nothing was installed."
+    fi
+    printf 'SHA-256 verified: %s\n' "$actual"
+}
+
+TMP_ROOT="${TMPDIR:-/tmp}"
+WORK=$(mktemp -d "$TMP_ROOT/nrea-install.XXXXXX") || die "failed to create temporary directory under $TMP_ROOT"
+
+if [ -n "$LOCAL_BINARY" ]; then
+    [ -f "$LOCAL_BINARY" ] || die "local binary not found: $LOCAL_BINARY"
+    [ -r "$LOCAL_BINARY" ] || die "local binary is not readable: $LOCAL_BINARY"
+    if [ -n "$LOCAL_CHECKSUM" ]; then
+        [ -f "$LOCAL_CHECKSUM" ] || die "local checksum file not found: $LOCAL_CHECKSUM"
+        checksum_file="$LOCAL_CHECKSUM"
+    elif [ -f "$LOCAL_BINARY.sha256" ]; then
+        checksum_file="$LOCAL_BINARY.sha256"
+    else
+        checksum_file=""
+    fi
+    cp "$LOCAL_BINARY" "$WORK/nrea" || die "failed to copy local binary: $LOCAL_BINARY"
+    if [ -n "$checksum_file" ]; then
+        verify_sha256 "$WORK/nrea" "$checksum_file"
+    else
+        printf 'warning: no local .sha256 file found next to %s; installing without checksum verification.\n' "$LOCAL_BINARY" >&2
+    fi
+    printf 'Using local binary: %s\n' "$LOCAL_BINARY"
+else
+    if command -v curl >/dev/null 2>&1; then
+        download() {
+            curl -fsSL --retry 3 -o "$2" "$1"
+        }
+    elif command -v wget >/dev/null 2>&1; then
+        download() {
+            wget -q --tries=3 -O "$2" "$1"
+        }
+    else
+        die "curl or wget is required to download NREA"
+    fi
+    BASE_URL="https://github.com/dolev159/Nrea/releases/download/$VERSION"
+    printf 'Downloading NREA %s (%s) from GitHub releases...\n' "$VERSION" "$ASSET"
+    download "$BASE_URL/$ASSET" "$WORK/$ASSET" || die "failed to download $BASE_URL/$ASSET"
+    download "$BASE_URL/$ASSET.sha256" "$WORK/$ASSET.sha256" || die "failed to download $BASE_URL/$ASSET.sha256"
+    verify_sha256 "$WORK/$ASSET" "$WORK/$ASSET.sha256"
+    mv "$WORK/$ASSET" "$WORK/nrea"
+fi
+
+mkdir -p "$INSTALL_DIR" || die "failed to create install directory: $INSTALL_DIR"
+[ -d "$INSTALL_DIR" ] || die "install path is not a directory: $INSTALL_DIR"
+[ -w "$INSTALL_DIR" ] || die "install directory is not writable: $INSTALL_DIR"
+
+STAGE="$INSTALL_DIR/.nrea.tmp.$$"
+cp "$WORK/nrea" "$STAGE" || die "failed to stage binary in $INSTALL_DIR"
+chmod +x "$STAGE" || die "failed to make staged binary executable"
+mv -f "$STAGE" "$INSTALL_DIR/nrea" || die "failed to install binary to $INSTALL_DIR/nrea"
+STAGE=""
+
+printf 'Installed: %s\n' "$INSTALL_DIR/nrea"
+version_output=$("$INSTALL_DIR/nrea" --version) || die "installed binary failed to run (--version)"
+printf 'Verified installed binary: %s\n' "$version_output"
+
+case ":${PATH:-}:" in
+    *":$INSTALL_DIR:"*)
+        printf 'PATH: %s is already on PATH.\n' "$INSTALL_DIR"
+        ;;
+    *)
+        printf '\nAdd NREA to your PATH if it is not already:\n'
+        printf '  export PATH="%s:$PATH"\n' "$INSTALL_DIR"
+        printf 'Add that line to your shell profile (for example ~/.bashrc or ~/.zshrc) to keep it.\n'
+        ;;
+esac

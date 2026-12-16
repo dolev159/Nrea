@@ -1,0 +1,3508 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:32:34Z",
+  "root_label": "Windows64-Il2Cpp",
+  "profile": "standard",
+  "policy_name": "unity-demo-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 235,
+  "directories_scanned": 10,
+  "total_bytes": 237580763,
+  "findings": [
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (21363-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (955-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1407735-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__1.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__1.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (990093-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__2.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__2.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1132288-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__3.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__3.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1177310-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__4.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__4.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1595091-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__5.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__5.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1638016-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__6.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__6.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (328286-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1748385-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1489462-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-EXT-GITLEAKS:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__10.cpp:22852:generic-api-key",
+      "rule_id": "NREA-EXT-GITLEAKS",
+      "title": "External gitleaks detected a possible secret (generic-api-key)",
+      "severity": "high",
+      "category": "secret-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__10.cpp",
+      "origin": "external:gitleaks",
+      "evidence": "External gitleaks rule 'generic-api-key' matched at line 22852. Description (redacted): Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+      "remediation": "Remove/rotate secret; use a secret manager instead of shipping it in the release."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__10.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__10.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1334394-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__11.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__11.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (943545-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__12.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__12.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (839473-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__13.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__13.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1234557-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__14.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__14.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1485503-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__15.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__15.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1383091-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__16.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__16.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (790029-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__17.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__17.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (868236-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__18.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__18.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1452277-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__19.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__19.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (410889-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__2.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__2.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (983390-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__20.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__20.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (470725-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__3.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__3.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (724693-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__4.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__4.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (790204-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__5.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__5.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2063511-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__6.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__6.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1446730-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__7.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__7.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1234007-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__8.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__8.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1173993-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__9.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__9.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1552039-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCFieldValuesTable.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCFieldValuesTable.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (151234-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCTypeValuesTable.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCTypeValuesTable.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (270408-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateFieldValues.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateFieldValues.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1853867-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateTypeValues.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateTypeValues.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1668088-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCodeRegistration.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCodeRegistration.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (8140-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericAdjustorThunkTable.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericAdjustorThunkTable.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (368563-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericClassTable.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericClassTable.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (286570-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericInstDefinitions.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericInstDefinitions.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (829809-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericMethodPointerTable.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericMethodPointerTable.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2906038-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInteropDataTable.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInteropDataTable.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (266834-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInvokerTable.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInvokerTable.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (3301415-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataRegistration.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataRegistration.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (51857-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataUsage.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataUsage.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1119072-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppReversePInvokeWrapperTable.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppReversePInvokeWrapperTable.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1620-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppTypeDefinitions.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppTypeDefinitions.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2987533-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppUnresolvedIndirectCallStubs.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppUnresolvedIndirectCallStubs.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (369344-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (113209-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (9407-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1814-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (673-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (736144-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (55209-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__1.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__1.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1051571-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__2.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__2.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (392310-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (583449-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (33826-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (20064-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1472-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (329835-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (25482-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1401995-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (124191-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (762911-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (49846-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (139152-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (11787-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (25042-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (342-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (178030-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (15367-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (336892-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (16487-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (73532-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (6756-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1889669-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (362934-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__1.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__1.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2100441-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__2.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__2.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1158610-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (63221-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (4116-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2267-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (536-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (441619-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (34941-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1089885-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (56571-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (559541-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (35554-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (65509-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (8185-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (42452-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2557-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (47055-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (3969-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (245810-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (25977-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (49907-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2042-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (112993-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (5631-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1212240-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (91408-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (225980-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (12091-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (401816-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (25273-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (48706-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (7312-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (105457-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (8141-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (171284-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (7581-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (443561-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (38654-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1593545-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (128661-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__1.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__1.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1442599-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__2.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__2.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1199210-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (49641-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2469-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (217258-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (15039-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (580621-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (15528-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (49178-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (3104-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (32350-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2704-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (322605-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (13272-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (96062-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (5322-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (14588-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1510-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (22255-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (2333-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (92046-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (5937-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (43656-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (4065-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (174477-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (15712-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (577-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (288-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (4907-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (682-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1267571-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib_CodeGen.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib_CodeGen.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (857070-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__1.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__1.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1547183-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__10.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__10.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1311689-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__11.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__11.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (94470-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__2.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__2.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1192624-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__3.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__3.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1561017-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__4.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__4.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1337052-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__5.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__5.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1531658-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__6.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__6.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1047543-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__7.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__7.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1481444-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__8.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__8.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1373118-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-SRC-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__9.cpp",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__9.cpp",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (1025213-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-DBG-001:NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb",
+      "rule_id": "NREA-DBG-001",
+      "title": "Debug symbols shipped in release artifact",
+      "severity": "medium",
+      "category": "debug-symbol-exposure",
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb",
+      "origin": "builtin-scanner",
+      "evidence": "Debug symbol file present (77950976-byte); symbols ease function and variable reconstruction.",
+      "remediation": "Archive symbols in a private symbol store outside the public artifact and strip/split debug info in the release build."
+    },
+    {
+      "id": "NREA-INT-001:.",
+      "rule_id": "NREA-INT-001",
+      "title": "No NREA integrity manifest found in release root",
+      "severity": "low",
+      "category": "integrity-missing",
+      "path": ".",
+      "origin": "builtin-scanner",
+      "evidence": "nrea-manifest.json was not found at the release root.",
+      "remediation": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 160,
+    "medium": 1,
+    "low": 1,
+    "info": 0,
+    "total": 162
+  },
+  "assets": [
+    {
+      "path": "D3D12/D3D12Core.dll",
+      "sensitivity": "unknown",
+      "size": 4725304,
+      "sha256": "625bd40005b1c3708695d5256ecf230d278e6b8edba5a88af70f3d91324f3052",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "GameAssembly.dll",
+      "sensitivity": "unknown",
+      "size": 7340544,
+      "sha256": "e11791e8db247ef304c14561d4b1b28dcaf4b6fd6d92777d97169d0b5c1c9ec0",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo.exe",
+      "sensitivity": "unknown",
+      "size": 667136,
+      "sha256": "4723121063b3f48ad0b3c15300ac5fb172bc0908fc5e315bfa24612df7f91256",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb",
+      "sensitivity": "unknown",
+      "size": 77950976,
+      "sha256": "01a47c264baba72bb6677ef112f9b0fd461e71d969bc5f9b8eb0f360a500d2b6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/Assembly-CSharp.dll",
+      "sensitivity": "unknown",
+      "size": 4096,
+      "sha256": "eac0da38ecbade85ea6c13801d224f66cca8d79ccaacf3709bb898917d227aca",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/System.Core.dll",
+      "sensitivity": "unknown",
+      "size": 22528,
+      "sha256": "8e5e92984a4b56db7150aa5d8983ccde12a42d5758cc8f220bbc403a6f708196",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/System.Runtime.CompilerServices.Unsafe.dll",
+      "sensitivity": "unknown",
+      "size": 4608,
+      "sha256": "c9cd64b32f7fb82bc533d20738182eb5099294b16c26beb3eb4b014353f279d1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/System.dll",
+      "sensitivity": "unknown",
+      "size": 126976,
+      "sha256": "30ce53175c04598c565344abe9289a19a58689d9ae5a2a8e72a8907137f6743e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/Unity.Scripting.dll",
+      "sensitivity": "unknown",
+      "size": 40448,
+      "sha256": "b23b22ae5711bd7956bf522bfca6407330270de08bd32f5e6a7406cc7196473b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.AIModule.dll",
+      "sensitivity": "unknown",
+      "size": 15872,
+      "sha256": "a6f1ae8fdeeed29cf1e2b409aac7025be49e8afbe2de806ff9af77d58ceb4ea1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.AccessibilityModule.dll",
+      "sensitivity": "unknown",
+      "size": 20992,
+      "sha256": "2ae8a632f1edf1d2484b5f17e8b6b52309af499681ad0caaf8746c001a3746bc",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.AdaptivePerformanceModule.dll",
+      "sensitivity": "unknown",
+      "size": 97792,
+      "sha256": "57c0111d4dbdceacb954ce570c6d14223a455dbe5fe23dbe6df49fd3e0a09250",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.AndroidJNIModule.dll",
+      "sensitivity": "unknown",
+      "size": 58880,
+      "sha256": "0b5b92bd765e9092a1f3da10f61cfb202226bb6119d10c912438b58fe91941ff",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.AnimationModule.dll",
+      "sensitivity": "unknown",
+      "size": 22528,
+      "sha256": "6064e33c038a9466e295337a20e5939cf0bd775fb3075992c2d206d2883830e6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.AssetBundleModule.dll",
+      "sensitivity": "unknown",
+      "size": 15360,
+      "sha256": "456396dca8497a0d957ee33353707c6d138e4abdb139f4a2bc223c7f4f511c8d",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.AudioModule.dll",
+      "sensitivity": "unknown",
+      "size": 26112,
+      "sha256": "fa560034ba988f64862c895ed342de98b46f0cc1929d5a347d5f70b08682f5af",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.BurstModule.dll",
+      "sensitivity": "unknown",
+      "size": 35328,
+      "sha256": "562aaedf6f671f544b01aaf6feb5f1fd134214bc56c5d365c5d1af29f55a35b0",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.ContentLoadModule.dll",
+      "sensitivity": "unknown",
+      "size": 19456,
+      "sha256": "698eef35cbb11098283615c9d51849eafda729757ea887c57c21b865662b7a51",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.CoreModule.dll",
+      "sensitivity": "unknown",
+      "size": 344064,
+      "sha256": "fe4fad5d05d36901fb57ec0bb6516936aa24c2064bc78fe4a2e3e4289596568e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.DirectorModule.dll",
+      "sensitivity": "unknown",
+      "size": 18944,
+      "sha256": "b0d98fe5d9fb0a70c45c6665214f0010b1e672cd63798be4bc090b9cd99638ed",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.GridModule.dll",
+      "sensitivity": "unknown",
+      "size": 15360,
+      "sha256": "40568df0967b74d5570917be0d1b6d4c6d0fa8be5a743704098c05ef150eebfe",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.HierarchyCoreModule.dll",
+      "sensitivity": "unknown",
+      "size": 23040,
+      "sha256": "28b9fbe07411fd0d1455ed169579436b85367b0ea859e823ab43f193dc05fb01",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.IMGUIModule.dll",
+      "sensitivity": "unknown",
+      "size": 72704,
+      "sha256": "bca8efee8eb631a1a3fcf9ae0963b0fd30a9a1557bbfda757b27485a13933548",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.InputForUIModule.dll",
+      "sensitivity": "unknown",
+      "size": 33792,
+      "sha256": "e08a356f4019c84483ec3d557456c8196ab824afb7879cd461164e1a64e15a21",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.InputLegacyModule.dll",
+      "sensitivity": "unknown",
+      "size": 19968,
+      "sha256": "1dd36a24999a3774759c5c87c2454b00aae2c7e977f55dda273b7d7cdce9d1bf",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.InputModule.dll",
+      "sensitivity": "unknown",
+      "size": 17920,
+      "sha256": "85e311eb6931323d5ee32ee98216ca1bdb1cec839e0ee14b5cc2b47dbadefcb9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.MarshallingModule.dll",
+      "sensitivity": "unknown",
+      "size": 17408,
+      "sha256": "84c9cc91dab76d202d50698c5cd90ef85fcaea6086c57923cd51b1c50b4c685f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.MathematicsModule.dll",
+      "sensitivity": "unknown",
+      "size": 12288,
+      "sha256": "2a2dfefe8b62e7ee10236314410584eebbc8fcb78e284a1d0d97877277b94322",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.ParticleSystemModule.dll",
+      "sensitivity": "unknown",
+      "size": 18432,
+      "sha256": "2d901ccc7699d9c75430907f50d6c8ccf50983b919c718aeb0f6c0bedf39afb1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.Physics2DModule.dll",
+      "sensitivity": "unknown",
+      "size": 19456,
+      "sha256": "0ff2eef01fd574cda5dd34c0cb1333bf60e1880ad0daa9265c96071b88525bdd",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.PhysicsCore2DModule.dll",
+      "sensitivity": "unknown",
+      "size": 81408,
+      "sha256": "fd168237e920237c697b4ca30a210830eb571ebfca1621884692b893ccffe27f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.PhysicsModule.dll",
+      "sensitivity": "unknown",
+      "size": 26624,
+      "sha256": "cbe6b5fe34fdf21685320ce4aaabe4e7b644ef09fb51f7d644de9158d6818f13",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.PropertiesModule.dll",
+      "sensitivity": "unknown",
+      "size": 36864,
+      "sha256": "181e706b9c0f58e1dbd68cac63cf38a7b1733a5c8946e390151f0823a0b17686",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.ScriptingModule.dll",
+      "sensitivity": "unknown",
+      "size": 22528,
+      "sha256": "ac814f50c1506c22de23b152324df29d331a2ae214e66d963d63a5222c05314e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.SubsystemsModule.dll",
+      "sensitivity": "unknown",
+      "size": 23040,
+      "sha256": "bf2166f980346c53599da94cef0d03ea183e351d68be560d025ad4ba5a73f1b7",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.TerrainModule.dll",
+      "sensitivity": "unknown",
+      "size": 22528,
+      "sha256": "0bd78f55bf98b399e29d90287f6543a27b017adb80989d515a898eaa8b7cce78",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.TextCoreFontEngineModule.dll",
+      "sensitivity": "unknown",
+      "size": 26112,
+      "sha256": "ca7febeedfb27216c4b19b67cb60467721520e780aa63ac6d4100d5676b3371f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.TextCoreTextEngineModule.dll",
+      "sensitivity": "unknown",
+      "size": 226816,
+      "sha256": "8d30f21f241b0ac8dfed6be0d7c28e8da26648b2477259af8ee8598455d239a1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.TextRenderingModule.dll",
+      "sensitivity": "unknown",
+      "size": 5120,
+      "sha256": "44d86b66f103c4a40f03a33c3773be892479fbb58bd0fc57ca566b4af2afffb4",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.TilemapModule.dll",
+      "sensitivity": "unknown",
+      "size": 28160,
+      "sha256": "a20e7ed11514e2d88f59492c6ed0b8ffb154c47a43a63643e3224d55d47d1a1b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.U2DRuntimeModule.dll",
+      "sensitivity": "unknown",
+      "size": 49664,
+      "sha256": "3eabcec16a790d53b0d4e2ccfcc3b1d6d6a7d82922ca24027f9d93d5cbbcd6be",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.UIElementsModule.dll",
+      "sensitivity": "unknown",
+      "size": 8192,
+      "sha256": "b3af760dc4bc5839527205ebda6d9327202b495ef6e1ca8b7f8caafe9231f944",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.UIModule.dll",
+      "sensitivity": "unknown",
+      "size": 16896,
+      "sha256": "212c4ffb10c58760f520f33d0285460a633e720c618903e8aab1e256d80cba89",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.UnityAnalyticsCommonModule.dll",
+      "sensitivity": "unknown",
+      "size": 22528,
+      "sha256": "3d86ee3c0078da1bc088fe5b173a61de02f059f3320f3f6ae75247a12681dce9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.UnityAnalyticsModule.dll",
+      "sensitivity": "unknown",
+      "size": 19456,
+      "sha256": "67787a2ea7378561e96be71acbdffa7fb4085acd6d5331f195d297a026494c5b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.UnityConsentModule.dll",
+      "sensitivity": "unknown",
+      "size": 4096,
+      "sha256": "1c3dc792f17dacb41292537db4430cb90b0a19d33ed67ebd834c0e01d48e76b0",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.UnityWebRequestModule.dll",
+      "sensitivity": "unknown",
+      "size": 16384,
+      "sha256": "dd09542d48a83ee071a5dd7819651eaea3dc42bc69562b573cdd3ff2888a6b5a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.VFXModule.dll",
+      "sensitivity": "unknown",
+      "size": 20480,
+      "sha256": "d01f50450125bf08e318e78ff80451922c6f30fce5cb4d38f20ce31228b7350b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.VideoModule.dll",
+      "sensitivity": "unknown",
+      "size": 7168,
+      "sha256": "e80aea06a446e4343f873bb77ce587731055c9d9afe04ae8bf57c3ad93837c28",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.XRModule.dll",
+      "sensitivity": "unknown",
+      "size": 24576,
+      "sha256": "3157479bc9edf61d0754b00992a47cf689032ea7eb29c0c749ded55ad347f3ef",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityEngine.dll",
+      "sensitivity": "unknown",
+      "size": 58880,
+      "sha256": "794e33990dcdc547da7c713f73bfd30938da9fb859380e9fec1326cf6eae3d34",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/UnityLinkerToEditorData.json",
+      "sensitivity": "unknown",
+      "size": 6494,
+      "sha256": "5adcac31a8cb1e9209fa2f5358014220540e10524e859f6a166ab57b7fd7325a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/analytics.json",
+      "sensitivity": "unknown",
+      "size": 2910,
+      "sha256": "9feb9c70893709fdcf8c5dbd7148aee7877eb9344d72ad998b58d4d4b7d0e9b2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/Managed/mscorlib.dll",
+      "sensitivity": "unknown",
+      "size": 1264640,
+      "sha256": "a7a8e19e59c484692742d53109d975a47290a01f92c33d2b4f64fe0957156db3",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp.cpp",
+      "sensitivity": "unknown",
+      "size": 21363,
+      "sha256": "66564623aebed72b1c9a48381971fc4bff53d39bdf9e5df30ff572a024fac076",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Assembly-CSharp_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 955,
+      "sha256": "c164b4a493481fd17a3f96bd0af30f7ba3ef698bc006c0c85f885358ca81efb9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods.cpp",
+      "sensitivity": "unknown",
+      "size": 1407735,
+      "sha256": "e64ac08ee24e89d1ce1ac3de297278854e1f3083325b60748ef00282c76ebc96",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__1.cpp",
+      "sensitivity": "unknown",
+      "size": 990093,
+      "sha256": "37e531b239f2d3f9627364456cdccc390293f7129546782e585cc9de11634a5c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__2.cpp",
+      "sensitivity": "unknown",
+      "size": 1132288,
+      "sha256": "41abed278dcaf33ffc9d9fa9b5698b28882869ec2068d5256cecb80c156fb073",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__3.cpp",
+      "sensitivity": "unknown",
+      "size": 1177310,
+      "sha256": "4347930ae1844dc413113aa8447d04124e496b8559e4997490fd22e87d1cce52",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__4.cpp",
+      "sensitivity": "unknown",
+      "size": 1595091,
+      "sha256": "5f90aaf3d7bc724517a17ea30f10ac0f5c60bc5ec377a7b6d5c8b1e819ba22c6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__5.cpp",
+      "sensitivity": "unknown",
+      "size": 1638016,
+      "sha256": "81af2f856d5ccd40d496c0678911a9f98cc30a0e2ad62af5251f7443795ef9d6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/GenericMethods__6.cpp",
+      "sensitivity": "unknown",
+      "size": 328286,
+      "sha256": "0eac39a1ed2e1f7f1c8d1db2c67e32303b91a521d9825264b8850f04c4911097",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics.cpp",
+      "sensitivity": "unknown",
+      "size": 1748385,
+      "sha256": "1619b603cc97cf36d5c805920e35c1f1b28a4dfd5bf5fe4572690119892fcb17",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__1.cpp",
+      "sensitivity": "unknown",
+      "size": 1489462,
+      "sha256": "2b875de92ac94cffbd149c23c62e5d45903f8f9b80160ff9b0b7c8494737e5ec",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__10.cpp",
+      "sensitivity": "unknown",
+      "size": 1334394,
+      "sha256": "99fcee664b90775f35ebf3d2336d40bcbea775dd99af46fcd1a1ed82449b7a80",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__11.cpp",
+      "sensitivity": "unknown",
+      "size": 943545,
+      "sha256": "812a4a44d1a071e8d36217b993d288994fe66994c8bfc2f484ee31cdc42b69bc",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__12.cpp",
+      "sensitivity": "unknown",
+      "size": 839473,
+      "sha256": "6ef48c3225862d9eb1b64635c523ce338c5547caed18c145334a682bad84e63c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__13.cpp",
+      "sensitivity": "unknown",
+      "size": 1234557,
+      "sha256": "88bc7cfd1472184e870fde11ecb5658b39c0772d82efdb9f2f7226124524c84e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__14.cpp",
+      "sensitivity": "unknown",
+      "size": 1485503,
+      "sha256": "9feb2007786199c4b2f3cd0af917a03cbf3d7bfc1b77b0aeda69392251cb66fa",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__15.cpp",
+      "sensitivity": "unknown",
+      "size": 1383091,
+      "sha256": "fcf2f688f6f9b8fbbdac620490f1fe7d93509393124645a041dd11d2ef6e81ef",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__16.cpp",
+      "sensitivity": "unknown",
+      "size": 790029,
+      "sha256": "3b8a911a2591dac8c494400c198fe950d5d121ba670b8d1edd0beb19f06b9166",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__17.cpp",
+      "sensitivity": "unknown",
+      "size": 868236,
+      "sha256": "b0304832d1ca57ed2a44d161243102215cec94a374c9f788693874acae875048",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__18.cpp",
+      "sensitivity": "unknown",
+      "size": 1452277,
+      "sha256": "bf659316dd09172d04ab37d4cc9cfbd246084587513a0fded546cb1d73dfb4d5",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__19.cpp",
+      "sensitivity": "unknown",
+      "size": 410889,
+      "sha256": "947273b147fffd507fbacf4ed2b45691f9073f48cf6d62fba1ab14a561fa3b07",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__2.cpp",
+      "sensitivity": "unknown",
+      "size": 983390,
+      "sha256": "daf9f6a4a6d2fe35af73eeb8244e5f08068105e8f33307c3eb40518439ad5922",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__20.cpp",
+      "sensitivity": "unknown",
+      "size": 470725,
+      "sha256": "6abd9cc6f63aad7b479945080f0c3ee39e2ac8972c4cefafa9d3612b1ecab54b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__3.cpp",
+      "sensitivity": "unknown",
+      "size": 724693,
+      "sha256": "e645a55374202596aa01e396ca901c7d9ab1fbce24de298ddffadea822842e6b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__4.cpp",
+      "sensitivity": "unknown",
+      "size": 790204,
+      "sha256": "58f446a88c569cab7d53032e43fadaccab452373b714be70b36914b1066e3cef",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__5.cpp",
+      "sensitivity": "unknown",
+      "size": 2063511,
+      "sha256": "64904b8c739d5769f359bead6235d78a3cc61f481ef3dc018da4fcf64822b3ea",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__6.cpp",
+      "sensitivity": "unknown",
+      "size": 1446730,
+      "sha256": "43a43b0f582941b2f2ebc8736cf3118395491b8b6e05e19c1c2fb0314c62dd28",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__7.cpp",
+      "sensitivity": "unknown",
+      "size": 1234007,
+      "sha256": "5b1facde4db3afa0c02d199db8fd8ad8a34e5e89b46b5a808521ce2763e8a4b3",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__8.cpp",
+      "sensitivity": "unknown",
+      "size": 1173993,
+      "sha256": "4e04dd863d4769df238460ea62d9be0984914e597eda75d5dd219865e96b3f82",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Generics__9.cpp",
+      "sensitivity": "unknown",
+      "size": 1552039,
+      "sha256": "c1020c2e00c4bc2ac9ea28347eec46d114d4e2524b54e1a543f5b5f079aa065c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCFieldValuesTable.c",
+      "sensitivity": "unknown",
+      "size": 151234,
+      "sha256": "ff3e4c4fe211280aae66309993b656a52398cdbbf02790641e94b4f3b7145449",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCTypeValuesTable.c",
+      "sensitivity": "unknown",
+      "size": 270408,
+      "sha256": "21c0517a7b5fe4ed94b4f876dba146c16cb5ebf3e11dfed968cd14459eea68d9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateFieldValues.cpp",
+      "sensitivity": "unknown",
+      "size": 1853867,
+      "sha256": "57b270610dd48b04db7fbab361187d650144d203c53c06cb44f205f5068c9fe1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCCalculateTypeValues.cpp",
+      "sensitivity": "unknown",
+      "size": 1668088,
+      "sha256": "df39484a2b723e2052f318226b128cf913010c9fa6ac16ebb1389f3a330e51ab",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppCodeRegistration.cpp",
+      "sensitivity": "unknown",
+      "size": 8140,
+      "sha256": "af19f55cfbc3c2cba3779c0a1fb39c38de42621ac21a7e48fc3c587b28cfef06",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericAdjustorThunkTable.c",
+      "sensitivity": "unknown",
+      "size": 368563,
+      "sha256": "28810dcb12f30e26d6d3fb811dd764917422b3907e9361d4a5231cbb4136542d",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericClassTable.c",
+      "sensitivity": "unknown",
+      "size": 286570,
+      "sha256": "b854b5a50d98787ededd00605459f61a166e790ecc2e2694d99605134f1d5c04",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericInstDefinitions.c",
+      "sensitivity": "unknown",
+      "size": 829809,
+      "sha256": "ad76e004973fdfc921dca4004f1ad04cc0819a13bdf8e5c826a4143400856eec",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppGenericMethodPointerTable.c",
+      "sensitivity": "unknown",
+      "size": 2906038,
+      "sha256": "04bb4c11f96cc8a1f318fc47ff49d030375499838032f0d47ac2fa88c92d09d1",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInteropDataTable.cpp",
+      "sensitivity": "unknown",
+      "size": 266834,
+      "sha256": "04070b2fe4df209dd668cfc75a4ea9eae86ada46a5b3b144f4e61fdd11e0ab7e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppInvokerTable.cpp",
+      "sensitivity": "unknown",
+      "size": 3301415,
+      "sha256": "e30e45fa946cc14f7212dbeaae28f6a7a81a162e664129d68caea121c5c2eb7b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataRegistration.cpp",
+      "sensitivity": "unknown",
+      "size": 51857,
+      "sha256": "10e3c463b6a9f2c60f692ccfd941734f8d9f8300015b53ec2d5132aa971b4099",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppMetadataUsage.cpp",
+      "sensitivity": "unknown",
+      "size": 1119072,
+      "sha256": "269b06527aba2b0d0b34817438b8b2af92685bbab25acae654d696fa4135f7fa",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppReversePInvokeWrapperTable.cpp",
+      "sensitivity": "unknown",
+      "size": 1620,
+      "sha256": "77203297b2ce23b0acedccfb1b908d4f50d6b04fc9e2ba7e88a8277bc5de6c4c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppTypeDefinitions.c",
+      "sensitivity": "unknown",
+      "size": 2987533,
+      "sha256": "2bda89e4397d35573fd7943e60e9e9c3daf2f8af121dbfce51e56b3f39ad8300",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Il2CppUnresolvedIndirectCallStubs.cpp",
+      "sensitivity": "unknown",
+      "size": 369344,
+      "sha256": "439374caab4ed9760c12055c375337d4f7e14b34c0d383fe371d46771f70c803",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core.cpp",
+      "sensitivity": "unknown",
+      "size": 113209,
+      "sha256": "4e416d61b252af21170a4780c413352cacb550f111f72a5e5369b9eb8750a4de",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Core_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 9407,
+      "sha256": "f53a64a67d18d751dd65e5b3182252926516f64cfae82ae896f6edef50642bd8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe.cpp",
+      "sensitivity": "unknown",
+      "size": 1814,
+      "sha256": "309f4b10e14752af3dab3481b3f5b25e5fb9466092a095ee955c7eb5c877735a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.Runtime.CompilerServices.Unsafe_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 673,
+      "sha256": "7ae77984052d49719e0b3e509bb28c3f35dbcb0bf0b01d4fbb338c1f959e2e41",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System.cpp",
+      "sensitivity": "unknown",
+      "size": 736144,
+      "sha256": "180c0b2f09d4238e2bbecc2f2b4c15757bd4041ceda6265475896809ac508f77",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 55209,
+      "sha256": "7c93c1c75f29d3abc0b84b4396c2ee1f7294c4f2275cd69e558d12a84d62d000",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__1.cpp",
+      "sensitivity": "unknown",
+      "size": 1051571,
+      "sha256": "4136b6e4edabbd96bc28abcc2aff619d003b845f7078657eca74f78d42b91798",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/System__2.cpp",
+      "sensitivity": "unknown",
+      "size": 392310,
+      "sha256": "bbdd452fe6d598d96d442ddc881cc761c609a967534a62d92e3813f77162b9e8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting.cpp",
+      "sensitivity": "unknown",
+      "size": 583449,
+      "sha256": "53f315317a4dde285b424f7c4ac0e353a74e794fe972f461db5eb718f27b7cd8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Unity.Scripting_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 33826,
+      "sha256": "8e3df16a9f250b356ecb187419708ba0de4fd0c054cb07152e827a2c84dd8449",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule.cpp",
+      "sensitivity": "unknown",
+      "size": 20064,
+      "sha256": "304024afb7fc2e3b58a29fd8d4a044bc2f0d7b3edb94cabf7e36d28d4b6e422c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AIModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 1472,
+      "sha256": "8900ae2ca4d2c51e162fd9f7742c285c46ac639c8df899da36736c0b87d39db6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule.cpp",
+      "sensitivity": "unknown",
+      "size": 329835,
+      "sha256": "cf995367fccd513c8d8f2b837b32526bdd4994151731ce5e675f69fb125d6bc2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AccessibilityModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 25482,
+      "sha256": "b6a2e1fb55d37d8844a7d76356616c580a5fb74fe2455d1be982ee027fa39ebd",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule.cpp",
+      "sensitivity": "unknown",
+      "size": 1401995,
+      "sha256": "4ec9234fd7cc8d35b4436fe286d52d163febe0874ff3fd612e37f930d1bf8fb0",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AdaptivePerformanceModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 124191,
+      "sha256": "841923ebb98c2e8730f58a31ea0d45975c1a7085f7fb4e2b6a419e2757d8c866",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule.cpp",
+      "sensitivity": "unknown",
+      "size": 762911,
+      "sha256": "04b829335b22292481fd4bf5108b13f11b19d5ec7f4bdc5e17df0b8fc5736b17",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AndroidJNIModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 49846,
+      "sha256": "ac4b00fb9bdb47e37e7df5299840899419b7e5c8a56dd848456cc5e6982f23d6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule.cpp",
+      "sensitivity": "unknown",
+      "size": 139152,
+      "sha256": "9b85a6c62c64a86de9ca7fe1b881b55ecf787e22a749478350328c7ec25d3a86",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AnimationModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 11787,
+      "sha256": "4f808a630878bad385e7ab1ce54fa0296e33d7b9e892c922bbf25835ad33535b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule.cpp",
+      "sensitivity": "unknown",
+      "size": 25042,
+      "sha256": "8239b97170913c394e557c49483421646c00232ca081fd2195e4622cd6b85700",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AssetBundleModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 342,
+      "sha256": "3b91adcb8a0a73c306c667d2a333c2ab7fb3deaa20a97cc071cce1765ceae305",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule.cpp",
+      "sensitivity": "unknown",
+      "size": 178030,
+      "sha256": "2d1c45b802466e035f6a50828e5af520920b49b0dac078df8414066a80f66caa",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.AudioModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 15367,
+      "sha256": "0f475218186c2c227f3f23e3dceb82212b6cc41827ed921b42ddc5aac89cda2e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule.cpp",
+      "sensitivity": "unknown",
+      "size": 336892,
+      "sha256": "136f076fde46115a3797dcf029549a0a732ef70318b37eca64391abdc6328627",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.BurstModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 16487,
+      "sha256": "cb3af6f0517a268f3c65ef576b712dec4bf6f0b0fde79b1f5f9150d0808b1562",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule.cpp",
+      "sensitivity": "unknown",
+      "size": 73532,
+      "sha256": "c91335282aedf9dfe18771d7da92856090cdaff03d2e006c1b3a44dd07910047",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ContentLoadModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 6756,
+      "sha256": "c790224e1b2b6d1cd2af21357515a244c0b6ebfc3c7fc648773b6a0bcae173d3",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule.cpp",
+      "sensitivity": "unknown",
+      "size": 1889669,
+      "sha256": "8c343d6ed9b642c474bec857e959168ffa8bb80b4073b6cf1444b2b1df5c413f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 362934,
+      "sha256": "c7dc9c070713e43519cfb843b089935e390b1c7dd3755b182e735e5b325e7ce2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__1.cpp",
+      "sensitivity": "unknown",
+      "size": 2100441,
+      "sha256": "4f12d4aa5cd278d176c3089c9a63fb7984442534df521abb0245b2bbfb240551",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.CoreModule__2.cpp",
+      "sensitivity": "unknown",
+      "size": 1158610,
+      "sha256": "f79a7bc174feb2f6bdc5700020f153ffad1940257e611ba429cd452784ac9b17",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule.cpp",
+      "sensitivity": "unknown",
+      "size": 63221,
+      "sha256": "a0ef72b6402c1cb5b8a8d184d2f82ac0caaff539d103cc24aa4d5a90a49dd872",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.DirectorModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 4116,
+      "sha256": "b322e7eb8805a9c8297e9e82542b257d39989d7042f28dc67b46a205cc741096",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule.cpp",
+      "sensitivity": "unknown",
+      "size": 2267,
+      "sha256": "89126278af08aea26ed7af0d7b1e8b3dee2fd7d415017a483b05b7c04922675f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.GridModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 536,
+      "sha256": "bd2874433a2a07801975d4fa037f98d3d351750714da51ff31e952021b41f97e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule.cpp",
+      "sensitivity": "unknown",
+      "size": 441619,
+      "sha256": "2c07ff1594339b2b516e516f5791bab25ee8d0aed608816bd29214832fc8b604",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.HierarchyCoreModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 34941,
+      "sha256": "7ee3ca5eeee7038e1150cd3d73f578c42e8fd0ef46b051077916343a5e176a77",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule.cpp",
+      "sensitivity": "unknown",
+      "size": 1089885,
+      "sha256": "63afcfeaad6aacfdfe70050acc2beb770924081d76b2ecc8ced174bfea14d5e8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.IMGUIModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 56571,
+      "sha256": "c579715c3d4c9d158e163c2aeeddbd792bb0d60b4a277119263489600617e7c3",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule.cpp",
+      "sensitivity": "unknown",
+      "size": 559541,
+      "sha256": "af84d9db9e5a5d1c69060546bd4d2459d138a59c8080cf1d9826ee1d8a927389",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputForUIModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 35554,
+      "sha256": "1806bdd5c4535b6ddb2bb20ccc934b675d175ca8738d19619909ac48c169ed47",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule.cpp",
+      "sensitivity": "unknown",
+      "size": 65509,
+      "sha256": "cb58047b30dd7873031aacc237eb3acbf6aa9101d574906f5a6afb8ecd93b744",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputLegacyModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 8185,
+      "sha256": "65f9e2c849d4a025ffd9a6ed97339c9f0c13949a6097c2e54b45b66ee4ac05cc",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule.cpp",
+      "sensitivity": "unknown",
+      "size": 42452,
+      "sha256": "9e569ff97b66d4cca8515b70ed874a750718290fd392feb1311781377aa43e72",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.InputModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 2557,
+      "sha256": "3b76d57855944c252e12f9cdc165da6597a4ea9189f4f2a374d7806f8b7fea7e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule.cpp",
+      "sensitivity": "unknown",
+      "size": 47055,
+      "sha256": "a0cd499d952432aa359cc8109f900e9eefb7f654974b40925bc265c2b344d7cd",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MarshallingModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 3969,
+      "sha256": "e76bb9a403dbc3aff52ce09141fa2205565a3b4ecd30f0de86a83062eda178ad",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule.cpp",
+      "sensitivity": "unknown",
+      "size": 245810,
+      "sha256": "aa3f64b1c635e0e73902b583d96921b98a74c696f398f02b5cda1ce0006441d4",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.MathematicsModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 25977,
+      "sha256": "a71ecbbfcd568c0ad041bf08993540a6070068dfdeeddc2f5936e83b162c9d4d",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule.cpp",
+      "sensitivity": "unknown",
+      "size": 49907,
+      "sha256": "1ecaeb2baaf9d710b5ee923672cf7a26a317444b06c2769f4edb307b698ace19",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ParticleSystemModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 2042,
+      "sha256": "9ea96bcb581b455b99f9ef956bedd6dd5241c49e536034e7c5b56e2265e830e9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule.cpp",
+      "sensitivity": "unknown",
+      "size": 112993,
+      "sha256": "41e1653dca29cdc05cbec4ef4190bde0f7ba987a16d5473beb3158e076f1c105",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.Physics2DModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 5631,
+      "sha256": "c22b997d66fe89c63e0d4a7f808ef85f9cac017daa410bfd63b5c2811a456572",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule.cpp",
+      "sensitivity": "unknown",
+      "size": 1212240,
+      "sha256": "97cf071331392890a390db8d5647486c1e95f168d717012a9d110aba9f25adbd",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsCore2DModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 91408,
+      "sha256": "3e5c96b8931e7d645c70fc64f0f23137014d1314dbe054b4d17b5851d86bc3bb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule.cpp",
+      "sensitivity": "unknown",
+      "size": 225980,
+      "sha256": "78edc74580179321ea2d62d95503b611648283d2c41cd280d10ba24512f28830",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PhysicsModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 12091,
+      "sha256": "9cad7ea41a424b0c9e48ea6ad4f6a1c9e9accebd5c7c86f57c309651965c81cd",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule.cpp",
+      "sensitivity": "unknown",
+      "size": 401816,
+      "sha256": "ed717b60d944ceae62c7064d66c2e9b1b15f12150acb627d095ec03476988e70",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.PropertiesModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 25273,
+      "sha256": "d1e1c90ec88292681be5c992d5d5899e2e5ac1f53f7cc42b91aefa37aebd6ff6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule.cpp",
+      "sensitivity": "unknown",
+      "size": 48706,
+      "sha256": "3fe52f153a20e0531ec37fbb4340d14efa1f6ed66ae9caf784ae7ced365b8f71",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.ScriptingModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 7312,
+      "sha256": "3966aacc5b465e78e2261b199a3e8afe3030bc077bc59689015d722229cfcde4",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule.cpp",
+      "sensitivity": "unknown",
+      "size": 105457,
+      "sha256": "a579802f5334b79f25534de6b19870413daa210804e34a424dabb2568fef9871",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.SubsystemsModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 8141,
+      "sha256": "777f6a6154de9f6fef3331ef866887ab11022872d43ea6408987b7932fd77292",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule.cpp",
+      "sensitivity": "unknown",
+      "size": 171284,
+      "sha256": "27f544df3b00ef1913febf5a6094a4d21400cd4530ff6e6c9b27bdb933de6e87",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TerrainModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 7581,
+      "sha256": "838e16c2b74d1a681ae7ae9dcf9ca380945bc3bca14c64700dca5b1a84afedfc",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule.cpp",
+      "sensitivity": "unknown",
+      "size": 443561,
+      "sha256": "091d7eb7258f9bec0d44bdce1c9d566c4da0fb82d7f309aa7fa99d50a1a36138",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreFontEngineModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 38654,
+      "sha256": "c2eb182856041bd0b8f1ce73e0f61f7057b1fdf34da3662371c2303b48a2cdef",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule.cpp",
+      "sensitivity": "unknown",
+      "size": 1593545,
+      "sha256": "7ed392b6bdd47ba983ad5056f85633b2b1aca41e272c7b73628963afa15ff39b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 128661,
+      "sha256": "071407a2df4004408ffd0e9ede165d426b260c942373e17f9eb8b2f5b09f6d6f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__1.cpp",
+      "sensitivity": "unknown",
+      "size": 1442599,
+      "sha256": "565efa3207ee83a034b73d5d0ba35a4e408eed7a83f7047e2a512ba754e0ff50",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextCoreTextEngineModule__2.cpp",
+      "sensitivity": "unknown",
+      "size": 1199210,
+      "sha256": "7e1de6f83975e039d5c15f043a5900794fe64c47dcd1730eb4749588151fadac",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule.cpp",
+      "sensitivity": "unknown",
+      "size": 49641,
+      "sha256": "ba02db6c7ec57730f4f5fb5694e57156b4c2ee57155e3ee08d158166e025b0db",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TextRenderingModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 2469,
+      "sha256": "f414894505902d7bd2da3f161a36317165b4564d7f0b329b896c303d84c99b7b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule.cpp",
+      "sensitivity": "unknown",
+      "size": 217258,
+      "sha256": "475ce3c85d1084fb890518598e5ec5453c91ed128fe8c6e4fb4e22fb70df429f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.TilemapModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 15039,
+      "sha256": "f7b93a815d1ad5bdd9ed31289da5060ce6e9994cd8293614cc86629dd64fac06",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule.cpp",
+      "sensitivity": "unknown",
+      "size": 580621,
+      "sha256": "8f7c024dbac7ab3660ace0696a60628c4ffc34581fd5f44660f92b7534668dee",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.U2DRuntimeModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 15528,
+      "sha256": "2619e2c74f216b9c817bc9a2b4cb36a565697c600c69738886bc29556aa988fb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule.cpp",
+      "sensitivity": "unknown",
+      "size": 49178,
+      "sha256": "5122ce7e429a3e3ce83843d7724f828161088002b9320baa4de8dcb44f189060",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIElementsModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 3104,
+      "sha256": "ed057fa385f118a2c7ad10b65f8107092dda848040c8bf923d69585128bccd67",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule.cpp",
+      "sensitivity": "unknown",
+      "size": 32350,
+      "sha256": "6438437368a83e1d8cde91cc711437810b58bb832e2101c970ea9974ce664c3e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UIModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 2704,
+      "sha256": "0f21286933c3a6411788391edd540301b6b81b3c4de0f1b8dc077c7abcc493b8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule.cpp",
+      "sensitivity": "unknown",
+      "size": 322605,
+      "sha256": "f834370ac96b7aac1a96d7bb1958cbfbadfaee276252744a25eacdca1857a193",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsCommonModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 13272,
+      "sha256": "2791baf9e1c19f61c0e2c646f247fc06cbfecbd5761c27ac4341970e55ae92de",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule.cpp",
+      "sensitivity": "unknown",
+      "size": 96062,
+      "sha256": "a5d013a138b95d2ca4c9570430a5099ce8fa317c11638b1800e2d15420c52e10",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityAnalyticsModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 5322,
+      "sha256": "610c51f77dabe091f85c71e6eadc62855f371dfbdc047d8a32b44e691bc3999f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule.cpp",
+      "sensitivity": "unknown",
+      "size": 14588,
+      "sha256": "5a0e73e03607fa358be3a8b47edd5118bdbb676a8e3fc8223cb77d0cd31c0350",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityConsentModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 1510,
+      "sha256": "1856c95241d071007e7d63bdd748fa737c34378c661e6e0c591208b3973e70ee",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule.cpp",
+      "sensitivity": "unknown",
+      "size": 22255,
+      "sha256": "c64c78a6a76761400cc1eb9f5883dbfd762abb1e7e69188a9cf36c2b64f2c3fe",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.UnityWebRequestModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 2333,
+      "sha256": "d3ba7a67446a04972264b33fc5b2ba5e69fa17f6a11009221127924b0f768a5a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule.cpp",
+      "sensitivity": "unknown",
+      "size": 92046,
+      "sha256": "95df17eeb194f14614de8aa031406582ece619413ae0148f8760f1a4cb0c5070",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VFXModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 5937,
+      "sha256": "8ab6cd18d3fcb05b9380335e942278c2b391f6f69303ded6ecb0902c66677420",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule.cpp",
+      "sensitivity": "unknown",
+      "size": 43656,
+      "sha256": "63d48221befa1ae6c51f9b03a83d539cf563c0eba0c3c2ae1b4f46607eb838f2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.VideoModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 4065,
+      "sha256": "ac76e6d0fd8aa1bd1a1462980335176bcbb578496540e89aecbeb46e54feec13",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule.cpp",
+      "sensitivity": "unknown",
+      "size": 174477,
+      "sha256": "c1202c6bb0f8ef04b63bcf755939f8d1703e8665b61019c6f290ed917d30214e",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.XRModule_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 15712,
+      "sha256": "878c158e509546be6eb753e2b8b3220c78f3b92d0bcd8b0e33e764f13c87dfc2",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine.cpp",
+      "sensitivity": "unknown",
+      "size": 577,
+      "sha256": "c7dfb515df7d20604de4fbf2843a3efc3dc83eb98515f4928e58efd301f1401b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/UnityEngine_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 288,
+      "sha256": "3d672f907eaca6c8e984a9ed11dfdd1449f51791ba1d82d9c37e015164e63e68",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated.cpp",
+      "sensitivity": "unknown",
+      "size": 4907,
+      "sha256": "ade619e7b11b999d57b388360cfb360c22a553ee302f585a99be190602002b34",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/__Generated_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 682,
+      "sha256": "338ee096b72a8fd3ca08b950a013177b6dd0849248d661f0602281a68c0f92d5",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/analytics.json",
+      "sensitivity": "unknown",
+      "size": 1270,
+      "sha256": "79170614e9aa4f966a899efc78717e48541751c7850c1f8f64f4b63ffd7e66d9",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib.cpp",
+      "sensitivity": "unknown",
+      "size": 1267571,
+      "sha256": "13ebdc1de19696f0b18f987519db2588badca9a64fdd7f43176c6fbe1cb1bb54",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib_CodeGen.c",
+      "sensitivity": "unknown",
+      "size": 857070,
+      "sha256": "a71ae866a4e372f550e7dacdd14c524318853914c06fef8bc90383768383a0c8",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__1.cpp",
+      "sensitivity": "unknown",
+      "size": 1547183,
+      "sha256": "e96c0ed3d2e130c3ea339f4dfb4106eb682c1e1ad33724b1b9fd907717111ec6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__10.cpp",
+      "sensitivity": "unknown",
+      "size": 1311689,
+      "sha256": "a986ea9c1d04f29d004dfaeb77ab47ed8f13bf4b6ab3ad625b0f112a5cadbf2f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__11.cpp",
+      "sensitivity": "unknown",
+      "size": 94470,
+      "sha256": "5b7d33856569ae8b3abfcc6ef790978d7fe7c9aef336051c79e4f07d77109563",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__2.cpp",
+      "sensitivity": "unknown",
+      "size": 1192624,
+      "sha256": "d7aaf95a7bd68d193a6589892a36f7339f1378dc2049831f9521008c1e1fe073",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__3.cpp",
+      "sensitivity": "unknown",
+      "size": 1561017,
+      "sha256": "1a3d186d8172f59d129e346bb42d923c04e1ba6c09a2e454de7796e02c52d52f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__4.cpp",
+      "sensitivity": "unknown",
+      "size": 1337052,
+      "sha256": "b9da5bdee293cbba596a7ed03e00341b2deb04f294951cd50f159f890357cd37",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__5.cpp",
+      "sensitivity": "unknown",
+      "size": 1531658,
+      "sha256": "24bc94e846a55373a0b3fee67e74be139e636ae950ee684f0c87858b934cef1a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__6.cpp",
+      "sensitivity": "unknown",
+      "size": 1047543,
+      "sha256": "594b9e53135b8f8f0da2d1af50af6035c84c7dfca34ccbbe0c6f5d7ba8875531",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__7.cpp",
+      "sensitivity": "unknown",
+      "size": 1481444,
+      "sha256": "f8c03792f1123251039af66cb4719cbd518b6abf8ef5b54a6eda0331a22c2fbe",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__8.cpp",
+      "sensitivity": "unknown",
+      "size": 1373118,
+      "sha256": "a567d432bbe8810600df255bc793e7376e013b548fc6603db32efd562bd55e7f",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/mscorlib__9.cpp",
+      "sensitivity": "unknown",
+      "size": 1025213,
+      "sha256": "678b23d8ab3828fd323e51c53cf9f47088becd5349c16840324a06beba4a9d5b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Resources/unity default resources",
+      "sensitivity": "unknown",
+      "size": 5919584,
+      "sha256": "696b9afaee02b5d45978634f1450ef18423c19177933b997fd8ee364d70cdd61",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/Resources/unity_builtin_extra",
+      "sensitivity": "unknown",
+      "size": 533860,
+      "sha256": "49a6800fa48b063bbc0abdf5a643287897cca7c48210254a30bcf80fb75e9f67",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/RuntimeInitializeOnLoads.json",
+      "sensitivity": "unknown",
+      "size": 13,
+      "sha256": "6a33c1efd5944feb0cb1e012e26b30c3f43fec918e5643e72ab945a9c504ff13",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/ScriptingAssemblies.json",
+      "sensitivity": "unknown",
+      "size": 3377,
+      "sha256": "97e84df5eddfcd498fd188ebe903453d93d78c8a07a7587b9dfb4e361b3ebf8c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/app.info",
+      "sensitivity": "unknown",
+      "size": 30,
+      "sha256": "ed2224c4bb91d5b9f8eaa576ca85c53c95f038cc4d28f34affdb16fb33a1e16b",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/boot.config",
+      "sensitivity": "unknown",
+      "size": 182,
+      "sha256": "aa4d40f9b37eebf1d5e1c9d5c2d6dbca1cef168b9457dd6a4a12c77c6f9dc7c6",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/globalgamemanagers",
+      "sensitivity": "unknown",
+      "size": 22756,
+      "sha256": "b2e52b0d53cfa93d08b882198c2a4fd082e642335057f0fc595f8395dd98845c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/globalgamemanagers.assets",
+      "sensitivity": "unknown",
+      "size": 1952,
+      "sha256": "97a30d9d36f850fdf7b92c0ed5cbd676e559bf2d943856e532bfd8925ad3a251",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/globalgamemanagers.assets.resS",
+      "sensitivity": "unknown",
+      "size": 2796240,
+      "sha256": "39dd38fcd8dd95d41d6d55fe16a448d29fe2c31d9a162c825c24c6d99a893d7a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "sensitivity": "internal",
+      "size": 2168570,
+      "sha256": "158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e",
+      "reason": "matches policy assets.internal_globs"
+    },
+    {
+      "path": "NreaUnityDemo_Data/il2cpp_data/Resources/mscorlib.dll-resources.dat",
+      "sensitivity": "internal",
+      "size": 337563,
+      "sha256": "c5baa176a5b72cd545266340e42102d393a5e43d38c95796bc828918bb95277f",
+      "reason": "matches policy assets.internal_globs"
+    },
+    {
+      "path": "NreaUnityDemo_Data/level0",
+      "sensitivity": "unknown",
+      "size": 1136,
+      "sha256": "3ed87271b4414552beb91cb3e880763ccd4a9426ecf1d4830af17285f126c963",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/sharedassets0.assets",
+      "sensitivity": "unknown",
+      "size": 11168,
+      "sha256": "d2f02a5a826f3fe3033891c85dcb2ae831f4a7e42f86ef1c14984d912b65f18c",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "NreaUnityDemo_Data/sharedassets0.assets.resS",
+      "sensitivity": "unknown",
+      "size": 524288,
+      "sha256": "393efe6399536384aa91bdfc4e64f244b4d3e1fbb6a4ff145c483ffee64ccb36",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "UnityCrashHandler64.exe",
+      "sensitivity": "unknown",
+      "size": 1774512,
+      "sha256": "6707d0fe76eeaa9840ff1ee0b0df19fb9abc0b6fae67759707a8d7d22ec524bb",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "UnityPlayer.dll",
+      "sensitivity": "unknown",
+      "size": 39084464,
+      "sha256": "80c2be07a05479c76319a9ec267303abe7fd77a491ae454a5c559184566a7928",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "baselib.dll",
+      "sensitivity": "unknown",
+      "size": 239536,
+      "sha256": "50253e1e4d125f99716ba5d8d416c4b387a364733bbcf01abce7b43af4cac2f3",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "dstorage.dll",
+      "sensitivity": "unknown",
+      "size": 206904,
+      "sha256": "cae65787f61514bec6f012f44546e68b19e39d8854a9ab52af813370d44b272a",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "dstoragecore.dll",
+      "sensitivity": "unknown",
+      "size": 1482784,
+      "sha256": "cf85b19a92a8276f8baca0db9bbcd60735bad50768deb303d310e84d5f4fdd11",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 235 files (237580763 bytes) with 162 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 233 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "No .jar/.war archives present; entry-level Java archive inspection did not run for this release."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "supported",
+      "detail": "Executed (gitleaks 8.30.1): 1 finding(s) reported (exit code 1 = leaks found)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 10000 entries, 4 MiB per entry, 32 MiB total inspected). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8."
+  ]
+}

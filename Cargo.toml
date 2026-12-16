@@ -7,11 +7,13 @@ members = [
   "crates/nrea-protect",
   "crates/nrea-report",
   "crates/nrea-benchmark",
+  "crates/nrea-harden",
+  "crates/nrea-assets",
   "crates/nrea-cli",
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 
@@ -23,6 +25,7 @@ hex = "0.4"
 ed25519-dalek = "2"
 clap = { version = "4", features = ["derive"] }
 regex = "1"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 
 [profile.release]
 opt-level = 2

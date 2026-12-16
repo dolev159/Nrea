@@ -76,6 +76,47 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   (`scripts/linux-e2e.sh`). Windows clean-PATH standalone also passes.
 - Docs/gates updated; all mandatory gates G01–G27 pass with evidence and scope notes.
 
+### 2026-12-16 — Executable-protection cycle (branch feat/executable-protection, unmerged/unpublished)
+- Added `nrea harden` (JS Terser/javascript-obfuscator, .NET Obfuscar) with real functional tests and
+  raw evidence; JS baseline/Terser/obfuscated self-test 11/11 and 10/10 runs; .NET self-test 10/10.
+- Unity 6000.7.0f1 hardened build (Managed Stripping High, Mono2x; IL2CPP module absent): −25% size,
+  118→54 managed DLLs, self-test 5/5 both; native gcc hardening −52% size, 0 symbols/debug sections.
+- Added AI Shield `function_io` reconstruction benchmark; Nexus Auto reconstructed small synthetic JS
+  functions even when obfuscated (3/3 baseline/Terser; 2–3/3 obfuscated) — reported honestly as a
+  limitation; server-side isolation remains the real boundary.
+- Independent security review round 2 found 2 High issues (verify truncated walk, relative-path
+  boundary bypass); both fixed with regression tests plus Medium/Low hardening.
+- All work committed on development branch only; not merged/pushed per latest owner instruction.
+
+### 2026-12-16 — Protection R&D cycle 2 (branch feat/executable-protection)
+- .NET deployment hardening variants verified (single-file, trimmed, Native AOT; all self-test 24/24).
+- .NET decompiler-assisted reconstruction benchmark (ILSpy + Nexus Auto, 3 runs): protected 2/2,
+  obfuscated 2/2 — honest evidence that symbol renaming/string hiding alone does not stop
+  decompiler-assisted functional reconstruction.
+- Stronger JS obfuscation profiles strong1..4 verified functional; strong2 reconstruction 2/3, 3/3,
+  2/3 (budget exhaustion on F3); no protection overclaim.
+- Server-side isolation reference demo with Ed25519 tokens/rate limits (11/11 tests).
+- Security review round 3: High mapping-dir case/`..` bypass fixed; Medium/Low hardening fixed;
+  8 new harden security tests + descendant pipe test; clippy/fmt/tests green.
+- All on development branch; no merge/push/release without owner authorization.
+
+### 2026-12-16 — Protection R&D cycle 3 (branch feat/executable-protection)
+- Added Java/JAR auditing, Electron/ASAR adapter (Experimental), signed asset distribution metadata.
+- Verified Unity IL2CPP on 6000.6.11f1 (real Release build; 6000.7 lacks module): self-test 5/5 both,
+  shipping size −29.54%, benchmark 5/5 both.
+- Larger JS fixture LLM reconstruction (3 runs): baseline/Terser 4/4 all runs; obfuscated 1/4 all
+  runs; strong2 0/4 all runs — mostly reasoning-budget exhaustion at 16k tokens; honest analysis-cost
+  finding, not a guarantee.
+- Security review round 4 fixes + regenerated clean Electron/IL2CPP evidence; tests/schemas green.
+- Next: README branding upgrade on dedicated branch and PR (no merge/release without owner approval).
+
+### 2026-12-16 — Protection R&D cycle 4 + README branding PR
+- Java `-g:none` hardened build verified; WASM (AssemblyScript/wabt) functional reconstruction
+  benchmark measured (baseline 3/3 all runs; WAT 3/3,3/3,2/3 — honest limitation).
+- AES-256-GCM asset encryption at rest; JAR scanner fail-closed hardening; Electron/server/prep tests.
+- README hero branding installed from supplied ZIP; PR #1 opened against main (all checks green).
+- Owner granted free merge/release authorization; next: merge feat + PR #1 to main and publish v0.2.0.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).
