@@ -1,0 +1,297 @@
+{
+    "fixture":  "fixtures/java-demo",
+    "schema_version":  "1.0",
+    "toolchain":  {
+                      "javac_flags":  [
+                                          "-g:none",
+                                          "-encoding",
+                                          "UTF-8"
+                                      ],
+                      "jar_version":  "jar 21.0.10",
+                      "nrea_version":  "nrea 0.2.0",
+                      "javac_version":  "javac 21.0.10",
+                      "java_version":  "openjdk version \"21.0.10\" 2026-01-20 LTS",
+                      "os":  "Microsoft Windows 10.0.19045 "
+                  },
+    "comparison":  {
+                       "baseline_class_entries":  3,
+                       "hardened_jar_bytes":  7207,
+                       "baseline_jar_debug_finding":  {
+                                                          "evidence_text":  "3 of 3 .class entries contain debug constant-pool attributes (SourceFile: 3, LineNumberTable: 3, LocalVariableTable: 3). Classes: demo/Entitlements.class, demo/Main.class, demo/PricingEngine.class",
+                                                          "count":  1,
+                                                          "present":  true
+                                                      },
+                       "compare_findings_resolved":  1,
+                       "hardened_jar_debug_finding":  {
+                                                          "evidence_text":  "",
+                                                          "count":  0,
+                                                          "present":  false
+                                                      },
+                       "compare_evidence":  "compare-hardened.json",
+                       "compare_findings_remaining":  8,
+                       "hardened_class_entries":  3,
+                       "jar_bytes_delta":  -985,
+                       "compare_changed_files":  [
+                                                     "app.jar"
+                                                 ],
+                       "baseline_jar_bytes":  8192,
+                       "hardened_protected_findings_total":  3,
+                       "baseline_protected_findings_total":  4,
+                       "jar_bytes_delta_percent":  -12.02,
+                       "debug_finding_cleared":  true,
+                       "hardened_raw_findings_total":  8,
+                       "baseline_raw_findings_total":  9
+                   },
+    "variants":  [
+                     {
+                         "self_test":  {
+                                           "output":  "PASS 17/17 checks",
+                                           "passed":  true,
+                                           "evidence":  "functional-baseline.txt",
+                                           "exit_code":  0
+                                       },
+                         "protect":  {
+                                         "exit_code":  1,
+                                         "manifest_written":  true,
+                                         "before_findings":  {
+                                                                 "critical":  0,
+                                                                 "high":  4,
+                                                                 "medium":  3,
+                                                                 "low":  2,
+                                                                 "info":  0,
+                                                                 "total":  9
+                                                             },
+                                         "after_findings":  {
+                                                                "critical":  0,
+                                                                "high":  2,
+                                                                "medium":  2,
+                                                                "low":  0,
+                                                                "info":  0,
+                                                                "total":  4
+                                                            },
+                                         "files_archived":  0,
+                                         "files_removed":  3,
+                                         "evidence":  "protect-baseline.json",
+                                         "files_copied":  1
+                                     },
+                         "output_label":  "baseline",
+                         "scan_protected":  {
+                                                "findings_total":  4,
+                                                "jar_debug_finding":  {
+                                                                          "evidence_text":  "3 of 3 .class entries contain debug constant-pool attributes (SourceFile: 3, LineNumberTable: 3, LocalVariableTable: 3). Classes: demo/Entitlements.class, demo/Main.class, demo/PricingEngine.class",
+                                                                          "count":  1,
+                                                                          "present":  true
+                                                                      },
+                                                "findings_by_rule":  {
+                                                                         "NREA-JAR-002":  1,
+                                                                         "NREA-JAR-001":  1,
+                                                                         "NREA-JAR-004":  1,
+                                                                         "NREA-JAR-003":  1
+                                                                     },
+                                                "evidence":  "scan-protected-baseline.json",
+                                                "exit_code":  1
+                                            },
+                         "scan_raw":  {
+                                          "total_bytes":  11750,
+                                          "exit_code":  1,
+                                          "findings_total":  9,
+                                          "jar_debug_finding":  {
+                                                                    "evidence_text":  "3 of 3 .class entries contain debug constant-pool attributes (SourceFile: 3, LineNumberTable: 3, LocalVariableTable: 3). Classes: demo/Entitlements.class, demo/Main.class, demo/PricingEngine.class",
+                                                                    "count":  1,
+                                                                    "present":  true
+                                                                },
+                                          "files_scanned":  4,
+                                          "evidence":  "scan-baseline.json",
+                                          "findings_by_rule":  {
+                                                                   "NREA-JAR-004":  1,
+                                                                   "NREA-INT-001":  1,
+                                                                   "NREA-DOC-001":  1,
+                                                                   "NREA-ARCH-001":  1,
+                                                                   "NREA-JAR-003":  1,
+                                                                   "NREA-CFG-001":  1,
+                                                                   "NREA-JAR-001":  1,
+                                                                   "NREA-SRC-001":  1,
+                                                                   "NREA-JAR-002":  1
+                                                               }
+                                      },
+                         "verify":  {
+                                        "exit_code":  0,
+                                        "ok":  true,
+                                        "files_expected":  1,
+                                        "evidence":  "verify-baseline.json",
+                                        "files_verified":  1,
+                                        "manifest_present":  true
+                                    },
+                         "description":  "Committed fixtures/java-demo/release/app.jar compiled with javac -g (debug attributes present)",
+                         "artifact":  {
+                                          "class_names":  [
+                                                              "demo/Entitlements.class",
+                                                              "demo/Main.class",
+                                                              "demo/PricingEngine.class"
+                                                          ],
+                                          "app_jar_bytes":  8192,
+                                          "class_entries":  3,
+                                          "jar_entries":  13,
+                                          "files":  4,
+                                          "evidence":  "jar-contents-baseline.txt",
+                                          "app_jar_sha256":  "6b4c79d409b5fb3b86906e60c20072c34f1c99af4cd2c95ab2d8e03812a32802",
+                                          "bytes":  11750
+                                      },
+                         "name":  "baseline",
+                         "benchmark":  {
+                                           "raw_run_ms":  [
+                                                              201,
+                                                              189,
+                                                              178,
+                                                              183,
+                                                              194,
+                                                              186,
+                                                              187,
+                                                              170,
+                                                              163,
+                                                              158
+                                                          ],
+                                           "min_ms":  158,
+                                           "memory_peak_kb":  40000,
+                                           "artifact_files_reported":  4,
+                                           "median_ms":  186,
+                                           "passed":  10,
+                                           "max_ms":  201,
+                                           "evidence":  "benchmark-baseline.json",
+                                           "artifact_bytes_reported":  11750,
+                                           "failed":  0,
+                                           "runs":  10
+                                       },
+                         "valid":  true
+                     },
+                     {
+                         "self_test":  {
+                                           "output":  "PASS 17/17 checks",
+                                           "passed":  true,
+                                           "evidence":  "functional-hardened.txt",
+                                           "exit_code":  0
+                                       },
+                         "protect":  {
+                                         "exit_code":  1,
+                                         "manifest_written":  true,
+                                         "before_findings":  {
+                                                                 "critical":  0,
+                                                                 "high":  4,
+                                                                 "medium":  2,
+                                                                 "low":  2,
+                                                                 "info":  0,
+                                                                 "total":  8
+                                                             },
+                                         "after_findings":  {
+                                                                "critical":  0,
+                                                                "high":  2,
+                                                                "medium":  1,
+                                                                "low":  0,
+                                                                "info":  0,
+                                                                "total":  3
+                                                            },
+                                         "files_archived":  0,
+                                         "files_removed":  3,
+                                         "evidence":  "protect-hardened.json",
+                                         "files_copied":  1
+                                     },
+                         "output_label":  "hardened",
+                         "scan_protected":  {
+                                                "findings_total":  3,
+                                                "jar_debug_finding":  {
+                                                                          "evidence_text":  "",
+                                                                          "count":  0,
+                                                                          "present":  false
+                                                                      },
+                                                "findings_by_rule":  {
+                                                                         "NREA-JAR-004":  1,
+                                                                         "NREA-JAR-001":  1,
+                                                                         "NREA-JAR-003":  1
+                                                                     },
+                                                "evidence":  "scan-protected-hardened.json",
+                                                "exit_code":  1
+                                            },
+                         "scan_raw":  {
+                                          "total_bytes":  10765,
+                                          "exit_code":  1,
+                                          "findings_total":  8,
+                                          "jar_debug_finding":  {
+                                                                    "evidence_text":  "",
+                                                                    "count":  0,
+                                                                    "present":  false
+                                                                },
+                                          "files_scanned":  4,
+                                          "evidence":  "scan-hardened.json",
+                                          "findings_by_rule":  {
+                                                                   "NREA-JAR-004":  1,
+                                                                   "NREA-INT-001":  1,
+                                                                   "NREA-DOC-001":  1,
+                                                                   "NREA-JAR-003":  1,
+                                                                   "NREA-CFG-001":  1,
+                                                                   "NREA-JAR-001":  1,
+                                                                   "NREA-SRC-001":  1,
+                                                                   "NREA-ARCH-001":  1
+                                                               }
+                                      },
+                         "verify":  {
+                                        "exit_code":  0,
+                                        "ok":  true,
+                                        "files_expected":  1,
+                                        "evidence":  "verify-hardened.json",
+                                        "files_verified":  1,
+                                        "manifest_present":  true
+                                    },
+                         "description":  "Same sources recompiled with javac -g:none; same release layout and non-class archive exposures",
+                         "artifact":  {
+                                          "class_names":  [
+                                                              "demo/Entitlements.class",
+                                                              "demo/Main.class",
+                                                              "demo/PricingEngine.class"
+                                                          ],
+                                          "app_jar_bytes":  7207,
+                                          "class_entries":  3,
+                                          "jar_entries":  13,
+                                          "files":  4,
+                                          "evidence":  "jar-contents-hardened.txt",
+                                          "app_jar_sha256":  "dcdc41a9fb786ca5a548099345fab46af365e7488288955935054ec448cd8ed6",
+                                          "bytes":  10765
+                                      },
+                         "name":  "hardened",
+                         "benchmark":  {
+                                           "raw_run_ms":  [
+                                                              150,
+                                                              143,
+                                                              153,
+                                                              141,
+                                                              150,
+                                                              176,
+                                                              163,
+                                                              157,
+                                                              172,
+                                                              182
+                                                          ],
+                                           "min_ms":  141,
+                                           "memory_peak_kb":  39976,
+                                           "artifact_files_reported":  4,
+                                           "median_ms":  157,
+                                           "passed":  10,
+                                           "max_ms":  182,
+                                           "evidence":  "benchmark-hardened.json",
+                                           "artifact_bytes_reported":  10765,
+                                           "failed":  0,
+                                           "runs":  10
+                                       },
+                         "valid":  true
+                     }
+                 ],
+    "generated_utc":  "2026-12-16T15:40:32Z",
+    "notes":  [
+                  "MEASURED on the recorded toolchain; wall-clock timings vary with machine load.",
+                  "Peak memory is sampled peak working set from nrea benchmark (5 ms sampling interval).",
+                  "Both release trees are temporary copies: baseline is the committed fixtures/java-demo/release; hardened recompiles the same sources with javac -g:none and replaces only the class entries in app.jar.",
+                  "Intentional non-class archive exposures (source/config/docs) are kept identical so the only JAR delta is debug attributes (NREA-JAR-002).",
+                  "NREA protect removes loose source/config/docs from the staged output but does not rewrite app.jar; archive findings remain in the after-scan.",
+                  "-g:none removes debug attributes only; compiled class files and logic remain inspectable. Consider ProGuard/R8 for renaming/shrinking."
+              ],
+    "dashboard":  "benchmarks/results/java-hardening-dashboard.html"
+}

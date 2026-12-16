@@ -4,6 +4,9 @@
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import crypto from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -414,4 +417,196 @@ test("stolen/offline client cannot produce an authoritative quote without the se
   // Honest scope note: this demonstrates that the thin client has no local pricing
   // rule to fall back on. It is not an exploit; an attacker can still query the live
   // server or model its responses by observation (documented in README.md).
+});
+
+function signClaims(privateKey, claims) {
+  const prefix = "nrea-demo-v1";
+  const payloadPart = Buffer.from(JSON.stringify(claims), "utf8").toString("base64url");
+  const signingInput = `${prefix}.${payloadPart}`;
+  const signature = crypto
+    .sign(null, Buffer.from(signingInput, "utf8"), privateKey)
+    .toString("base64url");
+  return `${signingInput}.${signature}`;
+}
+
+test("Content-Type media type is parsed strictly: params allowed, jsonp rejected", async () => {
+  const body = JSON.stringify({ seats: 12, tier: "pro", annual: true, loyaltyMonths: 12 });
+  const accepted = [
+    "application/json; charset=utf-8",
+    "application/json;charset=utf-8",
+    "application/json ; charset=utf-8",
+    "APPLICATION/JSON; charset=utf-8",
+  ];
+  for (const contentType of accepted) {
+    const res = await request(demo.url, "/api/quote", {
+      method: "POST",
+      headers: { "content-type": contentType },
+      body,
+    });
+    assert.equal(res.status, 200, contentType);
+    assert.equal(res.json.totalCents, 48804, contentType);
+  }
+
+  const rejected = [
+    "application/jsonp; charset=utf-8",
+    "application/jsonp",
+    "application/json-patch+json",
+    "application/json+xml",
+    "application/jsonx",
+    "text/json",
+    "",
+  ];
+  for (const contentType of rejected) {
+    const headers = contentType === "" ? {} : { "content-type": contentType };
+    const res = await request(demo.url, "/api/quote", { method: "POST", headers, body });
+    assert.equal(res.status, 415, contentType || "<missing>");
+    assert.equal(res.json.error, "unsupported_media_type", contentType || "<missing>");
+  }
+});
+
+test("token claim validation rejects malformed signed claims and out-of-range TTLs", async () => {
+  const { privateKey } = crypto.generateKeyPairSync("ed25519");
+  const pem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+  const keyDir = mkdtempSync(path.join(tmpdir(), "nrea-server-key-"));
+  const keyFile = path.join(keyDir, "key.pem");
+  writeFileSync(keyFile, pem, "utf8");
+  const server = await createServer({
+    keyFile,
+    rateLimit: { maxRequests: 1000, windowMs: 60_000 },
+  });
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const validClaims = {
+      v: 1,
+      sub: "signed-user",
+      tier: "pro",
+      seats: 12,
+      iat: now,
+      exp: now + 600,
+    };
+
+    // Sanity check: a correctly signed, well-formed token is accepted.
+    const validRes = await postJson(server.url, "/api/entitlement", {
+      licenseToken: signClaims(privateKey, validClaims),
+      feature: "audit.export",
+    });
+    assert.equal(validRes.status, 200);
+    assert.equal(validRes.json.entitled, true);
+
+    const withoutV = { ...validClaims };
+    delete withoutV.v;
+    const malformed = [
+      { ...validClaims, v: 2 },
+      { ...validClaims, v: "1" },
+      withoutV,
+      { ...validClaims, sub: 123 },
+      { ...validClaims, sub: "" },
+      { ...validClaims, sub: null },
+      { ...validClaims, tier: "platinum" },
+      { ...validClaims, tier: 1 },
+      { ...validClaims, seats: 0 },
+      { ...validClaims, seats: -1 },
+      { ...validClaims, seats: "12" },
+      { ...validClaims, seats: 1.5 },
+      { ...validClaims, iat: String(now) },
+      { ...validClaims, iat: now + 0.5 },
+      { ...validClaims, exp: String(now + 600) },
+      { ...validClaims, exp: now + 600.5 },
+      { ...validClaims, iat: now, exp: now + 86401 },
+      { ...validClaims, iat: now, exp: now - 86401 },
+    ];
+    for (const claims of malformed) {
+      const res = await postJson(server.url, "/api/entitlement", {
+        licenseToken: signClaims(privateKey, claims),
+        feature: "audit.export",
+      });
+      assert.equal(res.status, 401, JSON.stringify(claims));
+      assert.equal(res.json.entitled, false, JSON.stringify(claims));
+      assert.equal(res.json.reason, "malformed_claims", JSON.stringify(claims));
+    }
+
+    const expired = signClaims(privateKey, {
+      ...validClaims,
+      iat: now - 120,
+      exp: now - 60,
+    });
+    const expiredRes = await postJson(server.url, "/api/entitlement", {
+      licenseToken: expired,
+      feature: "audit.export",
+    });
+    assert.equal(expiredRes.status, 401);
+    assert.equal(expiredRes.json.reason, "token_expired");
+
+    // issueToken bounds: invalid claim inputs and out-of-range/too-long TTLs throw.
+    const invalidIssueInputs = [
+      { tier: "platinum", seats: 1 },
+      { tier: 1, seats: 1 },
+      { seats: 1 },
+      { tier: "pro", seats: 0 },
+      { tier: "pro", seats: -1 },
+      { tier: "pro", seats: 1.5 },
+      { tier: "pro", seats: "12" },
+      { tier: "pro", seats: 100001 },
+      { tier: "pro", seats: 1, sub: "" },
+      { tier: "pro", seats: 1, sub: 123 },
+      { tier: "pro", seats: 1, sub: "x".repeat(129) },
+      { tier: "pro", seats: 1, sub: "bad\x01sub" },
+      { tier: "pro", seats: 1, ttlSeconds: 86401 },
+      { tier: "pro", seats: 1, ttlSeconds: -86401 },
+      { tier: "pro", seats: 1, ttlSeconds: Number.NaN },
+      { tier: "pro", seats: 1, ttlSeconds: Number.POSITIVE_INFINITY },
+      { tier: "pro", seats: 1, ttlSeconds: "3600" },
+    ];
+    for (const input of invalidIssueInputs) {
+      assert.throws(() => server.issueToken(input), /invalid|must|between/, JSON.stringify(input));
+    }
+
+    // Negative and zero TTLs inside the documented [-86400, 86400] range mint
+    // already-expired tokens (used for expiry tests); they must never verify valid.
+    for (const ttlSeconds of [0, -60]) {
+      const token = server.issueToken({ tier: "pro", seats: 1, ttlSeconds });
+      const res = await postJson(server.url, "/api/entitlement", {
+        licenseToken: token,
+        feature: "pricing.engine",
+      });
+      assert.equal(res.status, 401, `ttl=${ttlSeconds}`);
+      assert.equal(res.json.entitled, false, `ttl=${ttlSeconds}`);
+      assert.equal(res.json.reason, "token_expired", `ttl=${ttlSeconds}`);
+    }
+  } finally {
+    await server.close();
+    rmSync(keyDir, { recursive: true, force: true });
+  }
+});
+
+test("rate limiter enforces a small cap, ignores forwarding headers and resets after window", async () => {
+  const limited = await createServer({ rateLimit: { maxRequests: 2, windowMs: 250 } });
+  try {
+    const first = await request(limited.url, "/health", {
+      method: "GET",
+      headers: { "x-forwarded-for": "203.0.113.1" },
+    });
+    assert.equal(first.status, 200);
+    const second = await request(limited.url, "/health", {
+      method: "GET",
+      headers: { "x-forwarded-for": "203.0.113.2" },
+    });
+    assert.equal(second.status, 200);
+    const third = await request(limited.url, "/health", {
+      method: "GET",
+      headers: { "x-forwarded-for": "203.0.113.3", forwarded: "for=203.0.113.4" },
+    });
+    assert.equal(third.status, 429);
+    assert.equal(third.json.error, "rate_limited");
+    assert.equal(third.json.limitPerMinute, 2);
+    const retryAfter = Number(third.headers.get("retry-after"));
+    assert.ok(Number.isInteger(retryAfter) && retryAfter >= 1);
+    assert.ok(third.json.retryAfterSeconds >= 1);
+
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    const afterWindow = await getJson(limited.url, "/health");
+    assert.equal(afterWindow.status, 200);
+  } finally {
+    await limited.close();
+  }
 });

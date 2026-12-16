@@ -10,6 +10,16 @@ This document describes what `nrea scan` audits in Java releases, the parser
 bounds, the honest limitations, and how to rebuild a release to clear archive
 findings.
 
+Parser bounds and fail-closed behavior (verified by `crates/nrea-scan/src/jar.rs`
+unit tests and `crates/nrea-cli/tests/jar_security.rs`): archive file size up to
+64 MiB before opening the ZIP, up to 10,000 entries, 4 MiB uncompressed per
+entry, 32 MiB total inspected, class compression ratio cap 100:1, bounded class
+constant-pool parsing, and sanitized/duplicate-safe entry names. A corrupt,
+empty, truncated or oversized archive, encrypted/unsupported-compression entries,
+duplicate entries, or a compression bomb marks the scan **incomplete**
+(`completeness.complete=false` plus a limitation/note and capability detail) —
+never silently clean.
+
 ## What is audited
 
 ### Loose files in the release tree

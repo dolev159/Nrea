@@ -9,6 +9,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -355,6 +356,173 @@ test("archive count and search depth bounds are enforced", async (t) => {
     { encoding: "utf8", windowsHide: true }
   );
   assert.equal(shallowRun.status, 0, shallowRun.stderr);
+});
+
+async function makeFakeAsarModule(tempRoot, specs) {
+  const entries = specs.map((spec) => ({
+    raw: spec.raw,
+    native: String(spec.raw).replace(/^[\\/]+/, ""),
+    size: spec.size ?? (spec.content !== undefined ? Buffer.byteLength(spec.content, "utf8") : 1),
+    content: spec.content ?? "",
+    dir: Boolean(spec.dir),
+    link: spec.link ?? null
+  }));
+  const modulePath = path.join(tempRoot, `fake-asar-${Math.random().toString(36).slice(2)}.mjs`);
+  const source = [
+    `const entries = ${JSON.stringify(entries)};`,
+    "const byNative = new Map(entries.map((entry) => [entry.native, entry]));",
+    "export function listPackage() { return entries.map((entry) => entry.raw); }",
+    "export function statFile(archive, native) {",
+    "  const entry = byNative.get(native);",
+    '  if (!entry) throw new Error("missing entry");',
+    "  if (entry.dir) return { files: {} };",
+    "  if (entry.link) return { link: entry.link };",
+    "  return { size: entry.size };",
+    "}",
+    "export function extractFile(archive, native) {",
+    "  const entry = byNative.get(native);",
+    '  if (!entry) throw new Error("missing entry");',
+    '  return Buffer.from(entry.content, "utf8");',
+    "}"
+  ].join("\n");
+  writeFileSync(modulePath, source, "utf8");
+  return modulePath;
+}
+
+function makePlaceholderArchive(releaseDir) {
+  const archivePath = path.join(releaseDir, "resources", "app.asar");
+  mkdirSync(path.dirname(archivePath), { recursive: true });
+  writeFileSync(archivePath, "synthetic-fake-asar-archive", "utf8");
+  return archivePath;
+}
+
+function assertSanitizedEntry(entryPart, label) {
+  assert.ok(entryPart.length > 0, `${label}: empty entry`);
+  assert.equal(entryPart.includes(".."), false, `${label}: ${entryPart}`);
+  assert.equal(/^[\\/]/.test(entryPart), false, `${label}: ${entryPart}`);
+  assert.equal(/[A-Za-z]:/.test(entryPart), false, `${label}: ${entryPart}`);
+  assert.equal(entryPart.includes("\\"), false, `${label}: ${entryPart}`);
+  assert.equal(/[\x00-\x1f\x7f]/.test(entryPart), false, `${label}: ${entryPart}`);
+}
+
+test("hostile entry names are sanitized in report paths, evidence and CLI output", async (t) => {
+  const tempRoot = makeTemp(t);
+  const releaseDir = path.join(tempRoot, "release");
+  makePlaceholderArchive(releaseDir);
+
+  const markerContent = `marker: ${MARKER}\n`;
+  const specs = [
+    { raw: "..\\..\\src\\..\\pricing.js", content: "// hostile traversal\n" },
+    { raw: "C:" + "\\Users\\attacker\\config\\dev.json", content: "{}\n" },
+    { raw: "/etc/evil\x00\x1f:notes.js.map", content: "{}\n" },
+    { raw: "sub/../bad\x7fname.txt", content: markerContent },
+    { raw: "D:relative\\plain.txt", content: "plain\n" }
+  ];
+  const fakeModule = await makeFakeAsarModule(tempRoot, specs);
+
+  const report = await scanRelease(releaseDir, { asarModule: fakeModule });
+  assert.equal(report.archives_scanned, 1);
+  const archive = report.archives[0];
+  assert.equal(archive.entries_total, 5);
+  assert.equal(archive.entries_scanned, 5);
+  assert.equal(archive.entries_truncated, false);
+
+  const byRule = (rule) =>
+    report.findings.filter((finding) => finding.rule_id === rule).map((finding) => finding.path);
+  assert.deepEqual(byRule("NREA-ASAR-001"), ["resources/app.asar!etc/evil??_notes.js.map"]);
+  assert.deepEqual(byRule("NREA-ASAR-002"), ["resources/app.asar!src/pricing.js"]);
+  assert.deepEqual(byRule("NREA-ASAR-003"), ["resources/app.asar!Users/attacker/config/dev.json"]);
+  assert.deepEqual(byRule("NREA-ASAR-006"), ["resources/app.asar!sub/bad?name.txt"]);
+
+  for (const finding of report.findings) {
+    assert.ok(finding.path.startsWith("resources/app.asar!"), finding.path);
+    assertSanitizedEntry(finding.path.slice("resources/app.asar!".length), finding.rule_id);
+    assert.equal(/[\x00-\x1f\x7f]/.test(finding.evidence), false, finding.rule_id);
+    assert.equal(/[A-Za-z]:[\\/]/.test(finding.evidence), false, finding.rule_id);
+  }
+
+  const serialized = JSON.stringify(report);
+  assert.equal(serialized.includes(".."), false);
+  assert.equal(/[A-Za-z]:[\\/]/.test(serialized), false);
+  assert.equal(/[\x00-\x1f\x7f]/.test(serialized), false);
+  assert.equal(serialized.includes("\\u0000"), false);
+  assert.equal(serialized.includes("\\u001f"), false);
+
+  const jsonName = "hostile-report.json";
+  const run = spawnSync(
+    process.execPath,
+    [SCAN_SCRIPT, releaseDir, "--asar-module", fakeModule, "--json", jsonName],
+    { cwd: tempRoot, encoding: "utf8", windowsHide: true }
+  );
+  assert.equal(run.status, 1, run.stderr);
+  const stdout = run.stdout;
+  assert.equal(stdout.includes(".."), false);
+  assert.equal(/[A-Za-z]:[\\/]/.test(stdout), false);
+  assert.equal(/[\x00-\x1f\x7f]/.test(stdout.replace(/\r?\n/g, "")), false);
+  assert.match(stdout, /resources\/app\.asar!Users\/attacker\/config\/dev\.json/);
+  assert.match(stdout, /resources\/app\.asar!sub\/bad\?name\.txt/);
+
+  const writtenText = readFileSync(path.join(tempRoot, jsonName), "utf8");
+  assert.equal(writtenText.includes(".."), false);
+  assert.equal(/[A-Za-z]:[\\/]/.test(writtenText), false);
+  assert.equal(/[\x00-\x1f\x7f]/.test(writtenText.replace(/\r?\n/g, "")), false);
+  assert.equal(writtenText.includes("\\u0000"), false);
+  assert.equal(writtenText.includes("\\u001f"), false);
+});
+
+test("archives exceeding maxArchiveBytes are skipped with error and note", async (t) => {
+  const tempRoot = makeTemp(t);
+  const releaseDir = path.join(tempRoot, "release");
+  const archivePath = await makeArchive(releaseDir, "resources/app.asar", {
+    ...CLEAN_FILES,
+    "notes.txt": `marker: ${MARKER}\n`
+  });
+  assert.ok(statSync(archivePath).size > 100, "synthetic archive should exceed the test limit");
+
+  const baseline = await scanRelease(releaseDir);
+  assert.ok(baseline.findings.some((finding) => finding.rule_id === "NREA-ASAR-006"));
+
+  const report = await scanRelease(releaseDir, { limits: { maxArchiveBytes: 100 } });
+  assert.equal(report.archives_found, 1);
+  assert.equal(report.archives_scanned, 1);
+  const archive = report.archives[0];
+  assert.equal(archive.error, "archive exceeds maxArchiveBytes limit");
+  assert.equal(archive.entries_total, 0);
+  assert.equal(archive.entries_scanned, 0);
+  assert.equal(archive.entries_truncated, false);
+  assert.equal(archive.text.files_scanned, 0);
+  assert.equal(archive.text.bytes_scanned, 0);
+  assert.deepEqual(report.findings, []);
+  assert.ok(
+    report.notes.some(
+      (note) => note.includes("archive skipped") && note.includes("maxArchiveBytes 100")
+    )
+  );
+});
+
+test("statCap bounds hostile entry floods and reports entries_truncated", async (t) => {
+  const tempRoot = makeTemp(t);
+  const releaseDir = path.join(tempRoot, "release");
+  makePlaceholderArchive(releaseDir);
+  const specs = [];
+  for (let i = 0; i < 1005; i += 1) {
+    specs.push({ raw: `flood/entry-${String(i).padStart(4, "0")}.txt`, content: "" });
+  }
+  const fakeModule = await makeFakeAsarModule(tempRoot, specs);
+
+  const report = await scanRelease(releaseDir, {
+    asarModule: fakeModule,
+    limits: { maxEntries: 2, maxTextFiles: 1 }
+  });
+  const archive = report.archives[0];
+  assert.equal(archive.entries_total, 1000);
+  assert.equal(archive.entries_scanned, 2);
+  assert.equal(archive.entries_truncated, true);
+  assert.ok(
+    report.notes.some(
+      (note) => note.includes("entry limit reached") && note.includes("audited 2 of 1000")
+    )
+  );
 });
 
 test("temporary test directories are cleaned up", () => {

@@ -2,7 +2,7 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic Electron-style ASAR fixture; adapter is experimental; no real Electron app or runtime was tested.",
-    "generated_utc":  "2026-12-16T15:35:24Z",
+    "generated_utc":  "2026-12-16T15:46:53Z",
     "fixture_archive":  {
                             "path":  "fixtures/electron-demo/resources/app.asar",
                             "bytes":  7048,

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:42:31Z",
+  "artifact_label": "release",
+  "artifact_files": 4,
+  "artifact_bytes": 3023,
+  "artifact_sha256": "651df2b2f919a5d1a98768668e1a52dbf04ad00012925b0b1a7c51e71c5a3fe9",
+  "functional": {
+    "command": "node test.js release",
+    "runs": 10,
+    "passed": 10,
+    "failed": 0,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "raw_run_ms": [
+      88,
+      91,
+      89,
+      111,
+      107,
+      90,
+      91,
+      88,
+      89,
+      87
+    ],
+    "min_ms": 87,
+    "median_ms": 90,
+    "max_ms": 111,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 87.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 51204,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

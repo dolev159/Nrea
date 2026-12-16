@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:40:29Z",
+  "root_label": "baseline-protected",
+  "profile": "standard",
+  "policy_name": "nrea-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 3,
+  "directories_scanned": 1,
+  "total_bytes": 11436,
+  "findings": [
+    {
+      "id": "NREA-JAR-003:app.jar!config/application-dev.properties",
+      "rule_id": "NREA-JAR-003",
+      "title": "Development configuration shipped inside Java archive",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "app.jar!config/application-dev.properties",
+      "origin": "builtin-scanner",
+      "evidence": "Development configuration entry 'config/application-dev.properties' is present inside the archive (260 bytes uncompressed). Dev configs often carry internal endpoints, flags, or placeholder credentials.",
+      "remediation": "Exclude development configuration (application-dev.properties, config/dev.properties, .env*) from packaged archives; package only production configuration without secrets."
+    },
+    {
+      "id": "NREA-JAR-001:app.jar!source/demo/PricingEngine.java",
+      "rule_id": "NREA-JAR-001",
+      "title": "Java source file shipped inside archive",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "app.jar!source/demo/PricingEngine.java",
+      "origin": "builtin-scanner",
+      "evidence": "Archive entry 'source/demo/PricingEngine.java' matches shipped-source rules (1946 bytes uncompressed); source inside a release JAR/WAR can be read directly.",
+      "remediation": "Exclude source entries from the archive before release (remove src/** and **/*.java from the JAR/WAR contents). Ship only compiled classes."
+    },
+    {
+      "id": "NREA-JAR-002:app.jar",
+      "rule_id": "NREA-JAR-002",
+      "title": "Java class files contain debug attributes",
+      "severity": "medium",
+      "category": "debug-symbol-exposure",
+      "path": "app.jar",
+      "origin": "builtin-scanner",
+      "evidence": "3 of 3 .class entries contain debug constant-pool attributes (SourceFile: 3, LineNumberTable: 3, LocalVariableTable: 3). Classes: demo/Entitlements.class, demo/Main.class, demo/PricingEngine.class",
+      "remediation": "Rebuild release classes with `javac -g:none` (no debug info) and consider ProGuard/R8 shrinking or obfuscation with mapping files kept private. NREA reports this exposure but does not rewrite JAR/WAR contents."
+    },
+    {
+      "id": "NREA-JAR-004:app.jar!docs/design-notes.md",
+      "rule_id": "NREA-JAR-004",
+      "title": "Internal documentation shipped inside Java archive",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "app.jar!docs/design-notes.md",
+      "origin": "builtin-scanner",
+      "evidence": "Internal document entry 'docs/design-notes.md' is present inside the archive (1262 bytes uncompressed); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Exclude internal design and developer notes from packaged archives; keep them in the private repository."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 2,
+    "medium": 2,
+    "low": 0,
+    "info": 0,
+    "total": 4
+  },
+  "assets": [
+    {
+      "path": "app.jar",
+      "sensitivity": "unknown",
+      "size": 8192,
+      "sha256": "6b4c79d409b5fb3b86906e60c20072c34f1c99af4cd2c95ab2d8e03812a32802",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 3 files (11436 bytes) with 4 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 1 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "Audited 1 Java archive(s) (7 entries, 3 class files; 0 archive(s) could not be opened). Archives are reported, not rewritten."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 10000 entries, 4 MiB per entry, 32 MiB total inspected). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8."
+  ]
+}

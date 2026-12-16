@@ -257,6 +257,25 @@ and Terser were fully reconstructed in every run. This measures increased analys
 budget; it is not a guarantee that obfuscated logic cannot be reconstructed. Server-side isolation
 remains the real boundary.
 
+### WebAssembly (WAT-disassembly) functional reconstruction (MEASURED, Nexus Auto)
+
+`fixtures/js-protect-demo-wasm` compiles the same synthetic pricing/entitlement logic to a 393-byte
+WASM module with a JS loader (AssemblyScript 0.28.21 Apache-2.0, wabt 1.0.39 Apache-2.0). 19/19
+functional checks pass for JS baseline and WASM; median 10-run time 124 ms (JS) vs 90 ms (WASM),
+peak ~51 MB both (Node startup dominated). Task suite `benchmarks/tasks/js-protect-demo-wasm.json`
+(3 tasks, 17 cases) was run against an artifact dir with JS baseline source vs an artifact dir with
+`app.wat` disassembly + `loader.js` (max_tokens 16384, 3 runs each):
+
+| Variant | Run 1 | Run 2 | Run 3 | Notes |
+|---|---|---|---|---|
+| JS baseline source | 3/3 | 3/3 | 3/3 | all cases exact |
+| WASM (`app.wat` + loader) | 3/3 | 3/3 | 2/3 | run 3 had 4/5 wrong discountBps values (arithmetic error from WAT), not budget exhaustion |
+
+Honest interpretation: WebAssembly binary is not directly readable text, but WAT disassembly remains
+readable enough for a strong model to reconstruct function outputs in most runs; WASM is not an
+obfuscation boundary. Text-only WAT benchmarking is a proxy (a model with code execution could run
+the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protection.md`.
+
 ### Java/JAR, Electron/ASAR, signed asset metadata, Unity IL2CPP (MEASURED)
 
 - **Java/JAR auditing:** `fixtures/java-demo` real `javac -g` JAR; scan 9 findings (4 high, 3 medium,
@@ -265,11 +284,17 @@ remains the real boundary.
   JAR debug findings remain (honest — NREA does not rewrite JARs; recommend `javac -g:none` / R8).
   Raw: `benchmarks/raw/java-demo/`, docs `docs/java-auditing.md`.
 - **Electron/ASAR adapter (Experimental):** synthetic real ASAR 7,048 bytes; adapter 9 findings
-  (high 5, medium 1, info 3); core scan of extracted tree 10 findings; adapter tests 9/9; fixture
-  tests 4/4; raw `benchmarks/raw/electron-demo/`, docs `docs/electron-auditing.md`.
+  (high 5, medium 1, info 3); core scan of extracted tree 10 findings; adapter tests 12/12; fixture
+  tests 5/5; raw `benchmarks/raw/electron-demo/`, docs `docs/electron-auditing.md`.
+- **Java hardened build:** `javac -g:none` rebuilt JAR 8,192 → 7,207 bytes (−12.0%); `NREA-JAR-002`
+  debug-attribute finding 3/3 classes → 0; self-test 17/17 and benchmark 10/10 both; median 186 → 157 ms
+  (JVM startup noise); protected findings 4 → 3; raw `benchmarks/raw/java-hardening/`, docs
+  `docs/java-hardening.md`.
 - **Signed asset distribution metadata:** `nrea assets manifest/verify`; fixture 5 assets (public 2,
   authenticated 2, private 1); signed verify OK with trusted key; raw `benchmarks/raw/asset-demo/`,
-  docs `docs/asset-protection.md`.
+  docs `docs/asset-protection.md`. AES-256-GCM encryption-at-rest (`aes-gcm` 0.11.1 Apache-2.0/MIT):
+  `nrea assets keygen/encrypt/decrypt`, 245-byte asset → 760-byte authenticated envelope, decrypt
+  byte-identical, tamper/wrong-key fail closed; 11 unit + 10 CLI tests.
 - **Unity IL2CPP (verified on Unity 6000.6.11f1):** IL2CPP module present on 6000.6.11f1 (absent on
   6000.7.0f1); real IL2CPP Release build succeeded (0 errors/warnings), player self-test 5/5 with
   identical marker, `Assembly-CSharp.dll` absent, `GameAssembly.dll` 7,340,544 bytes +
@@ -281,7 +306,7 @@ remains the real boundary.
 
 ### Server-side isolation reference demo (MEASURED)
 
-`fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 11/11 tests including
+`fixtures/server-isolation-demo/` (Node stdlib server + thin client) passes 14/14 tests including
 signed Ed25519 license tokens, quote/entitlement endpoints, 400/401/404/405/413/415/429 handling,
 rate limiting, and static check that client source contains no pricing/entitlement logic. NREA scan:
 thin client 0 architecture findings; insecure embedded-logic example 1 architecture finding.

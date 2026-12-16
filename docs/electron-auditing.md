@@ -76,6 +76,7 @@ node integrations/electron/scan-asar.mjs <release-dir|archive.asar> [options]
   --max-text-files <n>           default 200
   --max-text-bytes <n>           default 262144 (256 KiB per entry)
   --max-total-text-bytes <n>     default 2097152 (2 MiB per archive)
+  --max-archive-bytes <n>        default 67108864 (64 MiB; larger archives skipped before hashing)
   --asar-module <path>           @electron/asar lib/asar.js or package directory
 ```
 
@@ -95,6 +96,7 @@ Archive paths are relative to the target and no absolute local paths are written
 | Archives scanned | 16 | Extra archives skipped; `archives_truncated: true` and a note |
 | Directory recursion depth | 4 | Deeper `*.asar` files are not discovered |
 | File entries audited per archive | 20,000 | Extra entries skipped; `entries_truncated: true` and a note |
+| Archive file size | 67,108,864 (64 MiB) | Archive skipped before hashing; `error` + note, no entries inspected |
 | Text entries extracted per archive | 200 | Extra text entries counted in `skipped_file_budget` |
 | Bytes per text entry | 262,144 | Larger entries counted in `skipped_size_limit` |
 | Total text bytes per archive | 2,097,152 | Further entries counted in `skipped_byte_budget` |
@@ -158,8 +160,7 @@ measured:
 - **Upstream parser.** ASAR header parsing, listing, and extraction are performed by
   `@electron/asar` 4.3.4 (MIT); its behavior and path checks govern those operations.
 - **Unreadable archives** are recorded as an archive `error` note rather than a finding.
-- **Root notices.** `THIRD_PARTY_NOTICES.md` was not edited by this change (outside its file
-  scope). When integrating, add the `@electron/asar` entry described below.
+- **Root notices.** `THIRD_PARTY_NOTICES.md` includes the `@electron/asar` entry (MIT) described below.
 
 ## 6. Dependency and license
 
@@ -206,10 +207,11 @@ runtime was involved.
 - `fixtures/electron-demo/resources/app.asar`: 7,048 bytes, SHA-256
   `d3018371a4874f49871d14c335cbd7a1be51a11eaaf96d0c0cafd2765a604e2f`; deterministic rebuild
   reproduces the same bytes; 13 listed entries (9 files + 4 directories); no local absolute paths.
-- Fixture tests: 4 passed (`benchmarks/raw/electron-demo/fixture-test.txt`).
-- Adapter tests: 9 passed (`benchmarks/raw/electron-demo/adapter-test.txt`), covering fixture
+- Fixture tests: 5 passed (`benchmarks/raw/electron-demo/fixture-test.txt`).
+- Adapter tests: 12 passed (`benchmarks/raw/electron-demo/adapter-test.txt`), covering fixture
   findings, clean archive, redaction of synthetic credential patterns, entry/text/archive/depth
-  bounds, CLI exit codes, report path hygiene, and temp cleanup.
+  bounds, hostile entry-name sanitization, archive-size skip before hashing, entry-flood truncation,
+  CLI exit codes, report path hygiene, and temp cleanup.
 - Adapter report: `benchmarks/raw/electron-demo/asar-scan.json` (9 findings; gate exit 1).
 - Core scan report on extracted temp tree: `benchmarks/raw/electron-demo/scan-extracted.json`
   (10 findings; gate exit 1); output log `benchmarks/raw/electron-demo/core-scan-output.txt`.

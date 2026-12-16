@@ -6,10 +6,12 @@
 //! Ed25519 using the same key format as NREA's release manifests, and can be
 //! verified locally for tamper evidence.
 
+use aes_gcm::aead::{Aead, Generate, Key, KeyInit, Nonce as AeadNonce, Payload};
+use aes_gcm::Aes256Gcm;
 use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
 use nrea_core::fsutil::{
     format_utc, is_link_or_reparse, path_label, sha256_bytes, sha256_file, validate_rel, walk,
-    write_atomic, WalkOptions,
+    write_atomic, write_atomic_private, WalkOptions,
 };
 use nrea_core::glob::any_glob;
 use nrea_core::model::SignatureEnvelope;
@@ -19,19 +21,40 @@ use nrea_integrity::verify_manifest_bytes;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
 pub const ASSET_MANIFEST_SCHEMA_VERSION: &str = "1.0";
 pub const ASSET_SIGNATURE_SCHEMA_VERSION: &str = "1.0";
+pub const ASSET_ENCRYPTION_SCHEMA_VERSION: &str = "1.0";
+pub const ASSET_KEY_SCHEMA_VERSION: &str = "1.0";
+pub const ASSET_ENCRYPTION_MAGIC: &str = "nrea-asset-encrypted";
+pub const ASSET_ENCRYPTION_ALGORITHM: &str = "aes-256-gcm";
 pub const ASSET_MANIFEST_FILE: &str = "nrea-assets.json";
 pub const ASSET_SIGNATURE_FILE: &str = "nrea-assets.sig.json";
 pub const ASSET_ALGORITHM: &str = "sha256";
 pub const ASSET_SIGNATURE_ALGORITHM: &str = "ed25519";
 
+/// Size of an AES-256-GCM symmetric key.
+pub const ASSET_KEY_BYTES: usize = 32;
+/// Size of an AES-GCM nonce (96 bits).
+pub const ASSET_NONCE_BYTES: usize = 12;
+/// Size of an AES-GCM authentication tag (128 bits).
+pub const ASSET_TAG_BYTES: usize = 16;
+/// Whole-file encryption cap: 256 MiB of plaintext per asset.
+///
+/// The encrypted envelope is JSON with hex-encoded ciphertext, so both the
+/// plaintext and the envelope are held in memory for the bounded whole-file
+/// workflow. Larger assets should be split or encrypted with a streaming tool.
+pub const MAX_ASSET_ENCRYPT_BYTES: u64 = 256 * 1024 * 1024;
+
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
+const MAX_ASSET_KEY_BYTES: u64 = 1024 * 1024;
+// Hex ciphertext doubles the plaintext size; add headroom for JSON fields.
+const MAX_ENCRYPTED_ASSET_BYTES: u64 =
+    2 * MAX_ASSET_ENCRYPT_BYTES + 2 * ASSET_TAG_BYTES as u64 + 1024 * 1024;
 
 /// Sensitivity classification for one asset.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -85,6 +108,48 @@ pub struct AssetVerification {
     pub signature_trusted: Option<bool>,
     pub issues: Vec<String>,
     pub notes: Vec<String>,
+}
+
+/// Versioned JSON envelope for an asset encrypted at rest with AES-256-GCM.
+///
+/// The envelope is not secret key material; it contains the random 96-bit
+/// nonce, the hex-encoded ciphertext (with the 16-byte GCM tag appended), and
+/// the SHA-256 of the associated data for diagnostics. Authenticity and
+/// integrity come from the GCM tag, not from the JSON fields.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EncryptedAssetEnvelope {
+    /// Must equal [`ASSET_ENCRYPTION_MAGIC`].
+    pub magic: String,
+    pub schema_version: String,
+    /// Must equal `aes-256-gcm`.
+    pub algorithm: String,
+    /// 12-byte nonce as 24 hex characters.
+    pub nonce: String,
+    /// SHA-256 of the associated data supplied at encryption time.
+    pub aad_sha256: String,
+    /// Hex-encoded ciphertext with the 16-byte GCM authentication tag appended.
+    pub ciphertext: String,
+}
+
+/// Metadata returned after encrypting a file at rest (never contains the key).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EncryptFileOutcome {
+    pub algorithm: String,
+    pub plaintext_bytes: u64,
+    pub plaintext_sha256: String,
+    pub envelope_bytes: u64,
+    pub nonce: String,
+    pub aad_sha256: String,
+}
+
+/// Metadata returned after decrypting a file (never contains the key).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DecryptFileOutcome {
+    pub algorithm: String,
+    pub envelope_bytes: u64,
+    pub plaintext_bytes: u64,
+    pub plaintext_sha256: String,
+    pub aad_sha256: String,
 }
 
 /// Documented sensitivity-to-distribution mapping:
@@ -615,6 +680,297 @@ pub fn verify_asset_manifest(
     })
 }
 
+/// Generate a fresh random 256-bit AES-GCM key using the OS CSPRNG.
+pub fn generate_asset_key() -> [u8; ASSET_KEY_BYTES] {
+    let generated = Key::<Aes256Gcm>::generate();
+    let mut key = [0u8; ASSET_KEY_BYTES];
+    key.copy_from_slice(generated.as_slice());
+    key
+}
+
+/// Write a symmetric asset encryption key as a JSON key file.
+///
+/// The key file is written atomically with private permissions (0600 on Unix)
+/// and an existing path is never overwritten. The key is never logged.
+pub fn save_asset_key(path: &Path, key: &[u8; ASSET_KEY_BYTES]) -> Result<(), String> {
+    if fs::symlink_metadata(path).is_ok() {
+        return Err(format!(
+            "refusing to overwrite existing key file: {}",
+            path.display()
+        ));
+    }
+    let body = serde_json::json!({
+        "schema_version": ASSET_KEY_SCHEMA_VERSION,
+        "algorithm": ASSET_ENCRYPTION_ALGORITHM,
+        "key": hex::encode(key),
+        "warning": "Symmetric asset encryption key (AES-256-GCM). Keep it secret, keep it server-side or offline, and never commit or ship it."
+    });
+    let text = serde_json::to_string_pretty(&body).map_err(|e| e.to_string())?;
+    write_atomic_private(path, format!("{text}\n").as_bytes())
+}
+
+/// Load a 256-bit symmetric asset encryption key from a JSON key file.
+///
+/// Error messages never include the key material.
+pub fn load_asset_key(path: &Path) -> Result<[u8; ASSET_KEY_BYTES], String> {
+    let bytes = read_regular_bounded(path, MAX_ASSET_KEY_BYTES, "asset key file")?;
+    let text = std::str::from_utf8(&bytes)
+        .map_err(|_| format!("asset key file {} is not valid UTF-8", path.display()))?;
+    let value: serde_json::Value = serde_json::from_str(text)
+        .map_err(|e| format!("parse asset key {}: {e}", path.display()))?;
+    let version = value
+        .get("schema_version")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| {
+            format!(
+                "asset key file {} has no schema_version field",
+                path.display()
+            )
+        })?;
+    if version != ASSET_KEY_SCHEMA_VERSION {
+        return Err(format!(
+            "unsupported asset key schema_version '{version}' (expected {ASSET_KEY_SCHEMA_VERSION})"
+        ));
+    }
+    let algorithm = value
+        .get("algorithm")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| format!("asset key file {} has no algorithm field", path.display()))?;
+    if algorithm != ASSET_ENCRYPTION_ALGORITHM {
+        return Err(format!(
+            "unsupported asset key algorithm '{algorithm}' (expected {ASSET_ENCRYPTION_ALGORITHM})"
+        ));
+    }
+    let key_hex = value
+        .get("key")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| format!("asset key file {} has no key field", path.display()))?
+        .trim();
+    if key_hex.len() != 2 * ASSET_KEY_BYTES || !key_hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(format!(
+            "asset key must be {} hex characters ({ASSET_KEY_BYTES} bytes)",
+            2 * ASSET_KEY_BYTES
+        ));
+    }
+    let decoded = hex::decode(key_hex).map_err(|_| "asset key is not valid hex".to_string())?;
+    let key: [u8; ASSET_KEY_BYTES] = decoded
+        .try_into()
+        .map_err(|_| format!("asset key must be {ASSET_KEY_BYTES} bytes"))?;
+    Ok(key)
+}
+
+/// Encrypt in-memory bytes with AES-256-GCM and a fresh random 96-bit nonce.
+///
+/// `aad` is authenticated but not encrypted; decryption must supply the same
+/// `aad`. Returns a versioned JSON envelope.
+pub fn encrypt_bytes(
+    plaintext: &[u8],
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<EncryptedAssetEnvelope, String> {
+    if plaintext.len() as u64 > MAX_ASSET_ENCRYPT_BYTES {
+        return Err(format!(
+            "input asset exceeds encryption size limit ({MAX_ASSET_ENCRYPT_BYTES} bytes)"
+        ));
+    }
+    let cipher = Aes256Gcm::new_from_slice(key)
+        .map_err(|_| "invalid asset key length (expected 32 bytes)".to_string())?;
+    let nonce = AeadNonce::<Aes256Gcm>::generate();
+    let ciphertext = cipher
+        .encrypt(
+            &nonce,
+            Payload {
+                msg: plaintext,
+                aad,
+            },
+        )
+        .map_err(|_| "encryption failed: AES-256-GCM rejected the input".to_string())?;
+    Ok(EncryptedAssetEnvelope {
+        magic: ASSET_ENCRYPTION_MAGIC.into(),
+        schema_version: ASSET_ENCRYPTION_SCHEMA_VERSION.into(),
+        algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
+        nonce: hex::encode(nonce.as_slice()),
+        aad_sha256: sha256_bytes(aad),
+        ciphertext: hex::encode(&ciphertext),
+    })
+}
+
+/// Decrypt an in-memory envelope with AES-256-GCM and verify its tag.
+///
+/// Any wrong key, wrong associated data, or modified nonce/ciphertext/tag
+/// fails closed with an `authentication failed` error.
+pub fn decrypt_envelope(
+    envelope: &EncryptedAssetEnvelope,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<Vec<u8>, String> {
+    if envelope.magic != ASSET_ENCRYPTION_MAGIC {
+        return Err(format!(
+            "invalid encrypted asset: magic must be '{ASSET_ENCRYPTION_MAGIC}'"
+        ));
+    }
+    if envelope.schema_version != ASSET_ENCRYPTION_SCHEMA_VERSION {
+        return Err(format!(
+            "invalid encrypted asset: unsupported schema_version '{}' (expected {ASSET_ENCRYPTION_SCHEMA_VERSION})",
+            envelope.schema_version
+        ));
+    }
+    if envelope.algorithm != ASSET_ENCRYPTION_ALGORITHM {
+        return Err(format!(
+            "invalid encrypted asset: unsupported algorithm '{}' (expected {ASSET_ENCRYPTION_ALGORITHM})",
+            envelope.algorithm
+        ));
+    }
+    let nonce_bytes = hex::decode(&envelope.nonce)
+        .map_err(|_| "invalid encrypted asset: nonce is not valid hex".to_string())?;
+    let nonce_array: [u8; ASSET_NONCE_BYTES] = nonce_bytes.try_into().map_err(|_| {
+        format!(
+            "invalid encrypted asset: nonce must be {ASSET_NONCE_BYTES} bytes ({} hex characters)",
+            2 * ASSET_NONCE_BYTES
+        )
+    })?;
+    let ciphertext = hex::decode(&envelope.ciphertext)
+        .map_err(|_| "invalid encrypted asset: ciphertext is not valid hex".to_string())?;
+    if ciphertext.len() < ASSET_TAG_BYTES {
+        return Err(format!(
+            "invalid encrypted asset: ciphertext is shorter than the {ASSET_TAG_BYTES}-byte authentication tag"
+        ));
+    }
+    if ciphertext.len() as u64 > MAX_ASSET_ENCRYPT_BYTES + ASSET_TAG_BYTES as u64 {
+        return Err(format!(
+            "invalid encrypted asset: ciphertext exceeds size limit ({MAX_ASSET_ENCRYPT_BYTES} plaintext bytes)"
+        ));
+    }
+    let aad_sha256 = sha256_bytes(aad);
+    if envelope.aad_sha256 != aad_sha256 {
+        return Err(
+            "authentication failed: AAD does not match the AAD digest recorded in the encrypted asset envelope"
+                .into(),
+        );
+    }
+    let cipher = Aes256Gcm::new_from_slice(key)
+        .map_err(|_| "invalid asset key length (expected 32 bytes)".to_string())?;
+    let nonce: AeadNonce<Aes256Gcm> = nonce_array.into();
+    cipher
+        .decrypt(&nonce, Payload { msg: &ciphertext, aad })
+        .map_err(|_| {
+            "authentication failed: wrong key, wrong AAD, or tampered ciphertext (AES-256-GCM tag verification failed)"
+                .to_string()
+        })
+}
+
+/// Parse an encrypted asset JSON envelope and decrypt it.
+pub fn decrypt_bytes(
+    envelope_json: &[u8],
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<Vec<u8>, String> {
+    let envelope: EncryptedAssetEnvelope = serde_json::from_slice(envelope_json)
+        .map_err(|e| format!("invalid encrypted asset: cannot parse envelope JSON: {e}"))?;
+    decrypt_envelope(&envelope, key, aad)
+}
+
+fn ensure_new_output_path(path: &Path) -> Result<(), String> {
+    match fs::symlink_metadata(path) {
+        Ok(_) => Err(format!(
+            "refusing to overwrite existing output file: {}",
+            path.display()
+        )),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("cannot stat output {}: {e}", path.display())),
+    }
+}
+
+fn write_new_private_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+        }
+    }
+    let mut opts = fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut file = match opts.open(path) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            return Err(format!(
+                "refusing to overwrite existing output file: {}",
+                path.display()
+            ))
+        }
+        Err(e) => return Err(format!("create {}: {e}", path.display())),
+    };
+    if let Err(e) = file.write_all(bytes).and_then(|_| file.sync_all()) {
+        drop(file);
+        let _ = fs::remove_file(path);
+        return Err(format!("write {}: {e}", path.display()));
+    }
+    Ok(())
+}
+
+/// Encrypt a file at rest into a versioned JSON envelope.
+///
+/// The output path must not exist (existing files are never overwritten) and
+/// must differ from the input. Plaintext is capped at
+/// [`MAX_ASSET_ENCRYPT_BYTES`]; the whole file is held in memory.
+pub fn encrypt_file(
+    input: &Path,
+    output: &Path,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<EncryptFileOutcome, String> {
+    if input == output {
+        return Err("input and output must be different files".into());
+    }
+    ensure_new_output_path(output)?;
+    let plaintext = read_regular_bounded(input, MAX_ASSET_ENCRYPT_BYTES, "input asset")?;
+    let envelope = encrypt_bytes(&plaintext, key, aad)?;
+    let mut json = serde_json::to_string_pretty(&envelope)
+        .map_err(|e| format!("serialize encrypted asset: {e}"))?;
+    json.push('\n');
+    write_new_private_file(output, json.as_bytes())?;
+    Ok(EncryptFileOutcome {
+        algorithm: envelope.algorithm,
+        plaintext_bytes: plaintext.len() as u64,
+        plaintext_sha256: sha256_bytes(&plaintext),
+        envelope_bytes: json.len() as u64,
+        nonce: envelope.nonce,
+        aad_sha256: envelope.aad_sha256,
+    })
+}
+
+/// Decrypt a file produced by [`encrypt_file`] into a new plaintext file.
+///
+/// The output path must not exist and must differ from the input. On any
+/// authentication or format failure no output file is created.
+pub fn decrypt_file(
+    input: &Path,
+    output: &Path,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<DecryptFileOutcome, String> {
+    if input == output {
+        return Err("input and output must be different files".into());
+    }
+    ensure_new_output_path(output)?;
+    let envelope_bytes = read_regular_bounded(input, MAX_ENCRYPTED_ASSET_BYTES, "encrypted asset")?;
+    let envelope: EncryptedAssetEnvelope = serde_json::from_slice(&envelope_bytes)
+        .map_err(|e| format!("invalid encrypted asset: cannot parse envelope JSON: {e}"))?;
+    let plaintext = decrypt_envelope(&envelope, key, aad)?;
+    write_new_private_file(output, &plaintext)?;
+    Ok(DecryptFileOutcome {
+        algorithm: envelope.algorithm,
+        envelope_bytes: envelope_bytes.len() as u64,
+        plaintext_bytes: plaintext.len() as u64,
+        plaintext_sha256: sha256_bytes(&plaintext),
+        aad_sha256: envelope.aad_sha256,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -891,5 +1247,235 @@ mod tests {
             .issues
             .iter()
             .any(|i| i.starts_with("[signature_invalid]")));
+    }
+
+    #[test]
+    fn aes_gcm_encrypt_decrypt_roundtrip_and_envelope_shape() {
+        let key = [0x42u8; ASSET_KEY_BYTES];
+        let plaintext = b"private design data that must not appear in ciphertext\n";
+        let aad = b"assets/private-design.dat";
+        let env = encrypt_bytes(plaintext, &key, aad).unwrap();
+        assert_eq!(env.magic, ASSET_ENCRYPTION_MAGIC);
+        assert_eq!(env.schema_version, "1.0");
+        assert_eq!(env.algorithm, "aes-256-gcm");
+        assert_eq!(env.nonce.len(), 2 * ASSET_NONCE_BYTES);
+        assert!(env.nonce.bytes().all(|b| b.is_ascii_hexdigit()));
+        assert_eq!(env.aad_sha256, sha256_bytes(aad));
+        let ciphertext = hex::decode(&env.ciphertext).unwrap();
+        assert_eq!(ciphertext.len(), plaintext.len() + ASSET_TAG_BYTES);
+        let json = serde_json::to_string(&env).unwrap();
+        assert!(!json.contains("private design data"));
+        let decrypted = decrypt_envelope(&env, &key, aad).unwrap();
+        assert_eq!(decrypted, plaintext);
+
+        // A fresh nonce is generated for each encryption.
+        let env2 = encrypt_bytes(plaintext, &key, aad).unwrap();
+        assert_ne!(env.nonce, env2.nonce);
+        assert_ne!(env.ciphertext, env2.ciphertext);
+
+        // Empty plaintext roundtrips (tag only).
+        let empty = encrypt_bytes(b"", &key, b"").unwrap();
+        assert_eq!(decrypt_envelope(&empty, &key, b"").unwrap(), b"");
+    }
+
+    #[test]
+    fn aes_gcm_tamper_wrong_key_and_wrong_aad_fail() {
+        let key = [0x11u8; ASSET_KEY_BYTES];
+        let other_key = [0x22u8; ASSET_KEY_BYTES];
+        let env = encrypt_bytes(b"secret payload", &key, b"aad").unwrap();
+
+        let wrong_key = decrypt_envelope(&env, &other_key, b"aad").unwrap_err();
+        assert!(
+            wrong_key.starts_with("authentication failed"),
+            "{wrong_key}"
+        );
+
+        let wrong_aad = decrypt_envelope(&env, &key, b"other").unwrap_err();
+        assert!(
+            wrong_aad.starts_with("authentication failed"),
+            "{wrong_aad}"
+        );
+
+        // Flip one hex nibble in the ciphertext body.
+        let mut tampered = env.clone();
+        let mut chars: Vec<char> = tampered.ciphertext.chars().collect();
+        chars[0] = if chars[0] == '0' { '1' } else { '0' };
+        tampered.ciphertext = chars.into_iter().collect();
+        let tampered_err = decrypt_envelope(&tampered, &key, b"aad").unwrap_err();
+        assert!(
+            tampered_err.starts_with("authentication failed"),
+            "{tampered_err}"
+        );
+
+        // Flip the last nibble (inside the GCM tag).
+        let mut tag_tampered = env.clone();
+        let mut chars: Vec<char> = tag_tampered.ciphertext.chars().collect();
+        let last = chars.len() - 1;
+        chars[last] = if chars[last] == '0' { '1' } else { '0' };
+        tag_tampered.ciphertext = chars.into_iter().collect();
+        let tag_err = decrypt_envelope(&tag_tampered, &key, b"aad").unwrap_err();
+        assert!(tag_err.starts_with("authentication failed"), "{tag_err}");
+
+        // Flip a nonce nibble.
+        let mut nonce_tampered = env.clone();
+        let mut chars: Vec<char> = nonce_tampered.nonce.chars().collect();
+        chars[0] = if chars[0] == '0' { '1' } else { '0' };
+        nonce_tampered.nonce = chars.into_iter().collect();
+        let nonce_err = decrypt_envelope(&nonce_tampered, &key, b"aad").unwrap_err();
+        assert!(
+            nonce_err.starts_with("authentication failed"),
+            "{nonce_err}"
+        );
+    }
+
+    #[test]
+    fn aes_gcm_malformed_envelopes_fail_closed() {
+        let key = [0x33u8; ASSET_KEY_BYTES];
+        let env = encrypt_bytes(b"payload", &key, b"").unwrap();
+
+        let mut wrong_magic = env.clone();
+        wrong_magic.magic = "nrea-asset".into();
+        assert!(decrypt_envelope(&wrong_magic, &key, b"")
+            .unwrap_err()
+            .starts_with("invalid encrypted asset"));
+
+        let mut wrong_schema = env.clone();
+        wrong_schema.schema_version = "2.0".into();
+        assert!(decrypt_envelope(&wrong_schema, &key, b"")
+            .unwrap_err()
+            .starts_with("invalid encrypted asset"));
+
+        let mut wrong_alg = env.clone();
+        wrong_alg.algorithm = "aes-128-gcm".into();
+        assert!(decrypt_envelope(&wrong_alg, &key, b"")
+            .unwrap_err()
+            .starts_with("invalid encrypted asset"));
+
+        let mut bad_nonce = env.clone();
+        bad_nonce.nonce = "zz".into();
+        assert!(decrypt_envelope(&bad_nonce, &key, b"")
+            .unwrap_err()
+            .starts_with("invalid encrypted asset"));
+
+        let mut short_nonce = env.clone();
+        short_nonce.nonce = "00112233".into();
+        assert!(decrypt_envelope(&short_nonce, &key, b"")
+            .unwrap_err()
+            .starts_with("invalid encrypted asset"));
+
+        let mut bad_hex = env.clone();
+        bad_hex.ciphertext = "not-hex".into();
+        assert!(decrypt_envelope(&bad_hex, &key, b"")
+            .unwrap_err()
+            .starts_with("invalid encrypted asset"));
+
+        let mut too_short = env.clone();
+        too_short.ciphertext = "00112233".into();
+        assert!(decrypt_envelope(&too_short, &key, b"")
+            .unwrap_err()
+            .starts_with("invalid encrypted asset"));
+
+        assert!(decrypt_bytes(b"not-json", &key, b"")
+            .unwrap_err()
+            .starts_with("invalid encrypted asset"));
+    }
+
+    #[test]
+    fn asset_key_file_roundtrip_refuses_overwrite_and_rejects_bad_keys() {
+        let tmp = TempDir::new("keyfile");
+        let key = generate_asset_key();
+        let other = generate_asset_key();
+        assert_ne!(key, other);
+        let key_path = tmp.path.join("asset-encryption.key");
+        save_asset_key(&key_path, &key).unwrap();
+        let loaded = load_asset_key(&key_path).unwrap();
+        assert_eq!(loaded, key);
+
+        let text = fs::read_to_string(&key_path).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["schema_version"], "1.0");
+        assert_eq!(value["algorithm"], "aes-256-gcm");
+        assert_eq!(value["key"].as_str().unwrap().len(), 64);
+        assert!(value["warning"].as_str().unwrap().contains("never commit"));
+
+        // Existing key file is never overwritten.
+        let err = save_asset_key(&key_path, &other).unwrap_err();
+        assert!(err.contains("refusing to overwrite"), "{err}");
+        assert_eq!(load_asset_key(&key_path).unwrap(), key);
+
+        // Wrong algorithm, short key, non-hex key, and missing key fail closed
+        // without echoing key material.
+        let cases = [
+            (
+                "wrong-alg.key",
+                r#"{"schema_version":"1.0","algorithm":"ed25519","key":"0000000000000000000000000000000000000000000000000000000000000000"}"#,
+            ),
+            (
+                "short.key",
+                r#"{"schema_version":"1.0","algorithm":"aes-256-gcm","key":"0011"}"#,
+            ),
+            (
+                "nonhex.key",
+                r#"{"schema_version":"1.0","algorithm":"aes-256-gcm","key":"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"}"#,
+            ),
+            (
+                "missing.key",
+                r#"{"schema_version":"1.0","algorithm":"aes-256-gcm"}"#,
+            ),
+        ];
+        for (name, body) in cases {
+            let path = tmp.path.join(name);
+            write_file(&path, body);
+            assert!(
+                load_asset_key(&path).is_err(),
+                "expected failure for {name}"
+            );
+        }
+    }
+
+    #[test]
+    fn encrypt_decrypt_file_roundtrip_and_refuses_overwrite() {
+        let tmp = TempDir::new("encryptfile");
+        let key = generate_asset_key();
+        let input = tmp.path.join("private-design.dat");
+        let bytes: Vec<u8> = (0..=255u8).cycle().take(1024).collect();
+        fs::write(&input, &bytes).unwrap();
+        let enc = tmp.path.join("private-design.dat.enc");
+        let out = encrypt_file(&input, &enc, &key, b"asset-aad").unwrap();
+        assert_eq!(out.algorithm, "aes-256-gcm");
+        assert_eq!(out.plaintext_bytes, bytes.len() as u64);
+        assert_eq!(out.plaintext_sha256, sha256_bytes(&bytes));
+        assert_eq!(out.aad_sha256, sha256_bytes(b"asset-aad"));
+        assert_eq!(out.nonce.len(), 24);
+        assert!(enc.is_file());
+        let enc_text = fs::read_to_string(&enc).unwrap();
+        assert!(enc_text.contains(ASSET_ENCRYPTION_MAGIC));
+        assert!(enc_text.contains("aes-256-gcm"));
+
+        // Refuses to overwrite existing output.
+        let overwrite = encrypt_file(&input, &enc, &key, b"asset-aad").unwrap_err();
+        assert!(overwrite.contains("refusing to overwrite"), "{overwrite}");
+        // Refuses same input/output path.
+        let same = encrypt_file(&input, &input, &key, b"asset-aad").unwrap_err();
+        assert!(same.contains("different files"), "{same}");
+
+        // Decrypt roundtrip is byte-identical.
+        let dec = tmp.path.join("decrypted.dat");
+        let dec_out = decrypt_file(&enc, &dec, &key, b"asset-aad").unwrap();
+        assert_eq!(dec_out.plaintext_sha256, sha256_bytes(&bytes));
+        assert_eq!(dec_out.plaintext_bytes, bytes.len() as u64);
+        assert_eq!(fs::read(&dec).unwrap(), bytes);
+        assert!(decrypt_file(&enc, &dec, &key, b"asset-aad")
+            .unwrap_err()
+            .contains("refusing to overwrite"));
+
+        // Wrong key and wrong AAD fail without creating output.
+        let bad_out = tmp.path.join("bad.dat");
+        let err = decrypt_file(&enc, &bad_out, &[9u8; ASSET_KEY_BYTES], b"asset-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!bad_out.exists());
+        let err = decrypt_file(&enc, &bad_out, &key, b"other-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!bad_out.exists());
     }
 }

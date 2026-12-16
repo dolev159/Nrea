@@ -110,6 +110,13 @@ build day. Success is measured by verified behavior and honest evidence, not tok
 - Security review round 4 fixes + regenerated clean Electron/IL2CPP evidence; tests/schemas green.
 - Next: README branding upgrade on dedicated branch and PR (no merge/release without owner approval).
 
+### 2026-12-16 — Protection R&D cycle 4 + README branding PR
+- Java `-g:none` hardened build verified; WASM (AssemblyScript/wabt) functional reconstruction
+  benchmark measured (baseline 3/3 all runs; WAT 3/3,3/3,2/3 — honest limitation).
+- AES-256-GCM asset encryption at rest; JAR scanner fail-closed hardening; Electron/server/prep tests.
+- README hero branding installed from supplied ZIP; PR #1 opened against main (all checks green).
+- Owner granted free merge/release authorization; next: merge feat + PR #1 to main and publish v0.2.0.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).

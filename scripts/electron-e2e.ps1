@@ -53,8 +53,12 @@ function Invoke-Capture {
     $output = (($stdoutText + $stderrText) -split "`r?`n") | Where-Object { $_ -ne "" }
     if ($OutFile) {
         $clean = [string]($output | Out-String)
-        $clean = $clean -replace [regex]::Escape([string]$root), '<REPO>'
-        $clean = $clean -replace [regex]::Escape([string]$tempRoot), '<TEMP>'
+        if ($root) {
+            $clean = $clean -replace [regex]::Escape([string]$root), '<REPO>'
+        }
+        if ($tempRoot) {
+            $clean = $clean -replace [regex]::Escape([string]$tempRoot), '<TEMP>'
+        }
         Set-Content -Path $OutFile -Value $clean -Encoding utf8
     }
     $output | ForEach-Object { Write-Host "$_" }
@@ -191,6 +195,7 @@ foreach ($file in $evidenceFiles) {
     if ($content -match $anyDrivePath) { $badFiles += "$($file.Name) (drive path)" }
     if ($content.Contains($tempRoot)) { $badFiles += "$($file.Name) (temp path)" }
     if ($content.Contains($root)) { $badFiles += "$($file.Name) (repo path)" }
+    if ([regex]::Matches($content, [regex]::Escape("<TEMP>")).Count -gt 20) { $badFiles += "$($file.Name) (garbled temp scrub)" }
 }
 if ($badFiles.Count -gt 0) {
     throw "evidence contains local absolute/temp paths: $($badFiles -join ', ')"

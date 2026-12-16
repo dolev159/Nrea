@@ -16,17 +16,27 @@
 use nrea_core::glob::{any_glob, path_has_extension};
 use nrea_core::model::{Finding, Severity};
 use nrea_core::policy::Policy;
+use std::collections::HashSet;
 use std::fs::File;
 use std::io::{Read, Seek};
 use std::path::Path;
 use zip::ZipArchive;
 
+/// Hard cap on the archive file size, checked before opening/parsing the ZIP
+/// central directory (which the `zip` crate parses in full before the
+/// 10,000-entry inspection cap applies). Archives above this limit are
+/// reported as uninspectable and mark the scan incomplete.
+pub const MAX_ARCHIVE_BYTES: u64 = 64 * 1024 * 1024;
 /// Hard cap on central-directory entries inspected per archive.
 pub const MAX_JAR_ENTRIES: usize = 10_000;
 /// Hard cap on uncompressed bytes read from a single archive entry.
 pub const MAX_ENTRY_UNCOMPRESSED_BYTES: u64 = 4 * 1024 * 1024;
 /// Hard cap on total uncompressed bytes read while inspecting one archive.
 pub const MAX_TOTAL_INSPECTED_BYTES: u64 = 32 * 1024 * 1024;
+/// Hard cap on the declared uncompressed/compressed size ratio for a single
+/// inspected entry. Entries above this ratio are treated as potential
+/// decompression bombs and skipped without reading their content.
+pub const MAX_ENTRY_COMPRESSION_RATIO: u64 = 100;
 
 const MAX_EVIDENCE_CLASS_NAMES: usize = 8;
 
@@ -54,8 +64,12 @@ pub struct JarAudit {
     /// `.class` entries containing debug constant-pool attribute names.
     pub debug_classes: usize,
     pub findings: Vec<Finding>,
-    /// True when entry/byte bounds stopped inspection early.
+    /// True when entry/byte/ratio bounds stopped inspection early.
     pub truncated: bool,
+    /// True when one or more entries could not be inspected (corrupt entry
+    /// headers, undecodable or duplicate names, encrypted or unsupported
+    /// compression for a class entry).
+    pub incomplete: bool,
     pub notes: Vec<String>,
 }
 
@@ -238,25 +252,58 @@ pub fn class_debug_attributes(data: &[u8]) -> ClassDebugAttributes {
     attrs
 }
 
-fn entry_finding(
+struct EntryRule {
     rule_id: &'static str,
-    title: &str,
+    title: &'static str,
     severity: Severity,
-    category: &str,
-    path: &str,
-    evidence: String,
-    remediation: &str,
-) -> Finding {
+    category: &'static str,
+    remediation: &'static str,
+}
+
+const RULE_SOURCE: EntryRule = EntryRule {
+    rule_id: "NREA-JAR-001",
+    title: "Java source file shipped inside archive",
+    severity: Severity::High,
+    category: "source-exposure",
+    remediation: "Exclude source entries from the archive before release (remove src/** and **/*.java from the JAR/WAR contents). Ship only compiled classes.",
+};
+
+const RULE_DEV_CONFIG: EntryRule = EntryRule {
+    rule_id: "NREA-JAR-003",
+    title: "Development configuration shipped inside Java archive",
+    severity: Severity::High,
+    category: "config-exposure",
+    remediation: "Exclude development configuration (application-dev.properties, config/dev.properties, .env*) from packaged archives; package only production configuration without secrets.",
+};
+
+const RULE_INTERNAL_DOC: EntryRule = EntryRule {
+    rule_id: "NREA-JAR-004",
+    title: "Internal documentation shipped inside Java archive",
+    severity: Severity::Medium,
+    category: "documentation-exposure",
+    remediation: "Exclude internal design and developer notes from packaged archives; keep them in the private repository.",
+};
+
+const RULE_DEBUG_SYMBOL: EntryRule = EntryRule {
+    rule_id: "NREA-JAR-005",
+    title: "Debug symbol or source map entry inside Java archive",
+    severity: Severity::Medium,
+    category: "debug-symbol-exposure",
+    remediation: "Exclude .pdb/.map/debug symbol files from release archives and archive them privately outside the public artifact for symbolication.",
+};
+
+fn entry_finding(rule: &EntryRule, jar_rel: &str, entry_name: &str, evidence: String) -> Finding {
+    let path = format!("{jar_rel}!{entry_name}");
     Finding {
-        id: format!("{rule_id}:{path}"),
-        rule_id: rule_id.into(),
-        title: title.into(),
-        severity,
-        category: category.into(),
-        path: path.to_string(),
+        id: format!("{}:{path}", rule.rule_id),
+        rule_id: rule.rule_id.into(),
+        title: rule.title.into(),
+        severity: rule.severity,
+        category: rule.category.into(),
+        path,
         origin: "builtin-scanner".into(),
         evidence,
-        remediation: remediation.into(),
+        remediation: rule.remediation.into(),
     }
 }
 
@@ -274,8 +321,26 @@ fn audit_archive<R: Read + Seek>(
             "archive has {total_entries} entries; inspection capped at {MAX_JAR_ENTRIES}"
         ));
     }
+    if archive.has_duplicate_names() {
+        audit.incomplete = true;
+        audit.notes.push(
+            "central directory contains duplicate entry names; duplicate entries are ambiguous across ZIP readers"
+                .into(),
+        );
+    } else if total_entries <= MAX_JAR_ENTRIES {
+        // Detects overlapping entries, local/central header mismatches, and
+        // unlisted local headers hidden between entries. The archive is
+        // already bounded by MAX_ARCHIVE_BYTES before this runs.
+        if let Err(e) = archive.validate_header_consistency() {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "archive failed ZIP header consistency validation: {e}"
+            ));
+        }
+    }
 
     let mut budget: u64 = MAX_TOTAL_INSPECTED_BYTES;
+    let mut seen_names: HashSet<String> = HashSet::new();
     let mut debug_class_names: Vec<String> = Vec::new();
     let mut debug_with_source_file = 0usize;
     let mut debug_with_line_table = 0usize;
@@ -283,96 +348,127 @@ fn audit_archive<R: Read + Seek>(
     let mut entry_findings: Vec<Finding> = Vec::new();
 
     for i in 0..limit {
-        let mut entry = match archive.by_index(i) {
-            Ok(e) => e,
-            Err(e) => {
-                audit.notes.push(format!(
-                    "entry #{i} could not be read from central directory: {e}"
-                ));
+        let (raw_name, declared_size, compressed_size, encrypted, compression) = {
+            let meta = match archive.by_index_data(i) {
+                Ok(m) => m,
+                Err(e) => {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "entry #{i} could not be read from central directory: {e}"
+                    ));
+                    continue;
+                }
+            };
+            if meta.is_dir() {
                 continue;
             }
-        };
-        if entry.is_dir() {
-            continue;
-        }
-        let raw_name = match entry.name() {
-            Ok(n) => n.into_owned(),
-            Err(_) => {
-                audit.notes.push(format!(
-                    "entry #{i} has an undecodable name and was skipped"
-                ));
-                continue;
-            }
+            let raw_name = match meta.name() {
+                Ok(n) => n.into_owned(),
+                Err(_) => {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "entry #{i} has an undecodable name and was skipped"
+                    ));
+                    continue;
+                }
+            };
+            (
+                raw_name,
+                meta.size(),
+                meta.compressed_size(),
+                meta.encrypted(),
+                meta.compression(),
+            )
         };
         let entry_name = sanitize_entry_name(&raw_name);
+        if !seen_names.insert(entry_name.clone()) {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "entry #{i} duplicates sanitized entry name '{entry_name}'; colliding names are ambiguous"
+            ));
+        }
         let entry_lower = entry_name.to_ascii_lowercase();
-        let declared_size = entry.size();
         audit.entries += 1;
 
         let is_source = path_has_extension(&entry_lower, &policy.scan.deny_source_extensions)
             || any_glob(&policy.scan.deny_source_globs, &entry_lower)
             || entry_lower.ends_with(".java");
         if is_source {
-            let path = format!("{jar_rel}!{entry_name}");
             entry_findings.push(entry_finding(
-                "NREA-JAR-001",
-                "Java source file shipped inside archive",
-                Severity::High,
-                "source-exposure",
-                &path,
+                &RULE_SOURCE,
+                jar_rel,
+                &entry_name,
                 format!(
                     "Archive entry '{entry_name}' matches shipped-source rules ({declared_size} bytes uncompressed); source inside a release JAR/WAR can be read directly."
                 ),
-                "Exclude source entries from the archive before release (remove src/** and **/*.java from the JAR/WAR contents). Ship only compiled classes.",
             ));
         } else if any_glob(&policy.scan.dev_config_globs, &entry_lower)
             || is_java_dev_config(&entry_lower)
         {
-            let path = format!("{jar_rel}!{entry_name}");
             entry_findings.push(entry_finding(
-                "NREA-JAR-003",
-                "Development configuration shipped inside Java archive",
-                Severity::High,
-                "config-exposure",
-                &path,
+                &RULE_DEV_CONFIG,
+                jar_rel,
+                &entry_name,
                 format!(
                     "Development configuration entry '{entry_name}' is present inside the archive ({declared_size} bytes uncompressed). Dev configs often carry internal endpoints, flags, or placeholder credentials."
                 ),
-                "Exclude development configuration (application-dev.properties, config/dev.properties, .env*) from packaged archives; package only production configuration without secrets.",
             ));
         } else if any_glob(&policy.scan.internal_doc_globs, &entry_lower) {
-            let path = format!("{jar_rel}!{entry_name}");
             entry_findings.push(entry_finding(
-                "NREA-JAR-004",
-                "Internal documentation shipped inside Java archive",
-                Severity::Medium,
-                "documentation-exposure",
-                &path,
+                &RULE_INTERNAL_DOC,
+                jar_rel,
+                &entry_name,
                 format!(
                     "Internal document entry '{entry_name}' is present inside the archive ({declared_size} bytes uncompressed); design notes reveal business rules to human and AI analysts."
                 ),
-                "Exclude internal design and developer notes from packaged archives; keep them in the private repository.",
             ));
         } else if path_has_extension(&entry_lower, &policy.scan.debug_symbol_extensions)
             || any_glob(&policy.scan.debug_symbol_globs, &entry_lower)
             || path_has_extension(&entry_lower, &policy.scan.source_map_extensions)
         {
-            let path = format!("{jar_rel}!{entry_name}");
             entry_findings.push(entry_finding(
-                "NREA-JAR-005",
-                "Debug symbol or source map entry inside Java archive",
-                Severity::Medium,
-                "debug-symbol-exposure",
-                &path,
+                &RULE_DEBUG_SYMBOL,
+                jar_rel,
+                &entry_name,
                 format!(
                     "Debug symbol or source map entry '{entry_name}' is present inside the archive ({declared_size} bytes uncompressed); symbols and maps ease function and variable reconstruction."
                 ),
-                "Exclude .pdb/.map/debug symbol files from release archives and archive them privately outside the public artifact for symbolication.",
             ));
         }
 
         if entry_lower.ends_with(".class") {
             audit.class_files += 1;
+            if encrypted {
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "class entry '{entry_name}' is encrypted; content inspection skipped"
+                ));
+                continue;
+            }
+            if !matches!(
+                compression,
+                zip::CompressionMethod::Stored | zip::CompressionMethod::Deflated
+            ) {
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "class entry '{entry_name}' uses unsupported compression {compression:?}; content inspection skipped"
+                ));
+                continue;
+            }
+            let suspicious_ratio = if declared_size == 0 {
+                false
+            } else if compressed_size == 0 {
+                true
+            } else {
+                declared_size > compressed_size.saturating_mul(MAX_ENTRY_COMPRESSION_RATIO)
+            };
+            if suspicious_ratio {
+                audit.truncated = true;
+                audit.notes.push(format!(
+                    "class entry '{entry_name}' skipped: declared compression ratio ({declared_size} uncompressed bytes from {compressed_size} compressed bytes) exceeds limit {MAX_ENTRY_COMPRESSION_RATIO}:1"
+                ));
+                continue;
+            }
             let cap = budget.min(MAX_ENTRY_UNCOMPRESSED_BYTES);
             if declared_size > cap {
                 audit.truncated = true;
@@ -381,6 +477,16 @@ fn audit_archive<R: Read + Seek>(
                 ));
                 continue;
             }
+            let mut entry = match archive.by_index(i) {
+                Ok(e) => e,
+                Err(e) => {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "class entry '{entry_name}' could not be opened: {e}"
+                    ));
+                    continue;
+                }
+            };
             let mut data: Vec<u8> = Vec::with_capacity(declared_size.min(1024 * 1024) as usize);
             let read_result = entry
                 .by_ref()
@@ -389,6 +495,7 @@ fn audit_archive<R: Read + Seek>(
             match read_result {
                 Ok(_) => {}
                 Err(e) => {
+                    audit.incomplete = true;
                     audit
                         .notes
                         .push(format!("class entry '{entry_name}' could not be read: {e}"));
@@ -397,9 +504,12 @@ fn audit_archive<R: Read + Seek>(
             }
             if data.len() as u64 > cap {
                 audit.truncated = true;
+                audit.incomplete = true;
                 audit.notes.push(format!(
-                    "class entry '{entry_name}' exceeds remaining inspection budget {cap} bytes"
+                    "class entry '{entry_name}' exceeds remaining inspection budget {cap} bytes; remaining budget exhausted"
                 ));
+                // A lying declared size must not allow repeated decompression work: stop further reads.
+                budget = 0;
                 continue;
             }
             budget = budget.saturating_sub(data.len() as u64);
@@ -423,6 +533,7 @@ fn audit_archive<R: Read + Seek>(
 
     if audit.debug_classes > 0 {
         debug_class_names.sort();
+        debug_class_names.dedup();
         let shown = debug_class_names
             .iter()
             .take(MAX_EVIDENCE_CLASS_NAMES)
@@ -464,6 +575,7 @@ fn audit_archive<R: Read + Seek>(
             .then_with(|| a.rule_id.cmp(&b.rule_id))
             .then_with(|| a.id.cmp(&b.id))
     });
+    entry_findings.dedup_by(|a, b| a.id == b.id && a.path == b.path && a.rule_id == b.rule_id);
     audit.findings.extend(entry_findings);
     audit.findings.sort_by(|a, b| {
         a.path
@@ -474,11 +586,28 @@ fn audit_archive<R: Read + Seek>(
     audit
 }
 
-/// Audit a `.jar`/`.war` file on disk. Returns an error only when the archive
-/// itself cannot be opened as a ZIP archive; entry-level problems are recorded
-/// in `JarAudit.notes`.
+fn check_archive_size(len: u64) -> Result<(), String> {
+    if len == 0 {
+        return Err("archive file is empty (not a readable zip/jar archive)".into());
+    }
+    if len > MAX_ARCHIVE_BYTES {
+        return Err(format!(
+            "archive file size {len} bytes exceeds limit {MAX_ARCHIVE_BYTES} bytes"
+        ));
+    }
+    Ok(())
+}
+
+/// Audit a `.jar`/`.war` file on disk. Returns an error when the archive
+/// itself is empty, over the archive size limit, or cannot be opened as a ZIP
+/// archive; entry-level problems are recorded in `JarAudit.notes`.
 pub fn scan_jar_file(jar_rel: &str, jar_abs: &Path, policy: &Policy) -> Result<JarAudit, String> {
     let file = File::open(jar_abs).map_err(|e| format!("open archive: {e}"))?;
+    let metadata = file.metadata().map_err(|e| format!("stat archive: {e}"))?;
+    if !metadata.is_file() {
+        return Err("archive path is not a regular file".into());
+    }
+    check_archive_size(metadata.len())?;
     let mut archive =
         ZipArchive::new(file).map_err(|e| format!("not a readable zip/jar archive: {e}"))?;
     Ok(audit_archive(jar_rel, &mut archive, policy))
@@ -487,7 +616,10 @@ pub fn scan_jar_file(jar_rel: &str, jar_abs: &Path, policy: &Policy) -> Result<J
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
     use std::io::{Cursor, Write};
+    use std::path::PathBuf;
+    use std::time::{SystemTime, UNIX_EPOCH};
     use zip::write::SimpleFileOptions;
     use zip::ZipWriter;
 
@@ -508,18 +640,95 @@ mod tests {
     }
 
     fn build_zip(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        let with_methods: Vec<(&str, &[u8], zip::CompressionMethod)> = entries
+            .iter()
+            .map(|(name, data)| (*name, *data, zip::CompressionMethod::Stored))
+            .collect();
+        build_zip_with(&with_methods)
+    }
+
+    fn build_zip_with(entries: &[(&str, &[u8], zip::CompressionMethod)]) -> Vec<u8> {
         let mut cursor = Cursor::new(Vec::new());
         {
             let mut writer = ZipWriter::new(&mut cursor);
-            let options =
-                SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
-            for (name, data) in entries {
+            for (name, data, method) in entries {
+                let options = SimpleFileOptions::default().compression_method(*method);
                 writer.start_file(*name, options).unwrap();
                 writer.write_all(data).unwrap();
             }
             writer.finish().unwrap();
         }
         cursor.into_inner()
+    }
+
+    fn temp_dir(tag: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let dir = std::env::temp_dir().join(format!(
+            "nrea-jar-unit-{tag}-{}-{nanos}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// Sets the ZIP "encrypted" general-purpose flag bit on the local and
+    /// central headers of a single-entry archive (no encryption feature is
+    /// needed to construct the hostile metadata).
+    fn patch_encrypted_flag(mut bytes: Vec<u8>) -> Vec<u8> {
+        let mut patched_local = false;
+        let mut i = 0usize;
+        while i + 10 <= bytes.len() {
+            if bytes[i..i + 4] == [0x50, 0x4b, 0x03, 0x04] && !patched_local {
+                bytes[i + 6] |= 1;
+                patched_local = true;
+            } else if bytes[i..i + 4] == [0x50, 0x4b, 0x01, 0x02] {
+                bytes[i + 8] |= 1;
+            }
+            i += 1;
+        }
+        assert!(patched_local, "local header not found");
+        bytes
+    }
+
+    /// Patches the compression method in local and central headers.
+    fn patch_compression_method(mut bytes: Vec<u8>, method: u16) -> Vec<u8> {
+        let mut patched_local = false;
+        let mut i = 0usize;
+        while i + 12 <= bytes.len() {
+            if bytes[i..i + 4] == [0x50, 0x4b, 0x03, 0x04] && !patched_local {
+                bytes[i + 8..i + 10].copy_from_slice(&method.to_le_bytes());
+                patched_local = true;
+            } else if bytes[i..i + 4] == [0x50, 0x4b, 0x01, 0x02] {
+                bytes[i + 10..i + 12].copy_from_slice(&method.to_le_bytes());
+            }
+            i += 1;
+        }
+        assert!(patched_local, "local header not found");
+        bytes
+    }
+
+    fn rename_entry_bytes(bytes: &[u8], from: &[u8], to: &[u8]) -> Vec<u8> {
+        assert_eq!(from.len(), to.len());
+        let mut out = bytes.to_vec();
+        let mut replaced = 0usize;
+        let mut i = 0usize;
+        while i + from.len() <= out.len() {
+            if &out[i..i + from.len()] == from {
+                out[i..i + from.len()].copy_from_slice(to);
+                replaced += 1;
+                i += from.len();
+            } else {
+                i += 1;
+            }
+        }
+        assert!(
+            replaced >= 2,
+            "expected local and central name occurrences, got {replaced}"
+        );
+        out
     }
 
     #[test]
@@ -649,6 +858,305 @@ mod tests {
             "docs/dev-notes.md",
         ] {
             assert!(!is_java_dev_config(no), "unexpected dev config: {no}");
+        }
+    }
+
+    #[test]
+    fn archive_size_guard_rejects_empty_and_oversized_files() {
+        assert!(check_archive_size(0).is_err());
+        assert!(check_archive_size(1).is_ok());
+        assert!(check_archive_size(MAX_ARCHIVE_BYTES).is_ok());
+        let err = check_archive_size(MAX_ARCHIVE_BYTES + 1).unwrap_err();
+        assert!(err.contains("exceeds limit"), "{err}");
+    }
+
+    #[test]
+    fn scan_jar_file_rejects_corrupt_truncated_empty_and_oversized_archives() {
+        let policy = Policy::default();
+
+        let dir = temp_dir("corrupt");
+        let corrupt = dir.join("corrupt.jar");
+        fs::write(&corrupt, b"this is not a zip archive at all").unwrap();
+        let err = scan_jar_file("corrupt.jar", &corrupt, &policy).unwrap_err();
+        assert!(err.contains("not a readable zip/jar archive"), "{err}");
+        let _ = fs::remove_dir_all(&dir);
+
+        let dir = temp_dir("empty");
+        let empty = dir.join("empty.jar");
+        fs::write(&empty, b"").unwrap();
+        let err = scan_jar_file("empty.jar", &empty, &policy).unwrap_err();
+        assert!(err.contains("empty"), "{err}");
+        let _ = fs::remove_dir_all(&dir);
+
+        let dir = temp_dir("truncated");
+        let truncated = dir.join("truncated.war");
+        let stripped = minimal_class(&["demo/Main", "Code"]);
+        let bytes = build_zip(&[("demo/Main.class", &stripped)]);
+        fs::write(&truncated, &bytes[..bytes.len() / 2]).unwrap();
+        let err = scan_jar_file("truncated.war", &truncated, &policy).unwrap_err();
+        assert!(err.contains("not a readable zip/jar archive"), "{err}");
+        let _ = fs::remove_dir_all(&dir);
+
+        let dir = temp_dir("oversized");
+        let oversized = dir.join("huge.jar");
+        let file = File::create(&oversized).unwrap();
+        file.set_len(MAX_ARCHIVE_BYTES + 1).unwrap();
+        drop(file);
+        let err = scan_jar_file("huge.jar", &oversized, &policy).unwrap_err();
+        assert!(err.contains("exceeds limit"), "{err}");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn decompression_bomb_class_entry_is_skipped_without_reading() {
+        let policy = Policy::default();
+        let mut bomb = minimal_class(&["demo/Main", "SourceFile", "LineNumberTable"]);
+        bomb.resize(1024 * 1024, 0);
+        let bytes = build_zip_with(&[("demo/Bomb.class", &bomb, zip::CompressionMethod::Deflated)]);
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        let audit = audit_archive("bomb.jar", &mut archive, &policy);
+
+        assert!(audit.truncated);
+        assert_eq!(audit.class_files, 1);
+        assert_eq!(audit.inspected_entries, 0);
+        assert_eq!(audit.debug_classes, 0);
+        assert!(audit.findings.is_empty());
+        assert!(
+            audit.notes.iter().any(|n| n.contains("compression ratio")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn oversized_class_entry_is_skipped_without_reading() {
+        let policy = Policy::default();
+        let oversized = vec![0u8; (MAX_ENTRY_UNCOMPRESSED_BYTES + 1) as usize];
+        let bytes = build_zip_with(&[(
+            "demo/Huge.class",
+            &oversized,
+            zip::CompressionMethod::Stored,
+        )]);
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        let audit = audit_archive("huge.jar", &mut archive, &policy);
+
+        assert!(audit.truncated);
+        assert_eq!(audit.class_files, 1);
+        assert_eq!(audit.inspected_entries, 0);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("exceeds remaining inspection budget")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn entry_count_cap_marks_archive_truncated() {
+        let policy = Policy::default();
+        let mut cursor = Cursor::new(Vec::new());
+        {
+            let mut writer = ZipWriter::new(&mut cursor);
+            let options =
+                SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+            for i in 0..MAX_JAR_ENTRIES + 1 {
+                writer.start_file(format!("f{i}.txt"), options).unwrap();
+            }
+            writer.finish().unwrap();
+        }
+        let bytes = cursor.into_inner();
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        let audit = audit_archive("many.jar", &mut archive, &policy);
+
+        assert!(audit.truncated);
+        assert_eq!(audit.entries, MAX_JAR_ENTRIES);
+        assert!(
+            audit.notes.iter().any(|n| n.contains("inspection capped")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn encrypted_class_entry_is_noted_and_not_read() {
+        let policy = Policy::default();
+        let debug = minimal_class(&["demo/Main", "SourceFile", "LineNumberTable"]);
+        let bytes = patch_encrypted_flag(build_zip(&[("demo/Main.class", &debug)]));
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        let audit = audit_archive("encrypted.jar", &mut archive, &policy);
+
+        assert!(audit.incomplete);
+        assert_eq!(audit.class_files, 1);
+        assert_eq!(audit.inspected_entries, 0);
+        assert_eq!(audit.debug_classes, 0);
+        assert!(audit.findings.is_empty());
+        assert!(
+            audit.notes.iter().any(|n| n.contains("encrypted")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn unsupported_compression_class_entry_is_noted_and_not_read() {
+        let policy = Policy::default();
+        let debug = minimal_class(&["demo/Main", "SourceFile"]);
+        let bytes = patch_compression_method(build_zip(&[("demo/Main.class", &debug)]), 99);
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        let audit = audit_archive("weird.jar", &mut archive, &policy);
+
+        assert!(audit.incomplete);
+        assert_eq!(audit.class_files, 1);
+        assert_eq!(audit.inspected_entries, 0);
+        assert_eq!(audit.debug_classes, 0);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("unsupported compression")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn duplicate_entry_names_are_noted_and_findings_are_deduplicated() {
+        let policy = Policy::default();
+        let bytes = rename_entry_bytes(
+            &build_zip(&[("x.java", b"class X {}\n"), ("y.java", b"class Y {}\n")]),
+            b"y.java",
+            b"x.java",
+        );
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        let audit = audit_archive("dup.jar", &mut archive, &policy);
+
+        assert!(audit.incomplete);
+        assert_eq!(audit.entries, 1);
+        let source_findings: Vec<&Finding> = audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-JAR-001")
+            .collect();
+        assert_eq!(source_findings.len(), 1, "findings: {:?}", audit.findings);
+        assert_eq!(source_findings[0].path, "dup.jar!x.java");
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("duplicate entry names")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn sanitized_name_collisions_are_noted_and_findings_are_deduplicated() {
+        let policy = Policy::default();
+        let bytes = build_zip(&[
+            ("source\\Evil.java", b"class Evil {}\n"),
+            ("source/Evil.java", b"class Evil {}\n"),
+        ]);
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        let audit = audit_archive("collide.jar", &mut archive, &policy);
+
+        assert!(audit.incomplete);
+        assert_eq!(audit.entries, 2);
+        let source_findings: Vec<&Finding> = audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-JAR-001")
+            .collect();
+        assert_eq!(source_findings.len(), 1, "findings: {:?}", audit.findings);
+        assert_eq!(source_findings[0].path, "collide.jar!source/Evil.java");
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("collides") || n.contains("duplicates")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn nested_archive_entries_are_not_recursed() {
+        let policy = Policy::default();
+        let debug = minimal_class(&["demo/Main", "SourceFile"]);
+        let inner = build_zip(&[
+            ("demo/Main.class", &debug),
+            ("source/demo/Main.java", b"class Main {}\n"),
+        ]);
+        let outer = build_zip(&[("BOOT-INF/lib/dependency.jar", &inner)]);
+        let mut archive = ZipArchive::new(Cursor::new(outer)).unwrap();
+        let audit = audit_archive("fat.jar", &mut archive, &policy);
+
+        assert_eq!(audit.entries, 1);
+        assert_eq!(audit.class_files, 0);
+        assert_eq!(audit.debug_classes, 0);
+        assert!(audit.findings.is_empty());
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete);
+    }
+
+    #[test]
+    fn hostile_entry_names_are_sanitized_in_findings() {
+        let policy = Policy::default();
+        let bytes = build_zip(&[("..\\..\\source\\Evil.java", b"class Evil {}\n")]);
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+        let audit = audit_archive("evil.jar", &mut archive, &policy);
+
+        assert_eq!(audit.findings.len(), 1, "findings: {:?}", audit.findings);
+        let finding = &audit.findings[0];
+        assert_eq!(finding.rule_id, "NREA-JAR-001");
+        assert_eq!(finding.path, "evil.jar!source/Evil.java");
+        assert!(!finding.path.contains(".."));
+        assert!(!finding.path.contains('\\'));
+        assert!(!finding.path.starts_with('/'));
+
+        assert_eq!(sanitize_entry_name("../../etc/passwd"), "etc/passwd");
+        assert_eq!(
+            sanitize_entry_name("C:\\Windows\\win.ini"),
+            "Windows/win.ini"
+        );
+        assert_eq!(sanitize_entry_name("a/./b/../c.java"), "a/b/c.java");
+        assert_eq!(sanitize_entry_name("a\u{0}b\u{1f}c\u{7f}.txt"), "abc.txt");
+        assert_eq!(sanitize_entry_name("x/a:b/c:d.txt"), "x/ab/cd.txt");
+        let long = "x".repeat(1000);
+        assert_eq!(sanitize_entry_name(&long).chars().count(), 512);
+    }
+
+    #[test]
+    fn class_debug_attributes_never_panic_on_mutated_inputs() {
+        let valid = minimal_class(&[
+            "demo/Main",
+            "SourceFile",
+            "LineNumberTable",
+            "LocalVariableTable",
+            "Code",
+        ]);
+        for end in 0..=valid.len() {
+            let _ = class_debug_attributes(&valid[..end]);
+        }
+        let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+        for round in 0..300usize {
+            let mut next = || {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                (state >> 33) as u8
+            };
+            let len = (round * 37) % 512;
+            let mut data: Vec<u8> = (0..len).map(|_| next()).collect();
+            if round % 2 == 0 && data.len() >= 10 {
+                data[..4].copy_from_slice(&[0xCA, 0xFE, 0xBA, 0xBE]);
+            }
+            if round % 3 == 0 && data.len() >= 10 {
+                data[8] = 0xFF;
+                data[9] = 0xFF;
+            }
+            let _ = class_debug_attributes(&data);
         }
     }
 }

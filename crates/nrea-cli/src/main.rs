@@ -1,8 +1,8 @@
 use clap::{Parser, Subcommand};
 use nrea_assets::{
-    build_asset_manifest, canonical_asset_manifest_bytes, sign_asset_manifest,
-    verify_asset_manifest, write_asset_manifest_to, write_asset_signature_to, ASSET_MANIFEST_FILE,
-    ASSET_SIGNATURE_FILE,
+    build_asset_manifest, canonical_asset_manifest_bytes, decrypt_file, encrypt_file,
+    generate_asset_key, load_asset_key, save_asset_key, sign_asset_manifest, verify_asset_manifest,
+    write_asset_manifest_to, write_asset_signature_to, ASSET_MANIFEST_FILE, ASSET_SIGNATURE_FILE,
 };
 use nrea_benchmark::{
     ai_benchmark, ai_scan, benchmark_artifact, compare_directories, split_command,
@@ -278,6 +278,40 @@ enum AssetsCommands {
         require_signature: bool,
         #[arg(long)]
         json: Option<PathBuf>,
+    },
+    /// Generate a random AES-256-GCM key for encrypting private assets at rest
+    Keygen {
+        /// Output path for the asset encryption key JSON (must not exist; use a .key suffix)
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Encrypt a private asset at rest with AES-256-GCM (never overwrites output)
+    Encrypt {
+        /// Input asset file to encrypt
+        input: PathBuf,
+        /// Output encrypted asset envelope JSON (must not exist)
+        #[arg(long)]
+        output: PathBuf,
+        /// Asset encryption key JSON (from `nrea assets keygen`; keep secret)
+        #[arg(long)]
+        key_file: PathBuf,
+        /// Optional associated data (UTF-8) authenticated with the ciphertext
+        #[arg(long)]
+        aad: Option<String>,
+    },
+    /// Decrypt an asset encrypted by `nrea assets encrypt` (never overwrites output)
+    Decrypt {
+        /// Input encrypted asset envelope JSON
+        input: PathBuf,
+        /// Output decrypted asset file (must not exist)
+        #[arg(long)]
+        output: PathBuf,
+        /// Asset encryption key JSON (from `nrea assets keygen`; keep secret)
+        #[arg(long)]
+        key_file: PathBuf,
+        /// Associated data (UTF-8) that must match the value used at encryption
+        #[arg(long)]
+        aad: Option<String>,
     },
 }
 
@@ -790,6 +824,77 @@ fn cmd_assets_verify(
         eprintln!("  {i}");
     }
     Ok(if report.valid { EXIT_OK } else { EXIT_GATE })
+}
+
+fn cmd_assets_keygen(out: &Path) -> Result<u8, String> {
+    let key = generate_asset_key();
+    save_asset_key(out, &key)?;
+    println!(
+        "wrote asset encryption key {} (KEEP SECRET, never commit or ship; AES-256-GCM)",
+        out.display()
+    );
+    println!(
+        "Keep it server-side or offline with a .key suffix (covered by .gitignore), rotate on exposure, and never ship it in release artifacts."
+    );
+    Ok(EXIT_OK)
+}
+
+fn cmd_assets_encrypt(
+    input: &Path,
+    output: &Path,
+    key_file: &Path,
+    aad: &Option<String>,
+) -> Result<u8, String> {
+    let key = load_asset_key(key_file)?;
+    let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
+    let outcome = encrypt_file(input, output, &key, aad_bytes)?;
+    println!(
+        "encrypted '{}' -> '{}': algorithm {}, plaintext {} bytes, envelope {} bytes, nonce {}, aad_sha256 {}, plaintext_sha256 {}",
+        path_label(input),
+        path_label(output),
+        outcome.algorithm,
+        outcome.plaintext_bytes,
+        outcome.envelope_bytes,
+        outcome.nonce,
+        outcome.aad_sha256,
+        outcome.plaintext_sha256
+    );
+    println!(
+        "note: encryption at rest only; a client that can decrypt the asset can still be observed at runtime."
+    );
+    Ok(EXIT_OK)
+}
+
+fn cmd_assets_decrypt(
+    input: &Path,
+    output: &Path,
+    key_file: &Path,
+    aad: &Option<String>,
+) -> Result<u8, String> {
+    let key = load_asset_key(key_file)?;
+    let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
+    match decrypt_file(input, output, &key, aad_bytes) {
+        Ok(outcome) => {
+            println!(
+                "decrypted '{}' -> '{}': algorithm {}, plaintext {} bytes, plaintext_sha256 {}, aad_sha256 {}",
+                path_label(input),
+                path_label(output),
+                outcome.algorithm,
+                outcome.plaintext_bytes,
+                outcome.plaintext_sha256,
+                outcome.aad_sha256
+            );
+            Ok(EXIT_OK)
+        }
+        Err(e)
+            if e.starts_with("authentication failed")
+                || e.starts_with("invalid encrypted asset") =>
+        {
+            eprintln!("nrea: error: {e}");
+            Ok(EXIT_GATE)
+        }
+        Err(e) => Err(e),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1544,6 +1649,19 @@ fn run(cli: Cli) -> Result<u8, String> {
                 require_signature,
                 json,
             } => cmd_assets_verify(&dir, &public_key, require_signature, &json),
+            AssetsCommands::Keygen { out } => cmd_assets_keygen(&out),
+            AssetsCommands::Encrypt {
+                input,
+                output,
+                key_file,
+                aad,
+            } => cmd_assets_encrypt(&input, &output, &key_file, &aad),
+            AssetsCommands::Decrypt {
+                input,
+                output,
+                key_file,
+                aad,
+            } => cmd_assets_decrypt(&input, &output, &key_file, &aad),
         },
         Commands::Attest {
             dir,

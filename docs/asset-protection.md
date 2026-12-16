@@ -15,6 +15,10 @@ The workflow is:
    --sign-key`).
 4. Verify asset hashes, coverage, and signature against a trusted key
    (`nrea assets verify --public-key`).
+5. For `private` assets stored in backups, object stores, or private artifact
+   storage, optionally encrypt them at rest with AES-256-GCM (`nrea assets
+   keygen`, `nrea assets encrypt`, `nrea assets decrypt`). Encryption at rest
+   protects storage, not a client that legitimately decrypts the asset.
 
 ## Classification and distribution model
 
@@ -192,7 +196,8 @@ client, decrypted memory, rendered output, and patched clients are all
 observable by a determined analyst. Client-side encryption is at most an
 obfuscation/effort layer, not a secrecy boundary. Treat any asset delivered to
 a client as copyable; use server-side authorization and keep the most valuable
-authoritative data and logic on the server.
+authoritative data and logic on the server. NREA does not implement DRM,
+license enforcement, or a client-side decryption runtime.
 
 ### Signed metadata vs. secrecy
 
@@ -203,6 +208,165 @@ integrity and who signed it, but it can also reveal file names and structure.
 If asset names or sizes are themselves sensitive, keep the manifest private or
 publish only the minimum metadata needed by the verifier. Never put secrets,
 tokens, private keys, or personal paths in the manifest.
+
+## Encryption at rest for private assets
+
+`nrea assets` can encrypt individual private assets at rest with authenticated
+encryption, and decrypt them back byte-identically when an operator or a
+trusted server-side process holds the key. This is a storage-confidentiality
+tool for backups, private object stores, and private artifact repositories. It
+is not DRM and it does not hide an asset from a client that is allowed to
+decrypt and use it.
+
+### Cryptographic primitive
+
+- **Algorithm:** AES-256-GCM (authenticated encryption with associated data).
+- **Implementation:** RustCrypto `aes-gcm` crate `0.11.1` (crate license
+  `Apache-2.0 OR MIT`), added directly to `crates/nrea-assets/Cargo.toml`. No
+  custom cryptography is implemented by NREA.
+- **Key:** 32 random bytes (256 bits) generated from the operating system
+  CSPRNG through the crate's `getrandom` path.
+- **Nonce:** a fresh random 96-bit (12-byte) nonce is generated for every
+  `encrypt` call and stored in the envelope. Never reuse a key/nonce pair;
+  GCM nonce reuse is catastrophic, so do not hand-edit envelopes or reuse a
+  key for an externally chosen nonce. With random 96-bit nonces, NIST SP
+  800-38D bounds a key to at most 2^32 messages; rotate keys well before that.
+- **Tag:** 128-bit GCM authentication tag, appended to the ciphertext inside
+  the hex-encoded `ciphertext` field. Decryption verifies the tag before any
+  plaintext is written; a wrong key, wrong AAD, or modified nonce/ciphertext/
+  tag fails closed.
+- **Associated data (AAD):** optional UTF-8 string supplied with `--aad` on
+  both encrypt and decrypt (for example an asset path and version). AAD is
+  authenticated but not encrypted; it must match exactly at decryption.
+
+### Commands
+
+```sh
+# 1. Generate a throwaway or per-environment asset encryption key (once).
+#    Use a .key suffix: .gitignore already ignores *.key.
+nrea assets keygen --out /secure/path/asset-encryption.key
+
+# 2. Encrypt a private asset at rest (never overwrites an existing output).
+nrea assets encrypt ./private-storage/assets/private-design.dat \
+  --output ./private-storage/assets/private-design.dat.enc \
+  --key-file /secure/path/asset-encryption.key \
+  --aad "assets/private-design.dat:v1"
+
+# 3. Decrypt to a new path (never overwrites an existing output).
+nrea assets decrypt ./private-storage/assets/private-design.dat.enc \
+  --output /secure/tmp/private-design.dat \
+  --key-file /secure/path/asset-encryption.key \
+  --aad "assets/private-design.dat:v1"
+```
+
+`--aad` is optional; if omitted, the associated data is empty. Encrypt and
+decrypt must use the same AAD.
+
+- **Exit codes:** `0` success; `1` authentication or envelope-format failure
+  (wrong key, wrong AAD, tampered ciphertext/nonce/tag, malformed or
+  unsupported envelope); `2` usage or IO error (missing input/key, malformed
+  key file, existing output path, same input and output, size limit).
+- **No overwrite:** `keygen`, `encrypt`, and `decrypt` refuse to overwrite an
+  existing output path. Output files are created exclusively; decrypted output
+  and key files are created with `0600` permissions on Unix. Failed decrypts
+  do not create an output file.
+- **Bounded whole-file mode:** input plaintext is capped at 256 MiB
+  (`MAX_ASSET_ENCRYPT_BYTES`) with a clear error. The file is read into
+  memory, encrypted/decrypted in one shot, and written; there is no streaming
+  AEAD. Because the envelope is JSON with hex ciphertext, both the plaintext
+  and the roughly 2x-larger envelope are held in memory. Split or pre-compress
+  larger assets, or use a dedicated streaming encryption tool.
+- **Input checks:** inputs must be regular files; symlinks/reparse points and
+  directories are rejected. Keys are never printed to stdout or stderr.
+
+### Encrypted asset envelope format
+
+Encrypting writes a versioned JSON envelope (`schema_version` `1.0`):
+
+```json
+{
+  "magic": "nrea-asset-encrypted",
+  "schema_version": "1.0",
+  "algorithm": "aes-256-gcm",
+  "nonce": "<24 lowercase hex chars = 12-byte GCM nonce>",
+  "aad_sha256": "<64 lowercase hex chars = SHA-256 of the AAD bytes>",
+  "ciphertext": "<hex of ciphertext || 16-byte GCM tag>"
+}
+```
+
+- `magic` must be `nrea-asset-encrypted`, `algorithm` must be `aes-256-gcm`,
+  and `schema_version` must be `1.0`; anything else is rejected as an invalid
+  encrypted asset.
+- `aad_sha256` records the SHA-256 of the AAD for diagnostics; a mismatch is
+  reported as an authentication failure before GCM verification. Security
+  comes from the GCM tag over the ciphertext and AAD, not from this field.
+- The envelope contains no key material. It does reveal ciphertext length
+  (approximately the plaintext length) and the nonce; treat it as private
+  metadata if asset sizes are sensitive.
+- The envelope is deterministic-input-in / random-nonce-out: encrypting the
+  same plaintext twice produces different nonces and ciphertexts.
+
+### Key file format and handling
+
+`nrea assets keygen --out <file>` writes a JSON key file (never printed,
+never overwritten):
+
+```json
+{
+  "schema_version": "1.0",
+  "algorithm": "aes-256-gcm",
+  "key": "<64 lowercase hex chars = 32 random bytes>",
+  "warning": "Symmetric asset encryption key (AES-256-GCM). Keep it secret, keep it server-side or offline, and never commit or ship it."
+}
+```
+
+Key custody guidance:
+
+- **Keep the key server-side or offline**, in a secret manager or encrypted
+  key store that is separate from the encrypted assets. The key is symmetric:
+  anyone who has it can decrypt every asset encrypted under it.
+- **Never commit, log, or ship the key.** Name key files with a `.key` suffix
+  (for example `asset-encryption.key`), which is already covered by the
+  repository's `.gitignore` pattern `*.key`. Also keep them outside release
+  artifacts and public repositories; run `git check-ignore -v <path>` before
+  relying on ignore rules. The JSON key format is not encrypted at rest by
+  NREA itself; rely on file permissions (`0600` on Unix) plus full-disk or
+  secret-manager encryption.
+- **Do not reuse one key across trust boundaries.** Use separate keys per
+  environment or customer where possible, and never reuse a key as a signing
+  key or vice versa.
+- **Rotate on exposure or suspected exposure.** Generate a new key, decrypt
+  and re-encrypt affected assets under the new key, then retire the old key.
+  NREA does not automate rotation, key derivation, password-based encryption,
+  or revocation; those are operator processes. There is no key ID embedded in
+  the envelope, so track which key encrypted which asset yourself.
+- **Keep the manifest separate.** Encrypting an asset changes its bytes, so
+  rebuild `nrea assets manifest` after encrypting if the encrypted envelope is
+  part of the artifact tree, and never put key material or key file paths in
+  the manifest.
+
+### Honest limitations of encryption at rest
+
+- **Decryption on an untrusted client exposes plaintext.** If a client can
+  decrypt the asset to use it, the key, the plaintext in memory, and the
+  rendered output are observable by a determined analyst. Encryption at rest
+  is not DRM, not license enforcement, and not a client-secrecy boundary.
+- **Combine with authenticated delivery and private storage.** Use server-side
+  authorization, short-lived signed URLs, TLS, access-controlled buckets, and
+  signed asset manifests. Keep the most valuable authoritative data and logic
+  on the server.
+- **No protection from an attacker who has the key.** Anyone holding the key
+  file can decrypt the assets. Key custody is the security boundary.
+- **No key rotation, key IDs, revocation, or password-based keys.** The tool
+  uses raw 32-byte keys only; deriving keys from passwords or managing key
+  history is out of scope.
+- **Whole-file, bounded, non-streaming.** Files above 256 MiB are rejected;
+  memory use is proportional to the plaintext plus the hex JSON envelope.
+- **Metadata is not encrypted.** The envelope reveals nonce, AAD digest,
+  ciphertext length, algorithm, and schema version.
+- **NREA does not implement DRM.** Do not describe encrypted assets as
+  unextractable or use this feature as a substitute for server-side access
+  control.
 
 ## Limitations
 
@@ -286,3 +450,46 @@ with integrity-only notes when unsigned, and succeeds with
 `signature_trusted: true` when verified with the throwaway public key. Tampering,
 missing files, unexpected files, wrong keys, malformed keys, and missing
 required signatures fail with exit code 1.
+
+### Encryption-at-rest demo
+
+The encrypted evidence file
+`benchmarks/raw/asset-demo/encrypted-private-design.dat.enc` was produced from
+`fixtures/asset-demo/assets/private-design.dat` with a throwaway key generated
+in a temporary directory outside the repository and deleted after the run (the
+key is never committed). Metadata-only evidence is in
+`benchmarks/raw/asset-demo/encryption-demo.json` (algorithm, sizes, hashes,
+nonce, and AAD digest; no key material).
+
+```sh
+# Throwaway key outside the repository (deleted afterwards)
+nrea assets keygen --out <temp>/asset-encryption.key
+
+# Encrypt the private fixture asset into raw evidence
+nrea assets encrypt fixtures/asset-demo/assets/private-design.dat \
+  --output benchmarks/raw/asset-demo/encrypted-private-design.dat.enc \
+  --key-file <temp>/asset-encryption.key
+
+# Decrypt to a temporary path and compare with the original
+nrea assets decrypt benchmarks/raw/asset-demo/encrypted-private-design.dat.enc \
+  --output <temp>/decrypted-private-design.dat \
+  --key-file <temp>/asset-encryption.key
+```
+
+Measured output (MEASURED on Windows, release build, 2026-12-16):
+
+```text
+wrote asset encryption key <temp>\asset-encryption.key (KEEP SECRET, never commit or ship; AES-256-GCM)
+Keep it server-side or offline with a .key suffix (covered by .gitignore), rotate on exposure, and never ship it in release artifacts.
+encrypted 'private-design.dat' -> 'encrypted-private-design.dat.enc': algorithm aes-256-gcm, plaintext 245 bytes, envelope 760 bytes, nonce f119cd7e9435a7399472d723, aad_sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, plaintext_sha256 9f9edd3cefc685dfcd73cb5ed4a3c749699fecedf81a8155f11bd72c9ad5dcda
+note: encryption at rest only; a client that can decrypt the asset can still be observed at runtime.
+decrypted 'encrypted-private-design.dat.enc' -> 'decrypted-private-design.dat': algorithm aes-256-gcm, plaintext 245 bytes, plaintext_sha256 9f9edd3cefc685dfcd73cb5ed4a3c749699fecedf81a8155f11bd72c9ad5dcda, aad_sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+```
+
+All three commands returned exit code 0. The decrypted file is byte-identical
+to the original (`plaintext_sha256` and `decrypted_sha256` both
+`9f9edd3cefc685dfcd73cb5ed4a3c749699fecedf81a8155f11bd72c9ad5dcda`, 245
+bytes). The encrypted envelope is 760 bytes with SHA-256
+`7bfb0c7967ac41162474ed4076df748ca98e9302af0070cd2037cfda56b3c1bf`; the
+envelope contains only the hex ciphertext plus metadata and does not contain
+the plaintext or the key.

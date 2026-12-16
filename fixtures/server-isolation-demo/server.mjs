@@ -160,10 +160,13 @@ function createLicenseAuthority({ keyFile } = {}) {
       claims.v !== 1 ||
       typeof claims.sub !== "string" ||
       claims.sub.length === 0 ||
+      claims.sub.length > 128 ||
+      /[\x00-\x1f\x7f]/.test(claims.sub) ||
       typeof claims.tier !== "string" ||
       !TIERS.includes(claims.tier) ||
       !Number.isInteger(claims.seats) ||
       claims.seats < 1 ||
+      claims.seats > 100000 ||
       !Number.isInteger(claims.iat) ||
       !Number.isInteger(claims.exp) ||
       claims.exp - claims.iat > 86400 ||

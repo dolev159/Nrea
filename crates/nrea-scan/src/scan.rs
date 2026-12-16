@@ -144,6 +144,7 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
     let mut jar_entries = 0usize;
     let mut jar_class_files = 0usize;
     let mut jar_truncated = false;
+    let mut jar_incomplete = false;
 
     for file in &walked.files {
         let rel = &file.rel;
@@ -406,13 +407,14 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
         // Java archive auditing (read-only, bounded). JAR/WAR files are binary
         // assets, so they are not treated as text or source files; findings are
         // emitted for exposed entries and class debug attributes inside them.
-        if crate::jar::is_java_archive(rel) && file.size > 0 {
+        if crate::jar::is_java_archive(rel) {
             match crate::jar::scan_jar_file(rel, &file.abs, policy) {
                 Ok(audit) => {
                     jars_scanned += 1;
                     jar_entries += audit.entries;
                     jar_class_files += audit.class_files;
                     jar_truncated = jar_truncated || audit.truncated;
+                    jar_incomplete = jar_incomplete || audit.incomplete;
                     for note in audit.notes {
                         notes.push(format!("Java archive '{rel}': {note}"));
                     }
@@ -515,10 +517,12 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
         "Keep secrets and authoritative business decisions on a server you control.".into(),
         "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.".into(),
         format!(
-            "Java archive (.jar/.war) auditing is read-only and bounded (max {} entries, {} MiB per entry, {} MiB total inspected). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+            "Java archive (.jar/.war) auditing is read-only and bounded (max {} MiB archive file, {} entries, {} MiB per entry, {} MiB total inspected, max {}:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+            crate::jar::MAX_ARCHIVE_BYTES / (1024 * 1024),
             crate::jar::MAX_JAR_ENTRIES,
             crate::jar::MAX_ENTRY_UNCOMPRESSED_BYTES / (1024 * 1024),
-            crate::jar::MAX_TOTAL_INSPECTED_BYTES / (1024 * 1024)
+            crate::jar::MAX_TOTAL_INSPECTED_BYTES / (1024 * 1024),
+            crate::jar::MAX_ENTRY_COMPRESSION_RATIO
         ),
     ];
     if walked.truncated {
@@ -530,11 +534,30 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
     }
     if jar_truncated {
         limitations.push(
-            "Java archive inspection hit entry or byte bounds; archive findings may be incomplete."
+            "Java archive inspection hit entry, byte, or compression-ratio bounds; archive findings may be incomplete."
                 .into(),
         );
         notes.push(
-            "Java archive inspection was truncated by the built-in entry/byte limits.".into(),
+            "Java archive inspection was truncated by the built-in entry/byte/ratio limits.".into(),
+        );
+    }
+    if jar_failures > 0 {
+        limitations.push(format!(
+            "{jar_failures} Java archive(s) could not be inspected (unreadable, corrupt, empty, or larger than the {} MiB archive size limit); findings for those archives are not claimed and results are incomplete.",
+            crate::jar::MAX_ARCHIVE_BYTES / (1024 * 1024)
+        ));
+        notes.push(format!(
+            "{jar_failures} Java archive(s) could not be inspected; see completeness.notes for per-archive reasons."
+        ));
+    }
+    if jar_incomplete {
+        limitations.push(
+            "Java archive inspection skipped unreadable, duplicate, encrypted, or unsupported entries; archive findings may be incomplete."
+                .into(),
+        );
+        notes.push(
+            "Java archive inspection was incomplete because one or more archive entries could not be fully inspected."
+                .into(),
         );
     }
     if !skipped.is_empty() {
@@ -544,7 +567,7 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
         ));
     }
 
-    let complete = !walked.truncated && !jar_truncated;
+    let complete = !walked.truncated && !jar_truncated && !jar_incomplete && jar_failures == 0;
     let report = ScanReport {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: ToolInfo {

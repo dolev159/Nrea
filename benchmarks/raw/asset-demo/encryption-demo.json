@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:41:34Z",
+  "workflow": "encryption-at-rest",
+  "algorithm": "aes-256-gcm",
+  "envelope_magic": "nrea-asset-encrypted",
+  "envelope_schema_version": "1.0",
+  "plaintext": {
+    "path": "fixtures/asset-demo/assets/private-design.dat",
+    "bytes": 245,
+    "sha256": "9f9edd3cefc685dfcd73cb5ed4a3c749699fecedf81a8155f11bd72c9ad5dcda"
+  },
+  "encrypted": {
+    "path": "benchmarks/raw/asset-demo/encrypted-private-design.dat.enc",
+    "bytes": 760,
+    "sha256": "7bfb0c7967ac41162474ed4076df748ca98e9302af0070cd2037cfda56b3c1bf",
+    "nonce": "f119cd7e9435a7399472d723",
+    "aad_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "roundtrip": {
+    "decrypted_sha256": "9f9edd3cefc685dfcd73cb5ed4a3c749699fecedf81a8155f11bd72c9ad5dcda",
+    "byte_identical": true,
+    "key_file": "throwaway temporary key generated outside the repository and deleted after the demo; never committed",
+    "key_material_recorded": false
+  },
+  "limitations": [
+    "Encryption at rest protects private storage and backups; it is not DRM.",
+    "An untrusted client that can decrypt the asset can still be observed and extracted at runtime.",
+    "The symmetric key must stay server-side or offline and must never be committed or shipped."
+  ]
+}

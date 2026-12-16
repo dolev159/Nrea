@@ -1,5 +1,20 @@
 # NREA status — 2026-12-16 (UTC)
 
+## Latest cycle 4 (branch feat/executable-protection, merge authorized)
+- Java hardened build verified: `javac -g:none` JAR 8,192→7,207 B (−12.0%), `NREA-JAR-002` cleared
+  (3/3 classes→0), self-test 17/17 and benchmark 10/10 both; raw `benchmarks/raw/java-hardening/`.
+- WASM benchmark: AssemblyScript 0.28.21 + wabt 1.0.39 (Apache-2.0); 393-byte app.wasm + loader,
+  19/19 functional both; Nexus Auto WAT functional reconstruction 3/3, 3/3, 2/3 vs JS baseline 3/3
+  all runs — honest: WAT remains reconstructible; WASM not an obfuscation boundary.
+- Asset encryption at rest: AES-256-GCM (aes-gcm 0.11.1), `nrea assets keygen/encrypt/decrypt`,
+  authenticated envelope + AAD, 0600 key, tamper/wrong-key fail closed; 11 unit + 10 CLI tests.
+- JAR scanner hardened: corrupt/empty/truncated/>64MiB fail closed (`complete=false`), compression
+  ratio 100:1 cap, encrypted/duplicate entries flagged, clippy fixed; 4 new jar_security tests.
+- Extra tests: Electron/ASAR 12/12 + 5/5, server isolation 14/14, dotnet prep 8/8; ASAR size check
+  before hashing, CRLF-normalized deterministic rebuild, stricter token claims.
+- README branding PR #1 open (checks green, MERGEABLE) — merge to main authorized; next: commit,
+  merge feat + PR #1 into main, verify CI green, publish v0.2.0.
+
 ## Latest cycle 3 (branch feat/executable-protection, unmerged/unpushed)
 - Java/JAR auditing: built-in bounded JAR/WAR inspection (zip 9.5.1), Java fixture, 9 findings baseline
   incl. JAR source/debug attributes, 17/17 self-test; raw `benchmarks/raw/java-demo/`.

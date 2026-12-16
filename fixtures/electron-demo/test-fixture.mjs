@@ -9,7 +9,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -69,6 +77,25 @@ test("committed app.asar exists and lists the expected synthetic entries", () =>
   }
 });
 
+test("committed archive entry names are safe relative paths", () => {
+  const rawEntries = asar.listPackage(ASAR_PATH, { isPack: false }).map(String);
+  assert.ok(rawEntries.length >= EXPECTED_ENTRIES.length);
+  for (const raw of rawEntries) {
+    const normalized = normalizeEntry(raw);
+    assert.ok(normalized.length > 0, `empty normalized entry for ${JSON.stringify(raw)}`);
+    assert.equal(raw.includes(".."), false, raw);
+    assert.equal(/[A-Za-z]:/.test(raw), false, raw);
+    assert.equal(/[\x00-\x1f\x7f]/.test(raw), false, JSON.stringify(raw));
+    assert.equal(normalized.includes("\\"), false, normalized);
+    assert.equal(/[\x00-\x1f\x7f]/.test(normalized), false, JSON.stringify(normalized));
+    for (const segment of normalized.split("/")) {
+      assert.notEqual(segment, "..", raw);
+      assert.notEqual(segment, ".", raw);
+      assert.equal(segment.includes(":"), false, raw);
+    }
+  }
+});
+
 test("archive bytes contain no local absolute paths", () => {
   const text = readFileSync(ASAR_PATH).toString("utf8");
   assert.equal(/C:[\\/]+Users/i.test(text), false);
@@ -122,11 +149,27 @@ test("extracts to a temp directory and synthetic app logic runs via Node", () =>
 test("rebuilding app-src reproduces the committed archive bytes", async () => {
   const tempDir = mkdtempSync(path.join(tmpdir(), "nrea-electron-rebuild-"));
   try {
+    // Normalize CRLF checkouts to LF so archive bytes are identical across git autocrlf settings.
+    const src = path.join(HERE, "app-src");
+    const normalized = path.join(tempDir, "app-src-lf");
+    const copyTree = (from, to) => {
+      mkdirSync(to, { recursive: true });
+      for (const entry of readdirSync(from, { withFileTypes: true })) {
+        const a = path.join(from, entry.name);
+        const b = path.join(to, entry.name);
+        if (entry.isDirectory()) {
+          copyTree(a, b);
+        } else {
+          const text = readFileSync(a, "utf8").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+          writeFileSync(b, text, "utf8");
+        }
+      }
+    };
+    copyTree(src, normalized);
     const first = path.join(tempDir, "first.asar");
     const second = path.join(tempDir, "second.asar");
-    const src = path.join(HERE, "app-src");
-    await asar.createPackageWithOptions(src, first, { dot: true });
-    await asar.createPackageWithOptions(src, second, { dot: true });
+    await asar.createPackageWithOptions(normalized, first, { dot: true });
+    await asar.createPackageWithOptions(normalized, second, { dot: true });
     assert.equal(sha256File(first), sha256File(second), "ASAR packing is not deterministic");
     assert.equal(
       sha256File(first),

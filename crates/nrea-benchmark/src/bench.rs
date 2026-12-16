@@ -79,6 +79,19 @@ fn sanitize_token(tok: &str) -> String {
     }
     if looks_like_path_token(tok) || Path::new(tok).is_absolute() {
         basename_any(tok)
+    } else if tok.starts_with('-') {
+        if let Some(idx) = tok.find(['/', '\\']) {
+            let (flag, rest) = tok.split_at(idx);
+            if flag.len() > 1
+                && flag[1..]
+                    .chars()
+                    .all(|c| c.is_ascii_alphabetic() || c == '-')
+                && (rest.starts_with('/') || rest.starts_with('\\'))
+            {
+                return format!("{flag}{}", basename_any(rest));
+            }
+        }
+        tok.to_string()
     } else {
         tok.to_string()
     }
@@ -483,6 +496,26 @@ mod tests {
         assert_eq!(v[0], "C:\\Program Files\\app.exe");
         assert_eq!(v[1], "--self-test");
         assert_eq!(split_command("nrea scan ./rel").len(), 3);
+    }
+
+    #[test]
+    fn sanitize_command_strips_absolute_paths_including_flag_attached() {
+        let cmd = vec![
+            "tool".to_string(),
+            "-I/home/alice/project".to_string(),
+            "--config=/home/alice/secret.json".to_string(),
+            concat!("C:\\", "Users", "\\alice\\app.exe").to_string(),
+            "--self-test".to_string(),
+        ];
+        let sanitized = sanitize_command(&cmd);
+        assert!(!sanitized.contains("alice"), "leaked path: {sanitized}");
+        assert!(sanitized.contains("-Iproject"), "unexpected: {sanitized}");
+        assert!(
+            sanitized.contains("--config=secret.json"),
+            "unexpected: {sanitized}"
+        );
+        assert!(sanitized.contains("app.exe"), "unexpected: {sanitized}");
+        assert!(sanitized.contains("--self-test"), "unexpected: {sanitized}");
     }
 
     #[test]

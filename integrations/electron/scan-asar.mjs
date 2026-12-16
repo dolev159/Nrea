@@ -94,6 +94,7 @@ Options:
   --max-text-files <n>           Maximum text entries extracted in memory per archive (default: ${DEFAULT_LIMITS.maxTextFiles})
   --max-text-bytes <n>           Maximum bytes extracted per text entry (default: ${DEFAULT_LIMITS.maxTextBytes})
   --max-total-text-bytes <n>     Maximum text bytes extracted per archive (default: ${DEFAULT_LIMITS.maxTotalTextBytes})
+  --max-archive-bytes <n>        Maximum archive file size in bytes before skipping (default: ${DEFAULT_LIMITS.maxArchiveBytes})
   --asar-module <path>           Path to @electron/asar lib/asar.js or package dir (default: tools/electron-asar/node_modules)
   -h, --help                     Show this help
 
@@ -293,8 +294,12 @@ function validateLimits(limits) {
 }
 
 async function scanArchive(archive, asar, limits) {
-  const bytes = statSync(archive.abs).size;
-  const sha256 = await sha256File(archive.abs);
+  let bytes;
+  try {
+    bytes = statSync(archive.abs).size;
+  } catch {
+    bytes = 0;
+  }
   const textStats = {
     files_scanned: 0,
     bytes_scanned: 0,
@@ -306,7 +311,7 @@ async function scanArchive(archive, asar, limits) {
   const archiveRecord = {
     path: archive.label,
     bytes,
-    sha256,
+    sha256: null,
     entries_total: 0,
     entries_scanned: 0,
     entries_truncated: false,
@@ -324,8 +329,9 @@ async function scanArchive(archive, asar, limits) {
       );
       return { archive: archiveRecord, findings, notes };
     }
+    archiveRecord.sha256 = await sha256File(archive.abs);
   } catch {
-    archiveRecord.error = "archive could not be stat'ed";
+    archiveRecord.error = "archive could not be stat'ed or hashed";
     notes.push(`archive could not be read: ${archive.label}`);
     return { archive: archiveRecord, findings, notes };
   }
@@ -675,6 +681,7 @@ function parseCliArgs(argv) {
     "--max-text-files": ["maxTextFiles", false],
     "--max-text-bytes": ["maxTextBytes", false],
     "--max-total-text-bytes": ["maxTotalTextBytes", false],
+    "--max-archive-bytes": ["maxArchiveBytes", false],
     "--max-search-depth": ["maxSearchDepth", true]
   };
 

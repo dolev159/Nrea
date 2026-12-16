@@ -1,0 +1,10 @@
+{
+  "name": "nrea-wasm-hardening-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "First-party WASM build tooling for NREA: AssemblyScript compiler and wabt wasm2wat (both Apache-2.0).",
+  "dependencies": {
+    "assemblyscript": "0.28.21",
+    "wabt": "1.0.39"
+  }
+}

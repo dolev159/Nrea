@@ -4,7 +4,7 @@
     "name": "nrea-electron-asar-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T15:35:22Z",
+  "generated_utc": "2026-12-16T15:46:51Z",
   "experimental": true,
   "root_label": "electron-demo",
   "target_kind": "release-directory",

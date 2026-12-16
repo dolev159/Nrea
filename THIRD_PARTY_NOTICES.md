@@ -21,6 +21,7 @@ Verification date: **2026-12-16** (UTC). Crate versions were verified against th
 | `getrandom` | 0.2.17 | MIT OR Apache-2.0 | OS entropy backend |
 | `sysinfo` | 0.40.5 | MIT | Peak memory sampling in benchmarks |
 | `zip` | 9.5.1 | MIT | Bounded JAR/WAR archive inspection |
+| `aes-gcm` | 0.11.1 | Apache-2.0 OR MIT | AES-256-GCM authenticated encryption at rest for private assets |
 
 Notes:
 - `ed25519-dalek` is **BSD-3-Clause**; its transitive dependencies (for example `curve25519-dalek`,
@@ -55,6 +56,8 @@ external-tool capabilities are reported as UNKNOWN/SKIPPED rather than downloade
 | Obfuscar.GlobalTool | 3.0.2 | MIT | Optional .NET symbol/string obfuscation adapter (`tools/.tools`, git-ignored) |
 | ILSpy CLI (ilspycmd) | 11.3.0.10298 | MIT | Optional decompiler used only in the decompiler-assisted .NET reconstruction benchmark (`tools/.tools`, git-ignored) |
 | @electron/asar | 4.3.4 | MIT | Optional ASAR archive listing/extraction for the Electron adapter (`tools/electron-asar`; transitive BlueOak-1.0.0/MIT packages per lockfile) |
+| AssemblyScript | 0.28.21 | Apache-2.0 | Optional WASM benchmark fixture compiler (`tools/wasm-hardening`, node_modules git-ignored) |
+| wabt | 1.0.39 | Apache-2.0 | Optional `wasm2wat` disassembly for the WASM reconstruction benchmark |
 
 These tools are not bundled in NREA releases; adapters fail explicitly when a required tool is missing.
 `node_modules` and `.tools` directories are git-ignored.

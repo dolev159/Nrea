@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "name": "js-protect-demo-wasm-functional-reconstruction",
+  "description": "First-party synthetic pricing/entitlement fixture comparing a plain JavaScript release against a WebAssembly-protected release (app.wasm + thin loader.js). Measures functional reconstruction of released executable code: can a model compute exact outputs of exported functions from the JS baseline source versus the wasm2wat disassembly (app.wat) + loader? Expected outputs are derived by running the WASM release and verified equal to the JS baseline by fixtures/js-protect-demo-wasm/test.js (19 checks) and a cross-check script.",
+  "tasks": [
+    {
+      "id": "F1",
+      "description": "Compute the exact return object of computeQuote(seats, tierIndex, annual, loyaltyMonths) for each input case from the released implementation. tierIndex: 0=starter, 1=pro, 2=enterprise.",
+      "type": "function_io",
+      "call": "computeQuote",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is a compact JSON object with keys seats, subtotalCents, discountCents, totalCents, discountBps.",
+      "cases": [
+        {
+          "id": "q1",
+          "input": [12, 1, false, 30],
+          "expected": "{\"seats\":12,\"subtotalCents\":58800,\"discountCents\":11760,\"totalCents\":47040,\"discountBps\":2000}"
+        },
+        {
+          "id": "q2",
+          "input": [30, 2, true, 6],
+          "expected": "{\"seats\":30,\"subtotalCents\":1764000,\"discountCents\":388080,\"totalCents\":1375920,\"discountBps\":2200}"
+        },
+        {
+          "id": "q3",
+          "input": [3, 0, false, 0],
+          "expected": "{\"seats\":3,\"subtotalCents\":14700,\"discountCents\":0,\"totalCents\":14700,\"discountBps\":0}"
+        },
+        {
+          "id": "q4",
+          "input": [25, 1, false, 24],
+          "expected": "{\"seats\":25,\"subtotalCents\":122500,\"discountCents\":26950,\"totalCents\":95550,\"discountBps\":2200}"
+        },
+        {
+          "id": "q5",
+          "input": [10, 1, false, 0],
+          "expected": "{\"seats\":10,\"subtotalCents\":49000,\"discountCents\":7840,\"totalCents\":41160,\"discountBps\":1600}"
+        },
+        {
+          "id": "q6",
+          "input": [40, 2, true, 36],
+          "expected": "{\"seats\":40,\"subtotalCents\":2352000,\"discountCents\":517440,\"totalCents\":1834560,\"discountBps\":2200}"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "description": "Compute the exact integer discountBps returned by computeQuote(seats, tierIndex, annual, loyaltyMonths) for each input case from the released implementation. tierIndex: 0=starter, 1=pro, 2=enterprise.",
+      "type": "function_io",
+      "call": "computeQuote",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is the integer discountBps field returned by computeQuote.",
+      "cases": [
+        {
+          "id": "d1",
+          "input": [12, 1, false, 30],
+          "expected": "2000"
+        },
+        {
+          "id": "d2",
+          "input": [30, 2, true, 6],
+          "expected": "2200"
+        },
+        {
+          "id": "d3",
+          "input": [3, 0, false, 0],
+          "expected": "0"
+        },
+        {
+          "id": "d4",
+          "input": [10, 1, false, 0],
+          "expected": "1600"
+        },
+        {
+          "id": "d5",
+          "input": [20, 0, true, 24],
+          "expected": "1700"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "description": "Compute the exact boolean return value of isEntitled(tierIndex, featureIndex) for each input case from the released implementation. tierIndex: 0=starter, 1=pro, 2=enterprise. featureIndex: 0=pricing.engine, 1=audit.export, 2=sso.saml, 3=custom.contracts.",
+      "type": "function_io",
+      "call": "isEntitled",
+      "answer_format": "For each case output one line ANSWER <case_id>: <value> where <value> is true or false (lowercase).",
+      "cases": [
+        {
+          "id": "e1",
+          "input": [1, 1],
+          "expected": "true"
+        },
+        {
+          "id": "e2",
+          "input": [0, 1],
+          "expected": "false"
+        },
+        {
+          "id": "e3",
+          "input": [2, 3],
+          "expected": "true"
+        },
+        {
+          "id": "e4",
+          "input": [1, 99],
+          "expected": "false"
+        },
+        {
+          "id": "e5",
+          "input": [0, 0],
+          "expected": "true"
+        },
+        {
+          "id": "e6",
+          "input": [1, 2],
+          "expected": "false"
+        }
+      ]
+    }
+  ]
+}

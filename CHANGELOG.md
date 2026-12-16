@@ -5,6 +5,20 @@ SemVer once 1.0 ships.
 
 ## [0.2.0] — unreleased branch `feat/executable-protection` (not merged/published pending owner authorization)
 
+### Added — executable protection (round 4)
+- Java hardened build evidence (`javac -g:none`): JAR −12.0%, debug-attribute finding cleared,
+  17/17 self-test + 10/10 benchmark both; `docs/java-hardening.md`.
+- WebAssembly protection benchmark (AssemblyScript 0.28.21 + wabt 1.0.39 Apache-2.0):
+  393-byte WASM + loader, 19/19 functional both, Nexus Auto WAT reconstruction 3/3,3/3,2/3 vs
+  baseline 3/3 — honest limitation; `docs/wasm-protection.md`.
+- Asset encryption at rest: AES-256-GCM (`aes-gcm` 0.11.1 Apache-2.0/MIT), `nrea assets
+  keygen/encrypt/decrypt`, authenticated envelope + AAD, key permissions, tamper/wrong-key fail
+  closed; docs/asset-protection.md.
+- JAR scanner hardening: fail-closed corrupt/empty/oversized archives, compression-ratio cap,
+  encrypted/duplicate entry handling, clippy fix, jar_security tests.
+- Electron/server/dotnet-prep regression tests and fixes (ASAR hash-before-size fix, CRLF-normalized
+  deterministic rebuild, stricter token claims).
+
 ### Added — executable protection (round 3)
 - Java/JAR auditing (`crates/nrea-scan/src/jar.rs`, zip 9.5.1 MIT): shipped `.java` inside JARs,
   class debug attributes, dev configs/docs; `fixtures/java-demo`, `java_audit.rs`, `docs/java-auditing.md`.

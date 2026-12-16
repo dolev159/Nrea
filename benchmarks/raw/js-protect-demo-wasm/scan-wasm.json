@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T15:42:28Z",
+  "root_label": "release",
+  "profile": "standard",
+  "policy_name": "nrea-standard",
+  "policy_schema_version": "1.0",
+  "files_scanned": 4,
+  "directories_scanned": 1,
+  "total_bytes": 3023,
+  "findings": [
+    {
+      "id": "NREA-INT-001:.",
+      "rule_id": "NREA-INT-001",
+      "title": "No NREA integrity manifest found in release root",
+      "severity": "low",
+      "category": "integrity-missing",
+      "path": ".",
+      "origin": "builtin-scanner",
+      "evidence": "nrea-manifest.json was not found at the release root.",
+      "remediation": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+    },
+    {
+      "id": "NREA-ARCH-001:loader.js",
+      "rule_id": "NREA-ARCH-001",
+      "title": "Possible client-side security or entitlement logic",
+      "severity": "low",
+      "category": "architecture-advisory",
+      "path": "loader.js",
+      "origin": "builtin-scanner",
+      "evidence": "Policy keyword 'isEntitled' found in file content; review whether this decision belongs on a trusted server.",
+      "remediation": "Move sensitive business decisions (licensing, entitlements, currency, authoritative state) to a server you control. Client-side checks can be inspected and modified; treat client integrity as tamper evidence, not proof of trust."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 2,
+    "info": 0,
+    "total": 2
+  },
+  "assets": [
+    {
+      "path": "app.wasm",
+      "sensitivity": "unknown",
+      "size": 393,
+      "sha256": "9334f230d32e0c2bb21b964436b4a426f3472587d9946b18bd3c25046abbb01d",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "index.html",
+      "sensitivity": "public",
+      "size": 224,
+      "sha256": "4636e5030e5503f796f7d0b3d656c6292bc8c365413e29dfc289797ef93fa55c",
+      "reason": "matches policy assets.public_globs"
+    },
+    {
+      "path": "loader.js",
+      "sensitivity": "unknown",
+      "size": 2167,
+      "sha256": "83439d5a3267ccc2fe9a1ce16082f31f2b8ab5ef7d39af72141c05107b154909",
+      "reason": "no asset classification rule matched"
+    },
+    {
+      "path": "package.json",
+      "sensitivity": "unknown",
+      "size": 239,
+      "sha256": "820e07d19fdd07049c38a7514bfda4166a99322d3097d1d5acde8dec40ca253a",
+      "reason": "no asset classification rule matched"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in IP exposure scanner",
+      "status": "supported",
+      "detail": "Scanned 4 files (3023 bytes) with 2 findings."
+    },
+    {
+      "id": "asset-inventory",
+      "name": "Asset inventory and classification",
+      "status": "supported",
+      "detail": "Classified 4 files using policy asset rules."
+    },
+    {
+      "id": "jar-auditing",
+      "name": "Java archive (JAR/WAR) auditing",
+      "status": "supported",
+      "detail": "No .jar/.war archives present; entry-level Java archive inspection did not run for this release."
+    },
+    {
+      "id": "binary-rewriting",
+      "name": "Native binary rewriting / virtualization",
+      "status": "unsupported",
+      "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
+    },
+    {
+      "id": "external-gitleaks",
+      "name": "External tool: gitleaks",
+      "status": "supported",
+      "detail": "Executed (gitleaks 8.30.1): exit code 0, no leaks reported (0 findings)."
+    },
+    {
+      "id": "external-syft",
+      "name": "External tool: syft",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-osv-scanner",
+      "name": "External tool: osv-scanner",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-trivy",
+      "name": "External tool: trivy",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    },
+    {
+      "id": "external-cosign",
+      "name": "External tool: cosign",
+      "status": "unknown",
+      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+    }
+  ],
+  "completeness": {
+    "complete": true,
+    "skipped": [],
+    "notes": []
+  },
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8."
+  ]
+}

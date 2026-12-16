@@ -83,7 +83,7 @@ sessions remain NOT MEASURED.
   labels; e2e captures stderr without PowerShell ErrorRecord paths and rejects any drive-letter path
   in evidence; raw evidence regenerated clean.
 - Server-isolation demo: strict `application/json` media type, claim type/TTL bounds, rate-limiter
-  key cap; 11/11 tests.
+  key cap; 14/14 tests.
 - Asset CLI: signing key loaded before writing manifest, stale signature removed on unsigned
   regeneration, schema tightened; signed manifest canonical semantics documented.
 - Dotnet reconstruction prep: stderr/metadata/metrics scrubbed and checked for generic absolute paths.

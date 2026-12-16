@@ -558,3 +558,599 @@ fn exit_codes_for_missing_manifest_and_io_errors() {
     ]);
     assert_eq!(out.status.code(), Some(2), "missing policy must be exit 2");
 }
+
+fn asset_keygen(tmp: &TempDir, name: &str) -> PathBuf {
+    let key = tmp.path.join(format!("{name}.key"));
+    let out = run(&["assets", "keygen", "--out", key.to_str().unwrap()]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "asset keygen failed: {}",
+        stderr(&out)
+    );
+    key
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    hex::encode(hasher.finalize())
+}
+
+#[test]
+fn asset_encryption_keygen_creates_key_and_refuses_overwrite() {
+    let tmp = TempDir::new("asset-keygen");
+    let key_path = tmp.path.join("asset-encryption.key");
+    let out = run(&["assets", "keygen", "--out", key_path.to_str().unwrap()]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "asset keygen failed: {}",
+        stderr(&out)
+    );
+    assert!(key_path.is_file());
+    let key_json = load_json(&key_path);
+    assert_eq!(key_json["schema_version"], "1.0");
+    assert_eq!(key_json["algorithm"], "aes-256-gcm");
+    let key_hex = key_json["key"].as_str().unwrap().to_string();
+    assert_eq!(key_hex.len(), 64);
+    assert!(key_hex.chars().all(|c| c.is_ascii_hexdigit()));
+    assert!(key_json["warning"]
+        .as_str()
+        .unwrap()
+        .contains("never commit"));
+    // The key material must never be printed to stdout or stderr.
+    assert!(!stdout(&out).contains(&key_hex));
+    assert!(!stderr(&out).contains(&key_hex));
+    assert!(stdout(&out).contains("KEEP SECRET"));
+
+    // Refuses to overwrite an existing key file and leaves it unchanged.
+    let original = fs::read(&key_path).unwrap();
+    let out = run(&["assets", "keygen", "--out", key_path.to_str().unwrap()]);
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "overwrite keygen must be exit 2"
+    );
+    assert!(stderr(&out).contains("refusing to overwrite"));
+    assert!(!stderr(&out).contains(&key_hex));
+    assert_eq!(fs::read(&key_path).unwrap(), original);
+
+    // A second keygen produces a different random key.
+    let key2_path = tmp.path.join("second.key");
+    let out = run(&["assets", "keygen", "--out", key2_path.to_str().unwrap()]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "keygen failed: {}",
+        stderr(&out)
+    );
+    let key2_json = load_json(&key2_path);
+    assert_ne!(key2_json["key"].as_str().unwrap(), key_hex);
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = fs::metadata(&key_path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "asset key file must be 0600 on Unix");
+    }
+}
+
+#[test]
+fn asset_encryption_encrypt_decrypt_roundtrip_byte_identical() {
+    let tmp = TempDir::new("asset-roundtrip");
+    let key_path = asset_keygen(&tmp, "roundtrip");
+    let key_hex = load_json(&key_path)["key"].as_str().unwrap().to_string();
+    let input = tmp.path.join("private-design.dat");
+    let plaintext: Vec<u8> = (0..=255u8).cycle().take(777).collect();
+    fs::write(&input, &plaintext).unwrap();
+    let enc_path = tmp.path.join("private-design.dat.enc");
+
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        enc_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "encrypt failed: {}",
+        stderr(&out)
+    );
+    assert!(stdout(&out).contains("encrypted"));
+    assert!(stdout(&out).contains("aes-256-gcm"));
+    assert!(!stdout(&out).contains(&key_hex));
+    assert!(!stderr(&out).contains(&key_hex));
+    assert!(enc_path.is_file());
+    let envelope = load_json(&enc_path);
+    assert_eq!(envelope["magic"], "nrea-asset-encrypted");
+    assert_eq!(envelope["schema_version"], "1.0");
+    assert_eq!(envelope["algorithm"], "aes-256-gcm");
+    assert_eq!(envelope["nonce"].as_str().unwrap().len(), 24);
+    assert_eq!(envelope["aad_sha256"], sha256_hex(b""));
+    let ciphertext_hex = envelope["ciphertext"].as_str().unwrap();
+    assert_eq!(ciphertext_hex.len(), 2 * (plaintext.len() + 16));
+    let envelope_text = fs::read_to_string(&enc_path).unwrap();
+    assert!(!envelope_text.contains(&sha256_hex(&plaintext)));
+    assert!(!envelope_text.contains("private-design"));
+
+    let dec_path = tmp.path.join("decrypted.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        dec_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "decrypt failed: {}",
+        stderr(&out)
+    );
+    assert!(stdout(&out).contains("decrypted"));
+    assert!(stdout(&out).contains(&sha256_hex(&plaintext)));
+    assert!(!stdout(&out).contains(&key_hex));
+    assert!(!stderr(&out).contains(&key_hex));
+    assert_eq!(fs::read(&dec_path).unwrap(), plaintext);
+
+    // Decrypt refuses to overwrite an existing output file.
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        dec_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "decrypt overwrite must be exit 2"
+    );
+    assert!(stderr(&out).contains("refusing to overwrite"));
+    assert_eq!(fs::read(&dec_path).unwrap(), plaintext);
+
+    // Encrypting the same plaintext again uses a fresh nonce.
+    let enc_path2 = tmp.path.join("private-design.dat.enc2");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        enc_path2.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "encrypt2 failed: {}",
+        stderr(&out)
+    );
+    let envelope2 = load_json(&enc_path2);
+    assert_ne!(envelope2["nonce"], envelope["nonce"]);
+    assert_ne!(envelope2["ciphertext"], envelope["ciphertext"]);
+}
+
+#[test]
+fn asset_encryption_aad_is_authenticated() {
+    let tmp = TempDir::new("asset-aad");
+    let key_path = asset_keygen(&tmp, "aad");
+    let input = tmp.path.join("private-design.dat");
+    write_file(&input, "sensitive design data\n");
+    let enc_path = tmp.path.join("private-design.dat.enc");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        enc_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+        "--aad",
+        "asset:private-design:v1",
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "encrypt failed: {}",
+        stderr(&out)
+    );
+    let envelope = load_json(&enc_path);
+    assert_eq!(
+        envelope["aad_sha256"],
+        sha256_hex(b"asset:private-design:v1")
+    );
+
+    // Missing AAD fails with a gate error and creates no output.
+    let out_missing = tmp.path.join("missing-aad.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        out_missing.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "missing AAD must be exit 1");
+    assert!(stderr(&out).contains("authentication failed"));
+    assert!(!out_missing.exists());
+
+    // Wrong AAD fails with a gate error and creates no output.
+    let out_wrong = tmp.path.join("wrong-aad.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        out_wrong.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+        "--aad",
+        "asset:other:v1",
+    ]);
+    assert_eq!(out.status.code(), Some(1), "wrong AAD must be exit 1");
+    assert!(stderr(&out).contains("authentication failed"));
+    assert!(!out_wrong.exists());
+
+    // Matching AAD decrypts successfully.
+    let out_ok = tmp.path.join("ok.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        out_ok.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+        "--aad",
+        "asset:private-design:v1",
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "decrypt failed: {}",
+        stderr(&out)
+    );
+    assert_eq!(
+        fs::read_to_string(&out_ok).unwrap(),
+        "sensitive design data\n"
+    );
+}
+
+#[test]
+fn asset_encryption_encrypt_refuses_existing_output_and_bad_inputs() {
+    let tmp = TempDir::new("asset-encrypt-errors");
+    let key_path = asset_keygen(&tmp, "encrypt-errors");
+    let input = tmp.path.join("private-design.dat");
+    write_file(&input, "sensitive design data\n");
+    let existing = tmp.path.join("existing.enc");
+    write_file(&existing, "keep me\n");
+
+    // Existing output is never overwritten.
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        existing.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "existing output must be exit 2");
+    assert!(stderr(&out).contains("refusing to overwrite"));
+    assert_eq!(fs::read_to_string(&existing).unwrap(), "keep me\n");
+
+    // Same input and output path is rejected.
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        input.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "same path must be exit 2");
+    assert_eq!(
+        fs::read_to_string(&input).unwrap(),
+        "sensitive design data\n"
+    );
+
+    // Missing input, missing key, and malformed key are usage/IO errors (exit 2).
+    let missing = tmp.path.join("does-not-exist.dat");
+    let out_path = tmp.path.join("out.enc");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        missing.to_str().unwrap(),
+        "--output",
+        out_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "missing input must be exit 2");
+    assert!(!out_path.exists());
+
+    let missing_key = tmp.path.join("missing.key");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        out_path.to_str().unwrap(),
+        "--key-file",
+        missing_key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "missing key must be exit 2");
+    assert!(!out_path.exists());
+
+    let bad_key = tmp.path.join("bad.key");
+    write_file(
+        &bad_key,
+        "{\"schema_version\":\"1.0\",\"algorithm\":\"aes-256-gcm\",\"key\":\"not-hex\"}\n",
+    );
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        out_path.to_str().unwrap(),
+        "--key-file",
+        bad_key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "malformed key must be exit 2");
+    assert!(!out_path.exists());
+
+    let wrong_alg_key = tmp.path.join("wrong-alg.key");
+    write_file(
+        &wrong_alg_key,
+        "{\"schema_version\":\"1.0\",\"algorithm\":\"ed25519\",\"key\":\"0000000000000000000000000000000000000000000000000000000000000000\"}\n",
+    );
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        out_path.to_str().unwrap(),
+        "--key-file",
+        wrong_alg_key.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "wrong algorithm key must be exit 2"
+    );
+    assert!(!out_path.exists());
+}
+
+#[test]
+fn asset_encryption_decrypt_tamper_wrong_key_and_bad_format_fail() {
+    let tmp = TempDir::new("asset-decrypt-errors");
+    let key_path = asset_keygen(&tmp, "decrypt-errors");
+    let other_key_path = asset_keygen(&tmp, "decrypt-other");
+    let input = tmp.path.join("private-design.dat");
+    write_file(&input, "sensitive design data\n");
+    let enc_path = tmp.path.join("private-design.dat.enc");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        enc_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "encrypt failed: {}",
+        stderr(&out)
+    );
+    let envelope_text = fs::read_to_string(&enc_path).unwrap();
+    let envelope = load_json(&enc_path);
+
+    // Wrong key fails with exit 1 and creates no output.
+    let wrong_out = tmp.path.join("wrong-key.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        wrong_out.to_str().unwrap(),
+        "--key-file",
+        other_key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "wrong key must be exit 1");
+    assert!(stderr(&out).contains("authentication failed"));
+    assert!(!wrong_out.exists());
+
+    // Tampered ciphertext body fails with exit 1 and creates no output.
+    let mut tampered = envelope.clone();
+    let cipher = tampered["ciphertext"].as_str().unwrap();
+    let mut chars: Vec<char> = cipher.chars().collect();
+    chars[0] = if chars[0] == '0' { '1' } else { '0' };
+    tampered["ciphertext"] = serde_json::json!(chars.into_iter().collect::<String>());
+    let tampered_path = tmp.path.join("tampered.enc");
+    fs::write(
+        &tampered_path,
+        serde_json::to_string_pretty(&tampered).unwrap(),
+    )
+    .unwrap();
+    let tampered_out = tmp.path.join("tampered.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        tampered_path.to_str().unwrap(),
+        "--output",
+        tampered_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(1),
+        "tampered ciphertext must be exit 1"
+    );
+    assert!(stderr(&out).contains("authentication failed"));
+    assert!(!tampered_out.exists());
+
+    // Tampered GCM tag (last hex nibble) fails with exit 1.
+    let mut tag_tampered = envelope.clone();
+    let cipher = tag_tampered["ciphertext"].as_str().unwrap();
+    let mut chars: Vec<char> = cipher.chars().collect();
+    let last = chars.len() - 1;
+    chars[last] = if chars[last] == '0' { '1' } else { '0' };
+    tag_tampered["ciphertext"] = serde_json::json!(chars.into_iter().collect::<String>());
+    let tag_path = tmp.path.join("tag-tampered.enc");
+    fs::write(
+        &tag_path,
+        serde_json::to_string_pretty(&tag_tampered).unwrap(),
+    )
+    .unwrap();
+    let tag_out = tmp.path.join("tag-tampered.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        tag_path.to_str().unwrap(),
+        "--output",
+        tag_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "tampered tag must be exit 1");
+    assert!(stderr(&out).contains("authentication failed"));
+    assert!(!tag_out.exists());
+
+    // Tampered nonce fails with exit 1.
+    let mut nonce_tampered = envelope.clone();
+    let nonce = nonce_tampered["nonce"].as_str().unwrap();
+    let mut chars: Vec<char> = nonce.chars().collect();
+    chars[0] = if chars[0] == '0' { '1' } else { '0' };
+    nonce_tampered["nonce"] = serde_json::json!(chars.into_iter().collect::<String>());
+    let nonce_path = tmp.path.join("nonce-tampered.enc");
+    fs::write(
+        &nonce_path,
+        serde_json::to_string_pretty(&nonce_tampered).unwrap(),
+    )
+    .unwrap();
+    let nonce_out = tmp.path.join("nonce-tampered.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        nonce_path.to_str().unwrap(),
+        "--output",
+        nonce_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "tampered nonce must be exit 1");
+    assert!(stderr(&out).contains("authentication failed"));
+    assert!(!nonce_out.exists());
+
+    // Wrong format fails with exit 1 and a clear error.
+    let not_json = tmp.path.join("not-json.enc");
+    fs::write(&not_json, b"not an encrypted asset\n").unwrap();
+    let bad_out = tmp.path.join("bad.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        not_json.to_str().unwrap(),
+        "--output",
+        bad_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "not-json must be exit 1");
+    assert!(stderr(&out).contains("invalid encrypted asset"));
+    assert!(!bad_out.exists());
+
+    let mut wrong_magic = envelope.clone();
+    wrong_magic["magic"] = serde_json::json!("nrea-asset");
+    let wrong_magic_path = tmp.path.join("wrong-magic.enc");
+    fs::write(
+        &wrong_magic_path,
+        serde_json::to_string_pretty(&wrong_magic).unwrap(),
+    )
+    .unwrap();
+    let out = run(&[
+        "assets",
+        "decrypt",
+        wrong_magic_path.to_str().unwrap(),
+        "--output",
+        bad_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "wrong magic must be exit 1");
+    assert!(stderr(&out).contains("invalid encrypted asset"));
+    assert!(!bad_out.exists());
+
+    let mut wrong_algorithm = envelope.clone();
+    wrong_algorithm["algorithm"] = serde_json::json!("aes-128-gcm");
+    let wrong_alg_path = tmp.path.join("wrong-alg.enc");
+    fs::write(
+        &wrong_alg_path,
+        serde_json::to_string_pretty(&wrong_algorithm).unwrap(),
+    )
+    .unwrap();
+    let out = run(&[
+        "assets",
+        "decrypt",
+        wrong_alg_path.to_str().unwrap(),
+        "--output",
+        bad_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "wrong algorithm must be exit 1");
+    assert!(stderr(&out).contains("invalid encrypted asset"));
+    assert!(!bad_out.exists());
+
+    // Missing input is an IO error (exit 2).
+    let missing = tmp.path.join("missing.enc");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        missing.to_str().unwrap(),
+        "--output",
+        bad_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "missing input must be exit 2");
+    assert!(!bad_out.exists());
+
+    // Sanity: the original envelope still decrypts after all negative checks.
+    let ok_out = tmp.path.join("ok.dat");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        ok_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "decrypt failed: {}",
+        stderr(&out)
+    );
+    assert_eq!(
+        fs::read_to_string(&ok_out).unwrap(),
+        fs::read_to_string(&input).unwrap()
+    );
+    assert!(!envelope_text.contains("sensitive design data"));
+}
