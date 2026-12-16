@@ -3,7 +3,7 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [0.4.0] — unreleased (cycle 7 development branch)
+## [0.4.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 7
 - Mach-O metadata auditing: bounded thin/fat 32/64-bit Mach-O parser with debug sections

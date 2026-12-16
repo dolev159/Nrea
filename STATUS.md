@@ -1,6 +1,15 @@
 # NREA status — 2026-12-16 (UTC)
 
-## v0.3.0 released (cycle 5 merged to main `00ad85c`)
+## v0.4.0 released (cycle 7 merged to main `854923f`)
+- **v0.4.0 published**: cycle 7 merged to `main` (`854923f`), CI/secret-scan/dogfood green,
+  Windows/Linux/macOS binaries + SHA-256 at
+  https://github.com/dolev159/Nrea/releases/tag/v0.4.0 .
+- Cycle 7: Mach-O metadata auditing (21 unit + 9 integration tests, thin/fat fixtures), `nrea plan`
+  policy planner (new crate + CLI + schema, 14 unit + 5 CLI tests), Secure Architecture analyzer
+  (13 adapter + 9 fixture checks), regression benchmark suite (6 scenarios/18 variants/170 runs),
+  multi-model AI Shield research (explicit models 403; 12 auto runs $0.48150577), Firecrawl deep
+  research (`docs/research/firecrawl-deep-research.md`), security review round 7 + R7-1..R7-8 fixes;
+  `verify-all` 29 steps (28 pass, 1 opt-in e2e skip).
 - **v0.3.0 published**: cycle 5 merged to `main` (`00ad85c`), CI/secret-scan/dogfood green,
   Windows/Linux/macOS binaries + SHA-256 at
   https://github.com/dolev159/Nrea/releases/tag/v0.3.0 .

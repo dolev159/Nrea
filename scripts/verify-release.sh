@@ -6,14 +6,14 @@
 #
 # Usage:
 #   bash scripts/verify-release.sh
-#   bash scripts/verify-release.sh --version v0.3.0
+#   bash scripts/verify-release.sh --version v0.4.0
 #   bash scripts/verify-release.sh --keep-downloads
 #   bash scripts/verify-release.sh --skip-smoke
 #
 # Exit codes: 0 all checks passed, 1 any check failed.
 set -u
 
-VERSION="v0.3.0"
+VERSION="v0.4.0"
 WORK_DIR=""
 KEEP_DOWNLOADS=0
 SKIP_SMOKE=0
@@ -22,7 +22,7 @@ REPO="dolev159/Nrea"
 usage() {
     cat <<'EOF'
 Usage: verify-release.sh [options]
-  --version <tag>     Release tag to verify (default: v0.3.0; use "latest" for latest)
+  --version <tag>     Release tag to verify (default: v0.4.0; use "latest" for latest)
   --work-dir <dir>    Empty/nonexistent directory for downloads (default: unique temp dir)
   --keep-downloads    Keep the work directory after verification
   --skip-smoke        Verify checksums only; skip Linux binary smoke checks
