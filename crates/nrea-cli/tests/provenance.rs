@@ -57,6 +57,10 @@ fn stdout(out: &Output) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
+fn stderr(out: &Output) -> String {
+    String::from_utf8_lossy(&out.stderr).into_owned()
+}
+
 fn make_fixture(root: &Path) {
     write_file(&root.join("runtime.bin"), "runtime-binary-data");
     write_file(&root.join("bin/app.dat"), "internal asset data");
@@ -232,6 +236,82 @@ fn attest_and_verify_roundtrip_with_schema_fields() {
 }
 
 #[test]
+fn strict_integrity_json_inputs_fail_closed() {
+    let p = prepare("strict-json");
+    let manifest_path = p.out_dir.join("nrea-manifest.json");
+    let manifest_original = fs::read_to_string(&manifest_path).unwrap();
+    let manifest_dup = manifest_original.replacen(
+        "\"schema_version\": \"1.0\"",
+        "\"schema_version\": \"1.0\", \"schema_version\": \"1.0\"",
+        1,
+    );
+    fs::write(&manifest_path, manifest_dup).unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate JSON object key"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&manifest_path, manifest_original).unwrap();
+
+    let sig_path = p.out_dir.join("nrea-manifest.sig.json");
+    let sig_original = fs::read_to_string(&sig_path).unwrap();
+    let sig_dup = sig_original.replacen(
+        "\"schema_version\": \"1.0\"",
+        "\"schema_version\": \"1.0\", \"schema_version\": \"1.0\"",
+        1,
+    );
+    fs::write(&sig_path, sig_dup).unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate JSON object key"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&sig_path, sig_original).unwrap();
+
+    let prov_path = p.out_dir.join("nrea-provenance.json");
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    let prov_original = fs::read_to_string(&prov_path).unwrap();
+    let prov_dup = prov_original.replacen(
+        "\"schema_version\": \"1.0\"",
+        "\"schema_version\": \"1.0\", \"schema_version\": \"1.0\"",
+        1,
+    );
+    fs::write(&prov_path, prov_dup).unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap(), "--provenance"]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate JSON object key"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&prov_path, prov_original).unwrap();
+
+    let invalid_key = p.tmp.path.join("invalid-key.json");
+    fs::create_dir_all(p.tmp.path.join("source2")).unwrap();
+    fs::write(&invalid_key, b"{\"private_key\":\"\xff\"}").unwrap();
+    let out = run(&[
+        "protect",
+        p.tmp.path.join("source2").to_str().unwrap(),
+        "--output",
+        p.tmp.path.join("protected2").to_str().unwrap(),
+        "--sign-key",
+        invalid_key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("not valid UTF-8"), "{}", stderr(&out));
+}
+
+#[test]
 fn tampering_manifest_or_statement_fails_provenance() {
     let p = prepare("tamper");
     let out = run(&[
@@ -404,4 +484,58 @@ fn missing_provenance_and_attest_errors() {
         p.key.to_str().unwrap(),
     ]);
     assert_eq!(out.status.code(), Some(2));
+}
+#[test]
+fn key_paths_through_parent_junction_are_rejected_when_supported() {
+    let p = prepare("junction-keys");
+    let real_dir = p.tmp.path.join("real-keys");
+    fs::create_dir_all(&real_dir).unwrap();
+    fs::copy(&p.key, real_dir.join("signing-key.json")).unwrap();
+    fs::copy(&p.pubkey, real_dir.join("public-key.json")).unwrap();
+    let link = p.tmp.path.join("linked-keys");
+    #[cfg(unix)]
+    let created = std::os::unix::fs::symlink(&real_dir, &link).is_ok();
+    #[cfg(windows)]
+    let created = std::process::Command::new("cmd")
+        .args([
+            "/C",
+            "mklink",
+            "/J",
+            link.to_str().unwrap(),
+            real_dir.to_str().unwrap(),
+        ])
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    if created {
+        let release = p.tmp.path.join("release2");
+        fs::create_dir_all(&release).unwrap();
+        let out = run(&[
+            "protect",
+            release.to_str().unwrap(),
+            "--output",
+            p.tmp.path.join("out2").to_str().unwrap(),
+            "--sign-key",
+            link.join("signing-key.json").to_str().unwrap(),
+        ]);
+        assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("symlink or reparse point"),
+            "{}",
+            stderr(&out)
+        );
+        let out = run(&[
+            "verify",
+            p.out_dir.to_str().unwrap(),
+            "--public-key",
+            link.join("public-key.json").to_str().unwrap(),
+        ]);
+        assert_ne!(out.status.code(), Some(0), "{}", stderr(&out));
+        assert!(
+            stderr(&out).contains("symlink or reparse point"),
+            "{}",
+            stderr(&out)
+        );
+        let _ = fs::remove_dir(&link);
+    }
 }

@@ -1,5 +1,6 @@
 use nrea_core::fsutil::{path_label, read_text_bounded, utc_now, walk, WalkOptions, WalkedFile};
 use nrea_core::glob::{any_glob, path_has_extension};
+use nrea_core::json::parse_unique_json;
 use nrea_core::model::{
     AssetRecord, CapabilityStatus, Completeness, Finding, ScanReport, Severity, SeverityCounts,
     SkippedItem, ToolInfo,
@@ -317,7 +318,7 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     if path_has_extension(rel, &policy.scan.source_map_extensions) {
         let mut source_map_finding: Option<Finding> = None;
         if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
-            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
+            if let Ok(v) = parse_unique_json(&text) {
                 let is_source_map = v.is_object()
                     && (v.get("sources").is_some()
                         || v.get("mappings").is_some()

@@ -92,6 +92,10 @@
   duplicate keys and invalid UTF-8; security review round 31 fixes (ancestor symlink/reparse
   checks + opened-handle metadata re-check for config/policy, `nrea plan` duplicate-key parsing,
   config pre-open regular-file checks; docs index round 31).
+- Post-release cycle 34 development branch: strict UTF-8/duplicate-key handling extended to asset
+  manifest/signature/key/envelope/stream headers, gitleaks reports and source-map JSON detection;
+  security review round 32 fixes (ancestor symlink/reparse checks for all integrity key/metadata
+  readers; committed strict JSON regression tests; docs index round 32).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 34 (branch feat/protection-cycle34)
+- Extended strict UTF-8/duplicate-key JSON handling to asset manifest/signature/key/envelope/
+  stream-header loaders, gitleaks reports and source-map JSON detection; added helper tests and
+  gitleaks duplicate-key regression test.
+- Security review round 32 (`docs/security-review-round32.md`): no High/Medium; R32-1..R32-2 Low
+  fixed (integrity key/metadata readers reject ancestor symlink/reparse points; strict JSON
+  regression tests for manifest/signature/provenance/key; docs index round 32).
+
 ### 2026-12-17 - Protection R&D cycle 33 (branch feat/protection-cycle33)
 - Hardened manifest, signature, provenance and Ed25519 key JSON loaders with strict UTF-8 and
   duplicate-key rejection via `nrea_core::json::parse_unique_json`.
