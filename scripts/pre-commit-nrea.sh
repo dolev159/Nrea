@@ -8,6 +8,7 @@
 #   --path <dir>        NREA_PRECOMMIT_PATH      default: .
 #   --profile <name>    NREA_PRECOMMIT_PROFILE   default: standard
 #   --fail-on <level>   NREA_PRECOMMIT_FAIL_ON   default: high
+#   --baseline <file>   NREA_PRECOMMIT_BASELINE  optional previous scan JSON report
 #   --nrea <binary>     NREA_BIN                 default: nrea
 #
 # Exit codes: 0 = pass, 1 = findings at/above threshold, 2 = usage/IO error.
@@ -17,10 +18,11 @@ NREA_BIN="${NREA_BIN:-nrea}"
 SCAN_PATH="${NREA_PRECOMMIT_PATH:-.}"
 PROFILE="${NREA_PRECOMMIT_PROFILE:-standard}"
 FAIL_ON="${NREA_PRECOMMIT_FAIL_ON:-high}"
+BASELINE="${NREA_PRECOMMIT_BASELINE:-}"
 
 usage() {
     printf '%s\n' \
-        'Usage: pre-commit-nrea.sh [--path <dir>] [--profile <name>] [--fail-on <level>] [--nrea <binary>]' \
+        'Usage: pre-commit-nrea.sh [--path <dir>] [--profile <name>] [--fail-on <level>] [--baseline <file>] [--nrea <binary>]' \
         'Runs a read-only NREA scan (no report files are written).'
 }
 
@@ -58,6 +60,15 @@ while [ "$#" -gt 0 ]; do
             FAIL_ON="${1#*=}"
             shift
             ;;
+        --baseline)
+            [ "$#" -ge 2 ] || die_usage "--baseline requires a value"
+            BASELINE="$2"
+            shift 2
+            ;;
+        --baseline=*)
+            BASELINE="${1#*=}"
+            shift
+            ;;
         --nrea)
             [ "$#" -ge 2 ] || die_usage "--nrea requires a value"
             NREA_BIN="$2"
@@ -86,7 +97,11 @@ if [ ! -d "$SCAN_PATH" ]; then
     exit 2
 fi
 
-"$NREA_BIN" scan "$SCAN_PATH" --profile "$PROFILE" --fail-on "$FAIL_ON"
+if [ -n "$BASELINE" ]; then
+    "$NREA_BIN" scan "$SCAN_PATH" --profile "$PROFILE" --fail-on "$FAIL_ON" --baseline "$BASELINE"
+else
+    "$NREA_BIN" scan "$SCAN_PATH" --profile "$PROFILE" --fail-on "$FAIL_ON"
+fi
 status=$?
 
 case "$status" in

@@ -34,6 +34,8 @@
   Cycle 20 (also untagged) adds the `unity-assetbundle` regression scenario (suite now 16
   scenarios/44 variants/405 runs) and security review round 18 fixes. Cycle 21 (also untagged)
   adds docs-link-checker unit tests, verify-all integration and security review round 19 fixes.
+  Cycle 22 (also untagged) adds incremental scan baselines (`nrea scan --baseline`) with GitHub
+  Action/pre-commit wiring and security review round 20 fixes.
 
 ## Build and local verification
 

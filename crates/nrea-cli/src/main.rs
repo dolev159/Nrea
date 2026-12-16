@@ -34,6 +34,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod baseline;
 mod completions;
 mod config;
 
@@ -103,6 +104,9 @@ enum Commands {
         profile: Option<String>,
         #[arg(long)]
         policy: Option<PathBuf>,
+        /// Previous nrea scan JSON report; findings with the same stable id are suppressed
+        #[arg(long)]
+        baseline: Option<PathBuf>,
         #[arg(long)]
         json: Option<PathBuf>,
         #[arg(long)]
@@ -530,6 +534,7 @@ fn cmd_scan(
     dir: &Path,
     profile: Option<&str>,
     policy_path: &Option<PathBuf>,
+    baseline_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     sarif_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
@@ -537,7 +542,25 @@ fn cmd_scan(
     config: Option<&Config>,
 ) -> Result<u8, String> {
     let policy = resolve_policy(profile, policy_path, config)?;
-    let report = scan_directory(dir, &policy)?;
+    let mut report = scan_directory(dir, &policy)?;
+    if let Some(path) = baseline_path {
+        let baseline: ScanReport = load_json(path)?;
+        if baseline.schema_version != REPORT_SCHEMA_VERSION {
+            return Err(format!(
+                "baseline report schema_version '{}' is not supported (expected {REPORT_SCHEMA_VERSION})",
+                baseline.schema_version
+            ));
+        }
+        let suppressed = baseline::apply_baseline(&mut report, &baseline);
+        let label = path_label(path);
+        report.completeness.notes.push(format!(
+            "Suppressed {suppressed} finding(s) matching baseline report '{label}' (matched by finding id)."
+        ));
+        println!(
+            "baseline '{label}': suppressed {suppressed} previously reported finding(s), {} new finding(s) remain",
+            report.findings.len()
+        );
+    }
     if let Some(p) = json_out {
         write_json(p, &report)?;
     }
@@ -1905,6 +1928,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             dir,
             profile,
             policy,
+            baseline,
             json,
             sarif,
             html,
@@ -1913,6 +1937,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             &dir,
             profile.as_deref(),
             &policy,
+            &baseline,
             &json,
             &sarif,
             &html,

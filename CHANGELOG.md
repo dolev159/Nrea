@@ -5,6 +5,20 @@ SemVer once 1.0 ships.
 
 ## [Unreleased] — cycle 13 development branch
 
+
+### Added — protection cycle 22 (development branch)
+- Incremental scan baselines: `nrea scan --baseline <REPORT.json>` suppresses findings whose stable
+  id appears in a previous scan report, recomputes the summary, records the suppressed count and
+  baseline basename in completeness notes, and gates only on new findings across JSON/SARIF/HTML;
+  fail-closed on unsupported schema/missing file; 3 unit + 2 integration tests.
+- Wired `--baseline` through the GitHub composite action (`baseline` input), pre-commit scripts
+  (`--baseline` / `NREA_PRECOMMIT_BASELINE`), shell completions coverage, README, CLI reference and
+  CI integration docs.
+- Security review round 20 (`docs/security-review-round20.md`) remediation: R20-1 anchor scanner
+  recognizes uppercase `<A>` tags and collects all `name`/`id` attributes (plus early exit for
+  unclosed Markdown brackets and hostile-line scanner tests); R20-2 `docs/testing.md` optional-test
+  prose matches both harnesses; docs index round 20.
+
 ### Added — protection cycle 13
 - Regression benchmark suite expanded to 15 scenarios / 41 variants / 375 measured functional runs
   (40 measured variants + 1 NOT MEASURED) with `web-shield` and `secure-architecture` adapter
