@@ -945,11 +945,11 @@ namespace Nrea.Verifier
                 "<path>");
             message = System.Text.RegularExpressions.Regex.Replace(
                 message,
-                @"(?i)\\\\[^'""\r\n\s]+",
+                @"(?i)\\\\[^'""\r\n]+",
                 "<path>");
             message = System.Text.RegularExpressions.Regex.Replace(
                 message,
-                @"(?i)(?<![\w.-])/[^\s'""\r\n]+",
+                @"(?i)(?<![\w.-])/[^'""\r\n]+",
                 "<path>");
             return message;
         }

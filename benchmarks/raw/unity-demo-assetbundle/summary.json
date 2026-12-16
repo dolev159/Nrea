@@ -2,7 +2,7 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "note":  "Synthetic UnityFS AssetBundle fixture; adapter is experimental; no real Unity Editor/runtime build output or real Unity asset was tested. Compressed/encrypted-flag fixtures are synthetic metadata variants, not real compression or encryption.",
-    "generated_utc":  "2026-12-16T18:36:57Z",
+    "generated_utc":  "2026-12-16T20:43:07Z",
     "fixture_bundles":  [
                             {
                                 "file":  "catalog-atend-v8.bundle",
@@ -47,7 +47,7 @@
                               "file":  "fixtures/unity-demo/assetbundles/test-fixture.mjs"
                           },
     "adapter_tests":  {
-                          "passed":  17,
+                          "passed":  20,
                           "failed":  0,
                           "file":  "integrations/unity/scan-unityfs.test.mjs"
                       },
@@ -133,7 +133,7 @@
                                        "blocks_info_readable":  false,
                                        "complete":  false,
                                        "limited_reasons":  [
-                                                               "blocks-info-compressed"
+                                                               "blocks-info-decompression-failed"
                                                            ],
                                        "findings_total":  1,
                                        "summary":  {
@@ -151,11 +151,11 @@
                                    },
     "core_scan_fixture_dir":  {
                                   "tool":  "nrea",
-                                  "version":  "0.4.0",
+                                  "version":  "0.8.0",
                                   "profile":  "standard",
                                   "root_label":  "assetbundles",
                                   "files_scanned":  8,
-                                  "total_bytes":  17317,
+                                  "total_bytes":  18506,
                                   "findings_total":  1,
                                   "summary":  {
                                                   "critical":  0,

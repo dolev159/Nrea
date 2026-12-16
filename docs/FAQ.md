@@ -264,9 +264,11 @@ runtime output. For example, Electron/ASAR, Tauri v2, Android APK, iOS IPA, Pyth
 adapters state their synthetic-fixture limits in their documents. Two Unity adapters were also run
 on real Unity 6000.6.11f1 build output, with honest partial/fail-closed results: the IL2CPP metadata
 adapter fails closed on the real metadata version 108 (`NREA-IL2CPP-004`, no real metadata parsed;
-layout backup-folder/PDB findings only), and the AssetBundle adapter parses header facts only and
-reports real bundles partial/uninspected because blocks-info is LZ4HC-compressed (no block/node
-metadata parsed). Positive metadata parsing evidence for both remains synthetic-fixture-based. The
+layout backup-folder/PDB findings only), and the AssetBundle adapter decompresses the bounded
+LZ4HC-compressed blocks-info in memory and parses all three real bundles completely (2 nodes each,
+`NREA-UNITYFS-001` medium; data blocks are never decompressed/decrypted). Positive IL2CPP metadata
+parsing evidence remains synthetic-fixture-based; the AssetBundle adapter's real block/node parsing
+is measured, while LZMA/LZHAM, malformed LZ4 and encrypted/unknown bundles remain partial. The
 separate Unity IL2CPP real-build hardening evidence is in
 [Unity IL2CPP build evidence](unity-il2cpp.md).
 See the [support matrix](support-matrix.md) and the adapter documents in the

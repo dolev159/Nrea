@@ -4,6 +4,6 @@ unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 1 layout(s), 2 findin
   - [high] NREA-IL2CPP-004 NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: IL2CPP global-metadata.dat could not be audited
   - [high] NREA-IL2CPP-005 Windows64-Il2Cpp: Debug symbols or generated IL2CPP sources shipped in release layout
   note: metadata could not be audited: NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))
-report: benchmarks/raw/unity-il2cpp-real/adapter-real-build-scan.json
+report: <temp>/evidence/adapter-real-build-scan.json
 unity-il2cpp-adapter: 2 finding(s) at or above severity "high"
 

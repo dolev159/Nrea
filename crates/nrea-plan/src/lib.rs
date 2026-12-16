@@ -2057,7 +2057,7 @@ fn map_unityfs_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftActi
             p,
             "build-config",
             "Review UnityFS bundle encryption/compression and keep authoritative assets server-side",
-            "The UnityFS bundle appears unencrypted/uncompressed (NREA-UNITYFS-001); bundle contents can be inspected without a decryption key. Review Unity AssetBundle encryption/compression and signing for the release, ship only client-safe content, and keep authoritative gameplay logic, economy rules and secrets server-side (a key shipped to clients is not secrecy). NREA audits UnityFS metadata read-only and does not decompress, decrypt, parse serialized assets or rewrite bundles.",
+            "The UnityFS bundle appears unencrypted with readable blocks-info metadata (NREA-UNITYFS-001; compression none, LZ4 or LZ4HC); blocks-info metadata and node paths can be inspected without a decryption key. Review Unity AssetBundle encryption/compression and signing for the release, ship only client-safe content, and keep authoritative gameplay logic, economy rules and secrets server-side (a key shipped to clients is not secrecy). NREA parses bounded UnityFS metadata read-only (in-memory LZ4/LZ4HC blocks-info decompression only); it does not decompress data blocks, decrypt, parse serialized assets or rewrite bundles.",
         )
         .snippet(
             "# Review Unity AssetBundle packaging:\n# - Use UnityFS compression/encryption where appropriate and deliver keys from a server you control.\n# - Ship only client-safe assets; keep authoritative logic and secrets server-side.\n# - A key shipped to clients is not secrecy.",
@@ -2067,8 +2067,8 @@ fn map_unityfs_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftActi
         "NREA-UNITYFS-002" => DraftAction::new(
             p,
             "manual-review",
-            "Verify UnityFS compressed/encrypted metadata and key handling",
-            "The UnityFS bundle uses compression or encryption flags; NREA reports compressed/encrypted blocks-info as partial/uninspected and does not decompress or decrypt it. Verify key handling is server-side, do not treat a client-shipped key as secrecy, and keep authoritative assets and logic server-side. NREA does not rewrite bundles.",
+            "Verify UnityFS unsupported/compressed/encrypted metadata and key handling",
+            "The UnityFS bundle uses LZMA/LZHAM or malformed LZ4 blocks-info compression, or encryption/unknown flags; NREA reports such blocks-info as partial/uninspected and does not attempt LZMA/LZHAM decompression or any decryption (only bounded LZ4/LZ4HC blocks-info decompression is implemented). Verify key handling is server-side, do not treat a client-shipped key as secrecy, and keep authoritative assets and logic server-side. NREA does not rewrite bundles.",
         )
         .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
         .automated(false),
@@ -2076,7 +2076,7 @@ fn map_unityfs_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftActi
             p,
             "manual-review",
             "Re-audit unreadable or unsupported UnityFS bundle (fail closed)",
-            "The UnityFS bundle could not be audited (NREA-UNITYFS-003); NREA fails closed and does not treat it as clean. Verify the bundle came from the expected build pipeline, re-export it, and re-run the read-only metadata audit. NREA does not decompress, decrypt, parse serialized assets or rewrite bundles.",
+            "The UnityFS bundle could not be audited (NREA-UNITYFS-003); NREA fails closed and does not treat it as clean. Verify the bundle came from the expected build pipeline, re-export it, and re-run the read-only metadata audit. NREA does not decompress data blocks, decrypt, parse serialized assets or rewrite bundles.",
         )
         .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
         .automated(false),
@@ -2084,7 +2084,7 @@ fn map_unityfs_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftActi
             p,
             "manual-review",
             "Inspect UnityFS block compression ratio advisory",
-            "UnityFS blocks metadata exceeded the configured compression-ratio advisory bound. Inspect the bundle/export pipeline for unusually large expansion ratios or malformed headers before release; NREA does not decompress bundle data or rewrite UnityFS files.",
+            "UnityFS blocks metadata exceeded the configured compression-ratio advisory bound. Inspect the bundle/export pipeline for unusually large expansion ratios or malformed headers before release; NREA does not decompress data blocks or rewrite UnityFS files.",
         )
         .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")
         .automated(false),
@@ -2101,7 +2101,7 @@ fn map_unityfs_finding(f: &InputFinding, policy: PlanPolicyProfile) -> DraftActi
             "manual-review",
             &format!("Review UnityFS bundle finding for rule {rule}"),
             format!(
-                "No specific UnityFS action mapping exists for rule {rule}; inspect the Unity adapter report, rebuild or validate the bundle, and keep authoritative logic server-side. NREA audits UnityFS metadata read-only and does not decompress, decrypt or rewrite bundles."
+                "No specific UnityFS action mapping exists for rule {rule}; inspect the Unity adapter report, rebuild or validate the bundle, and keep authoritative logic server-side. NREA audits UnityFS metadata read-only and does not decompress data blocks, decrypt or rewrite bundles."
             ),
         )
         .command("node integrations/unity/scan-unityfs.mjs <release-dir> --json <unityfs-scan.json>")

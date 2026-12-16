@@ -22,9 +22,8 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $evidenceName = "unity-il2cpp-real"
-$rawDir = Join-Path $root "benchmarks\raw\$evidenceName"
-if (Test-Path -LiteralPath $rawDir) { Remove-Item -LiteralPath $rawDir -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $rawDir | Out-Null
+$finalRawDir = Join-Path $root "benchmarks\raw\$evidenceName"
+$rawDir = $null
 $tempRoot = $null
 $tempProject = $null
 $cleanupFailure = $null
@@ -197,7 +196,8 @@ $tempBase = [System.IO.Path]::GetTempPath()
 $tempRoot = Join-Path $tempBase ("nrea-il2cpp-real-" + [guid]::NewGuid().ToString("N").Substring(0, 12))
 $tempProject = Join-Path $tempRoot "project"
 $logDir = Join-Path $tempRoot "logs"
-New-Item -ItemType Directory -Force -Path $tempProject, $logDir | Out-Null
+$rawDir = Join-Path $tempRoot "evidence"
+New-Item -ItemType Directory -Force -Path $tempProject, $logDir, $rawDir | Out-Null
 
 $summaryPath = Join-Path $rawDir "summary.json"
 try {
@@ -316,22 +316,20 @@ try {
     # 3. Run the metadata adapter on the real build directory + single file
     # -----------------------------------------------------------------------
     Write-Host "== adapter scan: real IL2CPP build directory =="
-    $dirJsonRel = "benchmarks/raw/$evidenceName/adapter-real-build-scan.json"
     $dirJson = Join-Path $rawDir "adapter-real-build-scan.json"
     $dirExit = Invoke-Capture -FilePath "node" -Arguments @(
         "integrations/unity/scan-il2cpp.mjs",
         $outDir,
-        "--json", $dirJsonRel,
+        "--json", $dirJson,
         "--fail-on", "high"
     ) -OutFile (Join-Path $rawDir "adapter-real-build-scan-output.txt") -AllowedExitCodes @(0, 1)
 
     Write-Host "== adapter scan: real global-metadata.dat (single file) =="
-    $singleJsonRel = "benchmarks/raw/$evidenceName/adapter-real-metadata-scan.json"
     $singleJson = Join-Path $rawDir "adapter-real-metadata-scan.json"
     $singleExit = Invoke-Capture -FilePath "node" -Arguments @(
         "integrations/unity/scan-il2cpp.mjs",
         $metadataAbs,
-        "--json", $singleJsonRel,
+        "--json", $singleJson,
         "--fail-on", "high"
     ) -OutFile (Join-Path $rawDir "adapter-real-metadata-scan-output.txt") -AllowedExitCodes @(0, 1)
 
@@ -476,6 +474,35 @@ try {
 
     Write-Host "adapter real build scan: $($dirReport.summary.total) finding(s) (high $($dirReport.summary.high), medium $($dirReport.summary.medium), low $($dirReport.summary.low), info $($dirReport.summary.info)), exit $dirExit"
     Write-Host "adapter real metadata scan: $($singleReport.summary.total) finding(s), exit $singleExit"
+    # -----------------------------------------------------------------------
+    # 4. Evidence path hygiene on staged evidence, then publish final rawDir
+    # -----------------------------------------------------------------------
+    $userPathPattern = '(?i)C:[\\/]+Users[\\/]+(?!Public\b)[A-Za-z0-9._-]+[\\/]'
+    $anyDrivePath = '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]'
+    $uncPathPattern = '(?i)(?<![A-Za-z0-9_>])(?:\\\\[A-Za-z0-9._-]+\\|\\\\\\\\[A-Za-z0-9._-]+\\\\)'
+    $emailPattern = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+    $evidenceFiles = @(Get-ChildItem -LiteralPath $rawDir -File | Sort-Object Name)
+    $badFiles = @()
+    foreach ($file in $evidenceFiles) {
+        $content = Get-Content -Raw -LiteralPath $file.FullName
+        if ($content -match $userPathPattern) { $badFiles += "$($file.Name) (user path)" }
+        if ($content -match $anyDrivePath) { $badFiles += "$($file.Name) (drive path)" }
+        if ($content -match $uncPathPattern) { $badFiles += "$($file.Name) (UNC path)" }
+        if ($content -match $emailPattern) { $badFiles += "$($file.Name) (email)" }
+        if ($tempRoot -and $content.Contains($tempRoot)) { $badFiles += "$($file.Name) (temp path)" }
+        if ($content.Contains($root)) { $badFiles += "$($file.Name) (repo path)" }
+        if ($content -match 'nrea-il2cpp-real-[0-9a-f]{8,}') { $badFiles += "$($file.Name) (temp folder name)" }
+        if ([regex]::Matches($content, [regex]::Escape("<TEMP>")).Count -gt 20) { $badFiles += "$($file.Name) (garbled temp scrub)" }
+    }
+    if ($badFiles.Count -gt 0) {
+        throw "evidence contains local absolute/temp/repo paths (staged evidence not published): $($badFiles -join ', ')"
+    }
+    if (Test-Path -LiteralPath $finalRawDir) { Remove-Item -LiteralPath $finalRawDir -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $finalRawDir | Out-Null
+    foreach ($file in $evidenceFiles) {
+        Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $finalRawDir $file.Name) -Force
+    }
+    Write-Host "no absolute/temp/repo/user/UNC/email paths in evidence ($($evidenceFiles.Count) files)"
 } finally {
     if ($env:NREA_UNITY_KEEP_TEMP -eq "1") {
         Write-Host "== keeping temporary folder: $tempRoot =="
@@ -489,36 +516,10 @@ try {
         }
     }
 }
-
-# ---------------------------------------------------------------------------
-# 4. Evidence path hygiene (no absolute/user/temp/repo paths)
-# ---------------------------------------------------------------------------
-$userPathPattern = '(?i)C:[\\/]+Users[\\/]+(?!Public\b)[A-Za-z0-9._-]+[\\/]'
-$anyDrivePath = '(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/]'
-$uncPathPattern = '(?i)(?<![A-Za-z0-9_>])(?:\\\\[A-Za-z0-9._-]+\\|\\\\\\\\[A-Za-z0-9._-]+\\\\)'
-$emailPattern = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-$evidenceFiles = @(Get-ChildItem -LiteralPath $rawDir -File | Sort-Object Name)
-$badFiles = @()
-foreach ($file in $evidenceFiles) {
-    $content = Get-Content -Raw -LiteralPath $file.FullName
-    if ($content -match $userPathPattern) { $badFiles += "$($file.Name) (user path)" }
-    if ($content -match $anyDrivePath) { $badFiles += "$($file.Name) (drive path)" }
-    if ($content -match $uncPathPattern) { $badFiles += "$($file.Name) (UNC path)" }
-    if ($content -match $emailPattern) { $badFiles += "$($file.Name) (email)" }
-    if ($tempRoot -and $content.Contains($tempRoot)) { $badFiles += "$($file.Name) (temp path)" }
-    if ($content.Contains($root)) { $badFiles += "$($file.Name) (repo path)" }
-    if ($content -match 'nrea-il2cpp-real-[0-9a-f]{8,}') { $badFiles += "$($file.Name) (temp folder name)" }
-    if ([regex]::Matches($content, [regex]::Escape("<TEMP>")).Count -gt 20) { $badFiles += "$($file.Name) (garbled temp scrub)" }
-}
-if ($badFiles.Count -gt 0) {
-    Remove-Item -LiteralPath $rawDir -Recurse -Force -ErrorAction SilentlyContinue
-    throw "evidence contains local absolute/temp/repo paths (removed staged raw evidence): $($badFiles -join ', ')"
-}
 if ($cleanupFailure) {
     throw "real IL2CPP e2e could not remove its temporary folder: $cleanupFailure"
 }
 if ($env:NREA_UNITY_KEEP_TEMP -ne "1" -and $tempRoot -and (Test-Path -LiteralPath $tempRoot)) {
     throw "real IL2CPP e2e left its temporary directory behind: $(Split-Path -Leaf $tempRoot)"
 }
-Write-Host "no absolute/temp/repo/user/UNC/email paths in evidence ($($evidenceFiles.Count) files)"
 Write-Host "== unity il2cpp real build adapter e2e done =="

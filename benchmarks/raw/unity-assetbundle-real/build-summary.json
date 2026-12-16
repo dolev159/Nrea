@@ -2,11 +2,11 @@
     "schema":  "nrea.unity.assetbundle.real.buildlog.v1",
     "evidenceName":  "unity-assetbundle-real",
     "measurement":  "MEASURED",
-    "generatedUtc":  "2026-12-16T20:35:30Z",
+    "generatedUtc":  "2026-12-16T20:48:17Z",
     "buildMethod":  "Nrea.DemoEditor.NreaBundleBuild.BuildAll",
     "unityVersion":  "6000.6.11f1",
     "unityExitCode":  0,
-    "wallClockSeconds":  13.309,
+    "wallClockSeconds":  15.2,
     "buildResultOk":  true,
     "buildResultLines":  [
                              "[NreaBundle] Build result: Succeeded variant=uncompressed bundle=nrea-demo-uncompressed.bundle options=UncompressedAssetBundle",

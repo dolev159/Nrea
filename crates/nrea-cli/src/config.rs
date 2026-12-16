@@ -33,10 +33,13 @@ impl Config {
             Some(path) => path.to_path_buf(),
             None => {
                 let candidate = PathBuf::from(CONFIG_FILE);
-                if !candidate.exists() {
-                    return Ok(None);
+                match fs::symlink_metadata(&candidate) {
+                    Ok(_) => candidate,
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+                    Err(e) => {
+                        return Err(format!("stat config {}: {e}", candidate.display()));
+                    }
                 }
-                candidate
             }
         };
         let text = read_bounded(&path)?;
@@ -45,7 +48,19 @@ impl Config {
     }
 
     pub fn parse(text: &str, path: &Path) -> Result<Config, String> {
-        let mut config: Config = serde_json::from_str(text)
+        let value: serde_json::Value = serde_json::from_str(text)
+            .map_err(|e| format!("parse config {}: {e}", path.display()))?;
+        if let Some(object) = value.as_object() {
+            for key in ["profile", "policy", "fail_on"] {
+                if object.get(key).is_some_and(serde_json::Value::is_null) {
+                    return Err(format!(
+                        "config {}: field '{key}' must not be null",
+                        path.display()
+                    ));
+                }
+            }
+        }
+        let mut config: Config = serde_json::from_value(value)
             .map_err(|e| format!("parse config {}: {e}", path.display()))?;
         config.validate(path)?;
         let parent = path
@@ -66,6 +81,12 @@ impl Config {
             ));
         }
         if let Some(profile) = &self.profile {
+            if *profile != profile.trim().to_ascii_lowercase() {
+                return Err(format!(
+                    "config {}: profile must be lowercase without surrounding whitespace",
+                    path.display()
+                ));
+            }
             let parsed: Profile = profile
                 .parse()
                 .map_err(|e| format!("config {}: {e}", path.display()))?;
@@ -85,6 +106,12 @@ impl Config {
             }
         }
         if let Some(fail_on) = &self.fail_on {
+            if *fail_on != fail_on.trim().to_ascii_lowercase() {
+                return Err(format!(
+                    "config {}: fail_on must be lowercase without surrounding whitespace",
+                    path.display()
+                ));
+            }
             fail_on
                 .parse::<Severity>()
                 .map_err(|e| format!("config {}: {e}", path.display()))?;
@@ -185,6 +212,12 @@ mod tests {
             r#"{"schema_version":"1.0","policy":""}"#,
             r#"{"schema_version":"1.0","unknown":true}"#,
             r#"{"schema_version":"1.0","fail_on":5}"#,
+            r#"{"schema_version":"1.0","profile":null}"#,
+            r#"{"schema_version":"1.0","policy":null}"#,
+            r#"{"schema_version":"1.0","fail_on":null}"#,
+            r#"{"schema_version":"1.0","profile":"Hardened"}"#,
+            r#"{"schema_version":"1.0","profile":" hardened "}"#,
+            r#"{"schema_version":"1.0","fail_on":"HIGH"}"#,
             r#"[]"#,
         ] {
             assert!(

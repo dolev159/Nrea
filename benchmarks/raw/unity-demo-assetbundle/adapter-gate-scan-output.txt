@@ -1,20 +1,20 @@
 unity-assetbundle-adapter (experimental): 6/6 bundle(s), 7 finding(s) [critical=0 high=0 medium=3 low=0 info=4]
   bundle catalog-atend-v8.bundle: format=8 compression=none encryption=unencrypted blocks=4 nodes=2 complete metadata
   bundle encrypted-flag.bundle: format=8 compression=none encryption=encrypted blocks=? nodes=? partial (bundle-encrypted)
-  bundle lz4-compressed-info.bundle: format=8 compression=lz4 encryption=unencrypted blocks=? nodes=? partial (blocks-info-compressed)
-  bundle lz4-ratio-suspicious.bundle: format=8 compression=lz4 encryption=unencrypted blocks=? nodes=? partial (blocks-info-compressed)
+  bundle lz4-compressed-info.bundle: format=8 compression=lz4 encryption=unencrypted blocks=? nodes=? partial (blocks-info-decompression-failed)
+  bundle lz4-ratio-suspicious.bundle: format=8 compression=lz4 encryption=unencrypted blocks=? nodes=? partial (blocks-info-decompression-failed)
   bundle lzma-compressed-info.bundle: format=7 compression=lzma encryption=unencrypted blocks=? nodes=? partial (blocks-info-compressed)
   bundle pricing-uncompressed.bundle: format=7 compression=none encryption=unencrypted blocks=1 nodes=3 complete metadata
-  - [medium] NREA-UNITYFS-001 catalog-atend-v8.bundle: Uncompressed, unencrypted UnityFS AssetBundle
+  - [medium] NREA-UNITYFS-001 catalog-atend-v8.bundle: Unencrypted UnityFS AssetBundle metadata is readable
   - [info] NREA-UNITYFS-002 encrypted-flag.bundle: UnityFS AssetBundle metadata is compressed or encrypted (partial inspection)
   - [info] NREA-UNITYFS-002 lz4-compressed-info.bundle: UnityFS AssetBundle metadata is compressed or encrypted (partial inspection)
   - [info] NREA-UNITYFS-002 lz4-ratio-suspicious.bundle: UnityFS AssetBundle metadata is compressed or encrypted (partial inspection)
   - [medium] NREA-UNITYFS-004 lz4-ratio-suspicious.bundle: Suspicious UnityFS compression ratio or declared uncompressed size
   - [info] NREA-UNITYFS-002 lzma-compressed-info.bundle: UnityFS AssetBundle metadata is compressed or encrypted (partial inspection)
-  - [medium] NREA-UNITYFS-001 pricing-uncompressed.bundle: Uncompressed, unencrypted UnityFS AssetBundle
-  note: bundle encrypted-flag.bundle: blocks-info/node table was not inspected (bundle-encrypted); header facts only
-  note: bundle lz4-compressed-info.bundle: blocks-info/node table was not inspected (blocks-info-compressed); header facts only
-  note: bundle lz4-ratio-suspicious.bundle: blocks-info/node table was not inspected (blocks-info-compressed); header facts only
-  note: bundle lzma-compressed-info.bundle: blocks-info/node table was not inspected (blocks-info-compressed); header facts only
+  - [medium] NREA-UNITYFS-001 pricing-uncompressed.bundle: Unencrypted UnityFS AssetBundle metadata is readable
+  note: bundle encrypted-flag.bundle: blocks-info/node table was not parsed (bundle-encrypted); header facts only
+  note: bundle lz4-compressed-info.bundle: blocks-info/node table was not parsed (blocks-info-decompression-failed); header facts only
+  note: bundle lz4-ratio-suspicious.bundle: blocks-info/node table was not parsed (blocks-info-decompression-failed); header facts only
+  note: bundle lzma-compressed-info.bundle: blocks-info/node table was not parsed (blocks-info-compressed); header facts only
 report: benchmarks/raw/unity-demo-assetbundle/adapter-gate-scan.json
 unity-assetbundle-adapter: 3 finding(s) at or above severity "medium"

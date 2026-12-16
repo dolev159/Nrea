@@ -1,5 +1,5 @@
 unity-assetbundle-adapter (experimental): 1/1 bundle(s), 1 finding(s) [critical=0 high=0 medium=0 low=0 info=1]
-  bundle lz4-compressed-info.bundle: format=8 compression=lz4 encryption=unencrypted blocks=? nodes=? partial (blocks-info-compressed)
+  bundle lz4-compressed-info.bundle: format=8 compression=lz4 encryption=unencrypted blocks=? nodes=? partial (blocks-info-decompression-failed)
   - [info] NREA-UNITYFS-002 lz4-compressed-info.bundle: UnityFS AssetBundle metadata is compressed or encrypted (partial inspection)
-  note: bundle lz4-compressed-info.bundle: blocks-info/node table was not inspected (blocks-info-compressed); header facts only
+  note: bundle lz4-compressed-info.bundle: blocks-info/node table was not parsed (blocks-info-decompression-failed); header facts only
 report: benchmarks/raw/unity-demo-assetbundle/adapter-single-lz4-scan.json

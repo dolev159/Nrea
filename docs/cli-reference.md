@@ -120,8 +120,8 @@ checks only the current directory (it does not walk parent directories).
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `schema_version` | yes | Must be `"1.0"`. |
-| `profile` | no | Default profile for commands that accept `--profile` (`audit`, `standard`, `hardened`) and the default profile for `nrea plan` when `--policy` is omitted. `custom` is rejected here; use a policy file instead. |
-| `policy` | no | Default policy JSON path for commands that accept `--policy <FILE>`; a relative path is resolved relative to the config file's directory, not the current working directory. |
+| `profile` | no | Default profile for commands that accept `--profile` (`audit`, `standard`, `hardened`) and the default profile for `nrea plan` when `--policy` is omitted. It is **not** used by policy-file-only commands (`verify`, `compare`, `benchmark`, `sbom`, `ai benchmark`, `ai compare`), which use `policy` or their built-in `standard` default. `custom` is rejected here; use a policy file instead. |
+| `policy` | no | Default policy JSON path for commands that accept `--policy <FILE>` (including `verify`, `compare`, `benchmark`, `sbom`, `ai benchmark`, `ai compare`); a relative path is resolved relative to the config file's directory, not the current working directory. |
 | `fail_on` | no | Default severity gate for `nrea scan` and `nrea ai scan` when `--fail-on` is omitted (`info`, `low`, `medium`, `high`, `critical`). |
 
 Precedence is always: explicit CLI flag > config value > built-in default.
@@ -135,11 +135,24 @@ commands) do not read it. `nrea init` is unaffected by config values.
 
 Config files are validated fail-closed before use: the file must be a regular
 UTF-8 file of at most 65,536 bytes, JSON must parse, `schema_version` must
-match, unknown fields are rejected, `profile` and `fail_on` must be valid, and
-`policy` must not be empty. A missing explicit `--config` path, an invalid
-auto-discovered `nrea.config.json`, or an unreadable referenced policy exits
-`2` without running the command. The JSON Schema is
+match, unknown fields are rejected, `profile` and `fail_on` must be exact
+lowercase schema values (no surrounding whitespace), optional fields must not
+be JSON `null`, and `policy` must not be empty. An explicit `--config` path is
+validated for **every** command (including `init`, `doctor`, `report`,
+`completions` and asset crypto commands): a missing or invalid explicit path
+exits `2` without running the command. An auto-discovered `nrea.config.json` is
+only read by config-using commands, so commands that do not use config remain
+usable even if a local config file is invalid. An unreadable referenced policy
+exits `2` when used. The JSON Schema is
 [`schemas/config.schema.json`](../schemas/config.schema.json).
+
+**Trust boundary (CI guidance):** an auto-discovered `nrea.config.json` and any
+policy file it references are trusted project input. In a CI or shared
+checkout where contributors can modify files, a committed config can weaken
+default gates (`profile`, `policy`, `fail_on`). Pass explicit
+`--fail-on`/`--profile`/`--policy` flags or a `--config` path from a trusted
+location in CI, and protect `nrea.config.json`/policy files as base-branch
+files. CLI flags always override config values.
 
 ```text
 nrea --config ./configs/nrea.config.json scan dist/

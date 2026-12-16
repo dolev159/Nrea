@@ -236,6 +236,51 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   matrix PASS (JS 18 pass/1 skip, .NET demo 6, .NET self-test 20 pass/1 skip, Java 19, Python 16,
   cross-check 3/3).
 
+### 2026-12-16 - Protection R&D cycle 14 (branch feat/protection-cycle14)
+- Real Unity `6000.6.11f1` IL2CPP Release build validation of the metadata adapter: real
+  `global-metadata.dat` (2,168,570 B) reports metadata version 108 (unsupported) -> fail-closed
+  `NREA-IL2CPP-004` high, no real metadata parsed; layout 244 entries, backup folder/PDB/159
+  generated sources -> `NREA-IL2CPP-005` high (2 high findings, exit 1). Evidence
+  `benchmarks/raw/unity-il2cpp-real/`, script `scripts/unity-il2cpp-real-e2e.ps1`.
+- Synthetic offline/tool-assisted evaluation demo (`benchmarks/raw/offline-eval-demo/`,
+  `benchmarks/tasks/offline-eval-demo-answers.json`): 1/3 tasks, 7/12 cases, failure classes
+  none/wrong_answer/parse_error, provider offline, $0.0, deterministic, 0 path-hygiene hits.
+- Security review round 12 (`docs/security-review-round12.md`): R12-1 Medium + R12-2..R12-4 Low
+  + R11-4 residual fixed; .NET self-test 21 pass/1 skip, offline eval 9 tests; verify-all PASS;
+  schema 112/0; SDK matrix PASS.
+
+### 2026-12-16 - Protection R&D cycle 15 (branch feat/protection-cycle15)
+- Bounded deterministic parallel per-file scanning in `nrea-scan` (max 8 scoped workers,
+  index-addressed deterministic folding, panic containment; 3 new tests, nrea-scan 72 tests).
+  Large-build benchmark 64 MiB/873 files: fresh pre-change scan median 2,249.202 ms -> 1,778.275 ms
+  (-20.9%), protect 4,072.125 -> 3,520.289 ms (-13.6%), verify noise; sampled peak memory
+  11,212/12,436/8,716 KiB; noisy single-machine caveats documented.
+- Real Unity `6000.6.11f1` AssetBundle validation (initial): 3 bundles format 8, flags `0x243`,
+  LZ4HC blocks-info -> adapter reported header facts only partial (upgraded in cycle 17).
+- Security review round 13 (`docs/security-review-round13.md`): no High/Medium/Critical; R13-1..R13-5
+  fixed (path-redacted .NET issues, offline demo raw/entry_errors, Unity e2e temp package/cleanup/
+  UNC-email hygiene, docs drift); offline eval 10 tests; verify-all PASS; schema 112/0; SDK PASS.
+
+### 2026-12-16 - Protection R&D cycle 16 (branch feat/protection-cycle16)
+- Optional project CLI config `nrea.config.json` / global `--config <PATH>`: `schema_version`
+  `1.0`, `profile` (`audit|standard|hardened`), `policy` (relative to config file dir), `fail_on`;
+  CLI precedence; fail-closed validation (regular UTF-8 <= 64 KiB, unknown fields rejected);
+  4 unit + 4 integration tests; `schemas/config.schema.json`; docs/cli-reference.
+- Security review round 14 (`docs/security-review-round14.md`): no High/Medium/Critical; R14-1..R14-6
+  fixed (doc/raw alignment, Unity e2e dynamic status/assertions/async drain/cleanup, parallel scan
+  fallible spawn fallback, .NET POSIX path redaction self-test 22 pass/1 skip, offline eval 11 tests,
+  docs drift); verify-all PASS; schema 112/0; SDK matrix PASS at 2026-12-16T20:40:46Z.
+
+### 2026-12-16 - Protection R&D cycle 17 (branch feat/protection-cycle17)
+- Bounded pure-JS LZ4/LZ4HC blocks-info decompression in `integrations/unity/scan-unityfs.mjs`
+  (output capped at declared uncompressed size/`maxBlocksInfoBytes`; malformed -> partial
+  `blocks-info-decompression-failed`; LZMA/LZHAM/encrypted remain partial; data blocks never
+  read/decompressed/decrypted). Real Unity 6 `unity_version: "5.x.x"` falls back to numeric
+  `unity_revision` for archive-flag semantics; `NREA-UNITYFS-001` wording updated.
+- Real Unity `6000.6.11f1` AssetBundle bundles now parsed completely: 3/3 complete, block counts
+  1/1/5, 2 nodes each (`BuildPlayer-Demo.sharedAssets`, `BuildPlayer-Demo`), 3 `NREA-UNITYFS-001`
+  medium findings, exit 0; adapter tests 20 + fixture tests 7; synthetic LZ4 placeholders partial.
+
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).
