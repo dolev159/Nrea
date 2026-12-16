@@ -76,6 +76,7 @@ fails still exits non-zero.
 | AI benchmark harness | `python scripts/test_run_ai_benchmark.py` |
 | AI run summary (optional path) | `python scripts/test_summarize_ai_runs.py` |
 | AI Shield offline evaluation (optional path) | `python scripts/test_offline_eval.py` |
+| Docs link checker (optional path) | `python scripts/test_check_docs_links.py` |
 | .NET reconstruction prep | `python scripts/test_dotnet_reconstruct_prep.py` |
 | Java reconstruction prep and artifact hygiene (optional path) | `python scripts/test_java_reconstruct_prep.py` |
 | Human benchmark harness | `python benchmarks/human/test_human_harness.py` |
@@ -179,6 +180,7 @@ cargo build --release -p nrea-cli
 python scripts/test_run_ai_benchmark.py
 python scripts/test_summarize_ai_runs.py
 python scripts/test_offline_eval.py
+python scripts/test_check_docs_links.py
 python scripts/check-docs-links.py
 python scripts/test_dotnet_reconstruct_prep.py
 python scripts/test_java_reconstruct_prep.py

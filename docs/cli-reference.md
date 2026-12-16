@@ -152,10 +152,10 @@ exits `2` when used. The JSON Schema is
 policy file it references are trusted project input. In a CI or shared
 checkout where contributors can modify files, a committed config can weaken
 default gates (`profile`, `policy`, `fail_on`). Pass explicit
-`--fail-on`/`--profile`/`--policy` flags or a `--config` path from a trusted
-location in CI (and `--no-config` to guarantee auto-discovery is disabled), and
-protect `nrea.config.json`/policy files as base-branch files. CLI flags always
-override config values.
+`--fail-on`/`--profile`/`--policy` flags, or a `--config` path from a trusted
+location, or `--no-config` alone to disable auto-discovery (`--config` and
+`--no-config` cannot be combined), and protect `nrea.config.json`/policy files
+as base-branch files. CLI flags always override config values.
 
 ```text
 nrea --config ./configs/nrea.config.json scan dist/

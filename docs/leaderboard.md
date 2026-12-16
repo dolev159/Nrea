@@ -174,7 +174,7 @@ See [benchmark results](benchmark-results.md#functional-compatibility-timing-and
 ## 6. Regression suite snapshot — MEASURED
 
 Recorded 2026-12-16T21:09:13Z with `nrea 0.8.0` built from this repository into the existing
-`target/` (`cargo build --release -p nrea-cli`, 17.64 s) on Windows 10.0.19045, Node v24.14.1,
+`target/` (`cargo build --release -p nrea-cli`) on Windows 10.0.19045, Node v24.14.1,
 Python 3.12.10, .NET 10.0.300, Terser 5.51.4, and javascript-obfuscator 5.12.0. No paid LLM or
 network calls were made. Raw evidence:
 [`benchmarks/raw/regression-benchmarks/summary.json`](../benchmarks/raw/regression-benchmarks/summary.json)
