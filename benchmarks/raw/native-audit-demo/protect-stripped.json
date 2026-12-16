@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.2.0"
+  },
+  "generated_utc": "2026-12-16T16:11:18Z",
+  "source_label": "stripped",
+  "output_label": "protected-stripped",
+  "profile": "standard",
+  "dry_run": false,
+  "actions": [
+    {
+      "id": "write_manifest:nrea-manifest.json",
+      "kind": "write_manifest",
+      "path": "nrea-manifest.json",
+      "status": "applied",
+      "purpose": "Write deterministic SHA-256 manifest for the staged release",
+      "reversible": true,
+      "destination": "nrea-manifest.json",
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [2 files]"
+    }
+  ],
+  "files_copied": 2,
+  "files_removed": 0,
+  "files_archived": 0,
+  "bytes_copied": 155272,
+  "before_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "info": 0,
+    "total": 1
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "manifest_written": true,
+  "manifest_signed": false,
+  "private_archive_dir": null,
+  "rollback": "Original artifact is unchanged. To roll back, discard the staged output and re-run protect from the original artifact.",
+  "notes": [
+    "Original source artifact is never modified; rollback is simply re-running from the original artifact.",
+    "Archived files are written outside the public output directory."
+  ]
+}

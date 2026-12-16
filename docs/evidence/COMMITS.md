@@ -1,9 +1,11 @@
 # Commits made with the coding agent
 
-26 of 31 commits carry a `Coding-Agent:` trailer.
+28 of 33 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `e049788` | 2026-12-16 | feat: add native/iOS/Android/Python/Web auditing, chunked asset encryption and AI failure classification | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b574537` | 2026-12-16 | docs: record v0.3.0 release state and refresh evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `00ad85c` | 2026-12-16 | merge: protection R&D cycle 5 (Unreal/Godot auditing, server isolation, LLM budget research, security round 6) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `bf0ce98` | 2026-12-16 | docs: refresh Godot evidence and Nexus log for cycle 5 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `50de329` | 2026-12-16 | docs: add LLM reasoning-budget research and integrate measured results | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

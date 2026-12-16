@@ -1,0 +1,155 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "First-party synthetic Python release fixture; adapter is experimental; no real Python application, network, paid service, or execution of scanned files was involved.",
+    "generated_utc":  "2026-12-16T16:06:29Z",
+    "toolchain":  {
+                      "python":  "Python 3.12.10",
+                      "node":  "v24.14.1",
+                      "nrea":  "0.2.0"
+                  },
+    "fixture":  {
+                    "release_path":  "fixtures/python-demo/release",
+                    "tree_sha256":  "94471cdd0fbefe0c66901f37ba289fc81c6d4db26d4901f85a8d368af188501d",
+                    "rebuild_idempotent":  true,
+                    "pricing_engine_pyc":  {
+                                               "path":  "pricing_engine.pyc",
+                                               "bytes":  1621,
+                                               "sha256":  "712459c5003317745d1a64a0e5cd78460e0478ae34dbb60c9cc5e9bc06909a34",
+                                               "magic_hex":  "0x0dcb",
+                                               "python_version":  "3.12",
+                                               "invalidation_mode":  "checked-hash",
+                                               "path_patterns":  [
+                                                                     "posix-home",
+                                                                     "workspace-build"
+                                                                 ]
+                                           },
+                    "cache_pyc":  {
+                                      "path":  "__pycache__/pricing_engine.cpython-312.pyc",
+                                      "bytes":  1610,
+                                      "sha256":  "a25e298845f9e1485c7b1525411574c8ed58469f7089dda26c2a624b9870c3e0"
+                                  }
+                },
+    "fixture_self_test":  {
+                              "command":  "python fixtures/python-demo/release/app.py --self-test",
+                              "exit_code":  0,
+                              "checks_passed":  10,
+                              "checks_total":  10,
+                              "passed":  true
+                          },
+    "adapter_tests":  {
+                          "command":  "node --test integrations/python/scan-python.test.mjs",
+                          "total":  13,
+                          "passed":  13,
+                          "failed":  0,
+                          "exit_code":  0
+                      },
+    "adapter_release_scan":  {
+                                 "tool":  "nrea-python-release-adapter",
+                                 "version":  "0.1.0",
+                                 "experimental":  true,
+                                 "files_found":  12,
+                                 "files_scanned":  12,
+                                 "pyc_files_found":  2,
+                                 "pyc_files_inspected":  2,
+                                 "pyc_bytes_inspected":  3231,
+                                 "text_files_scanned":  9,
+                                 "text_bytes_scanned":  4324,
+                                 "findings_total":  18,
+                                 "summary":  {
+                                                 "critical":  0,
+                                                 "high":  6,
+                                                 "medium":  5,
+                                                 "low":  2,
+                                                 "info":  5,
+                                                 "total":  18
+                                             },
+                                 "findings_by_rule":  {
+                                                          "NREA-PY-002":  2,
+                                                          "NREA-PY-004":  3,
+                                                          "NREA-PY-008":  1,
+                                                          "NREA-PY-010":  4,
+                                                          "NREA-PY-001":  3,
+                                                          "NREA-PY-005":  1,
+                                                          "NREA-PY-007":  2,
+                                                          "NREA-PY-011":  1,
+                                                          "NREA-PY-003":  1
+                                                      },
+                                 "gate":  {
+                                              "fail_on":  "high",
+                                              "exit_code":  1
+                                          }
+                             },
+    "adapter_single_pyc_scan":  {
+                                    "target_kind":  "pyc-file",
+                                    "root_label":  "pricing_engine.pyc",
+                                    "findings_total":  2,
+                                    "summary":  {
+                                                    "critical":  0,
+                                                    "high":  0,
+                                                    "medium":  1,
+                                                    "low":  0,
+                                                    "info":  1,
+                                                    "total":  2
+                                                },
+                                    "findings_by_rule":  {
+                                                             "NREA-PY-002":  1,
+                                                             "NREA-PY-011":  1
+                                                         },
+                                    "path_patterns":  [
+                                                          "posix-home",
+                                                          "workspace-build"
+                                                      ],
+                                    "gate":  {
+                                                 "fail_on":  "medium",
+                                                 "exit_code":  1
+                                             }
+                                },
+    "adapter_corrupt_pyc_scan":  {
+                                     "findings_total":  2,
+                                     "summary":  {
+                                                     "critical":  0,
+                                                     "high":  1,
+                                                     "medium":  0,
+                                                     "low":  0,
+                                                     "info":  1,
+                                                     "total":  2
+                                                 },
+                                     "findings_by_rule":  {
+                                                              "NREA-PY-002":  1,
+                                                              "NREA-PY-009":  1
+                                                          },
+                                     "status":  "uninspected",
+                                     "fail_closed":  true,
+                                     "gate":  {
+                                                  "fail_on":  "high",
+                                                  "exit_code":  1
+                                              }
+                                 },
+    "core_scan_release":  {
+                              "tool":  "nrea",
+                              "version":  "0.2.0",
+                              "profile":  "standard",
+                              "root_label":  "release",
+                              "files_scanned":  12,
+                              "total_bytes":  7676,
+                              "findings_total":  9,
+                              "summary":  {
+                                              "critical":  0,
+                                              "high":  7,
+                                              "medium":  1,
+                                              "low":  1,
+                                              "info":  0,
+                                              "total":  9
+                                          },
+                              "findings_by_rule":  {
+                                                       "NREA-CFG-001":  3,
+                                                       "NREA-SEC-004":  1,
+                                                       "NREA-SRC-001":  3,
+                                                       "NREA-DOC-001":  1,
+                                                       "NREA-INT-001":  1
+                                                   },
+                              "exit_code":  1
+                          },
+    "temp_dirs_removed":  true
+}

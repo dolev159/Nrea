@@ -285,23 +285,26 @@ enum AssetsCommands {
         #[arg(long)]
         out: PathBuf,
     },
-    /// Encrypt a private asset at rest with AES-256-GCM (never overwrites output)
+    /// Encrypt a private asset at rest with AES-256-GCM in streaming chunks (never overwrites output)
     Encrypt {
         /// Input asset file to encrypt
         input: PathBuf,
-        /// Output encrypted asset envelope JSON (must not exist)
+        /// Output encrypted asset file in chunked streaming format (must not exist)
         #[arg(long)]
         output: PathBuf,
         /// Asset encryption key JSON (from `nrea assets keygen`; keep secret)
         #[arg(long)]
         key_file: PathBuf,
-        /// Optional associated data (UTF-8) authenticated with the ciphertext
+        /// Optional associated data (UTF-8) authenticated with every chunk
         #[arg(long)]
         aad: Option<String>,
+        /// Optional path to write a JSON encryption outcome report (never contains the key)
+        #[arg(long)]
+        json: Option<PathBuf>,
     },
-    /// Decrypt an asset encrypted by `nrea assets encrypt` (never overwrites output)
+    /// Decrypt a streaming or legacy encrypted asset (never overwrites output)
     Decrypt {
-        /// Input encrypted asset envelope JSON
+        /// Input encrypted asset (chunked streaming format or legacy JSON envelope)
         input: PathBuf,
         /// Output decrypted asset file (must not exist)
         #[arg(long)]
@@ -312,6 +315,9 @@ enum AssetsCommands {
         /// Associated data (UTF-8) that must match the value used at encryption
         #[arg(long)]
         aad: Option<String>,
+        /// Optional path to write a JSON decryption outcome report (never contains the key)
+        #[arg(long)]
+        json: Option<PathBuf>,
     },
 }
 
@@ -844,18 +850,23 @@ fn cmd_assets_encrypt(
     output: &Path,
     key_file: &Path,
     aad: &Option<String>,
+    json_out: &Option<PathBuf>,
 ) -> Result<u8, String> {
     let key = load_asset_key(key_file)?;
     let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
     let outcome = encrypt_file(input, output, &key, aad_bytes)?;
+    if let Some(p) = json_out {
+        write_json(p, &outcome)?;
+    }
     println!(
-        "encrypted '{}' -> '{}': algorithm {}, plaintext {} bytes, envelope {} bytes, nonce {}, aad_sha256 {}, plaintext_sha256 {}",
+        "encrypted '{}' -> '{}': algorithm {}, format {}, plaintext {} bytes, envelope {} bytes, chunks {}, aad_sha256 {}, plaintext_sha256 {}",
         path_label(input),
         path_label(output),
         outcome.algorithm,
+        outcome.format,
         outcome.plaintext_bytes,
         outcome.envelope_bytes,
-        outcome.nonce,
+        outcome.chunks,
         outcome.aad_sha256,
         outcome.plaintext_sha256
     );
@@ -870,17 +881,24 @@ fn cmd_assets_decrypt(
     output: &Path,
     key_file: &Path,
     aad: &Option<String>,
+    json_out: &Option<PathBuf>,
 ) -> Result<u8, String> {
     let key = load_asset_key(key_file)?;
     let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
     match decrypt_file(input, output, &key, aad_bytes) {
         Ok(outcome) => {
+            if let Some(p) = json_out {
+                write_json(p, &outcome)?;
+            }
             println!(
-                "decrypted '{}' -> '{}': algorithm {}, plaintext {} bytes, plaintext_sha256 {}, aad_sha256 {}",
+                "decrypted '{}' -> '{}': algorithm {}, format {}, envelope {} bytes, plaintext {} bytes, chunks {}, plaintext_sha256 {}, aad_sha256 {}",
                 path_label(input),
                 path_label(output),
                 outcome.algorithm,
+                outcome.format,
+                outcome.envelope_bytes,
                 outcome.plaintext_bytes,
+                outcome.chunks,
                 outcome.plaintext_sha256,
                 outcome.aad_sha256
             );
@@ -1655,13 +1673,15 @@ fn run(cli: Cli) -> Result<u8, String> {
                 output,
                 key_file,
                 aad,
-            } => cmd_assets_encrypt(&input, &output, &key_file, &aad),
+                json,
+            } => cmd_assets_encrypt(&input, &output, &key_file, &aad, &json),
             AssetsCommands::Decrypt {
                 input,
                 output,
                 key_file,
                 aad,
-            } => cmd_assets_decrypt(&input, &output, &key_file, &aad),
+                json,
+            } => cmd_assets_decrypt(&input, &output, &key_file, &aad, &json),
         },
         Commands::Attest {
             dir,

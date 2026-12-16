@@ -1,0 +1,107 @@
+﻿{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "note":  "Synthetic iOS-style IPA fixture; adapter is experimental; no real Xcode/codesign build, real IPA, provisioning profile or device was tested.",
+    "generated_utc":  "2026-12-16T16:11:18Z",
+    "fixture_archive":  {
+                            "path":  "fixtures/ios-demo/release/nrea-ios-demo.ipa",
+                            "bytes":  4046,
+                            "sha256":  "f449a6edf760eefdfeb94fd952ad7da24fcfcac23a5b37d1ac74cad31fe03bb4",
+                            "rebuild_idempotent":  true,
+                            "entries_total":  12,
+                            "entries_scanned":  12,
+                            "entries_uninspected":  0,
+                            "entries_read_errors":  0,
+                            "app_bundle":  "DemoApp.app",
+                            "info_plist_format":  "xml",
+                            "info_plist_parsed":  true,
+                            "provisioning_profiles":  1,
+                            "provisioning_parsed":  true,
+                            "frameworks":  1,
+                            "plugins":  0,
+                            "binaries":  2,
+                            "binaries_inspected":  2,
+                            "macho_magic_verified":  2,
+                            "text_files_scanned":  8,
+                            "text_bytes_scanned":  1230
+                        },
+    "adapter_release_dir":  {
+                                "tool":  "nrea-ios-ipa-adapter",
+                                "version":  "0.1.0",
+                                "experimental":  true,
+                                "root_label":  "release",
+                                "target_kind":  "release-directory",
+                                "archives_found":  1,
+                                "archives_scanned":  1,
+                                "findings_total":  18,
+                                "summary":  {
+                                                "critical":  0,
+                                                "high":  7,
+                                                "medium":  7,
+                                                "low":  0,
+                                                "info":  4,
+                                                "total":  18
+                                            },
+                                "findings_by_rule":  {
+                                                         "NREA-IOS-019":  1,
+                                                         "NREA-IOS-004":  1,
+                                                         "NREA-IOS-007":  1,
+                                                         "NREA-IOS-020":  3,
+                                                         "NREA-IOS-005":  1,
+                                                         "NREA-IOS-006":  1,
+                                                         "NREA-IOS-008":  1,
+                                                         "NREA-IOS-009":  1,
+                                                         "NREA-IOS-010":  1,
+                                                         "NREA-IOS-021":  1,
+                                                         "NREA-IOS-011":  1,
+                                                         "NREA-IOS-012":  1,
+                                                         "NREA-IOS-013":  1,
+                                                         "NREA-IOS-001":  2,
+                                                         "NREA-IOS-002":  1
+                                                     },
+                                "gate":  {
+                                             "fail_on":  "high",
+                                             "exit_code":  1
+                                         }
+                            },
+    "adapter_single_ipa":  {
+                               "target_kind":  "ipa-archive",
+                               "root_label":  "nrea-ios-demo.ipa",
+                               "entries_scanned":  12,
+                               "findings_total":  18,
+                               "summary":  {
+                                               "critical":  0,
+                                               "high":  7,
+                                               "medium":  7,
+                                               "low":  0,
+                                               "info":  4,
+                                               "total":  18
+                                           },
+                               "gate":  {
+                                            "fail_on":  "high",
+                                            "exit_code":  1
+                                        }
+                           },
+    "core_scan_fixture_dir":  {
+                                  "tool":  "nrea",
+                                  "version":  "0.2.0",
+                                  "profile":  "standard",
+                                  "root_label":  "release",
+                                  "files_scanned":  1,
+                                  "total_bytes":  4046,
+                                  "findings_total":  1,
+                                  "summary":  {
+                                                  "critical":  0,
+                                                  "high":  0,
+                                                  "medium":  0,
+                                                  "low":  1,
+                                                  "info":  0,
+                                                  "total":  1
+                                              },
+                                  "findings_by_rule":  {
+                                                           "NREA-INT-001":  1
+                                                       },
+                                  "exit_code":  0
+                              },
+    "temp_dirs":  "none created by e2e; adapter parses ZIP/plists in memory; tests remove their temp dirs; leftover nrea-ios-test-* temp dirs after tests: 0"
+}

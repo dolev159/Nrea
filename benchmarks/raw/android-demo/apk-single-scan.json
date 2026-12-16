@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-android-apk-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-16T16:05:56Z",
+  "experimental": true,
+  "root_label": "nrea-android-demo.apk",
+  "target_kind": "apk-archive",
+  "limits": {
+    "maxArchives": 16,
+    "maxSearchDepth": 4,
+    "maxEntries": 50000,
+    "maxEntryBytes": 16777216,
+    "maxTotalInspectedBytes": 67108864,
+    "maxCompressionRatio": 100,
+    "maxTextFiles": 200,
+    "maxTextBytes": 262144,
+    "maxTotalTextBytes": 2097152,
+    "maxManifestBytes": 2097152,
+    "maxArchiveBytes": 268435456,
+    "maxCentralDirectoryBytes": 67108864,
+    "maxPathLength": 512
+  },
+  "archives_found": 1,
+  "archives_scanned": 1,
+  "archives_truncated": false,
+  "archives": [
+    {
+      "path": "nrea-android-demo.apk",
+      "bytes": 4713,
+      "sha256": "0b6aeda17b3e2488618feb6e89aa3eb295f097263a7bc707bac8bae7b050748b",
+      "entries_total": 13,
+      "entries_scanned": 13,
+      "entries_truncated": false,
+      "entries_encrypted": 0,
+      "entries_unsupported_compression": 0,
+      "entries_duplicate": 0,
+      "entries_uninspected": 0,
+      "entries_read_errors": 0,
+      "entries_ratio_limited": 0,
+      "entries_size_limited": 0,
+      "entries_budget_limited": 0,
+      "manifest": {
+        "present": true,
+        "format": "binary-axml",
+        "parsed": true,
+        "error": null,
+        "package": "com.example.nreademo",
+        "debuggable": true,
+        "allow_backup": true,
+        "uses_cleartext_traffic": true,
+        "exported_components": [
+          {
+            "type": "activity",
+            "name": "com.example.nreademo.MainActivity"
+          }
+        ],
+        "exported_components_truncated": false
+      },
+      "native_libs": {
+        "count": 1,
+        "inspected": 1,
+        "abis": [
+          "arm64-v8a"
+        ],
+        "bytes": 226,
+        "elf_valid": 1,
+        "debug_markers": [
+          {
+            "path": "lib/arm64-v8a/libdemo.so",
+            "markers": [
+              ".debug_info",
+              ".debug_line"
+            ]
+          }
+        ]
+      },
+      "text": {
+        "files_scanned": 9,
+        "bytes_scanned": 2671,
+        "skipped_size_limit": 0,
+        "skipped_file_budget": 0,
+        "skipped_byte_budget": 0,
+        "skipped_read_error": 0
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "NREA-APK-017:nrea-android-demo.apk",
+      "rule_id": "NREA-APK-017",
+      "title": "Native libraries shipped inside APK archive",
+      "severity": "info",
+      "category": "native-library-metadata",
+      "path": "nrea-android-demo.apk",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "1 native .so library(ies) (226 bytes; ABIs: arm64-v8a; inspected 1/1; ELF magic verified: 1); debug section markers observed in: lib/arm64-v8a/libdemo.so (.debug_info, .debug_line).",
+      "remediation": "Informational metadata only: native libraries are expected in many APKs. Do not ship unstripped native libraries; strip debug symbols before packaging and keep native logic non-authoritative."
+    },
+    {
+      "id": "NREA-APK-008:nrea-android-demo.apk!AndroidManifest.xml",
+      "rule_id": "NREA-APK-008",
+      "title": "AndroidManifest declares android:debuggable=\"true\"",
+      "severity": "high",
+      "category": "debug-configuration",
+      "path": "nrea-android-demo.apk!AndroidManifest.xml",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Manifest application element sets android:debuggable to true. Debuggable release builds allow debugger attachment and extra runtime inspection.",
+      "remediation": "Build release variants with debuggable disabled (android:debuggable=\"false\" / no debuggable flag) and verify the merged release manifest."
+    },
+    {
+      "id": "NREA-APK-013:nrea-android-demo.apk!AndroidManifest.xml",
+      "rule_id": "NREA-APK-013",
+      "title": "AndroidManifest allows cleartext HTTP traffic",
+      "severity": "medium",
+      "category": "transport-security",
+      "path": "nrea-android-demo.apk!AndroidManifest.xml",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Manifest application element sets android:usesCleartextTraffic to true, permitting unencrypted HTTP connections.",
+      "remediation": "Disable cleartext traffic (usesCleartextTraffic=\"false\" or a network security config) and use HTTPS/TLS for all endpoints."
+    },
+    {
+      "id": "NREA-APK-014:nrea-android-demo.apk!AndroidManifest.xml",
+      "rule_id": "NREA-APK-014",
+      "title": "AndroidManifest declares android:allowBackup=\"true\" (advisory)",
+      "severity": "medium",
+      "category": "data-backup-advisory",
+      "path": "nrea-android-demo.apk!AndroidManifest.xml",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Manifest application element explicitly sets android:allowBackup to true. Device/cloud backups may extract app data; assess whether this is intended.",
+      "remediation": "Set android:allowBackup=\"false\" or provide a restrictive backup/data-extraction rules file unless backup is an intentional product requirement."
+    },
+    {
+      "id": "NREA-APK-015:nrea-android-demo.apk!AndroidManifest.xml#activity:com.example.nreademo.MainActivity",
+      "rule_id": "NREA-APK-015",
+      "title": "Exported Android app component declared",
+      "severity": "medium",
+      "category": "exported-component-advisory",
+      "path": "nrea-android-demo.apk!AndroidManifest.xml#activity:com.example.nreademo.MainActivity",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Manifest declares an exported activity (com.example.nreademo.MainActivity). Exported components are reachable by other apps and should validate all inputs and permissions.",
+      "remediation": "Set android:exported=\"false\" unless the component must be public, and enforce permissions, input validation and authentication on exported components."
+    },
+    {
+      "id": "NREA-APK-005:nrea-android-demo.apk!assets/config/dev.json",
+      "rule_id": "NREA-APK-005",
+      "title": "Development configuration shipped inside APK archive",
+      "severity": "medium",
+      "category": "config-exposure",
+      "path": "nrea-android-demo.apk!assets/config/dev.json",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Entry matches development configuration policy (216-byte file inside archive). Development configuration can leak internal endpoints, flags, or project identifiers.",
+      "remediation": "Remove dev/staging/test configs before packaging. If google-services.json is required at runtime, restrict API keys and confirm no secrets are embedded."
+    },
+    {
+      "id": "NREA-APK-010:nrea-android-demo.apk!assets/config/dev.json",
+      "rule_id": "NREA-APK-010",
+      "title": "Synthetic placeholder marker observed in shipped text entry",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": "nrea-android-demo.apk!assets/config/dev.json",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded in-memory text extraction on the NREA synthetic Android fixture."
+    },
+    {
+      "id": "NREA-APK-004:nrea-android-demo.apk!assets/config/local.env",
+      "rule_id": "NREA-APK-004",
+      "title": "Environment/configuration file (.env) shipped inside APK archive",
+      "severity": "high",
+      "category": "config-exposure",
+      "path": "nrea-android-demo.apk!assets/config/local.env",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Entry matches .env policy (193-byte file inside archive). Environment files often carry endpoints and credentials.",
+      "remediation": "Remove .env files from the APK; ship only production runtime configuration with no secrets and keep authoritative secrets server-side."
+    },
+    {
+      "id": "NREA-APK-007:nrea-android-demo.apk!assets/config/local.env",
+      "rule_id": "NREA-APK-007",
+      "title": "Possible private key or credential pattern embedded in shipped text entry",
+      "severity": "high",
+      "category": "secret-exposure",
+      "path": "nrea-android-demo.apk!assets/config/local.env",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Embedded credential pattern matched in extracted text (value redacted): secret-like assignment.",
+      "remediation": "Remove the key/credential from the release, rotate it immediately, and move authoritative logic and secrets to a server you control."
+    },
+    {
+      "id": "NREA-APK-010:nrea-android-demo.apk!assets/config/local.env",
+      "rule_id": "NREA-APK-010",
+      "title": "Synthetic placeholder marker observed in shipped text entry",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": "nrea-android-demo.apk!assets/config/local.env",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded in-memory text extraction on the NREA synthetic Android fixture."
+    },
+    {
+      "id": "NREA-APK-006:nrea-android-demo.apk!assets/docs/internal-notes.md",
+      "rule_id": "NREA-APK-006",
+      "title": "Internal developer notes shipped inside APK archive",
+      "severity": "medium",
+      "category": "documentation-exposure",
+      "path": "nrea-android-demo.apk!assets/docs/internal-notes.md",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Internal developer notes present (302-byte file inside archive); design notes reveal business rules to human and AI analysts.",
+      "remediation": "Keep internal notes in the private repository and exclude them from the APK assets."
+    },
+    {
+      "id": "NREA-APK-010:nrea-android-demo.apk!assets/docs/internal-notes.md",
+      "rule_id": "NREA-APK-010",
+      "title": "Synthetic placeholder marker observed in shipped text entry",
+      "severity": "info",
+      "category": "fixture-verification",
+      "path": "nrea-android-demo.apk!assets/docs/internal-notes.md",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.",
+      "remediation": "Informational only: this marker verifies bounded in-memory text extraction on the NREA synthetic Android fixture."
+    },
+    {
+      "id": "NREA-APK-001:nrea-android-demo.apk!assets/src/PricingEngine.java",
+      "rule_id": "NREA-APK-001",
+      "title": "Source code file shipped inside APK archive",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "nrea-android-demo.apk!assets/src/PricingEngine.java",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Entry matches shipped-source policy (510-byte file inside archive). Release APKs normally ship compiled DEX, not source files.",
+      "remediation": "Remove Java/Kotlin/other source files from assets and raw resources before packaging; ship only compiled DEX/runtime assets."
+    },
+    {
+      "id": "NREA-APK-002:nrea-android-demo.apk!assets/web/app.js.map",
+      "rule_id": "NREA-APK-002",
+      "title": "Source map exposing embedded original source inside APK archive",
+      "severity": "high",
+      "category": "source-map-exposure",
+      "path": "nrea-android-demo.apk!assets/web/app.js.map",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Source map references original sources and embeds sourcesContent entries: 1 (365-byte file).",
+      "remediation": "Do not ship source maps inside the APK. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service."
+    },
+    {
+      "id": "NREA-APK-003:nrea-android-demo.apk!proguard/mapping.txt",
+      "rule_id": "NREA-APK-003",
+      "title": "ProGuard/R8 deobfuscation mapping shipped inside APK archive",
+      "severity": "high",
+      "category": "debug-symbol-exposure",
+      "path": "nrea-android-demo.apk!proguard/mapping.txt",
+      "origin": "nrea-android-apk-adapter",
+      "evidence": "Entry matches debug-symbol/mapping policy (284-byte file inside archive); mappings and symbol files make reverse engineering easier.",
+      "remediation": "Do not ship proguard/mapping.txt or symbol files in the APK; upload mapping.txt privately to Play Console / crash reporting for retracing."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 6,
+    "medium": 5,
+    "low": 0,
+    "info": 4,
+    "total": 15
+  },
+  "notes": []
+}

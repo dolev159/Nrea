@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sources": ["../src/pricing.js"],
+  "sourcesContent": ["export function computeTotal(seats, monthlyUsd) {\n  if (seats <= 0 || monthlyUsd <= 0) return 0;\n  const discount = seats >= 25 ? 20 : 0;\n  return Math.floor((seats * monthlyUsd * (100 - discount)) / 100);\n}\n"],
+  "names": ["computeTotal"],
+  "mappings": "AAAA"
+}

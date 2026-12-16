@@ -94,7 +94,7 @@ nrea harden ./protected --output ./hardened-dotnet --adapter dotnet-obfuscar --t
 powershell -ExecutionPolicy Bypass -File scripts/demo.ps1
 ```
 
-Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Hardening benchmarks: `scripts/run-harden-benchmarks.ps1`. Unity: `scripts/unity-e2e.ps1` and `scripts/unity-il2cpp-e2e.ps1`.
+Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Hardening benchmarks: `scripts/run-harden-benchmarks.ps1`. Unity: `scripts/unity-e2e.ps1` and `scripts/unity-il2cpp-e2e.ps1`. Contributors can run all mandatory gates with `powershell -ExecutionPolicy Bypass -File scripts/verify-all.ps1` (or `bash scripts/verify-all.sh`) and verify published release assets with `scripts/verify-release.ps1` — see [testing](docs/testing.md).
 
 ## 🦂 NREA AI Shield
 
@@ -185,11 +185,17 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **Electron / ASAR auditing (experimental)** | Optional adapter for real ASAR archives: source maps, shipped source, dev configs, internal docs, marker/secret patterns, bounded size/entry/text limits. |
 | **Unreal Engine auditing (experimental)** | Directory + bounded `.pak` auditing (layouts 8A/8B/9/10/11): debug symbols, shipped C++ source, intermediate/saved artifacts, internal docs, marker patterns; fail-closed corrupt/encrypted/frozen/unknown archives; no pak decryption or rewriting. |
 | **Godot PCK auditing** | Built-in bounded `.pck` parsing (format v1/v2): shipped `.gd`/`.cs` scripts, debug/dev configs, internal docs, secret markers (redacted); fail-closed corrupt/empty/oversized/duplicate/unsupported; no PCK decryption or rewriting. |
+| **Android APK auditing (experimental)** | Bounded ZIP + binary AXML manifest inspection: debuggable/cleartext/backup flags, shipped sources/maps, ProGuard mapping, dev configs/docs, redacted secret markers, native `.so` metadata; fail-closed corrupt/encrypted/oversized; no DEX/signing analysis or rewriting. |
+| **Python release auditing (experimental)** | Shipped `.py` source, `__pycache__`/`.pyc` inventory, bounded `.pyc` header/string inspection for embedded source paths (redacted), dev configs/docs/tests and redacted secret markers; no bytecode decompilation or rewriting. |
+| **iOS IPA auditing (experimental)** | Bounded ZIP + XML/binary plist + provisioning-profile inspection: development/expired provisioning, get-task-allow/file-sharing/ATS flags, dSYM/source/map/config/docs/secret exposures, native binary metadata; redacted values; no Mach-O disassembly or signing verification. |
+| **Web Shield bundle auditing (experimental)** | Production web bundle checks: source maps and `sourcesContent`, `sourceMappingURL`, shipped TS/JSX/Vue sources, dev build markers, secrets (redacted), client-side pricing/entitlement architecture advisory; bounded in-memory scan, no rewriting. |
+| **Native PE/ELF metadata auditing** | Built-in bounded PE/ELF parser: debug sections, PE CodeView PDB reference (basename only), COFF symbol table, ELF `.symtab`/`.gnu_debuglink`; fail-closed corrupt/unsupported; no disassembly/decompilation or binary rewriting. |
 | **Reversible staging** | Private archive for selected symbols/maps/assets, explicit action log and unchanged original output. |
 | **Executable-code hardening (`nrea harden`)** | JavaScript Terser/javascript-obfuscator and .NET Obfuscar adapters in a staged copy; private mapping archive; manifest + optional signature; missing tools fail explicitly. |
 | **Integrity + signatures** | Deterministic SHA-256 manifest, optional Ed25519 signing, trusted-key verification and tamper detection. |
 | **Provenance** | Signed in-toto Statement v1 / SLSA-style attestations with local verification. |
 | **Signed asset distribution metadata** | `nrea assets manifest/verify`: per-asset sensitivity/distribution (`public`/`authenticated`/`private`), SHA-256 inventory and Ed25519 signature. |
+| **Asset encryption at rest (chunked)** | `nrea assets keygen/encrypt/decrypt`: bounded-memory chunked AES-256-GCM streaming (1 MiB chunks, per-chunk nonce, authenticated header/index/final binding, legacy envelope still decrypts), AAD, `0600` key files created exclusively; tamper/truncate/reorder/wrong-key fail closed. Protects at rest only, not client extraction. |
 | **AI Shield** | Deterministic exposure oracle, opt-in LLM exposure harness, `function_io` functional-reconstruction benchmark, human task pack and local session runner. |
 | **Developer-ready reports** | JSON, SARIF 2.1.0 and standalone HTML dashboard with severity charts, finding filters and benchmark sections. |
 | **CI integrations** | GitHub composite action, .NET MSBuild targets, Unity Editor package/build hook, JavaScript verification helper, app-side manifest verifiers. |
@@ -211,10 +217,14 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
 | Unreal Engine | **Experimental** - directory + synthetic pak v8 fixture verified; not tested with real Unreal editor/runtime output; IoStore out of scope |
 | Godot PCK | **Supported (auditing)** - bounded PCK format v1/v2 parsing verified on synthetic fixture; no PCK encryption/rewriting; not tested with real Godot editor/export output |
-| Native binaries | **Experimental** - metadata/compiler-hardening evidence (gcc flags/strip) and presence auditing; no binary rewriting |
+| Android APK | **Experimental** - bounded ZIP + binary AXML manifest audit verified on synthetic fixture; no DEX/bytecode or signing verification; not tested on real Gradle/aapt2 output |
+| Python | **Experimental** - `.py`/`.pyc` release auditing verified on synthetic fixture; no bytecode decompilation; `.pyc` remains recoverable |
+| iOS IPA | **Experimental** - bounded ZIP + plist/provisioning audit verified on synthetic fixture; no Mach-O disassembly or signing verification; not tested on real Xcode output |
+| Web bundles | **Experimental** - production bundle/source-map/dev-marker/architecture audit verified on synthetic fixture; heuristic checks, no rewriting |
+| Native binaries | **Supported (auditing)** - bounded PE/ELF metadata parser verified on real MSVC/GCC fixture binaries; Mach-O planned; no disassembly or binary rewriting |
 | Asset protection | **Supported** — asset inventory/classification, private archiving, signed asset distribution metadata |
 | macOS | **Build published; runtime validation experimental** |
-| Android, iOS, Kotlin, Swift and other platforms | **Planned / not yet verified** |
+| Kotlin, Swift and other platforms | **Planned / not yet verified** |
 
 [Read the full, test-linked support matrix](docs/support-matrix.md).
 
@@ -304,6 +314,6 @@ Created for the **Fireworks Ultra-fast Buildathon 2026** using OpenCode and Fire
 
 **NREA — Protect. Verify. Prove.**
 
-[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Full technical documentation](docs/architecture.md) · [Competitor comparison](docs/competitor-comparison.md)
+[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Full technical documentation](docs/architecture.md) · [Competitor comparison](docs/competitor-comparison.md) · [Research literature](docs/research/software-protection-literature.md)
 
 </div>

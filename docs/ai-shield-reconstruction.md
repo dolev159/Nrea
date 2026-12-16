@@ -60,6 +60,76 @@ measures that directly.
 - Existing `source_extension` / `file_glob` / `marker` / `constant` tasks keep the original
   `VERDICT` scoring unchanged.
 
+## Failure classes: budget exhaustion is not semantic resistance
+
+Pass/fail alone hides *why* a functional-reconstruction task failed. A model that exhausts its
+token budget on reasoning and returns empty content never produced an answer; counting that as
+evidence that obfuscation prevented reconstruction overstates protection. The harness now records
+per task:
+
+- `finish_reason`: provider stop reason (`stop`, `length`, `max_tokens`, Anthropic `stop_reason`,
+  Google `finishReason`), or `null` when unavailable.
+- `failure_class`: one of the deterministic classes below.
+- `error_type`: exception class name when the provider call raised.
+- `usage.reasoning_tokens` and `usage.completion_tokens` when present (raw usage is still kept).
+
+And the run JSON gains a top-level `failure_summary` with `counts` per `failure_class` and
+`by_task` per task id. `schema_version` remains `"1.0"`; all new fields are additive and existing
+fields/CLI behavior (including `--confirm-spend` and key environment variables) are unchanged.
+
+| `failure_class` | Definition |
+| --- | --- |
+| `none` | Task passed. |
+| `budget_exhausted` | `empty_content_reasoning_budget_exhausted`, reasoning/completion budget exhaustion, or failed task with `finish_reason` `length`/`max_tokens`. |
+| `timeout` | Client/provider timeout (`TimeoutError`, timeout `URLError`, or timeout text). |
+| `wrong_answer` | Answer parsed in the required format but a value/verdict/evidence is wrong; `UNKNOWN` counts here. |
+| `parse_error` | Required `ANSWER`/JSON/`VERDICT` format was not parsed, or required cases are missing. |
+| `provider_error` | HTTP/network/API/response-parsing error or non-budget empty content. |
+| `other` | Defensive fallback. |
+
+Priority: pass (`none`) → `timeout` → `budget_exhausted` → `provider_error` for other errors →
+scoring-based `parse_error` vs `wrong_answer`. For `function_io`, `parse_error` means no parsable
+answer format or at least one missing case (`answer_value: null`); if every case is present and at
+least one differs, it is `wrong_answer`. For `VERDICT` tasks, a missing verdict is `parse_error`;
+a present but wrong/insufficient verdict is `wrong_answer`.
+
+In the recorded functional-reconstruction runs, all three failures across the obfuscated/strong2
+files derive as `budget_exhausted` (reasoning-budget exhaustion), not `wrong_answer` or
+`parse_error`. That distinction matters: the measured failures were budget limits on that model,
+not demonstrated semantic resistance, and pass rates should be read together with failure classes.
+
+## Summarizing raw runs
+
+`scripts/summarize-ai-runs.py` (stdlib only, read-only) aggregates a directory, file, or glob of
+raw harness JSON files into deterministic JSON/Markdown with pass rates, `failure_class` counts,
+reported costs, provider/model/max_tokens, and per-variant breakdowns:
+
+```sh
+python scripts/summarize-ai-runs.py --input benchmarks/raw/js-protect-demo \
+  --json summary-js-protect-demo.json --markdown summary-js-protect-demo.md
+python scripts/summarize-ai-runs.py --input "benchmarks/raw/js-protect-demo/llm-*.json"
+```
+
+Write the summary files to a temp directory (or delete them) if you do not want untracked files in
+the repo; the command never modifies `benchmarks/raw/`. Example read-only result on the existing
+`benchmarks/raw/js-protect-demo` directory (12 runs, 36 tasks): 33 passed, 3 failed, all three
+`budget_exhausted`; per variant: baseline 3 runs 9/9, terser 3 runs 9/9, obfuscated 3 runs 8/9,
+strong2 3 runs 7/9.
+
+Backward compatibility: older raw files have no `failure_class` or `finish_reason`; the summarizer
+derives the class from `error`, `success`, `parse_mode`, `function_io_cases`, and `verdict`.
+`finish_reason` remains `null`/unavailable for those files, and budget classification relies on
+the recorded `empty_content_reasoning_budget_exhausted` error string. Malformed JSON files are
+skipped with a clear stderr warning; valid non-benchmark JSON files are ignored. Output labels are
+relative/basenames only (no absolute/personal paths). Variants come from an explicit `variant`
+field if present, else filename tokens such as `baseline`/`terser`/`obfuscated`/`strong2`/`wasm`,
+else the `release` field.
+
+Schema note: `schemas/ai-benchmark.schema.json` validates the deterministic oracle
+`ai-benchmark.json` output, not LLM raw files, and has no `additionalProperties: false`; no schema
+change was needed. `python scripts/validate-schemas.py` remains green (54 checked, 0 failed on the
+current raw evidence).
+
 ## Limits
 
 - Obfuscation is not an absolute boundary: a model may simulate minified/obfuscated code, and a
@@ -73,6 +143,12 @@ measures that directly.
   (`observed_models` records what answered), and reasoning models may exhaust `--max-tokens` before
   content (recorded as an error, counted as failure). Artifact text is truncated at
   `--max-artifact-chars`.
+- Failure classes are deterministic diagnostics, not proof: `budget_exhausted`, `timeout`, and
+  `provider_error` reflect budget/infrastructure limits rather than semantic resistance, and
+  `parse_error` may reflect formatting rather than inability to compute. Older raw files lack
+  provider `finish_reason`, so `null`/derived classification cannot retroactively distinguish a
+  truncated answer from other failures. Reported results use a single model (`auto`), few repeats,
+  and one small synthetic fixture; none of this is a claim of absolute protection.
 - Only exported function input/output is measured, not full program behavior, side effects,
   performance, or human reverse-engineering effort. The fixture is public synthetic data, so
   memorization cannot be fully excluded; keep expected values out of prompts and report hashes.
@@ -83,6 +159,7 @@ No paid API calls are made by unit tests:
 
 ```sh
 python scripts/test_run_ai_benchmark.py
+python scripts/test_summarize_ai_runs.py
 ```
 
 Build variants (one-time; output directories must not exist or must be empty), then verify

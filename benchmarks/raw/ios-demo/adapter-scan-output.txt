@@ -1,0 +1,22 @@
+﻿ios-ipa-adapter (experimental): 1/1 archive(s), 18 finding(s) [critical=0 high=7 medium=7 low=0 info=4]
+  - [info] NREA-IOS-019 nrea-ios-demo.ipa: Frameworks or app extensions shipped inside IPA archive
+  - [high] NREA-IOS-004 nrea-ios-demo.ipa!Payload/DemoApp.app/.env: Environment/configuration file (.env) shipped inside IPA archive
+  - [high] NREA-IOS-007 nrea-ios-demo.ipa!Payload/DemoApp.app/.env: Possible private key or credential pattern embedded in shipped text entry
+  - [info] NREA-IOS-020 nrea-ios-demo.ipa!Payload/DemoApp.app/.env: Synthetic placeholder marker observed in shipped text entry
+  - [medium] NREA-IOS-005 nrea-ios-demo.ipa!Payload/DemoApp.app/config/dev.json: Development configuration shipped inside IPA archive
+  - [info] NREA-IOS-020 nrea-ios-demo.ipa!Payload/DemoApp.app/config/dev.json: Synthetic placeholder marker observed in shipped text entry
+  - [medium] NREA-IOS-006 nrea-ios-demo.ipa!Payload/DemoApp.app/docs/internal-notes.md: Internal developer notes shipped inside IPA archive
+  - [info] NREA-IOS-020 nrea-ios-demo.ipa!Payload/DemoApp.app/docs/internal-notes.md: Synthetic placeholder marker observed in shipped text entry
+  - [high] NREA-IOS-008 nrea-ios-demo.ipa!Payload/DemoApp.app/embedded.mobileprovision: Provisioning profile allows debugging (get-task-allow=true)
+  - [medium] NREA-IOS-009 nrea-ios-demo.ipa!Payload/DemoApp.app/embedded.mobileprovision: Provisioning profile includes ProvisionedDevices (development/ad-hoc distribution)
+  - [medium] NREA-IOS-010 nrea-ios-demo.ipa!Payload/DemoApp.app/embedded.mobileprovision: Provisioning profile is expired
+  - [medium] NREA-IOS-021 nrea-ios-demo.ipa!Payload/DemoApp.app/Frameworks/Demo.framework/Demo: Debug section marker strings observed in embedded Mach-O binary
+  - [high] NREA-IOS-011 nrea-ios-demo.ipa!Payload/DemoApp.app/Info.plist: Info.plist enables debugging (get-task-allow=true)
+  - [medium] NREA-IOS-012 nrea-ios-demo.ipa!Payload/DemoApp.app/Info.plist: Info.plist enables UIFileSharingEnabled
+  - [medium] NREA-IOS-013 nrea-ios-demo.ipa!Payload/DemoApp.app/Info.plist: Info.plist allows arbitrary network loads (NSAllowsArbitraryLoads)
+  - [high] NREA-IOS-001 nrea-ios-demo.ipa!Payload/DemoApp.app/Sources/Pricing.swift: Source code file shipped inside IPA archive
+  - [high] NREA-IOS-002 nrea-ios-demo.ipa!Payload/DemoApp.app/www/app.js.map: Source map exposing embedded original source inside IPA archive
+  - [high] NREA-IOS-001 nrea-ios-demo.ipa!Payload/DemoApp.app/www/app.ts: Source code file shipped inside IPA archive
+report: benchmarks/raw/ios-demo/ipa-scan.json
+ios-ipa-adapter: 7 finding(s) at or above severity "high"
+

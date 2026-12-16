@@ -1,0 +1,10 @@
+ok native-audit-debug.exe (self-test): PASS 5/5 checks
+ok native-audit-debug.exe (default): native-audit-demo total=72680
+ok native-audit-stripped.exe (self-test): PASS 5/5 checks
+ok native-audit-stripped.exe (default): native-audit-demo total=72680
+ok native-audit-synthetic.exe (synthetic parser fixture, MZ magic, 2344 bytes)
+ok native-audit-debug.elf (self-test): PASS 5/5 checks
+ok native-audit-symbols.elf (self-test): PASS 5/5 checks
+ok native-audit-debuglink.elf (self-test): PASS 5/5 checks
+ok native-audit-stripped.elf (self-test): PASS 5/5 checks
+native-audit-demo self-test: 9/9 checks passed

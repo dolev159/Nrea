@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 16:03 UTC by `python tools/evidence.py`.
+Generated 2026-12-16 16:15 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **49**, of which **49** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 8,367,967 in, 2,720,003 out.
+- Sessions: **60**, of which **60** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 10,933,377 in, 3,656,662 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 513 | 1,215,145 | 598,348 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 576 | 1,653,502 | 656,456 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -58,3 +58,14 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 15:49 | `ses_d80743b15ffeSSTdK0vklE166z` | Honest competitor comparison | nexus-fireworks/auto | 22 | 417,615 | 40,161 | 0 |
 | 2026-12-16 15:49 | `ses_d80743b16ffezt8YoV2lppIi4y` | LLM budget reconstruction research | nexus-fireworks/auto | 33 | 211,372 | 48,872 | 0 |
 | 2026-12-16 15:49 | `ses_d80743b11ffeQAp3zzJRtXqOi5` | Security review round 6 | nexus-fireworks/auto | 56 | 293,592 | 88,587 | 0 |
+| 2026-12-16 16:03 | `ses_d80679771ffeyygTkoWlIFdxUC` | Android APK release auditing | nexus-fireworks/auto | 26 | 163,245 | 90,393 | 0 |
+| 2026-12-16 16:03 | `ses_d80679770ffeZJfX6Xvtt8LiX0` | Python release auditing adapter | nexus-fireworks/auto | 33 | 238,386 | 99,249 | 0 |
+| 2026-12-16 16:03 | `ses_d80679769ffeQFrVAcpGeBiZ2w` | Native binary metadata auditing | nexus-fireworks/auto | 78 | 326,953 | 148,174 | 0 |
+| 2026-12-16 16:03 | `ses_d8067975dffeFa6X51nsGCIWxS` | Submission and release docs | nexus-fireworks/auto | 23 | 116,168 | 27,759 | 0 |
+| 2026-12-16 16:03 | `ses_d8067975cffehvECxT3DTkMB7Y` | Chunked asset encryption streaming | nexus-fireworks/auto | 70 | 265,490 | 113,865 | 0 |
+| 2026-12-16 16:03 | `ses_d8067975effeKAnDCbz63ItlrF` | AI Shield failure classification | nexus-fireworks/auto | 22 | 95,921 | 50,750 | 0 |
+| 2026-12-16 16:08 | `ses_d8062fe0affeGbiN3fTjhB2k3X` | Protection literature review | nexus-fireworks/auto | 26 | 360,823 | 47,763 | 0 |
+| 2026-12-16 16:08 | `ses_d8062fe0effeFTkqdnvwQklUkr` | iOS IPA release auditing | nexus-fireworks/auto | 23 | 184,957 | 99,800 | 0 |
+| 2026-12-16 16:08 | `ses_d8062fe0cffejwLzEiXQ5Hj0T7` | Web Shield bundle auditing | nexus-fireworks/auto | 34 | 225,126 | 110,885 | 0 |
+| 2026-12-16 16:08 | `ses_d8062fe07ffeukHbSWN1vGuk80` | QA verification harness | nexus-fireworks/auto | 25 | 95,544 | 57,673 | 0 |
+| 2026-12-16 16:11 | `ses_d8060b9c9ffejT8pNe76rq1j72` | Release verification smoke script | nexus-fireworks/auto | 22 | 54,440 | 32,240 | 0 |

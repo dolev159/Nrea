@@ -1,0 +1,6 @@
+{
+  "demo": true,
+  "note": "Synthetic development configuration accidentally packaged in the NREA Android fixture.",
+  "apiBaseUrl": "http://demo.invalid.local/dev",
+  "marker": "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+}

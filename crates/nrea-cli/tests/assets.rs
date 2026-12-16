@@ -1,3 +1,6 @@
+use nrea_assets::{
+    encrypt_bytes, ASSET_STREAM_CHUNK_SIZE, ASSET_STREAM_MAGIC, ASSET_STREAM_SCHEMA_VERSION,
+};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -578,6 +581,92 @@ fn sha256_hex(bytes: &[u8]) -> String {
     hex::encode(hasher.finalize())
 }
 
+fn pattern_bytes(len: usize) -> Vec<u8> {
+    (0..len)
+        .map(|i| ((i.wrapping_mul(131).wrapping_add(7)) % 256) as u8)
+        .collect()
+}
+
+fn parse_stream_header(bytes: &[u8]) -> (Value, usize) {
+    let magic = format!("{ASSET_STREAM_MAGIC}\n");
+    assert!(
+        bytes.starts_with(magic.as_bytes()),
+        "missing stream magic line"
+    );
+    let rest = &bytes[magic.len()..];
+    let newline = rest
+        .iter()
+        .position(|&b| b == b'\n')
+        .expect("stream header newline");
+    let header_end = magic.len() + newline + 1;
+    let header: Value = serde_json::from_slice(&bytes[magic.len()..header_end]).unwrap();
+    assert_eq!(header["magic"], ASSET_STREAM_MAGIC);
+    assert_eq!(header["schema_version"], ASSET_STREAM_SCHEMA_VERSION);
+    assert_eq!(header["algorithm"], "aes-256-gcm");
+    let stream_id = header["stream_id"].as_str().expect("stream_id");
+    assert_eq!(stream_id.len(), 32);
+    assert!(stream_id.chars().all(|c| c.is_ascii_hexdigit()));
+    assert_eq!(header["chunk_size"], ASSET_STREAM_CHUNK_SIZE as u64);
+    (header, header_end)
+}
+
+fn stream_chunk_ranges(bytes: &[u8]) -> (Value, usize, Vec<(usize, usize)>) {
+    let (header, header_end) = parse_stream_header(bytes);
+    let chunk_count = header["chunk_count"].as_u64().unwrap();
+    let plaintext_bytes = header["plaintext_bytes"].as_u64().unwrap();
+    let chunk_size = header["chunk_size"].as_u64().unwrap() as usize;
+    let mut ranges = Vec::new();
+    let mut cursor = header_end;
+    let mut remaining = plaintext_bytes;
+    for _ in 0..chunk_count {
+        let len = remaining.min(chunk_size as u64) as usize;
+        let record_len = 12 + len + 16;
+        ranges.push((cursor, record_len));
+        cursor += record_len;
+        remaining -= len as u64;
+    }
+    assert_eq!(remaining, 0);
+    assert_eq!(cursor, bytes.len());
+    (header, header_end, ranges)
+}
+
+fn run_decrypt_expect_gate(
+    tmp: &TempDir,
+    name: &str,
+    enc_path: &Path,
+    key_path: &Path,
+    aad: Option<&str>,
+    expected_stderr: &str,
+) {
+    let out_path = tmp.path.join(format!("{name}.out"));
+    let mut args = vec![
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        out_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ];
+    if let Some(aad) = aad {
+        args.push("--aad");
+        args.push(aad);
+    }
+    let out = run(&args);
+    assert_eq!(
+        out.status.code(),
+        Some(1),
+        "{name} must be exit 1: {}",
+        stderr(&out)
+    );
+    assert!(
+        stderr(&out).contains(expected_stderr),
+        "{name}: {}",
+        stderr(&out)
+    );
+    assert!(!out_path.exists(), "{name}: partial output left behind");
+}
+
 #[test]
 fn asset_encryption_keygen_creates_key_and_refuses_overwrite() {
     let tmp = TempDir::new("asset-keygen");
@@ -646,6 +735,7 @@ fn asset_encryption_encrypt_decrypt_roundtrip_byte_identical() {
     let plaintext: Vec<u8> = (0..=255u8).cycle().take(777).collect();
     fs::write(&input, &plaintext).unwrap();
     let enc_path = tmp.path.join("private-design.dat.enc");
+    let enc_report_path = tmp.path.join("encrypt-report.json");
 
     let out = run(&[
         "assets",
@@ -655,6 +745,8 @@ fn asset_encryption_encrypt_decrypt_roundtrip_byte_identical() {
         enc_path.to_str().unwrap(),
         "--key-file",
         key_path.to_str().unwrap(),
+        "--json",
+        enc_report_path.to_str().unwrap(),
     ]);
     assert_eq!(
         out.status.code(),
@@ -664,22 +756,42 @@ fn asset_encryption_encrypt_decrypt_roundtrip_byte_identical() {
     );
     assert!(stdout(&out).contains("encrypted"));
     assert!(stdout(&out).contains("aes-256-gcm"));
+    assert!(stdout(&out).contains("format stream"));
+    assert!(stdout(&out).contains("chunks 1"));
     assert!(!stdout(&out).contains(&key_hex));
     assert!(!stderr(&out).contains(&key_hex));
     assert!(enc_path.is_file());
-    let envelope = load_json(&enc_path);
-    assert_eq!(envelope["magic"], "nrea-asset-encrypted");
-    assert_eq!(envelope["schema_version"], "1.0");
-    assert_eq!(envelope["algorithm"], "aes-256-gcm");
-    assert_eq!(envelope["nonce"].as_str().unwrap().len(), 24);
-    assert_eq!(envelope["aad_sha256"], sha256_hex(b""));
-    let ciphertext_hex = envelope["ciphertext"].as_str().unwrap();
-    assert_eq!(ciphertext_hex.len(), 2 * (plaintext.len() + 16));
-    let envelope_text = fs::read_to_string(&enc_path).unwrap();
-    assert!(!envelope_text.contains(&sha256_hex(&plaintext)));
-    assert!(!envelope_text.contains("private-design"));
+    let enc_bytes = fs::read(&enc_path).unwrap();
+    let (header, header_end) = parse_stream_header(&enc_bytes);
+    assert_eq!(header["chunk_count"], 1);
+    assert_eq!(header["plaintext_bytes"], plaintext.len() as u64);
+    assert_eq!(header["aad_sha256"], sha256_hex(b""));
+    let (_, _, ranges) = stream_chunk_ranges(&enc_bytes);
+    assert_eq!(ranges.len(), 1);
+    assert_eq!(ranges[0].1, 12 + plaintext.len() + 16);
+    assert_eq!(enc_bytes.len(), header_end + 12 + plaintext.len() + 16);
+    let header_text = std::str::from_utf8(&enc_bytes[..header_end]).unwrap();
+    assert!(!header_text.contains(&sha256_hex(&plaintext)));
+    assert!(!header_text.contains("private-design"));
+    assert!(!enc_bytes
+        .windows(plaintext.len())
+        .any(|w| w == plaintext.as_slice()));
+
+    let enc_report = load_json(&enc_report_path);
+    assert_eq!(enc_report["algorithm"], "aes-256-gcm");
+    assert_eq!(enc_report["format"], "stream");
+    assert_eq!(enc_report["plaintext_bytes"], plaintext.len() as u64);
+    assert_eq!(enc_report["plaintext_sha256"], sha256_hex(&plaintext));
+    assert_eq!(enc_report["envelope_bytes"], enc_bytes.len() as u64);
+    assert_eq!(enc_report["chunks"], 1);
+    assert!(enc_report["nonce"].is_null());
+    assert_eq!(enc_report["aad_sha256"], sha256_hex(b""));
+    assert!(!fs::read_to_string(&enc_report_path)
+        .unwrap()
+        .contains(&key_hex));
 
     let dec_path = tmp.path.join("decrypted.dat");
+    let dec_report_path = tmp.path.join("decrypt-report.json");
     let out = run(&[
         "assets",
         "decrypt",
@@ -688,6 +800,8 @@ fn asset_encryption_encrypt_decrypt_roundtrip_byte_identical() {
         dec_path.to_str().unwrap(),
         "--key-file",
         key_path.to_str().unwrap(),
+        "--json",
+        dec_report_path.to_str().unwrap(),
     ]);
     assert_eq!(
         out.status.code(),
@@ -696,10 +810,19 @@ fn asset_encryption_encrypt_decrypt_roundtrip_byte_identical() {
         stderr(&out)
     );
     assert!(stdout(&out).contains("decrypted"));
+    assert!(stdout(&out).contains("format stream"));
     assert!(stdout(&out).contains(&sha256_hex(&plaintext)));
     assert!(!stdout(&out).contains(&key_hex));
     assert!(!stderr(&out).contains(&key_hex));
     assert_eq!(fs::read(&dec_path).unwrap(), plaintext);
+    let dec_report = load_json(&dec_report_path);
+    assert_eq!(dec_report["algorithm"], "aes-256-gcm");
+    assert_eq!(dec_report["format"], "stream");
+    assert_eq!(dec_report["envelope_bytes"], enc_bytes.len() as u64);
+    assert_eq!(dec_report["plaintext_bytes"], plaintext.len() as u64);
+    assert_eq!(dec_report["plaintext_sha256"], sha256_hex(&plaintext));
+    assert_eq!(dec_report["chunks"], 1);
+    assert_eq!(dec_report["aad_sha256"], sha256_hex(b""));
 
     // Decrypt refuses to overwrite an existing output file.
     let out = run(&[
@@ -719,7 +842,21 @@ fn asset_encryption_encrypt_decrypt_roundtrip_byte_identical() {
     assert!(stderr(&out).contains("refusing to overwrite"));
     assert_eq!(fs::read(&dec_path).unwrap(), plaintext);
 
-    // Encrypting the same plaintext again uses a fresh nonce.
+    // Decrypt refuses the same input/output path.
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        enc_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "same path must be exit 2");
+    assert!(stderr(&out).contains("different files"));
+    assert_eq!(fs::read(&enc_path).unwrap(), enc_bytes);
+
+    // Encrypting the same plaintext again uses fresh per-chunk nonces.
     let enc_path2 = tmp.path.join("private-design.dat.enc2");
     let out = run(&[
         "assets",
@@ -736,9 +873,11 @@ fn asset_encryption_encrypt_decrypt_roundtrip_byte_identical() {
         "encrypt2 failed: {}",
         stderr(&out)
     );
-    let envelope2 = load_json(&enc_path2);
-    assert_ne!(envelope2["nonce"], envelope["nonce"]);
-    assert_ne!(envelope2["ciphertext"], envelope["ciphertext"]);
+    let enc_bytes2 = fs::read(&enc_path2).unwrap();
+    let (header2, header_end2) = parse_stream_header(&enc_bytes2);
+    assert_ne!(header["stream_id"], header2["stream_id"]);
+    assert_eq!(header_end, header_end2);
+    assert_ne!(enc_bytes[header_end..], enc_bytes2[header_end2..]);
 }
 
 #[test]
@@ -765,11 +904,9 @@ fn asset_encryption_aad_is_authenticated() {
         "encrypt failed: {}",
         stderr(&out)
     );
-    let envelope = load_json(&enc_path);
-    assert_eq!(
-        envelope["aad_sha256"],
-        sha256_hex(b"asset:private-design:v1")
-    );
+    let enc_bytes = fs::read(&enc_path).unwrap();
+    let (header, _) = parse_stream_header(&enc_bytes);
+    assert_eq!(header["aad_sha256"], sha256_hex(b"asset:private-design:v1"));
 
     // Missing AAD fails with a gate error and creates no output.
     let out_missing = tmp.path.join("missing-aad.dat");
@@ -935,7 +1072,7 @@ fn asset_encryption_encrypt_refuses_existing_output_and_bad_inputs() {
 }
 
 #[test]
-fn asset_encryption_decrypt_tamper_wrong_key_and_bad_format_fail() {
+fn asset_encryption_decrypt_stream_tamper_wrong_key_and_bad_format_fail() {
     let tmp = TempDir::new("asset-decrypt-errors");
     let key_path = asset_keygen(&tmp, "decrypt-errors");
     let other_key_path = asset_keygen(&tmp, "decrypt-other");
@@ -957,168 +1094,136 @@ fn asset_encryption_decrypt_tamper_wrong_key_and_bad_format_fail() {
         "encrypt failed: {}",
         stderr(&out)
     );
-    let envelope_text = fs::read_to_string(&enc_path).unwrap();
-    let envelope = load_json(&enc_path);
+    let enc_bytes = fs::read(&enc_path).unwrap();
+    let (header, header_end, ranges) = stream_chunk_ranges(&enc_bytes);
+    assert_eq!(ranges.len(), 1);
+    let (r0, _) = ranges[0];
 
     // Wrong key fails with exit 1 and creates no output.
-    let wrong_out = tmp.path.join("wrong-key.dat");
-    let out = run(&[
-        "assets",
-        "decrypt",
-        enc_path.to_str().unwrap(),
-        "--output",
-        wrong_out.to_str().unwrap(),
-        "--key-file",
-        other_key_path.to_str().unwrap(),
-    ]);
-    assert_eq!(out.status.code(), Some(1), "wrong key must be exit 1");
-    assert!(stderr(&out).contains("authentication failed"));
-    assert!(!wrong_out.exists());
-
-    // Tampered ciphertext body fails with exit 1 and creates no output.
-    let mut tampered = envelope.clone();
-    let cipher = tampered["ciphertext"].as_str().unwrap();
-    let mut chars: Vec<char> = cipher.chars().collect();
-    chars[0] = if chars[0] == '0' { '1' } else { '0' };
-    tampered["ciphertext"] = serde_json::json!(chars.into_iter().collect::<String>());
-    let tampered_path = tmp.path.join("tampered.enc");
-    fs::write(
-        &tampered_path,
-        serde_json::to_string_pretty(&tampered).unwrap(),
-    )
-    .unwrap();
-    let tampered_out = tmp.path.join("tampered.dat");
-    let out = run(&[
-        "assets",
-        "decrypt",
-        tampered_path.to_str().unwrap(),
-        "--output",
-        tampered_out.to_str().unwrap(),
-        "--key-file",
-        key_path.to_str().unwrap(),
-    ]);
-    assert_eq!(
-        out.status.code(),
-        Some(1),
-        "tampered ciphertext must be exit 1"
+    run_decrypt_expect_gate(
+        &tmp,
+        "wrong-key",
+        &enc_path,
+        &other_key_path,
+        None,
+        "authentication failed",
     );
-    assert!(stderr(&out).contains("authentication failed"));
-    assert!(!tampered_out.exists());
 
-    // Tampered GCM tag (last hex nibble) fails with exit 1.
-    let mut tag_tampered = envelope.clone();
-    let cipher = tag_tampered["ciphertext"].as_str().unwrap();
-    let mut chars: Vec<char> = cipher.chars().collect();
-    let last = chars.len() - 1;
-    chars[last] = if chars[last] == '0' { '1' } else { '0' };
-    tag_tampered["ciphertext"] = serde_json::json!(chars.into_iter().collect::<String>());
-    let tag_path = tmp.path.join("tag-tampered.enc");
-    fs::write(
-        &tag_path,
-        serde_json::to_string_pretty(&tag_tampered).unwrap(),
-    )
-    .unwrap();
-    let tag_out = tmp.path.join("tag-tampered.dat");
-    let out = run(&[
-        "assets",
-        "decrypt",
-        tag_path.to_str().unwrap(),
-        "--output",
-        tag_out.to_str().unwrap(),
-        "--key-file",
-        key_path.to_str().unwrap(),
-    ]);
-    assert_eq!(out.status.code(), Some(1), "tampered tag must be exit 1");
-    assert!(stderr(&out).contains("authentication failed"));
-    assert!(!tag_out.exists());
+    // Tampered header field fails with exit 1 and a clear format error.
+    let mut bad_header = header.clone();
+    bad_header["schema_version"] = serde_json::json!("2.0");
+    let mut bad_header_line = serde_json::to_vec(&bad_header).unwrap();
+    bad_header_line.push(b'\n');
+    let mut bad_header_file = format!("{ASSET_STREAM_MAGIC}\n").into_bytes();
+    bad_header_file.extend_from_slice(&bad_header_line);
+    bad_header_file.extend_from_slice(&enc_bytes[header_end..]);
+    let bad_header_path = tmp.path.join("bad-header.enc");
+    fs::write(&bad_header_path, &bad_header_file).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "bad-header",
+        &bad_header_path,
+        &key_path,
+        None,
+        "invalid encrypted asset",
+    );
 
     // Tampered nonce fails with exit 1.
-    let mut nonce_tampered = envelope.clone();
-    let nonce = nonce_tampered["nonce"].as_str().unwrap();
-    let mut chars: Vec<char> = nonce.chars().collect();
-    chars[0] = if chars[0] == '0' { '1' } else { '0' };
-    nonce_tampered["nonce"] = serde_json::json!(chars.into_iter().collect::<String>());
+    let mut nonce_tampered = enc_bytes.clone();
+    nonce_tampered[r0] ^= 0x01;
     let nonce_path = tmp.path.join("nonce-tampered.enc");
-    fs::write(
+    fs::write(&nonce_path, &nonce_tampered).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "nonce-tampered",
         &nonce_path,
-        serde_json::to_string_pretty(&nonce_tampered).unwrap(),
-    )
-    .unwrap();
-    let nonce_out = tmp.path.join("nonce-tampered.dat");
-    let out = run(&[
-        "assets",
-        "decrypt",
-        nonce_path.to_str().unwrap(),
-        "--output",
-        nonce_out.to_str().unwrap(),
-        "--key-file",
-        key_path.to_str().unwrap(),
-    ]);
-    assert_eq!(out.status.code(), Some(1), "tampered nonce must be exit 1");
-    assert!(stderr(&out).contains("authentication failed"));
-    assert!(!nonce_out.exists());
+        &key_path,
+        None,
+        "authentication failed",
+    );
+
+    // Tampered ciphertext body fails with exit 1 and creates no output.
+    let mut cipher_tampered = enc_bytes.clone();
+    cipher_tampered[r0 + 12 + 3] ^= 0x01;
+    let cipher_path = tmp.path.join("cipher-tampered.enc");
+    fs::write(&cipher_path, &cipher_tampered).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "cipher-tampered",
+        &cipher_path,
+        &key_path,
+        None,
+        "authentication failed",
+    );
+
+    // Tampered GCM tag (last byte of the chunk record) fails with exit 1.
+    let mut tag_tampered = enc_bytes.clone();
+    let last = r0 + ranges[0].1 - 1;
+    tag_tampered[last] ^= 0x01;
+    let tag_path = tmp.path.join("tag-tampered.enc");
+    fs::write(&tag_path, &tag_tampered).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "tag-tampered",
+        &tag_path,
+        &key_path,
+        None,
+        "authentication failed",
+    );
+
+    // Truncation and trailing garbage fail with exit 1 and create no output.
+    let trunc_path = tmp.path.join("truncated.enc");
+    fs::write(&trunc_path, &enc_bytes[..enc_bytes.len() - 1]).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "truncated",
+        &trunc_path,
+        &key_path,
+        None,
+        "invalid encrypted asset",
+    );
+    let trailing_path = tmp.path.join("trailing.enc");
+    let mut trailing = enc_bytes.clone();
+    trailing.extend_from_slice(b"garbage");
+    fs::write(&trailing_path, &trailing).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "trailing",
+        &trailing_path,
+        &key_path,
+        None,
+        "invalid encrypted asset",
+    );
+
+    // Tampered magic line falls back to legacy parsing and fails closed.
+    let mut magic_tampered = enc_bytes.clone();
+    magic_tampered[0] = b'x';
+    let magic_path = tmp.path.join("magic-tampered.enc");
+    fs::write(&magic_path, &magic_tampered).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "magic-tampered",
+        &magic_path,
+        &key_path,
+        None,
+        "invalid encrypted asset",
+    );
 
     // Wrong format fails with exit 1 and a clear error.
     let not_json = tmp.path.join("not-json.enc");
     fs::write(&not_json, b"not an encrypted asset\n").unwrap();
-    let bad_out = tmp.path.join("bad.dat");
-    let out = run(&[
-        "assets",
-        "decrypt",
-        not_json.to_str().unwrap(),
-        "--output",
-        bad_out.to_str().unwrap(),
-        "--key-file",
-        key_path.to_str().unwrap(),
-    ]);
-    assert_eq!(out.status.code(), Some(1), "not-json must be exit 1");
-    assert!(stderr(&out).contains("invalid encrypted asset"));
-    assert!(!bad_out.exists());
-
-    let mut wrong_magic = envelope.clone();
-    wrong_magic["magic"] = serde_json::json!("nrea-asset");
-    let wrong_magic_path = tmp.path.join("wrong-magic.enc");
-    fs::write(
-        &wrong_magic_path,
-        serde_json::to_string_pretty(&wrong_magic).unwrap(),
-    )
-    .unwrap();
-    let out = run(&[
-        "assets",
-        "decrypt",
-        wrong_magic_path.to_str().unwrap(),
-        "--output",
-        bad_out.to_str().unwrap(),
-        "--key-file",
-        key_path.to_str().unwrap(),
-    ]);
-    assert_eq!(out.status.code(), Some(1), "wrong magic must be exit 1");
-    assert!(stderr(&out).contains("invalid encrypted asset"));
-    assert!(!bad_out.exists());
-
-    let mut wrong_algorithm = envelope.clone();
-    wrong_algorithm["algorithm"] = serde_json::json!("aes-128-gcm");
-    let wrong_alg_path = tmp.path.join("wrong-alg.enc");
-    fs::write(
-        &wrong_alg_path,
-        serde_json::to_string_pretty(&wrong_algorithm).unwrap(),
-    )
-    .unwrap();
-    let out = run(&[
-        "assets",
-        "decrypt",
-        wrong_alg_path.to_str().unwrap(),
-        "--output",
-        bad_out.to_str().unwrap(),
-        "--key-file",
-        key_path.to_str().unwrap(),
-    ]);
-    assert_eq!(out.status.code(), Some(1), "wrong algorithm must be exit 1");
-    assert!(stderr(&out).contains("invalid encrypted asset"));
-    assert!(!bad_out.exists());
+    run_decrypt_expect_gate(
+        &tmp,
+        "not-json",
+        &not_json,
+        &key_path,
+        None,
+        "invalid encrypted asset",
+    );
 
     // Missing input is an IO error (exit 2).
     let missing = tmp.path.join("missing.enc");
+    let bad_out = tmp.path.join("missing.out");
     let out = run(&[
         "assets",
         "decrypt",
@@ -1131,7 +1236,7 @@ fn asset_encryption_decrypt_tamper_wrong_key_and_bad_format_fail() {
     assert_eq!(out.status.code(), Some(2), "missing input must be exit 2");
     assert!(!bad_out.exists());
 
-    // Sanity: the original envelope still decrypts after all negative checks.
+    // Sanity: the original stream still decrypts after all negative checks.
     let ok_out = tmp.path.join("ok.dat");
     let out = run(&[
         "assets",
@@ -1148,9 +1253,295 @@ fn asset_encryption_decrypt_tamper_wrong_key_and_bad_format_fail() {
         "decrypt failed: {}",
         stderr(&out)
     );
+    assert!(stdout(&out).contains("format stream"));
     assert_eq!(
         fs::read_to_string(&ok_out).unwrap(),
         fs::read_to_string(&input).unwrap()
     );
-    assert!(!envelope_text.contains("sensitive design data"));
+    assert!(!enc_bytes
+        .windows(b"sensitive design data".len())
+        .any(|w| w == b"sensitive design data"));
+}
+
+#[test]
+fn asset_encryption_streaming_handles_empty_and_multi_chunk_files() {
+    let tmp = TempDir::new("asset-streaming");
+    let key_path = asset_keygen(&tmp, "streaming");
+
+    // Empty file: one final empty chunk (nonce + tag only).
+    let empty_input = tmp.path.join("empty.dat");
+    fs::write(&empty_input, b"").unwrap();
+    let empty_enc = tmp.path.join("empty.dat.enc");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        empty_input.to_str().unwrap(),
+        "--output",
+        empty_enc.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "empty encrypt: {}",
+        stderr(&out)
+    );
+    assert!(stdout(&out).contains("chunks 1"));
+    let empty_bytes = fs::read(&empty_enc).unwrap();
+    let (empty_header, empty_header_end) = parse_stream_header(&empty_bytes);
+    assert_eq!(empty_header["plaintext_bytes"], 0);
+    assert_eq!(empty_header["chunk_count"], 1);
+    assert_eq!(empty_bytes.len(), empty_header_end + 12 + 16);
+    let empty_out = tmp.path.join("empty.dec");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        empty_enc.to_str().unwrap(),
+        "--output",
+        empty_out.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "empty decrypt: {}",
+        stderr(&out)
+    );
+    assert!(stdout(&out).contains("format stream"));
+    assert!(stdout(&out).contains("chunks 1"));
+    assert_eq!(fs::read(&empty_out).unwrap(), b"");
+
+    // Multi-MiB file spanning four chunks.
+    let size = 3 * 1024 * 1024 + 123;
+    let plaintext = pattern_bytes(size);
+    let input = tmp.path.join("large.dat");
+    fs::write(&input, &plaintext).unwrap();
+    let enc_path = tmp.path.join("large.dat.enc");
+    let out = run(&[
+        "assets",
+        "encrypt",
+        input.to_str().unwrap(),
+        "--output",
+        enc_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "large encrypt: {}",
+        stderr(&out)
+    );
+    assert!(stdout(&out).contains("format stream"));
+    assert!(stdout(&out).contains("chunks 4"));
+    let enc_bytes = fs::read(&enc_path).unwrap();
+    let (header, header_end, ranges) = stream_chunk_ranges(&enc_bytes);
+    assert_eq!(header["plaintext_bytes"], size as u64);
+    assert_eq!(header["chunk_count"], 4);
+    assert_eq!(ranges.len(), 4);
+    assert_eq!(enc_bytes.len(), header_end + size + 4 * (12 + 16));
+
+    let dec_path = tmp.path.join("large.dec");
+    let dec_report_path = tmp.path.join("large-dec-report.json");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        enc_path.to_str().unwrap(),
+        "--output",
+        dec_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+        "--json",
+        dec_report_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "large decrypt: {}",
+        stderr(&out)
+    );
+    assert!(stdout(&out).contains("format stream"));
+    assert!(stdout(&out).contains("chunks 4"));
+    assert_eq!(fs::read(&dec_path).unwrap(), plaintext);
+    let dec_report = load_json(&dec_report_path);
+    assert_eq!(dec_report["format"], "stream");
+    assert_eq!(dec_report["chunks"], 4);
+    assert_eq!(dec_report["plaintext_bytes"], size as u64);
+    assert_eq!(dec_report["envelope_bytes"], enc_bytes.len() as u64);
+    assert_eq!(dec_report["plaintext_sha256"], sha256_hex(&plaintext));
+
+    // Reordering equal-size chunk records fails authentication.
+    let mut swapped = enc_bytes[..header_end].to_vec();
+    swapped.extend_from_slice(&enc_bytes[ranges[1].0..ranges[1].0 + ranges[1].1]);
+    swapped.extend_from_slice(&enc_bytes[ranges[0].0..ranges[0].0 + ranges[0].1]);
+    swapped.extend_from_slice(&enc_bytes[ranges[2].0..]);
+    let swapped_path = tmp.path.join("swapped.enc");
+    fs::write(&swapped_path, &swapped).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "swapped",
+        &swapped_path,
+        &key_path,
+        None,
+        "authentication failed",
+    );
+
+    // Tampering the final chunk leaves no partial output behind.
+    let mut bad_last = enc_bytes.clone();
+    bad_last[ranges[3].0 + 12] ^= 0x01;
+    let bad_last_path = tmp.path.join("bad-last.enc");
+    fs::write(&bad_last_path, &bad_last).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "bad-last",
+        &bad_last_path,
+        &key_path,
+        None,
+        "authentication failed",
+    );
+
+    // Removing the final chunk is a truncation failure.
+    let truncated_path = tmp.path.join("truncated-final.enc");
+    fs::write(&truncated_path, &enc_bytes[..ranges[3].0]).unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "truncated-final",
+        &truncated_path,
+        &key_path,
+        None,
+        "invalid encrypted asset",
+    );
+}
+
+#[test]
+fn asset_encryption_legacy_envelope_still_decrypts_via_cli() {
+    let tmp = TempDir::new("asset-legacy");
+    let key_path = asset_keygen(&tmp, "legacy");
+    let other_key_path = asset_keygen(&tmp, "legacy-other");
+    let key_hex = load_json(&key_path)["key"].as_str().unwrap().to_string();
+    let key_vec = hex::decode(&key_hex).unwrap();
+    let key: [u8; 32] = key_vec.try_into().unwrap();
+    let plaintext = b"legacy whole-file payload\n";
+    let aad = b"legacy-aad";
+    let envelope = encrypt_bytes(plaintext, &key, aad).unwrap();
+    let mut legacy_json = serde_json::to_string_pretty(&envelope).unwrap();
+    legacy_json.push('\n');
+    let legacy_path = tmp.path.join("legacy.enc");
+    fs::write(&legacy_path, &legacy_json).unwrap();
+
+    let dec_path = tmp.path.join("legacy.dec");
+    let report_path = tmp.path.join("legacy-report.json");
+    let out = run(&[
+        "assets",
+        "decrypt",
+        legacy_path.to_str().unwrap(),
+        "--output",
+        dec_path.to_str().unwrap(),
+        "--key-file",
+        key_path.to_str().unwrap(),
+        "--aad",
+        "legacy-aad",
+        "--json",
+        report_path.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "legacy decrypt failed: {}",
+        stderr(&out)
+    );
+    assert!(stdout(&out).contains("format envelope"));
+    assert!(stdout(&out).contains("chunks 1"));
+    assert!(!stdout(&out).contains(&key_hex));
+    assert_eq!(fs::read(&dec_path).unwrap(), plaintext);
+    let report = load_json(&report_path);
+    assert_eq!(report["algorithm"], "aes-256-gcm");
+    assert_eq!(report["format"], "envelope");
+    assert_eq!(report["chunks"], 1);
+    assert_eq!(report["envelope_bytes"], legacy_json.len() as u64);
+    assert_eq!(report["plaintext_bytes"], plaintext.len() as u64);
+    assert_eq!(report["plaintext_sha256"], sha256_hex(plaintext));
+    assert_eq!(report["aad_sha256"], sha256_hex(aad));
+
+    // Wrong key, wrong AAD, and missing AAD fail with exit 1 and no output.
+    run_decrypt_expect_gate(
+        &tmp,
+        "legacy-wrong-key",
+        &legacy_path,
+        &other_key_path,
+        Some("legacy-aad"),
+        "authentication failed",
+    );
+    run_decrypt_expect_gate(
+        &tmp,
+        "legacy-wrong-aad",
+        &legacy_path,
+        &key_path,
+        Some("other-aad"),
+        "authentication failed",
+    );
+    run_decrypt_expect_gate(
+        &tmp,
+        "legacy-missing-aad",
+        &legacy_path,
+        &key_path,
+        None,
+        "authentication failed",
+    );
+
+    // Legacy tampered ciphertext, wrong magic, and wrong algorithm fail closed.
+    let mut tampered = envelope.clone();
+    let mut chars: Vec<char> = tampered.ciphertext.chars().collect();
+    chars[0] = if chars[0] == '0' { '1' } else { '0' };
+    tampered.ciphertext = chars.into_iter().collect();
+    let tampered_path = tmp.path.join("legacy-tampered.enc");
+    fs::write(
+        &tampered_path,
+        serde_json::to_string_pretty(&tampered).unwrap(),
+    )
+    .unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "legacy-tampered",
+        &tampered_path,
+        &key_path,
+        Some("legacy-aad"),
+        "authentication failed",
+    );
+
+    let mut wrong_magic = envelope.clone();
+    wrong_magic.magic = "nrea-asset".into();
+    let wrong_magic_path = tmp.path.join("legacy-wrong-magic.enc");
+    fs::write(
+        &wrong_magic_path,
+        serde_json::to_string_pretty(&wrong_magic).unwrap(),
+    )
+    .unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "legacy-wrong-magic",
+        &wrong_magic_path,
+        &key_path,
+        Some("legacy-aad"),
+        "invalid encrypted asset",
+    );
+
+    let mut wrong_algorithm = envelope.clone();
+    wrong_algorithm.algorithm = "aes-128-gcm".into();
+    let wrong_alg_path = tmp.path.join("legacy-wrong-alg.enc");
+    fs::write(
+        &wrong_alg_path,
+        serde_json::to_string_pretty(&wrong_algorithm).unwrap(),
+    )
+    .unwrap();
+    run_decrypt_expect_gate(
+        &tmp,
+        "legacy-wrong-alg",
+        &wrong_alg_path,
+        &key_path,
+        Some("legacy-aad"),
+        "invalid encrypted asset",
+    );
 }

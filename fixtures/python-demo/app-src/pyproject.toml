@@ -1,0 +1,5 @@
+[project]
+name = "nrea-python-demo"
+version = "0.1.0"
+description = "Synthetic Python fixture for NREA release auditing."
+requires-python = ">=3.7"

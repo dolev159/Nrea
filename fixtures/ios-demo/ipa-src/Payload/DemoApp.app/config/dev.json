@@ -1,0 +1,5 @@
+{
+  "environment": "development",
+  "note": "Synthetic demo configuration for the NREA iOS fixture. Not a real app config.",
+  "placeholder": "DEMO_ONLY_NOT_A_REAL_SECRET_0000"
+}

@@ -1,0 +1,21 @@
+Γ£פ classifiers match Python exposure patterns (2.8649ms)
+Γ£פ fixture release: reports source, cache, test, config, docs, metadata, secret, marker and pyc path findings (125.6206ms)
+Γ£פ clean release has zero findings and CLI exits 0 (80.0336ms)
+Γ£פ single .pyc: parses header, detects synthetic build path without echoing it (104.5103ms)
+Γ£פ synthetic pyc headers: timestamp, legacy 12/8-byte, hash modes and path labels (4.6359ms)
+Γ£פ unsupported and corrupt pyc files fail closed with high findings and notes (5.4901ms)
+Γ£פ pyc size limits and printable-string bounds are enforced (3.3776ms)
+Γ£פ credential patterns are critical/high and redacted in report and CLI JSON (84.2069ms)
+Γ£פ text, directory-file and search-depth bounds are enforced (6.1762ms)
+Γ£פ pyc file budget fails closed and search depth bounds bytecode discovery (4.1188ms)
+Γ£פ CLI writes JSON, gates on --fail-on, accepts bounds flags and handles usage errors (999.5738ms)
+Γ£פ hostile entry names are sanitized and report paths stay relative (108.3077ms)
+Γ£פ default limits are frozen and temporary test directories are cleaned up (0.3987ms)
+Γה╣ tests 13
+Γה╣ suites 0
+Γה╣ pass 13
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 1614.2006

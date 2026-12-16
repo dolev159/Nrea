@@ -1,0 +1,5 @@
+{
+  "environment": "production",
+  "currency": "USD",
+  "maxSeats": 25
+}

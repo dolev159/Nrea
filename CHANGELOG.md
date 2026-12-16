@@ -5,6 +5,36 @@ SemVer once 1.0 ships.
 
 ## [0.3.0] — 2026-12-16 (released)
 
+### Added — protection cycle 6 (unreleased branch `feat/protection-cycle6`)
+- Native PE/ELF metadata auditing (Supported): built-in bounded parser for PE debug sections/CodeView
+  PDB references (basename only)/COFF symbols and ELF `.debug*`/`.symtab`/`.gnu_debuglink`, fail-closed
+  corrupt/unsupported; 15 unit + 5 integration tests; real MSVC/GCC fixtures baseline 5 native
+  findings vs stripped 0; `docs/native-auditing.md`.
+- iOS IPA auditing (Experimental): bounded ZIP + XML/binary plist + provisioning-profile parser,
+  20 adapter + 6 fixture tests, 18 findings on synthetic 4,046-byte IPA; `integrations/ios/`,
+  `fixtures/ios-demo/`, `docs/ios-auditing.md`.
+- Web Shield bundle auditing (Experimental): source maps/`sourcesContent`/dev markers/shipped
+  sources/redacted secrets/client-side pricing advisory, 15 adapter + 12 fixture tests, 21 findings
+  on synthetic bundle; `integrations/web/`, `fixtures/web-demo/`, `docs/web-auditing.md`.
+- Research literature review (`docs/research/software-protection-literature.md`, 63 verified sources)
+  with 9 concrete engineering opportunities and honest 99%-challenge measurement methodology.
+- QA and release verification tooling: `scripts/verify-all.ps1`/`verify-all.sh` (one-command gates),
+  `scripts/verify-release.ps1`/`verify-release.sh` (download + SHA-256 + smoke-test published
+  assets), `docs/testing.md`, `docs/release-verification.md`.
+- Android APK auditing (Experimental): bounded ZIP + binary AXML manifest inspection, 20 adapter +
+  6 fixture tests, 15 findings on synthetic fixture, fail-closed limits; `integrations/android/`,
+  `fixtures/android-demo/`, `docs/android-auditing.md`.
+- Python release auditing (Experimental): `.py`/`.pyc` inventory and bounded `.pyc` source-path
+  inspection (redacted), 13 adapter tests, fixture self-test 10/10, 18 findings; `integrations/python/`,
+  `fixtures/python-demo/`, `docs/python-auditing.md`.
+- Chunked streaming AES-256-GCM asset encryption: 1 MiB chunks with per-chunk random nonce,
+  authenticated header/stream-id/index/final AAD binding, O(chunk) memory, no whole-file 256 MiB cap;
+  backward-compatible legacy envelope decrypt; tamper/truncate/reorder/splice/wrong-key fail closed;
+  CLI `--json` output; 15 unit + 12 CLI tests; `docs/asset-protection.md`.
+- AI Shield failure classification: `finish_reason`/`failure_class`/token usage/`failure_summary` in
+  `scripts/run-ai-benchmark.py` (27 tests) and deterministic raw-run summarizer
+  `scripts/summarize-ai-runs.py` (4 tests); methodology docs updated.
+
 ### Added — protection cycle 5
 - Unreal Engine release auditing (Experimental): directory + bounded `.pak` layouts 8A/8B/9/10/11,
   15 adapter + 5 fixture tests, fail-closed corrupt/encrypted/frozen/unknown; `integrations/unreal/`,

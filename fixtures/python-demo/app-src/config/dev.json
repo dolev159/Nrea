@@ -1,0 +1,9 @@
+{
+  "environment": "dev",
+  "apiBaseUrl": "https://demo.invalid/api",
+  "featureFlags": {
+    "showPricingPreview": true
+  },
+  "demoMarker": "DEMO_ONLY_NOT_A_REAL_SECRET_2026",
+  "note": "Synthetic placeholder value for NREA fixtures. Not a real credential."
+}

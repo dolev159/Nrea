@@ -32,6 +32,19 @@ from pathlib import Path
 MAX_FILE_BYTES = 200_000
 MAX_TOTAL_CHARS = 60_000
 
+# Deterministic failure classes recorded per task and aggregated in failure_summary.
+# "none" means the task passed. "provider_error" covers HTTP/network/API errors and
+# non-budget empty content; "other" is a defensive fallback for unclassifiable failures.
+FAILURE_CLASSES = (
+    "none",
+    "budget_exhausted",
+    "timeout",
+    "wrong_answer",
+    "parse_error",
+    "provider_error",
+    "other",
+)
+
 
 def sha256_text(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -262,6 +275,179 @@ def score_task(task, answer, ground_truth):
     }
 
 
+def extract_token_usage(usage):
+    """Return (reasoning_tokens, completion_tokens) from a usage dict if present.
+
+    Supports the harness's normalized usage fields plus common OpenAI-compatible,
+    Anthropic, and Google raw usage shapes. Missing values are returned as None.
+    """
+    if not isinstance(usage, dict):
+        return None, None
+    raw = usage.get("raw_usage") if isinstance(usage.get("raw_usage"), dict) else {}
+    reasoning = usage.get("reasoning_tokens")
+    if reasoning is None:
+        details = raw.get("completion_tokens_details")
+        if isinstance(details, dict):
+            reasoning = details.get("reasoning_tokens")
+        if reasoning is None:
+            reasoning = raw.get("reasoning_tokens")
+        if reasoning is None:
+            reasoning = raw.get("thoughtsTokenCount")
+    completion = usage.get("completion_tokens")
+    if completion is None:
+        completion = raw.get("completion_tokens")
+        if completion is None:
+            completion = raw.get("candidatesTokenCount")
+    if completion is None:
+        completion = usage.get("output_tokens")
+    return reasoning, completion
+
+
+def _is_timeout_exception(exc):
+    if isinstance(exc, TimeoutError):
+        return True
+    if isinstance(exc, urllib.error.URLError):
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, TimeoutError):
+            return True
+    text = str(exc).lower()
+    return "timed out" in text or "timeout" in text or "time out" in text
+
+
+def _looks_like_timeout(error, error_type=None, is_timeout=None):
+    if is_timeout:
+        return True
+    if isinstance(error_type, str) and error_type.lower() in (
+        "timeouterror",
+        "timeout",
+        "sockettimeout",
+    ):
+        return True
+    text = (error or "").lower()
+    return any(
+        token in text
+        for token in ("timeout", "timed out", "time out", "deadline exceeded")
+    )
+
+
+def _looks_like_budget_exhausted(error, finish_reason):
+    text = (error or "").lower()
+    if "empty_content_reasoning_budget_exhausted" in text:
+        return True
+    if "budget_exhausted" in text or "budget exhausted" in text:
+        return True
+    if "reasoning_budget" in text or "reasoning budget" in text:
+        return True
+    if "context_length_exceeded" in text or "context length exceeded" in text:
+        return True
+    if isinstance(finish_reason, str) and finish_reason.lower() in (
+        "length",
+        "max_tokens",
+        "max_output_tokens",
+    ):
+        return True
+    return False
+
+
+def classify_failure(
+    success,
+    error,
+    *,
+    task_type=None,
+    function_io_cases=None,
+    parse_mode=None,
+    verdict=None,
+    finish_reason=None,
+    error_type=None,
+    is_timeout=None,
+):
+    """Deterministically classify a task result into one of FAILURE_CLASSES."""
+    if success:
+        return "none"
+    error_text = str(error).strip() if error is not None else ""
+    if _looks_like_timeout(error_text, error_type=error_type, is_timeout=is_timeout):
+        return "timeout"
+    if _looks_like_budget_exhausted(error_text, finish_reason):
+        return "budget_exhausted"
+    if error_text:
+        return "provider_error"
+    if task_type == "function_io":
+        cases = function_io_cases if isinstance(function_io_cases, list) else []
+        if parse_mode is None or not cases:
+            return "parse_error"
+        if any(
+            not isinstance(case, dict) or case.get("answer_value") is None
+            for case in cases
+        ):
+            return "parse_error"
+        return "wrong_answer"
+    if verdict is None:
+        return "parse_error"
+    return "wrong_answer"
+
+
+def failure_class_from_result(result):
+    """Classify an existing result dict, deriving failure_class for older raw files."""
+    if not isinstance(result, dict):
+        return "other"
+    recorded = result.get("failure_class")
+    if recorded in FAILURE_CLASSES:
+        return recorded
+    usage = result.get("usage") if isinstance(result.get("usage"), dict) else {}
+    raw = usage.get("raw_usage") if isinstance(usage.get("raw_usage"), dict) else {}
+    finish_reason = result.get("finish_reason")
+    if finish_reason is None:
+        finish_reason = usage.get("finish_reason")
+    if finish_reason is None:
+        finish_reason = raw.get("finish_reason")
+    return classify_failure(
+        bool(result.get("success")),
+        result.get("error"),
+        task_type=result.get("task_type"),
+        function_io_cases=result.get("function_io_cases"),
+        parse_mode=result.get("parse_mode"),
+        verdict=result.get("verdict"),
+        finish_reason=finish_reason,
+        error_type=result.get("error_type"),
+        is_timeout=result.get("timed_out") if "timed_out" in result else None,
+    )
+
+
+def build_failure_summary(results):
+    """Aggregate failure_class counts overall and per task id, deterministically."""
+    counts = {cls: 0 for cls in FAILURE_CLASSES}
+    by_task_raw = {}
+    passed = 0
+    for result in results:
+        if not isinstance(result, dict):
+            cls = "other"
+            task_id = "unknown"
+        else:
+            cls = failure_class_from_result(result)
+            task_id = str(result.get("id"))
+            if result.get("success"):
+                passed += 1
+        if cls not in counts:
+            cls = "other"
+        counts[cls] += 1
+        task_counts = by_task_raw.setdefault(task_id, {})
+        task_counts[cls] = task_counts.get(cls, 0) + 1
+    by_task = {}
+    for task_id in sorted(by_task_raw):
+        task_counts = by_task_raw[task_id]
+        by_task[task_id] = {
+            cls: task_counts[cls] for cls in FAILURE_CLASSES if task_counts.get(cls)
+        }
+    total = len(results)
+    return {
+        "total_tasks": total,
+        "passed": passed,
+        "failed": total - passed,
+        "counts": counts,
+        "by_task": by_task,
+    }
+
+
 def _glob_to_regex(pattern):
     # Minimal glob matcher mirroring NREA's policy globs: **, *, ?
     i = 0
@@ -355,12 +541,19 @@ def call_openai_compatible(base_url, api_key, model, system, user, max_tokens):
         ],
     }
     data = post_json(url, headers, payload)
-    text = data["choices"][0]["message"]["content"] or ""
+    choice = data["choices"][0]
+    text = choice["message"]["content"] or ""
+    finish_reason = choice.get("finish_reason")
     usage = dict(data.get("usage", {}))
     usage["response_model"] = data.get("model")
+    details = usage.get("completion_tokens_details")
+    reasoning_tokens = details.get("reasoning_tokens") if isinstance(details, dict) else None
     return text, {
         "input_tokens": usage.get("prompt_tokens"),
         "output_tokens": usage.get("completion_tokens"),
+        "completion_tokens": usage.get("completion_tokens"),
+        "reasoning_tokens": reasoning_tokens,
+        "finish_reason": finish_reason,
         "raw_usage": usage,
     }
 
@@ -381,10 +574,14 @@ def call_anthropic(api_key, model, system, user, max_tokens):
     }
     data = post_json(url, headers, payload)
     text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+    finish_reason = data.get("stop_reason")
     usage = data.get("usage", {})
     return text, {
         "input_tokens": usage.get("input_tokens"),
         "output_tokens": usage.get("output_tokens"),
+        "completion_tokens": usage.get("output_tokens"),
+        "reasoning_tokens": usage.get("reasoning_tokens"),
+        "finish_reason": finish_reason,
         "raw_usage": usage,
     }
 
@@ -398,12 +595,17 @@ def call_google(api_key, model, system, user, max_tokens):
         "generationConfig": {"temperature": 0, "maxOutputTokens": max_tokens},
     }
     data = post_json(url, headers, payload)
-    parts = data["candidates"][0]["content"].get("parts", [])
+    candidate = data["candidates"][0]
+    parts = candidate["content"].get("parts", [])
     text = "".join(p.get("text", "") for p in parts)
+    finish_reason = candidate.get("finishReason")
     usage = data.get("usageMetadata", {})
     return text, {
         "input_tokens": usage.get("promptTokenCount"),
         "output_tokens": usage.get("candidatesTokenCount"),
+        "completion_tokens": usage.get("candidatesTokenCount"),
+        "reasoning_tokens": usage.get("thoughtsTokenCount"),
+        "finish_reason": finish_reason,
         "raw_usage": usage,
     }
 
@@ -459,6 +661,8 @@ def main():
         system, user = prompt_for(task, artifact_text)
         t0 = time.time()
         error = None
+        error_type = None
+        is_timeout = False
         answer = ""
         usage = {}
         try:
@@ -466,19 +670,50 @@ def main():
                 answer, usage = caller(api_key, args.model, system, user, args.max_tokens)
             else:
                 answer, usage = caller(base_url, api_key, args.model, system, user, args.max_tokens)
-        except (urllib.error.URLError, KeyError, IndexError, TimeoutError) as exc:
+        except (
+            urllib.error.URLError,
+            KeyError,
+            IndexError,
+            TimeoutError,
+            OSError,
+            json.JSONDecodeError,
+        ) as exc:
             error = str(exc)
+            error_type = type(exc).__name__
+            is_timeout = _is_timeout_exception(exc)
         duration_ms = int((time.time() - t0) * 1000)
-        raw_usage = usage.get("raw_usage", {}) if isinstance(usage, dict) else {}
+        if isinstance(usage, dict):
+            usage = dict(usage)
+        else:
+            usage = {}
+        finish_reason = usage.pop("finish_reason", None)
+        raw_usage = usage.get("raw_usage", {}) if isinstance(usage.get("raw_usage"), dict) else {}
+        if finish_reason is None and isinstance(raw_usage, dict):
+            finish_reason = raw_usage.get("finish_reason")
+        reasoning_tokens, completion_tokens = extract_token_usage(usage)
+        usage["completion_tokens"] = completion_tokens
+        usage["reasoning_tokens"] = reasoning_tokens
         if error is None and not answer.strip():
-            reasoning = (raw_usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
-            if reasoning and reasoning >= (raw_usage.get("completion_tokens") or 0):
+            reasoning = reasoning_tokens or 0
+            completion = completion_tokens or raw_usage.get("completion_tokens") or 0
+            if reasoning and reasoning >= completion:
                 error = "empty_content_reasoning_budget_exhausted"
             else:
                 error = "empty_content"
         ground_truth = oracle_present(args.release, task)
         scored = score_task(task, answer, ground_truth)
         success = scored["success"] if error is None else False
+        failure_class = classify_failure(
+            success,
+            error,
+            task_type=scored["task_type"],
+            function_io_cases=scored.get("function_io_cases"),
+            parse_mode=scored.get("parse_mode"),
+            verdict=scored.get("verdict"),
+            finish_reason=finish_reason,
+            error_type=error_type,
+            is_timeout=is_timeout,
+        )
         result = {
             "id": task["id"],
             "description": task["description"],
@@ -490,6 +725,9 @@ def main():
             "expected_contains": scored["expected_contains"],
             "answer": answer,
             "error": error,
+            "error_type": error_type,
+            "finish_reason": finish_reason,
+            "failure_class": failure_class,
             "duration_ms": duration_ms,
             "usage": usage,
             "measurement": "MEASURED" if error is None else "ERROR",
@@ -529,6 +767,7 @@ def main():
         "total_tasks": total,
         "passed": passed,
         "success_rate": (passed / total) if total else 0.0,
+        "failure_summary": build_failure_summary(results),
         "wall_clock_seconds": round(time.time() - started, 2),
         "measurement": "MEASURED",
         "results": results,
@@ -542,6 +781,9 @@ def main():
         out["notes"].append(
             "function_io scoring: success requires every case to match its expected output after deterministic normalization, parsed from strict ANSWER <case_id>: <value> lines or a JSON object mapping; UNKNOWN or prose-only mentions fail."
         )
+    out["notes"].append(
+        "Failure classification is deterministic: none (pass), budget_exhausted (reasoning/token budget or provider finish_reason length/max_tokens), timeout, wrong_answer, parse_error (missing or invalid required answer format), provider_error (network/HTTP/API/empty-content errors), other."
+    )
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

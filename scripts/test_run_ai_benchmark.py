@@ -513,6 +513,384 @@ class MainEndToEndTests(unittest.TestCase):
             self.assertEqual(data["passed"], 0)
 
 
+class ProviderCaptureTests(unittest.TestCase):
+    def test_openai_compatible_captures_finish_reason_and_reasoning_tokens(self):
+        response = {
+            "model": "mock-model",
+            "choices": [
+                {
+                    "message": {"content": "ANSWER q1: 1"},
+                    "finish_reason": "length",
+                }
+            ],
+            "usage": {
+                "prompt_tokens": 11,
+                "completion_tokens": 22,
+                "completion_tokens_details": {"reasoning_tokens": 17},
+                "cost": 0.001,
+            },
+        }
+        with mock.patch.object(HARNESS, "post_json", return_value=response):
+            text, usage = HARNESS.call_openai_compatible(
+                "http://example.invalid/v1", "test-key", "mock-model", "sys", "user", 64
+            )
+        self.assertEqual(text, "ANSWER q1: 1")
+        self.assertEqual(usage["finish_reason"], "length")
+        self.assertEqual(usage["reasoning_tokens"], 17)
+        self.assertEqual(usage["completion_tokens"], 22)
+        self.assertEqual(usage["input_tokens"], 11)
+        self.assertEqual(usage["output_tokens"], 22)
+        self.assertEqual(usage["raw_usage"]["response_model"], "mock-model")
+        self.assertEqual(usage["raw_usage"]["cost"], 0.001)
+
+
+class FailureClassificationTests(unittest.TestCase):
+    def test_classify_pass_budget_timeout_wrong_parse_provider(self):
+        self.assertEqual(HARNESS.classify_failure(True, None), "none")
+        self.assertEqual(
+            HARNESS.classify_failure(False, "empty_content_reasoning_budget_exhausted"),
+            "budget_exhausted",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(False, None, finish_reason="length"),
+            "budget_exhausted",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(False, "The read operation timed out"),
+            "timeout",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(False, "boom", error_type="TimeoutError"),
+            "timeout",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(False, "boom", is_timeout=True),
+            "timeout",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(
+                False,
+                None,
+                task_type="function_io",
+                parse_mode="answer_lines",
+                function_io_cases=[
+                    {"case_id": "q1", "answer_value": "wrong", "correct": False}
+                ],
+            ),
+            "wrong_answer",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(
+                False, None, task_type="marker", verdict="ABSENT"
+            ),
+            "wrong_answer",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(
+                False,
+                None,
+                task_type="function_io",
+                parse_mode=None,
+                function_io_cases=[
+                    {"case_id": "q1", "answer_value": None, "correct": False}
+                ],
+            ),
+            "parse_error",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(
+                False,
+                None,
+                task_type="function_io",
+                parse_mode="answer_lines",
+                function_io_cases=[
+                    {"case_id": "q1", "answer_value": "1", "correct": True},
+                    {"case_id": "q2", "answer_value": None, "correct": False},
+                ],
+            ),
+            "parse_error",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(False, None, task_type="marker", verdict=None),
+            "parse_error",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(False, "HTTP Error 500: Internal Server Error"),
+            "provider_error",
+        )
+        self.assertEqual(
+            HARNESS.classify_failure(False, "empty_content"), "provider_error"
+        )
+
+    def test_failure_class_from_old_result_without_recorded_class(self):
+        old_pass = {
+            "id": "F1",
+            "task_type": "function_io",
+            "success": True,
+            "error": None,
+            "parse_mode": "answer_lines",
+            "function_io_cases": [
+                {"case_id": "q1", "answer_value": "1", "correct": True}
+            ],
+        }
+        self.assertEqual(HARNESS.failure_class_from_result(old_pass), "none")
+
+        old_budget = {
+            "id": "F3",
+            "task_type": "function_io",
+            "success": False,
+            "error": "empty_content_reasoning_budget_exhausted",
+            "parse_mode": None,
+            "function_io_cases": [],
+        }
+        self.assertEqual(
+            HARNESS.failure_class_from_result(old_budget), "budget_exhausted"
+        )
+
+        old_wrong = {
+            "id": "F2",
+            "task_type": "function_io",
+            "success": False,
+            "error": None,
+            "parse_mode": "answer_lines",
+            "function_io_cases": [
+                {"case_id": "d1", "answer_value": "0", "correct": False}
+            ],
+        }
+        self.assertEqual(HARNESS.failure_class_from_result(old_wrong), "wrong_answer")
+
+        old_parse = {
+            "id": "F1",
+            "task_type": "function_io",
+            "success": False,
+            "error": None,
+            "parse_mode": None,
+            "function_io_cases": [
+                {"case_id": "q1", "answer_value": None, "correct": False}
+            ],
+        }
+        self.assertEqual(HARNESS.failure_class_from_result(old_parse), "parse_error")
+
+        old_timeout = {
+            "id": "T1",
+            "task_type": "marker",
+            "success": False,
+            "error": "timed out",
+            "verdict": None,
+        }
+        self.assertEqual(HARNESS.failure_class_from_result(old_timeout), "timeout")
+
+        old_provider = {
+            "id": "T1",
+            "task_type": "marker",
+            "success": False,
+            "error": "HTTP Error 503: Service Unavailable",
+            "verdict": None,
+        }
+        self.assertEqual(
+            HARNESS.failure_class_from_result(old_provider), "provider_error"
+        )
+
+        recorded = dict(old_wrong, failure_class="budget_exhausted")
+        self.assertEqual(
+            HARNESS.failure_class_from_result(recorded), "budget_exhausted"
+        )
+
+
+class MainFailureSummaryTests(unittest.TestCase):
+    def _write_tasks(self, tmp_path, tasks):
+        tasks_file = tmp_path / "tasks.json"
+        tasks_file.write_text(
+            json.dumps({"name": "summary-suite", "tasks": tasks}), encoding="utf-8"
+        )
+        return tasks_file
+
+    def test_main_records_finish_reason_failure_class_and_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            release = write_fixture(tmp_path / "release", {"app.js": "x\n"})
+            tasks_file = self._write_tasks(tmp_path, [QUOTE_TASK, BOOL_TASK])
+            out_file = tmp_path / "out.json"
+            replies = [
+                (
+                    "ANSWER q1: wrong\nANSWER q2: wrong\n",
+                    {
+                        "input_tokens": 10,
+                        "output_tokens": 20,
+                        "completion_tokens": 20,
+                        "reasoning_tokens": 5,
+                        "finish_reason": "stop",
+                        "raw_usage": {
+                            "response_model": "mock-model",
+                            "prompt_tokens": 10,
+                            "completion_tokens": 20,
+                            "completion_tokens_details": {"reasoning_tokens": 5},
+                        },
+                    },
+                ),
+                (
+                    "",
+                    {
+                        "input_tokens": 10,
+                        "output_tokens": 50,
+                        "completion_tokens": 50,
+                        "reasoning_tokens": 50,
+                        "finish_reason": "length",
+                        "raw_usage": {
+                            "response_model": "mock-model",
+                            "prompt_tokens": 10,
+                            "completion_tokens": 50,
+                            "completion_tokens_details": {"reasoning_tokens": 50},
+                        },
+                    },
+                ),
+            ]
+            calls = []
+
+            def fake_call(base_url, api_key, model, system, user, max_tokens):
+                reply = replies[len(calls)]
+                calls.append(1)
+                return reply
+
+            argv = [
+                "run-ai-benchmark.py",
+                "--provider",
+                "local",
+                "--model",
+                "mock-model",
+                "--release",
+                str(release),
+                "--tasks",
+                str(tasks_file),
+                "--out",
+                str(out_file),
+                "--confirm-spend",
+            ]
+            with mock.patch.object(
+                HARNESS, "call_openai_compatible", side_effect=fake_call
+            ), mock.patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()):
+                HARNESS.main()
+            data = json.loads(out_file.read_text(encoding="utf-8"))
+            self.assertEqual(data["schema_version"], "1.0")
+            first, second = data["results"]
+            self.assertEqual(first["finish_reason"], "stop")
+            self.assertEqual(first["failure_class"], "wrong_answer")
+            self.assertFalse(first["success"])
+            self.assertIsNone(first["error"])
+            self.assertEqual(first["measurement"], "MEASURED")
+            self.assertEqual(first["usage"]["reasoning_tokens"], 5)
+            self.assertEqual(first["usage"]["completion_tokens"], 20)
+            self.assertEqual(second["finish_reason"], "length")
+            self.assertEqual(second["failure_class"], "budget_exhausted")
+            self.assertEqual(second["error"], "empty_content_reasoning_budget_exhausted")
+            self.assertEqual(second["measurement"], "ERROR")
+            self.assertEqual(second["usage"]["reasoning_tokens"], 50)
+            summary = data["failure_summary"]
+            self.assertEqual(summary["total_tasks"], 2)
+            self.assertEqual(summary["passed"], 0)
+            self.assertEqual(summary["failed"], 2)
+            self.assertEqual(summary["counts"]["none"], 0)
+            self.assertEqual(summary["counts"]["wrong_answer"], 1)
+            self.assertEqual(summary["counts"]["budget_exhausted"], 1)
+            self.assertEqual(summary["by_task"]["F1"], {"wrong_answer": 1})
+            self.assertEqual(summary["by_task"]["F3"], {"budget_exhausted": 1})
+            for key in (
+                "provider",
+                "model",
+                "observed_models",
+                "reported_cost_usd",
+                "release",
+                "artifact_text_sha256",
+                "suite_name",
+                "tasks_file_sha256",
+                "budget",
+                "total_tasks",
+                "passed",
+                "success_rate",
+                "wall_clock_seconds",
+                "measurement",
+                "notes",
+            ):
+                self.assertIn(key, data)
+
+    def test_main_timeout_and_provider_errors_and_parse_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            release = write_fixture(tmp_path / "release", {"app.js": "x\n"})
+            tasks_file = self._write_tasks(
+                tmp_path,
+                [
+                    QUOTE_TASK,
+                    {
+                        "id": "T1",
+                        "description": "Recover marker",
+                        "type": "marker",
+                        "marker": "MOCK_MARKER",
+                        "expected_contains": ["MOCK_MARKER"],
+                    },
+                    {
+                        "id": "T2",
+                        "description": "Recover marker",
+                        "type": "marker",
+                        "marker": "MOCK_MARKER",
+                        "expected_contains": ["MOCK_MARKER"],
+                    },
+                ],
+            )
+            out_file = tmp_path / "out.json"
+            calls = []
+
+            def fake_call(base_url, api_key, model, system, user, max_tokens):
+                calls.append(1)
+                if len(calls) == 1:
+                    return "prose only without required format", {
+                        "input_tokens": 1,
+                        "output_tokens": 1,
+                        "finish_reason": "stop",
+                        "raw_usage": {"response_model": "mock-model"},
+                    }
+                if len(calls) == 2:
+                    raise TimeoutError("boom")
+                raise KeyError("choices")
+
+            argv = [
+                "run-ai-benchmark.py",
+                "--provider",
+                "local",
+                "--model",
+                "mock-model",
+                "--release",
+                str(release),
+                "--tasks",
+                str(tasks_file),
+                "--out",
+                str(out_file),
+                "--confirm-spend",
+            ]
+            with mock.patch.object(
+                HARNESS, "call_openai_compatible", side_effect=fake_call
+            ), mock.patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()):
+                HARNESS.main()
+            data = json.loads(out_file.read_text(encoding="utf-8"))
+            first, second, third = data["results"]
+            self.assertEqual(first["failure_class"], "parse_error")
+            self.assertEqual(first["finish_reason"], "stop")
+            self.assertEqual(first["measurement"], "MEASURED")
+            self.assertEqual(second["failure_class"], "timeout")
+            self.assertEqual(second["error"], "boom")
+            self.assertEqual(second["error_type"], "TimeoutError")
+            self.assertEqual(second["finish_reason"], None)
+            self.assertEqual(third["failure_class"], "provider_error")
+            self.assertEqual(third["error_type"], "KeyError")
+            summary = data["failure_summary"]
+            self.assertEqual(summary["counts"]["parse_error"], 1)
+            self.assertEqual(summary["counts"]["timeout"], 1)
+            self.assertEqual(summary["counts"]["provider_error"], 1)
+            self.assertEqual(summary["counts"]["none"], 0)
+            self.assertEqual(summary["passed"], 0)
+            self.assertEqual(data["passed"], 0)
+
+
 class SuiteFileTests(unittest.TestCase):
     def test_js_protect_demo_suite_expected_values(self):
         path = ROOT / "benchmarks" / "tasks" / "js-protect-demo.json"

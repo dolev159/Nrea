@@ -1,0 +1,3 @@
+NREA Android fixture runtime notice.
+This synthetic text entry exists only to exercise bounded in-memory text extraction.
+It contains no credentials and no personal data.

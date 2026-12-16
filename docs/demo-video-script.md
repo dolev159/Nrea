@@ -30,15 +30,21 @@ Append one byte to a runtime config in a copy and run `nrea verify` again → FA
 Run `nrea ai benchmark baseline --protected protected --tasks benchmarks/tasks/dotnet-demo.json`.
 Show deterministic oracle: baseline 7/7 exposed → protected 2/7 exposed; explain the 2 remaining are
 expected runtime material (dependency metadata, compiled assembly) that NREA doesn't rewrite.
-State clearly: deterministic oracle is MEASURED; LLM and human task success are NOT MEASURED — the
-harness and task pack exist, no paid model calls were made. Mention no prompt injection or analyzer
-disruption is used.
+State clearly: the deterministic oracle is MEASURED; Nexus Auto LLM exposure and functional
+reconstruction runs are MEASURED with raw evidence and honest limitations (obfuscation did not stop
+reconstruction of small synthetic logic; larger-budget results are mixed and documented in
+`docs/llm-budget-research.md`); human task success is NOT MEASURED (harness ready, no participants).
+Mention no prompt injection or analyzer disruption is used.
 
 ## 3:30–4:15 — Evidence, limitations, call to action
-Show `benchmarks/raw/`, `benchmarks/results/*.html`, `docs/benchmark-results.md`, `RELEASE-GATES.md`.
-Say honestly: client-side protection is tamper evidence, not an unbreakable wall; keep secrets and
-authoritative logic server-side; Unity package is experimental; clean OS/VM install test is pending.
-Invite contributions (MIT, good first issues) and thank the Fireworks Ultra-fast Buildathon / Nexus Auto.
+Show `benchmarks/raw/`, `benchmarks/results/*.html`, `docs/benchmark-results.md`, `RELEASE-GATES.md`,
+`docs/security-review-round6.md` and the GitHub release (`v0.3.0`). Optionally show
+`nrea harden` on the JS fixture or the Godot/Unreal/Android/Python audit fixtures.
+Say honestly: client-side protection is tamper evidence and defense-in-depth, not an unbreakable
+wall; keep secrets and authoritative logic server-side (server-isolation demo); some platform
+adapters are experimental and not tested on real editor/toolchain output; macOS binary is published
+but not runtime-verified. Invite contributions (MIT) and thank the Fireworks Ultra-fast Buildathon /
+Nexus Auto.
 
 ## Recording checklist
 - [ ] Terminal font large enough; no personal paths, keys, emails, or tokens on screen.

@@ -1,0 +1,29 @@
+﻿Γ£פ classifiers recognize iOS exposure policies (5.5291ms)
+Γ£פ clean IPA passes with zero findings and parsed Info.plist and provisioning profile (74.4484ms)
+Γ£פ fixture IPA produces expected findings and never echoes secret or profile values (51.0598ms)
+Γ£פ binary plist Info.plist and provisioning profile parse conservatively (14.6815ms)
+Γ£פ Info.plist and provisioning flags emit the expected individual findings (42.8677ms)
+Γ£פ hostile entry names are sanitized and reported as unsafe paths (10.031ms)
+Γ£פ archive size limit skips before hashing (3.3355ms)
+Γ£פ entry limit truncates and reports limited coverage (7.1065ms)
+Γ£פ per-entry size limit and total inspected byte budget limit coverage (68.5546ms)
+Γ£פ plist size limit and text extraction budgets limit coverage (112.5751ms)
+Γ£פ compression ratio cap marks entries uninspected with path rules only (7.9179ms)
+Γ£פ corrupt, truncated and empty archives fail closed (12.3475ms)
+Γ£פ ZIP64 and multi-disk archives fail closed (108.7622ms)
+Γ£פ encrypted entries and unsupported compression are uninspected, not clean (42.9105ms)
+Γ£פ CRC-32 mismatch is a read error and uninspected (14.4564ms)
+Γ£פ duplicate entry names are reported as uninspected (7.433ms)
+Γ£פ malformed or missing Info.plist and provisioning profiles produce coverage findings (114.4351ms)
+Γ£פ CLI writes JSON, gates on --fail-on, and handles usage errors (3083.6407ms)
+Γ£פ report path hygiene and directory discovery bounds (17.4823ms)
+Γ£פ temporary test directories are cleaned up (1.3757ms)
+Γה╣ tests 20
+Γה╣ suites 0
+Γה╣ pass 20
+Γה╣ fail 0
+Γה╣ cancelled 0
+Γה╣ skipped 0
+Γה╣ todo 0
+Γה╣ duration_ms 4198.8389
+

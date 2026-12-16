@@ -1,0 +1,264 @@
+# Testing and verification
+
+NREA has a one-command verification harness that runs the mandatory quality gates and the
+deterministic Python/Node adapter and fixture tests, then prints a pass/fail/skip summary table.
+No step calls a paid API: the optional LLM harness (`scripts/run-ai-benchmark.py`) is not run by
+the verification harness and requires `--confirm-spend` when used manually.
+
+- **Windows (primary):** `scripts/verify-all.ps1` (Windows PowerShell 5.1+ or PowerShell 7)
+- **Linux / macOS / WSL:** `scripts/verify-all.sh` (bash)
+
+Both harnesses run all independent checks instead of stopping at the first failure, report each
+step's elapsed time, capture output to a temporary log, show only a tail on failure, and exit `1`
+if any executed step failed. Temporary logs are created under `$env:TEMP` (PowerShell) or
+`${TMPDIR:-/tmp}` (bash) and removed when the script exits.
+
+## Quick start
+
+Run from the repository root.
+
+Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify-all.ps1
+powershell -ExecutionPolicy Bypass -File scripts\verify-all.ps1 -SkipBuild
+powershell -ExecutionPolicy Bypass -File scripts\verify-all.ps1 -RunE2E
+```
+
+Linux / macOS / WSL bash:
+
+```bash
+bash scripts/verify-all.sh
+bash scripts/verify-all.sh --skip-build
+bash scripts/verify-all.sh --run-e2e
+```
+
+The bash script is marked executable in Unix checkouts (`chmod +x scripts/verify-all.sh`). If the
+mode bit was lost on a Windows checkout, running it through `bash` still works; when committing a
+mode change use `git update-index --chmod=+x scripts/verify-all.sh` rather than committing a
+Windows mode reset.
+
+### Fast vs full runs
+
+| Mode | Command | What runs |
+|---|---|---|
+| Default | `verify-all.ps1` / `verify-all.sh` | Mandatory Rust gates, release build, secret scan, schema validation, Python tests, Node adapter/fixture tests. E2E is skipped with a note. |
+| Fast iteration | `-SkipBuild` / `--skip-build` | Same as default without `cargo build --release -p nrea-cli`. |
+| Full qualification | `-RunE2E` / `--run-e2e` | Default steps plus the PowerShell end-to-end scripts present in the tree, run sequentially. |
+
+`-RunE2E` / `--run-e2e` is intentionally opt-in: the e2e scripts rewrite evidence under
+`benchmarks/raw/` and `benchmarks/results/`, may rebuild fixtures, and the Electron e2e script may
+run `npm ci` under `tools/electron-asar/` when its dependency is missing. Review `git status`
+afterward and commit regenerated evidence only when it is the intended update.
+
+## What the harness runs
+
+### 1. Core gates (mandatory)
+
+| Step | Command |
+|---|---|
+| Format | `cargo fmt --all -- --check` |
+| Lint | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Tests | `cargo test --workspace` |
+| Release build | `cargo build --release -p nrea-cli` (skipped by `-SkipBuild` / `--skip-build`) |
+| Secret scan | `python tools/secret_scan.py --all` |
+| Schema validation | `python scripts/validate-schemas.py` |
+
+On Windows these steps **fail** if `cargo` or `python` is missing, or if a mandatory script/test
+file is absent. On bash, missing tools are skipped with a clear `SKIP` note; a step that runs and
+fails still exits non-zero.
+
+### 2. Python tests
+
+| Test | Command |
+|---|---|
+| AI benchmark harness | `python scripts/test_run_ai_benchmark.py` |
+| AI run summary (optional path) | `python scripts/test_summarize_ai_runs.py` |
+| .NET reconstruction prep | `python scripts/test_dotnet_reconstruct_prep.py` |
+| Human benchmark harness | `python benchmarks/human/test_human_harness.py` |
+| Human benchmark self-test | `python scripts/human-benchmark.py --self-test` |
+
+`scripts/test_summarize_ai_runs.py` is skipped if not present. The other files are mandatory
+(`FAIL` if missing); their tests use the Python standard library only and make no network calls.
+
+### 3. Node adapter and fixture tests (optional toolchain)
+
+Skipped with one `SKIP` row when `node` is not on `PATH`. If `node` exists, each test/fixture path
+that is present is run; absent optional paths are skipped with a note, and a failing test fails the
+run.
+
+| Suite | Command |
+|---|---|
+| Electron/ASAR adapter | `node --test integrations/electron/scan-asar.test.mjs` |
+| Electron fixture | `node --test fixtures/electron-demo/test-fixture.mjs` |
+| Server-isolation demo | `node --test fixtures/server-isolation-demo/test.mjs` |
+| Unreal adapter | `node --test integrations/unreal/scan-unreal.test.mjs` |
+| Unreal fixture | `node --test fixtures/unreal-demo/test-fixture.mjs` |
+| Android adapter | `node --test integrations/android/scan-apk.test.mjs` |
+| Android fixture | `node --test fixtures/android-demo/test-fixture.mjs` |
+| Python adapter | `node --test integrations/python/scan-python.test.mjs` |
+| iOS adapter (if present) | `node --test integrations/ios/scan-ipa.test.mjs` |
+| Web adapter (if present) | `node --test integrations/web/scan-web.test.mjs` |
+| WASM release fixture | `node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/release` |
+| WASM baseline fixture | `node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/baseline` |
+| Godot fixture self-test | `node fixtures/godot-demo/self-test.mjs` |
+
+### 4. End-to-end suites (opt-in)
+
+Without `-RunE2E` / `--run-e2e` the harness adds one `SKIP` row for the e2e suites. With the flag it
+runs each script below that exists in the tree, sequentially, in this order:
+
+1. `scripts/electron-e2e.ps1`
+2. `scripts/unreal-e2e.ps1`
+3. `scripts/android-e2e.ps1`
+4. `scripts/python-e2e.ps1`
+5. `scripts/godot-e2e.ps1`
+6. `scripts/server-isolation-e2e.ps1`
+7. `scripts/ios-e2e.ps1` (if present)
+8. `scripts/web-e2e.ps1` (if present)
+
+Missing scripts are skipped with a note. The e2e scripts are PowerShell scripts written for Windows
+(`target\release\nrea.exe`); the bash harness runs them only when `pwsh` is available and otherwise
+skips them with a note. For full e2e coverage run `scripts\verify-all.ps1 -RunE2E` on Windows.
+
+## Platform notes
+
+- **Windows PowerShell 5+:** the primary harness. It launches native tools through
+  `System.Diagnostics.Process` and treats the process exit code as authoritative, so cargo/clippy
+  output on stderr is captured to the log and never turns a successful command into a false
+  failure. `$ErrorActionPreference` stays `Continue` around commands. PowerShell 7 (`pwsh`) works
+  the same way.
+- **Linux / macOS / WSL bash:** `scripts/verify-all.sh` uses `python3` when available, otherwise
+  `python`. Missing `cargo`, Python, `node`, or `pwsh` is reported as `SKIP`; if a tool is present,
+  its checks must pass. The script is plain bash (no bash 4-only features) and cleans its temp
+  directory on exit via `trap`.
+- **Evidence:** e2e scripts write raw JSON/text under `benchmarks/raw/<name>/` and dashboards under
+  `benchmarks/results/`. `docs/evidence/*` is generated by `python tools/evidence.py` and must not
+  be edited by hand.
+
+## Running individual suites
+
+```sh
+# Rust
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo test -p nrea-cli
+cargo test -p nrea-scan
+cargo build --release -p nrea-cli
+
+# Python tooling tests (stdlib only)
+python scripts/test_run_ai_benchmark.py
+python scripts/test_summarize_ai_runs.py
+python scripts/test_dotnet_reconstruct_prep.py
+python benchmarks/human/test_human_harness.py
+python scripts/human-benchmark.py --self-test
+
+# Hygiene and schemas (schema validation needs: python -m pip install jsonschema)
+python tools/secret_scan.py --all
+python scripts/validate-schemas.py
+
+# Node adapter and fixture tests (Node.js 20+; CI dogfood uses Node 20)
+node --test integrations/electron/scan-asar.test.mjs
+node --test fixtures/electron-demo/test-fixture.mjs
+node --test fixtures/server-isolation-demo/test.mjs
+node --test integrations/unreal/scan-unreal.test.mjs
+node --test fixtures/unreal-demo/test-fixture.mjs
+node --test integrations/android/scan-apk.test.mjs
+node --test fixtures/android-demo/test-fixture.mjs
+node --test integrations/python/scan-python.test.mjs
+node --test integrations/ios/scan-ipa.test.mjs
+node --test integrations/web/scan-web.test.mjs
+node --test integrations/javascript/verify-manifest.test.mjs
+node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/release
+node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/baseline
+node fixtures/godot-demo/self-test.mjs
+
+# End-to-end (from repo root, Windows PowerShell)
+powershell -ExecutionPolicy Bypass -File scripts\electron-e2e.ps1
+powershell -ExecutionPolicy Bypass -File scripts\unreal-e2e.ps1
+powershell -ExecutionPolicy Bypass -File scripts\android-e2e.ps1
+powershell -ExecutionPolicy Bypass -File scripts\python-e2e.ps1
+powershell -ExecutionPolicy Bypass -File scripts\godot-e2e.ps1
+powershell -ExecutionPolicy Bypass -File scripts\server-isolation-e2e.ps1
+powershell -ExecutionPolicy Bypass -File scripts\wasm-e2e.ps1
+```
+
+`scripts/wasm-e2e.ps1`, `scripts/demo.ps1`, and the Unity/Java/.NET hardening e2e scripts are not
+part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
+
+## Test layout
+
+| Location | Purpose |
+|---|---|
+| `crates/*/src/**` `#[cfg(test)]` modules | Rust unit tests, run by `cargo test --workspace`. |
+| `crates/nrea-cli/tests/*.rs` | CLI integration and security tests (`integration.rs`, `provenance.rs`, `security_extra.rs`, `fuzz_like.rs`, `godot_audit.rs`, `java_audit.rs`, `jar_security.rs`, `harden.rs`, `harden_security.rs`, `report_llm.rs`, `assets.rs`). |
+| `scripts/test_*.py`, `benchmarks/human/test_human_harness.py` | Stdlib `unittest` suites for the Python tooling scripts. |
+| `integrations/*/*.test.mjs` | Node adapter tests and the JS manifest verifier test. |
+| `fixtures/*/test*`, `fixtures/*/self-test.mjs`, `fixtures/js-protect-demo-wasm/test.js` | Deterministic first-party synthetic fixture self-tests (no real Electron/Unreal/Godot/Android runtime required). |
+| `scripts/*-e2e.ps1`, `scripts/linux-e2e.sh` | End-to-end fixture pipelines that produce raw evidence and dashboards. |
+| `schemas/*.json` | Versioned JSON schemas checked by `scripts/validate-schemas.py`. |
+| `benchmarks/raw/`, `benchmarks/results/`, `docs/evidence/` | Committed evidence and generated dashboards/session records. |
+
+## Troubleshooting
+
+- **Tool not on `PATH`:** check `cargo --version`, `python --version` (or `python3 --version`),
+  `node --version`, and `pwsh --version`. On Windows the harness fails mandatory steps when
+  `cargo`/`python` are missing; missing `node` is a `SKIP` for the Node suites. On bash, missing
+  tools are skipped with a note. A `SKIP` is not a pass for release qualification: install the tool
+  and rerun before qualifying a release.
+- **`jsonschema package is required`:** install it with `python -m pip install jsonschema` (CI
+  installs it before running `scripts/validate-schemas.py`). Until then schema validation fails.
+- **Schema validation prints `SKIP ... not JSON`:** `scripts/validate-schemas.py` reads files as
+  plain UTF-8 without stripping a byte-order mark. A JSON file saved with a UTF-8 BOM fails to
+  parse and is reported as `SKIP <path>: not JSON (...)` without failing the script, so it was
+  **not** validated. Save JSON without a BOM (for example in PowerShell:
+  `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))`)
+  and confirm the output ends with `schema validation: checked=N failed=0` with no unexpected
+  `SKIP` lines.
+- **Execution policy blocks scripts on Windows:** invoke with
+  `powershell -ExecutionPolicy Bypass -File scripts\verify-all.ps1` (or use `pwsh`). The harness
+  itself checks exit codes directly and does not rely on PowerShell's error stream for native tools.
+- **E2E failures after running `-RunE2E`:** check the tail printed for the failing script, confirm
+  `node`/`npm` and the release binary are available, and inspect `git status` for regenerated
+  evidence. The Electron/Unreal/Android/Python/Godot e2e scripts do not need the real platform
+  runtime, but the Electron e2e script needs `@electron/asar` under `tools/electron-asar/`.
+- **Concurrent edits:** the harness tests the working tree, so failures can come from in-progress
+  changes by other contributors/agents. The printed log tail identifies the failing command; rerun
+  that single suite from "Running individual suites" to isolate it.
+
+## CI mapping
+
+| Workflow | Job / step | Local equivalent |
+|---|---|---|
+| `.github/workflows/ci.yml` | `rust`: Format, Clippy, Tests, Build release | `verify-all.ps1` steps 1-4 (`verify-all.sh` core steps) |
+| `.github/workflows/ci.yml` | `rust`: CLI smoke test (`nrea --version`, `nrea doctor`, `nrea scan fixtures/generic-release`) | not in the harness; run the release binary directly |
+| `.github/workflows/ci.yml` | `schemas-and-secrets`: Secret scan, Install jsonschema, Validate committed raw reports | `verify-all.ps1` steps 5-6 (`python tools/secret_scan.py --all`, `python scripts/validate-schemas.py`) |
+| `.github/workflows/secret-scan.yml` | `scan`: `python3 tools/secret_scan.py --all` on push/PR | secret scan step |
+| `.github/workflows/dogfood.yml` | Builds release binary and runs scan/protect/verify/compare/benchmark/report on `fixtures/generic-release` and `fixtures/javascript-demo` (Node 20) | not in the harness; related fixture tests are in step 8 |
+| `.github/workflows/release.yml` | `preflight`: requires a completed green `ci.yml` run for the tagged commit before `build`/`publish` | release qualification checklist below |
+
+The Python and Node suites in `verify-all` are local additions beyond `ci.yml`; they cover the
+benchmark tooling, human harness, adapters, and synthetic fixtures without network access or paid
+calls.
+
+## Release qualification checklist
+
+- [ ] Exact candidate commit has green `ci` and `secret-scan` GitHub Actions runs (and `dogfood`
+      when its path filters trigger).
+- [ ] `scripts/verify-all.ps1` (or `scripts/verify-all.sh`) exits `0` on the candidate tree; every
+      `SKIP` is reviewed and either resolved (install tool / check out full tree) or explicitly
+      justified for the release line.
+- [ ] `scripts/verify-all.ps1 -RunE2E` passes when release evidence or adapters changed; updated
+      `benchmarks/raw/` and `benchmarks/results/` are reviewed and committed, `python tools/evidence.py`
+      is run after code changes, and `docs/NEXUS-LOG.md` records the task.
+- [ ] Schema validation reports `failed=0` with no unexpected `SKIP` lines; secret scan reports
+      `secret scan ok (--all)`; no secrets or private paths are staged or committed.
+- [ ] Security review is current: `docs/security-review-round6.md` is the latest round, findings
+      are fixed with regression tests where applicable, and the work stays defensive-only
+      (`docs/threat-model.md`).
+- [ ] No gate in `RELEASE-GATES.md` is marked PASS without evidence; `docs/release-candidate.md`,
+      `CHANGELOG.md`, and version metadata agree with the candidate.
+- [ ] Release workflow (`release.yml`) `preflight` gate is green for the exact tag commit before
+      publishing; never tag or publish from a commit whose `ci` workflow is not green, and obtain
+      owner authorization before merging to `main`, tagging, or publishing a release.

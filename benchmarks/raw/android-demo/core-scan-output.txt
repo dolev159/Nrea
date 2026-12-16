@@ -1,0 +1,2 @@
+﻿scanned 1 files (4713 bytes) in 'release': 1 findings (critical 0, high 0, medium 0, low 1, info 0)
+

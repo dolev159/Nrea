@@ -301,8 +301,10 @@ the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protec
 - **Signed asset distribution metadata:** `nrea assets manifest/verify`; fixture 5 assets (public 2,
   authenticated 2, private 1); signed verify OK with trusted key; raw `benchmarks/raw/asset-demo/`,
   docs `docs/asset-protection.md`. AES-256-GCM encryption-at-rest (`aes-gcm` 0.11.1 Apache-2.0/MIT):
-  `nrea assets keygen/encrypt/decrypt`, 245-byte asset → 760-byte authenticated envelope, decrypt
-  byte-identical, tamper/wrong-key fail closed; 11 unit + 10 CLI tests.
+  `nrea assets keygen/encrypt/decrypt`, legacy 245-byte asset → 760-byte authenticated envelope,
+  decrypt byte-identical, tamper/wrong-key fail closed; new chunked streaming format (1 MiB chunks,
+  O(chunk) memory, 15 unit + 12 CLI tests) handles multi-MiB files without the whole-file 256 MiB
+  cap while still decrypting legacy envelopes; tamper/truncation/reorder/splice fail closed.
 - **Unity IL2CPP (verified on Unity 6000.6.11f1):** IL2CPP module present on 6000.6.11f1 (absent on
   6000.7.0f1); real IL2CPP Release build succeeded (0 errors/warnings), player self-test 5/5 with
   identical marker, `Assembly-CSharp.dll` absent, `GameAssembly.dll` 7,340,544 bytes +
@@ -325,6 +327,61 @@ PCK fails closed (`complete=false`, clear note). 42 `nrea-scan` unit tests + 5 `
 integration tests. Raw `benchmarks/raw/godot-demo/`, docs `docs/godot-auditing.md`. Honest: not
 tested with real Godot editor/export output; no PCK decryption/rewriting; `NREA-SEC-004` JSON-quoted
 key syntax gap noted in docs.
+
+### Native PE/ELF metadata auditing (MEASURED)
+
+Built-in bounded parser (`crates/nrea-scan/src/native.rs`, 15 unit + 5 integration tests) on real
+fixture binaries (MSVC `cl` 19.44 PE, GCC 13.3 ELF): baseline scan 6 findings (2 high, 3 medium,
+1 low; 5 `NREA-NATIVE-*`) vs stripped scan 1 low (0 native), `complete=true`; debug PE 495,104 B
+(CodeView PDB reference, high) vs stripped PE 140,800 B (none); ELF debug 18,568 B (8 debug sections
++ `.symtab`) vs stripped 14,472 B (none); `.gnu_debuglink` fixture reports basename only; protect
+copies binaries byte-for-byte so native findings remain by design; verify OK; compare 4→2 files,
+544,288→155,272 B, findings 6→1. Corrupt/unsupported Mach-O candidates fail closed
+(`complete=false`). Raw `benchmarks/raw/native-audit-demo/`, docs `docs/native-auditing.md`. Honest:
+metadata/section-level only; no disassembly/decompilation/unpacking/rewriting; stripped binaries
+remain fully analyzable.
+
+### iOS IPA adapter (Experimental, MEASURED on synthetic fixture)
+
+`integrations/ios/scan-ipa.mjs` (Node stdlib bounded ZIP + XML/binary plist + provisioning parser;
+20 adapter + 6 fixture tests) on `fixtures/ios-demo` (4,046-byte synthetic IPA, 12 entries,
+deterministic rebuild): 18 findings (high 7, medium 7, info 4) covering development/expired
+provisioning, get-task-allow/file-sharing/ATS flags, shipped Swift/TS source and JS source map,
+dev configs/docs and redacted secret marker; native binary metadata inspected for 2 Mach-O
+placeholders; core `nrea scan` treats the IPA as opaque (1 low missing-manifest finding). Raw
+`benchmarks/raw/ios-demo/`, docs `docs/ios-auditing.md`. Honest: not tested on real Xcode/codesign
+output; no Mach-O disassembly, entitlement validation or signing verification; no rewriting.
+
+### Web Shield bundle auditing (Experimental, MEASURED on synthetic fixture)
+
+`integrations/web/scan-web.mjs` (Node stdlib; 15 adapter + 12 fixture tests) on `fixtures/web-demo`
+(13 files, 4,135 bytes): 21 findings (high 5, medium 7, low 6, info 3) covering shipped source map
+with `sourcesContent`, sourceMappingURL, shipped TS/test files, dev build markers, dev config,
+internal docs, redacted secret marker and client-side pricing/entitlement architecture advisory;
+single minified bundle 4 findings; clean temp control 0 findings; core `nrea scan` 12 findings.
+Raw `benchmarks/raw/web-demo/`, docs `docs/web-auditing.md`. Honest: pattern/heuristic checks, not
+semantic proof; no rewriting; server-side isolation remains the real boundary.
+
+### Android APK adapter (Experimental, MEASURED on synthetic fixture)
+
+`integrations/android/scan-apk.mjs` (Node stdlib bounded ZIP + binary AXML parser; 20 adapter + 6
+fixture tests) on `fixtures/android-demo` (4,713-byte synthetic APK, 13 entries, CRC-32 valid,
+deterministic rebuild SHA-256 `0b6aeda1...050748b`): 15 findings (high 6, medium 5, info 4)
+covering debuggable/cleartext/backup manifest flags, ProGuard mapping, shipped Java/JS source and
+source map, dev configs/docs, redacted secret marker and native `.so` debug markers; core `nrea
+scan` treats the APK as opaque (1 low missing-manifest finding). Raw `benchmarks/raw/android-demo/`,
+docs `docs/android-auditing.md`. Honest: not tested on real Gradle/aapt2 output; no DEX/bytecode,
+signing-block or resource-table analysis; no rewriting.
+
+### Python release auditing (Experimental, MEASURED on synthetic fixture)
+
+`integrations/python/scan-python.mjs` (Node stdlib; 13 adapter tests) on `fixtures/python-demo`
+(Python 3.12.10, 10/10 self-test, deterministic build): 18 findings (high 6, medium 5, low 2, info 5)
+covering shipped `.py` source, `__pycache__`/`.pyc`, dev config/docs/tests and redacted secret
+marker; bounded `.pyc` inspection (magic `0x0dcb`, checked-hash) detects embedded synthetic source
+path (redacted, medium) while unsupported/corrupt pyc fail closed (high); core `nrea scan` 9 findings
+on release tree. Raw `benchmarks/raw/python-demo/`, docs `docs/python-auditing.md`. Honest: no
+bytecode disassembly/decompilation; `.pyc` remains recoverable; no rewriting.
 
 ### Unreal Engine adapter (Experimental, MEASURED on synthetic fixture)
 

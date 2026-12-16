@@ -150,6 +150,13 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
     let mut pck_entries = 0usize;
     let mut pck_truncated = false;
     let mut pck_incomplete = false;
+    let mut native_scanned = 0usize;
+    let mut native_pe = 0usize;
+    let mut native_elf = 0usize;
+    let mut native_failures = 0usize;
+    let mut native_truncated = false;
+    let mut native_incomplete = false;
+    let mut native_findings = 0usize;
 
     for file in &walked.files {
         let rel = &file.rel;
@@ -452,6 +459,31 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
                 }
             }
         }
+
+        // Native binary (PE/ELF) metadata auditing (read-only, bounded).
+        // Binaries are reported, never executed or rewritten.
+        if crate::native::is_native_candidate(rel) {
+            match crate::native::scan_native_file(rel, &file.abs) {
+                Ok(audit) => {
+                    native_scanned += 1;
+                    match audit.kind {
+                        crate::native::NativeKind::Pe => native_pe += 1,
+                        crate::native::NativeKind::Elf => native_elf += 1,
+                    }
+                    native_truncated = native_truncated || audit.truncated;
+                    native_incomplete = native_incomplete || audit.incomplete;
+                    native_findings += audit.findings.len();
+                    for note in audit.notes {
+                        notes.push(format!("Native binary '{rel}': {note}"));
+                    }
+                    findings.extend(audit.findings);
+                }
+                Err(e) => {
+                    native_failures += 1;
+                    notes.push(format!("Native binary '{rel}' could not be inspected: {e}"));
+                }
+            }
+        }
     }
 
     if policy.scan.check_manifest && !manifest_present {
@@ -547,6 +579,22 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             },
         },
         CapabilityStatus {
+            id: "native-binary-metadata".into(),
+            name: "Native binary (PE/ELF) metadata auditing".into(),
+            status: "supported".into(),
+            detail: if native_scanned == 0 && native_failures == 0 {
+                "No native PE/ELF binaries with recognized extensions (.exe/.dll/.sys/.so/.elf/.out/.dylib) present; bounded PE/ELF metadata inspection did not run for this release.".into()
+            } else if native_truncated || native_incomplete {
+                format!(
+                    "Inspected {native_scanned} native binary/binaries ({native_pe} PE, {native_elf} ELF; {native_failures} could not be inspected) with {native_findings} native metadata finding(s); parser bounds or inconsistent metadata made native results incomplete. Headers, section tables, and debug-directory metadata only; binaries are not rewritten."
+                )
+            } else {
+                format!(
+                    "Inspected {native_scanned} native binary/binaries ({native_pe} PE, {native_elf} ELF; {native_failures} could not be inspected) with {native_findings} native metadata finding(s). Headers, section tables, and debug-directory metadata only; binaries are not rewritten."
+                )
+            },
+        },
+        CapabilityStatus {
             id: "binary-rewriting".into(),
             name: "Native binary rewriting / virtualization".into(),
             status: "unsupported".into(),
@@ -575,6 +623,15 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
             crate::godot::MAX_PATH_LENGTH,
             crate::godot::MAX_ENTRY_INSPECTED_BYTES / (1024 * 1024),
             crate::godot::MAX_TOTAL_INSPECTED_BYTES / (1024 * 1024)
+        ),
+        format!(
+            "Native binary (PE/ELF) auditing is read-only and bounded (max {} MiB file, max {} PE sections, max {} ELF sections, max {} MiB ELF section-name table, {} PE debug-directory entries, {} byte CodeView/debuglink path reads). It inspects headers, section tables, PE debug-directory CodeView records, and ELF .symtab/.gnu_debuglink metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, and does not detect packers or obfuscators. Mach-O binaries are not inspected (planned/unsupported); extensionless native executables are not classified. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries produce no native findings but remain executable and analyzable; rebuild releases without debug info (see docs/native-hardening.md and docs/native-auditing.md).",
+            crate::native::MAX_NATIVE_BYTES / (1024 * 1024),
+            crate::native::MAX_PE_SECTIONS,
+            crate::native::MAX_ELF_SECTIONS,
+            crate::native::MAX_SHSTRTAB_BYTES / (1024 * 1024),
+            crate::native::MAX_PE_DEBUG_ENTRIES,
+            crate::native::MAX_DEBUG_DATA_READ_BYTES
         ),
     ];
     if walked.truncated {
@@ -640,6 +697,34 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
                 .into(),
         );
     }
+    if native_truncated {
+        limitations.push(
+            "Native binary inspection hit section, debug-directory, or string-table bounds; native findings may be incomplete."
+                .into(),
+        );
+        notes.push(
+            "Native binary inspection was truncated by the built-in section/debug-directory/string-table limits."
+                .into(),
+        );
+    }
+    if native_failures > 0 {
+        limitations.push(format!(
+            "{native_failures} native binary/binaries could not be inspected (unreadable, empty, corrupt, truncated, oversized, or unsupported format); findings for those binaries are not claimed and results are incomplete."
+        ));
+        notes.push(format!(
+            "{native_failures} native binary/binaries could not be inspected; see completeness.notes for per-file reasons."
+        ));
+    }
+    if native_incomplete {
+        limitations.push(
+            "Native binary inspection encountered inconsistent metadata, out-of-bounds sections, unresolved names, or truncated debug records; native findings may be incomplete."
+                .into(),
+        );
+        notes.push(
+            "Native binary inspection was incomplete because one or more binaries had metadata that could not be fully inspected."
+                .into(),
+        );
+    }
     if !skipped.is_empty() {
         notes.push(format!(
             "{} entries were skipped (symlinks/reparse points or limits); see completeness.skipped.",
@@ -653,7 +738,10 @@ pub fn scan_directory(root: &Path, policy: &Policy) -> Result<ScanReport, String
         && jar_failures == 0
         && !pck_truncated
         && !pck_incomplete
-        && pck_failures == 0;
+        && pck_failures == 0
+        && !native_truncated
+        && !native_incomplete
+        && native_failures == 0;
     let report = ScanReport {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: ToolInfo {

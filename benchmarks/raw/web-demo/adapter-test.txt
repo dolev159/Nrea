@@ -1,0 +1,23 @@
+✔ classifiers and normalizers match web exposure patterns (3.8944ms)
+✔ fixture release: reports source maps, sourcesContent, sources, dev markers, secrets, architecture and HTML advisories (21.4316ms)
+✔ clean production bundle has zero findings and CLI exits 0 (100.7164ms)
+✔ sourceMappingURL comments: local, remote and data-URI detection without echoing URLs (3.7553ms)
+✔ source maps: sourcesContent is high with bounded counts/bytes and content is never echoed (6.3494ms)
+✔ development build and HMR markers are detected by path and content without false positives (4.3631ms)
+✔ credential patterns are critical/high, redacted in report and CLI output, and never echoed (106.9016ms)
+✔ architecture advisory: positive pricing/entitlement/license logic and negative API-client code (7.0336ms)
+✔ HTML checks: external script SRI advisory, CSP meta advisory and inline script informational (3.1503ms)
+✔ dynamic code, debugger statements and internal TODO comments are bounded heuristics (1.9328ms)
+✔ binary, oversized and skipped files are handled fail-closed where claimed clean would be wrong (79.85ms)
+✔ text, directory-file and search-depth bounds are enforced (4.2057ms)
+✔ CLI writes JSON, gates on --fail-on, accepts bounds flags and handles usage errors (1394.1267ms)
+✔ report paths stay relative and hostile embedded path strings are never echoed (7.5088ms)
+✔ default limits are frozen, invalid limits are rejected and temporary test directories are cleaned up (2.3983ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1852.7483

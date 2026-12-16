@@ -1,0 +1,7 @@
+web-release-adapter (experimental): 1 file(s), 1 JS bundle(s) (1 minified, 0 readable), 0/0 source map(s) inspected, 4 finding(s) [critical=0 high=0 medium=1 low=2 info=1]
+  - [medium] NREA-WEB-002 app.3f9a2c7b.js: Source map reference comment in shipped code
+  - [info] NREA-WEB-012 app.3f9a2c7b.js: Dynamic code evaluation construct present (eval / new Function) (advisory)
+  - [low] NREA-WEB-013 app.3f9a2c7b.js: debugger statement present in shipped JavaScript
+  - [low] NREA-WEB-ARCH-001 app.3f9a2c7b.js: Possible client-side pricing, entitlement or license logic (advisory)
+report: benchmarks/raw/web-demo/bundle-scan.json
+web-release-adapter: 1 finding(s) at or above severity "medium"

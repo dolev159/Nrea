@@ -19,17 +19,20 @@ use nrea_core::policy::Policy;
 use nrea_core::METADATA_PREFIX;
 use nrea_integrity::verify_manifest_bytes;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
 pub const ASSET_MANIFEST_SCHEMA_VERSION: &str = "1.0";
 pub const ASSET_SIGNATURE_SCHEMA_VERSION: &str = "1.0";
 pub const ASSET_ENCRYPTION_SCHEMA_VERSION: &str = "1.0";
+pub const ASSET_STREAM_SCHEMA_VERSION: &str = "1.0";
 pub const ASSET_KEY_SCHEMA_VERSION: &str = "1.0";
 pub const ASSET_ENCRYPTION_MAGIC: &str = "nrea-asset-encrypted";
+pub const ASSET_STREAM_MAGIC: &str = "nrea-asset-encrypted-stream";
 pub const ASSET_ENCRYPTION_ALGORITHM: &str = "aes-256-gcm";
 pub const ASSET_MANIFEST_FILE: &str = "nrea-assets.json";
 pub const ASSET_SIGNATURE_FILE: &str = "nrea-assets.sig.json";
@@ -42,12 +45,23 @@ pub const ASSET_KEY_BYTES: usize = 32;
 pub const ASSET_NONCE_BYTES: usize = 12;
 /// Size of an AES-GCM authentication tag (128 bits).
 pub const ASSET_TAG_BYTES: usize = 16;
-/// Whole-file encryption cap: 256 MiB of plaintext per asset.
+/// Fixed plaintext chunk size for the chunked streaming format (1 MiB).
 ///
-/// The encrypted envelope is JSON with hex-encoded ciphertext, so both the
-/// plaintext and the envelope are held in memory for the bounded whole-file
-/// workflow. Larger assets should be split or encrypted with a streaming tool.
+/// Each chunk is authenticated independently with AES-256-GCM and bound to
+/// its index, final-chunk flag, stream header, and user AAD.
+pub const ASSET_STREAM_CHUNK_SIZE: usize = 1024 * 1024;
+/// Whole-file legacy JSON envelope cap: 256 MiB of plaintext per in-memory
+/// `encrypt_bytes` call.
+///
+/// The legacy encrypted envelope is JSON with hex-encoded ciphertext, so both
+/// the plaintext and the envelope are held in memory. File encryption uses the
+/// chunked streaming format by default, which is not subject to this cap and
+/// keeps memory proportional to one chunk.
 pub const MAX_ASSET_ENCRYPT_BYTES: u64 = 256 * 1024 * 1024;
+
+const STREAM_MAGIC_LINE: &str = "nrea-asset-encrypted-stream\n";
+const STREAM_CHUNK_AAD_DOMAIN: &[u8] = b"nrea-asset-encrypted-stream/v1/chunk";
+const MAX_STREAM_HEADER_BYTES: usize = 64 * 1024;
 
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
@@ -131,14 +145,52 @@ pub struct EncryptedAssetEnvelope {
     pub ciphertext: String,
 }
 
+/// Header line of the versioned chunked streaming encrypted asset format.
+///
+/// The header is written as one compact JSON line immediately after the magic
+/// line. Its exact bytes are hashed into the GCM associated data of every
+/// chunk, so changing any header field (including `plaintext_bytes`,
+/// `chunk_count`, `chunk_size`, `algorithm`, or `aad_sha256`) breaks
+/// authentication.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EncryptedAssetStreamHeader {
+    /// Must equal [`ASSET_STREAM_MAGIC`].
+    pub magic: String,
+    /// Must equal [`ASSET_STREAM_SCHEMA_VERSION`].
+    pub schema_version: String,
+    /// Must equal [`ASSET_ENCRYPTION_ALGORITHM`].
+    pub algorithm: String,
+    /// Random 128-bit stream identifier (32 hex characters) generated per
+    /// encryption. It is covered by the header hash in every chunk's AAD, so
+    /// chunk records from independently encrypted streams cannot be spliced
+    /// together even when plaintext length and user AAD match.
+    pub stream_id: String,
+    /// Must equal [`ASSET_STREAM_CHUNK_SIZE`] (1 MiB) in schema version `1.0`.
+    pub chunk_size: u64,
+    /// Number of chunk records in the file. At least 1: an empty plaintext is
+    /// encoded as one final empty chunk (nonce plus GCM tag only).
+    pub chunk_count: u64,
+    /// Total plaintext length in bytes.
+    pub plaintext_bytes: u64,
+    /// SHA-256 of the user AAD supplied at encryption time.
+    pub aad_sha256: String,
+}
+
 /// Metadata returned after encrypting a file at rest (never contains the key).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EncryptFileOutcome {
     pub algorithm: String,
+    /// `"stream"` for the chunked streaming format (or `"envelope"` for a
+    /// legacy whole-file envelope, if one is produced by another API).
+    pub format: String,
     pub plaintext_bytes: u64,
     pub plaintext_sha256: String,
     pub envelope_bytes: u64,
-    pub nonce: String,
+    /// Number of authenticated chunks written.
+    pub chunks: u64,
+    /// Nonce of a legacy single-message JSON envelope; `None` for streaming
+    /// format, where every chunk record stores its own random 96-bit nonce.
+    pub nonce: Option<String>,
     pub aad_sha256: String,
 }
 
@@ -146,9 +198,14 @@ pub struct EncryptFileOutcome {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DecryptFileOutcome {
     pub algorithm: String,
+    /// `"stream"` for the chunked streaming format or `"envelope"` for the
+    /// legacy whole-file JSON envelope.
+    pub format: String,
     pub envelope_bytes: u64,
     pub plaintext_bytes: u64,
     pub plaintext_sha256: String,
+    /// Number of authenticated chunks (legacy single-message envelope = 1).
+    pub chunks: u64,
     pub aad_sha256: String,
 }
 
@@ -909,7 +966,7 @@ fn ensure_new_output_path(path: &Path) -> Result<(), String> {
     }
 }
 
-fn write_new_private_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+fn create_new_private_file(path: &Path) -> Result<fs::File, String> {
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
@@ -922,16 +979,18 @@ fn write_new_private_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
-    let mut file = match opts.open(path) {
-        Ok(f) => f,
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-            return Err(format!(
-                "refusing to overwrite existing output file: {}",
-                path.display()
-            ))
-        }
-        Err(e) => return Err(format!("create {}: {e}", path.display())),
-    };
+    match opts.open(path) {
+        Ok(f) => Ok(f),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Err(format!(
+            "refusing to overwrite existing output file: {}",
+            path.display()
+        )),
+        Err(e) => Err(format!("create {}: {e}", path.display())),
+    }
+}
+
+fn write_new_private_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    let mut file = create_new_private_file(path)?;
     if let Err(e) = file.write_all(bytes).and_then(|_| file.sync_all()) {
         drop(file);
         let _ = fs::remove_file(path);
@@ -940,12 +999,155 @@ fn write_new_private_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
-/// Encrypt a file at rest into a versioned JSON envelope.
+fn with_new_private_output<T>(
+    path: &Path,
+    write_fn: impl FnOnce(&mut fs::File) -> Result<T, String>,
+) -> Result<T, String> {
+    let mut file = create_new_private_file(path)?;
+    let result = match write_fn(&mut file) {
+        Ok(value) => file
+            .sync_all()
+            .map(|_| value)
+            .map_err(|e| format!("write {}: {e}", path.display())),
+        Err(e) => Err(e),
+    };
+    match result {
+        Ok(value) => Ok(value),
+        Err(e) => {
+            drop(file);
+            let _ = fs::remove_file(path);
+            Err(e)
+        }
+    }
+}
+
+fn open_regular_input(path: &Path, label: &str) -> Result<(fs::File, u64), String> {
+    let link_meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
+    if is_link_or_reparse(&link_meta) || !link_meta.is_file() {
+        return Err(format!("{label} is not a regular file"));
+    }
+    let file = fs::File::open(path).map_err(|e| format!("cannot read {label}: {e}"))?;
+    let meta = file
+        .metadata()
+        .map_err(|e| format!("cannot stat {label}: {e}"))?;
+    if !meta.is_file() {
+        return Err(format!("{label} is not a regular file"));
+    }
+    Ok((file, meta.len()))
+}
+
+fn sha256_raw(data: &[u8]) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    hasher.update(data);
+    let digest = hasher.finalize();
+    let mut out = [0u8; 32];
+    out.copy_from_slice(&digest);
+    out
+}
+
+fn random_stream_id() -> String {
+    let generated = Key::<Aes256Gcm>::generate();
+    hex::encode(&generated.as_slice()[..16])
+}
+
+fn expected_stream_chunk_count(plaintext_bytes: u64, chunk_size: u64) -> u64 {
+    if plaintext_bytes == 0 {
+        1
+    } else {
+        plaintext_bytes / chunk_size
+            + if plaintext_bytes.is_multiple_of(chunk_size) {
+                0
+            } else {
+                1
+            }
+    }
+}
+
+fn build_stream_chunk_aad_prefix(header_hash: &[u8; 32], aad: &[u8]) -> Vec<u8> {
+    let mut prefix = Vec::with_capacity(STREAM_CHUNK_AAD_DOMAIN.len() + 32 + 8 + aad.len());
+    prefix.extend_from_slice(STREAM_CHUNK_AAD_DOMAIN);
+    prefix.extend_from_slice(header_hash);
+    prefix.extend_from_slice(&(aad.len() as u64).to_be_bytes());
+    prefix.extend_from_slice(aad);
+    prefix
+}
+
+fn stream_chunk_aad(prefix: &[u8], index: u64, final_chunk: bool) -> Vec<u8> {
+    let mut aad = Vec::with_capacity(prefix.len() + 9);
+    aad.extend_from_slice(prefix);
+    aad.extend_from_slice(&index.to_be_bytes());
+    aad.push(if final_chunk { 1 } else { 0 });
+    aad
+}
+
+fn read_prefix(file: &mut fs::File, len: usize) -> Result<Vec<u8>, String> {
+    let mut prefix = vec![0u8; len];
+    let mut filled = 0usize;
+    while filled < len {
+        match file.read(&mut prefix[filled..]) {
+            Ok(0) => break,
+            Ok(n) => filled += n,
+            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+            Err(e) => return Err(format!("cannot read encrypted asset: {e}")),
+        }
+    }
+    prefix.truncate(filled);
+    Ok(prefix)
+}
+
+fn read_header_line<R: BufRead>(reader: &mut R) -> Result<Vec<u8>, String> {
+    let mut line = Vec::new();
+    loop {
+        let available = match reader.fill_buf() {
+            Ok(buf) => buf,
+            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+            Err(e) => return Err(format!("cannot read encrypted asset: {e}")),
+        };
+        if available.is_empty() {
+            return Err("invalid encrypted asset: truncated encrypted asset stream header".into());
+        }
+        let (chunk, found_newline) = match available.iter().position(|&b| b == b'\n') {
+            Some(pos) => (&available[..=pos], true),
+            None => (available, false),
+        };
+        if line.len() + chunk.len() > MAX_STREAM_HEADER_BYTES {
+            return Err(format!(
+                "invalid encrypted asset: encrypted asset stream header exceeds {MAX_STREAM_HEADER_BYTES} bytes"
+            ));
+        }
+        line.extend_from_slice(chunk);
+        let consumed = chunk.len();
+        reader.consume(consumed);
+        if found_newline {
+            return Ok(line);
+        }
+    }
+}
+
+fn read_stream_exact<R: Read>(
+    reader: &mut R,
+    buf: &mut [u8],
+    index: u64,
+    what: &str,
+) -> Result<(), String> {
+    match reader.read_exact(buf) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == ErrorKind::UnexpectedEof => Err(format!(
+            "invalid encrypted asset: truncated encrypted asset stream at chunk {index} ({what})"
+        )),
+        Err(e) => Err(format!("cannot read encrypted asset: {e}")),
+    }
+}
+
+/// Encrypt a file at rest into the versioned chunked streaming format.
 ///
 /// The output path must not exist (existing files are never overwritten) and
-/// must differ from the input. Plaintext is capped at
-/// [`MAX_ASSET_ENCRYPT_BYTES`]; the whole file is held in memory.
-pub fn encrypt_file(
+/// must differ from the input. Plaintext is processed in fixed 1 MiB chunks
+/// through `std::io::Read`/`Write`, so memory use is O(chunk size) and there
+/// is no whole-file 256 MiB cap. Every chunk uses a fresh random 96-bit nonce
+/// and AES-256-GCM associated data binding the stream header, user AAD, chunk
+/// index, and final-chunk flag. On any failure the partial output is removed.
+pub fn encrypt_file_stream(
     input: &Path,
     output: &Path,
     key: &[u8; ASSET_KEY_BYTES],
@@ -955,26 +1157,334 @@ pub fn encrypt_file(
         return Err("input and output must be different files".into());
     }
     ensure_new_output_path(output)?;
-    let plaintext = read_regular_bounded(input, MAX_ASSET_ENCRYPT_BYTES, "input asset")?;
-    let envelope = encrypt_bytes(&plaintext, key, aad)?;
-    let mut json = serde_json::to_string_pretty(&envelope)
-        .map_err(|e| format!("serialize encrypted asset: {e}"))?;
-    json.push('\n');
-    write_new_private_file(output, json.as_bytes())?;
-    Ok(EncryptFileOutcome {
+    let (mut input_file, plaintext_bytes) = open_regular_input(input, "input asset")?;
+    let chunk_count = expected_stream_chunk_count(plaintext_bytes, ASSET_STREAM_CHUNK_SIZE as u64);
+    let cipher = Aes256Gcm::new_from_slice(key)
+        .map_err(|_| "invalid asset key length (expected 32 bytes)".to_string())?;
+    let header = EncryptedAssetStreamHeader {
+        magic: ASSET_STREAM_MAGIC.into(),
+        schema_version: ASSET_STREAM_SCHEMA_VERSION.into(),
+        algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
+        stream_id: random_stream_id(),
+        chunk_size: ASSET_STREAM_CHUNK_SIZE as u64,
+        chunk_count,
+        plaintext_bytes,
+        aad_sha256: sha256_bytes(aad),
+    };
+    let mut header_line = serde_json::to_vec(&header)
+        .map_err(|e| format!("serialize encrypted asset stream header: {e}"))?;
+    header_line.push(b'\n');
+    let header_hash = sha256_raw(&header_line);
+    let aad_prefix = build_stream_chunk_aad_prefix(&header_hash, aad);
+    let aad_sha256 = header.aad_sha256.clone();
+    with_new_private_output(output, |out| {
+        out.write_all(STREAM_MAGIC_LINE.as_bytes())
+            .map_err(|e| format!("write {}: {e}", output.display()))?;
+        out.write_all(&header_line)
+            .map_err(|e| format!("write {}: {e}", output.display()))?;
+        let mut written = (STREAM_MAGIC_LINE.len() + header_line.len()) as u64;
+        let mut buffer = vec![0u8; ASSET_STREAM_CHUNK_SIZE];
+        let mut hasher = Sha256::new();
+        let mut remaining = plaintext_bytes;
+        for index in 0..chunk_count {
+            let final_chunk = index == chunk_count - 1;
+            let len = remaining.min(ASSET_STREAM_CHUNK_SIZE as u64) as usize;
+            if !final_chunk && len != ASSET_STREAM_CHUNK_SIZE {
+                return Err(
+                    "invalid encrypted asset: internal stream chunk sizing mismatch".into(),
+                );
+            }
+            if len > 0 {
+                input_file.read_exact(&mut buffer[..len]).map_err(|e| {
+                    if e.kind() == ErrorKind::UnexpectedEof {
+                        "cannot read input asset: unexpected end of file (file changed during encryption)"
+                            .to_string()
+                    } else {
+                        format!("cannot read input asset: {e}")
+                    }
+                })?;
+            }
+            hasher.update(&buffer[..len]);
+            let nonce = AeadNonce::<Aes256Gcm>::generate();
+            let chunk_aad = stream_chunk_aad(&aad_prefix, index, final_chunk);
+            let ciphertext = cipher
+                .encrypt(
+                    &nonce,
+                    Payload {
+                        msg: &buffer[..len],
+                        aad: &chunk_aad,
+                    },
+                )
+                .map_err(|_| "encryption failed: AES-256-GCM rejected the input".to_string())?;
+            out.write_all(nonce.as_slice())
+                .map_err(|e| format!("write {}: {e}", output.display()))?;
+            out.write_all(&ciphertext)
+                .map_err(|e| format!("write {}: {e}", output.display()))?;
+            written = written
+                .checked_add(ASSET_NONCE_BYTES as u64)
+                .and_then(|v| v.checked_add(ciphertext.len() as u64))
+                .ok_or_else(|| "encrypted asset stream size overflow".to_string())?;
+            remaining -= len as u64;
+        }
+        if remaining != 0 {
+            return Err("cannot read input asset: internal plaintext accounting mismatch".into());
+        }
+        let mut extra = [0u8; 1];
+        loop {
+            match input_file.read(&mut extra) {
+                Ok(0) => break,
+                Ok(_) => {
+                    return Err(
+                        "cannot read input asset: file changed during encryption (input grew)"
+                            .into(),
+                    )
+                }
+                Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                Err(e) => return Err(format!("cannot read input asset: {e}")),
+            }
+        }
+        Ok(EncryptFileOutcome {
+            algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
+            format: "stream".into(),
+            plaintext_bytes,
+            plaintext_sha256: hex::encode(hasher.finalize()),
+            envelope_bytes: written,
+            chunks: chunk_count,
+            nonce: None,
+            aad_sha256,
+        })
+    })
+}
+
+fn decrypt_legacy_file(
+    input: &Path,
+    output: &Path,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<DecryptFileOutcome, String> {
+    let envelope_bytes = read_regular_bounded(input, MAX_ENCRYPTED_ASSET_BYTES, "encrypted asset")?;
+    let envelope: EncryptedAssetEnvelope = serde_json::from_slice(&envelope_bytes)
+        .map_err(|e| format!("invalid encrypted asset: cannot parse envelope JSON: {e}"))?;
+    let plaintext = decrypt_envelope(&envelope, key, aad)?;
+    write_new_private_file(output, &plaintext)?;
+    Ok(DecryptFileOutcome {
         algorithm: envelope.algorithm,
+        format: "envelope".into(),
+        envelope_bytes: envelope_bytes.len() as u64,
         plaintext_bytes: plaintext.len() as u64,
         plaintext_sha256: sha256_bytes(&plaintext),
-        envelope_bytes: json.len() as u64,
-        nonce: envelope.nonce,
+        chunks: 1,
         aad_sha256: envelope.aad_sha256,
     })
 }
 
-/// Decrypt a file produced by [`encrypt_file`] into a new plaintext file.
+fn decrypt_stream_after_magic(
+    mut reader: BufReader<fs::File>,
+    input_len: u64,
+    output: &Path,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<DecryptFileOutcome, String> {
+    let header_line = read_header_line(&mut reader)?;
+    let header: EncryptedAssetStreamHeader = serde_json::from_slice(&header_line)
+        .map_err(|e| format!("invalid encrypted asset: cannot parse stream header JSON: {e}"))?;
+    if header.magic != ASSET_STREAM_MAGIC {
+        return Err(format!(
+            "invalid encrypted asset: stream magic must be '{ASSET_STREAM_MAGIC}'"
+        ));
+    }
+    if header.schema_version != ASSET_STREAM_SCHEMA_VERSION {
+        return Err(format!(
+            "invalid encrypted asset: unsupported stream schema_version '{}' (expected {ASSET_STREAM_SCHEMA_VERSION})",
+            header.schema_version
+        ));
+    }
+    if header.algorithm != ASSET_ENCRYPTION_ALGORITHM {
+        return Err(format!(
+            "invalid encrypted asset: unsupported stream algorithm '{}' (expected {ASSET_ENCRYPTION_ALGORITHM})",
+            header.algorithm
+        ));
+    }
+    if header.stream_id.len() != 32 || !header.stream_id.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(
+            "invalid encrypted asset: stream_id must be 32 hex characters (128-bit stream identifier)"
+                .into(),
+        );
+    }
+    if header.chunk_size != ASSET_STREAM_CHUNK_SIZE as u64 {
+        return Err(format!(
+            "invalid encrypted asset: unsupported stream chunk_size {} (expected {ASSET_STREAM_CHUNK_SIZE})",
+            header.chunk_size
+        ));
+    }
+    let expected_chunks = expected_stream_chunk_count(header.plaintext_bytes, header.chunk_size);
+    if header.chunk_count != expected_chunks {
+        return Err(format!(
+            "invalid encrypted asset: stream chunk_count {} does not match plaintext_bytes {} (expected {expected_chunks})",
+            header.chunk_count, header.plaintext_bytes
+        ));
+    }
+    let aad_sha256 = sha256_bytes(aad);
+    if header.aad_sha256 != aad_sha256 {
+        return Err(
+            "authentication failed: AAD does not match the AAD digest recorded in the encrypted asset stream header"
+                .into(),
+        );
+    }
+    let record_overhead = (ASSET_NONCE_BYTES + ASSET_TAG_BYTES) as u64;
+    let expected_len = (STREAM_MAGIC_LINE.len() as u64)
+        .checked_add(header_line.len() as u64)
+        .and_then(|v| v.checked_add(header.plaintext_bytes))
+        .and_then(|v| v.checked_add(header.chunk_count.checked_mul(record_overhead)?))
+        .ok_or_else(|| {
+            "invalid encrypted asset: encrypted asset stream length overflow".to_string()
+        })?;
+    if input_len < expected_len {
+        return Err(format!(
+            "invalid encrypted asset: truncated encrypted asset stream (expected {expected_len} bytes, found {input_len})"
+        ));
+    }
+    if input_len > expected_len {
+        return Err(format!(
+            "invalid encrypted asset: unexpected trailing data after encrypted asset stream (expected {expected_len} bytes, found {input_len})"
+        ));
+    }
+    let header_hash = sha256_raw(&header_line);
+    let aad_prefix = build_stream_chunk_aad_prefix(&header_hash, aad);
+    let cipher = Aes256Gcm::new_from_slice(key)
+        .map_err(|_| "invalid asset key length (expected 32 bytes)".to_string())?;
+    let chunk_count = header.chunk_count;
+    let plaintext_bytes = header.plaintext_bytes;
+    let outcome_aad_sha256 = header.aad_sha256;
+    with_new_private_output(output, |out| {
+        let mut remaining = plaintext_bytes;
+        let mut hasher = Sha256::new();
+        let mut ct_buffer = vec![0u8; ASSET_STREAM_CHUNK_SIZE + ASSET_TAG_BYTES];
+        let mut nonce_bytes = [0u8; ASSET_NONCE_BYTES];
+        for index in 0..chunk_count {
+            let final_chunk = index == chunk_count - 1;
+            let len = remaining.min(ASSET_STREAM_CHUNK_SIZE as u64) as usize;
+            if !final_chunk && len != ASSET_STREAM_CHUNK_SIZE {
+                return Err(
+                    "invalid encrypted asset: stream chunk_count does not match plaintext_bytes"
+                        .into(),
+                );
+            }
+            let ct_len = len + ASSET_TAG_BYTES;
+            read_stream_exact(&mut reader, &mut nonce_bytes, index, "nonce")?;
+            read_stream_exact(&mut reader, &mut ct_buffer[..ct_len], index, "ciphertext")?;
+            let nonce: AeadNonce<Aes256Gcm> = nonce_bytes.into();
+            let chunk_aad = stream_chunk_aad(&aad_prefix, index, final_chunk);
+            let plaintext = cipher
+                .decrypt(
+                    &nonce,
+                    Payload {
+                        msg: &ct_buffer[..ct_len],
+                        aad: &chunk_aad,
+                    },
+                )
+                .map_err(|_| {
+                    format!(
+                        "authentication failed: wrong key, wrong AAD, or tampered encrypted asset stream chunk {index} (AES-256-GCM tag verification failed)"
+                    )
+                })?;
+            if plaintext.len() != len {
+                return Err(format!(
+                    "invalid encrypted asset: chunk {index} plaintext length mismatch"
+                ));
+            }
+            out.write_all(&plaintext)
+                .map_err(|e| format!("write {}: {e}", output.display()))?;
+            hasher.update(&plaintext);
+            remaining -= len as u64;
+        }
+        if remaining != 0 {
+            return Err("invalid encrypted asset: stream plaintext accounting mismatch".into());
+        }
+        let mut extra = [0u8; 1];
+        loop {
+            match reader.read(&mut extra) {
+                Ok(0) => break,
+                Ok(_) => {
+                    return Err(
+                        "invalid encrypted asset: unexpected trailing data after encrypted asset stream"
+                            .into(),
+                    )
+                }
+                Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                Err(e) => return Err(format!("cannot read encrypted asset: {e}")),
+            }
+        }
+        Ok(DecryptFileOutcome {
+            algorithm: ASSET_ENCRYPTION_ALGORITHM.into(),
+            format: "stream".into(),
+            envelope_bytes: input_len,
+            plaintext_bytes,
+            plaintext_sha256: hex::encode(hasher.finalize()),
+            chunks: chunk_count,
+            aad_sha256: outcome_aad_sha256,
+        })
+    })
+}
+
+/// Encrypt a file at rest into the chunked streaming format.
+///
+/// This is the default file-encryption entry point: it delegates to
+/// [`encrypt_file_stream`] and keeps memory O(chunk size) with no whole-file
+/// size cap. Legacy whole-file JSON envelopes can still be created in memory
+/// with [`encrypt_bytes`] and decrypted by [`decrypt_file`].
+pub fn encrypt_file(
+    input: &Path,
+    output: &Path,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<EncryptFileOutcome, String> {
+    encrypt_file_stream(input, output, key, aad)
+}
+
+/// Decrypt a streaming-format encrypted asset file into a new plaintext file.
 ///
 /// The output path must not exist and must differ from the input. On any
-/// authentication or format failure no output file is created.
+/// authentication or format failure the partial output is removed. This
+/// function requires the streaming format; [`decrypt_file`] auto-detects both
+/// the streaming format and the legacy whole-file JSON envelope.
+pub fn decrypt_file_stream(
+    input: &Path,
+    output: &Path,
+    key: &[u8; ASSET_KEY_BYTES],
+    aad: &[u8],
+) -> Result<DecryptFileOutcome, String> {
+    if input == output {
+        return Err("input and output must be different files".into());
+    }
+    ensure_new_output_path(output)?;
+    let (mut file, input_len) = open_regular_input(input, "encrypted asset")?;
+    let magic_line = STREAM_MAGIC_LINE.as_bytes();
+    let mut prefix = vec![0u8; magic_line.len()];
+    match file.read_exact(&mut prefix) {
+        Ok(()) => {}
+        Err(e) if e.kind() == ErrorKind::UnexpectedEof => {
+            return Err(
+                "invalid encrypted asset: truncated encrypted asset stream magic line".into(),
+            )
+        }
+        Err(e) => return Err(format!("cannot read encrypted asset: {e}")),
+    }
+    if prefix != magic_line {
+        return Err(format!(
+            "invalid encrypted asset: expected streaming encrypted asset magic '{ASSET_STREAM_MAGIC}'"
+        ));
+    }
+    decrypt_stream_after_magic(BufReader::new(file), input_len, output, key, aad)
+}
+
+/// Decrypt a file produced by [`encrypt_file`] or a legacy whole-file envelope.
+///
+/// Auto-detects the format: the streaming magic line selects the chunked
+/// streaming decryptor, while any other input is parsed as the legacy
+/// versioned JSON envelope. The output path must not exist and must differ
+/// from the input. On any authentication or format failure no output file is
+/// left behind.
 pub fn decrypt_file(
     input: &Path,
     output: &Path,
@@ -985,18 +1495,15 @@ pub fn decrypt_file(
         return Err("input and output must be different files".into());
     }
     ensure_new_output_path(output)?;
-    let envelope_bytes = read_regular_bounded(input, MAX_ENCRYPTED_ASSET_BYTES, "encrypted asset")?;
-    let envelope: EncryptedAssetEnvelope = serde_json::from_slice(&envelope_bytes)
-        .map_err(|e| format!("invalid encrypted asset: cannot parse envelope JSON: {e}"))?;
-    let plaintext = decrypt_envelope(&envelope, key, aad)?;
-    write_new_private_file(output, &plaintext)?;
-    Ok(DecryptFileOutcome {
-        algorithm: envelope.algorithm,
-        envelope_bytes: envelope_bytes.len() as u64,
-        plaintext_bytes: plaintext.len() as u64,
-        plaintext_sha256: sha256_bytes(&plaintext),
-        aad_sha256: envelope.aad_sha256,
-    })
+    let (mut file, input_len) = open_regular_input(input, "encrypted asset")?;
+    let magic_line = STREAM_MAGIC_LINE.as_bytes();
+    let prefix = read_prefix(&mut file, magic_line.len())?;
+    if prefix == magic_line {
+        decrypt_stream_after_magic(BufReader::new(file), input_len, output, key, aad)
+    } else {
+        drop(file);
+        decrypt_legacy_file(input, output, key, aad)
+    }
 }
 
 #[cfg(test)]
@@ -1469,6 +1976,68 @@ mod tests {
         }
     }
 
+    fn parse_stream_parts(bytes: &[u8]) -> (EncryptedAssetStreamHeader, usize) {
+        let magic = format!("{ASSET_STREAM_MAGIC}\n");
+        assert!(
+            bytes.starts_with(magic.as_bytes()),
+            "missing stream magic line"
+        );
+        let rest = &bytes[magic.len()..];
+        let newline = rest
+            .iter()
+            .position(|&b| b == b'\n')
+            .expect("stream header newline");
+        let header_end = magic.len() + newline + 1;
+        let header: EncryptedAssetStreamHeader =
+            serde_json::from_slice(&bytes[magic.len()..header_end]).unwrap();
+        assert_eq!(header.magic, ASSET_STREAM_MAGIC);
+        assert_eq!(header.schema_version, ASSET_STREAM_SCHEMA_VERSION);
+        assert_eq!(header.algorithm, ASSET_ENCRYPTION_ALGORITHM);
+        assert_eq!(header.stream_id.len(), 32);
+        assert!(header.stream_id.bytes().all(|b| b.is_ascii_hexdigit()));
+        assert_eq!(header.chunk_size, ASSET_STREAM_CHUNK_SIZE as u64);
+        (header, header_end)
+    }
+
+    fn stream_chunk_ranges(bytes: &[u8]) -> Vec<(usize, usize)> {
+        let (header, header_end) = parse_stream_parts(bytes);
+        let mut ranges = Vec::new();
+        let mut cursor = header_end;
+        let mut remaining = header.plaintext_bytes;
+        for _ in 0..header.chunk_count {
+            let len = remaining.min(ASSET_STREAM_CHUNK_SIZE as u64) as usize;
+            let rec_len = ASSET_NONCE_BYTES + len + ASSET_TAG_BYTES;
+            ranges.push((cursor, rec_len));
+            cursor += rec_len;
+            remaining -= len as u64;
+        }
+        assert_eq!(remaining, 0);
+        assert_eq!(cursor, bytes.len());
+        ranges
+    }
+
+    fn pattern_bytes(len: usize) -> Vec<u8> {
+        (0..len)
+            .map(|i| ((i.wrapping_mul(131).wrapping_add(7)) % 256) as u8)
+            .collect()
+    }
+
+    fn expect_decrypt_failure(
+        tmp: &Path,
+        name: &str,
+        bytes: &[u8],
+        key: &[u8; ASSET_KEY_BYTES],
+        aad: &[u8],
+        expected_prefix: &str,
+    ) {
+        let enc = tmp.join(format!("{name}.enc"));
+        let out = tmp.join(format!("{name}.out"));
+        fs::write(&enc, bytes).unwrap();
+        let err = decrypt_file(&enc, &out, key, aad).unwrap_err();
+        assert!(err.starts_with(expected_prefix), "{name}: {err}");
+        assert!(!out.exists(), "{name}: partial output left behind");
+    }
+
     #[test]
     fn encrypt_decrypt_file_roundtrip_and_refuses_overwrite() {
         let tmp = TempDir::new("encryptfile");
@@ -1479,14 +2048,27 @@ mod tests {
         let enc = tmp.path.join("private-design.dat.enc");
         let out = encrypt_file(&input, &enc, &key, b"asset-aad").unwrap();
         assert_eq!(out.algorithm, "aes-256-gcm");
+        assert_eq!(out.format, "stream");
         assert_eq!(out.plaintext_bytes, bytes.len() as u64);
         assert_eq!(out.plaintext_sha256, sha256_bytes(&bytes));
         assert_eq!(out.aad_sha256, sha256_bytes(b"asset-aad"));
-        assert_eq!(out.nonce.len(), 24);
+        assert_eq!(out.chunks, 1);
+        assert!(out.nonce.is_none());
         assert!(enc.is_file());
-        let enc_text = fs::read_to_string(&enc).unwrap();
-        assert!(enc_text.contains(ASSET_ENCRYPTION_MAGIC));
-        assert!(enc_text.contains("aes-256-gcm"));
+        let enc_bytes = fs::read(&enc).unwrap();
+        assert_eq!(out.envelope_bytes, enc_bytes.len() as u64);
+        let (header, header_end) = parse_stream_parts(&enc_bytes);
+        assert_eq!(header.chunk_count, 1);
+        assert_eq!(header.plaintext_bytes, bytes.len() as u64);
+        assert_eq!(header.aad_sha256, sha256_bytes(b"asset-aad"));
+        assert_eq!(stream_chunk_ranges(&enc_bytes).len(), 1);
+        let header_text = std::str::from_utf8(&enc_bytes[..header_end]).unwrap();
+        assert!(header_text.starts_with(ASSET_STREAM_MAGIC));
+        assert!(header_text.contains("aes-256-gcm"));
+        assert!(!header_text.contains("private-design"));
+        assert!(!enc_bytes
+            .windows(bytes.len())
+            .any(|w| w == bytes.as_slice()));
 
         // Refuses to overwrite existing output.
         let overwrite = encrypt_file(&input, &enc, &key, b"asset-aad").unwrap_err();
@@ -1495,15 +2077,25 @@ mod tests {
         let same = encrypt_file(&input, &input, &key, b"asset-aad").unwrap_err();
         assert!(same.contains("different files"), "{same}");
 
-        // Decrypt roundtrip is byte-identical.
+        // Decrypt roundtrip is byte-identical (auto-detect and explicit stream).
         let dec = tmp.path.join("decrypted.dat");
         let dec_out = decrypt_file(&enc, &dec, &key, b"asset-aad").unwrap();
+        assert_eq!(dec_out.format, "stream");
+        assert_eq!(dec_out.chunks, 1);
+        assert_eq!(dec_out.envelope_bytes, enc_bytes.len() as u64);
         assert_eq!(dec_out.plaintext_sha256, sha256_bytes(&bytes));
         assert_eq!(dec_out.plaintext_bytes, bytes.len() as u64);
+        assert_eq!(dec_out.aad_sha256, sha256_bytes(b"asset-aad"));
         assert_eq!(fs::read(&dec).unwrap(), bytes);
         assert!(decrypt_file(&enc, &dec, &key, b"asset-aad")
             .unwrap_err()
             .contains("refusing to overwrite"));
+        let dec2 = tmp.path.join("decrypted-stream.dat");
+        let dec2_out = decrypt_file_stream(&enc, &dec2, &key, b"asset-aad").unwrap();
+        assert_eq!(dec2_out.format, "stream");
+        assert_eq!(fs::read(&dec2).unwrap(), bytes);
+        let same_dec = decrypt_file_stream(&enc, &enc, &key, b"asset-aad").unwrap_err();
+        assert!(same_dec.contains("different files"), "{same_dec}");
 
         // Wrong key and wrong AAD fail without creating output.
         let bad_out = tmp.path.join("bad.dat");
@@ -1513,5 +2105,412 @@ mod tests {
         let err = decrypt_file(&enc, &bad_out, &key, b"other-aad").unwrap_err();
         assert!(err.starts_with("authentication failed"), "{err}");
         assert!(!bad_out.exists());
+
+        // Fresh stream_id and per-chunk nonces make repeated encryptions differ.
+        let enc2 = tmp.path.join("private-design.dat.enc2");
+        encrypt_file(&input, &enc2, &key, b"asset-aad").unwrap();
+        let enc2_bytes = fs::read(&enc2).unwrap();
+        let (header2, header_end2) = parse_stream_parts(&enc2_bytes);
+        assert_ne!(header.stream_id, header2.stream_id);
+        assert_eq!(header.chunk_count, header2.chunk_count);
+        assert_eq!(header.plaintext_bytes, header2.plaintext_bytes);
+        assert_eq!(header.aad_sha256, header2.aad_sha256);
+        assert_eq!(header_end, header_end2);
+        assert_ne!(enc_bytes[header_end..], enc2_bytes[header_end2..]);
+
+        // Chunk records from an independently encrypted stream with the same
+        // plaintext length and AAD cannot be spliced under another header:
+        // stream_id changes the header hash bound into every chunk's AAD.
+        let mut spliced = enc_bytes[..header_end].to_vec();
+        spliced.extend_from_slice(&enc2_bytes[header_end2..]);
+        assert_eq!(spliced.len(), enc_bytes.len());
+        expect_decrypt_failure(
+            &tmp.path,
+            "spliced-stream",
+            &spliced,
+            &key,
+            b"asset-aad",
+            "authentication failed",
+        );
+    }
+
+    #[test]
+    fn stream_format_handles_empty_and_chunk_boundary_sizes() {
+        let tmp = TempDir::new("stream-boundaries");
+        let key = generate_asset_key();
+        let sizes = [
+            0usize,
+            1,
+            ASSET_STREAM_CHUNK_SIZE - 1,
+            ASSET_STREAM_CHUNK_SIZE,
+            ASSET_STREAM_CHUNK_SIZE + 1,
+        ];
+        for (i, size) in sizes.into_iter().enumerate() {
+            let bytes = pattern_bytes(size);
+            let input = tmp.path.join(format!("in-{i}.dat"));
+            fs::write(&input, &bytes).unwrap();
+            let enc = tmp.path.join(format!("in-{i}.enc"));
+            let outcome = encrypt_file_stream(&input, &enc, &key, b"boundary").unwrap();
+            let expected_chunks = if size == 0 {
+                1
+            } else {
+                size / ASSET_STREAM_CHUNK_SIZE
+                    + if size.is_multiple_of(ASSET_STREAM_CHUNK_SIZE) {
+                        0
+                    } else {
+                        1
+                    }
+            };
+            assert_eq!(outcome.format, "stream");
+            assert_eq!(outcome.chunks, expected_chunks as u64);
+            assert_eq!(outcome.plaintext_bytes, size as u64);
+            assert_eq!(outcome.plaintext_sha256, sha256_bytes(&bytes));
+            assert_eq!(outcome.aad_sha256, sha256_bytes(b"boundary"));
+            let enc_bytes = fs::read(&enc).unwrap();
+            assert_eq!(outcome.envelope_bytes, enc_bytes.len() as u64);
+            let (header, header_end) = parse_stream_parts(&enc_bytes);
+            assert_eq!(header.chunk_count, expected_chunks as u64);
+            assert_eq!(header.plaintext_bytes, size as u64);
+            assert_eq!(stream_chunk_ranges(&enc_bytes).len(), expected_chunks);
+            assert_eq!(
+                enc_bytes.len(),
+                header_end + size + expected_chunks * (ASSET_NONCE_BYTES + ASSET_TAG_BYTES)
+            );
+
+            let dec = tmp.path.join(format!("out-{i}.dat"));
+            let dec_out = decrypt_file(&enc, &dec, &key, b"boundary").unwrap();
+            assert_eq!(dec_out.format, "stream");
+            assert_eq!(dec_out.chunks, expected_chunks as u64);
+            assert_eq!(dec_out.plaintext_bytes, size as u64);
+            assert_eq!(dec_out.plaintext_sha256, sha256_bytes(&bytes));
+            assert_eq!(dec_out.envelope_bytes, enc_bytes.len() as u64);
+            assert_eq!(fs::read(&dec).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn stream_format_multi_megabyte_roundtrip_is_byte_identical() {
+        let tmp = TempDir::new("stream-large");
+        let key = generate_asset_key();
+        let size = 3 * 1024 * 1024 + 12_345;
+        let bytes = pattern_bytes(size);
+        let input = tmp.path.join("large-private.dat");
+        fs::write(&input, &bytes).unwrap();
+        let enc = tmp.path.join("large-private.dat.enc");
+        let outcome = encrypt_file(&input, &enc, &key, b"large-aad").unwrap();
+        let expected_chunks = 4u64;
+        assert_eq!(outcome.format, "stream");
+        assert_eq!(outcome.chunks, expected_chunks);
+        assert_eq!(outcome.plaintext_bytes, size as u64);
+        assert_eq!(outcome.plaintext_sha256, sha256_bytes(&bytes));
+        let enc_bytes = fs::read(&enc).unwrap();
+        assert_eq!(outcome.envelope_bytes, enc_bytes.len() as u64);
+        let (header, header_end) = parse_stream_parts(&enc_bytes);
+        assert_eq!(header.chunk_count, expected_chunks);
+        assert_eq!(header.plaintext_bytes, size as u64);
+        assert_eq!(
+            stream_chunk_ranges(&enc_bytes).len(),
+            expected_chunks as usize
+        );
+        assert_eq!(
+            enc_bytes.len(),
+            header_end + size + expected_chunks as usize * (ASSET_NONCE_BYTES + ASSET_TAG_BYTES)
+        );
+
+        let dec = tmp.path.join("large-private.dec");
+        let dec_out = decrypt_file(&enc, &dec, &key, b"large-aad").unwrap();
+        assert_eq!(dec_out.format, "stream");
+        assert_eq!(dec_out.chunks, expected_chunks);
+        assert_eq!(dec_out.plaintext_bytes, size as u64);
+        assert_eq!(dec_out.plaintext_sha256, sha256_bytes(&bytes));
+        assert_eq!(fs::read(&dec).unwrap(), bytes);
+
+        let bad = tmp.path.join("large-bad.dec");
+        let err = decrypt_file(&enc, &bad, &[7u8; ASSET_KEY_BYTES], b"large-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!bad.exists());
+        let err = decrypt_file(&enc, &bad, &key, b"wrong-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!bad.exists());
+    }
+
+    #[test]
+    fn stream_format_tamper_truncation_trailing_reorder_and_cleanup_fail_closed() {
+        let tmp = TempDir::new("stream-tamper");
+        let key = generate_asset_key();
+        let size = 2 * ASSET_STREAM_CHUNK_SIZE;
+        let bytes = pattern_bytes(size);
+        let input = tmp.path.join("tamper.dat");
+        fs::write(&input, &bytes).unwrap();
+        let enc = tmp.path.join("tamper.enc");
+        encrypt_file_stream(&input, &enc, &key, b"tamper-aad").unwrap();
+        let original = fs::read(&enc).unwrap();
+        let (header, header_end) = parse_stream_parts(&original);
+        assert_eq!(header.chunk_count, 2);
+        let ranges = stream_chunk_ranges(&original);
+        assert_eq!(ranges.len(), 2);
+        let (r0, r1) = (ranges[0], ranges[1]);
+        assert_eq!(r0.1, r1.1);
+
+        // Wrong key and wrong AAD.
+        expect_decrypt_failure(
+            &tmp.path,
+            "wrong-key",
+            &original,
+            &[9u8; ASSET_KEY_BYTES],
+            b"tamper-aad",
+            "authentication failed",
+        );
+        expect_decrypt_failure(
+            &tmp.path,
+            "wrong-aad",
+            &original,
+            &key,
+            b"other-aad",
+            "authentication failed",
+        );
+
+        // Header field tamper -> format failure.
+        let mut bad_header = header.clone();
+        bad_header.schema_version = "2.0".into();
+        let mut bad_header_line = serde_json::to_vec(&bad_header).unwrap();
+        bad_header_line.push(b'\n');
+        let mut bad_header_file = STREAM_MAGIC_LINE.as_bytes().to_vec();
+        bad_header_file.extend_from_slice(&bad_header_line);
+        bad_header_file.extend_from_slice(&original[header_end..]);
+        expect_decrypt_failure(
+            &tmp.path,
+            "header-schema",
+            &bad_header_file,
+            &key,
+            b"tamper-aad",
+            "invalid encrypted asset",
+        );
+
+        // Header hash binding: rewrite aad_sha256 to match a different AAD.
+        // The digest pre-check passes, but every chunk's AAD includes the
+        // header hash, so GCM authentication must fail.
+        let mut rehashed = header.clone();
+        rehashed.aad_sha256 = sha256_bytes(b"other-aad");
+        let mut rehashed_line = serde_json::to_vec(&rehashed).unwrap();
+        rehashed_line.push(b'\n');
+        let mut rehashed_file = STREAM_MAGIC_LINE.as_bytes().to_vec();
+        rehashed_file.extend_from_slice(&rehashed_line);
+        rehashed_file.extend_from_slice(&original[header_end..]);
+        assert_eq!(rehashed_file.len(), original.len());
+        expect_decrypt_failure(
+            &tmp.path,
+            "header-hash-binding",
+            &rehashed_file,
+            &key,
+            b"other-aad",
+            "authentication failed",
+        );
+
+        // Tampered magic line fails closed as an invalid encrypted asset.
+        let mut bad_magic = original.clone();
+        bad_magic[0] = b'x';
+        expect_decrypt_failure(
+            &tmp.path,
+            "magic-line",
+            &bad_magic,
+            &key,
+            b"tamper-aad",
+            "invalid encrypted asset",
+        );
+
+        // Nonce, ciphertext, and tag tamper on chunk 0.
+        let mut tampered = original.clone();
+        tampered[r0.0] ^= 0x01;
+        expect_decrypt_failure(
+            &tmp.path,
+            "nonce0",
+            &tampered,
+            &key,
+            b"tamper-aad",
+            "authentication failed",
+        );
+        let mut tampered = original.clone();
+        tampered[r0.0 + ASSET_NONCE_BYTES + 3] ^= 0x01;
+        expect_decrypt_failure(
+            &tmp.path,
+            "cipher0",
+            &tampered,
+            &key,
+            b"tamper-aad",
+            "authentication failed",
+        );
+        let mut tampered = original.clone();
+        tampered[r0.0 + r0.1 - 1] ^= 0x01;
+        expect_decrypt_failure(
+            &tmp.path,
+            "tag0",
+            &tampered,
+            &key,
+            b"tamper-aad",
+            "authentication failed",
+        );
+
+        // Tamper chunk 1 ciphertext: chunk 0 was already written to the
+        // output, so this also verifies partial output cleanup.
+        let mut bad_chunk1 = original.clone();
+        bad_chunk1[r1.0 + ASSET_NONCE_BYTES + 5] ^= 0x01;
+        expect_decrypt_failure(
+            &tmp.path,
+            "cipher1-cleanup",
+            &bad_chunk1,
+            &key,
+            b"tamper-aad",
+            "authentication failed",
+        );
+
+        // Truncated file: cut one byte, cut final chunk, cut header, cut magic.
+        expect_decrypt_failure(
+            &tmp.path,
+            "trunc-last-byte",
+            &original[..original.len() - 1],
+            &key,
+            b"tamper-aad",
+            "invalid encrypted asset",
+        );
+        expect_decrypt_failure(
+            &tmp.path,
+            "trunc-final-chunk",
+            &original[..header_end + r0.1],
+            &key,
+            b"tamper-aad",
+            "invalid encrypted asset",
+        );
+        expect_decrypt_failure(
+            &tmp.path,
+            "trunc-header",
+            &original[..header_end - 3],
+            &key,
+            b"tamper-aad",
+            "invalid encrypted asset",
+        );
+        expect_decrypt_failure(
+            &tmp.path,
+            "trunc-magic",
+            &original[..5],
+            &key,
+            b"tamper-aad",
+            "invalid encrypted asset",
+        );
+
+        // Trailing garbage.
+        let mut trailing = original.clone();
+        trailing.extend_from_slice(b"garbage");
+        expect_decrypt_failure(
+            &tmp.path,
+            "trailing",
+            &trailing,
+            &key,
+            b"tamper-aad",
+            "invalid encrypted asset",
+        );
+
+        // Reorder (swap) equal-size chunk records and duplicate chunk 0 as
+        // chunk 1: both must fail authentication.
+        let mut swapped = original[..header_end].to_vec();
+        swapped.extend_from_slice(&original[r1.0..r1.0 + r1.1]);
+        swapped.extend_from_slice(&original[r0.0..r0.0 + r0.1]);
+        expect_decrypt_failure(
+            &tmp.path,
+            "swapped-chunks",
+            &swapped,
+            &key,
+            b"tamper-aad",
+            "authentication failed",
+        );
+        let mut duplicated = original[..header_end].to_vec();
+        duplicated.extend_from_slice(&original[r0.0..r0.0 + r0.1]);
+        duplicated.extend_from_slice(&original[r0.0..r0.0 + r0.1]);
+        expect_decrypt_failure(
+            &tmp.path,
+            "duplicated-chunk",
+            &duplicated,
+            &key,
+            b"tamper-aad",
+            "authentication failed",
+        );
+
+        // Inconsistent chunk_count fails closed.
+        let mut inconsistent = header.clone();
+        inconsistent.chunk_count = 3;
+        let mut inconsistent_line = serde_json::to_vec(&inconsistent).unwrap();
+        inconsistent_line.push(b'\n');
+        let mut inconsistent_file = STREAM_MAGIC_LINE.as_bytes().to_vec();
+        inconsistent_file.extend_from_slice(&inconsistent_line);
+        inconsistent_file.extend_from_slice(&original[header_end..]);
+        expect_decrypt_failure(
+            &tmp.path,
+            "chunk-count",
+            &inconsistent_file,
+            &key,
+            b"tamper-aad",
+            "invalid encrypted asset",
+        );
+
+        // Explicit stream decryptor also fails closed and removes partial output.
+        let stream_out = tmp.path.join("stream-cleanup.out");
+        let bad_stream = tmp.path.join("stream-cleanup.enc");
+        fs::write(&bad_stream, &bad_chunk1).unwrap();
+        let err = decrypt_file_stream(&bad_stream, &stream_out, &key, b"tamper-aad").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!stream_out.exists());
+    }
+
+    #[test]
+    fn legacy_whole_file_envelope_still_decrypts_unchanged() {
+        let tmp = TempDir::new("legacy-envelope");
+        let key = generate_asset_key();
+        let plaintext = b"legacy whole-file envelope payload\n";
+        let aad = b"legacy-aad";
+        let envelope = encrypt_bytes(plaintext, &key, aad).unwrap();
+        let mut json = serde_json::to_string_pretty(&envelope).unwrap();
+        json.push('\n');
+        let legacy = tmp.path.join("legacy.enc");
+        fs::write(&legacy, &json).unwrap();
+
+        let dec = tmp.path.join("legacy.dec");
+        let outcome = decrypt_file(&legacy, &dec, &key, aad).unwrap();
+        assert_eq!(outcome.algorithm, "aes-256-gcm");
+        assert_eq!(outcome.format, "envelope");
+        assert_eq!(outcome.chunks, 1);
+        assert_eq!(outcome.envelope_bytes, json.len() as u64);
+        assert_eq!(outcome.plaintext_bytes, plaintext.len() as u64);
+        assert_eq!(outcome.plaintext_sha256, sha256_bytes(plaintext));
+        assert_eq!(outcome.aad_sha256, sha256_bytes(aad));
+        assert_eq!(fs::read(&dec).unwrap(), plaintext);
+        assert!(decrypt_file(&legacy, &dec, &key, aad)
+            .unwrap_err()
+            .contains("refusing to overwrite"));
+
+        let bad = tmp.path.join("legacy-bad.dec");
+        let err = decrypt_file(&legacy, &bad, &[1u8; ASSET_KEY_BYTES], aad).unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!bad.exists());
+        let err = decrypt_file(&legacy, &bad, &key, b"other").unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!bad.exists());
+
+        let out2 = tmp.path.join("legacy-stream.dec");
+        let err = decrypt_file_stream(&legacy, &out2, &key, aad).unwrap_err();
+        assert!(err.starts_with("invalid encrypted asset"), "{err}");
+        assert!(!out2.exists());
+
+        let mut tampered = envelope.clone();
+        let mut chars: Vec<char> = tampered.ciphertext.chars().collect();
+        chars[0] = if chars[0] == '0' { '1' } else { '0' };
+        tampered.ciphertext = chars.into_iter().collect();
+        let mut bad_json = serde_json::to_string_pretty(&tampered).unwrap();
+        bad_json.push('\n');
+        let tampered_path = tmp.path.join("legacy-tampered.enc");
+        fs::write(&tampered_path, &bad_json).unwrap();
+        let out3 = tmp.path.join("legacy-tampered.dec");
+        let err = decrypt_file(&tampered_path, &out3, &key, aad).unwrap_err();
+        assert!(err.starts_with("authentication failed"), "{err}");
+        assert!(!out3.exists());
     }
 }

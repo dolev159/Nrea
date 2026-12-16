@@ -1,0 +1,6 @@
+# Synthetic R8/ProGuard mapping for the NREA Android fixture. Not real app code.
+com.example.nreademo.PricingEngine -> a.b:
+    int computeTotal(int,int) -> a
+    int discountPercent(int) -> b
+com.example.nreademo.MainActivity -> a.c:
+    void onCreate(android.os.Bundle) -> onCreate
