@@ -3,7 +3,7 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [0.6.0] — unreleased (cycle 9 development branch)
+## [0.6.0] — 2026-12-16 (released)
 
 ### Added — protection cycle 9
 - Unity AssetBundle (UnityFS) auditing (Experimental): bounded header/blocks-info metadata parser

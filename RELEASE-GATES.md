@@ -59,7 +59,7 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G7 | Professional CLI, integrations, reports, installation | PASS | `nrea harden` CLI + reports; Unity/.NET/JS/native integrations; installers; dashboards |
 | G8 | Honest competitor comparison and support matrix | PASS | `docs/competitor-comparison.md`, `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
 | G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
-| G10 | Submission-ready candidate before deadline | PASS | v0.5.0 released & verified live: tag `da58ca3` (cycle 8: Electron fuses, Android DEX, Unreal IoStore, asset keyring/rotation, native exports, AI statistics), CI 49873379916 green, release workflow 49873825180 green; assets + SHA-256 verified by `scripts/verify-release.ps1` (Windows smoke `nrea 0.5.0`) at https://github.com/dolev159/Nrea/releases/tag/v0.5.0 . v0.4.0 verified live at `856ecdd` (run 49871298506). Cycle 9 development branch `feat/protection-cycle9` in progress. |
+| G10 | Submission-ready candidate before deadline | PASS | v0.6.0 released from cycle 9 merge `ebcb3e6` (UnityFS auditing, Java reconstruction benchmark, app-side Java/Python verifiers + JS canonicalization, planner integration, regression expansion, security round 8 fixes) with green CI/release workflow; v0.5.0 verified live at `da58ca3` (release workflow 49873825180); assets + SHA-256 verified by `scripts/verify-release.ps1` at https://github.com/dolev159/Nrea/releases/tag/v0.6.0 and previous releases. |
 
 ## Release decision
 

@@ -1,5 +1,15 @@
 # NREA status — 2026-12-16 (UTC)
 
+## v0.6.0 released (cycle 9 merged to main `ebcb3e6`)
+- **v0.6.0 published**: cycle 9 merged to `main` (`ebcb3e6`), CI/secret-scan/dogfood green,
+  Windows/Linux/macOS binaries + SHA-256 at
+  https://github.com/dolev159/Nrea/releases/tag/v0.6.0 .
+- Cycle 9: Unity AssetBundle (UnityFS) auditing, Java source vs `javap` functional reconstruction
+  benchmark ($0.17060089, 2/3 tasks both), app-side Java/Python verifiers + JS canonicalization
+  fix (19/16/15 tests), planner cycle-8 rule/platform integration (17+7 tests), regression suite
+  11 scenarios/31 variants/275 runs, security review round 8 remediation (R8-1..R8-8),
+  `verify-all` 35 steps (34 pass, 1 opt-in e2e skip).
+
 ## v0.5.0 released + cycle 9 (branch feat/protection-cycle9)
 - **v0.5.0 published & verified live**: tag commit `da58ca3` (cycle 8 merge `8e6d882`), CI run
   49873379916 green, release workflow 49873825180 green (preflight, Windows/Linux/macOS builds,
