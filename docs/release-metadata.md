@@ -203,6 +203,18 @@ floor first and writes the new floor atomically (regular file, no symlink/repars
 caller must protect the floor file and clock; this is a local rollback/freeze control, not an
 independent trusted timestamp or append-only transparency ledger.
 
+### Recovering an interrupted installer floor update
+
+The development signed installer writes its accepted-version record and activates the
+binary **before** updating the separate `--metadata-floor` file. These writes are not
+one transaction. If the installer reports activation followed by a freshness floor
+error, it exits unsuccessfully but the new binary is already in place. Do not run it.
+Check the protected floor location and its permissions. Do not delete or lower either
+record. Retry the same release with all original checks and a current trusted revocation
+policy. If the release is now revoked or the floor has advanced past it, stop and obtain
+a valid update. A local backup restore does not lower the accepted version or metadata
+floor and is not a fresh publisher verification.
+
 ## Fail-closed checks
 
 `verify` rejects (exit 1) on:

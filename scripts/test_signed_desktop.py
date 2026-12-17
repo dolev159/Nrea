@@ -98,6 +98,9 @@ class DesktopCases:
             self.install()
         self.assertEqual(self.binary.read_bytes(), self.header + b'first')
 
+    def test_interrupted_metadata_floor_update_and_retry(self):
+        self.check_floor_recovery()
+
     def test_activation_failure_advances_floor(self):
         self.install()
         self.sign('v0.10.0')

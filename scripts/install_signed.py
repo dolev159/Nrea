@@ -349,6 +349,10 @@ def select_target():
     return targets[host]
 
 
+class MetadataFloorUpdateError(ValueError):
+    """Activation completed but the separately stored metadata floor was not confirmed."""
+
+
 def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None):
     selected, name, check_header = select_target()
     windows = selected == release.WINDOWS
@@ -393,7 +397,13 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                 if directory is not None:
                     os.fsync(directory)
             if metadata is not None and metadata_floor is not None:
-                release_metadata.record_metadata_floor(metadata_floor, metadata_doc)
+                try:
+                    release_metadata.record_metadata_floor(metadata_floor, metadata_doc)
+                except (ValueError, OSError) as error:
+                    raise MetadataFloorUpdateError(
+                        f'NREA {tag} activated but metadata freshness floor update failed: {error}. '
+                        'Do not run the binary. Check the floor and retry the same verified release.'
+                    ) from error
 
 
 def rollback(output):
@@ -462,6 +472,8 @@ if __name__ == '__main__':
                     args.publisher_key, args.signature, metadata=args.metadata,
                     metadata_now=args.metadata_now, revocation_list=args.revocation_list,
                     revocation_public_key=args.revocation_public_key, metadata_floor=args.metadata_floor)
+        except MetadataFloorUpdateError as error:
+            sys.exit(str(error))
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             sys.exit(f'Installation failed: {error}')
         print(f'Installed NREA {args.version}; binary not executed')
