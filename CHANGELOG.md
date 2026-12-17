@@ -60,6 +60,9 @@ SemVer once 1.0 ships.
 - Security review round 46 (`docs/security-review-round46.md`) remediation: R46-1 release-candidate
   cycle history includes cycle 48 and 49; docs index round 46.
 
+### Added — Go verifier (unreleased)
+- Verify a signed staging directory from Go with a required public-key pin, strict metadata and streaming file hashes. Includes Node and Rust compatibility tests.
+
 ### Added — protection cycle 48 (development branch)
 - Security review round 45 (`docs/security-review-round45.md`) of cycle 47 found no High/Medium/Low
   findings; R44-1 verified fixed; docs index round 45.

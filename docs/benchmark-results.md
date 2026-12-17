@@ -102,6 +102,10 @@ exe/dll, JS `app.js`, and both entire Unity players are copied, not rewritten), 
 is expected; observed timing/memory differences are within noise on a 5-run sample. Memory measurement
 is labelled MEASURED (Windows working set / Linux RSS via sysinfo).
 
+## Go signed-release verification (development, MEASURED correctness only)
+
+`cd integrations/go-verifier && go test -count=1 -v ./...` (Linux amd64, Go 1.26.6, Node 24.22.3): Node accepted the Go-signed fixture, Go rejected 14 filesystem/metadata changes and 13 independently signed malformed inventories. Direct Rust replay requires `NREA_CLI` (not measured locally). Runtime overhead NOT MEASURED. [Test source](../integrations/go-verifier/verify_test.go).
+
 ## Executable-code hardening (MEASURED, nrea harden)
 
 Unlike `protect` (which removes/archives non-runtime files), `nrea harden` transforms actual runtime
