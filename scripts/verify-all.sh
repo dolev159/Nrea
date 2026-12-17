@@ -224,6 +224,7 @@ run_python_file "release verifier: offline Bash checks" "scripts/test_verify_rel
 run_python_file "python test: scripts/test_run_ai_benchmark.py" "scripts/test_run_ai_benchmark.py" 0
 run_python_file "python test: scripts/test_summarize_ai_runs.py" "scripts/test_summarize_ai_runs.py" 1
 run_python_file "python test: scripts/test_offline_eval.py" "scripts/test_offline_eval.py" 1
+run_python_file "python test: scripts/test_detection_metrics.py" "scripts/test_detection_metrics.py" 1
 run_python_file "python test: integrations/react-native/test_check_hermes.py" "integrations/react-native/test_check_hermes.py" 0
 run_python_file "python test: scripts/test_check_docs_links.py" "scripts/test_check_docs_links.py" 1
 run_python_file "python test: scripts/test_dotnet_reconstruct_prep.py" "scripts/test_dotnet_reconstruct_prep.py" 0
@@ -266,6 +267,7 @@ else
   run_node_test "node test: integrations/web/scan-web.test.mjs" "integrations/web/scan-web.test.mjs"
   run_node_test "node test: integrations/unity/scan-unityfs.test.mjs" "integrations/unity/scan-unityfs.test.mjs"
   run_node_test "node test: integrations/unity/scan-il2cpp.test.mjs" "integrations/unity/scan-il2cpp.test.mjs"
+  run_node_test "node test: integrations/unity/scan-addressables.test.mjs" "integrations/unity/scan-addressables.test.mjs"
   run_node_test "node test: integrations/tauri/scan-tauri.test.mjs" "integrations/tauri/scan-tauri.test.mjs"
   for self_test in fixtures/unity-demo/assetbundles/test-fixture.mjs fixtures/unity-demo/il2cpp/test-fixture.mjs fixtures/tauri-demo/test-fixture.mjs; do
     if [ -f "$self_test" ]; then

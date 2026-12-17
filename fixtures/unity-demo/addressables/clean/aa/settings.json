@@ -1,0 +1,26 @@
+{
+  "m_ProfileSettings": {
+    "m_ActiveProfileId": "profile-clean",
+    "m_Profiles": [
+      {
+        "m_Name": "Production",
+        "m_Values": [
+          {
+            "m_Id": "Local.BuildPath",
+            "m_Value": "[UnityEngine.AddressableAssets.Addressables.BuildPath]/aa"
+          },
+          {
+            "m_Id": "Local.LoadPath",
+            "m_Value": "{UnityEngine.AddressableAssets.Addressables.RuntimeDataPath}/aa"
+          }
+        ]
+      }
+    ]
+  },
+  "m_BuildSettings": {
+    "m_BuildAddressablesWithPlayerBuild": 0,
+    "m_LocalBuildPath": "[UnityEngine.AddressableAssets.Addressables.BuildPath]/aa",
+    "m_LocalLoadPath": "{UnityEngine.AddressableAssets.Addressables.RuntimeDataPath}/aa",
+    "m_RemoteLoadPath": "{SyntheticCleanRemoteLoadPath}/aa"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "m_LocatorId": "AddressablesMainContentCatalog",
+  "m_BuildResultHash": "synthetic-leaky-build-hash-0001",
+  "m_InternalIds": [
+    "C:/BuildAgents/ci/Addressables/ServerData/aa/pricing.bundle",
+    "/home/ci/build/Addressables/ServerData/aa/scenes.bundle",
+    "https://cdn.demo.invalid/aa/pricing.bundle?version=1",
+    "http://127.0.0.1:8080/aa/local.bundle",
+    "https://cdn.demo.invalid/aa/private.bundle?token=DEMO_ONLY_NOT_A_REAL_SECRET_1234"
+  ],
+  "m_ProviderIds": [
+    "UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider",
+    "UnityEngine.ResourceManagement.ResourceProviders.SceneProvider"
+  ],
+  "m_ResourceTypes": [
+    {
+      "m_ResourceType": "UnityEngine.AssetBundle",
+      "m_ProviderIds": [
+        "UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider"
+      ],
+      "m_InternalIds": [
+        "C:/BuildAgents/ci/Addressables/ServerData/aa/pricing.bundle"
+      ]
+    }
+  ],
+  "m_RemoteLoadPath": "http://localhost:8080/aa",
+  "apiKey": "DEMO_ONLY_NOT_A_REAL_SECRET_1234",
+  "m_keyData": "U1lOVEhFVElDX0tFWV9EQVRB",
+  "m_bucketDataString": "U1lOVEhFVElDX0JVQ0tFVF9EQVRB",
+  "m_entryDataString": "U1lOVEhFVElDX0VOVFJZX0RBVEE="
+}

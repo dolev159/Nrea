@@ -1,0 +1,5 @@
+{
+  "environment": "development",
+  "endpoint": "http://localhost:8080/aa",
+  "apiKey": "DEMO_ONLY_NOT_A_REAL_SECRET_1234"
+}

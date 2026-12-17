@@ -1,0 +1,36 @@
+{
+  "m_ProfileSettings": {
+    "m_ActiveProfileId": "profile-leaky",
+    "m_Profiles": [
+      {
+        "m_Name": "Production",
+        "m_Values": [
+          {
+            "m_Id": "Remote.BuildPath",
+            "m_Value": "C:/BuildAgents/ci/Addressables/ServerData/aa"
+          },
+          {
+            "m_Id": "Remote.LoadPath",
+            "m_Value": "https://cdn.demo.invalid/aa"
+          }
+        ]
+      }
+    ]
+  },
+  "m_BuildSettings": {
+    "m_BuildAddressablesWithPlayerBuild": 1,
+    "m_LocalBuildPath": "Library/com.unity.addressables/aa",
+    "m_LocalLoadPath": "{UnityEngine.AddressableAssets.Addressables.RuntimeDataPath}/aa",
+    "m_RemoteLoadPath": "http://localhost:8080/aa",
+    "m_RemoteBuildPath": "C:/BuildAgents/ci/Addressables/ServerData/aa",
+    "m_RemoteCatalogLoadPath": {
+      "m_Id": "Remote.LoadPath",
+      "m_Value": "https://cdn.demo.invalid/aa"
+    },
+    "m_RemoteCatalogBuildPath": {
+      "m_Id": "Remote.BuildPath",
+      "m_Value": "/home/ci/build/Addressables/ServerData/aa"
+    },
+    "m_ContentStateBuildPath": "C:/BuildAgents/ci/Addressables/ServerData"
+  }
+}

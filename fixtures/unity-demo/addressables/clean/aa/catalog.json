@@ -1,0 +1,26 @@
+{
+  "m_LocatorId": "AddressablesMainContentCatalog",
+  "m_BuildResultHash": "synthetic-clean-build-hash-0001",
+  "m_InternalIds": [
+    "{UnityEngine.AddressableAssets.Addressables.RuntimeDataPath}/aa/pricing.bundle",
+    "{UnityEngine.AddressableAssets.Addressables.RuntimeDataPath}/aa/scenes.bundle"
+  ],
+  "m_ProviderIds": [
+    "UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider",
+    "UnityEngine.ResourceManagement.ResourceProviders.SceneProvider"
+  ],
+  "m_ResourceTypes": [
+    {
+      "m_ResourceType": "UnityEngine.AssetBundle",
+      "m_ProviderIds": [
+        "UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider"
+      ],
+      "m_InternalIds": [
+        "{UnityEngine.AddressableAssets.Addressables.RuntimeDataPath}/aa/pricing.bundle"
+      ]
+    }
+  ],
+  "m_keyData": "U1lOVEhFVElDX0tFWV9EQVRB",
+  "m_bucketDataString": "U1lOVEhFVElDX0JVQ0tFVF9EQVRB",
+  "m_entryDataString": "U1lOVEhFVElDX0VOVFJZX0RBVEE="
+}

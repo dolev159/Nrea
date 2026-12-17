@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "file": "Demo.js",
+  "sourceRoot": "C:/BuildAgents/ci/Addressables/WebGL/",
+  "sources": [
+    "Assets/Scripts/PricingRule.cs",
+    "Assets/Scripts/DemoRuntime.cs"
+  ],
+  "names": ["PricingRule", "Quote"],
+  "mappings": "AAAA,SAAS"
+}
