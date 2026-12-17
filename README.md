@@ -48,10 +48,10 @@ You might have removed your source repository from the download. But what about 
 
 ## ⚡ Quick start
 
-**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.9.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
+**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). Use the tag shown on the release page, not the workspace version. [Installation examples](docs/installation.md) use the verified v0.8.0 release for Windows, Linux and macOS; [validation coverage differs](docs/support-matrix.md).
 
 > [!NOTE]
-> Release v0.9.0 includes executable hardening (`nrea harden`), Java/JAR, Electron/ASAR + fuses, Tauri v2, Unreal `.pak` + IoStore, Unity AssetBundles (UnityFS) + IL2CPP metadata, Godot PCK, Android APK + DEX (with Kotlin metadata marker advisory), iOS IPA, Python, Web Shield (with SRI/crossorigin/CSP/large-bundle advisories), native PE/ELF/Mach-O + exports auditing, `nrea plan`, chunked AES-256-GCM asset encryption with keyring/rotation, signed asset metadata, app-side JS/Java/Python/.NET verifiers, Unity IL2CPP verification, the expanded server-isolation demo, statistical AI Shield reporting, offline/tool-assisted evaluation mode, CLI shell completions, large-build benchmark, Java/WASM/.NET/JS reconstruction benchmarks and the honest limitations described below.
+> The v0.9.0 development checkout includes executable hardening (`nrea harden`), Java/JAR, Electron/ASAR + fuses, Tauri v2, Unreal `.pak` + IoStore, Unity AssetBundles (UnityFS) + IL2CPP metadata, Godot PCK, Android APK + DEX (with Kotlin metadata marker advisory), iOS IPA, Python, Web Shield (with SRI/crossorigin/CSP/large-bundle advisories), native PE/ELF/Mach-O + exports auditing, `nrea plan`, chunked AES-256-GCM asset encryption with keyring/rotation, signed asset metadata, app-side JS/Java/Python/.NET verifiers, Unity IL2CPP verification, the expanded server-isolation demo, statistical AI Shield reporting, offline/tool-assisted evaluation mode, CLI shell completions, large-build benchmark, Java/WASM/.NET/JS reconstruction benchmarks and the honest limitations described below.
 
 Or build the development version with stable Rust and Cargo:
 
@@ -77,7 +77,7 @@ nrea ai scan ./protected --json ai-exposure.json
 
 The `protect` command writes a new staged copy; it **does not edit** `./release`. Start with `--dry-run` and check the proposed actions before applying. To authenticate the release, generate signing keys and use `--sign-key` / `--public-key` as documented in the [full workflow](docs/release-candidate.md) and [provenance guide](docs/provenance.md).
 
-**Incremental CI adoption (included in v0.9.0):**, save a reviewed scan of a known-good build outside the release directory. Use that same trusted scan report for both comparisons:
+**Incremental CI adoption (development checkout):** save a reviewed scan of a known-good build outside the release directory. Use that same trusted scan report for both comparisons:
 
 ```bash
 nrea scan ./known-good --json baseline.json
@@ -262,7 +262,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | Unity IL2CPP metadata | **Experimental** - bounded `global-metadata.dat` auditing verified on synthetic versions 27/29/31 and fail-closed on a real Unity 6000.6.11f1 IL2CPP Release build (metadata version 108 unsupported; no real metadata parsed; layout backup/PDB findings); no disassembly or decryption |
 | Tauri v2 | **Experimental** - config/capabilities/frontend audit verified on synthetic insecure/hardened fixtures; no real Tauri build or updater-signature verification |
 | Asset protection | **Supported** — asset inventory/classification, private archiving, signed asset distribution metadata |
-| macOS | **Supported (arm64 source build: full cargo tests + CLI smoke; x86_64 cross-build architecture asserted)**; published v0.9.0 x86_64 binary not runtime-verified on Intel |
+| macOS | **Supported (arm64 source build: full cargo tests + CLI smoke; x86_64 cross-build architecture asserted)**; published v0.8.0 x86_64 binary not runtime-verified on Intel |
 | Kotlin, Swift and other platforms | **Planned / not yet verified** |
 
 [Read the full, test-linked support matrix](docs/support-matrix.md).
@@ -305,7 +305,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 
 Everything runs **locally by default**. NREA does not need a cloud account for its core scan/protect/verify workflow. LLM calls are **optional** and may incur provider charges. The project is **MIT licensed** and developed in Rust.
 
-**Verify downloads before execution (development checkout):** `bash scripts/verify-release.sh --skip-smoke` checks all expected release files without running them. For Linux, [pin an independently trusted digest](docs/release-verification.md#linux--macos--wsl-bash) before allowing smoke checks. Same-release checksums alone do not establish publisher identity. With an independently provisioned key, signature and minimum version, [verify the complete binary set](docs/release-verification.md#publisher-signature-and-rollback-floor) before smoke tests. This opt-in check does not mean published releases are signed.
+**Verify downloads before execution (development checkout):** `bash scripts/verify-release.sh --version latest --skip-smoke` checks all expected release files without running them. For Linux, [pin an independently trusted digest](docs/release-verification.md#linux--macos--wsl-bash) before allowing smoke checks. Same-release checksums alone do not establish publisher identity. With an independently provisioned key, signature and minimum version, [verify the complete binary set](docs/release-verification.md#publisher-signature-and-rollback-floor) before smoke tests. This opt-in check does not mean published releases are signed.
 
 ### Protection profiles and commands
 

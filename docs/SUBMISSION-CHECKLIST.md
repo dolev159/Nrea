@@ -152,7 +152,9 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 ## Pending owner actions — NOT DONE
 
 - [ ] Confirm each builder registered and received approval, meets age and location requirements, and accepted the waiver. List every contributor; submit once via the designated builder.
-- [ ] Recheck [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [video guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) before uploading. Final judging weights were pending at review. Deadline in Jerusalem: 21 December 2026, 09:59. Preserve a timestamped entry, exact commit, upload receipt and working judge links.
+- [ ] Recheck [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [video guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) before uploading. Final judging weights were pending at review. Deadline in Jerusalem: **21 December 2026, 06:59 IST** (04:59 UTC). Preserve a timestamped entry, exact commit, upload receipt and working judge links.
+
+- [ ] **Freeze the actual demo revision.** Record `git rev-parse HEAD`, `nrea --version` and the exact commands. Check each [separate contribution](AI-DISCLOSURE.md) against that revision. Do not present a checkout-only feature as part of the published CLI or treat a proposed CI patch as a passing run.
 
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
       voiceover is prohibited. Script: `docs/demo-video-script.md`; requirements and recording

@@ -36,7 +36,15 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [JAR signer policy](https://github.com/dolev159/Nrea/pull/25) | Per-entry JAR payload verification against a pinned release certificate |
 | [Web SRI build](https://github.com/dolev159/Nrea/pull/26) | Local script and stylesheet integrity stamping and verification after bundling |
 | [Windows export contract](https://github.com/dolev159/Nrea/pull/27) | Windows DLL export contracts checked against real x86, x64 and ARM64 builds |
+| [Python zipapps](https://github.com/dolev159/Nrea/pull/28) | Archive inventory verification and CPython replay |
+| [macOS CI proposal](https://github.com/dolev159/Nrea/pull/29) | Suggested concurrency and duplicate-build controls, not the integrator’s workflow edit |
+| [Platform evidence](https://github.com/dolev159/Nrea/pull/30) | Updated toolchain and compatibility boundaries |
+| [Publisher authentication](https://github.com/dolev159/Nrea/pull/31) | Signed binary sets and minimum-version checks before smoke |
+| [ELF replay](https://github.com/dolev159/Nrea/pull/32) | Source and staging path regression, fixture evidence and CI proposal |
+| [Offline gate](https://github.com/dolev159/Nrea/pull/33) | Client-only marker regression, incomplete evidence handling and CI proposal |
+| [Signed installation](https://github.com/dolev159/Nrea/pull/34) | Offline Linux installation with a local version record and CI proposal |
 
+AgentRun also checked the submission cutoff, release availability and disclosure wording.
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs
 and `git log --format='%h %(trailers:key=Coding-Agent,valueonly)'` on that revision. The trailer
 `Coding-Agent: Codex (AgentRun, GPT-6.3 Astra)` identifies separate assistance, not a Fireworks
