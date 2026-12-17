@@ -78,9 +78,9 @@ values. Capability details contain tool names/versions and relative paths only.
   ```
 
 - The adapter strictly validates the CycloneDX JSON output: duplicate JSON keys
-  are rejected, `bomFormat` must be `CycloneDX`, `specVersion` must be a short
-  ASCII version token, and optional `components` must be an array of objects
-  capped at 20,000 entries. On success the capability detail records the tool
+  are rejected, `bomFormat` must be `CycloneDX`, `specVersion` must be a dotted
+  numeric version (2-3 numeric components, 1-3 digits each), and optional
+  `components` must be an array of objects capped at 20,000 entries. On success the capability detail records the tool
   version, output size, component count and spec version; the generated SBOM is
   **not** embedded in the scan report. Invalid JSON/output, failures and
   timeouts are reported as `unknown` (not clean).

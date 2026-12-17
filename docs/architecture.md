@@ -102,8 +102,10 @@ credential theft, DRM/access-control bypass, exploit/cheat development, or kerne
   [provenance.md](provenance.md).
 - **External adapters:** `nrea-scan::external` runs bounded optional adapters only when
   `policy.scan.secret_scan` is true: gitleaks (60 s timeout, redacted findings, relative paths, temp
-  report deleted), syft CycloneDX check, and version checks for osv-scanner/trivy/cosign. Missing or
-  failed tools are `unknown`/`skipped`, never clean. Details: [external-tools.md](external-tools.md).
+  report deleted), syft CycloneDX JSON strict validation with bounded component-count/spec summary
+  in capability detail (SBOM not embedded; invalid output => `unknown`), and version checks for
+  osv-scanner/trivy/cosign. Missing or failed tools are `unknown`/`skipped`, never clean. Details:
+  [external-tools.md](external-tools.md).
 - **Policy ignore globs:** `scan.ignore_globs` suppresses findings for explicit paths (for example
   vendored runtime frameworks with known false positives) and records the suppressed count in
   `completeness.notes`. The source-map rule only flags JSON source maps, not XML `.map` runtime files.

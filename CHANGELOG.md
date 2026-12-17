@@ -6,6 +6,14 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 44 (development branch)
+- Asset manifest verification now requires canonical relative asset paths
+  (forward slashes, no interior `.`/empty segments/trailing slash/backslash aliases) and rejects
+  non-canonical paths and normalized-path duplicate assets as `manifest_invalid`; tests added.
+- Security review round 41 (`docs/security-review-round41.md`) remediation: R41-1 Syft
+  `specVersion` dotted numeric validation + malformed-input tests; R41-2 residual Syft summary
+  wording in README/roadmap/architecture/protection-audit; docs index round 41.
+
 ### Added — protection cycle 43 (development branch)
 - Syft adapter now strictly validates CycloneDX JSON output (duplicate-key rejection,
   `bomFormat == CycloneDX`, `specVersion` token, optional `components` array of objects capped at
