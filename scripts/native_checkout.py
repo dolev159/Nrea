@@ -27,11 +27,11 @@ def check_host(expected):
     return asset, name
 
 
-def install_build(source, root, asset, tag):
+def install_build(source, root, asset, tag, *, require_publisher=False):
     output = root / 'private bin'
     output.mkdir(mode=0o700)
     digest = release.binary_digest(source, source.stat().st_size)
-    if asset == release.MACOS:
+    if asset == release.MACOS and not require_publisher:
         checksum = root / 'local.sha256'
         checksum.write_text(f'{digest}  nrea\n', encoding='ascii')
         subprocess.run(['sh', ROOT / 'scripts/install.sh', '--local-binary', source,
@@ -52,7 +52,18 @@ def install_build(source, root, asset, tag):
         public = root / 'test-public'
         public.write_bytes(key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
         signature = root / 'test-signature'
-        signature.write_bytes(key.sign(release.publisher_statement(assets, tag)))
+        statement = release.publisher_statement(assets, tag)
+        signature.write_bytes(Ed25519PrivateKey.generate().sign(statement))
+        try:
+            install_signed.install(assets, output, tag, tag, public, signature)
+        except ValueError as error:
+            if str(error) != 'release signature mismatch':
+                raise
+        else:
+            raise RuntimeError('installer accepted a different publisher')
+        if any(output.iterdir()):
+            raise RuntimeError('rejected publisher left installation state')
+        signature.write_bytes(key.sign(statement))
         install_signed.install(assets, output, tag, tag, public, signature)
     installed = output / source.name
     if release.binary_digest(installed, source.stat().st_size) != digest:
@@ -95,16 +106,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('host', choices=HOSTS)
     parser.add_argument('release_dir', type=Path)
+    parser.add_argument('--require-publisher', action='store_true',
+                        help='require the signed installer even on Intel macOS; never fall back to checksums')
     args = parser.parse_args()
+    signed = args.require_publisher or args.host != 'macos'
     asset, name = check_host(args.host)
     version = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['workspace']['package']['version']
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp).resolve()
-        binary, digest = install_build(args.release_dir.resolve() / name, root, asset, 'v' + version)
+        binary, digest = install_build(args.release_dir.resolve() / name, root, asset, 'v' + version,
+                                       require_publisher=signed)
         count = exercise(binary, root, args.host, version)
         print(json.dumps({'host': args.host, 'arch': 'x86_64', 'version': version,
                           'checkout_sha256': digest, 'verified': count, 'modified_rejected': True,
-                          'installer': 'local-checksum' if args.host == 'macos' else 'test-signed'}))
+                          'installer': 'test-signed' if signed else 'local-checksum',
+                          'wrong_publisher_rejected': True if signed else None}))
 
 
 if __name__ == '__main__':

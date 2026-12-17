@@ -23,9 +23,21 @@ separate disposable key. It requires trusted verification of the full inventory 
 not evidence. Record the exact tested commit, runner image, job URL and final JSON line for each
 successful run. No matching runner or missing dependencies means **NOT MEASURED**, not pass.
 
+## Publisher control before execution
+
+Windows and Linux exercise the signed installer by default. On an Intel Mac with independently
+reviewed dependencies, run `python scripts/native_checkout.py macos <release-dir> --require-publisher`.
+This mode never falls back to the checksum installer, including when cryptography is unavailable.
+The proposed Intel job still uses checksums. Its `wrong_publisher_rejected` field is `null`, not a pass.
+
+For signed runs a different disposable key signs the **same** statement first. Only a signature
+mismatch and an empty destination allow the trusted fixture signer to proceed. A successful JSON
+receipt reports `wrong_publisher_rejected: true` after installation and the runtime checks. This tests
+an explicit local pin, not OS code signing, actual publisher identity or production key custody.
+
 ## Dependency and local controls
 
-MEASURED on Linux: `python scripts/test_native_checkout.py` passed 8 tests. These include a
+MEASURED on Linux: `python scripts/test_native_checkout.py` passed 11 tests. These include modeled PE and Mach-O selections, refusal of an unrelated error or leftover state, a
 local ELF copied without execution, a shell version stub and simulated CLI reports. To exercise
 an actual Linux checkout build, install the [Linux pins](../../scripts/signed-linux-requirements.txt)
 with CPython 3.12 and run `python scripts/native_checkout.py linux <release-dir>`.

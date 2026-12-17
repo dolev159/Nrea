@@ -39,6 +39,50 @@ class CheckoutTests(unittest.TestCase):
         installed, _ = smoke.install_build(source, self.root, smoke.release.MACOS, 'v1.0.0')
         self.assertEqual(source.read_bytes(), installed.read_bytes())
 
+    def test_signed_desktop_control_checks_both_publishers_without_execution(self):
+        from test_signed_desktop import MACHO, PE
+
+        for host, header in [('macos', MACHO), ('windows', PE)]:
+            system, machine, asset, name = smoke.HOSTS[host]
+            root = self.root / host
+            root.mkdir()
+            source = root / name
+            source.write_bytes(header)
+            installer = smoke.install_signed
+            with self.subTest(host=host), mock.patch.object(platform, 'system', return_value=system), \
+                    mock.patch.object(platform, 'machine', return_value=machine), \
+                    mock.patch.object(installer, 'check_windows_acl'), \
+                    mock.patch.object(installer, 'check_download_mark'), \
+                    mock.patch.object(installer, 'install', wraps=installer.install) as install, \
+                    mock.patch.object(subprocess, 'run', side_effect=AssertionError('unexpected execution')):
+                installed, _ = smoke.install_build(source, root, asset, 'v1.0.0', require_publisher=True)
+                self.assertEqual(install.call_count, 2)
+                self.assertEqual(installed.read_bytes(), header)
+                self.assertTrue((installed.parent / installer.STATE).is_file())
+
+    def test_signed_mode_stops_on_wrong_outcome(self):
+        for outcome, expected in [(None, RuntimeError), (ValueError('unrelated error'), ValueError)]:
+            with self.subTest(outcome=outcome), TemporaryDirectory() as temp, \
+                    mock.patch.object(smoke.install_signed, 'install', side_effect=outcome) as install, \
+                    mock.patch.object(subprocess, 'run', side_effect=AssertionError('checksum fallback')):
+                root = Path(temp)
+                source = root / 'nrea'
+                source.write_bytes(b'inert')
+                with self.assertRaises(expected):
+                    smoke.install_build(source, root, smoke.release.MACOS, 'v1.0.0', require_publisher=True)
+                install.assert_called_once()
+
+    def test_rejected_publisher_must_leave_no_state(self):
+        def reject(assets, output, *args):
+            (output / smoke.install_signed.STATE).touch()
+            raise ValueError('release signature mismatch')
+
+        source = self.root / 'nrea'
+        source.write_bytes(b'inert')
+        with mock.patch.object(smoke.install_signed, 'install', side_effect=reject):
+            with self.assertRaisesRegex(RuntimeError, 'left installation state'):
+                smoke.install_build(source, self.root, smoke.release.LINUX, 'v1.0.0')
+
     def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64'):
         def respond(args, **kwargs):
             command = args[2]
