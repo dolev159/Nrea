@@ -7,6 +7,8 @@ evidence. For status definitions, see the [capability and platform support matri
 
 ## Start here
 
+- [First run: scan, sign and verify](first-run.md) — follow the CLI test in a fresh folder, including a deliberate verification failure.
+
 - [README](../README.md) — project overview, quick start, measured headline results, and limitations.
 - [Installing NREA](installation.md) — release assets, checksum verification, source builds, and
   troubleshooting.
