@@ -1,0 +1,9 @@
+{
+  "name": "nrea-web-sri",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test sri.test.mjs" },
+  "dependencies": { "parse5": "8.0.0" }
+}

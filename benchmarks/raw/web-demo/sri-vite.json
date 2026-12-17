@@ -1,0 +1,20 @@
+{
+  "label": "MEASURED",
+  "matching_builds": 2,
+  "toolchain": "vite/7.3.8 linux-x64 node-v24.22.3",
+  "assets": {
+    "index-Do_l7_Dz.js": {
+      "bytes": 738,
+      "sha384_verified": true,
+      "change_rejected": true
+    },
+    "index-xsgwL5WA.css": {
+      "bytes": 17,
+      "sha384_verified": true,
+      "change_rejected": true
+    }
+  },
+  "html_bytes_before": 203,
+  "html_bytes_after": 371,
+  "final_html_sha256": "ee2eb962dc622440e3c9d1cd7d7fb7127d838f15e0029616e5dbc917e252f98c"
+}
