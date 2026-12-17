@@ -1,9 +1,15 @@
 # Commits made with the coding agent
 
-358 of 365 commits carry a `Coding-Agent:` trailer.
+364 of 371 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `ab12f88` | 2026-12-17 | docs: refresh large-build evidence on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8a88006` | 2026-12-17 | docs: record security review round 55 and remediation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e8763c6` | 2026-12-17 | feat(unreal): add bounded pak content checks and harden index/IoStore dispatch | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `61c3428` | 2026-12-17 | test(unity): add Addressables e2e evidence script | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ebcf27d` | 2026-12-17 | test(cli): cover benchmark timeout validation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `99c0b8f` | 2026-12-17 | docs: refresh evidence and verification counts after post-release hardening | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ad5bcda` | 2026-12-17 | test: make signed desktop tests portable across Windows hosts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `da1cf3a` | 2026-12-17 | docs: record security review round 54 and post-release integration | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8dd780b` | 2026-12-17 | fix(benchmark): validate timeout range and refresh large-build evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

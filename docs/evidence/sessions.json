@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 3264,
-    "tokens_in": 19320071,
-    "tokens_out": 2485728,
+    "assistant_messages": 3361,
+    "tokens_in": 19456519,
+    "tokens_out": 2541012,
     "files_changed": 0
   },
   {
@@ -2103,6 +2103,58 @@
     "assistant_messages": 6,
     "tokens_in": 20545,
     "tokens_out": 1832,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b20627dffeuMc2W0WY4KDC7V",
+    "created_utc": "2026-12-17 16:39",
+    "title": "Add Unreal pak content checks",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 28,
+    "tokens_in": 180488,
+    "tokens_out": 45445,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b20468affeH3p8fcbY9tzm6K",
+    "created_utc": "2026-12-17 16:39",
+    "title": "Security review round 55",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 42,
+    "tokens_in": 300407,
+    "tokens_out": 61525,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b200fcdffeCcSqM7nsJWIi9w",
+    "created_utc": "2026-12-17 16:39",
+    "title": "Test benchmark timeout CLI validation",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 12,
+    "tokens_in": 66810,
+    "tokens_out": 6044,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b1ff0f4ffeUN236iqpPKCV8X",
+    "created_utc": "2026-12-17 16:40",
+    "title": "Add Addressables e2e evidence script",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 10,
+    "tokens_in": 32249,
+    "tokens_out": 5957,
     "files_changed": 0
   }
 ]
