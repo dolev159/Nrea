@@ -107,6 +107,11 @@ fn js_harden_dry_run_no_writes_and_missing_tool_fails() {
             "--dry-run",
         ]);
         assert_eq!(out.status.code(), Some(0));
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            stdout.contains("zero output/mapping writes") && stdout.contains("OS temp files"),
+            "unexpected harden dry-run wording: {stdout}"
+        );
         assert!(!out_dir.exists(), "dry-run created output dir");
         assert_eq!(before, fs::read(rel.join("app.js")).unwrap());
     }

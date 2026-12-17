@@ -11,14 +11,14 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G04 | Mandatory integration tests pass | PASS | `crates/nrea-cli/tests/integration.rs` (13), `provenance.rs` (4), `security_extra.rs` (10) = 27 integration tests; all 49 tests pass on Windows and WSL Linux |
 | G05 | Real .NET release completes entire pipeline | PASS | `fixtures/dotnet-demo` real `dotnet publish`; `benchmarks/raw/dotnet-demo/`; self-test 5/5 both; signed verify + provenance + tamper |
 | G06 | Generic release auditing works | PASS | `benchmarks/raw/generic-release/`; integration fixture tests; Linux clean-PATH e2e |
-| G07 | Dry-run performs zero writes | PASS | `dry_run_writes_nothing`, `dry_run_audit_profile_plans_no_actions`; `benchmarks/raw/*/protect-dryrun.json`; Unity dry-run |
+| G07 | Dry-run performs zero output/archive writes | PASS | `dry_run_writes_nothing`, `dry_run_audit_profile_plans_no_actions` (optional external adapters may use OS temp files); `benchmarks/raw/*/protect-dryrun.json`; Unity dry-run |
 | G08 | Protection cannot escape staging boundaries | PASS | `protect_refuses_unsafe_outputs` (output inside source, non-empty output, private dir inside output, output containing source); `validate_rel`/`ensure_within`; depth/traversal test; truncated walk refuses before creating dirs |
 | G09 | Original artifacts remain unchanged | PASS | `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic` tree hash before/after; demo/protect never edits source |
 | G10 | Manifest verification works | PASS | `verify.json` OK for all 4 fixtures; `missing_manifest_is_reported`; Unity 165/165 |
 | G11 | Signature verification works | PASS | `signatures_and_trusted_keys` (trusted key OK, wrong key fails, tampered sig fails, malformed key fails closed); provenance tests (4); `scripts/demo.ps1` signed manifest + provenance |
 | G12 | Controlled tampering is detected | PASS | `tampering_is_detected` (modified/missing/unexpected); `benchmarks/raw/*/verify-tampered.json` including real Unity `Assembly-CSharp.dll` modification |
 | G13 | Exposure findings are reproducible | PASS | Deterministic sorted scanner + identical manifest across runs; raw scan JSONs committed; XML `.map` false-positive regression test |
-| G14 | JSON report validates against its schema | PASS | `python scripts/validate-schemas.py` → `checked=11 failed=0`; schemas for report/policy/manifest/AI benchmark/provenance |
+| G14 | JSON report validates against its schema | PASS | `python scripts/validate-schemas.py` -> `checked=126 failed=0`; schemas for report/policy/manifest/AI benchmark/provenance/assets/config/plan/harden |
 | G15 | HTML report renders safely | PASS | `html_output_escapes_dynamic_content`; nrea-report XSS payload test + no external URLs test; `escapes_html_metacharacters` |
 | G16 | Missing capabilities are reported accurately | PASS | `doctor` JSON lists missing tools UNKNOWN/SKIPPED; gitleaks adapter tested live; syft/osv/trivy/cosign missing => UNKNOWN; binary rewriting unsupported; support matrix |
 | G17 | Baseline and prepared-artifact benchmarks have raw evidence | PASS | `benchmarks/raw/*/ai-benchmark.json`, `benchmark-*.json`, and real LLM runs `llm-*.json` (baseline 22/22, protected 19/22, costs recorded); `docs/benchmark-results.md` |

@@ -298,7 +298,7 @@ re-checked locally on 2026-12-16 with `nrea 0.7.0`):
 
 - Baseline scan: 11 files (2,605 bytes), **7 findings** (high 3, medium 3, low 1), exit code 1
   because findings meet the `high` policy gate.
-- Dry-run: zero writes; output directory is not created.
+- Dry-run: zero output/archive writes (optional external adapters may use OS temp files); output directory is not created.
 - Protect: copies 5 files (1,034 bytes), removes 3, archives 3, writes manifest; findings **7 → 0**.
 - Verify: **OK** (expected 5, verified 5, missing 0, modified 0, unexpected 0).
 - Protected scan: 7 files, **0 findings**, exit 0.

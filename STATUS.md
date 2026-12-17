@@ -149,6 +149,9 @@
 - Post-release cycle 49 development branch: protect dry-run CLI wording corrected to zero
   output/archive writes with optional external temp-file caveat + test/docs; security review round
   46 fixes (R46-1 release-candidate cycle history; docs index round 46).
+- Post-release cycle 50 development branch: harden report JSON schema + validation of 14 committed
+  reports (`checked=126 failed=0`); security review round 47 fixes (R47-1 HTML/CLI/doc dry-run
+  wording; docs index round 47).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
