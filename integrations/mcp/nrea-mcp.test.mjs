@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
+import { PassThrough } from "node:stream";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
@@ -17,6 +18,7 @@ import {
   handleMessage,
   parseTimeoutMs,
   resolveCli,
+  startMcpServer,
   summarizeDoctorReport,
   summarizePlanReport,
   summarizeScanReport,
@@ -91,6 +93,23 @@ if (mode === "invalid-json") {
   if (jsonPath) {
     fs.mkdirSync(path.dirname(jsonPath), { recursive: true });
     fs.writeFileSync(jsonPath, "{not valid json");
+  }
+  process.exit(0);
+}
+if (mode === "duplicate-json") {
+  if (jsonPath) {
+    fs.mkdirSync(path.dirname(jsonPath), { recursive: true });
+    fs.writeFileSync(
+      jsonPath,
+      '{"schema_version":"1.0","schema_version":"1.0","ok":true}\\n'
+    );
+  }
+  process.exit(0);
+}
+if (mode === "bom-json") {
+  if (jsonPath) {
+    fs.mkdirSync(path.dirname(jsonPath), { recursive: true });
+    fs.writeFileSync(jsonPath, "\\uFEFF" + JSON.stringify({ schema_version: "1.0" }) + "\\n");
   }
   process.exit(0);
 }
@@ -382,6 +401,68 @@ function runStdioServer(env, inputLines, timeoutMs = 20000) {
     });
     const payload = inputLines.length > 0 ? `${inputLines.join("\n")}\n` : "";
     child.stdin.end(payload);
+  });
+}
+
+function collectLines(stream, count, timeoutMs = 10000) {
+  return new Promise((resolve, reject) => {
+    let buffer = "";
+    const lines = [];
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error(`timed out waiting for ${count} lines (got ${lines.length})`));
+    }, timeoutMs);
+    const onData = (chunk) => {
+      buffer += chunk.toString("utf8");
+      let index = buffer.indexOf("\n");
+      while (index >= 0) {
+        lines.push(buffer.slice(0, index));
+        buffer = buffer.slice(index + 1);
+        index = buffer.indexOf("\n");
+      }
+      if (lines.length >= count) {
+        cleanup();
+        resolve(lines);
+      }
+    };
+    const onError = (error) => {
+      cleanup();
+      reject(error);
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      stream.off("data", onData);
+      stream.off("error", onError);
+    };
+    stream.on("data", onData);
+    stream.on("error", onError);
+  });
+}
+
+function waitForExit(child, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error("stdio MCP server test timed out"));
+    }, timeoutMs);
+    child.stdout?.setEncoding("utf8");
+    child.stderr?.setEncoding("utf8");
+    child.stdout?.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr?.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on("close", (code, signal) => {
+      clearTimeout(timer);
+      resolve({ code, signal, stdout, stderr });
+    });
   });
 }
 
@@ -928,6 +1009,77 @@ test("path confinement rejects traversal, absolute escapes, NUL, missing paths, 
   }
 });
 
+test("symlink/junction escapes are rejected for public_key and scan_report_path", async (t) => {
+  const linkRoot = makeTemp(t, "nrea-mcp-file-link-");
+  const allowed = path.join(linkRoot, "allowed");
+  fs.mkdirSync(path.join(allowed, "release"), { recursive: true });
+  const escapeDir = path.join(allowed, "escape-dir");
+  let kind = null;
+  try {
+    fs.symlinkSync(OUTSIDE, escapeDir, process.platform === "win32" ? "junction" : "dir");
+    kind = "junction";
+  } catch (error) {
+    t.diagnostic(`junction creation unavailable: ${error.code || error.message}`);
+  }
+
+  let keyRef = "escape-dir/public-key.json";
+  let reportRef = "escape-dir/outside-report.json";
+  if (!kind) {
+    const keyLink = path.join(allowed, "key-link.json");
+    const reportLink = path.join(allowed, "report-link.json");
+    try {
+      fs.symlinkSync(path.join(OUTSIDE, "public-key.json"), keyLink, "file");
+      fs.symlinkSync(path.join(OUTSIDE, "outside-report.json"), reportLink, "file");
+      kind = "file-symlink";
+      keyRef = "key-link.json";
+      reportRef = "report-link.json";
+    } catch (error) {
+      t.diagnostic(`file symlink creation unavailable: ${error.code || error.message}`);
+    }
+  }
+  t.after(() => {
+    try {
+      if (kind === "junction") {
+        fs.rmdirSync(escapeDir);
+      }
+    } catch {
+      // Best effort cleanup before the temp directory removal.
+    }
+  });
+  if (!kind) {
+    t.skip("symlink/junction creation not permitted here");
+    return;
+  }
+
+  assert.throws(
+    () => validatePath(keyRef, { root: allowed, kind: "file" }),
+    /outside the allowed root/
+  );
+  assert.throws(
+    () => validatePath(reportRef, { root: allowed, kind: "file" }),
+    /outside the allowed root/
+  );
+
+  const logFile = path.join(BASE_DIR, "link-escape-log.jsonl");
+  const env = envFor({ NREA_MCP_ROOT: allowed, NREA_FAKE_LOG: logFile });
+  const verifyResult = await callTool(
+    "nrea_verify",
+    { path: "release", public_key: keyRef },
+    { env }
+  );
+  assert.equal(verifyResult.isError, true);
+  assert.match(parseResultText(verifyResult).error, /outside the allowed root/);
+  const planResult = await callTool(
+    "nrea_plan",
+    { scan_report_path: reportRef },
+    { env }
+  );
+  assert.equal(planResult.isError, true);
+  assert.match(parseResultText(planResult).error, /outside the allowed root/);
+  // Validation must reject the escape before the CLI is ever spawned.
+  assert.equal(readLog(logFile).length, 0);
+});
+
 test("CLI failures, crashes, timeouts, and invalid JSON become tool errors", async () => {
   const crash = await callTool(
     "nrea_scan",
@@ -974,16 +1126,49 @@ test("CLI failures, crashes, timeouts, and invalid JSON become tool errors", asy
   assert.equal(parseTimeoutMs("5000"), 5000);
 
   const started = Date.now();
+  const timeoutLog = path.join(BASE_DIR, "timeout-log.jsonl");
   const timeout = await callTool(
     "nrea_scan",
     { path: "release" },
-    { env: envFor({ NREA_FAKE_MODE: "sleep", NREA_MCP_TIMEOUT_MS: "1000" }) }
+    {
+      env: envFor({
+        NREA_FAKE_MODE: "sleep",
+        NREA_MCP_TIMEOUT_MS: "1000",
+        NREA_FAKE_LOG: timeoutLog
+      })
+    }
   );
   const elapsed = Date.now() - started;
   assert.equal(timeout.isError, true);
   assert.match(parseResultText(timeout).error, /timed out after 1000 ms/);
   assert.ok(elapsed >= 800, `expected timeout wait, elapsed=${elapsed}`);
   assert.ok(elapsed < 10000, `timeout took too long, elapsed=${elapsed}`);
+  assertNoTempLeak(timeout, "timeout error");
+  const timeoutEntries = readLog(timeoutLog);
+  assert.equal(timeoutEntries.length, 1);
+  assert.equal(fs.existsSync(path.dirname(timeoutEntries[0].jsonPath)), false);
+
+  // Duplicate keys and UTF-8 BOM in CLI reports are rejected strictly.
+  for (const [mode, toolName, toolArgs, expectedError] of [
+    ["duplicate-json", "nrea_scan", { path: "release" }, /invalid scan report/],
+    ["bom-json", "nrea_plan", { scan_report_path: "scan.json" }, /invalid plan report/]
+  ]) {
+    const strictLog = path.join(BASE_DIR, `${mode}-log.jsonl`);
+    const strictResult = await callTool(toolName, toolArgs, {
+      env: envFor({ NREA_FAKE_MODE: mode, NREA_FAKE_LOG: strictLog })
+    });
+    assert.equal(strictResult.isError, true, mode);
+    const strictSummary = parseResultText(strictResult);
+    assert.match(strictSummary.error, expectedError, mode);
+    assertNoTempLeak(strictResult, mode);
+    const strictEntries = readLog(strictLog);
+    assert.equal(strictEntries.length, 1, mode);
+    assert.equal(
+      fs.existsSync(path.dirname(strictEntries[0].jsonPath)),
+      false,
+      `${mode} temp dir should be removed`
+    );
+  }
 
   const cliResolved = resolveCli({ NREA_BIN: FAKE_CLI });
   assert.equal(cliResolved.kind, "node-script");
@@ -1086,6 +1271,163 @@ test("stdio server handles newline-delimited JSON-RPC, EOF, and broken stdin", a
   assert.equal(emptyEof.stdout, "");
 });
 
+test("broken stdin and stream error paths exit cleanly without crashing", async (t) => {
+  const previousExitCode = process.exitCode;
+  t.after(() => {
+    process.exitCode = previousExitCode;
+  });
+
+  // Input stream error while a request is queued: close readline cleanly, exit 0.
+  {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    startMcpServer({ env: SHARED_ENV, input, output });
+    const responsePromise = collectLines(output, 1);
+    input.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" })}\n`);
+    const [line] = await responsePromise;
+    assert.equal(JSON.parse(line).id, 1);
+    input.emit("error", Object.assign(new Error("broken stdin"), { code: "EPIPE" }));
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(process.exitCode, 0);
+  }
+
+  // Output stream EPIPE: mark output broken, stop processing further lines.
+  {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    startMcpServer({ env: SHARED_ENV, input, output });
+    const responsePromise = collectLines(output, 1);
+    input.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "ping" })}\n`);
+    const [line] = await responsePromise;
+    assert.equal(JSON.parse(line).id, 2);
+    let extraOutput = "";
+    output.on("data", (chunk) => {
+      extraOutput += chunk.toString("utf8");
+    });
+    output.emit("error", Object.assign(new Error("broken pipe"), { code: "EPIPE" }));
+    input.write(`${JSON.stringify({ jsonrpc: "2.0", id: 3, method: "ping" })}\n`);
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(extraOutput, "");
+    assert.equal(process.exitCode, 0);
+  }
+
+  // Real child process with stdin destroyed mid-line must exit 0 with no stack trace.
+  {
+    const child = spawn(process.execPath, [SERVER_PATH], {
+      env: envFor(),
+      stdio: ["pipe", "pipe", "pipe"],
+      windowsHide: true
+    });
+    child.stdin.on("error", () => {});
+    const exited = waitForExit(child);
+    child.stdin.write('{"jsonrpc":"2.0","id":1,"method":"pi');
+    child.stdin.destroy();
+    const run = await exited;
+    assert.equal(run.code, 0, `server stderr: ${run.stderr}`);
+    const parsedLines = run.stdout
+      .split(/\r?\n/)
+      .filter((line) => line.length > 0)
+      .map((line) => JSON.parse(line));
+    assert.ok(parsedLines.length <= 1);
+    if (parsedLines.length === 1) {
+      assert.equal(parsedLines[0].error.code, -32700);
+    }
+    assert.equal(/Unhandled|TypeError|ReferenceError|SyntaxError/.test(run.stderr), false);
+
+    const emptyChild = spawn(process.execPath, [SERVER_PATH], {
+      env: envFor(),
+      stdio: ["pipe", "pipe", "pipe"],
+      windowsHide: true
+    });
+    emptyChild.stdin.on("error", () => {});
+    const emptyExited = waitForExit(emptyChild);
+    emptyChild.stdin.destroy();
+    const emptyRun = await emptyExited;
+    assert.equal(emptyRun.code, 0, `server stderr: ${emptyRun.stderr}`);
+    assert.equal(emptyRun.stdout, "");
+  }
+});
+
+test("startMcpServer preserves order for oversized lines and bounds the input queue", async (t) => {
+  const previousExitCode = process.exitCode;
+  t.after(() => {
+    process.exitCode = previousExitCode;
+  });
+
+  const maxChars = 1024 * 1024;
+  const server = createMcpServer({ env: SHARED_ENV });
+  const base = JSON.stringify({ jsonrpc: "2.0", id: 11, method: "ping" });
+  const exact = base + " ".repeat(maxChars - base.length);
+  assert.equal(exact.length, maxChars);
+  const accepted = await server.handleLine(exact);
+  assert.equal(accepted.id, 11);
+  assert.deepEqual(accepted.result, {});
+  const tooLarge = await server.handleLine(`${exact} `);
+  assert.equal(tooLarge.error.code, -32600);
+  assert.match(tooLarge.error.message, /too large/);
+
+  // Oversized lines are queued in order with normal requests.
+  {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    startMcpServer({ env: SHARED_ENV, input, output });
+    const responsesPromise = collectLines(output, 3);
+    const oversized = "x".repeat(maxChars + 1);
+    input.write(
+      [
+        JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+        oversized,
+        JSON.stringify({ jsonrpc: "2.0", id: 2, method: "ping" })
+      ].join("\n") + "\n"
+    );
+    const lines = (await responsesPromise).map((line) => JSON.parse(line));
+    assert.equal(lines[0].id, 1);
+    assert.equal(lines[1].id, null);
+    assert.equal(lines[1].error.code, -32600);
+    assert.match(lines[1].error.message, /too large/);
+    assert.equal(lines[2].id, 2);
+    input.end();
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+
+  // Flooding more lines than the queue bound pauses input and resumes it after drain.
+  {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    let pauseCalls = 0;
+    let resumeCalls = 0;
+    const originalPause = input.pause.bind(input);
+    const originalResume = input.resume.bind(input);
+    input.pause = () => {
+      pauseCalls += 1;
+      return originalPause();
+    };
+    input.resume = () => {
+      resumeCalls += 1;
+      return originalResume();
+    };
+    startMcpServer({ env: SHARED_ENV, input, output });
+    const count = 100;
+    const responsesPromise = collectLines(output, count);
+    const payload = Array.from({ length: count }, (_, index) =>
+      JSON.stringify({ jsonrpc: "2.0", id: index + 1, method: "ping" })
+    ).join("\n");
+    input.write(`${payload}\n`);
+    const lines = (await responsesPromise).map((line) => JSON.parse(line));
+    assert.equal(lines.length, count);
+    assert.deepEqual(
+      lines.map((line) => line.id),
+      Array.from({ length: count }, (_, index) => index + 1)
+    );
+    assert.ok(pauseCalls >= 1, `expected input.pause() calls, got ${pauseCalls}`);
+    assert.ok(resumeCalls >= 1, `expected input.resume() calls, got ${resumeCalls}`);
+    input.end();
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+});
+
 test("real NREA release binary integration (skipped when target/release/nrea.exe is absent)", { skip: !fs.existsSync(REAL_BIN) }, async (t) => {
   const realEnv = { ...process.env, NREA_BIN: REAL_BIN, NREA_MCP_ROOT: FIXTURE_RELEASE };
 
@@ -1158,4 +1500,11 @@ test("protocol rejects id-bearing notifications, duplicate keys, BOM, and oversi
   const ping = await server.handleMessage({ jsonrpc: "2.0", id: 10, method: "ping" });
   assert.equal(ping.id, 10);
   assert.deepEqual(ping.result, {});
+
+  const protoArgs = await server.handleLine(
+    '{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"nrea_doctor","arguments":{"__proto__":{"extra":true}}}}'
+  );
+  assert.equal(protoArgs.id, 11);
+  assert.equal(protoArgs.error.code, -32602);
+  assert.match(protoArgs.error.message, /unknown argument/);
 });

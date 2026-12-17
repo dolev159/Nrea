@@ -15,7 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import readline from "node:readline";
+import { StringDecoder } from "node:string_decoder";
 import { JsonNumber, parseJsonStrict } from "../pq/nrea-pq.mjs";
 const MAX_MESSAGE_CHARS = 1024 * 1024;
 import { fileURLToPath } from "node:url";
@@ -242,7 +242,12 @@ function normalizeStrictJson(value) {
   if (value !== null && typeof value === "object") {
     const out = {};
     for (const [key, item] of Object.entries(value)) {
-      out[key] = normalizeStrictJson(item);
+      Object.defineProperty(out, key, {
+        value: normalizeStrictJson(item),
+        enumerable: true,
+        writable: true,
+        configurable: true
+      });
     }
     return out;
   }
@@ -1684,15 +1689,15 @@ export function startMcpServer(options = {}) {
   const server = createMcpServer(options);
   const input = options.input ?? process.stdin;
   const output = options.output ?? process.stdout;
-  const rl = readline.createInterface({
-    input,
-    crlfDelay: Infinity,
-    terminal: false
-  });
+  const decoder = new StringDecoder("utf8");
 
   let chain = Promise.resolve();
   let outputBroken = false;
   let queued = 0;
+  let pausedInput = false;
+  let buffer = "";
+  let discardingOversize = false;
+  let finished = false;
   const maxQueued = 64;
 
   const writeResponse = (response) => {
@@ -1710,13 +1715,10 @@ export function startMcpServer(options = {}) {
     }
   };
 
-  rl.on("line", (line) => {
-    if (typeof line === "string" && line.length > MAX_MESSAGE_CHARS) {
-      writeResponse(errorResponse(null, -32600, "Invalid Request: message too large"));
-      return;
-    }
-    if (queued >= maxQueued) {
+  const enqueue = (task) => {
+    if (queued >= maxQueued && !pausedInput && typeof input.pause === "function") {
       input.pause();
+      pausedInput = true;
     }
     queued += 1;
     chain = chain
@@ -1725,7 +1727,7 @@ export function startMcpServer(options = {}) {
           return;
         }
         try {
-          const response = await server.handleLine(line);
+          const response = await task();
           writeResponse(response);
         } catch {
           diagnostic("failed to handle protocol message");
@@ -1737,39 +1739,86 @@ export function startMcpServer(options = {}) {
       })
       .finally(() => {
         queued = Math.max(0, queued - 1);
-        if (queued < maxQueued && typeof input.resume === "function" && input.isPaused?.()) {
+        if (pausedInput && queued < maxQueued && typeof input.resume === "function") {
+          pausedInput = false;
           input.resume();
         }
       });
-  });
+  };
 
-  rl.on("close", () => {
-    // All 'line' events have already been queued on the chain; let them finish
-    // writing their responses before the process exits cleanly.
+  const enqueueLine = (line) => {
+    enqueue(() => {
+      if (typeof line === "string" && line.length > MAX_MESSAGE_CHARS) {
+        return errorResponse(null, -32600, "Invalid Request: message too large");
+      }
+      return server.handleLine(line);
+    });
+  };
+
+  const processSegment = (segment) => {
+    let line = segment;
+    if (line.endsWith("\r")) line = line.slice(0, -1);
+    enqueueLine(line);
+  };
+
+  const consumeText = (text) => {
+    if (!text) return;
+    let start = 0;
+    for (;;) {
+      const newline = text.indexOf("\n", start);
+      if (newline < 0) break;
+      const piece = text.slice(start, newline);
+      if (discardingOversize) {
+        discardingOversize = false;
+      } else if (buffer.length + piece.length > MAX_MESSAGE_CHARS) {
+        enqueue(() => errorResponse(null, -32600, "Invalid Request: message too large"));
+      } else {
+        processSegment(buffer + piece);
+      }
+      buffer = "";
+      start = newline + 1;
+    }
+    if (start >= text.length || discardingOversize) return;
+    const rest = text.slice(start);
+    if (buffer.length + rest.length > MAX_MESSAGE_CHARS) {
+      buffer = "";
+      discardingOversize = true;
+      enqueue(() => errorResponse(null, -32600, "Invalid Request: message too large"));
+      return;
+    }
+    buffer += rest;
+  };
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
     chain.finally(() => {
       process.exitCode = 0;
     });
-  });
+  };
 
-  input.on("error", () => {
-    // Broken stdin: stop reading and exit cleanly on EOF/error.
-    try {
-      rl.close();
-    } catch {
-      // Ignore.
+  input.on("data", (chunk) => {
+    consumeText(typeof chunk === "string" ? chunk : decoder.write(chunk));
+  });
+  input.on("end", () => {
+    consumeText(decoder.end());
+    if (!discardingOversize && buffer.length > 0) {
+      processSegment(buffer);
+      buffer = "";
     }
-    process.exitCode = 0;
+    finish();
+  });
+  input.on("close", finish);
+  input.on("error", () => {
+    // Broken stdin: stop reading and exit cleanly.
+    buffer = "";
+    finish();
   });
 
   output.on("error", (error) => {
     if (error?.code === "EPIPE") {
       outputBroken = true;
-      try {
-        rl.close();
-      } catch {
-        // Ignore.
-      }
-      process.exitCode = 0;
+      finish();
     } else {
       diagnostic("stdout error");
     }
