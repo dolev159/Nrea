@@ -34,7 +34,7 @@ def real_dir(path, label):
         info = path.lstat()
     except FileNotFoundError as exc:
         raise ValueError(f'missing {label}: {path.name}') from exc
-    if rm.is_reparse(info) or not stat.S_ISDIR(info.st_mode):
+    if rm.is_reparse(info) or stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
         raise ValueError(f'expected a real {label}: {path.name}')
     return path
 
@@ -100,7 +100,7 @@ def os_walk_no_links(directory):
         files = []
         for entry in entries:
             info = entry.lstat()
-            if rm.is_reparse(info):
+            if rm.is_reparse(info) or stat.S_ISLNK(info.st_mode):
                 raise ValueError(f'link or reparse point is not allowed: {entry.name}')
             if stat.S_ISDIR(info.st_mode):
                 dirs.append(entry)
