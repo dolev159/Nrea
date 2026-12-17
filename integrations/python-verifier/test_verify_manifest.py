@@ -149,6 +149,22 @@ class VerifierTests(unittest.TestCase):
         self.assertTrue(via_file["ok"])
         self.assertIs(via_file["signature_trusted"], True)
 
+    def test_readme_publisher_check(self):
+        readme = (HERE / "README.md").read_text(encoding="utf-8")
+        example = readme.split("## Programmatic use", 1)[1].split("```python\n", 1)[1].split("```", 1)[0]
+        for key, expected in [(self.public_key_hex, 0), (self.other_public_key_hex, 1), (None, 2)]:
+            with self.subTest(expected=expected):
+                args = [sys.executable, "-c", example, str(self.fixture)]
+                if key is not None:
+                    args.append(key)
+                result = subprocess.run(args, cwd=HERE, capture_output=True, text=True, timeout=20)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                if key is None:
+                    self.assertIn("PUBLIC_KEY", result.stderr)
+                elif expected:
+                    self.assertIn("signature_invalid", result.stderr)
+
     def test_canonical_manifest_bytes_match_written_manifest(self):
         manifest_bytes = (self.fixture / "nrea-manifest.json").read_bytes()
         parsed = json.loads(manifest_bytes.decode("utf-8"))

@@ -79,17 +79,24 @@ a valid signature is reported as `signature_ok: true` but
 
 ## Programmatic use
 
+Save this as `check_release.py` beside `verify_manifest.py`. Run
+`python check_release.py ./staged ./public.json` with a public key you obtained
+independently of the artifact. This example requires publisher authentication,
+not just a signature from the key embedded in the release.
+
 ```python
+import sys
 from verify_manifest import verify_artifact
 
-report = verify_artifact(
-    "dist/release",
-    public_key=os.environ.get("NREA_PUBLIC_KEY_HEX"),  # hex or path to JSON key file
-    require_signature=True,
-)
-if not report["ok"]:
+if len(sys.argv) != 3 or not sys.argv[2].strip():
+    print("usage: check_release.py ARTIFACT PUBLIC_KEY", file=sys.stderr)
+    raise SystemExit(2)
+
+report = verify_artifact(sys.argv[1], public_key=sys.argv[2], require_signature=True)
+if not report["ok"] or report["signature_trusted"] is not True:
     for issue in report["issues"]:
-        print(issue["kind"], issue["path"], issue["detail"])
+        print(issue["kind"], issue["path"], issue["detail"], file=sys.stderr)
+    raise SystemExit(1)
 ```
 
 Report fields mirror `nrea verify` / the JavaScript verifier: `ok`,
