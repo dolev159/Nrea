@@ -219,6 +219,7 @@ run_python_file() {
   run_step "$name" "$PYTHON_CMD" "$script" "$@"
 }
 
+run_python_file "python test: integrations/electron/test_verify_asar.py" "integrations/electron/test_verify_asar.py" 0
 run_python_file "release verifier: offline Bash checks" "scripts/test_verify_release.py" 0
 run_python_file "python test: scripts/test_run_ai_benchmark.py" "scripts/test_run_ai_benchmark.py" 0
 run_python_file "python test: scripts/test_summarize_ai_runs.py" "scripts/test_summarize_ai_runs.py" 1

@@ -361,6 +361,7 @@ try {
     # ------------------------------------------------------------------
     Add-Section 'Python test suites'
     $pythonSteps = @(
+        @{ Name = 'python test: integrations/electron/test_verify_asar.py'; Script = 'integrations/electron/test_verify_asar.py'; Args = @('integrations/electron/test_verify_asar.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_run_ai_benchmark.py'; Script = 'scripts/test_run_ai_benchmark.py'; Args = @('scripts/test_run_ai_benchmark.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_summarize_ai_runs.py'; Script = 'scripts/test_summarize_ai_runs.py'; Args = @('scripts/test_summarize_ai_runs.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_offline_eval.py'; Script = 'scripts/test_offline_eval.py'; Args = @('scripts/test_offline_eval.py'); Optional = $true },
