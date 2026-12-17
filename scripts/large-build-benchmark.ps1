@@ -378,10 +378,14 @@ $mapBytes = [int64][Math]::Floor([double]$totalBytes * 0.08)
 $pdbBytes = [int64][Math]::Floor([double]$totalBytes * 0.08)
 $miscBytes = $totalBytes - ($binaryBytes + $textBytes + $mapBytes + $pdbBytes)
 
-$binaryCount = [Math]::Max(64, [int][Math]::Round($TotalMB * 1.0))
-$textCount = [Math]::Max(720, [int][Math]::Round($TotalMB * 11.25))
-$mapCount = [Math]::Max(64, [int][Math]::Round($TotalMB * 1.0))
-$pdbCount = [Math]::Max(16, [int][Math]::Round($TotalMB * 0.25))
+# File counts scale with tree size up to the 4 GiB layout; larger trees keep that
+# file count and grow per-file sizes so the 16 MiB manifest reader bound remains
+# representative of large-file builds rather than unbounded file counts.
+$fileScaleMB = [Math]::Min($TotalMB, 4096)
+$binaryCount = [Math]::Max(64, [int][Math]::Round($fileScaleMB * 1.0))
+$textCount = [Math]::Max(720, [int][Math]::Round($fileScaleMB * 11.25))
+$mapCount = [Math]::Max(64, [int][Math]::Round($fileScaleMB * 1.0))
+$pdbCount = [Math]::Max(16, [int][Math]::Round($fileScaleMB * 0.25))
 
 $tempRoot = [System.IO.Path]::GetTempPath()
 $work = Join-Path $tempRoot ('nrea-large-build-' + [guid]::NewGuid().ToString('N'))
@@ -644,6 +648,7 @@ try {
             profile = 'standard'
             probe_timeout_secs = $ProbeTimeoutSecs
             policy = if ($PolicyPath) { 'custom' } else { 'standard' }
+            file_scale_mb = $fileScaleMB
         }
         environment = [ordered]@{
             os = [System.Environment]::OSVersion.VersionString
