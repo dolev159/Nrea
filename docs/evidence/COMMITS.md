@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-425 of 433 commits carry a `Coding-Agent:` trailer.
+428 of 436 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `e37ed33` | 2026-12-17 | feat(release): wire owner-key-gated signing and allowlisted asset uploads | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `deb5dcb` | 2026-12-17 | docs: refresh README card for cycle 65 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `396a892` | 2026-12-17 | docs: refresh evidence and cycle 65 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `83cee51` | 2026-12-17 | feat(unity): parse v108 image definitions and add revocation lists | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `be6274e` | 2026-12-17 | docs: refresh README card for cycle 64 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `32dfb9b` | 2026-12-17 | docs: refresh evidence and cycle 64 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
