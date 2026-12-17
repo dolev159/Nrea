@@ -1,0 +1,28 @@
+{
+  "measurement": "MEASURED",
+  "node": "v24.22.3",
+  "python": "Python 3.12.16",
+  "asar": "4.3.4",
+  "original": {
+    "blocks": 4,
+    "files": 3,
+    "header_sha256": "8966a38ff428d8cdb6a3a1c5441836c67fc61016dcb61a41d21bef8623d7b946",
+    "payload_bytes": 4194310,
+    "status": "pin_matched"
+  },
+  "payloadChange": {
+    "reason": "block_hash",
+    "status": "rejected"
+  },
+  "replacement": {
+    "blocks": 4,
+    "files": 3,
+    "header_sha256": "b7dea62c7f6d9bb8d87c9966b792e4263c63cd0f6e98fb7caf36e7dd9cbd71aa",
+    "payload_bytes": 4194310,
+    "status": "self_consistent"
+  },
+  "pinnedReplacement": {
+    "reason": "header_pin",
+    "status": "rejected"
+  }
+}

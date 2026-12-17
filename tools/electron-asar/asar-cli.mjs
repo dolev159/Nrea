@@ -20,10 +20,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolveAsarModule } from "../../integrations/electron/scan-asar.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_MODULE = path.join(HERE, "node_modules", "@electron", "asar", "lib", "asar.js");
 const DEFAULT_LIST_LIMIT = 20000;
 const DEFAULT_MAX_EXTRACT_BYTES = 256 * 1024 * 1024;
 
@@ -34,44 +32,8 @@ const USAGE = `Usage:
   node asar-cli.mjs version
 
 @electron/asar is resolved from tools/electron-asar/node_modules unless
-NREA_ASAR_MODULE points at a module file.
+NREA_ASAR_MODULE points at a trusted package directory or module file.
 `;
-
-function resolveModulePath() {
-  const override = (process.env.NREA_ASAR_MODULE || "").trim();
-  if (override) return path.resolve(override);
-  return DEFAULT_MODULE;
-}
-
-async function loadAsar() {
-  const modulePath = resolveModulePath();
-  if (!existsSync(modulePath)) {
-    throw new Error(
-      "@electron/asar not found; run: npm ci --prefix tools/electron-asar " +
-        "(or set NREA_ASAR_MODULE to @electron/asar lib/asar.js)"
-    );
-  }
-  const mod = await import(pathToFileURL(modulePath).href);
-  return { mod, modulePath };
-}
-
-function readAsarPackageInfo(modulePath) {
-  const candidates = [
-    path.resolve(path.dirname(modulePath), "..", "package.json"),
-    path.join(HERE, "node_modules", "@electron", "asar", "package.json")
-  ];
-  for (const candidate of candidates) {
-    try {
-      const pkg = JSON.parse(readFileSync(candidate, "utf8"));
-      if (pkg && pkg.name === "@electron/asar") {
-        return { version: String(pkg.version || "unknown"), license: String(pkg.license || "MIT") };
-      }
-    } catch {
-      // try next candidate
-    }
-  }
-  return { version: "unknown", license: "MIT" };
-}
 
 function normalizeEntry(raw) {
   return String(raw).replace(/\\/g, "/").replace(/^\/+/, "");
@@ -182,8 +144,7 @@ function cmdExtract(asar, opts) {
   return 0;
 }
 
-function cmdVersion(modulePath) {
-  const info = readAsarPackageInfo(modulePath);
+function cmdVersion(info) {
   process.stdout.write(`@electron/asar ${info.version} (${info.license})\n`);
   return 0;
 }
@@ -205,7 +166,8 @@ async function main() {
     return 2;
   }
   try {
-    const { mod: asar, modulePath } = await loadAsar();
+    const resolved = await resolveAsarModule();
+    const asar = resolved.mod;
     switch (opts.command) {
       case "pack":
         return await cmdPack(asar, opts.positionals);
@@ -214,7 +176,7 @@ async function main() {
       case "extract":
         return cmdExtract(asar, opts);
       case "version":
-        return cmdVersion(modulePath);
+        return cmdVersion(resolved);
       default:
         process.stderr.write(`asar-cli: unknown command "${opts.command}"\n\n${USAGE}`);
         return 2;

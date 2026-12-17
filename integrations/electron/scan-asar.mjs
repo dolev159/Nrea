@@ -204,21 +204,22 @@ function sha256File(filePath) {
 }
 
 function readAsarPackageInfo(modulePath) {
-  const candidates = [
-    path.resolve(path.dirname(modulePath), "..", "package.json"),
-    path.resolve(HERE, "../../tools/electron-asar/node_modules/@electron/asar/package.json")
-  ];
+  const directory = path.dirname(modulePath);
+  const candidates = [path.join(directory, "package.json")];
+  if (path.basename(directory) === "lib") {
+    candidates.push(path.resolve(directory, "..", "package.json"));
+  }
   for (const candidate of candidates) {
     try {
       const pkg = JSON.parse(readFileSync(candidate, "utf8"));
       if (pkg && pkg.name === "@electron/asar") {
-        return { version: String(pkg.version || "unknown"), license: String(pkg.license || "MIT") };
+        return { version: String(pkg.version || "unknown"), license: String(pkg.license || "unknown") };
       }
     } catch {
       // try next candidate
     }
   }
-  return { version: "unknown", license: "MIT" };
+  return { version: "unknown", license: "unknown" };
 }
 
 export async function resolveAsarModule(optionPath) {

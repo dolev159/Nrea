@@ -69,3 +69,23 @@ node integrations/electron/scan-fuses.mjs fixtures/electron-demo --json benchmar
 ```
 
 The adapters are experimental and optional; see `docs/electron-auditing.md`.
+
+## Run Node tests outside the checkout (development)
+
+For read-only checkouts, use the locked tool dependency in a temporary directory. The fixture,
+ASAR wrapper and scan adapter use the same resolver. `NREA_ASAR_MODULE` accepts the trusted
+package directory or its `lib/asar.js`. This setting loads executable JavaScript: never point it
+at a release under inspection. A missing override fails instead of falling back. A module with no
+matching package metadata reports `unknown` rather than borrowing another installation's version.
+
+```sh
+tools_dir=$(mktemp -d)
+cp tools/electron-asar/package*.json "$tools_dir/"
+npm ci --prefix "$tools_dir" --ignore-scripts --no-audit --no-fund
+export NREA_ASAR_MODULE="$tools_dir/node_modules/@electron/asar"
+node tools/electron-asar/asar-cli.mjs version
+node --test fixtures/electron-demo/test-fixture.mjs integrations/electron/scan-asar.test.mjs
+```
+
+With no override, Node still looks under `tools/electron-asar`. The PowerShell build and e2e
+scripts retain their local dependency-install step; this recipe covers direct Node commands.
