@@ -12,13 +12,19 @@ SemVer once 1.0 ships.
 - Integrate AgentRun desktop path-replay evidence (#36) and extend signed offline installation to
   Windows x64 and Intel macOS (#38); run desktop signed-install tests in CI and skip duplicate
   macOS smoke pushes for `nexus/*` branches.
-- Add built-in `nrea scan` auditing of bounded Unreal `.pak` index path/metadata entries
-  (`NREA-PAK-001..007,009`; layouts 8A/8B/9/10/11) with SHA-1 index/FDI checks and fixture tests;
-  content extraction and IoStore metadata remain in the standalone Node adapter.
+- Add built-in `nrea scan` auditing of Unreal `.pak` path/metadata/content entries
+  (`NREA-PAK-001..010`; layouts 8A/8B/9/10/11) with SHA-1 index/FDI checks and magic-gated
+  dispatch, plus IoStore `.utoc` metadata auditing (`NREA-IOSTORE-001..003`), experimental Unity
+  Addressables scanner (synthetic fixture only) and synthetic detection precision/recall benchmark.
 - Integrate AgentRun verification additions: native checkout proposal (#40), Rust Wasm V8/Wasmtime replay (#41), Unity build-receipt cross-checks (#43), actionable config diagnostics (#44), fixed archive inventory corpus (#45), Java runtime replay (#47), and Android D8 metadata replay (#48).
 - Add `nrea benchmark --timeout-secs` (default 30, range 1-3600) for long-running smoke commands;
   fix the large-build benchmark generator to emit valid bounded WASM custom-section modules so
   scans remain complete with the built-in WASM metadata audit, and refresh 64 MiB raw evidence.
+
+### Fixed
+- Security review round 55 remediation: Addressables mixed URL/path/secret redaction, IoStore
+  magic-gated core dispatch, Node Unreal v10/v11 declared-count/PHI validation, core PHI
+  reconciliation/container-limit enforcement, documentation alignment and additional tests.
 
 ## [0.9.0] — 2026-12-17 (released)
 

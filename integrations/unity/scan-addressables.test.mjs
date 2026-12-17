@@ -894,6 +894,38 @@ test("summary helpers and defaults are bounded", () => {
   assert.equal(countAtOrAbove(findings, "info"), 5);
 });
 
+test("mixed URL/path config values and path lists are fully redacted", async (t) => {
+  const dir = makeTemp(t);
+  const user = "alice";
+  const home = ["C:", "Users", user].join("\\");
+  const build = ["C:", "build"].join("\\");
+  const token = ["SYNTHETIC", "SECRET", "1234567890"].join("_");
+  writeFixtureFile(dir, "aa/catalog.json", MINIMAL_CATALOG);
+  writeFixtureFile(
+    dir,
+    "aa/settings.json",
+    JSON.stringify({
+      m_BuildSettings: {
+        m_RemoteLoadPath: `https://cdn.example.invalid/aa ${home}\\secret-project`,
+        m_RemoteCatalogLoadPath: `https://cdn.example.invalid/cat api_key=${token}`,
+        m_LocalBuildPath: `${build};${home}\\second-project`
+      }
+    })
+  );
+  const report = await scanRelease(dir);
+  const text = JSON.stringify(report);
+  for (const forbidden of [user, token, build, home, `Users\\${user}`]) {
+    assert.ok(!text.includes(forbidden), `report leaked ${forbidden}`);
+  }
+  assert.ok(text.includes("[redacted"));
+  assertNoAbsolutePaths(report, [user]);
+  const fileUriPath = ["file:", "", "C:", "Users", user, "proj"].join("/");
+  const fileUri = redactLocalPath(`${fileUriPath}?token=${token}`);
+  assert.ok(!fileUri.includes(user) && !fileUri.includes("SYNTHETIC"));
+  const extended = redactLocalPath(["\\\\?\\", home, "secret-project"].join("\\"));
+  assert.ok(!extended.includes(user));
+});
+
 test("temporary test directories were removed", () => {
   assert.ok(TEMP_DIRS.length > 0);
   for (const dir of TEMP_DIRS) {

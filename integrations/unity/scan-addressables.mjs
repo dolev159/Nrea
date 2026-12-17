@@ -651,9 +651,21 @@ export function localPathKind(raw) {
 }
 
 export function redactLocalPath(raw, maxLength = DEFAULT_LIMITS.maxDisplayLength) {
-  const value = String(raw).trim();
+  let value = String(raw).trim();
   if (value.length === 0) return "[redacted-local-path]";
   if (findDirectSecretPatterns(value).length > 0) return "[redacted-secret-like]";
+  if (value.includes(";")) {
+    return sanitizeText(
+      value
+        .split(";")
+        .map((part) => (part.trim() ? redactLocalPath(part, maxLength) : part))
+        .join(";"),
+      maxLength
+    );
+  }
+  if (/^file:\/\//i.test(value)) value = value.split(/[?#]/)[0];
+  value = value.split(/[?#]/)[0];
+  value = value.replace(/^\\\\\?\\/, "").replace(/^\/\/\?\/?/, "");
 
   if (/^file:\/\//i.test(value)) {
     const inner = value.replace(/^file:\/\//i, "").replace(/^\/+/, "");
@@ -801,17 +813,34 @@ export function sanitizeUrl(raw, maxLength = DEFAULT_LIMITS.maxDisplayLength) {
 
 function sanitizeConfigValue(raw, maxLength) {
   const value = String(raw);
-  const urls = extractUrls(value);
-  if (urls.length > 0) {
-    let display = value;
-    for (const url of urls) {
-      display = display.split(url).join(sanitizeUrl(url, maxLength).url);
-    }
-    return sanitizeText(display, maxLength);
-  }
-  if (localPathKind(value)) return redactLocalPath(value, maxLength);
   if (findDirectSecretPatterns(value).length > 0) return "[redacted-secret-like]";
-  return sanitizeText(value, maxLength);
+  if (
+    /\b(?:api[_-]?key|client[_-]?secret|secret|password|passwd|access[_-]?token|auth[_-]?token|refresh[_-]?token|private[_-]?key|credential|credentials|connection[_-]?string)\b\s*[:=]\s*\S{8,}/i.test(
+      value
+    )
+  ) {
+    return "[redacted-secret-like]";
+  }
+  TEXT_SECRET_ASSIGNMENT_RE.lastIndex = 0;
+  if (TEXT_SECRET_ASSIGNMENT_RE.test(value)) return "[redacted-secret-like]";
+  const urls = extractUrls(value);
+  let display = value;
+  const placeholders = [];
+  for (let index = 0; index < urls.length; index += 1) {
+    const token = `\u0000URL${index}\u0000`;
+    display = display.split(urls[index]).join(token);
+    placeholders.push(sanitizeUrl(urls[index], maxLength).url);
+  }
+  const pathPattern =
+    /(?:file:\/\/[^\s;,'"<>]+|\\\\\?\\[A-Za-z]:[\\/][^\s;,'"<>]*|\\\\[^\\/\s]+\\[^\s;,'"<>]*|[A-Za-z]:[\\/][^\s;,'"<>]*|\/(?:home|Users|root|tmp|var|etc|opt|mnt|Volumes|private|srv|builds|workspace|github|jenkins)\/[^\s;,'"<>]*)/g;
+  display = display.replace(pathPattern, (match) => redactLocalPath(match, maxLength));
+  TEXT_SECRET_ASSIGNMENT_RE.lastIndex = 0;
+  if (TEXT_SECRET_ASSIGNMENT_RE.test(display)) return "[redacted-secret-like]";
+  for (let index = 0; index < placeholders.length; index += 1) {
+    display = display.split(`\u0000URL${index}\u0000`).join(placeholders[index]);
+  }
+  if (urls.length === 0 && localPathKind(display)) return redactLocalPath(display, maxLength);
+  return sanitizeText(display, maxLength);
 }
 
 function isPathConfigKey(key) {
