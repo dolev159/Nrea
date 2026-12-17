@@ -1,9 +1,14 @@
 # Commits made with the coding agent
 
-147 of 152 commits carry a `Coding-Agent:` trailer.
+152 of 157 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `816484b` | 2026-12-17 | merge: record macOS arm64 CI runtime smoke evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6a6c2a9` | 2026-12-17 | docs: record macOS arm64 CI runtime smoke evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3307e4c` | 2026-12-17 | merge: add macOS release smoke job | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `18fba21` | 2026-12-17 | ci: add macOS release smoke job | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `96d3c5c` | 2026-12-17 | docs: refresh evidence after cycle 40 CI portability fix | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `0e91143` | 2026-12-17 | merge: fix Linux portability of canonical manifest path test | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7427fde` | 2026-12-17 | fix: make canonical path alias test portable on Linux | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `73ba08f` | 2026-12-17 | merge: protection R&D cycle 40 (canonical manifest paths, test precision, security round 38 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
