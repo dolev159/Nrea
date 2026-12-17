@@ -14,7 +14,28 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Stable fixture bytes](https://github.com/dolev159/Nrea/pull/3) | Checkout reproducibility, shell and hook modes, replay instructions |
 | [Release metadata](https://github.com/dolev159/Nrea/pull/4) | Bash release verifier, Python checks, pinned Linux digest option and offline regression tests |
 | [Offline coverage](https://github.com/dolev159/Nrea/pull/5) | AI Shield release inventory, byte matching, input validation, tests and methodology |
-| `agentrun/assistance-record` | Disclosure, private proof worksheet and recording guidance |
+| [Assistance record](https://github.com/dolev159/Nrea/pull/6) | Disclosure, private proof worksheet and recording guidance |
+| [Manifest invariants](https://github.com/dolev159/Nrea/pull/7) | Manifest digest/path invariants in verify and attest with regression tests |
+| [SDK manifest counts](https://github.com/dolev159/Nrea/pull/8) | SDK interoperability and Unicode manifest inventory checks |
+| [Inline map audit](https://github.com/dolev159/Nrea/pull/9) | Inline source-map disclosure counts and esbuild replay |
+| [Wheel record](https://github.com/dolev159/Nrea/pull/10) | Python wheel RECORD integrity and archive pin verification |
+| [Rust ABI](https://github.com/dolev159/Nrea/pull/11) | Real Rust shared-library exports and Linux ABI compatibility replay |
+| [Reconstruction outcomes](https://github.com/dolev159/Nrea/pull/12) | Partial and inconclusive AI Shield reconstruction outcome reporting |
+| [WASM metadata](https://github.com/dolev159/Nrea/pull/13) | WebAssembly diagnostic metadata scan and AssemblyScript replay |
+| [Mach-O toolchain](https://github.com/dolev159/Nrea/pull/14) | Extensionless Mach-O app executable discovery and Clang staging checks |
+| [Go verifier](https://github.com/dolev159/Nrea/pull/15) | Go manifest verifier for signed NREA staging directories |
+| [AAB manifest](https://github.com/dolev159/Nrea/pull/16) | AAB base manifest audit and AAPT2 protobuf replay |
+| [Go build replay](https://github.com/dolev159/Nrea/pull/17) | Go build metadata gate and path exposure across compiler targets |
+| [ASAR integrity](https://github.com/dolev159/Nrea/pull/18) | Electron ASAR content and block integrity against a build pin |
+| [Hermes release](https://github.com/dolev159/Nrea/pull/19) | Hermes release directory gate and real compiler replay |
+| [npm pack gate](https://github.com/dolev159/Nrea/pull/20) | npm tarball content verification against a release policy |
+| [SARIF artifact URIs](https://github.com/dolev159/Nrea/pull/21) | SARIF artifact URI encoding and duplicate evidence removal |
+| [ELF link policy](https://github.com/dolev159/Nrea/pull/22) | Linux linker indicator verification on real x86-64 and Arm64 builds |
+| [External ASAR fixture](https://github.com/dolev159/Nrea/pull/23) | Shared ASAR resolver in the Electron fixture, wrapper and adapter |
+| [Submission cutoff](https://github.com/dolev159/Nrea/pull/24) | Corrected Buildathon cutoff and private proof checklist |
+| [JAR signer policy](https://github.com/dolev159/Nrea/pull/25) | Per-entry JAR payload verification against a pinned release certificate |
+| [Web SRI build](https://github.com/dolev159/Nrea/pull/26) | Local script and stylesheet integrity stamping and verification after bundling |
+| [Windows export contract](https://github.com/dolev159/Nrea/pull/27) | Windows DLL export contracts checked against real x86, x64 and ARM64 builds |
 
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs
 and `git log --format='%h %(trailers:key=Coding-Agent,valueonly)'` on that revision. The trailer

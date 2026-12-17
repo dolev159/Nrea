@@ -682,3 +682,8 @@
   link check 456/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 174/0; secret scan clean.
 - Evidence refreshed 10:05 UTC (155 sessions, 43,226,127 in / 10,149,083 out).
+
+## 2026-12-17 11:30 UTC - AgentRun integration batch
+- Merged AgentRun PRs #2-#27 in order via GitHub merge commits after review; resolved README/CHANGELOG/STATUS/SUBMISSION/support-matrix conflicts keeping both sides; all non-macOS checks green, macos-smoke queued in a GitHub runner backlog (documented in merge bodies).
+- Fixed Windows portability of integrations/python/test_verify_wheel.py backslash path test; local verify-all PASS (48 steps: 47 pass, 1 skip); schema 174/0; docs links 527/58/0; secret scan clean.
+- Prepared release v0.9.0 bump (version, CHANGELOG, installer/verifier defaults, AI disclosure table, docs).

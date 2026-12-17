@@ -15,7 +15,7 @@ FAKE_CLI = b'''#!/bin/sh
 set -eu
 echo "$1" >> "$STUB/calls"
 case "$1" in
-    --version) echo "nrea ${STUB_VERSION:-0.8.0}" ;;
+    --version) echo "nrea ${STUB_VERSION:-0.9.0}" ;;
     doctor) cp "$STUB/doctor.json" "$3" ;;
     scan) cp "$STUB/scan.json" "$4" ;;
     *) exit 1 ;;
@@ -26,7 +26,7 @@ set -eu
 while [ "$1" != -o ]; do url=$1; shift; done
 case "$url" in
     https://api.github.com/repos/dolev159/Nrea/releases/*) name=release.json ;;
-    https://github.com/dolev159/Nrea/releases/download/v0.8.0/*) name=${url##*/} ;;
+    https://github.com/dolev159/Nrea/releases/download/v0.9.0/*) name=${url##*/} ;;
     *) exit 1 ;;
 esac
 echo "$name" >> "$STUB/downloads"
@@ -45,11 +45,11 @@ class ReleaseChecks(unittest.TestCase):
         self.root = Path(workspace.name)
         self.calls = self.root / 'calls'
         self.downloads = self.root / 'downloads'
-        self.metadata = {'tag_name': 'v0.8.0', 'draft': False, 'assets': []}
+        self.metadata = {'tag_name': 'v0.9.0', 'draft': False, 'assets': []}
         for name, data in [(LINUX, FAKE_CLI), (WINDOWS, b'win'), (MACOS, b'mac')]:
             self.add_asset(name, data)
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
-        tool = {'name': 'nrea', 'version': '0.8.0'}
+        tool = {'name': 'nrea', 'version': '0.9.0'}
         (self.root / 'doctor.json').write_text(json.dumps({'tool': tool}))
         self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}]}
         for name, content in [('curl', FAKE_CURL), ('uname', '#!/bin/sh\nif [ "$1" = -s ]; then echo Linux; else echo x86_64; fi\n')]:

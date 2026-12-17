@@ -3,7 +3,19 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [Unreleased] — development branch
+## [0.9.0] — 2026-12-17 (released)
+
+### Added — integrated protection and verification batch
+- Integrated AgentRun PRs #2–#27 (OpenAI Codex / GPT-6.3 Astra, separate from Fireworks Nexus):
+  release metadata verification, offline AI Shield inventory controls, manifest invariants,
+  SDK interoperability checks, inline source-map audit and esbuild replay, Python wheel RECORD
+  verification, Rust ABI replay, partial/inconclusive AI Shield outcomes, WASM metadata scan,
+  extensionless Mach-O app executable discovery, Go manifest verifier and build metadata gate,
+  AAB manifest/AAPT2 replay, Electron ASAR integrity pin, Hermes release gate, npm pack gate,
+  SARIF artifact URI encoding, ELF linker policy replay, JAR signer policy, Web SRI build helper,
+  Windows DLL export contracts, checkout reproducibility/executable modes, and submission/private
+  proof documentation updates.
+- Fixed Windows portability of the Python wheel backslash-path test.
 
 ### Release verification and exposure evidence
 - Restore executable modes on the existing Linux native-audit fixtures. Binary contents are unchanged.

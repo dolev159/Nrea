@@ -63,9 +63,9 @@ analysts can recover from first-party synthetic fixtures. See the [README](../RE
 ### How do I install NREA?
 
 Prebuilt x86_64 binaries are published for Windows, Linux, and macOS. The current verified release is
-`v0.8.0`; Windows and Linux (WSL2 Ubuntu 24.04) workflows are verified. macOS arm64 source builds pass
+`v0.9.0`; Windows and Linux (WSL2 Ubuntu 24.04) workflows are verified. macOS arm64 source builds pass
 the full `cargo test --workspace` suite and CLI smoke in CI, and the release workflow now cross-builds
-and architecture-asserts the x86_64 artifact; the published v0.8.0 macOS x86_64 binary has not been
+and architecture-asserts the x86_64 artifact; the published v0.9.0 macOS x86_64 binary has not been
 executed on an Intel Mac and its historical Mach-O architecture was not re-inspected offline. Prebuilt
 `arm64`/`aarch64` assets are not published; build from source instead. See [installing NREA](installation.md),
 [release verification](release-verification.md), and the [support matrix](support-matrix.md).

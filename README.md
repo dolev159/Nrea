@@ -48,10 +48,10 @@ You might have removed your source repository from the download. But what about 
 
 ## ⚡ Quick start
 
-**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.8.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
+**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.9.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md).
 
 > [!NOTE]
-> Release v0.8.0 includes executable hardening (`nrea harden`), Java/JAR, Electron/ASAR + fuses, Tauri v2, Unreal `.pak` + IoStore, Unity AssetBundles (UnityFS) + IL2CPP metadata, Godot PCK, Android APK + DEX (with Kotlin metadata marker advisory), iOS IPA, Python, Web Shield (with SRI/crossorigin/CSP/large-bundle advisories), native PE/ELF/Mach-O + exports auditing, `nrea plan`, chunked AES-256-GCM asset encryption with keyring/rotation, signed asset metadata, app-side JS/Java/Python/.NET verifiers, Unity IL2CPP verification, the expanded server-isolation demo, statistical AI Shield reporting, offline/tool-assisted evaluation mode, CLI shell completions, large-build benchmark, Java/WASM/.NET/JS reconstruction benchmarks and the honest limitations described below.
+> Release v0.9.0 includes executable hardening (`nrea harden`), Java/JAR, Electron/ASAR + fuses, Tauri v2, Unreal `.pak` + IoStore, Unity AssetBundles (UnityFS) + IL2CPP metadata, Godot PCK, Android APK + DEX (with Kotlin metadata marker advisory), iOS IPA, Python, Web Shield (with SRI/crossorigin/CSP/large-bundle advisories), native PE/ELF/Mach-O + exports auditing, `nrea plan`, chunked AES-256-GCM asset encryption with keyring/rotation, signed asset metadata, app-side JS/Java/Python/.NET verifiers, Unity IL2CPP verification, the expanded server-isolation demo, statistical AI Shield reporting, offline/tool-assisted evaluation mode, CLI shell completions, large-build benchmark, Java/WASM/.NET/JS reconstruction benchmarks and the honest limitations described below.
 
 Or build the development version with stable Rust and Cargo:
 
@@ -77,7 +77,7 @@ nrea ai scan ./protected --json ai-exposure.json
 
 The `protect` command writes a new staged copy; it **does not edit** `./release`. Start with `--dry-run` and check the proposed actions before applying. To authenticate the release, generate signing keys and use `--sign-key` / `--public-key` as documented in the [full workflow](docs/release-candidate.md) and [provenance guide](docs/provenance.md).
 
-**Development builds only (not v0.8.0):** For incremental CI adoption, save a reviewed scan of a known-good build outside the release directory. Use that same trusted scan report for both comparisons:
+**Incremental CI adoption (included in v0.9.0):**, save a reviewed scan of a known-good build outside the release directory. Use that same trusted scan report for both comparisons:
 
 ```bash
 nrea scan ./known-good --json baseline.json
@@ -87,7 +87,7 @@ nrea ai scan ./release --baseline baseline.json --json ai-current.json
 
 Suppressing a finding does not remove its cause. Run a full scan before shipping.
 
-**Development configuration:** Project defaults (`profile`, `policy`, `fail_on`) can be stored in an optional `nrea.config.json` (auto-discovered in the current directory) or passed with global `--config <path>`; explicit CLI flags always override config values. Auto-discovered config/policy files are trusted project input — in CI pass explicit flags, a trusted `--config` path, or `--no-config` alone to disable auto-discovery (`--config` and `--no-config` cannot be combined), and protect those files as base-branch files. See the [CLI reference](docs/cli-reference.md) for fields, precedence and fail-closed validation.
+**Optional project configuration:** Project defaults (`profile`, `policy`, `fail_on`) can be stored in an optional `nrea.config.json` (auto-discovered in the current directory) or passed with global `--config <path>`; explicit CLI flags always override config values. Auto-discovered config/policy files are trusted project input — in CI pass explicit flags, a trusted `--config` path, or `--no-config` alone to disable auto-discovery (`--config` and `--no-config` cannot be combined), and protect those files as base-branch files. See the [CLI reference](docs/cli-reference.md) for fields, precedence and fail-closed validation.
 
 **Want to harden executable code as well?** `nrea harden` transforms actual runtime files in a new staged copy using optional, explicitly installed tools (missing tools fail with a clear error):
 
@@ -261,7 +261,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | Unity IL2CPP metadata | **Experimental** - bounded `global-metadata.dat` auditing verified on synthetic versions 27/29/31 and fail-closed on a real Unity 6000.6.11f1 IL2CPP Release build (metadata version 108 unsupported; no real metadata parsed; layout backup/PDB findings); no disassembly or decryption |
 | Tauri v2 | **Experimental** - config/capabilities/frontend audit verified on synthetic insecure/hardened fixtures; no real Tauri build or updater-signature verification |
 | Asset protection | **Supported** — asset inventory/classification, private archiving, signed asset distribution metadata |
-| macOS | **Supported (arm64 source build: full cargo tests + CLI smoke; x86_64 cross-build architecture asserted)**; published v0.8.0 x86_64 binary not runtime-verified on Intel |
+| macOS | **Supported (arm64 source build: full cargo tests + CLI smoke; x86_64 cross-build architecture asserted)**; published v0.9.0 x86_64 binary not runtime-verified on Intel |
 | Kotlin, Swift and other platforms | **Planned / not yet verified** |
 
 [Read the full, test-linked support matrix](docs/support-matrix.md).
