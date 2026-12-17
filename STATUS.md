@@ -1,5 +1,7 @@
 # NREA status — 2026-12-16 (UTC)
 
+Later development snapshot: [engineering status and platform limits](ENGINEERING-STATUS.md). The release history below is not a pass for a new candidate.
+
 ## v0.8.0 released & verified (cycles 11-12)
 - **v0.8.0 published & verified live**: tag commit `31ec4b2` (cycles 11-12 merge `918e40e`), CI
   49888217361 and secret-scan 49888217179 green; release workflow 49888689753 succeeded;

@@ -30,6 +30,8 @@ model route. The [private proof worksheet](nexus-dashboard-note.md) gives a spec
 | LLM reconstruction-resistance benchmark (first-party synthetic fixtures only) | `scripts/run-ai-benchmark.py` | Fireworks Nexus Auto (`nexus-fireworks/auto`); observed `deepseek-v4p1-flash-1214-ultrafast`, one task `glm-5p3-flash`; separate runs and costs in [benchmark results](benchmark-results.md) |
 | Setup and project scaffolding (repo, docs, `tools/evidence.py`) | Claude Code | Anthropic Claude, not routed through Nexus |
 
+**Additional non-Nexus work:** OpenAI Codex via AgentRun prepared the `agentrun/release-evidence` fixture permission fix, benchmark data and comparisons, validation and documentation. These contributions are identified by their own commit trailers. They are not OpenCode sessions, Nexus usage, model benchmark responses or human participant results.
+
 Track: Indie. Model option: Nexus Auto (open and closed weights).
 
 ## How to check it

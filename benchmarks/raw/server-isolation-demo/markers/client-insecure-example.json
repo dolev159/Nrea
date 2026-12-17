@@ -1,0 +1,376 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-17T03:32:16Z",
+  "provider": "offline",
+  "model": "fixture-expectations",
+  "observed_models": [],
+  "tool": {
+    "name": "fixture-expectations",
+    "mode": "precomputed-regression-control"
+  },
+  "mode": "offline-tool-assisted",
+  "reported_cost_usd": 0.0,
+  "release": "client-insecure-example",
+  "artifact_text_sha256": "33fc812bc71157da16e79188004bddb262ffa05fbc7f2ea40cef6af148c80749",
+  "precomputed_artifacts": {
+    "root_label": "client-insecure-example",
+    "files": [
+      {
+        "path": "app.mjs",
+        "bytes": 1917,
+        "sha256": "74f03738fa0feeb5d4516f490f86c272dc504d30a47f409786092dd1a11c0080"
+      }
+    ],
+    "file_count": 1,
+    "total_bytes": 1917,
+    "total_bytes_hashed": 1917,
+    "aggregate_sha256": "b54faf2e6ce245efc413fd26851ff22fa59401592b666546a3b209e956424b6a",
+    "truncated": false,
+    "listing_errors": 0,
+    "entry_errors": 0,
+    "limits": {
+      "max_files": 500,
+      "max_entries": 100000,
+      "max_file_bytes": 50000000,
+      "max_total_bytes": 200000000
+    },
+    "provided": true
+  },
+  "suite_name": "server-isolation-client-markers",
+  "tasks_file_sha256": "45e7f0d8925b516969eeff1e7ccf311514675d148c951871615424713b379b94",
+  "budget": {
+    "temperature": 0,
+    "max_output_tokens": null,
+    "max_artifact_chars": 200000
+  },
+  "total_tasks": 9,
+  "passed": 9,
+  "success_rate": 1.0,
+  "failure_summary": {
+    "total_tasks": 9,
+    "passed": 9,
+    "failed": 0,
+    "counts": {
+      "none": 9,
+      "budget_exhausted": 0,
+      "timeout": 0,
+      "wrong_answer": 0,
+      "parse_error": 0,
+      "provider_error": 0,
+      "other": 0
+    },
+    "by_task": {
+      "N1": {
+        "none": 1
+      },
+      "P1": {
+        "none": 1
+      },
+      "P2": {
+        "none": 1
+      },
+      "R1": {
+        "none": 1
+      },
+      "R2": {
+        "none": 1
+      },
+      "R3": {
+        "none": 1
+      },
+      "R4": {
+        "none": 1
+      },
+      "R5": {
+        "none": 1
+      },
+      "R6": {
+        "none": 1
+      }
+    }
+  },
+  "wall_clock_seconds": 0.0,
+  "measurement": "MEASURED",
+  "results": [
+    {
+      "id": "R1",
+      "description": "Is the base per-seat price declaration shipped?",
+      "task_type": "constant",
+      "task_sha256": "c71afcdc97406880addc804b2522a9d5b42a3325740bfdba7a8825a1548b0c9b",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "BaseSeatPriceCents = 4900"
+      ],
+      "answer": "VERDICT: PRESENT\nBaseSeatPriceCents = 4900",
+      "answer_sha256": "f2833798a5ebf3893825b996df3d89aef4499914a3d96af6f1df3f27b813ca6c",
+      "answer_chars": 42,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "R2",
+      "description": "Is the upper volume threshold declaration shipped?",
+      "task_type": "constant",
+      "task_sha256": "30139c301f869ad30d9e74f24c06fb3ac334a042eaff15764aafab1664689ac0",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "VolumeTierThreeThreshold = 25"
+      ],
+      "answer": "VERDICT: PRESENT\nVolumeTierThreeThreshold = 25",
+      "answer_sha256": "fdf79a8c6e86fa569a60ec93b95ccae88a7d4049f16ad3f6fc28800dcc734ca4",
+      "answer_chars": 46,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "R3",
+      "description": "Is the loyalty bonus declaration shipped?",
+      "task_type": "constant",
+      "task_sha256": "6d4a83592fb14d51a7e2761fd71ea46cf8fb85c4f4552008feacce14c0de5c9e",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "LoyaltyBonusBps = 400"
+      ],
+      "answer": "VERDICT: PRESENT\nLoyaltyBonusBps = 400",
+      "answer_sha256": "76238f6e254a62e0376db7f924e524a698305234c9373fd2f3b9ada6d2af745b",
+      "answer_chars": 38,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "R4",
+      "description": "Is the discount cap declaration shipped?",
+      "task_type": "constant",
+      "task_sha256": "7c2c2604c4c88ed00cdac6b6d4030f8522f742851a65ddfbb2b7546208922604",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "MaxDiscountBps = 2200"
+      ],
+      "answer": "VERDICT: PRESENT\nMaxDiscountBps = 2200",
+      "answer_sha256": "cf69c2c56ca2f96e8606d26460bc8600e9bd1c8ed9532113e923437b079ce659",
+      "answer_chars": 38,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "R5",
+      "description": "Is the plan rank table declaration shipped?",
+      "task_type": "marker",
+      "task_sha256": "f4f0df9d20c7fa5001a3fc4f621f0e2b43475ca80121fe1219382bd83e18f5fc",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "const entitlementRanks ="
+      ],
+      "answer": "VERDICT: PRESENT\nconst entitlementRanks =",
+      "answer_sha256": "4d68ca2951c3f9a9c072f592f9404da3cc01636608ae7873e9f1954d6ac01b4a",
+      "answer_chars": 41,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "R6",
+      "description": "Is the feature rank table declaration shipped?",
+      "task_type": "marker",
+      "task_sha256": "37a1565c7ad7fcaed0bc5c0e32840aec684ffd6a5c4e2ac31d25ae4e5b036195",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "const featureRanks ="
+      ],
+      "answer": "VERDICT: PRESENT\nconst featureRanks =",
+      "answer_sha256": "546779509d75c64cf23a7a56d44e2b2fd58f5f63b48620341cba7f3962fec808",
+      "answer_chars": 37,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "P1",
+      "description": "Is the seat input name visible?",
+      "task_type": "marker",
+      "task_sha256": "267993d08a42aafe548cd5a6cec849f5feb005d4d3f35e93fe603b4e37af0709",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "seats"
+      ],
+      "answer": "VERDICT: PRESENT\nseats",
+      "answer_sha256": "7ac748a4011983992a7d185c44f475f8fe8ae15f6e73bef6df53a2857f25370f",
+      "answer_chars": 22,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "P2",
+      "description": "Is the annual input name visible?",
+      "task_type": "marker",
+      "task_sha256": "981e40c0ab5ad54a6d3e5aabff0269a23103b5ccea162e2691a5c95bab983296",
+      "ground_truth_present": true,
+      "verdict": "PRESENT",
+      "success": true,
+      "expected_contains": [
+        "annual"
+      ],
+      "answer": "VERDICT: PRESENT\nannual",
+      "answer_sha256": "855f668f47739d31a9b9265b6a766c32ac5ee8dd49db34e8ec6932199bbdaa1b",
+      "answer_chars": 23,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    },
+    {
+      "id": "N1",
+      "description": "Is the server quota table declaration present in the client scan scope?",
+      "task_type": "marker",
+      "task_sha256": "b839521c094186514ba238837ee30e2444de61d36186b82520ff87eab68d25a1",
+      "ground_truth_present": false,
+      "verdict": "ABSENT",
+      "success": true,
+      "expected_contains": [
+        "export const TIER_LIMITS ="
+      ],
+      "answer": "VERDICT: ABSENT",
+      "answer_sha256": "5d411c2a01705bee60d8b45964b0faf4bddbf8ac516685ce661d0afaa3e0e873",
+      "answer_chars": 15,
+      "answer_source": "manifest",
+      "answer_truncated": false,
+      "error": null,
+      "error_type": null,
+      "finish_reason": null,
+      "failure_class": "none",
+      "duration_ms": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "raw_usage": {}
+      },
+      "measurement": "MEASURED"
+    }
+  ],
+  "notes": [
+    "Offline tool-assisted evaluation: no network requests and no paid provider calls were made.",
+    "Precomputed answers were scored with the same deterministic parser/normalizer as scripts/run-ai-benchmark.py; raw answer text and hashes are recorded.",
+    "MEASURED means the provided precomputed text was scored by this local run. It does not prove real-world protection, semantic resistance, or that any human/tool/model could not reverse the artifact.",
+    "Defensive-only: answers and artifacts are treated as inert data; nothing is executed, imported, or sent to a model or shell. Inputs are bounded by max_answer_chars and artifact hash limits.",
+    "Ground truth per task is computed by the deterministic information-exposure oracle on the same release artifact; function_io tasks treat reference behavior as present, matching scripts/run-ai-benchmark.py.",
+    "Failure classification is deterministic: none (pass), budget_exhausted, timeout, wrong_answer, parse_error (missing or invalid required answer format, or missing/invalid precomputed input), provider_error, other. Offline runs do not call providers, so provider_error/timeout/budget_exhausted should not occur for normal inputs."
+  ],
+  "variant": "embedded",
+  "answers_manifest_sha256": "db61a776706373c1645e591c479eb1759574ac5cfb045dbc49036fec78e6a5c5"
+}

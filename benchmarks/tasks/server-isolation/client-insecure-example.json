@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "variant": "embedded",
+  "tool": {"name": "fixture-expectations", "mode": "precomputed-regression-control"},
+  "answers": {
+    "R1": "VERDICT: PRESENT\nBaseSeatPriceCents = 4900",
+    "R2": "VERDICT: PRESENT\nVolumeTierThreeThreshold = 25",
+    "R3": "VERDICT: PRESENT\nLoyaltyBonusBps = 400",
+    "R4": "VERDICT: PRESENT\nMaxDiscountBps = 2200",
+    "R5": "VERDICT: PRESENT\nconst entitlementRanks =",
+    "R6": "VERDICT: PRESENT\nconst featureRanks =",
+    "P1": "VERDICT: PRESENT\nseats",
+    "P2": "VERDICT: PRESENT\nannual",
+    "N1": "VERDICT: ABSENT"
+  }
+}

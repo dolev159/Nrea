@@ -17,6 +17,8 @@ if any executed step failed. Temporary logs are created under `$env:TEMP` (Power
 
 Run from the repository root.
 
+For the Linux fixture suite, use an x86-64 Linux checkout with executable bits preserved, a full JDK (including `javap`), Node and Python with `jsonschema`. Run `npm ci --prefix tools/electron-asar --ignore-scripts` for the ASAR tests. Check `bash fixtures/native-audit-demo/self-test.sh` before the full harness. A missing tool or skipped step is not release evidence. See the [offline fixture comparisons](../EVIDENCE-INDEX.md).
+
 Windows PowerShell:
 
 ```powershell

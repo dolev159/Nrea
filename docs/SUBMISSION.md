@@ -409,7 +409,7 @@ and [`docs/benchmark-results.md`](benchmark-results.md) for the full, test-linke
 | Track | **Indie** |
 | Coding agent | **OpenCode 1.19.6** |
 | Model option | **Nexus Auto** (`nexus-fireworks/auto`, open and closed weights), routed by Nexus CLI 0.12.8 |
-| AI assistance disclosure | [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md) (includes non-Nexus Claude Code setup/scaffolding note) |
+| AI assistance disclosure | [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md) (includes Claude Code setup and separate AgentRun / OpenAI Codex contributions) |
 | Repository | https://github.com/dolev159/Nrea (public, MIT, default branch `main`) |
 | Release | https://github.com/dolev159/Nrea/releases/tag/v0.8.0 (verified live; three binaries + `.sha256`) |
 | Builder/contributor info | Complete in the HackerSquad form with every contributor; repository owner account `dolev159` (owner action, NOT DONE) |
