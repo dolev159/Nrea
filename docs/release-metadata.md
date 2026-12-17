@@ -10,8 +10,9 @@ signed today.
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json).
 - **Optional gate in the signed offline installer only.** `scripts/install_signed.py --metadata <file>`
-  now verifies this metadata (with `--publisher-key` and optional `--metadata-now`) before
-  activation; tests cover valid/tampered/expired/wrong-tag metadata. `.github/workflows/release.yml`,
+  now verifies this metadata (with `--publisher-key`, optional `--metadata-now` and optional
+  `--revocation-list <nrea-revocation-list-v1.json>`) before activation; tests cover
+  valid/tampered/expired/wrong-tag metadata and revoked key IDs/tags. `.github/workflows/release.yml`,
   `verify-release.sh`, `verify-release.ps1` and the default installers do not consume this
   metadata yet. Published releases must not be described as signed with it.
 - **No owner key is provisioned or committed.** `keygen` exists only to create synthetic test

@@ -24,6 +24,8 @@ SCHEMA = 'nrea-release-metadata-v1'
 REPO = 'dolev159/Nrea'
 DOMAIN = b'nrea-release-metadata-v1\n'
 MAX_METADATA = release.MAX_JSON
+REVOCATION_SCHEMA = 'nrea-revocation-list-v1'
+MAX_REVOCATION = 1024 * 1024
 MAX_ASSET = release.MAX_BINARY
 MAX_ASSETS = 64
 MAX_KEY_FILE = 16 * 1024
@@ -391,7 +393,41 @@ def compare_assets(expected, actual):
             raise ValueError(f'asset sha256 mismatch: {name}')
 
 
-def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None):
+def load_revocation_list(path):
+    data = load_json_object(path, MAX_REVOCATION, 'revocation list')
+    if not isinstance(data, dict):
+        raise ValueError('revocation list must be a JSON object')
+    allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
+    unknown = set(data) - allowed
+    if unknown:
+        raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if data.get('schema') != REVOCATION_SCHEMA:
+        raise ValueError('unsupported revocation list schema')
+    key_ids = data.get('revoked_key_ids', [])
+    tags = data.get('revoked_tags', [])
+    if not isinstance(key_ids, list) or not isinstance(tags, list):
+        raise ValueError('revocation list entries must be arrays')
+    if len(key_ids) > 10000 or len(tags) > 10000:
+        raise ValueError('revocation list exceeds entry limit')
+    checked_ids = set()
+    for value in key_ids:
+        if not isinstance(value, str) or len(value) != 16 or any(c not in '0123456789abcdef' for c in value):
+            raise ValueError('invalid revoked key_id')
+        if value in checked_ids:
+            raise ValueError('duplicate revoked key_id')
+        checked_ids.add(value)
+    checked_tags = set()
+    for value in tags:
+        if not isinstance(value, str):
+            raise ValueError('invalid revoked tag')
+        release.stable_version(value)
+        if value in checked_tags:
+            raise ValueError('duplicate revoked tag')
+        checked_tags.add(value)
+    return {'revoked_key_ids': checked_ids, 'revoked_tags': checked_tags}
+
+
+def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None):
     data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
     public_key, fingerprint = load_public_key(public_key_path)
     if data['key_id'] != fingerprint:
@@ -414,13 +450,20 @@ def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, m
         if release.stable_version(data['tag']) < release.stable_version(min_tag):
             raise ValueError('release below trusted minimum version')
     _verify_signature(public_key, data)
+    if revocation_list is not None:
+        revoked = load_revocation_list(revocation_list)
+        if data['key_id'] in revoked['revoked_key_ids']:
+            raise ValueError('metadata signing key_id is revoked')
+        if data['tag'] in revoked['revoked_tags']:
+            raise ValueError('release tag is revoked')
     compare_assets(data['assets'], scan_assets(assets_dir))
     return data
 
 
-def verify_report(data, now=None, min_tag=None):
+def verify_report(data, now=None, min_tag=None, revocation_checked=False):
     report = {
         'valid': True,
+        'revocation_checked': bool(revocation_checked),
         'schema': data['schema'],
         'repo': data['repo'],
         'tag': data['tag'],
@@ -486,13 +529,13 @@ def run_sign(args):
 
 def run_verify(args):
     try:
-        data = verify_metadata_file(args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag)
+        data = verify_metadata_file(args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag, args.revocation_list)
     except (ValueError, OSError, RecursionError) as exc:
         if args.json:
             print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
             return 1
         raise
-    report = verify_report(data, args.now, args.min_tag)
+    report = verify_report(data, args.now, args.min_tag, revocation_checked=args.revocation_list is not None)
     if args.json:
         print(json.dumps(report, sort_keys=True))
     else:
@@ -588,6 +631,7 @@ def build_parser():
     verify.add_argument('--public-key', required=True, type=Path)
     verify.add_argument('--now')
     verify.add_argument('--min-tag')
+    verify.add_argument('--revocation-list', type=Path)
     verify.add_argument('--json', action='store_true')
 
     keygen = commands.add_parser('keygen', help='generate a synthetic Ed25519 test key pair', allow_abbrev=False)

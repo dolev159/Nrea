@@ -1,5 +1,6 @@
 """Exercise desktop installation with signed, inert files. Linux models desktop host selection."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import platform
@@ -307,6 +308,15 @@ class DesktopCases:
         tampered_path.write_bytes(release_metadata.serialize_metadata(tampered))
         with self.assertRaisesRegex(ValueError, 'signature mismatch'):
             self.install(metadata=tampered_path)
+        self.assertFalse(self.binary.exists())
+        # Revoked tag in a revocation list is rejected.
+        revocation_path = self.root / 'revocations.json'
+        revocation_path.write_text(json.dumps({
+            'schema': release_metadata.REVOCATION_SCHEMA,
+            'revoked_tags': ['v0.9.0'],
+        }), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'tag is revoked'):
+            self.install(metadata=metadata_path, revocation_list=revocation_path)
         self.assertFalse(self.binary.exists())
         self.assertTrue(assets)
 

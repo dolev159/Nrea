@@ -578,5 +578,47 @@ class ReleaseMetadataTests(unittest.TestCase):
                 self.assertFalse(validator.is_valid(bad(change)), label)
 
 
+class RevocationListTests(ReleaseMetadataTests):
+    def write_list(self, data, name='revocations.json'):
+        path = self.root / name
+        path.write_text(json.dumps(data, sort_keys=True), encoding='utf-8')
+        return path
+
+    def test_revoked_key_id_and_tag_fail_closed(self):
+        self.sign()
+        by_key = self.write_list({'schema': rm.REVOCATION_SCHEMA, 'revoked_key_ids': [self.key_id]})
+        with self.assertRaisesRegex(ValueError, 'key_id is revoked'):
+            rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW, None, by_key)
+        by_tag = self.write_list({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['v0.9.0']})
+        with self.assertRaisesRegex(ValueError, 'tag is revoked'):
+            rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW, None, by_tag)
+        clean = self.write_list({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['v1.0.0']})
+        data = rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW, None, clean)
+        self.assertEqual(data['tag'], 'v0.9.0')
+
+    def test_malformed_or_unknown_revocation_list_fails_closed(self):
+        self.sign()
+        for bad in [
+            {'schema': 'wrong'},
+            {'schema': rm.REVOCATION_SCHEMA, 'extra': []},
+            {'schema': rm.REVOCATION_SCHEMA, 'revoked_key_ids': ['XYZ']},
+            {'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['0.9.0']},
+            {'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['v0.9.0', 'v0.9.0']},
+            {'schema': rm.REVOCATION_SCHEMA, 'revoked_key_ids': 'not-array'},
+        ]:
+            path = self.write_list(bad)
+            with self.assertRaises(ValueError):
+                rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW, None, path)
+
+    def test_cli_revocation_list(self):
+        self.sign()
+        revoked = self.write_list({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['v0.9.0']})
+        result = run_cli('verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
+                         '--public-key', self.keys['public_pem'], '--now', NOW,
+                         '--revocation-list', revoked, '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+
+
 if __name__ == '__main__':
     unittest.main()
