@@ -2,11 +2,13 @@
 import contextlib
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare_release_assets as prep
@@ -222,6 +224,72 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('already exists', stderr)
         self.assertEqual(self.out.read_text(encoding='ascii'), 'existing')
+
+
+@unittest.skipUnless(sys.platform == 'linux', 'Linux fixture host with simulated desktop selection')
+class ReleaseHandoffTests(unittest.TestCase):
+    def prepare(self, tag):
+        from cryptography.hazmat.primitives import serialization
+        import release_checks as release
+        from test_install_signed import HEADER
+        from test_signed_desktop import MACHO, PE
+
+        root = self.root / tag
+        binaries = {release.LINUX: HEADER, release.MACOS: MACHO, release.WINDOWS: PE}
+        payloads = {name: header + tag.encode('ascii') for name, header in binaries.items()}
+        assets = root / 'assets'
+        prep.collect(write_dist(root, payloads, newline='\r\n'), assets)
+        metadata = root / 'metadata.json'
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(signer.sign_release(assets, tag, metadata, self.signing_env))
+        key = serialization.load_pem_private_key(self.signing_env[signer.PRIVATE_ENV].encode(), password=None)
+        signature = root / 'release.sig'
+        signature.write_bytes(key.sign(release.publisher_statement(assets, tag)))
+        return dict(assets=assets, tag=tag, minimum='v0.9.0', public_key=self.public,
+                    signature=signature, metadata=metadata)
+
+    def test_signed_workflow_to_installer_and_recovery(self):
+        import install_signed as installer
+        import release_checks as release
+
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        private, public = keypair()
+        self.signing_env = {signer.PRIVATE_ENV: private, signer.PUBLIC_ENV: public}
+        self.public = self.root / 'independent public.pem'
+        self.public.write_text(public, encoding='ascii')
+        original = self.prepare('v0.9.0')
+        revoked = self.prepare('v0.9.1')
+        upgrade = self.prepare('v0.10.0')
+        revocations = self.root / 'revocations.json'
+        revocations.write_text(json.dumps({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': [revoked['tag']]}))
+        for bundle in (original, revoked, upgrade):
+            bundle['revocation_list'] = revocations
+        for system, arch, asset, name in [('Linux', 'x86_64', release.LINUX, 'nrea'),
+                                          ('Darwin', 'x86_64', release.MACOS, 'nrea'),
+                                          ('Windows', 'AMD64', release.WINDOWS, 'nrea.exe')]:
+            with self.subTest(system=system), contextlib.ExitStack() as stack:
+                stack.enter_context(mock.patch.object(installer.platform, 'system', return_value=system))
+                stack.enter_context(mock.patch.object(installer.platform, 'machine', return_value=arch))
+                stack.enter_context(mock.patch.object(installer, 'check_windows_acl'))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                output = self.root / system
+                output.mkdir(mode=0o700)
+                binary = output / name
+                installer.install(output=output, **original)
+                before = {path.name: path.read_bytes() for path in output.iterdir()}
+                self.assertEqual(before[name], (original['assets'] / asset).read_bytes())
+                with self.assertRaisesRegex(ValueError, 'tag is revoked'):
+                    installer.install(output=output, **revoked)
+                self.assertEqual({path.name: path.read_bytes() for path in output.iterdir()}, before)
+                installer.install(output=output, **upgrade)
+                self.assertEqual(binary.read_bytes(), (upgrade['assets'] / asset).read_bytes())
+                self.assertEqual(installer.rollback(output), original['tag'])
+                self.assertEqual(binary.read_bytes(), before[name])
+                self.assertEqual(installer.load_state(output)[0], upgrade['tag'])
+                with self.assertRaisesRegex(ValueError, 'rollback below'):
+                    installer.install(output=output, **original)
 
 
 class ReleaseWorkflowPolicyTests(unittest.TestCase):

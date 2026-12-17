@@ -29,6 +29,20 @@ repository, so published releases remain unsigned until the owner configures the
 - No publisher private key exists in the repository, and no key may ever be committed. Published
   releases must not be described as signed until the owner completes the steps below.
 
+## Offline handoff replay (development)
+
+MEASURED: `python scripts/test_release_workflow.py ReleaseHandoffTests -v` passed on Linux
+with the pinned signing dependencies. The test prepares inert binaries and CRLF checksum
+sidecars, signs metadata with a disposable test key, and separately signs the binary
+statement required by `install_signed.py`. The real workflow does **not** generate that
+second signature. No production keys, release downloads or binary execution are involved.
+
+The same revocation list applies throughout: install an approved set, refuse a revoked update
+without changing the destination, accept a newer set, restore the previous binary and check
+that the higher accepted version still blocks downgrade. Host selection is simulated for Linux,
+macOS and Windows. This exercises header and installer logic, not native execution, Windows
+ACLs, download marks, quarantine or OS code signing.
+
 ## Owner steps (one-time, outside the repository)
 
 1. Generate an Ed25519 release metadata keypair **offline** (for example with
