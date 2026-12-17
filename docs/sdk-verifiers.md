@@ -106,7 +106,9 @@ bytes and fails signature verification. Missing/invalid fields, duplicate JSON
 keys, duplicate manifest entries and malformed JSON are rejected as
 `manifest_invalid`; entry `sha256` values must be 64 hex characters per the
 manifest schema (JavaScript requires lowercase; .NET, Java and Python accept
-either case and canonicalize using the original string).
+either case and canonicalize using the original string). All four SDKs reject
+ASCII C0/DEL and Unicode C1 control characters (U+0080-U+009F) in paths,
+matching Rust `validate_rel`.
 
 The .NET verifier parses with `System.Text.Json` plus a strict validation pass
 (rejecting duplicate object keys, missing/wrong-type fields, non-integer or
@@ -265,7 +267,7 @@ OpenJDK/Temurin 21.0.10 (`javac 21.0.10`); Python 3.12.10; `cryptography`
 throwaway and created in a temporary directory, then removed. Raw sanitized
 evidence is in `benchmarks/raw/sdk-verifiers/` (`summary.json`, `summary.txt`,
 per-suite logs, including `dotnet-selftest.log`); `summary.json` records
-`generated_utc` (`2026-12-17T05:34:06Z`), overall `PASS` (including the R10-2 .NET bounds/symlink
+`generated_utc` (`2026-12-17T06:04:07Z`), overall `PASS` (including the R10-2 .NET bounds/symlink
 self-test updates, R11-1 locked/unexpected-file regression, R12-1 unreadable-subdirectory
 fail-closed regression, R14-5 path-redaction test and cycle-39 count/total strictness).
 

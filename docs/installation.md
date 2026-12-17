@@ -22,10 +22,13 @@ Download URL pattern:
 https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>
 ```
 
-The current release tag is `v0.8.0`. Windows and Linux (WSL2 Ubuntu 24.04) are verified. The macOS
-asset is published, but macOS workflows are experimental and have not been verified on macOS.
-Prebuilt `arm64`/`aarch64` assets are not published; the install scripts reject unsupported
-platforms with a clear error. On an unsupported architecture, build from source instead.
+The current release tag is `v0.8.0`. Windows and Linux (WSL2 Ubuntu 24.04) are verified. macOS
+arm64 source builds pass the full `cargo test --workspace` suite and CLI smoke in CI, and the
+release workflow cross-builds and architecture-asserts the x86_64 artifact; the published v0.8.0
+macOS x86_64 binary has not been executed on an Intel Mac and its historical Mach-O architecture was
+not re-inspected offline (`docs/macos-verification.md`). Prebuilt `arm64`/`aarch64` assets are not
+published; the install scripts reject unsupported platforms with a clear error. On an unsupported
+architecture, build from source instead.
 
 ## Windows
 
@@ -259,4 +262,4 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 | `nrea scan` exits with code `1` | Policy findings met the gate (`fail_on`). This is expected for exposed releases; inspect the JSON report. Exit code `2` means a usage or I/O error. |
 | `nrea doctor` or reports show optional tools as `MISSING` / `UNKNOWN` / `SKIPPED` | Optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) are not installed. This is not an error and NREA works without them; missing tools are never reported as clean. |
 | `node` missing when benchmarking the JavaScript fixture | Node.js is only needed to execute the fixture's `app.js` as a benchmark command. NREA itself does not require Node.js. |
-| macOS binary untested / will not launch | macOS support is experimental and not verified on macOS. Build from source and report issues, or use Linux/Windows x86_64. |
+| macOS x86_64 binary / arm64 host | The published v0.8.0 asset is x86_64 (not runtime-verified on an Intel Mac); arm64 prebuilt assets are not published. macOS arm64 source builds pass CI tests/smoke, so build from source on arm64, or use Linux/Windows x86_64. |

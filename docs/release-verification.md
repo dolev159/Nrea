@@ -93,7 +93,7 @@ Smoke details measured for v0.8.0:
 
 ## Limitations
 
-- Only the Windows binary is executed on Windows; the bash script executes the Linux binary only on a Linux host (including WSL) and skips it on Git Bash/MINGW. The macOS binary is not executed anywhere in these scripts and its runtime is **not verified** here - only its checksum and transport are checked.
+- Only the Windows binary is executed on Windows; the bash script executes the Linux binary only on a Linux host (including WSL) and skips it on Git Bash/MINGW. The macOS binary is not executed by these scripts; only its checksum and transport are checked here. Separately, CI `macos-smoke` verifies macOS arm64 full tests + CLI smoke and asserts the x86_64 cross-build architecture (`docs/macos-verification.md`); the published v0.8.0 macOS x86_64 Mach-O architecture was not re-inspected offline and has not been executed on an Intel Mac.
 - Smoke tests run on a minimal synthetic fixture (`fixtures/generic-release`) and check CLI startup, doctor JSON and scan JSON; they are not a full functional test suite.
 - SHA-256 checksums verify integrity and transport of the downloaded bytes; they do **not** prove publisher identity. The `.sha256` files are uploaded to the same GitHub release by the release workflow, so trust relies on GitHub release access control and the workflow run history. There is no GPG or minisign signing of assets yet.
 - `gh`-based metadata requires an authenticated or working `gh` CLI; the PowerShell script falls back to the unauthenticated GitHub REST API, which is rate-limited.

@@ -124,6 +124,10 @@
 - Post-release cycle 41 development branch: CI `macos-smoke` job added; run `49986917131` passed
   on macOS 26.7.3 arm64 (release build, doctor, scan, keygen/protect/signed verify); macOS evidence
   doc and support-matrix/roadmap/release-candidate status updated.
+- Post-release cycle 42 development branch: macOS CI runs full `cargo test --workspace` (canonical
+  `TMPDIR`) and x86_64 cross-build architecture assertion; run `49988798017` passed; release
+  workflow cross-builds/asserts x86_64; SDK verifiers reject C1 control characters; security review
+  round 39 fixes (R39-1..R39-3; docs index round 39).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

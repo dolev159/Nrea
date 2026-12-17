@@ -63,9 +63,11 @@ analysts can recover from first-party synthetic fixtures. See the [README](../RE
 ### How do I install NREA?
 
 Prebuilt x86_64 binaries are published for Windows, Linux, and macOS. The current verified release is
-`v0.8.0`; Windows and Linux (WSL2 Ubuntu 24.04) workflows are verified, while the macOS asset is
-published but macOS workflows are experimental and not runtime-verified. Prebuilt `arm64`/`aarch64`
-assets are not published; build from source instead. See [installing NREA](installation.md),
+`v0.8.0`; Windows and Linux (WSL2 Ubuntu 24.04) workflows are verified. macOS arm64 source builds pass
+the full `cargo test --workspace` suite and CLI smoke in CI, and the release workflow now cross-builds
+and architecture-asserts the x86_64 artifact; the published v0.8.0 macOS x86_64 binary has not been
+executed on an Intel Mac and its historical Mach-O architecture was not re-inspected offline. Prebuilt
+`arm64`/`aarch64` assets are not published; build from source instead. See [installing NREA](installation.md),
 [release verification](release-verification.md), and the [support matrix](support-matrix.md).
 
 Installers verify the release SHA-256 before installing and do not edit `PATH` automatically:
@@ -91,7 +93,9 @@ the CLI. Build with `cargo build --release -p nrea-cli`. See
 Use `scripts/verify-release.ps1` on Windows or `scripts/verify-release.sh` on Linux/macOS/WSL. The
 scripts check release metadata, the expected six assets, downloaded sizes, `.sha256` format, SHA-256
 integrity, and run smoke checks where the host can execute the matching binary. The macOS binary is
-not executed by these scripts; checksums verify integrity and transport, not publisher identity. See
+not executed by these scripts; checksums verify integrity and transport, not publisher identity.
+See `docs/macos-verification.md` for the CI arm64 full-test/smoke evidence and x86_64 cross-build
+architecture assertion. See
 [release verification](release-verification.md).
 
 ### Does NREA need external tools or runtimes?
@@ -263,7 +267,7 @@ explicitly out of scope or not implemented. See the [support matrix](support-mat
   Unity IL2CPP build hardening verified on Unity 6000.6.11f1; asset metadata/encryption at rest;
   protection planner; server-isolation reference demo; regression suite. See the
   [support matrix](support-matrix.md) and [release candidate record](release-candidate.md).
-- **Experimental:** macOS workflows; Electron/ASAR and fuse auditing; Tauri v2; Android APK/DEX;
+- **Experimental:** Electron/ASAR and fuse auditing; Tauri v2; Android APK/DEX;
   iOS IPA; Python releases; Web Shield bundles; Unreal Engine `.pak`/IoStore; Unity AssetBundle
   (UnityFS); Unity IL2CPP metadata auditing; Secure Architecture analyzer; secure architecture
   advisory. See the [support matrix](support-matrix.md) and the adapter documents linked from the
@@ -355,7 +359,7 @@ NREA, and extremely large files are not content-scanned. See [architecture](arch
 
 - No absolute client-side protection; obfuscation and minification are cost-raising measures, not
   secrecy. See [README](../README.md) and [benchmark results](benchmark-results.md).
-- Human software-understanding success is **NOT MEASURED**; macOS runtime is not verified; Unity GUI
+- Human software-understanding success is **NOT MEASURED**; published macOS x86_64 binary runtime is not measured (macOS arm64 CI tests/smoke and x86_64 cross-build architecture are measured); Unity GUI
   was not clicked interactively; external tools other than gitleaks were not installed; cross-model
   generalization and 65,536-token runs are **NOT MEASURED**. See
   [benchmark results](benchmark-results.md), [human benchmark](human-benchmark.md), and
