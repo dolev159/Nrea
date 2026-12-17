@@ -196,6 +196,7 @@ test("invalid manifest canonical fields are rejected", { skip: !hasNrea }, () =>
     { name: "negative-total-bytes", mutate: (m) => { m.total_bytes = -1; } },
     { name: "mismatched-file-count", mutate: (m) => { m.file_count += 1; } },
     { name: "mismatched-total-bytes", mutate: (m) => { m.total_bytes += 1; } },
+    { name: "c1-control-path", mutate: (m) => { m.files[0].path = "app\u0085.txt"; } },
     { name: "uppercase-sha256", mutate: (m) => { m.files[0].sha256 = m.files[0].sha256.toUpperCase(); } }
   ];
   for (const c of cases) {

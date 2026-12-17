@@ -1,6 +1,6 @@
 {
     "schema_version":  "1.0",
-    "generated_utc":  "2026-12-17T05:34:06Z",
+    "generated_utc":  "2026-12-17T06:04:07Z",
     "overall":  "PASS",
     "platform":  "Microsoft Windows NT 10.0.19045.0",
     "toolchains":  {
@@ -19,7 +19,7 @@
                        "exit_code":  0,
                        "passed":  18,
                        "failed":  0,
-                       "duration_seconds":  3.46,
+                       "duration_seconds":  3.78,
                        "log_file":  "javascript.log"
                    },
                    {
@@ -28,7 +28,7 @@
                        "exit_code":  0,
                        "passed":  6,
                        "failed":  0,
-                       "duration_seconds":  3.19,
+                       "duration_seconds":  5.12,
                        "log_file":  "dotnet.log"
                    },
                    {
@@ -37,7 +37,7 @@
                        "exit_code":  0,
                        "passed":  22,
                        "failed":  0,
-                       "duration_seconds":  17.33,
+                       "duration_seconds":  20.33,
                        "log_file":  "dotnet-selftest.log"
                    },
                    {
@@ -46,7 +46,7 @@
                        "exit_code":  0,
                        "passed":  20,
                        "failed":  0,
-                       "duration_seconds":  5.09,
+                       "duration_seconds":  5.15,
                        "log_file":  "java.log"
                    },
                    {

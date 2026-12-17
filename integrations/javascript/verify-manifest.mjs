@@ -367,7 +367,7 @@ function isSafeManifestPath(p) {
   if (p.startsWith("/")) return false;
   for (let i = 0; i < p.length; i += 1) {
     const code = p.charCodeAt(i);
-    if (code < 0x20 || code === 0x7f) return false;
+    if (code < 0x20 || (code >= 0x7f && code <= 0x9f)) return false;
   }
   const parts = p.split("/");
   if (parts.some((seg) => seg === "" || seg === "." || seg === "..")) return false;

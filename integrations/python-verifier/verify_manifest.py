@@ -175,7 +175,7 @@ def is_safe_manifest_path(p) -> bool:
         return False
     if p.startswith("/"):
         return False
-    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in p):
+    if any(ord(ch) < 0x20 or 0x7F <= ord(ch) <= 0x9F for ch in p):
         return False
     for seg in p.split("/"):
         if not seg or seg in (".", ".."):

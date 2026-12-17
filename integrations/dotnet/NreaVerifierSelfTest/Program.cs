@@ -393,7 +393,8 @@ namespace NreaVerifierSelfTest
                 ("missing-schema-version", node => node.Remove("schema_version")),
                 ("unsupported-algorithm", node => node["algorithm"] = "sha1"),
                 ("invalid-entry-sha256", node => node["files"]!.AsArray()[0]!.AsObject()["sha256"] = "not-hex"),
-                ("invalid-entry-size", node => node["files"]!.AsArray()[0]!.AsObject()["size"] = "abc")
+                ("invalid-entry-size", node => node["files"]!.AsArray()[0]!.AsObject()["size"] = "abc"),
+                ("c1-control-path", node => node["files"]!.AsArray()[0]!.AsObject()["path"] = "app\u0085.txt")
             };
             foreach (var mutation in mutations)
             {
