@@ -75,4 +75,4 @@ powershell -ExecutionPolicy Bypass -File scripts/large-build-benchmark.ps1 `
 
 Synthetic placeholders only, not a real application; wall-clock values include process startup and
 PowerShell overhead and vary with host load; memory is a 5 ms sampled peak on a separate child run;
-only 3 runs per operation. 1 GiB through 10 GiB are NOT MEASURED in this document.
+only 3 runs per operation. The 1 GiB run is recorded separately in [large-build-1024mb.md](large-build-1024mb.md); 2 GiB through 10 GiB are NOT MEASURED.

@@ -194,15 +194,21 @@ and [dashboard](../benchmarks/results/regression-benchmarks-dashboard.html).
 
 Deterministic synthetic release-tree benchmarks (single Windows machine, 3 sequential runs each,
 `nrea 0.9.0` release binary): **64 MiB / 873 files** scan median 3,386.562 ms, protect 6,616.767 ms,
-verify 132.915 ms, sampled peak memory 12,116 / 13,576 / 7,912 KiB; **128 MiB / 1,737 files** (clean commit `f59661a`) scan
+verify 132.915 ms, sampled peak memory 12,116 / 13,576 / 7,912 KiB; **128 MiB / 1,737 files** (clean `f59661a`) scan
 2,757.748 ms, protect 5,322.896 ms, verify 132.470 ms, peak 12,596 / 15,820 / 7,700 KiB; **256 MiB /
-3,465 files** (clean commit `8428137`) scan 12,860.086 ms (326 findings), protect 26,199.649 ms
-(326 -> 0, 3,140 files), verify 786.259 ms (3,140/3,140), peak 14,964 / 18,852 / 10,868 KiB.
-Synthetic placeholders only, noisy single-machine wall-clock, memory sampled every 5 ms; 512 MiB
-through 10 GiB **NOT MEASURED**. Evidence: [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/),
+3,465 files** (clean `8428137`) scan 12,860.086 ms (326 findings), protect 26,199.649 ms (326 -> 0,
+3,140 files), verify 786.259 ms, peak 14,964 / 18,852 / 10,868 KiB; **512 MiB / 6,921 files** (clean
+`1eaf7c8`) scan 10,862.296 ms (646 findings), protect 21,353.343 ms (646 -> 0, 6,276 files), verify
+609.802 ms, peak 19,960 / 25,908 / 14,628 KiB; **1 GiB / 13,833 files** (clean `f581059`) scan
+22,345.987 ms (1,286 findings), protect 42,673.346 ms (1,286 -> 0, 12,548 files), verify 1,334.353 ms,
+peak 28,036 / 38,592 / 27,452 KiB. Synthetic placeholders only, noisy single-machine wall-clock,
+memory sampled every 5 ms; 2 GiB through 10 GiB **NOT MEASURED**. Evidence:
+[`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/),
 [`benchmarks/raw/large-build-128mb/`](../benchmarks/raw/large-build-128mb/),
-[`benchmarks/raw/large-build-256mb/`](../benchmarks/raw/large-build-256mb/), [large-build benchmark](large-build-benchmark.md)
-and [256 MiB benchmark](large-build-256mb.md).
+[`benchmarks/raw/large-build-256mb/`](../benchmarks/raw/large-build-256mb/),
+[`benchmarks/raw/large-build-512mb/`](../benchmarks/raw/large-build-512mb/),
+[`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/large-build-1024mb/), [large-build benchmark](large-build-benchmark.md),
+[256 MiB](large-build-256mb.md), [512 MiB](large-build-512mb.md) and [1 GiB](large-build-1024mb.md).
 `python/protected` is functionally **NOT MEASURED** because `nrea protect` removed 7 files including
 `app.py`, leaving no runnable entry point; scan findings dropped 9 → 0 and verify was OK. See
 [regression benchmarks](regression-benchmarks.md#measured-results--2026-12-16-utc).

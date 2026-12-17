@@ -477,7 +477,7 @@ evidence before being marked done; paid model runs require owner approval.
 | 1 | No equivalent-condition BLA run | Execute §6 protocol on small + medium JS, .NET, WASM, and hygiene fixtures; pin versions; commit raw JSON, summaries, CIs, cost; label Track 1/Track 2 | `benchmarks/raw/bla-comparison/`, protocol doc, summarized results; explicit "inconclusive" allowed |
 | 2 | Real builds for adapters | Build real Unity Addressables export; real Godot export; real Unreal packaged project; Electron app with ASAR/fuses; iOS Xcode archive; Android Gradle/aapt2/bundletool APK/AAB; real Tauri build; validate adapters against them | Per-adapter docs + `benchmarks/raw/<adapter>-real/` with functional checks |
 | 3 | Multi-model and larger-budget AI evidence | Multi-vendor model matrix (≥3 families, fixed IDs), 32k/64k token sweeps, larger realistic artifacts, shell-capable agent setting; pre-register trials and cost cap | Raw runs + Clopper-Pearson summaries; cross-model generalization labeled MEASURED or NOT MEASURED |
-| 4 | Scale beyond 128 MiB | Extend `large-build-benchmark.ps1` runs to 256 MiB, 512 MiB, 1 GiB, and 10 GiB (or bounded subset with explicit resource checks); measure peak memory and time; test real file mixes | Raw summaries per size; report failures/limits honestly |
+| 4 | Scale beyond 128 MiB | 256 MiB, 512 MiB and 1 GiB synthetic runs are now MEASURED (clean commits `8428137`, `1eaf7c8`, `f581059`); extend to 2 GiB-10 GiB (or bounded subset with explicit resource checks), measure peak memory/time and test real file mixes | Raw summaries per size; 2 GiB-10 GiB NOT MEASURED; report failures/limits honestly |
 | 5 | Native hardening gap (within boundaries) | Do not add anti-debug/anti-VM/decoys/virtualization-by-deception; instead document/automate safe build hardening: PGO/LTO/strip/visibility, Rust/Go build flags, optional integration docs for OLLVM/Tigress as user-chosen external tools; be explicit NREA does not ship native string encryption | Updated native-hardening docs + measured flags evidence; clear "not provided" statement stays |
 | 6 | Obfuscation adapter limits | Support JS name-mapping archive; document/verify Terser module mode per target; evaluate Obfuscar alternatives or single-file workflow; add functional-equivalence gate option to `nrea harden` (run user test command on staged output) | Tests + updated `docs/protection-audit.md` residual findings F1–F13 status |
 | 7 | Real-world detection evaluation | Add a consented, licensed real-release or public-goodware corpus separate from synthetic corpus; report precision/recall with CIs; never call synthetic 1.0 "99% real-world" | New corpus README + metrics JSON with thresholds and labels |
@@ -487,6 +487,16 @@ evidence before being marked done; paid model runs require owner approval.
 | 11 | Platform validation | Verify Unity 2022.3 minimum and additional versions; run published macOS x86_64 binary on Intel hardware; expand regression suite with real-build variants | CI/local evidence + support-matrix updates |
 
 ---
+
+## 7.1 Preliminary local artifact comparison (no LLM)
+
+A reproducible preliminary run of the external `bla-agents` v3.10.13 CLI on the two first-party JS
+fixtures (`balanced` and `bankrupt`, seed `20261217`) is recorded in
+[bla-local-comparison.md](bla-local-comparison.md) and
+[`benchmarks/raw/bla-local-comparison/summary.json`](../benchmarks/raw/bla-local-comparison/summary.json).
+BLA preserved the fixture functional tests (11/11 and 23/23) while increasing `app.js` size
+(45.8x/89.2x small, 14.7x/33.4x large); NREA scan reported `NREA-EXT-GITLEAKS` findings on BLA's
+extra shield content. **This is not an LLM reconstruction comparison and does not declare a winner.**
 
 ## 8. Sources
 
