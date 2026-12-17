@@ -612,3 +612,11 @@
   fixed; docs index round 43; link check 447/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
 - Evidence refreshed 07:01 UTC (146 sessions, 41,031,822 in / 9,705,107 out).
+
+## 2026-12-17 07:11 UTC ? cycle 47 (Syft output summary test, round 44)
+- Factored `syft_output_result` with unit test: valid CycloneDX output => supported +
+  ExternalSbomSummary; invalid => unknown + none.
+- Security review round 44 (`docs/security-review-round44.md`): no High/Medium; R44-1
+  release-candidate cycle history includes cycles 46-47; docs index round 44; link check 448/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 07:11 UTC (147 sessions, 41,200,675 in / 9,755,631 out).
