@@ -1,4 +1,5 @@
 """Exercise desktop installation with signed, inert files. Linux models desktop host selection."""
+import hashlib
 import os
 from pathlib import Path
 import platform
@@ -123,6 +124,155 @@ class DesktopCases:
         with self.assertRaisesRegex(ValueError, 'version record'):
             self.install()
         self.assertFalse(self.binary.exists())
+
+    def backup_metadata(self, tag, fingerprint, binary_hash):
+        return (installer.BACKUP_MAGIC + f'{tag} {fingerprint} {binary_hash}\n'.encode('ascii'))
+
+    def test_backup_creation_rotation_and_rollback(self):
+        self.install()
+        self.assertEqual(set(self.output.iterdir()), {self.binary, self.record})
+        self.assertFalse(self.backup.exists())
+        first = self.binary.read_bytes()
+        first_record = self.record.read_bytes()
+        self.assertEqual(len(first_record.split()), 3)
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        self.assertEqual(set(self.output.iterdir()), {self.binary, self.record, self.backup})
+        first_hash = hashlib.sha256(first).hexdigest().encode('ascii')
+        self.assertEqual(self.backup.read_bytes(), self.backup_metadata(
+            'v0.9.0', first_record.split()[1].decode(), first_hash.decode()) + first)
+        if os.name == 'posix':
+            self.assertEqual(self.backup.stat().st_mode & 0o777, 0o600)
+        accepted = self.record.read_bytes()
+        self.assertEqual(installer.rollback(self.output), 'v0.9.0')
+        self.assertEqual(self.binary.read_bytes(), first)
+        self.assertEqual(self.record.read_bytes(), accepted)
+        self.assertTrue(self.backup.exists())
+        self.sign()
+        with self.assertRaisesRegex(ValueError, 'rollback'):
+            self.install()
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), self.header + b'second')
+        self.assertEqual(self.backup.read_bytes().split(b'\n', 2)[1],
+                         b'v0.9.0 ' + first_record.split()[1] + b' ' + first_hash)
+        self.source.write_bytes(self.header + b'third')
+        self.sign('v0.11.0')
+        self.install('v0.11.0')
+        self.assertEqual(set(self.output.iterdir()), {self.binary, self.record, self.backup})
+        self.assertEqual(self.backup.read_bytes().split(b'\n', 2)[1].split()[0], b'v0.10.0')
+        self.assertTrue(self.backup.read_bytes().endswith(self.header + b'second'))
+        self.assertEqual(installer.rollback(self.output), 'v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), self.header + b'second')
+        self.assertEqual(self.record.read_bytes().split()[0], b'v0.11.0')
+
+    def test_repair_keeps_existing_last_known_good_backup(self):
+        self.install()
+        first = self.binary.read_bytes()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        saved = self.backup.read_bytes()
+        self.binary.write_bytes(b'corrupt')
+        self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), self.header + b'second')
+        self.assertEqual(self.backup.read_bytes(), saved)
+        self.assertEqual(installer.rollback(self.output), 'v0.9.0')
+        self.assertEqual(self.binary.read_bytes(), first)
+
+    def test_failed_activation_keeps_floor_and_allows_rollback(self):
+        self.install()
+        first = self.binary.read_bytes()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        replace = os.replace
+
+        def interrupt(source, dest):
+            if dest == self.binary:
+                raise PermissionError('in use')
+            replace(source, dest)
+
+        with mock.patch.object(os, 'replace', interrupt), self.assertRaises(PermissionError):
+            self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), first)
+        self.assertEqual(self.record.read_bytes().split()[0], b'v0.10.0')
+        self.assertTrue(self.backup.read_bytes().endswith(first))
+        self.assertEqual(installer.rollback(self.output), 'v0.9.0')
+        self.assertEqual(self.binary.read_bytes(), first)
+        self.assertEqual(self.record.read_bytes().split()[0], b'v0.10.0')
+        self.sign()
+        with self.assertRaisesRegex(ValueError, 'rollback'):
+            self.install()
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), self.header + b'second')
+
+    def test_rollback_missing_or_corrupt_backup_fails_closed(self):
+        self.install()
+        first = self.binary.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'backup'):
+            installer.rollback(self.output)
+        self.assertEqual(self.binary.read_bytes(), first)
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        current = self.binary.read_bytes()
+        record = self.record.read_bytes()
+        saved = self.backup.read_bytes()
+        for bad in [saved[:-1], saved + b'x', b'junk', saved[:len(installer.BACKUP_MAGIC)] + b'v0.9.0 bad\n',
+                    saved[:-1] + bytes([saved[-1] ^ 1])]:
+            self.backup.write_bytes(bad)
+            with self.assertRaisesRegex(ValueError, 'backup'):
+                installer.rollback(self.output)
+            self.assertEqual(self.binary.read_bytes(), current)
+            self.assertEqual(self.record.read_bytes(), record)
+        self.backup.unlink()
+        with self.assertRaisesRegex(ValueError, 'backup'):
+            installer.rollback(self.output)
+        self.assertEqual(self.binary.read_bytes(), current)
+        self.backup.write_bytes(saved)
+        self.record.write_bytes(b'corrupt')
+        with self.assertRaisesRegex(ValueError, 'version record'):
+            installer.rollback(self.output)
+        self.assertEqual(self.binary.read_bytes(), current)
+
+    def test_rollback_refuses_unsafe_backup(self):
+        self.install()
+        first = self.binary.read_bytes()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        current = self.binary.read_bytes()
+        saved = self.backup.read_bytes()
+        self.backup.unlink()
+        if os.name == 'posix':
+            self.backup.symlink_to(self.source)
+        else:
+            self.backup.hardlink_to(self.source)
+        with self.assertRaisesRegex(ValueError, 'unsafe'):
+            installer.rollback(self.output)
+        self.assertEqual(self.binary.read_bytes(), current)
+        with self.assertRaisesRegex(ValueError, 'unsafe'):
+            self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), current)
+        self.backup.unlink()
+        self.backup.write_bytes(saved)
+        self.assertEqual(installer.rollback(self.output), 'v0.9.0')
+        self.assertEqual(self.binary.read_bytes(), first)
+
+    def test_legacy_record_without_binary_hash_still_installs(self):
+        self.install()
+        first = self.binary.read_bytes()
+        fields = self.record.read_bytes().split()
+        self.record.write_bytes(fields[0] + b' ' + fields[1] + b'\n')
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        self.assertTrue(self.backup.read_bytes().endswith(first))
+        self.assertEqual(len(self.record.read_bytes().split()), 3)
+        self.assertEqual(installer.rollback(self.output), 'v0.9.0')
+        self.assertEqual(self.binary.read_bytes(), first)
 
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):

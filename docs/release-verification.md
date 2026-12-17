@@ -124,6 +124,36 @@ only the raw 64-byte signature is needed, not `statement.txt`. Sidecars are chec
 14 tests passed, including signing, substitution, relabeling, wrong-key and floor controls.
 No production key, live signed download or installer update was tested.
 
+## Signed installer backup and rollback
+
+The opt-in offline installer (`scripts/install_signed.py`) keeps one retained last-known-good
+binary at `.nrea-previous` in the private installation directory before replacing a genuine
+previously accepted binary. The backup has a bounded `nrea-previous-v1` header containing the
+previous tag, statement hash and binary SHA-256 plus the binary bytes, is written with restrictive
+permissions, fsynced and atomically renamed, and is rotated so only one previous copy remains.
+The accepted record `.nrea-accepted` pins the monotonic floor and the accepted binary hash; legacy
+two-field records remain readable. Repairing a corrupt binary preserves an existing valid backup.
+Existing backup files are checked for symlinks/reparse points, multiple hard links, size bounds
+and matching digest; unsafe or corrupt backups fail closed.
+
+Explicit recovery is `python3 -I scripts/install_signed.py --rollback --install-dir <dir>`.
+Rollback verifies the private directory, accepted record,
+backup file type, bounded header, backup tag not above the accepted floor, backup binary SHA-256
+and host executable header, then atomically replaces the binary. It **does not lower or rewrite
+`.nrea-accepted`** and does not re-verify a publisher signature (no signature is retained): it
+restores only local bytes matching the locally recorded digest. Older signed sets remain rejected
+by the floor; reinstalling the accepted or a newer signed set still works. Missing, corrupt,
+truncated, tampered or unsafe backups fail closed without modifying the binary or record. The
+installer never executes binaries, so there is no automatic health check or automatic rollback;
+activation failure leaves the old binary and advanced floor with the backup retained.
+
+Limits: this is recovery of a local artifact, not absolute protection. It does not defend against
+a compromised signer, malicious local administrator, writable parent directories, an attacker who
+can modify or delete both the record and backup, or frozen update feeds. Local backup metadata is
+not signed or externally timestamped. Linux x86-64 tests exercise real locking and permissions;
+Windows/macOS paths (including Windows ACL and macOS quarantine checks) are simulated in tests, so
+real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** here.
+
 ## Offline regression
 
 **MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests pass. A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.

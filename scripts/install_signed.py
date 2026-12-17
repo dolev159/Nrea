@@ -17,6 +17,13 @@ import release_checks as release
 
 
 STATE = '.nrea-accepted'
+BACKUP = '.nrea-previous'
+BACKUP_MAGIC = b'nrea-previous-v1\n'
+RECORD_RE = re.compile(rb'(v[0-9.]{5,29}) ([0-9a-f]{64})(?: ([0-9a-f]{64}))?\n')
+BACKUP_RECORD_RE = re.compile(rb'(v[0-9.]{5,29}) ([0-9a-f]{64}) ([0-9a-f]{64})')
+MAX_RECORD_READ = 163
+MAX_BACKUP_LINE = 161
+MAX_BACKUP_HEADER = len(BACKUP_MAGIC) + MAX_BACKUP_LINE
 
 
 def is_reparse(info):
@@ -111,23 +118,33 @@ def installed_file(path, label):
     return True
 
 
-def check_floor(binary, tag, fingerprint):
-    state = binary.parent / STATE
-    installed = installed_file(binary, 'destination')
+def load_state(directory):
+    state = directory / STATE
     if not installed_file(state, 'version record'):
-        if installed:
-            raise ValueError('refusing to replace an untracked installation')
-        return
+        return None
     with state.open('rb') as stream:
-        record = stream.read(129)
-    match = re.fullmatch(rb'(v[0-9.]{5,29}) ([0-9a-f]{64})\n', record)
+        record = stream.read(MAX_RECORD_READ)
+    match = RECORD_RE.fullmatch(record)
     if not match:
         raise ValueError('invalid version record')
-    previous = match[1].decode('ascii')
+    tag = match[1].decode('ascii')
+    release.stable_version(tag)
+    return (tag, match[2].decode('ascii'), match[3].decode('ascii') if match[3] else None)
+
+
+def check_floor(binary, tag, fingerprint):
+    installed = installed_file(binary, 'destination')
+    accepted = load_state(binary.parent)
+    if accepted is None:
+        if installed:
+            raise ValueError('refusing to replace an untracked installation')
+        return None
+    previous = accepted[0]
     if release.stable_version(tag) < release.stable_version(previous):
         raise ValueError('rollback below the accepted version')
-    if previous == tag and fingerprint != match[2].decode('ascii'):
+    if previous == tag and fingerprint != accepted[1]:
         raise ValueError('different release for an already accepted version')
+    return accepted
 
 
 def check_windows_acl(path):
@@ -155,6 +172,145 @@ def check_windows_acl(path):
         raise ValueError('cannot verify Windows permissions') from exc
 
 
+def read_backup_header(path):
+    info = path.lstat()
+    size = info.st_size
+    if not 0 < size <= MAX_BACKUP_HEADER + release.MAX_BINARY:
+        raise ValueError('invalid previous backup size')
+    with path.open('rb') as stream:
+        if stream.read(len(BACKUP_MAGIC)) != BACKUP_MAGIC:
+            raise ValueError('invalid previous backup header')
+        line = stream.read(MAX_BACKUP_LINE + 1)
+    end = line.find(b'\n')
+    if end < 0 or end + 1 > MAX_BACKUP_LINE:
+        raise ValueError('invalid previous backup header')
+    match = BACKUP_RECORD_RE.fullmatch(line[:end])
+    if not match:
+        raise ValueError('invalid previous backup header')
+    tag = match[1].decode('ascii')
+    release.stable_version(tag)
+    offset = len(BACKUP_MAGIC) + end + 1
+    payload = size - offset
+    if not 0 < payload <= release.MAX_BINARY:
+        raise ValueError('invalid previous backup size')
+    return tag, match[2].decode('ascii'), match[3].decode('ascii'), offset, payload
+
+
+def digest_regular(path, size):
+    hasher = hashlib.sha256()
+    with path.open('rb') as stream:
+        remaining = size
+        while remaining:
+            chunk = stream.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError('short read of installed binary')
+            hasher.update(chunk)
+            remaining -= len(chunk)
+        if stream.read(1):
+            raise ValueError('installed binary grew while reading')
+    return hasher.hexdigest()
+
+
+def verify_backup_payload(path, offset, payload, expected_hash):
+    hasher = hashlib.sha256()
+    with path.open('rb') as stream:
+        stream.seek(offset)
+        remaining = payload
+        while remaining:
+            chunk = stream.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError('truncated previous backup')
+            hasher.update(chunk)
+            remaining -= len(chunk)
+        if stream.read(1):
+            raise ValueError('previous backup grew')
+    if hasher.hexdigest() != expected_hash:
+        raise ValueError('previous backup digest mismatch')
+
+
+def extract_backup_payload(path, offset, payload, expected_hash, target):
+    hasher = hashlib.sha256()
+    with path.open('rb') as source, target.open('xb') as out:
+        source.seek(offset)
+        remaining = payload
+        while remaining:
+            chunk = source.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError('truncated previous backup')
+            hasher.update(chunk)
+            out.write(chunk)
+            remaining -= len(chunk)
+        if source.read(1):
+            raise ValueError('previous backup grew')
+        if hasher.hexdigest() != expected_hash:
+            raise ValueError('previous backup digest mismatch')
+        out.flush()
+        os.fsync(out.fileno())
+
+
+def validate_backup(directory, accepted):
+    path = directory / BACKUP
+    if not installed_file(path, 'previous backup'):
+        return None
+    if accepted is None:
+        raise ValueError('unexpected previous backup without a version record')
+    tag, fingerprint, binary_hash, offset, payload = read_backup_header(path)
+    if release.stable_version(tag) > release.stable_version(accepted[0]):
+        raise ValueError('invalid previous backup version')
+    verify_backup_payload(path, offset, payload, binary_hash)
+    return (tag, fingerprint, binary_hash)
+
+
+def write_backup(temp, tag, fingerprint, binary_hash, source, size, windows):
+    target = Path(temp) / BACKUP
+    hasher = hashlib.sha256()
+    with source.open('rb') as origin, target.open('xb') as stream:
+        stream.write(BACKUP_MAGIC)
+        stream.write(f'{tag} {fingerprint} {binary_hash}\n'.encode('ascii'))
+        remaining = size
+        while remaining:
+            chunk = origin.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError('short read while backing up installed binary')
+            hasher.update(chunk)
+            stream.write(chunk)
+            remaining -= len(chunk)
+        if origin.read(1):
+            raise ValueError('installed binary grew while backing up')
+        if hasher.hexdigest() != binary_hash:
+            raise ValueError('installed binary changed while backing up')
+        stream.flush()
+        os.fsync(stream.fileno())
+    if not windows:
+        target.chmod(0o600)
+    else:
+        check_windows_acl(target)
+    return target
+
+
+def prepare_backup(output, temp, accepted, binary, new_hash, windows):
+    existing = validate_backup(output, accepted)
+    if accepted is None:
+        return None
+    if not installed_file(binary, 'destination'):
+        return None
+    size = binary.lstat().st_size
+    if not 0 < size <= release.MAX_BINARY:
+        return None
+    current = digest_regular(binary, size)
+    if accepted[2] is not None:
+        if current == accepted[2]:
+            if current == new_hash:
+                return None
+            return write_backup(temp, accepted[0], accepted[1], current, binary, size, windows)
+        if existing is not None and existing[2] == current:
+            return None
+        return None
+    if existing is not None and existing[2] == current:
+        return None
+    return write_backup(temp, accepted[0], accepted[1], current, binary, size, windows)
+
+
 @contextmanager
 def locked_directory(output, windows):
     info = output.lstat()
@@ -180,7 +336,7 @@ def locked_directory(output, windows):
         os.close(directory)
 
 
-def install(assets, output, tag, minimum, public_key, signature):
+def select_target():
     targets = {
         ('Linux', 'x86_64'): (release.LINUX, 'nrea', check_elf),
         ('Darwin', 'x86_64'): (release.MACOS, 'nrea', check_macho),
@@ -189,7 +345,11 @@ def install(assets, output, tag, minimum, public_key, signature):
     host = platform.system(), platform.machine().lower()
     if host not in targets:
         raise ValueError('signed installer requires x86-64 Linux, macOS or Windows')
-    selected, name, check_header = targets[host]
+    return targets[host]
+
+
+def install(assets, output, tag, minimum, public_key, signature):
+    selected, name, check_header = select_target()
     windows = selected == release.WINDOWS
     release.stable_version(tag)
     release.stable_version(minimum)
@@ -203,34 +363,87 @@ def install(assets, output, tag, minimum, public_key, signature):
             check_header(staged)
             fingerprint = hashlib.sha256(release.statement(tag, hashes)).hexdigest()
             binary = output / name
-            check_floor(binary, tag, fingerprint)
+            accepted = check_floor(binary, tag, fingerprint)
+            backup = prepare_backup(output, temp, accepted, binary, hashes[selected], windows)
             if not windows:
                 staged.chmod(0o700)
             record = Path(temp) / STATE
             with record.open('xb') as stream:
-                stream.write(f'{tag} {fingerprint}\n'.encode('ascii'))
+                stream.write(f'{tag} {fingerprint} {hashes[selected]}\n'.encode('ascii'))
                 stream.flush()
                 os.fsync(stream.fileno())
             if windows:
                 for path in (staged, record):
                     check_windows_acl(path)
+            if backup is not None:
+                os.replace(backup, output / BACKUP)
+                if directory is not None:
+                    os.fsync(directory)
             for path in (record, staged):
                 os.replace(path, output / path.name)
                 if directory is not None:
                     os.fsync(directory)
 
 
+def rollback(output):
+    selected, name, check_header = select_target()
+    windows = selected == release.WINDOWS
+    with locked_directory(output, windows) as directory:
+        accepted = load_state(output)
+        if accepted is None:
+            raise ValueError('no accepted version record to roll back')
+        backup_path = output / BACKUP
+        if not installed_file(backup_path, 'previous backup'):
+            raise ValueError('no previous backup to restore')
+        tag, fingerprint, binary_hash, offset, payload = read_backup_header(backup_path)
+        if release.stable_version(tag) > release.stable_version(accepted[0]):
+            raise ValueError('invalid previous backup version')
+        binary = output / name
+        installed_file(binary, 'destination')
+        with TemporaryDirectory(dir=output) as temp:
+            if windows:
+                check_windows_acl(Path(temp))
+            staged = Path(temp) / name
+            extract_backup_payload(backup_path, offset, payload, binary_hash, staged)
+            check_header(staged)
+            if not windows:
+                staged.chmod(0o700)
+            if windows:
+                check_windows_acl(staged)
+            os.replace(staged, binary)
+            if directory is not None:
+                os.fsync(directory)
+    return tag
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('assets', type=Path)
+    parser.add_argument('assets', type=Path, nargs='?')
     parser.add_argument('--install-dir', type=Path, required=True)
-    parser.add_argument('--version', required=True)
-    parser.add_argument('--minimum-tag', required=True)
-    parser.add_argument('--publisher-key', type=Path, required=True)
-    parser.add_argument('--signature', type=Path, required=True)
+    parser.add_argument('--version')
+    parser.add_argument('--minimum-tag')
+    parser.add_argument('--publisher-key', type=Path)
+    parser.add_argument('--signature', type=Path)
+    parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
-    try:
-        install(args.assets, args.install_dir, args.version, args.minimum_tag, args.publisher_key, args.signature)
-    except (ValueError, OSError, subprocess.TimeoutExpired) as error:
-        sys.exit(f'Installation failed: {error}')
-    print(f'Installed NREA {args.version}; binary not executed')
+    if args.rollback:
+        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature)):
+            parser.error('--rollback does not accept release inputs')
+        try:
+            tag = rollback(args.install_dir)
+        except (ValueError, OSError, subprocess.TimeoutExpired) as error:
+            sys.exit(f'Rollback failed: {error}')
+        print(f'Restored NREA {tag} from the previous backup; binary not executed')
+    else:
+        missing = [option for option, value in (
+            ('assets', args.assets), ('--version', args.version),
+            ('--minimum-tag', args.minimum_tag), ('--publisher-key', args.publisher_key),
+            ('--signature', args.signature)) if value is None]
+        if missing:
+            parser.error('the following arguments are required: ' + ', '.join(missing))
+        try:
+            install(args.assets, args.install_dir, args.version, args.minimum_tag,
+                    args.publisher_key, args.signature)
+        except (ValueError, OSError, subprocess.TimeoutExpired) as error:
+            sys.exit(f'Installation failed: {error}')
+        print(f'Installed NREA {args.version}; binary not executed')
