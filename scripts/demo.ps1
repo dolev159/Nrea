@@ -29,7 +29,7 @@ try {
     & $nrea scan $release --json "$work\scan.json" --html "$work\scan.html"
     Write-Host "(scan exit code $LASTEXITCODE - 1 means policy findings were found)"
 
-    Write-Host "== 5. NREA plans protection (dry-run, zero writes) =="
+    Write-Host "== 5. NREA plans protection (dry-run, zero output/archive writes) =="
     & $nrea protect $release --output $out --dry-run
     if (Test-Path $out) { throw "dry-run wrote files" }
 

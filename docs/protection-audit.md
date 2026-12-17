@@ -129,7 +129,7 @@ Actions in `protect` — exactly what each changes and what it does **not** prot
 Safety properties confirmed in code: source is never modified; output must be empty; output cannot
 overlap source; private archive must be outside output/source; paths are validated with `validate_rel`;
 copies use `copy_file_within`/`ensure_within`; existing root `nrea-*` metadata in the source is not
-copied (regenerated). Dry-run creates no directories/files.
+copied (regenerated). Dry-run creates no output/archive directories/files (optional external adapters may use OS temp files).
 
 ### 2.3 `nrea-integrity` manifest and verification (`crates/nrea-integrity/src/manifest.rs`)
 
@@ -220,7 +220,7 @@ How it differs from `protect`:
   boundary rejection, mock-tool rewriting, manifest/verify, and signing; real-tool working-tree
   evidence exists under `benchmarks/raw/js-protect-demo/` and
   `benchmarks/raw/dotnet-demo-obfuscated/` (uncommitted at audit time, generated 2026-12-16).
-- Outputs: `nrea-harden.json` report (adapter, version, tool command, dry-run flag, targets, per-file
+- Outputs: `nrea-harden.json` report validated by `schemas/harden.schema.json` (adapter, version, tool command, dry-run flag, targets, per-file
   before/after SHA-256 and sizes, artifact byte totals, before/after scan summaries, manifest/signing
   flags, mapping archive label, rollback note, notes) plus `nrea-manifest.json` and optional
   `nrea-manifest.sig.json`. `nrea-harden.json` is root `nrea-*` metadata, so it is excluded from the
@@ -279,7 +279,7 @@ How it differs from `protect`:
 | F10 | Low (wording fixed cycle 49) | `nrea-harden/src/harden.rs:161-170,443-449,469-503` | Dry-run "zero filesystem writes" was not strictly true: `dotnet-obfuscar` runs `obfuscar --version` and `scan_directory()` may run external adapters (temp files). CLI/report wording now says zero output/archive/mapping writes and notes optional external adapters may use OS temp files; tool execution side effects remain documented. |
 | F11 | Low | `nrea-harden/src/harden.rs:551-573`; `tools/js-hardening/nrea-js-terser.mjs:16-21` | JS hardening archives no name mapping (`nameCache` is not enabled in Terser; javascript-obfuscator identifier cache is not exported), so the operator has no private mapping for post-release symbolication/debugging. Terser wrapper hardcodes `module: true` (ES module semantics), which may change behavior for classic non-module scripts; make module/target mode explicit per release. javascript-obfuscator wrapper leaves `target` at default `browser` while the fixture is Node; verify/configure per target environment. |
 | F12 | Low | `nrea-scan/src/scan.rs:27-35` | Secret evidence redaction keeps the first 3 characters of a matched secret (`abc…[redacted N chars]`). The docs claim raw secret values are never copied; partial prefix leakage is still leakage. Redact fully or report only rule/length. |
-| F13 | Low | `nrea-protect/src/pipeline.rs:253-280`; `nrea-harden` CLI | `nrea-harden.json` has no JSON Schema under `schemas/` (unlike scan/report/policy/manifest/provenance/AI benchmark). If harden reports are meant to be machine-consumed, add a schema and validation test. |
+| F13 | Low (fixed cycle 50) | `nrea-protect/src/pipeline.rs:253-280`; `nrea-harden` CLI | `nrea-harden.json` now has `schemas/harden.schema.json`, and `scripts/validate-schemas.py` validates committed `harden-*.json` reports (checked=126 failed=0 at cycle 50). |
 
 Note: the existing docs (`docs/threat-model.md` §6/§10 and `docs/roadmap.md`) still describe obfuscation
 as out of scope/not performed. Once `nrea harden` is committed and released, those statements need a

@@ -311,6 +311,12 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 50 (branch feat/protection-cycle50)
+- Added `schemas/harden.schema.json` with canonical path patterns; validate-schemas validates
+  committed `harden-*.json`/`nrea-harden.json` reports (checked=126 failed=0); F13/docs updated.
+- Security review round 47 (`docs/security-review-round47.md`): no High/Medium; R47-1 dry-run
+  wording completed in HTML/harden CLI/tests/docs; docs index round 47.
+
 ### 2026-12-17 - Protection R&D cycle 49 (branch feat/protection-cycle49)
 - Protect dry-run CLI wording aligned with report: zero output/archive writes + optional external
   adapters may use OS temp files; integration test and docs updated.

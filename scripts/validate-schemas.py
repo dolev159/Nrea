@@ -30,6 +30,7 @@ def main():
     plan_schema = load(SCHEMAS / "plan.schema.json")
     config_schema = load(SCHEMAS / "config.schema.json")
     assets_schema = load(SCHEMAS / "assets.schema.json")
+    harden_schema = load(SCHEMAS / "harden.schema.json")
 
     targets = []
     if len(sys.argv) > 1:
@@ -61,6 +62,8 @@ def main():
             schema = plan_schema
         elif name == "nrea.config.json":
             schema = config_schema
+        elif name == "nrea-harden.json" or name.startswith("harden-"):
+            schema = harden_schema
         if schema is None:
             continue
         try:

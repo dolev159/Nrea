@@ -502,7 +502,7 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
         h.push_str(&format!(
             "<div class=\"note\">Profile <code>{}</code> · dry-run: <b>{}</b> · copied {} files ({} bytes) · removed {} · archived {} · manifest: {} · signed: {}<br>Rollback: {}</div>",
             esc(&p.profile),
-            if p.dry_run { "yes (zero writes)" } else { "no" },
+            if p.dry_run { "yes (zero output/archive writes)" } else { "no" },
             p.files_copied,
             p.bytes_copied,
             p.files_removed,
