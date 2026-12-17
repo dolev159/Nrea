@@ -17,3 +17,5 @@ The [desktop replay](EVIDENCE-INDEX.md#desktop-path-replay) cross-compiles local
 
 Before paid work, reconcile actual charges privately, confirm the reserve and approve the next
 bounded run. Do not enable new services, publish billing records or infer spend from token counts.
+
+The [native checkout proposal](docs/proposals/native-checkout.md) does not activate hosted jobs. Runner usage and cost are **NOT MEASURED**.
