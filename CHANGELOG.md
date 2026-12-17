@@ -6,6 +6,14 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 41 (development branch)
+- CI `macos-smoke` job added to `.github/workflows/ci.yml`: builds the release binary and runs
+  `doctor`, `scan fixtures/generic-release`, `keygen`, `protect` and signed `verify` on
+  `macos-26-arm64` (macOS 26.7.3, Rust 1.100.1). Run `49986917131` passed; `docs/macos-verification.md`
+  records MEASURED output and scope (x86_64 binary and full macOS test suite NOT MEASURED).
+- Support matrix/roadmap/release-candidate macOS status updated; stale SDK/provenance test counts
+  corrected.
+
 ### Added — protection cycle 40 (development branch)
 - Manifest semantic validation now rejects unsafe and non-canonical paths (interior `./`, repeated
   separators, trailing slash, Windows backslash aliases) consistently in `verify` (`manifest_invalid`)

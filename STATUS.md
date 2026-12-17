@@ -121,6 +121,9 @@
   verify and attest with single-alias tests; test-precision closures (BOM malformed severity/
   evidence, gitleaks duplicate detail, PCK map severity/evidence); security review round 38 fixes
   (R38-1 docs precision, R38-2 canonical paths; docs index round 38).
+- Post-release cycle 41 development branch: CI `macos-smoke` job added; run `49986917131` passed
+  on macOS 26.7.3 arm64 (release build, doctor, scan, keygen/protect/signed verify); macOS evidence
+  doc and support-matrix/roadmap/release-candidate status updated.
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
