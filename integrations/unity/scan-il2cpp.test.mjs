@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -285,6 +286,54 @@ test("unsupported metadata version fails closed with a high finding", async (t) 
   assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"]);
   assert.equal(report.summary.high, 1);
   assert.equal(countAtOrAbove(report.findings, "high"), 1);
+  assertNoAbsolutePaths(report);
+});
+
+test("unsupported metadata version 108 records bounded header diagnostics", async (t) => {
+  const dir = makeTemp(t);
+  const base = buildEmitCase("unsupported-version-108");
+  const tail = Buffer.from("PRIVATE-TAIL-MARKER-SHOULD-NOT-APPEAR", "utf8");
+  const file = writeFixtureFile(dir, "global-metadata.dat", Buffer.concat([base, tail]));
+  const report = await scanRelease(file);
+  const meta = report.metadata[0];
+  assert.equal(meta.complete, false);
+  assert.equal(meta.supported_version, false);
+  assert.equal(meta.metadata_version, 108);
+  assert.equal(meta.magic_hex, "0xfab11baf");
+  assert.deepEqual(meta.limited_reasons, ["unsupported-version"]);
+  assert.match(meta.error, /unsupported metadata version 108/);
+  assert.equal(meta.header_diagnostics.bytes_read, 256);
+  assert.equal(
+    meta.header_diagnostics.prefix_sha256,
+    createHash("sha256").update(base.subarray(0, 256)).digest("hex")
+  );
+  assert.equal(meta.header_diagnostics.u32_le.length, 64);
+  assert.equal(meta.header_diagnostics.u32_le[0], IL2CPP_METADATA_MAGIC);
+  assert.equal(meta.header_diagnostics.u32_le[1], 108);
+  assert.doesNotMatch(JSON.stringify(report), /PRIVATE-TAIL-MARKER/);
+  assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"]);
+  assert.equal(report.summary.high, 1);
+  assert.equal(findingByRule(report, "NREA-IL2CPP-001"), undefined);
+  assertNoAbsolutePaths(report);
+});
+
+test("short unsupported metadata still records available diagnostics and fails closed", async (t) => {
+  const dir = makeTemp(t);
+  const base = buildEmitCase("unsupported-version-108");
+  const short = base.subarray(0, 120);
+  const file = writeFixtureFile(dir, "global-metadata.dat", short);
+  const report = await scanRelease(file);
+  const meta = report.metadata[0];
+  assert.equal(meta.complete, false);
+  assert.equal(meta.metadata_version, 108);
+  assert.deepEqual(meta.limited_reasons, ["unsupported-version"]);
+  assert.equal(meta.header_diagnostics.bytes_read, 120);
+  assert.equal(
+    meta.header_diagnostics.prefix_sha256,
+    createHash("sha256").update(short).digest("hex")
+  );
+  assert.equal(meta.header_diagnostics.u32_le.length, 30);
+  assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"]);
   assertNoAbsolutePaths(report);
 });
 

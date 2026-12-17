@@ -207,6 +207,11 @@ export function buildEmitCase(name) {
     copy.writeInt32LE(24, 4);
     return copy;
   }
+  if (name === "unsupported-version-108") {
+    const copy = Buffer.from(base);
+    copy.writeInt32LE(108, 4);
+    return copy;
+  }
   if (name === "corrupt-magic") {
     const copy = Buffer.from(base);
     copy.writeUInt32LE(0xdeadbeef, 0);
