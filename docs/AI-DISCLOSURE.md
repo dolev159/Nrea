@@ -52,6 +52,8 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Unity receipts](https://github.com/dolev159/Nrea/pull/43) | Cross-checks on previously recorded AssetBundle reports; no new editor run |
 | [Config guidance](https://github.com/dolev159/Nrea/pull/44) | Field diagnostics, schema choices and executable config example |
 | [Archive inventory](https://github.com/dolev159/Nrea/pull/45) | Fixed first-party package fixtures, canonical manifest and SDK checks |
+| [Java runtime replay](https://github.com/dolev159/Nrea/pull/47) | Committed fixture answers replayed with a runtime only |
+| [Android D8 replay](https://github.com/dolev159/Nrea/pull/48) | D8 metadata checks in APKs and validated bundletool AABs |
 
 AgentRun also checked the submission cutoff, release availability and disclosure wording.
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs

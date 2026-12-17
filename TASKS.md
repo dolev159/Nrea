@@ -177,3 +177,5 @@ separately from Nexus in `docs/AI-DISCLOSURE.md`; none of it is counted as Nexus
 - Fixed the large-build benchmark generator to emit valid bounded WASM custom-section modules and
   added `nrea benchmark --timeout-secs` (default 30, range 1-3600); refreshed 64 MiB raw evidence
   and updated `docs/large-build-benchmark.md` / `docs/benchmark-methodology.md`.
+- Integrated additional AgentRun verification PRs: #40 native checkout proposal, #41 Rust Wasm replay, #43 Unity receipts, #44 config guidance, #45 archive inventory, #47 Java runtime replay, #48 Android D8 replay; #42 remains open pending macOS runner capacity.
+- Security review round 54 recorded and remediated: `.pak` magic-gated dispatch, v10/v11 index/PHI validation, additional Rust tests, docs corrections, CLI timeout range validation, refreshed benchmark evidence; added core IoStore `.utoc` audit, Unity Addressables experimental scanner, detection metrics benchmark, and Windows-portable signed desktop tests.

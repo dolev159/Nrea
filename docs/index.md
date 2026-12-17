@@ -75,7 +75,8 @@ evidence. For status definitions, see the [capability and platform support matri
   NOT MEASURED gaps.
 - [Benchmark leaderboard](leaderboard.md) — ranked exposure-reduction and hardening summaries with
   explicit labels.
-- [Benchmark methodology](benchmark-methodology.md) — fixtures, labels, oracle, LLM harness, and
+- [Benchmark methodology](benchmark-methodology.md)
+- [Detection metrics corpus](../fixtures/detection-corpus/README.md) — fixtures, labels, oracle, LLM harness, and
   failure classes.
 - [Statistical methods](statistical-methods.md) — task/case denominators, failure classes,
   Clopper-Pearson intervals, and required-trials caveats.
@@ -155,6 +156,7 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Security review round 51](security-review-round51.md)
 - [Security review round 52](security-review-round52.md)
 - [Security review round 53](security-review-round53.md)
+- [Security review round 54](security-review-round54.md)
 - [macOS runtime verification](macos-verification.md)
 - [Supply-chain hardening](supply-chain-hardening.md) — pinned GitHub Actions, least-privilege
   permissions, and green-CI release preflight.
@@ -192,3 +194,4 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Third-party notices](../THIRD_PARTY_NOTICES.md)
 - [Security policy](../SECURITY.md)
 - [Changelog](../CHANGELOG.md)
+- [Unity Addressables auditing](unity-addressables-auditing.md)

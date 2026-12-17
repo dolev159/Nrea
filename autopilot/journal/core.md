@@ -693,3 +693,7 @@
 
 ## 2026-12-17 13:35 UTC - post-release integration
 - Merged #36 desktop path replay and #38 signed desktop install; authored/merged #37 bounded header diagnostics for unsupported IL2CPP metadata versions (23 adapter tests); CI desktop signed-install test + nexus/* macOS push skip; all remote branches removed except main.
+
+## 2026-12-17 16:20 UTC - post-release integration batch 2
+- Merged #39 (benchmark timeout + WASM placeholders), #40 (native checkout proposal), #41 (Rust Wasm replay), #43 (Unity receipts), #44 (config guidance), #45 (archive inventory), #46 (release review docs), #47 (Java runtime replay), #48 (Android D8 replay), and authored/merged #49 (built-in Unreal pak path/metadata audit) plus #37/#39 earlier; #42 still open on macOS runner capacity.
+- Added bounded Unreal pak parser in nrea-scan (sha1 index/FDI checks, NREA-PAK-001..007/009, fixture + v10/v11 tests), benchmark --timeout-secs, valid WASM placeholders; cargo test workspace pass; verify-all 49 steps 48 pass 1 skip.
