@@ -172,6 +172,34 @@ pub fn is_unreal_pak(path: &str) -> bool {
     path.to_ascii_lowercase().ends_with(".pak")
 }
 
+/// Returns true only when the file has a recognized Unreal pak footer magic.
+/// Generic `.pak` files from other engines/formats are treated as opaque binaries.
+pub fn has_unreal_pak_magic(abs: &Path) -> bool {
+    let Ok(metadata) = std::fs::metadata(abs) else {
+        return false;
+    };
+    if !metadata.is_file() {
+        return false;
+    }
+    let Ok(mut file) = File::open(abs) else {
+        return false;
+    };
+    let file_size = metadata.len();
+    for size in [221u64, 222, 189] {
+        if let Some(buf) = read_tail(&mut file, file_size, size) {
+            if buf.len() >= 21 && u32::from_le_bytes(buf[17..21].try_into().unwrap()) == PAK_MAGIC {
+                return true;
+            }
+        }
+    }
+    if let Some(buf) = read_tail(&mut file, file_size, 44) {
+        if buf.len() >= 4 && u32::from_le_bytes(buf[0..4].try_into().unwrap()) == PAK_MAGIC {
+            return true;
+        }
+    }
+    false
+}
+
 pub fn normalize_entry(raw: &str) -> String {
     let value = raw.replace('\\', "/");
     let value = if value.len() >= 2
@@ -628,7 +656,24 @@ fn parse_pak_index(file: &mut File, footer: &Footer) -> Result<(Vec<RawEntry>, b
         c.skip(8)?;
         let has_phi = c.u32()?;
         if has_phi != 0 {
-            c.skip(8 + 8 + 20)?;
+            let phi_offset = c.u64()?;
+            let phi_size = c.u64()?;
+            let phi_hash: [u8; 20] = c.bytes(20)?.try_into().unwrap();
+            if phi_size == 0 || phi_size > MAX_INDEX_BYTES {
+                return Err(format!(
+                    "path hash index size exceeds maxIndexBytes {MAX_INDEX_BYTES}"
+                ));
+            }
+            if phi_offset > footer.footer_start
+                || phi_size > footer.footer_start
+                || phi_offset > footer.footer_start - phi_size
+            {
+                return Err("path hash index range is outside archive bounds".to_string());
+            }
+            let phi_buf = read_exact_at(file, phi_offset, phi_size)?;
+            if !sha1_matches(&phi_buf, &phi_hash) {
+                return Err("path hash index SHA-1 hash mismatch".to_string());
+            }
         }
         let has_fdi = c.u32()?;
         let fdi = if has_fdi != 0 {
@@ -719,7 +764,10 @@ fn parse_pak_index(file: &mut File, footer: &Footer) -> Result<(Vec<RawEntry>, b
                 });
             }
         }
-        let _entries_total = declared_count.max(total_files + deleted_sentinels);
+        let parsed_total = total_files + deleted_sentinels;
+        if declared_count != parsed_total {
+            return Err("directory index entry count mismatch".to_string());
+        }
         let truncated = total_files > entries.len();
         return Ok((entries, truncated));
     }
@@ -832,6 +880,51 @@ mod tests {
             .join("../../fixtures/unreal-demo/release/Game/Content/Paks/Game-Windows.pak")
     }
 
+    fn push_fstring(out: &mut Vec<u8>, text: &str) {
+        out.extend_from_slice(&(text.len() as i32).to_le_bytes());
+        out.extend_from_slice(text.as_bytes());
+    }
+
+    fn build_v10_pak(version: u32) -> Vec<u8> {
+        let mut fdi = Vec::new();
+        fdi.extend_from_slice(&1u32.to_le_bytes());
+        push_fstring(&mut fdi, "/Game/");
+        fdi.extend_from_slice(&1u32.to_le_bytes());
+        push_fstring(&mut fdi, "Content/secret.cpp");
+        fdi.extend_from_slice(&0i32.to_le_bytes());
+        let mut encoded = Vec::new();
+        encoded.extend_from_slice(&0xC000_0000u32.to_le_bytes());
+        encoded.extend_from_slice(&0u32.to_le_bytes());
+        encoded.extend_from_slice(&123u32.to_le_bytes());
+        let fdi_hash: [u8; 20] = Sha1::digest(&fdi).into();
+        let mut index = Vec::new();
+        push_fstring(&mut index, "/Game/");
+        index.extend_from_slice(&1u32.to_le_bytes());
+        index.extend_from_slice(&0u64.to_le_bytes());
+        index.extend_from_slice(&0u32.to_le_bytes());
+        index.extend_from_slice(&1u32.to_le_bytes());
+        let fdi_offset = (index.len() + 8 + 8 + 20 + 4 + encoded.len() + 4) as u64;
+        index.extend_from_slice(&fdi_offset.to_le_bytes());
+        index.extend_from_slice(&(fdi.len() as u64).to_le_bytes());
+        index.extend_from_slice(&fdi_hash);
+        index.extend_from_slice(&(encoded.len() as u32).to_le_bytes());
+        index.extend_from_slice(&encoded);
+        index.extend_from_slice(&0u32.to_le_bytes());
+        let mut footer = vec![0u8; 221];
+        footer[16] = 0;
+        footer[17..21].copy_from_slice(&PAK_MAGIC.to_le_bytes());
+        footer[21..25].copy_from_slice(&version.to_le_bytes());
+        footer[25..33].copy_from_slice(&0u64.to_le_bytes());
+        footer[33..41].copy_from_slice(&(index.len() as u64).to_le_bytes());
+        let index_hash: [u8; 20] = Sha1::digest(&index).into();
+        footer[41..61].copy_from_slice(&index_hash);
+        let mut file = Vec::new();
+        file.extend_from_slice(&index);
+        file.extend_from_slice(&fdi);
+        file.extend_from_slice(&footer);
+        file
+    }
+
     #[test]
     fn fixture_pak_index_emits_path_findings() {
         let audit = scan_pak_file("Game/Content/Paks/Game-Windows.pak", &fixture_pak());
@@ -868,6 +961,111 @@ mod tests {
             .limitations
             .iter()
             .any(|l| l.contains("NREA-PAK-008/010")));
+    }
+
+    #[test]
+    fn encoded_v10_v11_index_is_parsed() {
+        for version in [10u32, 11] {
+            let dir = std::env::temp_dir().join(format!(
+                "nrea-unreal-v{version}-test-{}",
+                std::process::id()
+            ));
+            std::fs::create_dir_all(&dir).unwrap();
+            let path = dir.join("v10.pak");
+            std::fs::write(&path, build_v10_pak(version)).unwrap();
+            let audit = scan_pak_file("v10.pak", &path);
+            assert!(!audit.incomplete, "version {version}: {:?}", audit.notes);
+            assert_eq!(audit.entries, 1);
+            assert_eq!(
+                audit.findings.len(),
+                1,
+                "version {version}: {:?}",
+                audit.findings
+            );
+            assert_eq!(audit.findings[0].rule_id, "NREA-PAK-003");
+            assert_eq!(audit.findings[0].path, "v10.pak!Game/Content/secret.cpp");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    #[test]
+    fn non_unreal_pak_is_not_audited_by_core_scan() {
+        let dir =
+            std::env::temp_dir().join(format!("nrea-unreal-generic-pak-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("resources.pak");
+        std::fs::write(&path, b"generic engine archive without unreal magic").unwrap();
+        assert!(!has_unreal_pak_magic(&path));
+        let report =
+            crate::scan::scan_directory(&dir, &nrea_core::policy::Policy::default()).unwrap();
+        assert!(!report
+            .findings
+            .iter()
+            .any(|f| f.rule_id.starts_with("NREA-PAK-")));
+        assert!(report.completeness.complete);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn v10_declared_count_mismatch_fails_closed() {
+        let dir =
+            std::env::temp_dir().join(format!("nrea-unreal-count-mismatch-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("bad-count.pak");
+        let mut data = build_v10_pak(10);
+        // Index begins with fstring("/Game/") = 4-byte length + 6 bytes; then declared_count.
+        data[10..14].copy_from_slice(&2u32.to_le_bytes());
+        let footer_start = data.len() - 221;
+        let hash: [u8; 20] = Sha1::digest(&data[..86]).into();
+        data[footer_start + 41..footer_start + 61].copy_from_slice(&hash);
+        std::fs::write(&path, data).unwrap();
+        let audit = scan_pak_file("bad-count.pak", &path);
+        assert!(audit.incomplete);
+        assert_eq!(audit.findings.len(), 1);
+        assert_eq!(audit.findings[0].rule_id, "NREA-PAK-009");
+        assert!(audit.findings[0]
+            .evidence
+            .contains("directory index entry count mismatch"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn sha1_mismatch_encrypted_and_frozen_fail_closed() {
+        let dir =
+            std::env::temp_dir().join(format!("nrea-unreal-fail-closed-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut data = std::fs::read(fixture_pak()).unwrap();
+        let footer_start = data.len() - 221;
+        data[footer_start + 41] ^= 0xff;
+        let bad_hash = dir.join("bad-hash.pak");
+        std::fs::write(&bad_hash, data).unwrap();
+        let audit = scan_pak_file("bad-hash.pak", &bad_hash);
+        assert!(audit.incomplete);
+        assert!(audit.findings[0].evidence.contains("SHA-1 hash mismatch"));
+
+        let make_footer = |version: u32, encrypted: u8, frozen: bool| {
+            let size = if version == 9 { 222 } else { 221 };
+            let mut footer = vec![0u8; size];
+            footer[16] = encrypted;
+            footer[17..21].copy_from_slice(&PAK_MAGIC.to_le_bytes());
+            footer[21..25].copy_from_slice(&version.to_le_bytes());
+            if version == 9 && frozen {
+                footer[61] = 1;
+            }
+            footer
+        };
+        let encrypted = dir.join("encrypted.pak");
+        std::fs::write(&encrypted, make_footer(8, 1, false)).unwrap();
+        let audit = scan_pak_file("encrypted.pak", &encrypted);
+        assert!(audit.incomplete);
+        assert!(audit.findings[0].evidence.contains("index is encrypted"));
+
+        let frozen = dir.join("frozen.pak");
+        std::fs::write(&frozen, make_footer(9, 0, true)).unwrap();
+        let audit = scan_pak_file("frozen.pak", &frozen);
+        assert!(audit.incomplete);
+        assert!(audit.findings[0].evidence.contains("frozen index"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

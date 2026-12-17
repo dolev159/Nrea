@@ -191,6 +191,9 @@ struct FileInspection {
     unreal_failures: usize,
     unreal_truncated: bool,
     unreal_incomplete: bool,
+    unreal_iostore_scanned: usize,
+    unreal_iostore_failures: usize,
+    unreal_iostore_findings: usize,
     native_scanned: usize,
     native_pe: usize,
     native_elf: usize,
@@ -604,7 +607,8 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     }
 
     // Unreal pak index auditing (read-only, bounded path/metadata subset).
-    if crate::unreal::is_unreal_pak(rel) {
+    // Generic .pak files without Unreal footer magic stay opaque binaries.
+    if crate::unreal::is_unreal_pak(rel) && crate::unreal::has_unreal_pak_magic(&file.abs) {
         let audit = crate::unreal::scan_pak_file(rel, &file.abs);
         if audit.incomplete {
             out.unreal_failures += 1;
@@ -616,6 +620,22 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
         out.unreal_incomplete |= audit.incomplete;
         for note in audit.notes {
             out.notes.push(format!("Unreal pak '{rel}': {note}"));
+        }
+        out.findings.extend(audit.findings);
+    }
+
+    // Unreal IoStore (.utoc) metadata auditing (read-only, bounded).
+    if lower.ends_with(".utoc") {
+        let limits = crate::unreal_iostore::IostoreLimits::default();
+        let audit = crate::unreal_iostore::scan_iostore_container(rel, &file.abs, &limits);
+        if audit.container.error.is_some() {
+            out.unreal_iostore_failures += 1;
+        } else {
+            out.unreal_iostore_scanned += 1;
+        }
+        out.unreal_iostore_findings += audit.findings.len();
+        for note in audit.notes {
+            out.notes.push(format!("Unreal IoStore '{rel}': {note}"));
         }
         out.findings.extend(audit.findings);
     }
@@ -759,6 +779,9 @@ fn scan_directory_with_worker_limit(
     let mut unreal_failures = 0usize;
     let mut unreal_truncated = false;
     let mut unreal_incomplete = false;
+    let mut unreal_iostore_scanned = 0usize;
+    let mut unreal_iostore_failures = 0usize;
+    let mut unreal_iostore_findings = 0usize;
     let mut native_scanned = 0usize;
     let mut native_pe = 0usize;
     let mut native_elf = 0usize;
@@ -793,6 +816,9 @@ fn scan_directory_with_worker_limit(
         unreal_failures += inspection.unreal_failures;
         unreal_truncated |= inspection.unreal_truncated;
         unreal_incomplete |= inspection.unreal_incomplete;
+        unreal_iostore_scanned += inspection.unreal_iostore_scanned;
+        unreal_iostore_failures += inspection.unreal_iostore_failures;
+        unreal_iostore_findings += inspection.unreal_iostore_findings;
         native_scanned += inspection.native_scanned;
         native_pe += inspection.native_pe;
         native_elf += inspection.native_elf;
@@ -912,6 +938,19 @@ fn scan_directory_with_worker_limit(
                 format!(
                     "Audited {} Unreal pak archive(s) ({} entries; {} archive(s) could not be inspected). Path/metadata findings only; archive contents are not extracted or rewritten.",
                     unreal_paks_scanned, unreal_entries, unreal_failures
+                )
+            },
+        },
+        CapabilityStatus {
+            id: "unreal-iostore-auditing".into(),
+            name: "Unreal Engine IoStore (.utoc) metadata auditing".into(),
+            status: "experimental".into(),
+            detail: if unreal_iostore_scanned == 0 && unreal_iostore_failures == 0 {
+                "No .utoc containers present; Unreal IoStore metadata inspection did not run for this release.".into()
+            } else {
+                format!(
+                    "Audited {} Unreal IoStore container(s) with {} finding(s); {} container(s) could not be inspected. Header/compression-method metadata only; chunk payloads and paired .ucas content are not read or rewritten.",
+                    unreal_iostore_scanned, unreal_iostore_findings, unreal_iostore_failures
                 )
             },
         },
@@ -1079,6 +1118,19 @@ fn scan_directory_with_worker_limit(
             "Built-in Unreal pak auditing inspects bounded path/metadata entries only (NREA-PAK-001..007,009); it does not extract or decrypt archive contents, so content-based findings (NREA-PAK-008/010) remain in the standalone Node adapter.".into(),
         );
     }
+    if unreal_iostore_failures > 0 {
+        limitations.push(format!(
+            "{unreal_iostore_failures} Unreal IoStore (.utoc) container(s) could not be inspected (unreadable, corrupt, truncated, unsupported version/encryption, or larger than the built-in limit); findings for those containers are not claimed and results are incomplete."
+        ));
+        notes.push(format!(
+            "{unreal_iostore_failures} Unreal IoStore container(s) could not be inspected; see completeness.notes for per-container reasons."
+        ));
+    }
+    if unreal_iostore_scanned + unreal_iostore_failures > 0 {
+        limitations.push(
+            "Built-in Unreal IoStore auditing reads only bounded .utoc header and compression-method metadata (NREA-IOSTORE-001..003); it never reads, extracts or decrypts .ucas chunk payloads and does not validate container signatures.".into(),
+        );
+    }
     if native_truncated {
         limitations.push(
             "Native binary inspection hit section, debug-directory, load-command, export, or string-table bounds; native findings may be incomplete."
@@ -1124,6 +1176,7 @@ fn scan_directory_with_worker_limit(
         && !unreal_truncated
         && !unreal_incomplete
         && unreal_failures == 0
+        && unreal_iostore_failures == 0
         && !native_truncated
         && !native_incomplete
         && native_failures == 0
