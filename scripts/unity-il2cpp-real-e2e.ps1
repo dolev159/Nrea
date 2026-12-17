@@ -363,16 +363,64 @@ try {
     }
     if ($metadataPartial) {
         if ($dirMeta.metadata_version -eq 108) {
-            if ($dirMeta.type_definition_records_parsed -ne $dirMeta.type_definition_count -or
-                $dirMeta.method_records_parsed -ne $dirMeta.method_count -or
-                $dirMeta.field_records_parsed -ne $dirMeta.field_count) {
-                throw "real v108 bounded definition counts do not match declared counts: types=$($dirMeta.type_definition_records_parsed)/$($dirMeta.type_definition_count) methods=$($dirMeta.method_records_parsed)/$($dirMeta.method_count) fields=$($dirMeta.field_records_parsed)/$($dirMeta.field_count)"
+            $parsedPairs = @(
+                @("type_definitions", $dirMeta.type_definition_records_parsed, $dirMeta.type_definition_count),
+                @("methods", $dirMeta.method_records_parsed, $dirMeta.method_count),
+                @("fields", $dirMeta.field_records_parsed, $dirMeta.field_count),
+                @("parameters", $dirMeta.parameter_records_parsed, $dirMeta.declared_section_counts.parameters),
+                @("events", $dirMeta.event_records_parsed, $dirMeta.declared_section_counts.events),
+                @("properties", $dirMeta.property_records_parsed, $dirMeta.property_count),
+                @("generic_containers", $dirMeta.generic_container_records_parsed, $dirMeta.declared_section_counts.generic_containers),
+                @("generic_parameters", $dirMeta.generic_parameter_records_parsed, $dirMeta.generic_parameter_count),
+                @("nested_types", $dirMeta.nested_type_records_parsed, $dirMeta.declared_section_counts.nested_types),
+                @("interfaces", $dirMeta.interface_records_parsed, $dirMeta.declared_section_counts.interfaces),
+                @("interface_offsets", $dirMeta.interface_offset_records_parsed, $dirMeta.declared_section_counts.interface_offsets),
+                @("vtable_methods", $dirMeta.vtable_method_records_parsed, $dirMeta.declared_section_counts.vtable_methods),
+                @("assemblies", $dirMeta.assembly_records_parsed, $dirMeta.assembly_count),
+                @("referenced_assemblies", $dirMeta.referenced_assembly_records_parsed, $dirMeta.declared_section_counts.referenced_assemblies),
+                @("field_default_values", $dirMeta.field_default_value_records_parsed, $dirMeta.declared_section_counts.field_default_values),
+                @("parameter_default_values", $dirMeta.parameter_default_value_records_parsed, $dirMeta.declared_section_counts.parameter_default_values),
+                @("field_refs", $dirMeta.field_ref_records_parsed, $dirMeta.declared_section_counts.field_refs),
+                @("static_constructor_type_indices", $dirMeta.static_constructor_type_indices_parsed, $dirMeta.declared_section_counts.static_constructor_type_indices),
+                @("invoker_indices", $dirMeta.invoker_indices_parsed, $dirMeta.declared_section_counts.invoker_indices),
+                @("field_marshaled_sizes", $dirMeta.field_marshaled_size_records_parsed, $dirMeta.declared_section_counts.field_marshaled_sizes),
+                @("generic_parameter_constraints", $dirMeta.generic_parameter_constraint_records_parsed, $dirMeta.declared_section_counts.generic_parameter_constraints),
+                @("type_inline_arrays", $dirMeta.type_inline_array_records_parsed, $dirMeta.declared_section_counts.type_inline_arrays),
+                @("attribute_data_ranges", $dirMeta.attribute_data_range_records_parsed, $dirMeta.declared_section_counts.attribute_data_ranges),
+                @("unresolved_virtual_call_parameter_types", $dirMeta.unresolved_virtual_call_type_records_parsed, $dirMeta.declared_section_counts.unresolved_virtual_call_parameter_types),
+                @("unresolved_virtual_call_parameter_ranges", $dirMeta.unresolved_virtual_call_range_records_parsed, $dirMeta.declared_section_counts.unresolved_virtual_call_parameter_ranges),
+                @("exported_type_definitions", $dirMeta.exported_type_records_parsed, $dirMeta.declared_section_counts.exported_type_definitions),
+                @("method_specs_on_generic_type", $dirMeta.method_specs_on_generic_type_records_parsed, $dirMeta.declared_section_counts.method_specs_on_generic_type),
+                @("generic_method_specs_on_type", $dirMeta.generic_method_specs_on_type_records_parsed, $dirMeta.declared_section_counts.generic_method_specs_on_type),
+                @("method_specs", $dirMeta.method_spec_records_parsed, $dirMeta.declared_section_counts.method_specs),
+                @("generic_method_functions_definitions", $dirMeta.generic_method_function_records_parsed, $dirMeta.declared_section_counts.generic_method_functions_definitions),
+                @("generic_method_functions_definitions_with_adjustor", $dirMeta.generic_method_function_with_adjustor_records_parsed, $dirMeta.declared_section_counts.generic_method_functions_definitions_with_adjustor),
+                @("rgctx_ranges", $dirMeta.rgctx_range_records_parsed, $dirMeta.declared_section_counts.rgctx_ranges),
+                @("rgctx_values", $dirMeta.rgctx_value_records_parsed, $dirMeta.declared_section_counts.rgctx_values)
+            )
+            foreach ($pair in $parsedPairs) {
+                if ($pair[1] -ne $pair[2]) {
+                    throw "real v108 bounded record counts do not match declared counts for $($pair[0]): parsed=$($pair[1]) declared=$($pair[2])"
+                }
             }
             if (-not $dirMeta.type_definition_record_size -or -not $dirMeta.method_record_size -or -not $dirMeta.field_record_size) {
                 throw "real v108 definition record sizes were not reported"
             }
+            if ($dirMeta.attribute_data_bytes -lt 1) {
+                throw "real v108 attribute_data raw bytes were not read"
+            }
+            if ($dirMeta.default_value_data_bytes -lt 1) {
+                throw "real v108 default-value raw bytes were not read"
+            }
+            if (-not $dirMeta.attribute_data_sha256 -or $dirMeta.attribute_data_sha256.Length -ne 64 -or
+                -not $dirMeta.default_value_data_sha256 -or $dirMeta.default_value_data_sha256.Length -ne 64) {
+                throw "real v108 raw-data SHA-256 digests were not reported"
+            }
+            if ($dirMeta.windows_runtime_tables_empty -ne $true) {
+                throw "real v108 windows-runtime tables were expected empty or were not reported"
+            }
         }
-        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample, image definitions and bounded type/method/field records; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images, $($dirMeta.type_definition_records_parsed) types, $($dirMeta.method_records_parsed) methods, $($dirMeta.field_records_parsed) fields; other tables were not decoded)"
+        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample, image definitions and bounded structural metadata records including definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx records; raw attribute/default-value bytes read and hashed, windows-runtime tables empty; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images, $($dirMeta.type_definition_records_parsed) types, $($dirMeta.method_records_parsed) methods, $($dirMeta.field_records_parsed) fields, $($dirMeta.parameter_records_parsed) parameters, $($dirMeta.event_records_parsed) events, $($dirMeta.property_records_parsed) properties, $($dirMeta.assembly_records_parsed) assemblies; remaining tables were not decoded)"
     } elseif (-not $metadataAudited) {
         Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) could not be audited; fail-closed NREA-IL2CPP-004, no metadata counts/samples parsed"
     }
@@ -381,7 +429,7 @@ try {
     $summaryNote = if ($metadataAudited) {
         "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy; adapter parsed bounded metadata/layout only (no disassembly, decompilation, decryption, rewriting or runtime execution of the player)."
     } elseif ($metadataPartial) {
-        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version); the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample, image definitions and bounded type/method/field definition records. Attribute, generic-parameter, parameter, default-value and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
+        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version); the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample, image definitions and bounded structural metadata records (definitions, parameters, events, properties, generics, nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx). Windows-runtime tables, raw attribute-data payload interpretation and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
     } else {
         "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version), which could not be audited, so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
     }
@@ -461,6 +509,56 @@ try {
             type_names_sample = @($dirMeta.type_names_sample)
             method_names_sample = @($dirMeta.method_names_sample)
             field_names_sample = @($dirMeta.field_names_sample)
+            parameter_records_parsed = $dirMeta.parameter_records_parsed
+            parameter_record_size = $dirMeta.parameter_record_size
+            parameter_names_sample = @($dirMeta.parameter_names_sample)
+            event_records_parsed = $dirMeta.event_records_parsed
+            event_record_size = $dirMeta.event_record_size
+            event_names_sample = @($dirMeta.event_names_sample)
+            property_records_parsed = $dirMeta.property_records_parsed
+            property_record_size = $dirMeta.property_record_size
+            property_names_sample = @($dirMeta.property_names_sample)
+            generic_container_records_parsed = $dirMeta.generic_container_records_parsed
+            generic_container_record_size = $dirMeta.generic_container_record_size
+            generic_parameter_records_parsed = $dirMeta.generic_parameter_records_parsed
+            generic_parameter_record_size = $dirMeta.generic_parameter_record_size
+            generic_parameter_names_sample = @($dirMeta.generic_parameter_names_sample)
+            nested_type_records_parsed = $dirMeta.nested_type_records_parsed
+            interface_records_parsed = $dirMeta.interface_records_parsed
+            interface_offset_records_parsed = $dirMeta.interface_offset_records_parsed
+            vtable_method_records_parsed = $dirMeta.vtable_method_records_parsed
+            assembly_records_parsed = $dirMeta.assembly_records_parsed
+            assembly_record_size = $dirMeta.assembly_record_size
+            assembly_names_sample = @($dirMeta.assembly_names_sample)
+            referenced_assembly_records_parsed = $dirMeta.referenced_assembly_records_parsed
+            field_default_value_records_parsed = $dirMeta.field_default_value_records_parsed
+            parameter_default_value_records_parsed = $dirMeta.parameter_default_value_records_parsed
+            field_ref_records_parsed = $dirMeta.field_ref_records_parsed
+            static_constructor_type_indices_parsed = $dirMeta.static_constructor_type_indices_parsed
+            invoker_indices_parsed = $dirMeta.invoker_indices_parsed
+            field_marshaled_size_records_parsed = $dirMeta.field_marshaled_size_records_parsed
+            field_marshaled_size_record_size = $dirMeta.field_marshaled_size_record_size
+            generic_parameter_constraint_records_parsed = $dirMeta.generic_parameter_constraint_records_parsed
+            type_inline_array_records_parsed = $dirMeta.type_inline_array_records_parsed
+            type_inline_array_record_size = $dirMeta.type_inline_array_record_size
+            attribute_data_range_records_parsed = $dirMeta.attribute_data_range_records_parsed
+            attribute_data_range_record_size = $dirMeta.attribute_data_range_record_size
+            unresolved_virtual_call_type_records_parsed = $dirMeta.unresolved_virtual_call_type_records_parsed
+            unresolved_virtual_call_range_records_parsed = $dirMeta.unresolved_virtual_call_range_records_parsed
+            exported_type_records_parsed = $dirMeta.exported_type_records_parsed
+            method_specs_on_generic_type_records_parsed = $dirMeta.method_specs_on_generic_type_records_parsed
+            generic_method_specs_on_type_records_parsed = $dirMeta.generic_method_specs_on_type_records_parsed
+            method_spec_records_parsed = $dirMeta.method_spec_records_parsed
+            generic_method_function_records_parsed = $dirMeta.generic_method_function_records_parsed
+            generic_method_function_with_adjustor_records_parsed = $dirMeta.generic_method_function_with_adjustor_records_parsed
+            rgctx_range_records_parsed = $dirMeta.rgctx_range_records_parsed
+            rgctx_value_records_parsed = $dirMeta.rgctx_value_records_parsed
+            method_spec_index_widths = $dirMeta.method_spec_index_widths
+            attribute_data_bytes = $dirMeta.attribute_data_bytes
+            attribute_data_sha256 = $dirMeta.attribute_data_sha256
+            default_value_data_bytes = $dirMeta.default_value_data_bytes
+            default_value_data_sha256 = $dirMeta.default_value_data_sha256
+            windows_runtime_tables_empty = $dirMeta.windows_runtime_tables_empty
         }
         adapter_real_build_scan = [ordered]@{
             tool = $dirReport.tool.name

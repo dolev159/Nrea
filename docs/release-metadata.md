@@ -9,10 +9,11 @@ signed today.
 
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json).
-- **Optional installer gate.** `scripts/install_signed.py --metadata <file>`
-  now verifies this metadata (with `--publisher-key`, optional `--metadata-now` and optional
-  `--revocation-list <nrea-revocation-list-v1.json>`) before activation; tests cover
-  valid/tampered/expired/wrong-tag metadata and revoked key IDs/tags.
+- **Optional gate in the signed offline installer.** `scripts/install_signed.py --metadata <file>`
+  verifies this metadata (with `--publisher-key`, optional `--metadata-now`, `--revocation-list`
+  plus `--revocation-public-key` for signed v2 lists, and optional `--metadata-floor`) before
+  activation; tests cover valid/tampered/expired/wrong-tag metadata, revoked key IDs/tags,
+  signed v2 revocation freshness/tamper checks and persisted-floor rollback rejection.
 - **Development Bash verifier:** [verify-release.sh --metadata](release-verification.md#verify-workflow-metadata-before-smoke)
   checks the downloaded set before smoke. The offline `verify` command accepts `--expected-tag`
   to require an exact match in addition to `--min-tag`. PowerShell and the default installers
@@ -25,6 +26,13 @@ signed today.
   remains unsigned, and if signing is configured but verification fails it fails closed before
   upload. When metadata is produced, it is uploaded as `nrea-release-metadata.json` alongside the
   explicit asset allowlist with no `--clobber`. Tests: `scripts/test_release_workflow.py`.
+- **Signed revocation list and persisted freshness floor primitives.** `sign-revocations`
+  produces a strict Ed25519-signed `nrea-revocation-list-v2` JSON (repo, signer key ID, issue/expiry
+  window, sorted revoked key IDs/tags); verification requires a trusted `--revocation-public-key`,
+  checks key ID/freshness/signature and fails closed. `--floor-file <nrea-metadata-floor-v1.json>`
+  persists the highest accepted `(tag, issued_utc, key_id)`; verification rejects metadata below
+  the floor and `--update-floor` advances it atomically. The installer checks `--metadata-floor`
+  before activation and records it after activation.
 - **No owner key is provisioned or committed.** `keygen` exists only to create synthetic test
   keys. Real key generation, custody, protected-environment secrets/approval and publishing a
   signed release remain an owner action; until then published releases must not be described as
@@ -151,6 +159,52 @@ python scripts/release_metadata.py verify \
 - Exit codes: `0` success; `1` any verification/signing/key/IO/schema failure; `2` invalid CLI
   usage from `argparse`.
 
+### Signed revocation list (v2)
+
+```bash
+python scripts/release_metadata.py sign-revocations \
+  --revocations "$WORK/revocations-v1.json" \
+  --key "$WORK/test-key/private.pem" \
+  --issued-utc 2026-12-01T00:00:00Z \
+  --expires-utc 2027-01-01T00:00:00Z \
+  --out "$WORK/revocations-v2.json"
+
+python scripts/release_metadata.py verify \
+  --metadata "$WORK/release-metadata.json" \
+  --assets-dir "$WORK/assets" \
+  --public-key "$WORK/test-key/public.pem" \
+  --revocation-list "$WORK/revocations-v2.json" \
+  --revocation-public-key "$WORK/revocation-key/public.pem" \
+  --now 2026-12-15T00:00:00Z --json
+```
+
+`sign-revocations` accepts an `nrea-revocation-list-v1` JSON (`revoked_key_ids`/`revoked_tags`)
+and emits a canonical signed `nrea-revocation-list-v2` document (sorted entries, repo
+`dolev159/Nrea`, signer `key_id`, `issued_utc`, optional `expires_utc`, embedded Ed25519
+signature). A v2 list is accepted only with a trusted revocation public key; missing key, wrong
+key ID, future-issued list, expired list, malformed/unsorted entries, unknown/missing fields or
+signature mismatch fail closed. Unsigned v1 lists remain accepted only when no revocation public
+key is supplied (local caller-supplied mode). This is a local file primitive, not a network
+revocation service or transparency log.
+
+### Persisted freshness floor
+
+```bash
+python scripts/release_metadata.py verify \
+  --metadata "$WORK/release-metadata.json" \
+  --assets-dir "$WORK/assets" \
+  --public-key "$WORK/test-key/public.pem" \
+  --floor-file "$STATE/metadata-floor.json" --update-floor --json
+```
+
+The strict `nrea-metadata-floor-v1` JSON records exactly `schema`, `repo`, `tag`, `issued_utc`
+and `key_id`. With `--floor-file` and without `--update-floor`, a missing/malformed floor or
+metadata whose tag is below the floor, whose `issued_utc` is older than the floor, or whose
+`key_id` differs for the same tag/issued pair fails closed. `--update-floor` checks any existing
+floor first and writes the new floor atomically (regular file, no symlink/reparse point). The
+caller must protect the floor file and clock; this is a local rollback/freeze control, not an
+independent trusted timestamp or append-only transparency ledger.
+
 ## Fail-closed checks
 
 `verify` rejects (exit 1) on:
@@ -164,7 +218,12 @@ python scripts/release_metadata.py verify \
 - malformed, oversized, duplicate-key, BOM, non-finite, non-UTF-8 or trailing-data JSON;
 - unsafe asset names/paths, unsorted/duplicate assets, invalid sizes or hashes;
 - missing asset, extra asset, asset size mismatch, or asset SHA-256 mismatch;
-- symlinks, reparse points, subdirectories or non-regular entries in the assets directory.
+- symlinks, reparse points, subdirectories or non-regular entries in the assets directory;
+- for revocation lists: unsupported schema, unknown/missing/duplicate/malformed entries, missing
+  trusted revocation key for v2, key ID mismatch, future-issued/expired v2 list, unsorted v2
+  entries or signature mismatch;
+- for freshness floors: missing (when required), malformed/unknown fields, symlink/reparse or
+  non-regular floor, metadata tag/issued_utc below the floor, or key_id conflict.
 
 `sign` also rejects invalid tags/timestamps, empty or unsafe asset directories, encrypted or
 mismatched private keys, existing output files, and outputs or keys placed inside the assets
@@ -174,18 +233,21 @@ directory.
 
 This is an offline metadata primitive, not a complete release-security system:
 
-- **Not integrated** into the published release workflow or installers. No release artifact
-  is signed with it yet; no transparency log, append-only ledger or external timestamping is
-  included.
-- **No revocation or key rotation.** A compromised key cannot be revoked by this format;
-  keyring/rotation/revocation workflows and key custody (passphrase/KMS/HSM, OS permissions)
-  are operator responsibilities and are not provided here. `key_id` is only a 16-hex-character
-  fingerprint prefix for identification and mismatch detection.
-- **Replay/rollback is only bounded by what the caller supplies.** `--min-tag` is a
-  caller-supplied floor; this tool does not persist, fetch or prove the floor. Metadata with no
-  `expires_utc` never expires, and expiry/future checks depend on the local clock (including
-  `--now`), so clock rollback or a frozen older validly signed document is not prevented
-  without an independent trusted floor/ledger.
+- **Owner-key-gated workflow only; default installers do not consume it.** The release workflow
+  has an optional owner-key-gated signing step, but no owner key/secrets exist and no published
+  release is signed with it yet. `verify-release.ps1` and default installers
+  still do not consume metadata. No transparency log, append-only ledger or external timestamping
+  is included.
+- **Local revocation only, no key rotation service.** Signed `nrea-revocation-list-v2` and unsigned
+  v1 lists are caller-supplied local files; there is no network revocation service, transparency
+  log, automatic key rotation or trust store. Key custody (passphrase/KMS/HSM, OS permissions)
+  remains an operator responsibility. `key_id` is only a 16-hex-character fingerprint prefix for
+  identification and mismatch detection.
+- **Replay/rollback protection is local and caller-controlled.** `--min-tag` is caller-supplied;
+  `--floor-file` persists the accepted `(tag, issued_utc, key_id)` floor locally and rejects
+  regressions, but the floor file itself must be protected by the operator, and clock rollback
+  or a frozen older validly signed document is not prevented without an independent trusted
+  ledger/timestamp. Metadata with no `expires_utc` never expires.
 - **No claim about the assets themselves.** Verification proves only that the listed bytes
   matched the signed metadata at check time. It does not prove build provenance, platform
   truth, malware absence, code-signing/notarization, or that the signer's key was uncompromised.
@@ -201,10 +263,11 @@ This is an offline metadata primitive, not a complete release-security system:
 python -m unittest scripts.test_release_metadata -v
 ```
 
-The tests use synthetic keys and temporary directories only; they cover canonical
+The tests use synthetic keys and temporary directories only; 24 tests cover canonical
 determinism, sign/verify roundtrips (PEM and JSON keys), tampered assets/tag/size/hash, wrong
 key and `key_id` mismatch, expiry/future-issued windows, malformed/duplicate/BOM/oversized
-JSON, missing/extra assets, `--min-tag` floor, CLI exit codes, path/name hygiene, and optional
-JSON Schema validation. See also the G2 release-security audit notes in
+JSON, missing/extra assets, `--min-tag` floor, signed v2 revocation signing/freshness/tamper
+checks, persisted freshness-floor rollback/update checks, CLI exit codes, path/name hygiene,
+and optional JSON Schema validation. See also the G2 release-security audit notes in
 [`docs/release-security-audit.md`](release-security-audit.md) and the existing signed
 verification path in [`docs/release-verification.md`](release-verification.md).

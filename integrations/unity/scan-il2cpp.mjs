@@ -140,6 +140,7 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxTypeDefinitions: 100000,
   maxMethods: 200000,
   maxFields: 200000,
+  maxDefinitionRecords: 500000,
   maxDefinitionSectionBytes: 32 * 1024 * 1024,
   maxReportedPaths: 16,
   maxIdentifierSamples: 8,
@@ -168,6 +169,7 @@ Options:
   --max-type-definitions <n>           Maximum version-108 type definition records parsed (default: ${DEFAULT_LIMITS.maxTypeDefinitions})
   --max-methods <n>                    Maximum version-108 method definition records parsed (default: ${DEFAULT_LIMITS.maxMethods})
   --max-fields <n>                     Maximum version-108 field definition records parsed (default: ${DEFAULT_LIMITS.maxFields})
+  --max-definition-records <n>         Maximum version-108 records parsed from each additional table (default: ${DEFAULT_LIMITS.maxDefinitionRecords})
   --max-definition-section-bytes <n>   Maximum bytes read from each version-108 definition section (default: ${DEFAULT_LIMITS.maxDefinitionSectionBytes})
   --max-reported-paths <n>             Maximum path samples listed per layout (default: ${DEFAULT_LIMITS.maxReportedPaths})
   --max-identifier-samples <n>         Maximum identifier samples listed (default: ${DEFAULT_LIMITS.maxIdentifierSamples})
@@ -299,6 +301,7 @@ function validateLimits(limits) {
     "maxTypeDefinitions",
     "maxMethods",
     "maxFields",
+    "maxDefinitionRecords",
     "maxDefinitionSectionBytes",
     "maxReportedPaths",
     "maxIdentifierSamples",
@@ -329,6 +332,7 @@ function validateLimits(limits) {
   if (limits.maxTypeDefinitions > 500000) throw new Error("limit maxTypeDefinitions must be at most 500000");
   if (limits.maxMethods > 1000000) throw new Error("limit maxMethods must be at most 1000000");
   if (limits.maxFields > 1000000) throw new Error("limit maxFields must be at most 1000000");
+  if (limits.maxDefinitionRecords > 2000000) throw new Error("limit maxDefinitionRecords must be at most 2000000");
   if (limits.maxMetadataBytes > 2 * 1024 * 1024 * 1024) {
     throw new Error("limit maxMetadataBytes must be at most 2147483648");
   }
@@ -668,7 +672,11 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   } else if (io.size > 0) {
     fail(`interface_offsets section has ${io.size} bytes but zero declared count`);
   }
-  const anyDefinition = typeDefSec.count > 0 || methodSec.count > 0 || fieldSec.count > 0;
+  const anyDefinition =
+    typeDefSec.count > 0 || methodSec.count > 0 || fieldSec.count > 0 ||
+    sections.parameters.count > 0 || sections.events.count > 0 ||
+    sections.properties.count > 0 || sections.assemblies.count > 0 ||
+    sections.interface_offsets.count > 0 || sections.interfaces.count > 0;
   if (anyDefinition && widths.type === null) {
     fail("cannot derive version-108 type index width from an empty interface_offsets section");
   }
@@ -742,6 +750,9 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
     if (sec.size > limits.maxDefinitionSectionBytes) {
       fail(`${name} section size ${sec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
     }
+    if (sec.count > limits.maxDefinitionRecords) {
+      fail(`${name} count ${sec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
     if (sec.count === 0) {
       if (sec.size !== 0) fail(`${name} section has ${sec.size} bytes but zero declared count`);
       return;
@@ -758,6 +769,24 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   let typeLayout = null;
   let methodLayout = null;
   let fieldLayout = null;
+  let parameterLayout = null;
+  let eventLayout = null;
+  let propertyLayout = null;
+  let genericContainerLayout = null;
+  let genericParameterLayout = null;
+  let assemblyLayout = null;
+  let genericInstWidth = null;
+  let methodSpecWidth = null;
+  let invokerWidth = null;
+  let genericMethodPointerWidth = null;
+  let adjustorThunkWidth = null;
+  let marshaledLayout = null;
+  let inlineArrayLayout = null;
+  let attributeRangeLayout = null;
+  let rawAttributeDataBytes = 0;
+  let rawAttributeDataSha256 = null;
+  let rawDefaultValueDataBytes = 0;
+  let rawDefaultValueDataSha256 = null;
   const typeNamesSample = [];
   const methodNamesSample = [];
   const fieldNamesSample = [];
@@ -767,6 +796,46 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   let typeRecordsParsed = 0;
   let methodRecordsParsed = 0;
   let fieldRecordsParsed = 0;
+  let parameterRecordsParsed = 0;
+  let eventRecordsParsed = 0;
+  let propertyRecordsParsed = 0;
+  let genericContainerRecordsParsed = 0;
+  let genericParameterRecordsParsed = 0;
+  let nestedTypeRecordsParsed = 0;
+  let interfaceRecordsParsed = 0;
+  let interfaceOffsetRecordsParsed = 0;
+  let vtableMethodRecordsParsed = 0;
+  let assemblyRecordsParsed = 0;
+  let referencedAssemblyRecordsParsed = 0;
+  let fieldDefaultValueRecordsParsed = 0;
+  let parameterDefaultValueRecordsParsed = 0;
+  let fieldRefRecordsParsed = 0;
+  let staticConstructorIndicesParsed = 0;
+  let invokerIndicesParsed = 0;
+  let fieldMarshaledSizeRecordsParsed = 0;
+  let genericParameterConstraintRecordsParsed = 0;
+  let typeInlineArrayRecordsParsed = 0;
+  let attributeDataRangeRecordsParsed = 0;
+  let unresolvedVirtualCallTypeRecordsParsed = 0;
+  let unresolvedVirtualCallRangeRecordsParsed = 0;
+  let exportedTypeRecordsParsed = 0;
+  let methodSpecsOnGenericTypeRecordsParsed = 0;
+  let genericMethodSpecsOnTypeRecordsParsed = 0;
+  let methodSpecRecordsParsed = 0;
+  let genericMethodFunctionRecordsParsed = 0;
+  let genericMethodFunctionWithAdjustorRecordsParsed = 0;
+  let rgctxRangeRecordsParsed = 0;
+  let rgctxValueRecordsParsed = 0;
+  const parameterNamesSample = [];
+  const eventNamesSample = [];
+  const propertyNamesSample = [];
+  const genericParameterNamesSample = [];
+  const assemblyNamesSample = [];
+  const seenParameterNames = new Set();
+  const seenEventNames = new Set();
+  const seenPropertyNames = new Set();
+  const seenGenericParameterNames = new Set();
+  const seenAssemblyNames = new Set();
   const addNameSample = (list, seen, raw) => {
     if (list.length >= limits.maxIdentifierSamples) return;
     const value = sanitizeDefinitionName(raw);
@@ -877,6 +946,676 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
         fieldRecordsParsed += 1;
       }
     }
+
+    const parameterSec = sections.parameters;
+    const eventSec = sections.events;
+    const propertySec = sections.properties;
+    const genericContainerSec = sections.generic_containers;
+    const genericParameterSec = sections.generic_parameters;
+    const nestedTypeSec = sections.nested_types;
+    const interfaceSec = sections.interfaces;
+    const interfaceOffsetSec = sections.interface_offsets;
+    const vtableMethodSec = sections.vtable_methods;
+    const assemblySec = sections.assemblies;
+    const referencedAssemblySec = sections.referenced_assemblies;
+    const fieldDefaultValueSec = sections.field_default_values;
+    const parameterDefaultValueSec = sections.parameter_default_values;
+    const fieldRefSec = sections.field_refs;
+    const staticConstructorSec = sections.static_constructor_type_indices;
+    const invokerSec = sections.invoker_indices;
+    const defaultValueDataCount = sections.field_and_parameter_default_value_data.count;
+
+    parameterLayout = layoutFields([["name", 4], ["token", 4], ["type", widths.type]]);
+    checkDefinitionSection("parameters", parameterSec, parameterLayout);
+    if (parameterSec.count > 0) {
+      const buf = readExact(fd, parameterSec.offset, parameterSec.size);
+      for (let i = 0; i < parameterSec.count; i += 1) {
+        const base = i * parameterLayout.recordSize;
+        const nameText = stringAt(buf.readInt32LE(base + parameterLayout.name), `parameter ${i} name`);
+        const typeIdx = readVar(buf, base + parameterLayout.type, widths.type, `parameter ${i} type`);
+        if (typeIdx.isNull) fail(`version-108 parameter ${i} type index is null`);
+        addNameSample(parameterNamesSample, seenParameterNames, nameText);
+        parameterRecordsParsed += 1;
+      }
+    }
+
+    eventLayout = layoutFields([
+      ["name", 4], ["type", widths.type],
+      ["add", widths.methodDefinition], ["remove", widths.methodDefinition], ["raise", widths.methodDefinition],
+      ["token", 4]
+    ]);
+    checkDefinitionSection("events", eventSec, eventLayout);
+    if (eventSec.count > 0) {
+      const buf = readExact(fd, eventSec.offset, eventSec.size);
+      for (let i = 0; i < eventSec.count; i += 1) {
+        const base = i * eventLayout.recordSize;
+        const nameText = stringAt(buf.readInt32LE(base + eventLayout.name), `event ${i} name`);
+        const typeIdx = readVar(buf, base + eventLayout.type, widths.type, `event ${i} type`);
+        if (typeIdx.isNull) fail(`version-108 event ${i} type index is null`);
+        readVar(buf, base + eventLayout.add, widths.methodDefinition, `event ${i} add`);
+        readVar(buf, base + eventLayout.remove, widths.methodDefinition, `event ${i} remove`);
+        readVar(buf, base + eventLayout.raise, widths.methodDefinition, `event ${i} raise`);
+        addNameSample(eventNamesSample, seenEventNames, nameText);
+        eventRecordsParsed += 1;
+      }
+    }
+
+    propertyLayout = layoutFields([
+      ["name", 4], ["get", widths.methodDefinition], ["set", widths.methodDefinition], ["attrs", 4], ["token", 4]
+    ]);
+    checkDefinitionSection("properties", propertySec, propertyLayout);
+    if (propertySec.count > 0) {
+      const buf = readExact(fd, propertySec.offset, propertySec.size);
+      for (let i = 0; i < propertySec.count; i += 1) {
+        const base = i * propertyLayout.recordSize;
+        const nameText = stringAt(buf.readInt32LE(base + propertyLayout.name), `property ${i} name`);
+        readVar(buf, base + propertyLayout.get, widths.methodDefinition, `property ${i} get`);
+        readVar(buf, base + propertyLayout.set, widths.methodDefinition, `property ${i} set`);
+        addNameSample(propertyNamesSample, seenPropertyNames, nameText);
+        propertyRecordsParsed += 1;
+      }
+    }
+
+    genericContainerLayout = layoutFields([
+      ["owner", 4], ["parameterCount", 2], ["isMethod", 1], ["parameterStart", widths.genericParameter]
+    ]);
+    checkDefinitionSection("generic_containers", genericContainerSec, genericContainerLayout);
+    if (genericContainerSec.count > 0) {
+      const buf = readExact(fd, genericContainerSec.offset, genericContainerSec.size);
+      for (let i = 0; i < genericContainerSec.count; i += 1) {
+        const base = i * genericContainerLayout.recordSize;
+        const owner = buf.readInt32LE(base + genericContainerLayout.owner);
+        const parameterCount = buf.readUInt16LE(base + genericContainerLayout.parameterCount);
+        const isMethod = buf.readUInt8(base + genericContainerLayout.isMethod);
+        if (isMethod > 1) fail(`version-108 generic container ${i} has invalid isGenericMethod byte ${isMethod}`);
+        const parameterStart = readVar(buf, base + genericContainerLayout.parameterStart, widths.genericParameter, `generic container ${i} parameter start`);
+        if (isMethod === 0) {
+          if (owner < 0 || owner >= typeDefSec.count) fail(`version-108 generic container ${i} type owner ${owner} is outside declared type_definitions count ${typeDefSec.count}`);
+        } else if (owner < 0 || owner >= methodSec.count) {
+          fail(`version-108 generic container ${i} method owner ${owner} is outside declared methods count ${methodSec.count}`);
+        }
+        checkOptionalRange(parameterStart, parameterCount, genericParameterSec.count, `generic container ${i} parameters`);
+        genericContainerRecordsParsed += 1;
+      }
+    }
+
+    genericParameterLayout = layoutFields([
+      ["owner", widths.genericContainer], ["name", 4],
+      ["constraintsStart", 2], ["constraintsCount", 2], ["indexInOwner", 2], ["flags", 2]
+    ]);
+    checkDefinitionSection("generic_parameters", genericParameterSec, genericParameterLayout);
+    if (genericParameterSec.count > 0) {
+      const buf = readExact(fd, genericParameterSec.offset, genericParameterSec.size);
+      for (let i = 0; i < genericParameterSec.count; i += 1) {
+        const base = i * genericParameterLayout.recordSize;
+        const owner = readVar(buf, base + genericParameterLayout.owner, widths.genericContainer, `generic parameter ${i} owner`);
+        if (owner.isNull || owner.value >= genericContainerSec.count) {
+          fail(`version-108 generic parameter ${i} owner index ${owner.value} is outside declared generic_containers count ${genericContainerSec.count}`);
+        }
+        const nameText = stringAt(buf.readInt32LE(base + genericParameterLayout.name), `generic parameter ${i} name`);
+        const constraintsStart = buf.readInt16LE(base + genericParameterLayout.constraintsStart);
+        const constraintsCount = buf.readInt16LE(base + genericParameterLayout.constraintsCount);
+        if (constraintsCount < 0) fail(`version-108 generic parameter ${i} has negative constraintsCount ${constraintsCount}`);
+        if (constraintsCount > 0) {
+          if (constraintsStart < 0 || constraintsStart + constraintsCount > sections.generic_parameter_constraints.count) {
+            fail(`version-108 generic parameter ${i} constraints range ${constraintsStart}+${constraintsCount} exceeds declared generic_parameter_constraints count ${sections.generic_parameter_constraints.count}`);
+          }
+        }
+        addNameSample(genericParameterNamesSample, seenGenericParameterNames, nameText);
+        genericParameterRecordsParsed += 1;
+      }
+    }
+
+    if (nestedTypeSec.size !== nestedTypeSec.count * 4) {
+      fail(`version-108 nested_types section size ${nestedTypeSec.size} does not match declared count ${nestedTypeSec.count} times 4-byte entries`);
+    }
+    if (nestedTypeSec.count > limits.maxDefinitionRecords) {
+      fail(`nested_types count ${nestedTypeSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (nestedTypeSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`nested_types section size ${nestedTypeSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (nestedTypeSec.count > 0) {
+      const buf = readExact(fd, nestedTypeSec.offset, nestedTypeSec.size);
+      for (let i = 0; i < nestedTypeSec.count; i += 1) {
+        const value = buf.readInt32LE(i * 4);
+        if (value < 0 || value >= typeDefSec.count) {
+          fail(`version-108 nested type ${i} value ${value} is outside declared type_definitions count ${typeDefSec.count}`);
+        }
+        nestedTypeRecordsParsed += 1;
+      }
+    }
+
+    if (interfaceSec.count > limits.maxDefinitionRecords) {
+      fail(`interfaces count ${interfaceSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (interfaceSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`interfaces section size ${interfaceSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (interfaceSec.count > 0) {
+      const buf = readExact(fd, interfaceSec.offset, interfaceSec.size);
+      for (let i = 0; i < interfaceSec.count; i += 1) {
+        const idx = readVar(buf, i * widths.type, widths.type, `interface ${i} type`);
+        if (idx.isNull) fail(`version-108 interface ${i} type index is null`);
+        interfaceRecordsParsed += 1;
+      }
+    }
+
+    const interfaceOffsetLayout = layoutFields([["type", widths.type], ["offset", 4]]);
+    checkDefinitionSection("interface_offsets", interfaceOffsetSec, interfaceOffsetLayout);
+    if (interfaceOffsetSec.count > 0) {
+      const buf = readExact(fd, interfaceOffsetSec.offset, interfaceOffsetSec.size);
+      for (let i = 0; i < interfaceOffsetSec.count; i += 1) {
+        const base = i * interfaceOffsetLayout.recordSize;
+        const idx = readVar(buf, base + interfaceOffsetLayout.type, widths.type, `interface offset ${i} type`);
+        if (idx.isNull) fail(`version-108 interface offset ${i} type index is null`);
+        const offset = buf.readInt32LE(base + interfaceOffsetLayout.offset);
+        if (offset < 0) fail(`version-108 interface offset ${i} has negative offset ${offset}`);
+        interfaceOffsetRecordsParsed += 1;
+      }
+    }
+
+    if (vtableMethodSec.count > limits.maxDefinitionRecords) {
+      fail(`vtable_methods count ${vtableMethodSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (vtableMethodSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`vtable_methods section size ${vtableMethodSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (vtableMethodSec.count > 0) {
+      readExact(fd, vtableMethodSec.offset, vtableMethodSec.size);
+      vtableMethodRecordsParsed = vtableMethodSec.count;
+    }
+
+    if (referencedAssemblySec.size !== referencedAssemblySec.count * 4) {
+      fail(`version-108 referenced_assemblies section size ${referencedAssemblySec.size} does not match declared count ${referencedAssemblySec.count} times 4-byte entries`);
+    }
+    if (referencedAssemblySec.count > limits.maxDefinitionRecords) {
+      fail(`referenced_assemblies count ${referencedAssemblySec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (referencedAssemblySec.size > limits.maxDefinitionSectionBytes) {
+      fail(`referenced_assemblies section size ${referencedAssemblySec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    assemblyLayout = layoutFields([
+      ["image", 4], ["token", 4], ["moduleToken", 4], ["refStart", 4], ["refCount", 4],
+      ["name", 4], ["culture", 4], ["publicKey", 4], ["hashAlg", 4], ["hashLen", 4],
+      ["flags", 4], ["major", 4], ["minor", 4], ["build", 4], ["revision", 4], ["publicKeyToken", 8]
+    ]);
+    checkDefinitionSection("assemblies", assemblySec, assemblyLayout);
+    if (assemblySec.count > 0) {
+      const buf = readExact(fd, assemblySec.offset, assemblySec.size);
+      for (let i = 0; i < assemblySec.count; i += 1) {
+        const base = i * assemblyLayout.recordSize;
+        const imageIndex = buf.readInt32LE(base + assemblyLayout.image);
+        if (imageIndex < 0 || imageIndex >= imgSec.count) {
+          fail(`version-108 assembly ${i} image index ${imageIndex} is outside declared images count ${imgSec.count}`);
+        }
+        const refStart = buf.readInt32LE(base + assemblyLayout.refStart);
+        const refCount = buf.readInt32LE(base + assemblyLayout.refCount);
+        if (refCount < 0) fail(`version-108 assembly ${i} has negative referenced assembly count ${refCount}`);
+        if (refCount > 0 && (refStart < 0 || refStart + refCount > referencedAssemblySec.count)) {
+          fail(`version-108 assembly ${i} referenced range ${refStart}+${refCount} exceeds declared referenced_assemblies count ${referencedAssemblySec.count}`);
+        }
+        if (refCount === 0 && refStart > referencedAssemblySec.count) {
+          fail(`version-108 assembly ${i} referenced start ${refStart} exceeds declared referenced_assemblies count ${referencedAssemblySec.count}`);
+        }
+        const nameText = stringAt(buf.readInt32LE(base + assemblyLayout.name), `assembly ${i} name`);
+        stringAt(buf.readInt32LE(base + assemblyLayout.culture), `assembly ${i} culture`);
+        addNameSample(assemblyNamesSample, seenAssemblyNames, nameText);
+        assemblyRecordsParsed += 1;
+      }
+    }
+    if (referencedAssemblySec.count > 0) {
+      const buf = readExact(fd, referencedAssemblySec.offset, referencedAssemblySec.size);
+      for (let i = 0; i < referencedAssemblySec.count; i += 1) {
+        const value = buf.readInt32LE(i * 4);
+        if (value < 0 || value >= assemblySec.count) {
+          fail(`version-108 referenced assembly ${i} index ${value} is outside declared assemblies count ${assemblySec.count}`);
+        }
+        referencedAssemblyRecordsParsed += 1;
+      }
+    }
+
+    const defaultValueWidth = widths.defaultValueData;
+    const fieldDefaultLayout = layoutFields([
+      ["field", widths.field], ["type", widths.type], ["data", defaultValueWidth]
+    ]);
+    checkDefinitionSection("field_default_values", fieldDefaultValueSec, fieldDefaultLayout);
+    if (fieldDefaultValueSec.count > 0) {
+      const buf = readExact(fd, fieldDefaultValueSec.offset, fieldDefaultValueSec.size);
+      for (let i = 0; i < fieldDefaultValueSec.count; i += 1) {
+        const base = i * fieldDefaultLayout.recordSize;
+        const fieldIdx = readVar(buf, base + fieldDefaultLayout.field, widths.field, `field default ${i} field`);
+        if (!fieldIdx.isNull && fieldIdx.value >= fieldSec.count) {
+          fail(`version-108 field default ${i} field index ${fieldIdx.value} is outside declared fields count ${fieldSec.count}`);
+        }
+        readVar(buf, base + fieldDefaultLayout.type, widths.type, `field default ${i} type`);
+        const dataIdx = readVar(buf, base + fieldDefaultLayout.data, defaultValueWidth, `field default ${i} data`);
+        if (!dataIdx.isNull && dataIdx.value >= defaultValueDataCount) {
+          fail(`version-108 field default ${i} data index ${dataIdx.value} is outside declared default-value data count ${defaultValueDataCount}`);
+        }
+        fieldDefaultValueRecordsParsed += 1;
+      }
+    }
+
+    const parameterDefaultLayout = layoutFields([
+      ["parameter", widths.parameterDefinition], ["type", widths.type], ["data", defaultValueWidth]
+    ]);
+    checkDefinitionSection("parameter_default_values", parameterDefaultValueSec, parameterDefaultLayout);
+    if (parameterDefaultValueSec.count > 0) {
+      const buf = readExact(fd, parameterDefaultValueSec.offset, parameterDefaultValueSec.size);
+      for (let i = 0; i < parameterDefaultValueSec.count; i += 1) {
+        const base = i * parameterDefaultLayout.recordSize;
+        const paramIdx = readVar(buf, base + parameterDefaultLayout.parameter, widths.parameterDefinition, `parameter default ${i} parameter`);
+        if (paramIdx.isNull || paramIdx.value >= parameterSec.count) {
+          fail(`version-108 parameter default ${i} parameter index ${paramIdx.value} is outside declared parameters count ${parameterSec.count}`);
+        }
+        readVar(buf, base + parameterDefaultLayout.type, widths.type, `parameter default ${i} type`);
+        const dataIdx = readVar(buf, base + parameterDefaultLayout.data, defaultValueWidth, `parameter default ${i} data`);
+        if (!dataIdx.isNull && dataIdx.value >= defaultValueDataCount) {
+          fail(`version-108 parameter default ${i} data index ${dataIdx.value} is outside declared default-value data count ${defaultValueDataCount}`);
+        }
+        parameterDefaultValueRecordsParsed += 1;
+      }
+    }
+
+    const fieldRefLayout = layoutFields([["type", widths.type], ["field", widths.field]]);
+    checkDefinitionSection("field_refs", fieldRefSec, fieldRefLayout);
+    if (fieldRefSec.count > 0) {
+      const buf = readExact(fd, fieldRefSec.offset, fieldRefSec.size);
+      for (let i = 0; i < fieldRefSec.count; i += 1) {
+        const base = i * fieldRefLayout.recordSize;
+        const typeIdx = readVar(buf, base + fieldRefLayout.type, widths.type, `field ref ${i} type`);
+        if (typeIdx.isNull) fail(`version-108 field ref ${i} type index is null`);
+        const fieldIdx = readVar(buf, base + fieldRefLayout.field, widths.field, `field ref ${i} field`);
+        if (fieldIdx.isNull) fail(`version-108 field ref ${i} field index is null`);
+        fieldRefRecordsParsed += 1;
+      }
+    }
+
+    if (staticConstructorSec.size !== staticConstructorSec.count * widths.typeDefinition) {
+      fail(`version-108 static_constructor_type_indices section size ${staticConstructorSec.size} does not match declared count ${staticConstructorSec.count} times type-definition index width ${widths.typeDefinition}`);
+    }
+    if (staticConstructorSec.count > limits.maxDefinitionRecords) {
+      fail(`static_constructor_type_indices count ${staticConstructorSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (staticConstructorSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`static_constructor_type_indices section size ${staticConstructorSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (staticConstructorSec.count > 0) {
+      const buf = readExact(fd, staticConstructorSec.offset, staticConstructorSec.size);
+      for (let i = 0; i < staticConstructorSec.count; i += 1) {
+        const idx = readVar(buf, i * widths.typeDefinition, widths.typeDefinition, `static constructor type ${i}`);
+        if (idx.isNull || idx.value >= typeDefSec.count) {
+          fail(`version-108 static constructor type ${i} index ${idx.value} is outside declared type_definitions count ${typeDefSec.count}`);
+        }
+        staticConstructorIndicesParsed += 1;
+      }
+    }
+
+    if (invokerSec.count > limits.maxDefinitionRecords) {
+      fail(`invoker_indices count ${invokerSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (invokerSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`invoker_indices section size ${invokerSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (invokerSec.count > 0) {
+      if (invokerSec.size % invokerSec.count !== 0) {
+        fail(`invoker_indices section size ${invokerSec.size} is not a multiple of declared count ${invokerSec.count}`);
+      }
+      const invokerWidth = invokerSec.size / invokerSec.count;
+      if (![1, 2, 4].includes(invokerWidth)) {
+        fail(`invoker_indices record size ${invokerWidth} is not 1, 2 or 4 bytes`);
+      }
+      const buf = readExact(fd, invokerSec.offset, invokerSec.size);
+      for (let i = 0; i < invokerSec.count; i += 1) {
+        readVar(buf, i * invokerWidth, invokerWidth, `invoker index ${i}`);
+        invokerIndicesParsed += 1;
+      }
+    }
+
+    const marshaledSec = sections.field_marshaled_sizes;
+    const constraintsSec = sections.generic_parameter_constraints;
+    const inlineArraySec = sections.type_inline_arrays;
+    const attributeDataSec = sections.attribute_data;
+    const attributeRangeSec = sections.attribute_data_ranges;
+    const unresolvedTypeSec = sections.unresolved_virtual_call_parameter_types;
+    const unresolvedRangeSec = sections.unresolved_virtual_call_parameter_ranges;
+    const exportedTypeSec = sections.exported_type_definitions;
+    const specsOnGenericTypeSec = sections.method_specs_on_generic_type;
+    const genericSpecsOnTypeSec = sections.generic_method_specs_on_type;
+    const methodSpecSec = sections.method_specs;
+    const genericMethodFuncSec = sections.generic_method_functions_definitions;
+    const genericMethodFuncAdjustorSec = sections.generic_method_functions_definitions_with_adjustor;
+    const rgctxRangeSec = sections.rgctx_ranges;
+    const rgctxValueSec = sections.rgctx_values;
+
+    // Validate raw default-value data bytes are readable within bounds and hash them.
+    const defaultDataSec = sections.field_and_parameter_default_value_data;
+    if (defaultDataSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`field_and_parameter_default_value_data size ${defaultDataSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (defaultDataSec.count > limits.maxDefinitionRecords) {
+      fail(`field_and_parameter_default_value_data count ${defaultDataSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    const defaultDataBuf = defaultDataSec.size > 0 ? readExact(fd, defaultDataSec.offset, defaultDataSec.size) : Buffer.alloc(0);
+    const defaultDataSha256 = createHash("sha256").update(defaultDataBuf).digest("hex");
+    rawDefaultValueDataBytes = defaultDataSec.size;
+    rawDefaultValueDataSha256 = defaultDataSha256;
+
+    marshaledLayout = layoutFields([
+      ["field", widths.field], ["type", widths.type], ["size", 4]
+    ]);
+    checkDefinitionSection("field_marshaled_sizes", marshaledSec, marshaledLayout);
+    if (marshaledSec.count > 0) {
+      const buf = readExact(fd, marshaledSec.offset, marshaledSec.size);
+      for (let i = 0; i < marshaledSec.count; i += 1) {
+        const base = i * marshaledLayout.recordSize;
+        const fieldIdx = readVar(buf, base + marshaledLayout.field, widths.field, `marshaled field ${i} field`);
+        if (fieldIdx.isNull || fieldIdx.value >= fieldSec.count) {
+          fail(`version-108 field marshaled size ${i} field index ${fieldIdx.value} is outside declared fields count ${fieldSec.count}`);
+        }
+        const typeIdx = readVar(buf, base + marshaledLayout.type, widths.type, `marshaled field ${i} type`);
+        if (typeIdx.isNull) fail(`version-108 field marshaled size ${i} type index is null`);
+        fieldMarshaledSizeRecordsParsed += 1;
+      }
+    }
+
+    if (constraintsSec.size !== constraintsSec.count * widths.type) {
+      fail(`version-108 generic_parameter_constraints section size ${constraintsSec.size} does not match declared count ${constraintsSec.count} times type index width ${widths.type}`);
+    }
+    if (constraintsSec.count > limits.maxDefinitionRecords) {
+      fail(`generic_parameter_constraints count ${constraintsSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (constraintsSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`generic_parameter_constraints section size ${constraintsSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (constraintsSec.count > 0) {
+      const buf = readExact(fd, constraintsSec.offset, constraintsSec.size);
+      for (let i = 0; i < constraintsSec.count; i += 1) {
+        const idx = readVar(buf, i * widths.type, widths.type, `generic parameter constraint ${i}`);
+        if (idx.isNull) fail(`version-108 generic parameter constraint ${i} type index is null`);
+        genericParameterConstraintRecordsParsed += 1;
+      }
+    }
+
+    inlineArrayLayout = layoutFields([["type", widths.type], ["length", 4]]);
+    checkDefinitionSection("type_inline_arrays", inlineArraySec, inlineArrayLayout);
+    if (inlineArraySec.count > 0) {
+      const buf = readExact(fd, inlineArraySec.offset, inlineArraySec.size);
+      for (let i = 0; i < inlineArraySec.count; i += 1) {
+        const base = i * inlineArrayLayout.recordSize;
+        const idx = readVar(buf, base + inlineArrayLayout.type, widths.type, `inline array ${i} type`);
+        if (idx.isNull) fail(`version-108 inline array ${i} type index is null`);
+        typeInlineArrayRecordsParsed += 1;
+      }
+    }
+
+    if (attributeDataSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`attribute_data size ${attributeDataSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (attributeDataSec.count > limits.maxDefinitionRecords) {
+      fail(`attribute_data count ${attributeDataSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    const attributeDataBuf = attributeDataSec.size > 0 ? readExact(fd, attributeDataSec.offset, attributeDataSec.size) : Buffer.alloc(0);
+    const attributeDataSha256 = createHash("sha256").update(attributeDataBuf).digest("hex");
+    rawAttributeDataBytes = attributeDataSec.size;
+    rawAttributeDataSha256 = attributeDataSha256;
+
+    attributeRangeLayout = layoutFields([["token", 4], ["startOffset", 4]]);
+    checkDefinitionSection("attribute_data_ranges", attributeRangeSec, attributeRangeLayout);
+    if (attributeRangeSec.count > 0) {
+      const buf = readExact(fd, attributeRangeSec.offset, attributeRangeSec.size);
+      for (let i = 0; i < attributeRangeSec.count; i += 1) {
+        const base = i * attributeRangeLayout.recordSize;
+        const startOffset = buf.readUInt32LE(base + attributeRangeLayout.startOffset);
+        if (startOffset > attributeDataSec.size) {
+          fail(`version-108 attribute data range ${i} startOffset ${startOffset} exceeds attribute_data size ${attributeDataSec.size}`);
+        }
+        attributeDataRangeRecordsParsed += 1;
+      }
+    }
+
+    if (unresolvedTypeSec.size !== unresolvedTypeSec.count * widths.type) {
+      fail(`version-108 unresolved_virtual_call_parameter_types section size ${unresolvedTypeSec.size} does not match declared count ${unresolvedTypeSec.count} times type index width ${widths.type}`);
+    }
+    if (unresolvedTypeSec.count > limits.maxDefinitionRecords) {
+      fail(`unresolved_virtual_call_parameter_types count ${unresolvedTypeSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (unresolvedTypeSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`unresolved_virtual_call_parameter_types section size ${unresolvedTypeSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (unresolvedTypeSec.count > 0) {
+      const buf = readExact(fd, unresolvedTypeSec.offset, unresolvedTypeSec.size);
+      for (let i = 0; i < unresolvedTypeSec.count; i += 1) {
+        const idx = readVar(buf, i * widths.type, widths.type, `unresolved virtual call type ${i}`);
+        if (idx.isNull) fail(`version-108 unresolved virtual call type ${i} is null`);
+        unresolvedVirtualCallTypeRecordsParsed += 1;
+      }
+    }
+    const unresolvedRangeLayout = layoutFields([["start", 4], ["count", 4]]);
+    checkDefinitionSection("unresolved_virtual_call_parameter_ranges", unresolvedRangeSec, unresolvedRangeLayout);
+    if (unresolvedRangeSec.count > 0) {
+      const buf = readExact(fd, unresolvedRangeSec.offset, unresolvedRangeSec.size);
+      for (let i = 0; i < unresolvedRangeSec.count; i += 1) {
+        const base = i * unresolvedRangeLayout.recordSize;
+        const start = buf.readInt32LE(base + unresolvedRangeLayout.start);
+        const count = buf.readInt32LE(base + unresolvedRangeLayout.count);
+        if (count < 0) fail(`version-108 unresolved virtual call range ${i} has negative count ${count}`);
+        if (count > 0 && (start < 0 || start + count > unresolvedTypeSec.count)) {
+          fail(`version-108 unresolved virtual call range ${i} range ${start}+${count} exceeds declared types count ${unresolvedTypeSec.count}`);
+        }
+        if (count === 0 && start > unresolvedTypeSec.count) {
+          fail(`version-108 unresolved virtual call range ${i} start ${start} exceeds declared types count ${unresolvedTypeSec.count}`);
+        }
+        unresolvedVirtualCallRangeRecordsParsed += 1;
+      }
+    }
+
+    if (exportedTypeSec.size !== exportedTypeSec.count * 4) {
+      fail(`version-108 exported_type_definitions section size ${exportedTypeSec.size} does not match declared count ${exportedTypeSec.count} times 4-byte entries`);
+    }
+    if (exportedTypeSec.count > limits.maxDefinitionRecords) {
+      fail(`exported_type_definitions count ${exportedTypeSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+    }
+    if (exportedTypeSec.size > limits.maxDefinitionSectionBytes) {
+      fail(`exported_type_definitions section size ${exportedTypeSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (exportedTypeSec.count > 0) {
+      const buf = readExact(fd, exportedTypeSec.offset, exportedTypeSec.size);
+      for (let i = 0; i < exportedTypeSec.count; i += 1) {
+        const value = buf.readInt32LE(i * 4);
+        if (value < 0 || value >= typeDefSec.count) {
+          fail(`version-108 exported type ${i} value ${value} is outside declared type_definitions count ${typeDefSec.count}`);
+        }
+        exportedTypeRecordsParsed += 1;
+      }
+    }
+
+    // v108 method-spec/generic-method index widths derived exactly like Cpp2IL.
+    for (const [name, sec] of [
+      ["method_specs_on_generic_type", specsOnGenericTypeSec],
+      ["generic_method_specs_on_type", genericSpecsOnTypeSec],
+      ["method_specs", methodSpecSec],
+      ["generic_method_functions_definitions", genericMethodFuncSec],
+      ["generic_method_functions_definitions_with_adjustor", genericMethodFuncAdjustorSec]
+    ]) {
+      if (sec.count > limits.maxDefinitionRecords) {
+        fail(`${name} count ${sec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
+      }
+      if (sec.size > limits.maxDefinitionSectionBytes) {
+        fail(`${name} section size ${sec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+      }
+    }
+    if (specsOnGenericTypeSec.count > 0) {
+      if (specsOnGenericTypeSec.size % specsOnGenericTypeSec.count !== 0) {
+        fail(`method_specs_on_generic_type section size ${specsOnGenericTypeSec.size} is not a multiple of declared count ${specsOnGenericTypeSec.count}`);
+      }
+      genericInstWidth = specsOnGenericTypeSec.size / specsOnGenericTypeSec.count - widths.methodDefinition;
+    } else if (genericSpecsOnTypeSec.count > 0) {
+      if (genericSpecsOnTypeSec.size % genericSpecsOnTypeSec.count !== 0) {
+        fail(`generic_method_specs_on_type section size ${genericSpecsOnTypeSec.size} is not a multiple of declared count ${genericSpecsOnTypeSec.count}`);
+      }
+      genericInstWidth = genericSpecsOnTypeSec.size / genericSpecsOnTypeSec.count - widths.methodDefinition;
+    } else if (methodSpecSec.count > 0) {
+      if (methodSpecSec.size % methodSpecSec.count !== 0) {
+        fail(`method_specs section size ${methodSpecSec.size} is not a multiple of declared count ${methodSpecSec.count}`);
+      }
+      genericInstWidth = (methodSpecSec.size / methodSpecSec.count - widths.methodDefinition) / 2;
+    } else {
+      genericInstWidth = 4;
+    }
+    if (!Number.isInteger(genericInstWidth) || ![1, 2, 4].includes(genericInstWidth)) {
+      fail(`derived version-108 generic-inst index width ${genericInstWidth} is not 1, 2 or 4 bytes`);
+    }
+    const totalMethodSpecs = specsOnGenericTypeSec.count + genericSpecsOnTypeSec.count + methodSpecSec.count;
+    methodSpecWidth = indexWidthForCount(totalMethodSpecs);
+    invokerWidth = invokerSec.count > 0 ? invokerSec.size / invokerSec.count : 4;
+    if (!Number.isInteger(invokerWidth) || ![1, 2, 4].includes(invokerWidth)) {
+      fail(`derived version-108 invoker index width ${invokerWidth} is not 1, 2 or 4 bytes`);
+    }
+    if (genericMethodFuncSec.count > 0) {
+      if (genericMethodFuncSec.size % genericMethodFuncSec.count !== 0) {
+        fail(`generic_method_functions_definitions section size ${genericMethodFuncSec.size} is not a multiple of declared count ${genericMethodFuncSec.count}`);
+      }
+      genericMethodPointerWidth = genericMethodFuncSec.size / genericMethodFuncSec.count - methodSpecWidth - invokerWidth;
+    } else {
+      genericMethodPointerWidth = 4;
+    }
+    if (!Number.isInteger(genericMethodPointerWidth) || ![1, 2, 4].includes(genericMethodPointerWidth)) {
+      fail(`derived version-108 generic-method-pointer index width ${genericMethodPointerWidth} is not 1, 2 or 4 bytes`);
+    }
+    if (genericMethodFuncAdjustorSec.count > 0) {
+      if (genericMethodFuncAdjustorSec.size % genericMethodFuncAdjustorSec.count !== 0) {
+        fail(`generic_method_functions_definitions_with_adjustor section size ${genericMethodFuncAdjustorSec.size} is not a multiple of declared count ${genericMethodFuncAdjustorSec.count}`);
+      }
+      adjustorThunkWidth = genericMethodFuncAdjustorSec.size / genericMethodFuncAdjustorSec.count - methodSpecWidth - invokerWidth - genericMethodPointerWidth;
+    } else {
+      adjustorThunkWidth = 4;
+    }
+    if (!Number.isInteger(adjustorThunkWidth) || ![1, 2, 4].includes(adjustorThunkWidth)) {
+      fail(`derived version-108 adjustor-thunk index width ${adjustorThunkWidth} is not 1, 2 or 4 bytes`);
+    }
+
+    const specOnGenericTypeLayout = layoutFields([
+      ["method", widths.methodDefinition], ["classInst", genericInstWidth]
+    ]);
+    checkDefinitionSection("method_specs_on_generic_type", specsOnGenericTypeSec, specOnGenericTypeLayout);
+    if (specsOnGenericTypeSec.count > 0) {
+      const buf = readExact(fd, specsOnGenericTypeSec.offset, specsOnGenericTypeSec.size);
+      for (let i = 0; i < specsOnGenericTypeSec.count; i += 1) {
+        const base = i * specOnGenericTypeLayout.recordSize;
+        const methodIdx = readVar(buf, base + specOnGenericTypeLayout.method, widths.methodDefinition, `method spec on generic type ${i} method`);
+        if (methodIdx.isNull || methodIdx.value >= methodSec.count) {
+          fail(`version-108 method spec on generic type ${i} method index ${methodIdx.value} is outside declared methods count ${methodSec.count}`);
+        }
+        readVar(buf, base + specOnGenericTypeLayout.classInst, genericInstWidth, `method spec on generic type ${i} class inst`);
+        methodSpecsOnGenericTypeRecordsParsed += 1;
+      }
+    }
+    const genericSpecOnTypeLayout = layoutFields([
+      ["method", widths.methodDefinition], ["methodInst", genericInstWidth]
+    ]);
+    checkDefinitionSection("generic_method_specs_on_type", genericSpecsOnTypeSec, genericSpecOnTypeLayout);
+    if (genericSpecsOnTypeSec.count > 0) {
+      const buf = readExact(fd, genericSpecsOnTypeSec.offset, genericSpecsOnTypeSec.size);
+      for (let i = 0; i < genericSpecsOnTypeSec.count; i += 1) {
+        const base = i * genericSpecOnTypeLayout.recordSize;
+        const methodIdx = readVar(buf, base + genericSpecOnTypeLayout.method, widths.methodDefinition, `generic method spec on type ${i} method`);
+        if (methodIdx.isNull || methodIdx.value >= methodSec.count) {
+          fail(`version-108 generic method spec on type ${i} method index ${methodIdx.value} is outside declared methods count ${methodSec.count}`);
+        }
+        readVar(buf, base + genericSpecOnTypeLayout.methodInst, genericInstWidth, `generic method spec on type ${i} method inst`);
+        genericMethodSpecsOnTypeRecordsParsed += 1;
+      }
+    }
+    const methodSpecLayout = layoutFields([
+      ["method", widths.methodDefinition], ["classInst", genericInstWidth], ["methodInst", genericInstWidth]
+    ]);
+    checkDefinitionSection("method_specs", methodSpecSec, methodSpecLayout);
+    if (methodSpecSec.count > 0) {
+      const buf = readExact(fd, methodSpecSec.offset, methodSpecSec.size);
+      for (let i = 0; i < methodSpecSec.count; i += 1) {
+        const base = i * methodSpecLayout.recordSize;
+        const methodIdx = readVar(buf, base + methodSpecLayout.method, widths.methodDefinition, `method spec ${i} method`);
+        if (methodIdx.isNull || methodIdx.value >= methodSec.count) {
+          fail(`version-108 method spec ${i} method index ${methodIdx.value} is outside declared methods count ${methodSec.count}`);
+        }
+        readVar(buf, base + methodSpecLayout.classInst, genericInstWidth, `method spec ${i} class inst`);
+        readVar(buf, base + methodSpecLayout.methodInst, genericInstWidth, `method spec ${i} method inst`);
+        methodSpecRecordsParsed += 1;
+      }
+    }
+    const genericMethodFuncLayout = layoutFields([
+      ["genericMethod", methodSpecWidth], ["method", genericMethodPointerWidth], ["invoker", invokerWidth]
+    ]);
+    checkDefinitionSection("generic_method_functions_definitions", genericMethodFuncSec, genericMethodFuncLayout);
+    if (genericMethodFuncSec.count > 0) {
+      const buf = readExact(fd, genericMethodFuncSec.offset, genericMethodFuncSec.size);
+      for (let i = 0; i < genericMethodFuncSec.count; i += 1) {
+        const base = i * genericMethodFuncLayout.recordSize;
+        const specIdx = readVar(buf, base + genericMethodFuncLayout.genericMethod, methodSpecWidth, `generic method function ${i} spec`);
+        if (specIdx.isNull || specIdx.value >= totalMethodSpecs) {
+          fail(`version-108 generic method function ${i} spec index ${specIdx.value} is outside total method specs ${totalMethodSpecs}`);
+        }
+        readVar(buf, base + genericMethodFuncLayout.method, genericMethodPointerWidth, `generic method function ${i} method pointer`);
+        readVar(buf, base + genericMethodFuncLayout.invoker, invokerWidth, `generic method function ${i} invoker`);
+        genericMethodFunctionRecordsParsed += 1;
+      }
+    }
+    const genericMethodFuncAdjustorLayout = layoutFields([
+      ["genericMethod", methodSpecWidth], ["method", genericMethodPointerWidth], ["invoker", invokerWidth], ["adjustor", adjustorThunkWidth]
+    ]);
+    checkDefinitionSection("generic_method_functions_definitions_with_adjustor", genericMethodFuncAdjustorSec, genericMethodFuncAdjustorLayout);
+    if (genericMethodFuncAdjustorSec.count > 0) {
+      const buf = readExact(fd, genericMethodFuncAdjustorSec.offset, genericMethodFuncAdjustorSec.size);
+      for (let i = 0; i < genericMethodFuncAdjustorSec.count; i += 1) {
+        const base = i * genericMethodFuncAdjustorLayout.recordSize;
+        const specIdx = readVar(buf, base + genericMethodFuncAdjustorLayout.genericMethod, methodSpecWidth, `generic method function with adjustor ${i} spec`);
+        if (specIdx.isNull || specIdx.value >= totalMethodSpecs) {
+          fail(`version-108 generic method function with adjustor ${i} spec index ${specIdx.value} is outside total method specs ${totalMethodSpecs}`);
+        }
+        readVar(buf, base + genericMethodFuncAdjustorLayout.method, genericMethodPointerWidth, `generic method function with adjustor ${i} method pointer`);
+        readVar(buf, base + genericMethodFuncAdjustorLayout.invoker, invokerWidth, `generic method function with adjustor ${i} invoker`);
+        readVar(buf, base + genericMethodFuncAdjustorLayout.adjustor, adjustorThunkWidth, `generic method function with adjustor ${i} adjustor`);
+        genericMethodFunctionWithAdjustorRecordsParsed += 1;
+      }
+    }
+
+    const rgctxRangeLayout = layoutFields([["token", 4], ["start", 4], ["length", 4]]);
+    checkDefinitionSection("rgctx_ranges", rgctxRangeSec, rgctxRangeLayout);
+    if (rgctxRangeSec.count > 0) {
+      const buf = readExact(fd, rgctxRangeSec.offset, rgctxRangeSec.size);
+      for (let i = 0; i < rgctxRangeSec.count; i += 1) {
+        const base = i * rgctxRangeLayout.recordSize;
+        const start = buf.readInt32LE(base + rgctxRangeLayout.start);
+        const length = buf.readInt32LE(base + rgctxRangeLayout.length);
+        if (length < 0) fail(`version-108 rgctx range ${i} has negative length ${length}`);
+        if (length > 0 && (start < 0 || start + length > rgctxValueSec.count)) {
+          fail(`version-108 rgctx range ${i} range ${start}+${length} exceeds declared rgctx_values count ${rgctxValueSec.count}`);
+        }
+        if (length === 0 && start > rgctxValueSec.count) {
+          fail(`version-108 rgctx range ${i} start ${start} exceeds declared rgctx_values count ${rgctxValueSec.count}`);
+        }
+        rgctxRangeRecordsParsed += 1;
+      }
+    }
+    const rgctxValueLayout = layoutFields([["type", 1], ["data", 4]]);
+    checkDefinitionSection("rgctx_values", rgctxValueSec, rgctxValueLayout);
+    if (rgctxValueSec.count > 0) {
+      const buf = readExact(fd, rgctxValueSec.offset, rgctxValueSec.size);
+      for (let i = 0; i < rgctxValueSec.count; i += 1) {
+        const base = i * rgctxValueLayout.recordSize;
+        const type = buf.readUInt8(base + rgctxValueLayout.type);
+        if (type > 8) fail(`version-108 rgctx value ${i} has unknown type ${type}`);
+        rgctxValueRecordsParsed += 1;
+      }
+    }
+    const windowsTypeNameSec = sections.windows_runtime_type_names;
+    const windowsStringSec = sections.windows_runtime_strings;
+    if (windowsTypeNameSec.size !== 0 || windowsTypeNameSec.count !== 0 ||
+        windowsStringSec.size !== 0 || windowsStringSec.count !== 0) {
+      fail("version-108 windows-runtime metadata tables are non-empty but not decoded by this adapter (fail-closed)");
+    }
   }
 
   const identifierSample = [];
@@ -966,6 +1705,62 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
     type_names_sample: typeNamesSample,
     method_names_sample: methodNamesSample,
     field_names_sample: fieldNamesSample,
+    parameter_records_parsed: parameterRecordsParsed,
+    parameter_record_size: anyDefinition ? parameterLayout.recordSize : null,
+    parameter_names_sample: parameterNamesSample,
+    event_records_parsed: eventRecordsParsed,
+    event_record_size: anyDefinition ? eventLayout.recordSize : null,
+    event_names_sample: eventNamesSample,
+    property_records_parsed: propertyRecordsParsed,
+    property_record_size: anyDefinition ? propertyLayout.recordSize : null,
+    property_names_sample: propertyNamesSample,
+    generic_container_records_parsed: genericContainerRecordsParsed,
+    generic_container_record_size: anyDefinition ? genericContainerLayout.recordSize : null,
+    generic_parameter_records_parsed: genericParameterRecordsParsed,
+    generic_parameter_record_size: anyDefinition ? genericParameterLayout.recordSize : null,
+    generic_parameter_names_sample: genericParameterNamesSample,
+    nested_type_records_parsed: nestedTypeRecordsParsed,
+    interface_records_parsed: interfaceRecordsParsed,
+    interface_offset_records_parsed: interfaceOffsetRecordsParsed,
+    vtable_method_records_parsed: vtableMethodRecordsParsed,
+    assembly_records_parsed: assemblyRecordsParsed,
+    assembly_record_size: anyDefinition ? assemblyLayout.recordSize : null,
+    assembly_names_sample: assemblyNamesSample,
+    referenced_assembly_records_parsed: referencedAssemblyRecordsParsed,
+    field_default_value_records_parsed: fieldDefaultValueRecordsParsed,
+    parameter_default_value_records_parsed: parameterDefaultValueRecordsParsed,
+    field_ref_records_parsed: fieldRefRecordsParsed,
+    static_constructor_type_indices_parsed: staticConstructorIndicesParsed,
+    invoker_indices_parsed: invokerIndicesParsed,
+    field_marshaled_size_records_parsed: fieldMarshaledSizeRecordsParsed,
+    field_marshaled_size_record_size: anyDefinition ? marshaledLayout.recordSize : null,
+    generic_parameter_constraint_records_parsed: genericParameterConstraintRecordsParsed,
+    type_inline_array_records_parsed: typeInlineArrayRecordsParsed,
+    type_inline_array_record_size: anyDefinition ? inlineArrayLayout.recordSize : null,
+    attribute_data_range_records_parsed: attributeDataRangeRecordsParsed,
+    attribute_data_range_record_size: anyDefinition ? attributeRangeLayout.recordSize : null,
+    unresolved_virtual_call_type_records_parsed: unresolvedVirtualCallTypeRecordsParsed,
+    unresolved_virtual_call_range_records_parsed: unresolvedVirtualCallRangeRecordsParsed,
+    exported_type_records_parsed: exportedTypeRecordsParsed,
+    method_specs_on_generic_type_records_parsed: methodSpecsOnGenericTypeRecordsParsed,
+    generic_method_specs_on_type_records_parsed: genericMethodSpecsOnTypeRecordsParsed,
+    method_spec_records_parsed: methodSpecRecordsParsed,
+    generic_method_function_records_parsed: genericMethodFunctionRecordsParsed,
+    generic_method_function_with_adjustor_records_parsed: genericMethodFunctionWithAdjustorRecordsParsed,
+    rgctx_range_records_parsed: rgctxRangeRecordsParsed,
+    rgctx_value_records_parsed: rgctxValueRecordsParsed,
+    method_spec_index_widths: anyDefinition ? {
+      generic_inst: genericInstWidth,
+      method_spec: methodSpecWidth,
+      invoker: invokerWidth,
+      generic_method_pointer: genericMethodPointerWidth,
+      adjustor_thunk: adjustorThunkWidth
+    } : null,
+    attribute_data_bytes: anyDefinition ? rawAttributeDataBytes : null,
+    attribute_data_sha256: anyDefinition ? rawAttributeDataSha256 : null,
+    default_value_data_bytes: anyDefinition ? rawDefaultValueDataBytes : null,
+    default_value_data_sha256: anyDefinition ? rawDefaultValueDataSha256 : null,
+    windows_runtime_tables_empty: anyDefinition ? true : null,
     sections: sectionSummary,
     declared_section_counts: declaredSectionCounts,
     type_definition_count: declaredSectionCounts.type_definitions,
@@ -1408,6 +2203,56 @@ function emptyMetadataRecord(label) {
     type_names_sample: [],
     method_names_sample: [],
     field_names_sample: [],
+    parameter_records_parsed: null,
+    parameter_record_size: null,
+    parameter_names_sample: [],
+    event_records_parsed: null,
+    event_record_size: null,
+    event_names_sample: [],
+    property_records_parsed: null,
+    property_record_size: null,
+    property_names_sample: [],
+    generic_container_records_parsed: null,
+    generic_container_record_size: null,
+    generic_parameter_records_parsed: null,
+    generic_parameter_record_size: null,
+    generic_parameter_names_sample: [],
+    nested_type_records_parsed: null,
+    interface_records_parsed: null,
+    interface_offset_records_parsed: null,
+    vtable_method_records_parsed: null,
+    assembly_records_parsed: null,
+    assembly_record_size: null,
+    assembly_names_sample: [],
+    referenced_assembly_records_parsed: null,
+    field_default_value_records_parsed: null,
+    parameter_default_value_records_parsed: null,
+    field_ref_records_parsed: null,
+    static_constructor_type_indices_parsed: null,
+    invoker_indices_parsed: null,
+    field_marshaled_size_records_parsed: null,
+    field_marshaled_size_record_size: null,
+    generic_parameter_constraint_records_parsed: null,
+    type_inline_array_records_parsed: null,
+    type_inline_array_record_size: null,
+    attribute_data_range_records_parsed: null,
+    attribute_data_range_record_size: null,
+    unresolved_virtual_call_type_records_parsed: null,
+    unresolved_virtual_call_range_records_parsed: null,
+    exported_type_records_parsed: null,
+    method_specs_on_generic_type_records_parsed: null,
+    generic_method_specs_on_type_records_parsed: null,
+    method_spec_records_parsed: null,
+    generic_method_function_records_parsed: null,
+    generic_method_function_with_adjustor_records_parsed: null,
+    rgctx_range_records_parsed: null,
+    rgctx_value_records_parsed: null,
+    method_spec_index_widths: null,
+    attribute_data_bytes: null,
+    attribute_data_sha256: null,
+    default_value_data_bytes: null,
+    default_value_data_sha256: null,
+    windows_runtime_tables_empty: null,
     sections: null,
     declared_section_counts: null,
     type_definition_count: null,
@@ -1524,11 +2369,11 @@ async function scanMetadata(candidate, limits) {
     record.string_literal_sample.length > 0 ? record.string_literal_sample.join(" | ") : "(none)";
 
   const partialNote = record.partial_version
-    ? ` Version 108 is observed partially: ${V108_SECTION_NAMES.length} header sections, bounded string table, string-literal offset/data sample, image definitions and bounded type/method/field definition records were checked; attribute/generic-parameter/parameter/default-value tables and native code were not decoded.`
+    ? ` Version 108 is observed partially: ${V108_SECTION_NAMES.length} header sections, bounded string table, string-literal offset/data sample, image definitions and bounded definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx records were checked; windows-runtime tables (non-empty tables fail closed), raw attribute-data/default-value payload interpretation and native code were not decoded.`
     : "";
   if (record.partial_version) {
     notes.push(
-      `metadata ${candidate.label}: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field records; other tables not decoded; complete=false)`
+      `metadata ${candidate.label}: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded structural metadata records; raw attribute/default-value bytes read and hashed, windows-runtime tables must be empty or fail closed; payload interpretation and native code not decoded; complete=false)`
     );
   }
 
@@ -1563,7 +2408,7 @@ async function scanMetadata(candidate, limits) {
         `(${record.image_type_count_total} declared type(s)). ` +
         `Image name sample (sanitized): ${imageSample}. Identifier sample (sanitized): ${identifierSample}. ` +
         (record.partial_version
-          ? `Version-108 bounded records parsed: ${record.type_definition_records_parsed} type definition(s) (record size ${record.type_definition_record_size}), ${record.method_records_parsed} method(s) (record size ${record.method_record_size}), ${record.field_records_parsed} field(s) (record size ${record.field_record_size}); type name sample (sanitized): ${record.type_names_sample.length > 0 ? record.type_names_sample.join(", ") : "(none)"}; method name sample (sanitized): ${record.method_names_sample.length > 0 ? record.method_names_sample.join(", ") : "(none)"}; field name sample (sanitized): ${record.field_names_sample.length > 0 ? record.field_names_sample.join(", ") : "(none)"}. Header-declared counts: ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Other tables were bounds-checked only.`
+          ? `Version-108 bounded records parsed: ${record.type_definition_records_parsed} type definition(s) (record size ${record.type_definition_record_size}), ${record.method_records_parsed} method(s) (record size ${record.method_record_size}), ${record.field_records_parsed} field(s) (record size ${record.field_record_size}), ${record.parameter_records_parsed} parameter(s), ${record.event_records_parsed} event(s), ${record.property_records_parsed} property(ies), ${record.generic_container_records_parsed} generic container(s), ${record.generic_parameter_records_parsed} generic parameter(s), ${record.nested_type_records_parsed} nested type(s), ${record.interface_records_parsed} interface(s), ${record.interface_offset_records_parsed} interface offset(s), ${record.vtable_method_records_parsed} vtable method(s), ${record.assembly_records_parsed} assembly(ies), ${record.referenced_assembly_records_parsed} referenced assembly(ies), ${record.field_default_value_records_parsed} field default(s), ${record.parameter_default_value_records_parsed} parameter default(s), ${record.field_ref_records_parsed} field ref(s), ${record.static_constructor_type_indices_parsed} static-constructor type index(es), ${record.invoker_indices_parsed} invoker index(es), ${record.field_marshaled_size_records_parsed} field marshaled size(s), ${record.generic_parameter_constraint_records_parsed} generic parameter constraint(s), ${record.type_inline_array_records_parsed} type inline array(s), ${record.attribute_data_range_records_parsed} attribute data range(s), ${record.unresolved_virtual_call_type_records_parsed} unresolved virtual-call type(s), ${record.unresolved_virtual_call_range_records_parsed} unresolved virtual-call range(s), ${record.exported_type_records_parsed} exported type(s), ${record.method_specs_on_generic_type_records_parsed} method spec(s) on generic type, ${record.generic_method_specs_on_type_records_parsed} generic method spec(s) on type, ${record.method_spec_records_parsed} method spec(s), ${record.generic_method_function_records_parsed} generic method function(s), ${record.generic_method_function_with_adjustor_records_parsed} generic method function(s) with adjustor, ${record.rgctx_range_records_parsed} rgctx range(s), ${record.rgctx_value_records_parsed} rgctx value(s); type name sample (sanitized): ${record.type_names_sample.length > 0 ? record.type_names_sample.join(", ") : "(none)"}; method name sample (sanitized): ${record.method_names_sample.length > 0 ? record.method_names_sample.join(", ") : "(none)"}; field name sample (sanitized): ${record.field_names_sample.length > 0 ? record.field_names_sample.join(", ") : "(none)"}; assembly name sample (sanitized): ${record.assembly_names_sample.length > 0 ? record.assembly_names_sample.join(", ") : "(none)"}. Header-declared counts: ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Windows-runtime tables (non-empty tables fail closed), raw attribute-data/default-value payload interpretation and native code were not decoded; other remaining tables were bounds-checked only.`
           : `Only header, string, string-literal and image tables were parsed; other definition tables were bounds-checked only.`),
       "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
     )
@@ -2105,6 +2950,7 @@ function parseCliArgs(argv) {
     "--max-type-definitions": ["maxTypeDefinitions", false],
     "--max-methods": ["maxMethods", false],
     "--max-fields": ["maxFields", false],
+    "--max-definition-records": ["maxDefinitionRecords", false],
     "--max-definition-section-bytes": ["maxDefinitionSectionBytes", false],
     "--max-reported-paths": ["maxReportedPaths", false],
     "--max-identifier-samples": ["maxIdentifierSamples", false],

@@ -3,7 +3,7 @@ unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 0 layout(s), 3 findin
   - [info] NREA-IL2CPP-001 global-metadata.dat: Readable IL2CPP global-metadata.dat (plain metadata)
   - [info] NREA-IL2CPP-002 global-metadata.dat: IL2CPP metadata summary
   - [info] NREA-IL2CPP-003 global-metadata.dat: Readable string literals in IL2CPP metadata
-  note: metadata global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field records; other tables not decoded; complete=false)
+  note: metadata global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded structural metadata records; windows-runtime tables, raw attribute-data payload interpretation and native code not decoded; complete=false)
   note: single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected
 report: <temp>/evidence/adapter-real-metadata-scan.json
 

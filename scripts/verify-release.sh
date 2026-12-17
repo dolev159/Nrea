@@ -22,6 +22,8 @@ PUBLIC_KEY=""
 SIGNATURE=""
 METADATA=""
 REVOCATIONS=""
+REVOCATION_KEY=""
+METADATA_FLOOR=""
 MINIMUM=""
 REPO="dolev159/Nrea"
 
@@ -37,6 +39,8 @@ Usage: verify-release.sh [options]
   --signature FILE    Detached release signature; verify before smoke
   --metadata FILE     Local signed release metadata; verify all assets before smoke
   --revocation-list FILE  Local revoked tags/key IDs (requires --metadata)
+  --revocation-public-key PEM  Independent key for a signed revocation list
+  --metadata-floor FILE  Check an existing freshness floor without updating it
   --minimum-tag TAG   Trusted inclusive stable version floor, e.g. v0.9.0
   --repo <owner/repo> GitHub repository (default: dolev159/Nrea)
   -h, --help          Show this help
@@ -45,7 +49,7 @@ EOF
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--metadata|--revocation-list|--minimum-tag)
+        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--metadata|--revocation-list|--revocation-public-key|--metadata-floor|--minimum-tag)
             [[ -n "${2:-}" && "$2" != -* ]] || { echo "Missing value for $1" >&2; exit 1; } ;;
     esac
     case "$1" in
@@ -53,6 +57,8 @@ while [ $# -gt 0 ]; do
         --signature) SIGNATURE="$2"; shift 2 ;;
         --metadata) METADATA="$2"; shift 2 ;;
         --revocation-list) REVOCATIONS="$2"; shift 2 ;;
+        --revocation-public-key) REVOCATION_KEY="$2"; shift 2 ;;
+        --metadata-floor) METADATA_FLOOR="$2"; shift 2 ;;
         --minimum-tag) MINIMUM="$2"; shift 2 ;;
         --linux-sha256)
             [[ "$2" =~ ^[0-9A-Fa-f]{64}$ ]] || { echo 'Invalid SHA-256 pin' >&2; exit 1; }
@@ -67,8 +73,12 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-if [[ -n "$REVOCATIONS" && -z "$METADATA" ]]; then
-    echo '--revocation-list requires --metadata' >&2
+if [[ -n "$REVOCATION_KEY" && -z "$REVOCATIONS" ]]; then
+    echo '--revocation-public-key requires --revocation-list' >&2
+    exit 1
+fi
+if [[ -n "$REVOCATIONS$METADATA_FLOOR" && -z "$METADATA" ]]; then
+    echo '--revocation-list and --metadata-floor require --metadata' >&2
     exit 1
 fi
 if [[ -n "$PUBLIC_KEY$SIGNATURE$METADATA$MINIMUM" ]]; then
@@ -152,6 +162,12 @@ if [[ -n "$METADATA" ]]; then
         --min-tag "$MINIMUM" --expected-tag "$TAG"
     if [[ -n "$REVOCATIONS" ]]; then
         set -- "$@" --revocation-list "$REVOCATIONS"
+    fi
+    if [[ -n "$REVOCATION_KEY" ]]; then
+        set -- "$@" --revocation-public-key "$REVOCATION_KEY"
+    fi
+    if [[ -n "$METADATA_FLOOR" ]]; then
+        set -- "$@" --floor-file "$METADATA_FLOOR"
     fi
     python3 -I "$SCRIPT_DIR/release_metadata.py" "$@" || fail "Signed release metadata verification failed"
 fi

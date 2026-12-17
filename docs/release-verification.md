@@ -119,7 +119,14 @@ bash scripts/verify-release.sh --version latest --skip-smoke \
 bytes, issue time and any expiry. `--revocation-list` is optional, local and valid only
 with metadata. Without it no revocation check runs. If both `--signature` and `--metadata`
 are requested, both must verify under the same pin and floor. All requested checks apply
-even with `--skip-smoke`. There is no automatic fallback or persisted update floor.
+even with `--skip-smoke`. There is no automatic fallback.
+
+For signed v2 lists add `--revocation-public-key <trusted-revocation.pem>` alongside
+`--revocation-list`; pin that key independently. An unsigned v1 list cannot satisfy
+this requirement. To check an existing [freshness floor](release-metadata.md), add
+`--metadata-floor <file>` with `--metadata`. A missing floor fails verification.
+The Bash verifier only reads this file; verification alone is not installation.
+
 Replay without network access: `python3 scripts/test_verify_release.py` in the same environment.
 
 Compare numeric `(major, minor, patch)` tuples inclusively. Each part is one to nine ASCII

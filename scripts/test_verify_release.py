@@ -136,7 +136,8 @@ class ReleaseChecks(unittest.TestCase):
             self.verify(calls=['--version', 'doctor', 'scan'])
 
     def test_incomplete_policy_rejected_before_network(self):
-        for option in ('--publisher-key', '--signature', '--minimum-tag', '--metadata', '--revocation-list'):
+        for option in ('--publisher-key', '--signature', '--minimum-tag', '--metadata', '--revocation-list',
+                       '--revocation-public-key', '--metadata-floor'):
             for args in [(option,), (option, ''), (option, 'value'), ('--repo', option, 'value')]:
                 self.verify(*args)
                 self.assertEqual(self.downloads.read_text(), '')
@@ -213,6 +214,36 @@ class ReleaseChecks(unittest.TestCase):
                     self.assertIn('revoked', out)
         Path(policy[-1]).unlink()
         self.verify(*policy)
+
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed mode requires cryptography')
+    def test_signed_revocations_and_read_only_floor(self):
+        import release_metadata as metadata
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        policy = self.signing_policy('v0.9.0')
+        authority = Ed25519PrivateKey.generate()
+        public = self.root / 'revocation authority.pem'
+        public.write_bytes(authority.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+        revoked = self.root / 'signed list.json'
+        floor = self.root / 'accepted floor.json'
+        self.verify(*policy, '--revocation-public-key', str(public))
+        self.assertEqual(self.downloads.read_text(), '')
+        options = [*policy, '--revocation-list', str(revoked), '--revocation-public-key', str(public),
+                   '--metadata-floor', str(floor)]
+        revoked.write_text(json.dumps(metadata.build_signed_revocation_list([], [], authority)))
+        self.assertIn('floor file is missing', self.verify(*options))
+        self.assertFalse(floor.exists())
+        document = json.loads(Path(policy[-1]).read_bytes())
+        metadata.record_metadata_floor(floor, {**document, 'tag': 'v0.8.0'})
+        original = floor.read_bytes()
+        self.verify(*options, success=True, calls=['--version', 'doctor', 'scan'])
+        self.assertEqual(floor.read_bytes(), original)
+        self.verify(*options, '--revocation-public-key', policy[1])
+        revoked.write_text(json.dumps(metadata.build_signed_revocation_list([], ['v0.9.0'], authority)))
+        self.assertIn('release tag is revoked', self.verify(*options))
+        metadata.record_metadata_floor(floor, {**document, 'tag': 'v0.10.0'})
+        self.assertIn('below the persisted', self.verify(*policy, '--metadata-floor', str(floor)))
 
     @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed mode requires cryptography')
     def test_signature_precedes_smoke_and_requires_stable_floor(self):
