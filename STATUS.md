@@ -218,6 +218,10 @@
   before hashing, CRLF-normalized deterministic rebuild, stricter token claims.
 - README branding PR #1 merged to main and published in v0.2.0.
 
+## Development checkpoint — AI Shield reporting
+
+[Functional outcomes](docs/statistical-methods.md#functional-outcomes) distinguish incomplete evidence from incorrect answers. Replayed existing raw inputs without a provider. No new model coverage, cost estimate or independent protection result.
+
 ## Latest cycle 3 (branch feat/executable-protection, unmerged/unpushed)
 - Java/JAR auditing: built-in bounded JAR/WAR inspection (zip 9.5.1), Java fixture, 9 findings baseline
   incl. JAR source/debug attributes, 17/17 self-test; raw `benchmarks/raw/java-demo/`.

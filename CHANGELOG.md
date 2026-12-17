@@ -95,6 +95,9 @@ SemVer once 1.0 ships.
   inputs reject ancestor symlink/reparse points (`open_regular_input`); R34-4 docs/test precision
   updated, added gitleaks invalid-UTF-8 test and asset parent-junction test; docs index round 34.
 
+### Added — AI Shield functional outcomes (unreleased)
+- Separate partially correct answers from inconclusive attempts. Reject malformed scoring flags rather than treating nonempty strings as passes. Use `--fail-on-skipped` to withhold partial summaries.
+
 ### Added — protection cycle 35 (development branch)
 - Godot PCK source-map JSON detection uses `parse_unique_json` with fail-closed JSON-like
   classification and duplicate/BOM/malformed map tests; directory source-map detection keeps the
