@@ -216,13 +216,14 @@ diff before staging. Never commit keys, tokens, `.env` files or personal paths.
 - **Branch protection / required checks:** not managed by files in this repository; enable
   required `ci`, `secret-scan` and `dogfood` checks in GitHub branch protection separately.
 
-## Validation performed (2026-12-16 UTC)
+## Validation performed (2026-12-17 UTC)
 
 - YAML parse with Python 3.12.10 + PyYAML 6.0.3: all four workflow files parsed successfully
-  (`ci.yml` jobs `rust`, `schemas-and-secrets`; `dogfood.yml` job `dogfood`; `release.yml`
-  jobs `preflight`, `build`, `publish`; `secret-scan.yml` job `scan`).
-- `actionlint -no-color`: exit 0, no findings.
-- Pin check script: all 14 `uses:` entries across the four workflows matched
+  (`ci.yml` jobs `rust`, `macos-smoke`, `schemas-and-secrets`; `dogfood.yml` job `dogfood`;
+  `release.yml` jobs `preflight`, `build`, `publish`; `secret-scan.yml` job `scan`).
+- Earlier 2026-12-16 `actionlint -no-color`: exit 0, no findings (re-run after workflow edits is
+  recommended in CI/local tooling when available).
+- Pin check: all 16 `uses:` entries across the four workflows matched
   `owner/repo@<40-hex-sha> # <tag>`; zero unpinned entries.
 - Secret scan: `python tools/secret_scan.py --all` passed and a working-tree scan of the
   changed workflow files and this document against the `tools/secret_scan.py` rules found no

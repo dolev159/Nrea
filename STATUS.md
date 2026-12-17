@@ -128,6 +128,9 @@
   `TMPDIR`) and x86_64 cross-build architecture assertion; run `49988798017` passed; release
   workflow cross-builds/asserts x86_64; SDK verifiers reject C1 control characters; security review
   round 39 fixes (R39-1..R39-3; docs index round 39).
+- Post-release cycle 43 development branch: Syft CycloneDX JSON strict validation + bounded
+  component summary in capability detail with unit test; security review round 40 fixes (R40-1
+  Java/Python C1 test discrimination, R40-2 residual macOS/supply-chain docs; docs index round 40).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

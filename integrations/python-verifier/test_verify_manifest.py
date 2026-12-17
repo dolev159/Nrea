@@ -255,11 +255,20 @@ class VerifierTests(unittest.TestCase):
             manifest_path = d / "nrea-manifest.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             manifest["files"].insert(0, {"path": bad, "size": 1, "sha256": "0" * 64})
+            manifest["file_count"] += 1
+            manifest["total_bytes"] += 1
             manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
             report = vm.verify_artifact(d)
             self.assertFalse(report["ok"], bad)
             self.assertFalse(report["manifest_ok"], bad)
-            self.assertTrue(any(i["kind"] == "manifest_invalid" for i in report["issues"]), bad)
+            self.assertTrue(
+                any(
+                    i["kind"] == "manifest_invalid" and "unsafe or invalid path" in i["detail"]
+                    for i in report["issues"]
+                ),
+                f"{bad}: {report['issues']}",
+            )
+        self.assertFalse(vm.is_safe_manifest_path("a\u0085b.txt"))
 
     def test_malformed_inputs_fail(self):
         d = self.copy_fixture("malformed-sig")

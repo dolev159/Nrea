@@ -77,10 +77,13 @@ values. Capability details contain tool names/versions and relative paths only.
   syft <root> -o cyclonedx-json
   ```
 
-- The adapter checks for a successful exit and CycloneDX JSON output
-  (`{` / `"bomFormat"`). The generated SBOM is **not** embedded in the scan
-  report; the capability detail only records that it ran, the tool version if
-  available, and the output size. Failures/timeouts are reported as `unknown`.
+- The adapter strictly validates the CycloneDX JSON output: duplicate JSON keys
+  are rejected, `bomFormat` must be `CycloneDX`, `specVersion` must be a short
+  ASCII version token, and optional `components` must be an array of objects
+  capped at 20,000 entries. On success the capability detail records the tool
+  version, output size, component count and spec version; the generated SBOM is
+  **not** embedded in the scan report. Invalid JSON/output, failures and
+  timeouts are reported as `unknown` (not clean).
 - Syft is not vendored. Upstream project: Anchore Syft
   (https://github.com/anchore/syft), Apache-2.0 License.
 

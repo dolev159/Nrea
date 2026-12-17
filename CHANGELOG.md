@@ -6,6 +6,15 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 43 (development branch)
+- Syft adapter now strictly validates CycloneDX JSON output (duplicate-key rejection,
+  `bomFormat == CycloneDX`, `specVersion` token, optional `components` array of objects capped at
+  20,000) and reports component count/spec in the capability detail; invalid output is UNKNOWN,
+  not clean. SBOM remains not embedded; unit tests added.
+- Security review round 40 (`docs/security-review-round40.md`) remediation: R40-1 Java/Python C1
+  tests made discriminating (consistent counts/totals + path-detail assertions); R40-2 residual
+  macOS/supply-chain docs updated (G24, 16 pinned uses, installation caveat); docs index round 40.
+
 ### Added — protection cycle 42 (development branch)
 - CI `macos-smoke` now runs the full `cargo test --workspace` suite with canonical `TMPDIR` and
   cross-compiles the x86_64 macOS release binary with a `lipo -archs == x86_64` assertion; run

@@ -267,7 +267,7 @@ OpenJDK/Temurin 21.0.10 (`javac 21.0.10`); Python 3.12.10; `cryptography`
 throwaway and created in a temporary directory, then removed. Raw sanitized
 evidence is in `benchmarks/raw/sdk-verifiers/` (`summary.json`, `summary.txt`,
 per-suite logs, including `dotnet-selftest.log`); `summary.json` records
-`generated_utc` (`2026-12-17T06:04:07Z`), overall `PASS` (including the R10-2 .NET bounds/symlink
+`generated_utc` (`2026-12-17T06:18:41Z`), overall `PASS` (including the R10-2 .NET bounds/symlink
 self-test updates, R11-1 locked/unexpected-file regression, R12-1 unreadable-subdirectory
 fail-closed regression, R14-5 path-redaction test and cycle-39 count/total strictness).
 
