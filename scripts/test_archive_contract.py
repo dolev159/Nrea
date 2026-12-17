@@ -60,6 +60,37 @@ class ArchiveContract(unittest.TestCase):
             target.write_bytes(data)
         self.assertEqual(total, self.manifest['total_bytes'])
 
+    def test_publisher_rollover(self):
+        keys = [Ed25519PrivateKey.generate() for _ in range(2)]
+        publishers = [key.public_key().public_bytes_raw().hex() for key in keys]
+        self.assertNotEqual(*publishers)
+        signatures = [key.sign(self.canonical).hex() for key in keys]
+        self.manifest['files'].reverse()
+        (self.root / 'nrea-manifest.json').write_text(json.dumps(self.manifest), encoding='utf-8')
+        pin = self.work / 'publisher.json'
+        for embedded, public in enumerate(publishers):
+            for signer, signature in enumerate(signatures):
+                envelope = {
+                    'schema_version': '1.0', 'algorithm': 'ed25519', 'public_key': public,
+                    'manifest_sha256': hashlib.sha256(self.canonical).hexdigest(), 'signature': signature,
+                }
+                (self.root / 'nrea-manifest.sig.json').write_text(json.dumps(envelope), encoding='utf-8')
+                for trusted, expected in enumerate(publishers):
+                    pin.write_text(json.dumps({'public_key': expected}), encoding='ascii')
+                    valid = embedded == signer == trusted
+                    for runtime, verifier in [('node', 'javascript/verify-manifest.mjs'),
+                                              (sys.executable, 'python-verifier/verify_manifest.py')]:
+                        with self.subTest(verifier=verifier, embedded=embedded, signer=signer, trusted=trusted):
+                            report = run_json([runtime, INTEGRATIONS / verifier, self.root, '--json',
+                                               '--public-key', pin, '--require-signature'], int(not valid))
+                            self.assertIs(report['manifest_ok'], True)
+                            self.assertEqual(report['files_verified'], len(ARCHIVES))
+                            self.assertIs(report['signature_ok'], valid)
+                            self.assertIs(report['signature_trusted'], valid)
+                            self.assertIs(report['ok'], valid)
+                            self.assertEqual([issue['kind'] for issue in report['issues']],
+                                             [] if valid else ['signature_invalid'])
+
     def test_zip_inventories(self):
         expected = {'.apk': (14, 5030), '.ipa': (12, 3376), '.jar': (7, 12176)}
         for name in ARCHIVES:

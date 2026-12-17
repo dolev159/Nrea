@@ -13,6 +13,18 @@ python scripts/test_archive_contract.py -v
 cargo test -p nrea-cli --test archive_contract
 ```
 
+### Publisher rollover (development)
+
+Run `python scripts/test_archive_contract.py ArchiveContract.test_publisher_rollover -v` and
+`cargo test -p nrea-integrity --test publisher_rollover`. Keep the inventory unchanged while
+switching the signature, embedded public key and independently selected publisher pin. Only
+matching combinations may pass. The Python replay requires every archive to remain verified
+even when publisher authentication fails. Rust also exchanges each pair of archive paths:
+unchanged file count and aggregate size must not preserve either publisher's signature.
+These tests use disposable signers. They do not distribute keys, revoke a key or enforce freshness.
+
+### Original baseline
+
 MEASURED on Linux with Python 3.12.16, cryptography 51.0.1 and Node 24.22.3: the schema check and
 all three Python tests passed. The six files total 30,038 bytes. The Python test signs the original
 canonical inventory once with a disposable in-memory Ed25519 key. It checks both SDK CLIs with a
