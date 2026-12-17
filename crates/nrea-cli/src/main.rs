@@ -1303,6 +1303,7 @@ fn cmd_compare(
     Ok(EXIT_OK)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn cmd_benchmark(
     dir: &Path,
     command: &Option<String>,
