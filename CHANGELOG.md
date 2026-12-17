@@ -6,6 +6,17 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 35 (development branch)
+- Godot PCK source-map JSON detection now uses `parse_unique_json` (duplicate keys fail closed
+  instead of last-wins), with unit regression test; remaining production `serde_json::from_str`
+  scan surface closed.
+- Security review round 33 (`docs/security-review-round33.md`) remediation: R33-1 source-map
+  detection now flags duplicate-key or unparseable JSON-like `.map` files fail-closed (lenient
+  shape fallback for duplicate keys; integration test for top-level/nested duplicate and
+  malformed maps); R33-2 asset manifest/signature/key/keyring/envelope readers reject ancestor
+  symlink/reparse points; R33-3 docs/test precision updated with invalid-UTF-8 manifest/signature/
+  provenance/public-key cases, nested duplicate manifest case and asset key/envelope tests.
+
 ### Added — protection cycle 34 (development branch)
 - Extended strict UTF-8/duplicate-key JSON handling to remaining asset and scanner surfaces:
   `nrea-assets` manifest/signature/key/encrypted-envelope/stream-header loaders use

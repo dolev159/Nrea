@@ -96,6 +96,10 @@
   manifest/signature/key/envelope/stream headers, gitleaks reports and source-map JSON detection;
   security review round 32 fixes (ancestor symlink/reparse checks for all integrity key/metadata
   readers; committed strict JSON regression tests; docs index round 32).
+- Post-release cycle 35 development branch: Godot PCK source-map JSON detection uses
+  `parse_unique_json`; security review round 33 fixes (R33-1 duplicate-key/unparseable JSON `.map`
+  files flagged fail-closed; R33-2 asset ancestor symlink/reparse rejection; R33-3 docs/test
+  precision + invalid-UTF-8/asset tests; docs index round 33).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
