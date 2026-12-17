@@ -134,6 +134,26 @@ python scripts/release_metadata.py sign \
 - `--issued-utc` defaults to the current UTC time; `--expires-utc` is optional.
 - Output JSON is written deterministically with sorted keys and sorted assets.
 
+### Sign both offline installer inputs (development)
+
+On an approved, immutable local release set, use `--bundle-dir` **instead of** `--out`.
+The asset directory must contain exactly the Linux, macOS and Windows binaries and their
+matching checksum files. The same digest inventory feeds both signing formats. Keep the
+key and the new or empty output directory outside the asset directory and repository.
+
+```bash
+python3 -I scripts/release_metadata.py sign --assets-dir "${APPROVED_DIR:?}" \
+  --tag "${APPROVED_TAG:?}" --key "${SIGNING_KEY_FILE:?}" --bundle-dir "${PAIR_DIR:?}"
+```
+
+Supply `release.sig` to `install_signed.py --signature` and `nrea-release-metadata.json`
+to `--metadata`, along with an independently trusted public PEM, release tag and minimum
+version. The detached statement covers the binaries; JSON additionally covers the exact
+sidecar bytes and validity window. Only use both outputs after success. Creation is exclusive
+with best-effort cleanup, not an atomic transaction across files. This command does not
+publish anything or change the release workflow. Test with
+`python scripts/test_release_metadata.py BundleSigningTests -v`.
+
 ### Verify metadata
 
 ```bash

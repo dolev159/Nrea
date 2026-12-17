@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_checks as release
 import release_metadata as rm
 
 
@@ -71,6 +72,69 @@ def write_key_files(directory, name='key'):
         'public_key': public_raw.hex(),
     }, sort_keys=True), encoding='utf-8')
     return key_id, paths
+
+
+class BundleSigningTests(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        self.assets = self.root / 'release assets'
+        self.assets.mkdir()
+        for name in release.BINARIES:
+            data = name.encode('ascii')
+            (self.assets / name).write_bytes(data)
+            line = f'{hashlib.sha256(data).hexdigest()}  {name}\r\n'
+            (self.assets / (name + '.sha256')).write_bytes(line.encode('ascii'))
+        _, self.keys = write_key_files(self.root / 'keys')
+        self.out = self.root / 'signed pair'
+
+    def sign(self, *extra):
+        return run_cli('sign', '--tag', 'v0.9.0', '--assets-dir', self.assets,
+                       '--key', self.keys['private_pem'], '--issued-utc', ISSUED,
+                       '--bundle-dir', self.out, *extra)
+
+    def test_pair_matches_both_existing_consumers(self):
+        result = self.sign()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(path.name for path in self.out.iterdir()), ['nrea-release-metadata.json', 'release.sig'])
+        metadata = rm.verify_metadata_file(self.out / 'nrea-release-metadata.json', self.assets,
+                                           self.keys['public_pem'], now=NOW, min_tag='v0.9.0')
+        hashes = {item['name']: item['sha256'] for item in metadata['assets']}
+        self.assertEqual(set(hashes), set(release.ASSETS))
+        signature = self.out / 'release.sig'
+        release.authenticate(metadata['tag'], hashes, self.keys['public_pem'], signature, 'v0.9.0')
+        public, _ = rm.load_public_key(self.keys['public_pem'])
+        public.verify(signature.read_bytes(), release.publisher_statement(self.assets, 'v0.9.0'))
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        self.assertEqual(self.sign().returncode, 1)
+        self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
+
+    def test_incomplete_extra_and_inconsistent_sets_produce_no_pair(self):
+        extra = self.assets / 'unapproved.txt'
+        extra.write_bytes(b'extra')
+        self.assertEqual(self.sign().returncode, 1)
+        extra.unlink()
+        sidecar = self.assets / (release.WINDOWS + '.sha256')
+        sidecar.unlink()
+        self.assertEqual(self.sign().returncode, 1)
+        sidecar.write_bytes((self.assets / (release.MACOS + '.sha256')).read_bytes())
+        self.assertIn('mismatched checksum', self.sign().stderr)
+        sidecar.write_bytes(b'x' * 257)
+        self.assertIn('oversized', self.sign().stderr)
+        self.assertFalse(self.out.exists())
+
+    def test_output_policy_and_cleanup(self):
+        self.assertEqual(self.sign('--out', self.root / 'metadata.json').returncode, 2)
+        self.out = self.assets / 'nested'
+        self.assertEqual(self.sign().returncode, 1)
+        self.assertFalse(self.out.exists())
+        existing = self.root / 'release.sig'
+        existing.write_bytes(b'keep')
+        with self.assertRaisesRegex(ValueError, 'overwrite'):
+            rm.write_outputs(self.root, [('first.json', b'first', 0o644), ('release.sig', b'new', 0o644)])
+        self.assertFalse((self.root / 'first.json').exists())
+        self.assertEqual(existing.read_bytes(), b'keep')
 
 
 class ReleaseMetadataTests(unittest.TestCase):

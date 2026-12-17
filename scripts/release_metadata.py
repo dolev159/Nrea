@@ -694,15 +694,27 @@ def run_sign(args):
         release.stable_version(args.tag)
     except ValueError as exc:
         raise ValueError('invalid release tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
-    ensure_outside_assets(args.out, args.assets_dir)
+    ensure_outside_assets(args.bundle_dir if args.bundle_dir is not None else args.out, args.assets_dir)
     assets_root = Path(args.assets_dir).resolve()
     key_path = Path(args.key).resolve()
     if key_path == assets_root or assets_root in key_path.parents:
         raise ValueError('private key must be outside the assets directory')
     assets = scan_assets(args.assets_dir)
+    if args.bundle_dir is not None:
+        hashes = {item['name']: item['sha256'] for item in assets}
+        if set(hashes) != set(release.ASSETS):
+            raise ValueError('bundle signing requires exactly the release binaries and their checksum files')
+        release.verify_sidecars(args.assets_dir, hashes)
+        statement = release.statement(args.tag, hashes)
     private_key = load_private_key(args.key)
     metadata = build_metadata(assets, args.tag, private_key, args.issued_utc, args.expires_utc)
-    write_exclusive(args.out, serialize_metadata(metadata))
+    if args.bundle_dir is not None:
+        outputs = [('nrea-release-metadata.json', serialize_metadata(metadata), 0o644),
+                   ('release.sig', private_key.sign(statement), 0o644)]
+        write_outputs(prepare_out_dir(args.bundle_dir), outputs)
+        print('Wrote nrea-release-metadata.json and release.sig')
+    else:
+        write_exclusive(args.out, serialize_metadata(metadata))
     print(f'Signed release metadata for {metadata["tag"]} '
           f'({len(metadata["assets"])} assets, key_id {metadata["key_id"]})')
 
@@ -812,6 +824,11 @@ def run_keygen(args):
         ('public.pem', public_pem, 0o644),
         ('public.json', (json.dumps(public_json, sort_keys=True, indent=2) + '\n').encode('ascii'), 0o644),
     ]
+    written = write_outputs(out_dir, files)
+    print(json.dumps({'key_id': key_id, 'files': sorted(written)}, sort_keys=True))
+
+
+def write_outputs(out_dir, files):
     written = []
     try:
         for name, data, mode in files:
@@ -824,7 +841,7 @@ def run_keygen(args):
             except OSError:
                 pass
         raise
-    print(json.dumps({'key_id': key_id, 'files': sorted(written)}, sort_keys=True))
+    return written
 
 
 def build_parser():
@@ -837,7 +854,9 @@ def build_parser():
     sign.add_argument('--key', required=True, type=Path)
     sign.add_argument('--issued-utc')
     sign.add_argument('--expires-utc')
-    sign.add_argument('--out', required=True, type=Path)
+    output = sign.add_mutually_exclusive_group(required=True)
+    output.add_argument('--out', type=Path)
+    output.add_argument('--bundle-dir', type=Path, help='empty output directory for metadata and release.sig')
 
     verify = commands.add_parser('verify', help='verify release asset metadata offline', allow_abbrev=False)
     verify.add_argument('--metadata', required=True, type=Path)
