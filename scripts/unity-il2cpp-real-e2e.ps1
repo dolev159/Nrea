@@ -382,7 +382,21 @@ try {
                 @("parameter_default_values", $dirMeta.parameter_default_value_records_parsed, $dirMeta.declared_section_counts.parameter_default_values),
                 @("field_refs", $dirMeta.field_ref_records_parsed, $dirMeta.declared_section_counts.field_refs),
                 @("static_constructor_type_indices", $dirMeta.static_constructor_type_indices_parsed, $dirMeta.declared_section_counts.static_constructor_type_indices),
-                @("invoker_indices", $dirMeta.invoker_indices_parsed, $dirMeta.declared_section_counts.invoker_indices)
+                @("invoker_indices", $dirMeta.invoker_indices_parsed, $dirMeta.declared_section_counts.invoker_indices),
+                @("field_marshaled_sizes", $dirMeta.field_marshaled_size_records_parsed, $dirMeta.declared_section_counts.field_marshaled_sizes),
+                @("generic_parameter_constraints", $dirMeta.generic_parameter_constraint_records_parsed, $dirMeta.declared_section_counts.generic_parameter_constraints),
+                @("type_inline_arrays", $dirMeta.type_inline_array_records_parsed, $dirMeta.declared_section_counts.type_inline_arrays),
+                @("attribute_data_ranges", $dirMeta.attribute_data_range_records_parsed, $dirMeta.declared_section_counts.attribute_data_ranges),
+                @("unresolved_virtual_call_parameter_types", $dirMeta.unresolved_virtual_call_type_records_parsed, $dirMeta.declared_section_counts.unresolved_virtual_call_parameter_types),
+                @("unresolved_virtual_call_parameter_ranges", $dirMeta.unresolved_virtual_call_range_records_parsed, $dirMeta.declared_section_counts.unresolved_virtual_call_parameter_ranges),
+                @("exported_type_definitions", $dirMeta.exported_type_records_parsed, $dirMeta.declared_section_counts.exported_type_definitions),
+                @("method_specs_on_generic_type", $dirMeta.method_specs_on_generic_type_records_parsed, $dirMeta.declared_section_counts.method_specs_on_generic_type),
+                @("generic_method_specs_on_type", $dirMeta.generic_method_specs_on_type_records_parsed, $dirMeta.declared_section_counts.generic_method_specs_on_type),
+                @("method_specs", $dirMeta.method_spec_records_parsed, $dirMeta.declared_section_counts.method_specs),
+                @("generic_method_functions_definitions", $dirMeta.generic_method_function_records_parsed, $dirMeta.declared_section_counts.generic_method_functions_definitions),
+                @("generic_method_functions_definitions_with_adjustor", $dirMeta.generic_method_function_with_adjustor_records_parsed, $dirMeta.declared_section_counts.generic_method_functions_definitions_with_adjustor),
+                @("rgctx_ranges", $dirMeta.rgctx_range_records_parsed, $dirMeta.declared_section_counts.rgctx_ranges),
+                @("rgctx_values", $dirMeta.rgctx_value_records_parsed, $dirMeta.declared_section_counts.rgctx_values)
             )
             foreach ($pair in $parsedPairs) {
                 if ($pair[1] -ne $pair[2]) {
@@ -393,7 +407,7 @@ try {
                 throw "real v108 definition record sizes were not reported"
             }
         }
-        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample, image definitions and bounded definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker records; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images, $($dirMeta.type_definition_records_parsed) types, $($dirMeta.method_records_parsed) methods, $($dirMeta.field_records_parsed) fields, $($dirMeta.parameter_records_parsed) parameters, $($dirMeta.event_records_parsed) events, $($dirMeta.property_records_parsed) properties, $($dirMeta.assembly_records_parsed) assemblies; remaining tables were not decoded)"
+        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample, image definitions and bounded structural metadata records including definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx records; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images, $($dirMeta.type_definition_records_parsed) types, $($dirMeta.method_records_parsed) methods, $($dirMeta.field_records_parsed) fields, $($dirMeta.parameter_records_parsed) parameters, $($dirMeta.event_records_parsed) events, $($dirMeta.property_records_parsed) properties, $($dirMeta.assembly_records_parsed) assemblies; remaining tables were not decoded)"
     } elseif (-not $metadataAudited) {
         Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) could not be audited; fail-closed NREA-IL2CPP-004, no metadata counts/samples parsed"
     }
@@ -402,7 +416,7 @@ try {
     $summaryNote = if ($metadataAudited) {
         "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy; adapter parsed bounded metadata/layout only (no disassembly, decompilation, decryption, rewriting or runtime execution of the player)."
     } elseif ($metadataPartial) {
-        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version); the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample, image definitions and bounded type/method/field/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker records. Attribute, generic-constraint, method-spec/rgctx, inline-array, marshaled-size and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
+        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version); the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample, image definitions and bounded structural metadata records (definitions, parameters, events, properties, generics, nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx). Windows-runtime tables, raw attribute-data payload interpretation and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
     } else {
         "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version), which could not be audited, so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
     }
@@ -509,6 +523,24 @@ try {
             field_ref_records_parsed = $dirMeta.field_ref_records_parsed
             static_constructor_type_indices_parsed = $dirMeta.static_constructor_type_indices_parsed
             invoker_indices_parsed = $dirMeta.invoker_indices_parsed
+            field_marshaled_size_records_parsed = $dirMeta.field_marshaled_size_records_parsed
+            field_marshaled_size_record_size = $dirMeta.field_marshaled_size_record_size
+            generic_parameter_constraint_records_parsed = $dirMeta.generic_parameter_constraint_records_parsed
+            type_inline_array_records_parsed = $dirMeta.type_inline_array_records_parsed
+            type_inline_array_record_size = $dirMeta.type_inline_array_record_size
+            attribute_data_range_records_parsed = $dirMeta.attribute_data_range_records_parsed
+            attribute_data_range_record_size = $dirMeta.attribute_data_range_record_size
+            unresolved_virtual_call_type_records_parsed = $dirMeta.unresolved_virtual_call_type_records_parsed
+            unresolved_virtual_call_range_records_parsed = $dirMeta.unresolved_virtual_call_range_records_parsed
+            exported_type_records_parsed = $dirMeta.exported_type_records_parsed
+            method_specs_on_generic_type_records_parsed = $dirMeta.method_specs_on_generic_type_records_parsed
+            generic_method_specs_on_type_records_parsed = $dirMeta.generic_method_specs_on_type_records_parsed
+            method_spec_records_parsed = $dirMeta.method_spec_records_parsed
+            generic_method_function_records_parsed = $dirMeta.generic_method_function_records_parsed
+            generic_method_function_with_adjustor_records_parsed = $dirMeta.generic_method_function_with_adjustor_records_parsed
+            rgctx_range_records_parsed = $dirMeta.rgctx_range_records_parsed
+            rgctx_value_records_parsed = $dirMeta.rgctx_value_records_parsed
+            method_spec_index_widths = $dirMeta.method_spec_index_widths
         }
         adapter_real_build_scan = [ordered]@{
             tool = $dirReport.tool.name

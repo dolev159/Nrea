@@ -2,14 +2,14 @@
     "schema":  "nrea.unity.il2cpp.real.buildlog.v1",
     "evidenceName":  "unity-il2cpp-real",
     "measurement":  "MEASURED",
-    "generatedUtc":  "2026-12-17T20:49:03Z",
+    "generatedUtc":  "2026-12-17T21:10:38Z",
     "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
     "unityVersion":  "6000.6.11f1",
     "unityExitCode":  0,
-    "wallClockSeconds":  61.165,
+    "wallClockSeconds":  69.778,
     "buildResultOk":  true,
     "buildResultLines":  [
-                             "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:00:47.3140200 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                             "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:00:54.5655053 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
                          ],
     "compileErrorCount":  0,
     "compileErrors":  [
