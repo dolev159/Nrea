@@ -66,6 +66,8 @@ class SignedInstall(SignedFixture):
 
     def test_cli_requires_metadata_for_policy_options(self):
         for option, value in [('--metadata-now', '2020-01-01T00:00:00Z'),
+                              ('--metadata-floor', str(self.root / 'floor.json')),
+                              ('--revocation-public-key', str(self.public)),
                               ('--revocation-list', str(self.root / 'local policy.json'))]:
             with self.subTest(option=option):
                 result = subprocess.run([

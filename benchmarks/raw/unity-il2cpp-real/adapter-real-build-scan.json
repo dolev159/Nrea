@@ -4,7 +4,7 @@
     "name": "nrea-unity-il2cpp-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-17T20:50:05Z",
+  "generated_utc": "2026-12-17T21:11:48Z",
   "experimental": true,
   "root_label": "Windows64-Il2Cpp",
   "target_kind": "release-directory",
@@ -266,6 +266,30 @@
       "field_ref_records_parsed": 184,
       "static_constructor_type_indices_parsed": 21,
       "invoker_indices_parsed": 13454,
+      "field_marshaled_size_records_parsed": 648,
+      "field_marshaled_size_record_size": 8,
+      "generic_parameter_constraint_records_parsed": 161,
+      "type_inline_array_records_parsed": 0,
+      "type_inline_array_record_size": 6,
+      "attribute_data_range_records_parsed": 3318,
+      "attribute_data_range_record_size": 8,
+      "unresolved_virtual_call_type_records_parsed": 1755,
+      "unresolved_virtual_call_range_records_parsed": 575,
+      "exported_type_records_parsed": 1666,
+      "method_specs_on_generic_type_records_parsed": 13778,
+      "generic_method_specs_on_type_records_parsed": 3808,
+      "method_spec_records_parsed": 45,
+      "generic_method_function_records_parsed": 10959,
+      "generic_method_function_with_adjustor_records_parsed": 1670,
+      "rgctx_range_records_parsed": 376,
+      "rgctx_value_records_parsed": 1960,
+      "method_spec_index_widths": {
+        "generic_inst": 2,
+        "method_spec": 2,
+        "invoker": 2,
+        "generic_method_pointer": 2,
+        "adjustor_thunk": 2
+      },
       "sections": {
         "string_literal_table": {
           "offset": 500,
@@ -535,7 +559,7 @@
       "category": "metadata-exposure",
       "path": "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
       "origin": "nrea-unity-il2cpp-adapter",
-      "evidence": "Unity IL2CPP global-metadata.dat is present and readable: metadata version 108, 2168570 bytes, SHA-256 158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e. The header magic and section bounds are valid and the metadata is not encrypted or obfuscated by a non-standard scheme that this adapter can detect. Version 108 is observed partially: 41 header sections, bounded string table, string-literal offset/data sample, image definitions and bounded type/method/field/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker records were checked; attribute/generic-constraint/method-spec/rgctx/inline-array/marshaled-size tables and native code were not decoded. IL2CPP metadata is readable by design; this is not by itself a vulnerability or a protection claim.",
+      "evidence": "Unity IL2CPP global-metadata.dat is present and readable: metadata version 108, 2168570 bytes, SHA-256 158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e. The header magic and section bounds are valid and the metadata is not encrypted or obfuscated by a non-standard scheme that this adapter can detect. Version 108 is observed partially: 41 header sections, bounded string table, string-literal offset/data sample, image definitions and bounded definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx records were checked; windows-runtime tables, raw attribute-data payload interpretation and native code were not decoded. IL2CPP metadata is readable by design; this is not by itself a vulnerability or a protection claim.",
       "remediation": "Treat global-metadata.dat as client-visible: keep authoritative game logic, pricing/business rules and secrets on a server you control. Metadata encryption/obfuscation tools exist but their client-side keys and decryption routines are extractable; do not rely on metadata secrecy as DRM."
     },
     {
@@ -546,7 +570,7 @@
       "category": "metadata-summary",
       "path": "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
       "origin": "nrea-unity-il2cpp-adapter",
-      "evidence": "Metadata version 108 (partial observation; full versions 27/29/31): 21515 string(s) (363885 bytes), 3538 string literal(s) (92201 bytes, 92201 data bytes), 49 image(s) (2929 declared type(s)). Image name sample (sanitized): mscorlib.dll, UnityEngine.CoreModule.dll, UnityEngine.TextCoreTextEngineModule.dll, System.dll, UnityEngine.AdaptivePerformanceModule.dll, UnityEngine.PhysicsCore2DModule.dll, UnityEngine.IMGUIModule.dll, UnityEngine.AndroidJNIModule.dll. Identifier sample (sanitized): mscorlib, mscorlib.dll, Interop, buffer, length, GetRandomBytes, Kernel32, hModule. Version-108 bounded records parsed: 2929 type definition(s) (record size 61), 13454 method(s) (record size 28), 11444 field(s) (record size 10), 16318 parameter(s), 26 event(s), 2130 property(ies), 487 generic container(s), 648 generic parameter(s), 823 nested type(s), 725 interface(s), 2313 interface offset(s), 19431 vtable method(s), 49 assembly(ies), 245 referenced assembly(ies), 4159 field default(s), 165 parameter default(s), 184 field ref(s), 21 static-constructor type index(es), 13454 invoker index(es); type name sample (sanitized): <Module>, <_cFileName>e__FixedBuffer, <_cAlternateFileName>e__FixedBuffer, WIN32_FIND_DATA, REG_TZI_FORMAT, SYSTEMTIME, <StandardName>e__FixedBuffer, <DaylightName>e__FixedBuffer; method name sample (sanitized): GetRandomBytes, FreeLibrary, LoadLibraryEx, GetFileMUIPath, GetDynamicTimeZoneInformation, GetTimeZoneInformation, FindFirstFileExPrivate, FindFirstFile; field name sample (sanitized): dwFileAttributes, ftCreationTime, ftLastAccessTime, ftLastWriteTime, nFileSizeHigh, nFileSizeLow, dwReserved0, dwReserved1; assembly name sample (sanitized): mscorlib, UnityEngine.CoreModule, UnityEngine.TextCoreTextEngineModule, System, UnityEngine.AdaptivePerformanceModule, UnityEngine.PhysicsCore2DModule, UnityEngine.IMGUIModule, UnityEngine.AndroidJNIModule. Header-declared counts: 2929 type definition(s), 13454 method(s), 11444 field(s), 2130 property(ies), 26 event(s), 49 assembly(ies), 648 generic parameter(s). Remaining tables were bounds-checked only.",
+      "evidence": "Metadata version 108 (partial observation; full versions 27/29/31): 21515 string(s) (363885 bytes), 3538 string literal(s) (92201 bytes, 92201 data bytes), 49 image(s) (2929 declared type(s)). Image name sample (sanitized): mscorlib.dll, UnityEngine.CoreModule.dll, UnityEngine.TextCoreTextEngineModule.dll, System.dll, UnityEngine.AdaptivePerformanceModule.dll, UnityEngine.PhysicsCore2DModule.dll, UnityEngine.IMGUIModule.dll, UnityEngine.AndroidJNIModule.dll. Identifier sample (sanitized): mscorlib, mscorlib.dll, Interop, buffer, length, GetRandomBytes, Kernel32, hModule. Version-108 bounded records parsed: 2929 type definition(s) (record size 61), 13454 method(s) (record size 28), 11444 field(s) (record size 10), 16318 parameter(s), 26 event(s), 2130 property(ies), 487 generic container(s), 648 generic parameter(s), 823 nested type(s), 725 interface(s), 2313 interface offset(s), 19431 vtable method(s), 49 assembly(ies), 245 referenced assembly(ies), 4159 field default(s), 165 parameter default(s), 184 field ref(s), 21 static-constructor type index(es), 13454 invoker index(es), 648 field marshaled size(s), 161 generic parameter constraint(s), 0 type inline array(s), 3318 attribute data range(s), 1755 unresolved virtual-call type(s), 575 unresolved virtual-call range(s), 1666 exported type(s), 13778 method spec(s) on generic type, 3808 generic method spec(s) on type, 45 method spec(s), 10959 generic method function(s), 1670 generic method function(s) with adjustor, 376 rgctx range(s), 1960 rgctx value(s); type name sample (sanitized): <Module>, <_cFileName>e__FixedBuffer, <_cAlternateFileName>e__FixedBuffer, WIN32_FIND_DATA, REG_TZI_FORMAT, SYSTEMTIME, <StandardName>e__FixedBuffer, <DaylightName>e__FixedBuffer; method name sample (sanitized): GetRandomBytes, FreeLibrary, LoadLibraryEx, GetFileMUIPath, GetDynamicTimeZoneInformation, GetTimeZoneInformation, FindFirstFileExPrivate, FindFirstFile; field name sample (sanitized): dwFileAttributes, ftCreationTime, ftLastAccessTime, ftLastWriteTime, nFileSizeHigh, nFileSizeLow, dwReserved0, dwReserved1; assembly name sample (sanitized): mscorlib, UnityEngine.CoreModule, UnityEngine.TextCoreTextEngineModule, System, UnityEngine.AdaptivePerformanceModule, UnityEngine.PhysicsCore2DModule, UnityEngine.IMGUIModule, UnityEngine.AndroidJNIModule. Header-declared counts: 2929 type definition(s), 13454 method(s), 11444 field(s), 2130 property(ies), 26 event(s), 49 assembly(ies), 648 generic parameter(s). Windows-runtime tables, raw attribute-data payload interpretation and native code were not decoded; other remaining tables were bounds-checked only.",
       "remediation": "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
     },
     {
@@ -581,6 +605,6 @@
     "total": 4
   },
   "notes": [
-    "metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker records; remaining tables not decoded; complete=false)"
+    "metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded structural metadata records; windows-runtime tables, raw attribute-data payload interpretation and native code not decoded; complete=false)"
   ]
 }

@@ -242,14 +242,15 @@ function buildV108Metadata(options = {}) {
     assemblyTable.writeInt32LE(nameIndex, base + 20);
     assemblyTable.writeInt32LE(namespaceIndex, base + 24);
   });
+  const defaultValueData = Buffer.alloc(1, 0);
   const fieldDefaultTable = Buffer.alloc(5);
   fieldDefaultTable.writeUInt16LE(0, 0);
   fieldDefaultTable.writeUInt16LE(0, 2);
-  fieldDefaultTable.writeUInt8(0xff, 4);
+  fieldDefaultTable.writeUInt8(0, 4);
   const parameterDefaultTable = Buffer.alloc(4);
   parameterDefaultTable.writeUInt8(0, 0);
   parameterDefaultTable.writeUInt16LE(0, 1);
-  parameterDefaultTable.writeUInt8(0xff, 3);
+  parameterDefaultTable.writeUInt8(0, 3);
   const fieldRefTable = Buffer.alloc(4);
   fieldRefTable.writeUInt16LE(0, 0);
   fieldRefTable.writeUInt16LE(0, 2);
@@ -257,6 +258,52 @@ function buildV108Metadata(options = {}) {
   staticConstructorTable.writeUInt16LE(0, 0);
   const invokerTable = Buffer.alloc(2);
   invokerTable.writeUInt16LE(0, 0);
+  const fieldMarshaledTable = Buffer.alloc(8);
+  fieldMarshaledTable.writeUInt16LE(0, 0);
+  fieldMarshaledTable.writeUInt16LE(0, 2);
+  fieldMarshaledTable.writeUInt32LE(4, 4);
+  const constraintsTable = Buffer.alloc(2);
+  constraintsTable.writeUInt16LE(0, 0);
+  const inlineArrayTable = Buffer.alloc(6);
+  inlineArrayTable.writeUInt16LE(0, 0);
+  inlineArrayTable.writeUInt32LE(4, 2);
+  const attributeData = Buffer.alloc(4, 0);
+  const attributeRangeTable = Buffer.alloc(8);
+  attributeRangeTable.writeUInt32LE(0, 0);
+  attributeRangeTable.writeUInt32LE(0, 4);
+  const unresolvedTypeTable = Buffer.alloc(2);
+  unresolvedTypeTable.writeUInt16LE(0, 0);
+  const unresolvedRangeTable = Buffer.alloc(8);
+  unresolvedRangeTable.writeInt32LE(0, 0);
+  unresolvedRangeTable.writeInt32LE(1, 4);
+  const exportedTypeTable = Buffer.alloc(4);
+  exportedTypeTable.writeInt32LE(0, 0);
+  const specOnGenericTypeTable = Buffer.alloc(4);
+  specOnGenericTypeTable.writeUInt16LE(0, 0);
+  specOnGenericTypeTable.writeUInt16LE(0, 2);
+  const genericSpecOnTypeTable = Buffer.alloc(4);
+  genericSpecOnTypeTable.writeUInt16LE(0, 0);
+  genericSpecOnTypeTable.writeUInt16LE(0, 2);
+  const methodSpecTable = Buffer.alloc(6);
+  methodSpecTable.writeUInt16LE(0, 0);
+  methodSpecTable.writeUInt16LE(0, 2);
+  methodSpecTable.writeUInt16LE(0, 4);
+  const genericMethodFuncTable = Buffer.alloc(5);
+  genericMethodFuncTable.writeUInt8(0, 0);
+  genericMethodFuncTable.writeUInt16LE(0, 1);
+  genericMethodFuncTable.writeUInt16LE(0, 3);
+  const genericMethodFuncAdjustorTable = Buffer.alloc(7);
+  genericMethodFuncAdjustorTable.writeUInt8(0, 0);
+  genericMethodFuncAdjustorTable.writeUInt16LE(0, 1);
+  genericMethodFuncAdjustorTable.writeUInt16LE(0, 3);
+  genericMethodFuncAdjustorTable.writeUInt16LE(0, 5);
+  const rgctxRangeTable = Buffer.alloc(12);
+  rgctxRangeTable.writeInt32LE(0, 0);
+  rgctxRangeTable.writeInt32LE(0, 4);
+  rgctxRangeTable.writeInt32LE(1, 8);
+  const rgctxValueTable = Buffer.alloc(5);
+  rgctxValueTable.writeUInt8(1, 0);
+  rgctxValueTable.writeInt32LE(0, 1);
 
   const layout = [
     ["string_literal_table", literalTable, literalOffsets.length],
@@ -269,14 +316,30 @@ function buildV108Metadata(options = {}) {
     ["nested_types", nestedTypeTable, 1],
     ["generic_parameters", genericParameterTable, 2],
     ["field_default_values", fieldDefaultTable, 1],
+    ["field_and_parameter_default_value_data", defaultValueData, 1],
+    ["field_marshaled_sizes", fieldMarshaledTable, 1],
     ["parameter_default_values", parameterDefaultTable, 1],
+    ["generic_parameter_constraints", constraintsTable, 1],
     ["interface_offsets", interfaceOffsetsTable, 300],
     ["type_definitions", typeTable, 300],
+    ["type_inline_arrays", inlineArrayTable, 1],
     ["methods", methodTable, 300],
     ["fields", fieldTable, 300],
     ["images", imageTable, imageNames.length],
     ["assemblies", assemblyTable, imageNames.length],
     ["field_refs", fieldRefTable, 1],
+    ["attribute_data", attributeData, 4],
+    ["attribute_data_ranges", attributeRangeTable, 1],
+    ["unresolved_virtual_call_parameter_types", unresolvedTypeTable, 1],
+    ["unresolved_virtual_call_parameter_ranges", unresolvedRangeTable, 1],
+    ["exported_type_definitions", exportedTypeTable, 1],
+    ["method_specs_on_generic_type", specOnGenericTypeTable, 1],
+    ["generic_method_specs_on_type", genericSpecOnTypeTable, 1],
+    ["method_specs", methodSpecTable, 1],
+    ["generic_method_functions_definitions", genericMethodFuncTable, 1],
+    ["generic_method_functions_definitions_with_adjustor", genericMethodFuncAdjustorTable, 1],
+    ["rgctx_ranges", rgctxRangeTable, 1],
+    ["rgctx_values", rgctxValueTable, 1],
     ["static_constructor_type_indices", staticConstructorTable, 1],
     ["invoker_indices", invokerTable, 1]
   ];
@@ -647,6 +710,28 @@ test("version 108 partial observation parses header, strings, literals, images a
   assert.equal(meta.field_ref_records_parsed, 1);
   assert.equal(meta.static_constructor_type_indices_parsed, 1);
   assert.equal(meta.invoker_indices_parsed, 1);
+  assert.equal(meta.field_marshaled_size_records_parsed, 1);
+  assert.equal(meta.field_marshaled_size_record_size, 8);
+  assert.equal(meta.generic_parameter_constraint_records_parsed, 1);
+  assert.equal(meta.type_inline_array_records_parsed, 1);
+  assert.equal(meta.type_inline_array_record_size, 6);
+  assert.equal(meta.attribute_data_range_records_parsed, 1);
+  assert.equal(meta.attribute_data_range_record_size, 8);
+  assert.equal(meta.unresolved_virtual_call_type_records_parsed, 1);
+  assert.equal(meta.unresolved_virtual_call_range_records_parsed, 1);
+  assert.equal(meta.exported_type_records_parsed, 1);
+  assert.equal(meta.method_specs_on_generic_type_records_parsed, 1);
+  assert.equal(meta.generic_method_specs_on_type_records_parsed, 1);
+  assert.equal(meta.method_spec_records_parsed, 1);
+  assert.equal(meta.generic_method_function_records_parsed, 1);
+  assert.equal(meta.generic_method_function_with_adjustor_records_parsed, 1);
+  assert.equal(meta.rgctx_range_records_parsed, 1);
+  assert.equal(meta.rgctx_value_records_parsed, 1);
+  assert.equal(meta.method_spec_index_widths.generic_inst, 2);
+  assert.equal(meta.method_spec_index_widths.method_spec, 1);
+  assert.equal(meta.method_spec_index_widths.invoker, 2);
+  assert.equal(meta.method_spec_index_widths.generic_method_pointer, 2);
+  assert.equal(meta.method_spec_index_widths.adjustor_thunk, 2);
   assert.equal(meta.error, null);
   assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
   assert.equal(report.summary.high, 0);
@@ -735,12 +820,32 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
     }, /assembly 0 image index 999/],
     ["field-default-data", (b) => {
       const off = v108SectionOffset(b, "field_default_values");
-      b.writeUInt8(0, off + 4);
-    }, /field default 0 data index 0 is outside/],
+      b.writeUInt8(1, off + 4);
+    }, /field default 0 data index 1 is outside/],
     ["generic-owner-index", (b) => {
       const off = v108SectionOffset(b, "generic_containers");
       b.writeInt32LE(999999, off);
-    }, /generic container 0 type owner 999999/]
+    }, /generic container 0 type owner 999999/],
+    ["attribute-range-start", (b) => {
+      const off = v108SectionOffset(b, "attribute_data_ranges");
+      b.writeUInt32LE(999, off + 4);
+    }, /attribute data range 0 startOffset 999 exceeds attribute_data size 4/],
+    ["exported-type-index", (b) => {
+      const off = v108SectionOffset(b, "exported_type_definitions");
+      b.writeInt32LE(999999, off);
+    }, /exported type 0 value 999999/],
+    ["method-spec-index", (b) => {
+      const off = v108SectionOffset(b, "method_specs_on_generic_type");
+      b.writeUInt16LE(999, off);
+    }, /method spec on generic type 0 method index 999/],
+    ["rgctx-range", (b) => {
+      const off = v108SectionOffset(b, "rgctx_ranges");
+      b.writeInt32LE(2, off + 8);
+    }, /rgctx range 0 range 0\+2 exceeds declared rgctx_values count 1/],
+    ["marshaled-field-index", (b) => {
+      const off = v108SectionOffset(b, "field_marshaled_sizes");
+      b.writeUInt16LE(999, off);
+    }, /field marshaled size 0 field index 999/]
   ];
   for (const [name, mutate, pattern] of cases) {
     const dir = makeTemp(t);
@@ -783,6 +888,10 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
   assert.throws(
     () => readIl2CppMetadata(bounded, { limits: { maxDefinitionSectionBytes: 16 } }),
     (error) => error instanceof Il2CppMetadataError && /exceeds maxDefinitionSectionBytes/.test(error.message)
+  );
+  assert.throws(
+    () => readIl2CppMetadata(bounded, { limits: { maxDefinitionRecords: 1 } }),
+    (error) => error instanceof Il2CppMetadataError && /exceeds maxDefinitionRecords/.test(error.message)
   );
 });
 

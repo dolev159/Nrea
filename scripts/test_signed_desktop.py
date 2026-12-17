@@ -282,11 +282,18 @@ class DesktopCases:
         self.source.write_bytes(self.header + b'second')
         self.sign('v0.10.0')
         for options in ({'metadata_now': '2020-01-01T00:00:00Z'},
+                        {'metadata_floor': self.root / 'floor.json'},
+                        {'revocation_public_key': self.root / 'policy.pub'},
                         {'revocation_list': self.root / 'revocations.json'}):
             with self.subTest(option=list(options)):
                 with self.assertRaisesRegex(ValueError, 'require --metadata'):
                     self.install('v0.10.0', **options)
                 self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, previous)
+
+        with self.assertRaisesRegex(ValueError, 'requires --revocation-list'):
+            self.install('v0.10.0', metadata=self.root / 'release-metadata.json',
+                         revocation_public_key=self.root / 'policy.pub')
+        self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, previous)
 
     def test_optional_signed_release_metadata_gate(self):
         assets = release_metadata.scan_assets(self.assets)
@@ -331,6 +338,45 @@ class DesktopCases:
             self.install(metadata=metadata_path, revocation_list=revocation_path)
         self.assertFalse(self.binary.exists())
         self.assertTrue(assets)
+        # Signed v2 revocation list requires the trusted revocation public key.
+        signed_revoked = release_metadata.build_signed_revocation_list(
+            [], ['v0.9.0'], self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2030-01-01T00:00:00Z'
+        )
+        signed_revoked_path = self.root / 'signed-revocations.json'
+        signed_revoked_path.write_text(json.dumps(signed_revoked, sort_keys=True), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'tag is revoked'):
+            self.install(metadata=metadata_path, revocation_list=signed_revoked_path,
+                         revocation_public_key=self.public)
+        with self.assertRaisesRegex(ValueError, 'requires a trusted revocation public key'):
+            self.install(metadata=metadata_path, revocation_list=signed_revoked_path)
+        with self.assertRaisesRegex(ValueError, 'unsigned revocation list v1'):
+            self.install(metadata=metadata_path, revocation_list=revocation_path,
+                         revocation_public_key=self.public)
+        self.assertFalse(self.binary.exists())
+        clean_signed = release_metadata.build_signed_revocation_list(
+            [], ['v1.0.0'], self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2030-01-01T00:00:00Z'
+        )
+        clean_signed_path = self.root / 'clean-signed-revocations.json'
+        clean_signed_path.write_text(json.dumps(clean_signed, sort_keys=True), encoding='utf-8')
+        self.install(metadata=metadata_path, revocation_list=clean_signed_path,
+                     revocation_public_key=self.public)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        # Persisted metadata freshness floor is enforced and advanced on activation.
+        floor_path = self.root / 'metadata-floor.json'
+        with self.assertRaisesRegex(ValueError, 'freshness floor file is missing'):
+            self.install(metadata=metadata_path, metadata_floor=floor_path)
+        release_metadata.record_metadata_floor(floor_path, metadata)
+        future_floor = self.root / 'future-floor.json'
+        future_metadata = release_metadata.build_metadata(assets, 'v1.0.0', self.key)
+        release_metadata.record_metadata_floor(future_floor, future_metadata)
+        self.binary.unlink()
+        with self.assertRaisesRegex(ValueError, 'below the persisted freshness floor'):
+            self.install(metadata=metadata_path, metadata_floor=future_floor)
+        self.assertFalse(self.binary.exists())
+        self.install(metadata=metadata_path, metadata_floor=floor_path)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        saved = json.loads(floor_path.read_text(encoding='utf-8'))
+        self.assertEqual(saved['tag'], 'v0.9.0')
 
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):

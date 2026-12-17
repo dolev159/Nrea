@@ -349,9 +349,12 @@ def select_target():
     return targets[host]
 
 
-def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None):
-    if metadata is None and (metadata_now is not None or revocation_list is not None):
-        raise ValueError('--metadata-now and --revocation-list require --metadata')
+def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None):
+    policy = (metadata_now, revocation_list, revocation_public_key, metadata_floor)
+    if metadata is None and any(option is not None for option in policy):
+        raise ValueError('metadata policy options require --metadata')
+    if revocation_public_key is not None and revocation_list is None:
+        raise ValueError('--revocation-public-key requires --revocation-list')
     selected, name, check_header = select_target()
     windows = selected == release.WINDOWS
     release.stable_version(tag)
@@ -366,7 +369,8 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
             if metadata is not None:
                 metadata_doc = release_metadata.verify_metadata_file(
                     metadata, assets, public_key, now=metadata_now, min_tag=minimum,
-                    revocation_list=revocation_list,
+                    revocation_list=revocation_list, revocation_public_key=revocation_public_key,
+                    floor_file=metadata_floor, floor_require_exists=True,
                 )
                 if metadata_doc['tag'] != tag:
                     raise ValueError('release metadata tag does not match requested release tag')
@@ -393,6 +397,8 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                 os.replace(path, output / path.name)
                 if directory is not None:
                     os.fsync(directory)
+            if metadata is not None and metadata_floor is not None:
+                release_metadata.record_metadata_floor(metadata_floor, metadata_doc)
 
 
 def rollback(output):
@@ -436,11 +442,13 @@ if __name__ == '__main__':
     parser.add_argument('--signature', type=Path)
     parser.add_argument('--metadata', type=Path, help='optional signed release metadata JSON to verify')
     parser.add_argument('--metadata-now', help='UTC timestamp for validity checks (requires --metadata)')
-    parser.add_argument('--revocation-list', type=Path, help='local nrea-revocation-list-v1 JSON (requires --metadata)')
+    parser.add_argument('--revocation-list', type=Path, help='revocation list JSON (v1 unsigned or v2 signed; requires --metadata)')
+    parser.add_argument('--revocation-public-key', type=Path, help='trusted Ed25519 public key (requires --metadata and --revocation-list v2)')
+    parser.add_argument('--metadata-floor', type=Path, help='persisted freshness floor file (requires --metadata)')
     parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
     if args.rollback:
-        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list)):
+        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key, args.metadata_floor)):
             parser.error('--rollback does not accept release inputs')
         try:
             tag = rollback(args.install_dir)
@@ -457,7 +465,8 @@ if __name__ == '__main__':
         try:
             install(args.assets, args.install_dir, args.version, args.minimum_tag,
                     args.publisher_key, args.signature, metadata=args.metadata,
-                    metadata_now=args.metadata_now, revocation_list=args.revocation_list)
+                    metadata_now=args.metadata_now, revocation_list=args.revocation_list,
+                    revocation_public_key=args.revocation_public_key, metadata_floor=args.metadata_floor)
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             sys.exit(f'Installation failed: {error}')
         print(f'Installed NREA {args.version}; binary not executed')

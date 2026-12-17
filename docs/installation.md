@@ -360,10 +360,11 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 
 ### Optional signed release metadata gate
 
-The signed offline installer accepts `--metadata <nrea-release-metadata.json>` (and optional `--metadata-now <UTC>`, `--revocation-list <nrea-revocation-list-v1.json>`) to verify an offline `nrea-release-metadata-v1` document with `--publisher-key` before activation; wrong tag, expiry, revocation, tampering or key mismatch fail closed. This is optional and does not mean published releases are signed today.
+The signed offline installer accepts `--metadata <nrea-release-metadata.json>` (and optional `--metadata-now <UTC>`, `--revocation-list` with `--revocation-public-key` for signed `nrea-revocation-list-v2`, and `--metadata-floor <nrea-metadata-floor-v1.json>`) to verify an offline `nrea-release-metadata-v1` document with `--publisher-key` before activation; wrong tag, expiry, revocation, freshness-floor regression, tampering or key mismatch fail closed. When a metadata floor is supplied the installer checks it before activation and records the accepted metadata after activation. This is optional and does not mean published releases are signed today.
 
-In the development checkout, `--metadata-now` and `--revocation-list` each require
-`--metadata`. The installer rejects either option without the document before staging
-an update or changing the accepted version. Supply the detached `--signature` as usual:
-metadata is an additional check, not a replacement. Use the system clock for real installs;
-reserve the time override for reproducible offline tests.
+In the development checkout, `--metadata-now`, `--revocation-list`,
+`--revocation-public-key` and `--metadata-floor` each require `--metadata`.
+A revocation key also requires a signed `--revocation-list`. The installer rejects
+incomplete policies before staging or changing the accepted version. Supply the
+detached `--signature` as usual: metadata is an additional check, not a replacement.
+Reserve the time override for reproducible offline tests.
