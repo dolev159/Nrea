@@ -542,3 +542,9 @@
 - Cycle 40 committed at `ba993af`; evidence refreshed at 05:46 UTC (141 sessions, 39,918,252 in /
   9,341,908 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog.
+
+## 2026-12-17 05:49 UTC ? cycle 40 CI fix
+- CI failed on Linux because backslash alias is rejected as unsafe path (not canonical) there;
+  test now accepts either fail-closed reason while still requiring manifest_invalid and no
+  provenance. Fix commit `7427fde`, merge `0e91143`; CI, secret-scan and dogfood green.
+- Evidence refreshed 05:49 UTC (141 sessions, 39,930,383 in / 9,344,733 out).
