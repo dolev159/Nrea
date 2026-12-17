@@ -109,7 +109,7 @@ By default this writes `./protected-artifact/nrea-manifest.pq.sig.json`. Options
 
 - `--out <file>` — write the signature envelope elsewhere.
 - `--force` — replace an existing regular output file. Without it, an existing output is
-  refused (exit 2). Symlink outputs are always refused.
+  refused (exit 2). Final-component symlink outputs are always refused; ancestor directory links are not checked by this standalone tool.
 - `--json` — print a machine-readable report.
 
 The manifest (`nrea-manifest.json`) is read with a 16 MiB bound, strictly parsed

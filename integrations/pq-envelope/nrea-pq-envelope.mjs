@@ -109,6 +109,11 @@ export function readBoundedRegularFile(filePath, label, maxBytes) {
   if (typeof filePath !== "string" || filePath.length === 0 || filePath.includes("\0")) {
     throw new EnvelopeError(`${label} path is invalid`, "invalid-path");
   }
+  const pre = lstatSafe(filePath);
+  if (!pre) throw new EnvelopeError(`${label} not found`, "io");
+  if (pre.isSymbolicLink()) throw new EnvelopeError(`${label} must not be a symlink`, "symlink-refused");
+  if (!pre.isFile()) throw new EnvelopeError(`${label} is not a regular file`, "not-a-file");
+  if (pre.size > maxBytes) throw new EnvelopeError(`${label} exceeds ${maxBytes}-byte bound`, "bounds-exceeded");
   const flags = fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0);
   let fd;
   try {
@@ -528,10 +533,32 @@ export function runCli(argv) {
     const pubPath = path.join(outDir, "nrea-pq-kem-public.json");
     const privPath = path.join(outDir, "nrea-pq-kem-private.json");
     const force = Boolean(options.force);
+    const pubExisted = lstatSafe(pubPath) !== null;
+    const privExisted = lstatSafe(privPath) !== null;
     checkDestination(pubPath, force, "public key");
     checkDestination(privPath, force, "private key");
-    writeAtomic(pubPath, `${JSON.stringify(pair.publicKeyJson, null, 2)}\n`, force, 0o644);
-    writeAtomic(privPath, `${JSON.stringify(pair.privateKeyJson, null, 2)}\n`, force, 0o600);
+    const pubBefore = pubExisted ? readBoundedRegularFile(pubPath, "public key", MAX_KEY_FILE_BYTES) : null;
+    const privBefore = privExisted ? readBoundedRegularFile(privPath, "private key", MAX_KEY_FILE_BYTES) : null;
+    try {
+      writeAtomic(pubPath, `${JSON.stringify(pair.publicKeyJson, null, 2)}\n`, force, 0o644);
+      writeAtomic(privPath, `${JSON.stringify(pair.privateKeyJson, null, 2)}\n`, force, 0o600);
+    } catch (error) {
+      // Roll back the public key if the private-key write/replace failed so a
+      // mismatched keypair is never left behind.
+      try {
+        if (pubBefore !== null) writeAtomic(pubPath, pubBefore, true, 0o644);
+        else rmSync(pubPath, { force: true });
+      } catch {
+        // best effort rollback; original error is reported
+      }
+      try {
+        if (privBefore !== null) writeAtomic(privPath, privBefore, true, 0o600);
+        else rmSync(privPath, { force: true });
+      } catch {
+        // best effort rollback
+      }
+      throw error;
+    }
     if (options.json) {
       process.stdout.write(`${JSON.stringify({ key_id: pair.keyId, public_key_file: "nrea-pq-kem-public.json", private_key_file: "nrea-pq-kem-private.json" })}\n`);
     } else {

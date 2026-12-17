@@ -3,7 +3,7 @@
 
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   createHash,
   createPrivateKey,
@@ -72,6 +72,65 @@ function runNrea(args) {
   const res = spawnSync(candidateBin, args, { encoding: "utf8", timeout: 60000 });
   assert.equal(res.status, 0, `nrea ${args.join(" ")} failed: ${res.stderr || res.stdout}`);
   return res;
+}
+
+function runCliAsync(args, opts = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [scriptPath, ...args], {
+      cwd: opts.cwd || repoRoot,
+      windowsHide: true
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    child.on("error", reject);
+    child.on("close", (status, signal) => {
+      resolve({ status, signal, stdout, stderr });
+    });
+  });
+}
+
+// Independent expected canonical bytes (serde_json pretty layout, UTF-8 sorted).
+function expectedCanonicalBytes(manifest) {
+  const sorted = manifest.files
+    .map((rec) => ({ path: rec.path, size: rec.size, sha256: rec.sha256 }))
+    .sort((a, b) => Buffer.compare(Buffer.from(a.path, "utf8"), Buffer.from(b.path, "utf8")));
+  const totalBytes = sorted.reduce((sum, rec) => sum + BigInt(rec.size), 0n);
+  const lines = [
+    "{",
+    '  "schema_version": "1.0",',
+    '  "algorithm": "sha256",',
+    `  "file_count": ${sorted.length},`,
+    `  "total_bytes": ${totalBytes.toString()},`
+  ];
+  if (sorted.length === 0) {
+    lines.push('  "files": []');
+  } else {
+    lines.push('  "files": [');
+    sorted.forEach((rec, index) => {
+      lines.push("    {");
+      lines.push(`      "path": ${JSON.stringify(rec.path)},`);
+      lines.push(`      "size": ${rec.size},`);
+      lines.push(`      "sha256": ${JSON.stringify(rec.sha256)}`);
+      lines.push(`    }${index + 1 < sorted.length ? "," : ""}`);
+    });
+    lines.push("  ]");
+  }
+  lines.push("}");
+  return Buffer.from(`${lines.join("\n")}\n`, "utf8");
+}
+
+function escapeNonAsciiJson(text) {
+  return text.replace(/[\u007f-\uffff]/g, (ch) => {
+    return `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`;
+  });
 }
 
 function makeArtifact(name, files) {
@@ -626,6 +685,197 @@ test("sign failure due to bad output path leaves no temp files", () => {
   assert.equal(res.status, 2);
   assert.match(res.stderr, /not a regular file/);
   assert.deepEqual(noTempFiles(dir), []);
+});
+
+test("strict created_utc validation rejects non-ISO and loose dates", () => {
+  const dir = copyArtifact(artifactDir, "created-utc");
+  const base = readSig(artifactDir);
+  const invalid = [
+    "2026-01-01",
+    "2026-01-01 00:00:00Z",
+    "2026-01-01T00:00:00",
+    "2026-01-01T00:00:00+00:00",
+    "2026-1-1T00:00:00Z",
+    "2026-02-30T00:00:00Z",
+    "2026-02-29T00:00:00Z",
+    "2026-01-01T24:00:00Z",
+    "2026-01-01T00:00:00z",
+    "not-a-date",
+    "2026-01-01T00:00:00.1234567890Z",
+    "",
+    12345,
+    null
+  ];
+  for (const value of invalid) {
+    writeSig(dir, { ...base, created_utc: value });
+    const res = runCli(["verify", dir, "--public-key", pubFile, "--json"]);
+    assert.equal(res.status, 1, `${JSON.stringify(value)}: ${res.stdout}${res.stderr}`);
+    const report = JSON.parse(res.stdout);
+    assert.ok(
+      report.issues.some((issue) => issue.detail.includes("bad created_utc")),
+      `${JSON.stringify(value)} was not rejected as bad created_utc: ${JSON.stringify(report.issues)}`
+    );
+  }
+  for (const value of [
+    "2026-01-01T00:00:00Z",
+    "2024-02-29T23:59:59.123Z",
+    "2026-01-01T00:00:00.123456789Z"
+  ]) {
+    writeSig(dir, { ...base, created_utc: value });
+    const res = runCli(["verify", dir, "--public-key", pubFile, "--json"]);
+    assert.equal(res.status, 0, `${value}: ${res.stdout}${res.stderr}`);
+  }
+});
+
+test("oversized untrusted schema_version and algorithm fields are not echoed unbounded", () => {
+  const huge = "Q".repeat(20000);
+  const dir = copyArtifact(artifactDir, "oversized-fields");
+  const env = readSig(artifactDir);
+  for (const [field, label] of [
+    ["schema_version", "unsupported signature schema_version"],
+    ["algorithm", "unsupported signature algorithm"]
+  ]) {
+    writeSig(dir, { ...env, [field]: huge });
+    const res = runCli(["verify", dir, "--public-key", pubFile, "--json"]);
+    assert.equal(res.status, 1, `${field}: ${res.stdout}${res.stderr}`);
+    const report = JSON.parse(res.stdout);
+    const issue = report.issues.find((item) => item.detail.includes(label));
+    assert.ok(issue, `${field}: missing issue ${label}: ${JSON.stringify(report.issues)}`);
+    assert.ok(issue.detail.length <= 520, `${field}: detail length ${issue.detail.length}`);
+    assert.equal(issue.detail.includes("Q".repeat(120)), false, `${field}: long field echoed`);
+    assert.ok(res.stdout.length < 20000, `${field}: report length ${res.stdout.length}`);
+    assert.equal(res.stdout.includes("Q".repeat(120)), false, `${field}: long field echoed in report`);
+  }
+
+  const manifestFixture = makeArtifact("oversized-manifest-fields", { "a.txt": "a\n" });
+  const goodManifest = JSON.parse(
+    readFileSync(path.join(manifestFixture.dir, MANIFEST), "utf8")
+  );
+  for (const [field, label] of [
+    ["schema_version", "unsupported manifest schema_version"],
+    ["algorithm", "unsupported manifest algorithm"]
+  ]) {
+    const bad = { ...goodManifest, [field]: huge };
+    writeFileSync(path.join(manifestFixture.dir, MANIFEST), JSON.stringify(bad));
+    const sign = runCli(["sign", manifestFixture.dir, "--key", privFile, "--json"]);
+    assert.equal(sign.status, 1, `${field}: ${sign.stdout}${sign.stderr}`);
+    assert.ok(sign.stderr.length < 2000, `${field}: stderr length ${sign.stderr.length}`);
+    assert.equal(sign.stderr.includes("Q".repeat(120)), false, `${field}: long field echoed on sign`);
+    assert.equal(existsSync(path.join(manifestFixture.dir, PQ_SIG)), false);
+
+    const verify = runCli(["verify", manifestFixture.dir, "--public-key", pubFile, "--json"]);
+    assert.equal(verify.status, 1, `${field}: ${verify.stdout}${verify.stderr}`);
+    const report = JSON.parse(verify.stdout);
+    const issue = report.issues.find((item) => item.detail.includes(label));
+    assert.ok(issue, `${field}: missing manifest issue ${label}: ${JSON.stringify(report.issues)}`);
+    assert.ok(issue.detail.length <= 520, `${field}: manifest detail length ${issue.detail.length}`);
+    assert.equal(verify.stdout.includes("Q".repeat(120)), false, `${field}: long field echoed in verify`);
+  }
+});
+
+test("Unicode and JSON-escaped manifest paths canonicalize to deterministic bytes", () => {
+  const dir = path.join(tmpRoot, "unicode-manifest");
+  mkdirSync(dir, { recursive: true });
+  const files = [
+    { path: "b.txt", size: 1, sha256: "1".repeat(64) },
+    { path: "שלום.txt", size: 2, sha256: "2".repeat(64) },
+    { path: "é.txt", size: 3, sha256: "3".repeat(64) },
+    { path: "🚀.txt", size: 4, sha256: "4".repeat(64) },
+    { path: 'quote"name.txt', size: 5, sha256: "5".repeat(64) },
+    { path: "dir/世界-数据.txt", size: 6, sha256: "6".repeat(64) }
+  ];
+  const manifest = {
+    schema_version: "1.0",
+    algorithm: "sha256",
+    file_count: files.length,
+    total_bytes: files.reduce((sum, rec) => sum + rec.size, 0),
+    files
+  };
+  const escapedText = `${escapeNonAsciiJson(JSON.stringify(manifest, null, 2))}\n`;
+  assert.ok(escapedText.includes("\\u05e9"));
+  assert.ok(escapedText.includes('quote\\"name.txt'));
+  writeFileSync(path.join(dir, MANIFEST), escapedText);
+
+  const expected = expectedCanonicalBytes(manifest);
+  const expectedText = expected.toString("utf8");
+  assert.ok(expectedText.includes("שלום.txt"));
+  assert.ok(expectedText.includes("🚀.txt"));
+  assert.ok(expectedText.includes('"path": "quote\\"name.txt"'));
+
+  const helper = pq.loadArtifactManifest(dir);
+  assert.deepEqual(helper.canonicalBytes, expected);
+  assert.equal(helper.manifestSha256, sha256Hex(expected));
+  assert.deepEqual(canonicalManifestBytes(helper.manifest), expected);
+
+  const sortedPaths = expectedText
+    .split(/\r?\n/)
+    .filter((line) => line.includes('"path":'))
+    .map((line) => JSON.parse(line.trim().replace(/,$/, "").replace(/^"path": /, "")));
+  assert.deepEqual(
+    sortedPaths,
+    [...files]
+      .sort((a, b) =>
+        Buffer.compare(Buffer.from(a.path, "utf8"), Buffer.from(b.path, "utf8"))
+      )
+      .map((rec) => rec.path)
+  );
+
+  const signed = runCli(["sign", dir, "--key", privFile, "--json"]);
+  assert.equal(signed.status, 0, signed.stderr || signed.stdout);
+  assert.equal(JSON.parse(signed.stdout).manifest_sha256, sha256Hex(expected));
+  const verified = runCli(["verify", dir, "--public-key", pubFile, "--require-pq", "--json"]);
+  assert.equal(verified.status, 0, verified.stderr || verified.stdout);
+  assert.equal(JSON.parse(verified.stdout).manifest_sha256, sha256Hex(expected));
+});
+
+test("concurrent sign without --force is no-clobber and atomic", async () => {
+  for (let iteration = 0; iteration < 3; iteration += 1) {
+    const dir = copyArtifact(artifactDir, `no-clobber-race-${iteration}`);
+    rmSync(path.join(dir, PQ_SIG));
+    const results = await Promise.all([
+      runCliAsync(["sign", dir, "--key", privFile, "--json"]),
+      runCliAsync(["sign", dir, "--key", privFile, "--json"])
+    ]);
+    const statuses = results.map((res) => res.status).sort((a, b) => a - b);
+    assert.deepEqual(
+      statuses,
+      [0, 2],
+      `iteration ${iteration}: ${JSON.stringify(results)}`
+    );
+    const loser = results.find((res) => res.status === 2);
+    assert.match(loser.stderr, /already exists/);
+    assert.deepEqual(noTempFiles(dir), []);
+    const env = readSig(dir);
+    assert.equal(env.key_id, keyId);
+    assert.equal(Buffer.from(env.signature_base64, "base64").length, 3309);
+    const verified = runCli(["verify", dir, "--public-key", pubFile, "--require-pq"]);
+    assert.equal(verified.status, 0, verified.stdout + verified.stderr);
+  }
+});
+
+test("real nrea protect artifact with Unicode filenames matches deterministic canonical bytes", { skip: !hasNrea }, () => {
+  const srcDir = path.join(tmpRoot, "nrea-unicode-src");
+  mkdirSync(path.join(srcDir, "世界"), { recursive: true });
+  writeFileSync(path.join(srcDir, "שלום.txt"), "hello unicode\n");
+  writeFileSync(path.join(srcDir, "世界", "数据-🚀.bin"), Buffer.from([1, 2, 3, 255]));
+  const outDir = path.join(tmpRoot, "nrea-unicode-protected");
+  runNrea(["protect", srcDir, "--output", outDir, "--no-config"]);
+
+  const manifest = JSON.parse(readFileSync(path.join(outDir, MANIFEST), "utf8"));
+  const paths = manifest.files.map((rec) => rec.path);
+  assert.ok(paths.includes("שלום.txt"));
+  assert.ok(paths.includes("世界/数据-🚀.bin"));
+
+  const expected = expectedCanonicalBytes(manifest);
+  const helper = pq.loadArtifactManifest(outDir);
+  assert.deepEqual(helper.canonicalBytes, expected);
+  assert.equal(helper.manifestSha256, sha256Hex(expected));
+
+  const signed = runCli(["sign", outDir, "--key", privFile, "--json"]);
+  assert.equal(signed.status, 0, signed.stderr || signed.stdout);
+  assert.equal(JSON.parse(signed.stdout).manifest_sha256, sha256Hex(expected));
+  const verified = runCli(["verify", outDir, "--public-key", pubFile, "--require-pq"]);
+  assert.equal(verified.status, 0, verified.stdout + verified.stderr);
 });
 
 test("real nrea protect artifact can be signed and verified", { skip: !hasNrea }, () => {

@@ -47,8 +47,8 @@ node integrations/pq-envelope/nrea-pq-envelope.mjs capabilities --json
   `0600`; public keys and envelopes use `0644`. Keep the private key out of releases and source
   control.
 - `seal`/`open` refuse to overwrite existing output without `--force` (atomic no-clobber hard-link
-  finalization), write through a temporary file, reject symlinks (including dangling output
-  symlinks and `O_NOFOLLOW` where available), and bound input/key/envelope sizes with chunked
+  finalization), write through a temporary file, reject final-component symlinks (including dangling output
+  symlinks; `O_NOFOLLOW` where available; ancestor directory links are not checked by this standalone tool), and bound input/key/envelope sizes with chunked
   reads. Unknown options and extra positional arguments are rejected.
 - `inspect` prints header metadata only and never decrypts or prints plaintext.
 - Exit codes: `0` ok, `1` envelope/authentication/crypto failure, `2` usage or IO error.
