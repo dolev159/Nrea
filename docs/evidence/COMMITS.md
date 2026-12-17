@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-450 of 458 commits carry a `Coding-Agent:` trailer.
+453 of 461 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `e56e1b8` | 2026-12-18 | bench: add repository-derived real-code detection corpus | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `60465ae` | 2026-12-18 | docs: refresh README card for cycle 73 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7ea56bd` | 2026-12-18 | docs: refresh evidence and cycle 73 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `bf29977` | 2026-12-18 | feat(release): add local signed append-only transparency ledger | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9a3a357` | 2026-12-18 | docs: refresh README card for cycle 72 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `5ae64fc` | 2026-12-18 | docs: refresh evidence and cycle 72 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
