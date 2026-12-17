@@ -46,6 +46,7 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Submission checkpoint](https://github.com/dolev159/Nrea/pull/35) | Cutoff, published-release wording and disclosure alignment |
 | [Desktop path replay](https://github.com/dolev159/Nrea/pull/36) | Cross-linked Mach-O, Windows PE and PDB source-path replay and CI proposal |
 | [Signed desktop install](https://github.com/dolev159/Nrea/pull/38) | Windows x64 and Intel macOS signed offline installation extension |
+| [Native checkout proposal](proposals/native-checkout.md) | Checkout installation, runtime identity and signed inventory controls; not a Nexus run |
 
 AgentRun also checked the submission cutoff, release availability and disclosure wording.
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs
