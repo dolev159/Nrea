@@ -246,8 +246,10 @@ in-toto Statement v1 / SLSA-style provenance envelope bound to the manifest byte
 `nrea-provenance.json` (plus an optional copy with `--json`). `nrea verify` reports provenance
 status when present; `--provenance` makes a missing or invalid provenance envelope fail the exit
 code, and `--provenance-json` writes the verification result. Without `--provenance`, a missing or
-invalid provenance envelope is reported in output but does not by itself fail `verify`. Manifest
-files must not list duplicate paths (`manifest_invalid` fail-closed). See
+invalid provenance envelope is reported in output but does not by itself fail `verify`. Both
+`attest` and `verify` require manifest schema_version `1.0`, algorithm `sha256`, safe relative
+paths, and no duplicate `manifest.files` paths (duplicate paths fail `verify` as `manifest_invalid`
+and fail `attest` before signing). See
 [`docs/provenance.md`](provenance.md) for the envelope format and trust model.
 
 ## Examples

@@ -104,6 +104,10 @@
   CLI reference documents provenance options; security review round 34 fixes (R34-1/R34-2 Medium
   Godot PCK + BOM source-map fail-closed classification; R34-3 asset stream input ancestor link
   checks; R34-4 docs/test precision + gitleaks/asset tests; docs index round 34).
+- Post-release cycle 37 development branch: `nrea attest` validates manifest schema_version/
+  algorithm/duplicate paths before signing; security review round 35 fixes (R35-1 attest
+  validation + test; R35-2 asset manifest/signature/stream-header strict-JSON tests and BOM map
+  severity/evidence assertions; docs index round 35).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

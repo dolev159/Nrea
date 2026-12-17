@@ -294,7 +294,7 @@ calls.
       is run after code changes, and `docs/NEXUS-LOG.md` records the task.
 - [ ] Schema validation reports `failed=0` with no unexpected `SKIP` lines; secret scan reports
       `secret scan ok (--all)`; no secrets or private paths are staged or committed.
-- [ ] Security review is current: `docs/security-review-round34.md` is the latest round, findings
+- [ ] Security review is current: `docs/security-review-round35.md` is the latest round, findings
       are fixed with regression tests where applicable, and the work stays defensive-only
       (`docs/threat-model.md`).
 - [ ] No gate in `RELEASE-GATES.md` is marked PASS without evidence; `docs/release-candidate.md`,

@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 37 (branch feat/protection-cycle37)
+- `nrea attest` validates manifest schema_version/algorithm/duplicate file paths before creating
+  provenance; integration test covers duplicate paths, unsupported schema_version/algorithm and
+  no provenance output on failure.
+- Security review round 35 (`docs/security-review-round35.md`): no High/Medium; R35-1..R35-2 Low
+  fixed (attest manifest validation; asset manifest/signature/stream-header strict-JSON tests,
+  BOM map severity/evidence assertions; docs index round 35).
+
 ### 2026-12-17 - Protection R&D cycle 36 (branch feat/protection-cycle36)
 - Manifest verification rejects duplicate file paths in `manifest.files` fail-closed
   (`manifest_invalid`) with integration test; CLI reference adds provenance attestation/verify
