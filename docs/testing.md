@@ -38,6 +38,10 @@ mode bit was lost on a Windows checkout, running it through `bash` still works; 
 mode change use `git update-index --chmod=+x scripts/verify-all.sh` rather than committing a
 Windows mode reset.
 
+Before comparing benchmark hashes, run the [two-mode checkout regression](checkout-replay.md).
+To test the existing secret gates directly from the repository root, run `.githooks/pre-commit`
+(staged files) and `.githooks/pre-push` (history). These require `python` on PATH.
+
 ### Fast vs full runs
 
 | Mode | Command | What runs |

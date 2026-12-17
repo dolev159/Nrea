@@ -38,6 +38,9 @@ The same task definitions, policy, traversal limits, and zero-token deterministi
 for baseline and protected artifacts. Task definitions are hashed (SHA-256), and each artifact is
 hashed as an aggregate SHA-256 over sorted `path\0size\0sha256\n` entries (NREA metadata excluded).
 
+For byte-comparable runs, follow the [checkout replay check](checkout-replay.md). Historical
+CRLF inputs and current LF inputs can score identically but have different hashes.
+
 Residual exposed tasks in protected artifacts are expected runtime material that NREA deliberately
 does **not** rewrite (minified JS constant, package/dependency metadata, launcher text, compiled
 assembly). Reporting them is part of honest measurement.

@@ -6,6 +6,11 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Fixed — reproducible checkouts (unreleased)
+- Stabilize fixture and benchmark input bytes across Git line-ending settings. Preserve
+  executable modes and LF shebangs for shell scripts and the existing opt-in secret-scan
+  hooks. [Replay the offline comparison](docs/checkout-replay.md).
+
 ### Added — protection cycle 55 (development branch)
 - `schemas/protect.schema.json` and `schemas/harden.schema.json` now reject unknown extra fields
   at root/tool/action-or-change/findings levels (`additionalProperties: false`), with negative

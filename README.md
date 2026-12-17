@@ -183,7 +183,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 
 </div>
 
-[Full results, limitations and raw evidence](docs/benchmark-results.md) · [Methodology](docs/benchmark-methodology.md) · [Raw JSON](benchmarks/raw/)
+[Full results, limitations and raw evidence](docs/benchmark-results.md) · [Methodology](docs/benchmark-methodology.md) · [Raw JSON](benchmarks/raw/) · [Reproduce checkout hashes (development)](docs/checkout-replay.md)
 
 **Development checkout:** [Offline AI Shield verdicts](docs/tool-assisted-evaluation.md#release-inventory-development) record the release hash and decline to score incomplete inventories. An absent literal does not establish that an algorithm is secret.
 
