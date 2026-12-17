@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 6,
+  "total_bytes": 30038,
+  "files": [
+    {
+      "path": "android-demo/release/nrea-android-demo.apk",
+      "size": 5830,
+      "sha256": "14d0f53c7dee23f3035e60563310660771b1a973b08bcbe3e02f36368a3d9d5b"
+    },
+    {
+      "path": "electron-demo/resources/app.asar",
+      "size": 7048,
+      "sha256": "d3018371a4874f49871d14c335cbd7a1be51a11eaaf96d0c0cafd2765a604e2f"
+    },
+    {
+      "path": "godot-demo/release/game.pck",
+      "size": 1880,
+      "sha256": "71c0c1c4bd71f66291311f77bb89b4633793fb6de49dd6632d5de864985dc329"
+    },
+    {
+      "path": "ios-demo/release/nrea-ios-demo.ipa",
+      "size": 4046,
+      "sha256": "f449a6edf760eefdfeb94fd952ad7da24fcfcac23a5b37d1ac74cad31fe03bb4"
+    },
+    {
+      "path": "java-demo/release/app.jar",
+      "size": 8192,
+      "sha256": "6b4c79d409b5fb3b86906e60c20072c34f1c99af4cd2c95ab2d8e03812a32802"
+    },
+    {
+      "path": "unreal-demo/release/Game/Content/Paks/Game-Windows.pak",
+      "size": 3042,
+      "sha256": "5d46c3fbd68b937dcd25424fa0600b7aa05955f57d6b372b8a2ebe9dac9a13bf"
+    }
+  ]
+}
