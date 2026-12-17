@@ -210,7 +210,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **AI Shield** | Deterministic exposure oracle, opt-in LLM exposure harness, `function_io` functional-reconstruction benchmark, human task pack and local session runner. |
 | **Developer-ready reports** | JSON, SARIF 2.1.0 and standalone HTML dashboard with severity charts, finding filters and benchmark sections. |
 | **CI integrations** | GitHub composite action, .NET MSBuild targets, Unity Editor package/build hook, JavaScript verification helper, app-side manifest verifiers. |
-| **Supply chain** | CycloneDX file inventory; optional Gitleaks adapter and capability detection for Syft, OSV-Scanner, Trivy and Cosign (missing tools reported UNKNOWN/SKIPPED). |
+| **Supply chain** | CycloneDX file inventory; optional Gitleaks adapter; Syft CycloneDX JSON strict validation with bounded component-count/spec summary in capability detail (SBOM not embedded; invalid => UNKNOWN); availability detection for OSV-Scanner, Trivy and Cosign (missing tools reported UNKNOWN/SKIPPED). |
 
 For signed workflows and additional CLI commands, see [the release candidate workflow](docs/release-candidate.md), [provenance documentation](docs/provenance.md), and [`nrea --help`](crates/nrea-cli/src/main.rs).
 

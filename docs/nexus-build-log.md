@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 44 (branch feat/protection-cycle44)
+- Asset manifest verification rejects non-canonical relative asset paths (interior `.`/empty
+  segments, trailing slash, backslash aliases) and normalized duplicate asset paths as
+  `manifest_invalid`; unit tests.
+- Security review round 41 (`docs/security-review-round41.md`): no High/Medium; R41-1 Syft
+  specVersion dotted numeric validation + malformed tests, R41-2 Syft summary wording updated;
+  docs index round 41.
+
 ### 2026-12-17 - Protection R&D cycle 43 (branch feat/protection-cycle43)
 - Syft adapter strictly validates CycloneDX JSON (duplicate keys rejected, bomFormat/specVersion
   checked, components array of objects capped at 20,000) and reports component count/spec in the

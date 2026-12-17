@@ -360,6 +360,20 @@ struct SyftSbomSummary {
 /// Strictly validate a Syft CycloneDX JSON SBOM and summarize it. The SBOM is not
 /// embedded in the scan report; only the bounded component count/spec version
 /// are used in the capability detail.
+fn is_valid_spec_version(v: &str) -> bool {
+    if v.is_empty() || v.len() > 16 {
+        return false;
+    }
+    let mut parts = 0usize;
+    for part in v.split('.') {
+        if part.is_empty() || part.len() > 3 || !part.chars().all(|c| c.is_ascii_digit()) {
+            return false;
+        }
+        parts += 1;
+    }
+    (2..=3).contains(&parts)
+}
+
 fn parse_syft_sbom(json: &str) -> Result<SyftSbomSummary, String> {
     let text = json.trim_start_matches('\u{feff}').trim_start();
     let value = parse_unique_json(text).map_err(|e| format!("invalid CycloneDX JSON: {e}"))?;
@@ -376,11 +390,7 @@ fn parse_syft_sbom(json: &str) -> Result<SyftSbomSummary, String> {
     let spec_version = obj
         .get("specVersion")
         .and_then(|v| v.as_str())
-        .filter(|v| {
-            !v.is_empty()
-                && v.len() <= 16
-                && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '.')
-        })
+        .filter(|v| is_valid_spec_version(v))
         .ok_or_else(|| "missing or invalid specVersion".to_string())?;
     let components = match obj.get("components") {
         None => &[][..],
@@ -852,6 +862,29 @@ mod tests {
         )
         .is_err());
         assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5/evil"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"..."}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"zzz"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1."}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5.0.0"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1111.5"}"#).is_err());
+        assert!(
+            parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5"} trailing"#).is_err()
+        );
+        assert!(parse_syft_sbom(r#"[]"#).is_err());
+        assert!(parse_syft_sbom(r#"{"specVersion":"1.5"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX"}"#).is_err());
+        assert!(parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","metadata":{"a":1,"a":2}}"#
+        )
+        .is_err());
+        let bom_ok =
+            parse_syft_sbom("\u{feff}{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.5\"}")
+                .unwrap();
+        assert_eq!(bom_ok.component_count, 0);
+        let dotted_ok =
+            parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5.0"}"#).unwrap();
+        assert_eq!(dotted_ok.spec_version, "1.5.0");
         let many = format!(
             "{{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.5\",\"components\":[{}]}}",
             (0..=MAX_SYFT_COMPONENTS)

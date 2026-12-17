@@ -10,8 +10,8 @@ use aes_gcm::aead::{Aead, Generate, Key, KeyInit, Nonce as AeadNonce, Payload};
 use aes_gcm::Aes256Gcm;
 use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
 use nrea_core::fsutil::{
-    format_utc, is_link_or_reparse, path_label, reject_link_components, sha256_bytes, sha256_file,
-    validate_rel, walk, write_atomic, WalkOptions,
+    format_utc, is_link_or_reparse, normalize_rel, path_label, reject_link_components,
+    sha256_bytes, sha256_file, validate_rel, walk, write_atomic, WalkOptions,
 };
 use nrea_core::glob::any_glob;
 use nrea_core::json::{parse_unique_json, parse_unique_json_bytes};
@@ -632,6 +632,13 @@ pub fn verify_asset_manifest(
                 entry.path
             ));
         }
+        let normalized = normalize_rel(std::path::Path::new(&entry.path));
+        if entry.path != normalized {
+            issues.push(format!(
+                "[manifest_invalid] {}: asset path is not canonical (expected '{}')",
+                entry.path, normalized
+            ));
+        }
         let sensitivity_ok = matches!(
             entry.sensitivity.as_str(),
             "public" | "internal" | "sensitive" | "proprietary" | "unknown"
@@ -672,7 +679,7 @@ pub fn verify_asset_manifest(
             "private" => private_assets += 1,
             _ => {}
         }
-        if expected.insert(entry.path.clone(), entry).is_some() {
+        if expected.insert(normalized, entry).is_some() {
             issues.push(format!(
                 "[manifest_invalid] {}: duplicate asset path in manifest",
                 entry.path
@@ -3860,6 +3867,48 @@ mod tests {
             "{:?}",
             result.issues
         );
+
+        let mut noncanonical: serde_json::Value = serde_json::from_str(&original).unwrap();
+        noncanonical["assets"][0]["path"] = serde_json::json!("./README.txt");
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&noncanonical).unwrap(),
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result.issues.iter().any(|i| i.contains("not canonical")),
+            "{:?}",
+            result.issues
+        );
+
+        let mut alias_dup: serde_json::Value = serde_json::from_str(&original).unwrap();
+        let mut alias_entry = alias_dup["assets"][0].clone();
+        alias_entry["path"] = serde_json::json!("./README.txt");
+        alias_dup["assets"]
+            .as_array_mut()
+            .unwrap()
+            .push(alias_entry);
+        alias_dup["asset_count"] = serde_json::json!(2u64);
+        alias_dup["total_bytes"] =
+            serde_json::json!(alias_dup["total_bytes"].as_u64().unwrap() * 2);
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&alias_dup).unwrap(),
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("duplicate asset path")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&manifest_path, &original).unwrap();
 
         let mut overflow: serde_json::Value = serde_json::from_str(&original).unwrap();
         let mut second_asset = overflow["assets"][0].clone();

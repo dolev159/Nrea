@@ -131,6 +131,10 @@
 - Post-release cycle 43 development branch: Syft CycloneDX JSON strict validation + bounded
   component summary in capability detail with unit test; security review round 40 fixes (R40-1
   Java/Python C1 test discrimination, R40-2 residual macOS/supply-chain docs; docs index round 40).
+- Post-release cycle 44 development branch: canonical asset path validation and normalized
+  duplicate detection in asset manifest verification with tests; security review round 41 fixes
+  (R41-1 Syft dotted numeric specVersion + malformed tests, R41-2 Syft summary wording; docs index
+  round 41).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
