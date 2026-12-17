@@ -30,10 +30,16 @@ class DesktopCases:
         self.enterContext(mock.patch.object(platform, 'machine', return_value=self.machine))
         self.enterContext(mock.patch.object(sys, 'platform', self.sys_platform))
         if self.system == 'Darwin':
-            # Quarantine xattr inspection is covered explicitly by
-            # MacInstall.test_quarantine_or_inspection_failure; the other Mac
-            # cases must not depend on macOS-only /usr/bin/xattr on Linux CI.
-            self.enterContext(mock.patch.object(installer, 'check_download_mark'))
+            # Default xattr inspection to "no attributes"; the quarantine case
+            # overrides installer.subprocess.run itself. Other Mac cases must
+            # not depend on macOS-only /usr/bin/xattr on Linux CI.
+            self.enterContext(
+                mock.patch.object(
+                    installer.subprocess,
+                    'run',
+                    return_value=SimpleNamespace(returncode=0, stdout=b''),
+                )
+            )
         if self.system == 'Windows':
             self.enterContext(mock.patch.object(installer, 'check_windows_acl'))
 
