@@ -70,6 +70,10 @@ Interpretation (honest):
   Auto), small synthetic fixtures, binary files shown only as bounded hex previews. Not a guarantee
   about arbitrary software or other models.
 
+## Manifest validation regression
+
+Development only, separate from the historical measurements. Replay `cargo test -p nrea-cli --test provenance verify_and_attest_enforce_manifest_invariants` and repeat with `--release`. Both commands exercise invalid paths, digest syntax, a wrong total and overflow. Require a structured `manifest_invalid` report and no new provenance on rejection. The reordered signed control must still verify. Performance impact: NOT MEASURED.
+
 ## Integrity, provenance, and tamper detection (MEASURED)
 
 All five protected outputs verified OK (expected = verified, 0 missing/modified/unexpected). Provenance
@@ -77,10 +81,6 @@ attestation (`nrea attest`) + `nrea verify --provenance --public-key` passed for
 fixtures (`verify-provenance.json`, `provenance.json`, `provenance-file.json`). Controlled modification
 of one runtime file in a copy was detected in all five (`verify-tampered.json`, exit code 1, issue kind
 `modified`).
-
-### Manifest validation regression
-
-Development only, separate from the historical measurements. Replay `cargo test -p nrea-cli --test provenance verify_and_attest_enforce_manifest_invariants` and repeat with `--release`. Both commands exercise invalid paths, digest syntax, a wrong total and overflow. Require a structured `manifest_invalid` report and no new provenance on rejection. The reordered signed control must still verify. Performance impact: NOT MEASURED.
 
 ## Functional compatibility, timing, and peak memory (MEASURED)
 

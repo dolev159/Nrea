@@ -619,3 +619,34 @@ pub fn default_walk_opts() -> WalkOptions {
 pub fn metadata_prefix_default() -> &'static str {
     METADATA_PREFIX
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn canonical_byte_total_accepts_limit_and_rejects_overflow() {
+        let mut manifest = Manifest {
+            schema_version: MANIFEST_SCHEMA_VERSION.into(),
+            algorithm: "sha256".into(),
+            file_count: 2,
+            total_bytes: u64::MAX,
+            files: [("first", u64::MAX - 1), ("second", 1)]
+                .into_iter()
+                .map(|(path, size)| FileRecord {
+                    path: path.into(),
+                    size,
+                    sha256: "0".repeat(64),
+                })
+                .collect(),
+        };
+        let bytes = canonical_manifest_bytes(&manifest).unwrap();
+        let parsed: Manifest = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(parsed.total_bytes, u64::MAX);
+        assert!(manifest_semantic_issues(&manifest).is_empty());
+        manifest.files[1].size = 2;
+        assert!(canonical_manifest_bytes(&manifest)
+            .unwrap_err()
+            .contains("total_bytes exceeds"));
+    }
+}

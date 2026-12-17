@@ -11,13 +11,11 @@ SemVer once 1.0 ships.
   `nrea attest`: checks schema_version, algorithm, duplicate paths, and adds `file_count` /
   `total_bytes` consistency checks; integration test covers tampered `file_count` for verify and
   attest.
+- Reject noncanonical paths, malformed SHA-256 fields and byte-count overflow before attesting or accepting a release manifest. Valid signatures still tolerate file reordering.
 - Security review round 36 (`docs/security-review-round36.md`) remediation: R36-1 Low fixed by
   adding envelope invalid-UTF-8, duplicate asset path, full asset parent-junction cases
   (manifest/signature/keyring/decrypt/rotate), repeated no-provenance assertions for schema/
   algorithm failures, and aligned round-35/34 test-coverage wording; docs index round 36.
-
-### Fixed — manifest validation (unreleased)
-- Reject noncanonical paths, malformed SHA-256 fields and byte-count overflow before attesting or accepting a release manifest. Valid signatures still tolerate file reordering.
 
 ### Added — protection cycle 37 (development branch)
 - `nrea attest` now validates the manifest before attesting: schema_version `1.0`, algorithm
