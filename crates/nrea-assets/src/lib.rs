@@ -3696,6 +3696,9 @@ mod tests {
         )
         .unwrap_err();
         assert!(err.contains("duplicate JSON object key"), "{err}");
+        let err =
+            decrypt_bytes(b"{\"algorithm\":\"\xff\"}", &[0u8; ASSET_KEY_BYTES], b"").unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
     }
     #[test]
     fn streaming_input_and_asset_key_reject_parent_junction_when_supported() {
@@ -3725,6 +3728,36 @@ mod tests {
             let err = encrypt_file(&link.join("plain.txt"), &out, &key, b"").unwrap_err();
             assert!(err.contains("symlink or reparse point"), "{err}");
             let err = load_asset_key(&link.join("asset.key")).unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+
+            let policy = Policy::for_profile(Profile::Standard);
+            let manifest = build_asset_manifest(&real, &policy, METADATA_PREFIX).unwrap();
+            write_asset_manifest(&real, &manifest).unwrap();
+            fs::write(real.join(ASSET_SIGNATURE_FILE), b"{}").unwrap();
+            for name in [ASSET_MANIFEST_FILE, ASSET_SIGNATURE_FILE] {
+                let err =
+                    read_regular_bounded(&link.join(name), 1024, "asset metadata").unwrap_err();
+                assert!(err.contains("symlink or reparse point"), "{err}");
+            }
+            let keyring_dir = real.join("keyring");
+            fs::create_dir_all(&keyring_dir).unwrap();
+            save_asset_key(&keyring_dir.join("asset.key"), &key).unwrap();
+            let err = load_keyring(&link.join("keyring")).unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+
+            write_file(&real.join("stream-plain.txt"), "stream payload");
+            encrypt_file(
+                &real.join("stream-plain.txt"),
+                &real.join("stream.enc"),
+                &key,
+                b"",
+            )
+            .unwrap();
+            let dec_out = tmp.path.join("decrypted.txt");
+            let err = decrypt_file(&link.join("stream.enc"), &dec_out, &key, b"").unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let rot_out = tmp.path.join("rotated.enc");
+            let err = rotate_file(&link.join("stream.enc"), &rot_out, &key, &key, b"").unwrap_err();
             assert!(err.contains("symlink or reparse point"), "{err}");
             let _ = fs::remove_dir(&link);
         }
@@ -3760,6 +3793,27 @@ mod tests {
         assert!(!result.valid);
         assert!(
             result.issues.iter().any(|i| i.contains("not valid UTF-8")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&manifest_path, &original).unwrap();
+        let mut manifest_value: serde_json::Value = serde_json::from_str(&original).unwrap();
+        let first_asset = manifest_value["assets"][0].clone();
+        manifest_value["assets"]
+            .as_array_mut()
+            .unwrap()
+            .push(first_asset);
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&manifest_value).unwrap(),
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("duplicate asset path")),
             "{:?}",
             result.issues
         );

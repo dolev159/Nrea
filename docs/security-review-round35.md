@@ -359,3 +359,7 @@ source edit was performed by this reviewer; the only file written is
   BOM duplicate severity+evidence assertions and BOM malformed map case. R34-4 wording is
   corrected by cycle-37 changelog/TASKS/STATUS/build-log/round-34 notes; docs index links this
   round.
+
+Cycle 38 follow-up: R35-2 test gaps were completed (asset envelope invalid UTF-8, duplicate asset
+path, full asset parent-junction coverage, repeated no-provenance assertions); see round 36
+R36-1 remediation.

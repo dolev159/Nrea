@@ -65,6 +65,8 @@
   and adds security review round 34 fixes.
   Cycle 37 (also untagged) validates manifest metadata/duplicate paths before `nrea attest` and
   adds security review round 35 fixes.
+  Cycle 38 (also untagged) shares manifest semantic validation between verify and attest with
+  file_count/total_bytes checks and adds security review round 36 fixes.
 
 ## Build and local verification
 

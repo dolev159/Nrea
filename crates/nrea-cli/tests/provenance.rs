@@ -647,6 +647,7 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
         "{}",
         stderr(&out)
     );
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
     let mut bad_alg: Value = serde_json::from_str(&original).unwrap();
     bad_alg["algorithm"] = Value::String("md5".into());
     fs::write(
@@ -666,5 +667,24 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
         "{}",
         stderr(&out)
     );
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
+    let mut bad_count: Value = serde_json::from_str(&original).unwrap();
+    bad_count["file_count"] = Value::Number(999.into());
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&bad_count).unwrap(),
+    )
+    .unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(stderr(&out).contains("file_count"), "{}", stderr(&out));
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("file_count"), "{}", stderr(&out));
     fs::write(&manifest_path, original).unwrap();
 }
