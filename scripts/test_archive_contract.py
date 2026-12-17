@@ -7,7 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -121,6 +121,31 @@ class ArchiveContract(unittest.TestCase):
                     self.assertEqual(report['files_modified'], 2 if swapped else 0)
                     modified = sorted(issue['path'] for issue in report['issues'] if issue['kind'] == 'modified')
                     self.assertEqual(modified, [ARCHIVES[0], ARCHIVES[3]] if swapped else [])
+
+    def test_repacked_jar_requires_a_new_inventory(self):
+        name = 'java-demo/release/app.jar'
+        jar = self.root / name
+        with ZipFile(jar) as source:
+            files = [(item.filename, source.read(item)) for item in source.infolist() if not item.is_dir()]
+        self.assertEqual(len(files), 7)
+        (self.root / 'nrea-manifest.json').write_bytes(self.canonical)
+        for method in (ZIP_STORED, ZIP_DEFLATED):
+            for reverse in (False, True):
+                with self.subTest(method=method, reverse=reverse):
+                    with ZipFile(jar, 'w') as output:
+                        for path, data in (files[::-1] if reverse else files):
+                            output.writestr(ZipInfo(path), data, compress_type=method)
+                    with ZipFile(jar) as repacked:
+                        self.assertEqual(len(repacked.infolist()), len(files))
+                        self.assertEqual({path: repacked.read(path) for path in repacked.namelist()}, dict(files))
+                    for runtime, verifier in [('node', 'javascript/verify-manifest.mjs'),
+                                              (sys.executable, 'python-verifier/verify_manifest.py')]:
+                        report = run_json([runtime, INTEGRATIONS / verifier, self.root, '--json'], 1)
+                        self.assertIs(report['ok'], False)
+                        self.assertEqual(report['files_verified'], len(ARCHIVES) - 1)
+                        self.assertEqual(report['files_modified'], 1)
+                        self.assertEqual([issue['path'] for issue in report['issues']
+                                          if issue['kind'] == 'modified'], [name])
 
 
 if __name__ == '__main__':

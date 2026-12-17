@@ -20,6 +20,16 @@ duplicate entries, or a compression bomb marks the scan **incomplete**
 (`completeness.complete=false` plus a limitation/note and capability detail) —
 never silently clean.
 
+## Repacking and release integrity
+
+Run `cargo test -p nrea-scan repacked_java_fixture_preserves_findings` to compare the
+committed Java fixture with in-memory ZIPs written in either file order using stored
+or deflated entries. The scanner should report the same finding IDs for the same
+payloads. That does **not** mean the archives have identical bytes. Run
+`python scripts/test_archive_contract.py` with Node and Python `cryptography` to check
+that both SDKs report the repacked JAR as modified against the old inventory.
+Generate and sign the release manifest only after the final packaging step.
+
 ## What is audited
 
 ### Loose files in the release tree
