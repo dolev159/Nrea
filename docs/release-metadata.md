@@ -9,11 +9,14 @@ signed today.
 
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json).
-- **Optional gate in the signed offline installer only.** `scripts/install_signed.py --metadata <file>`
+- **Optional installer gate.** `scripts/install_signed.py --metadata <file>`
   now verifies this metadata (with `--publisher-key`, optional `--metadata-now` and optional
   `--revocation-list <nrea-revocation-list-v1.json>`) before activation; tests cover
-  valid/tampered/expired/wrong-tag metadata and revoked key IDs/tags. `verify-release.sh`,
-  `verify-release.ps1` and the default installers do not consume this metadata yet.
+  valid/tampered/expired/wrong-tag metadata and revoked key IDs/tags.
+- **Development Bash verifier:** [verify-release.sh --metadata](release-verification.md#verify-workflow-metadata-before-smoke)
+  checks the downloaded set before smoke. The offline `verify` command accepts `--expected-tag`
+  to require an exact match in addition to `--min-tag`. PowerShell and the default installers
+  do not consume this metadata.
 - **Optional owner-key-gated release-workflow step wired.** `.github/workflows/release.yml`
   collects and verifies the six allowlisted assets with `scripts/prepare_release_assets.py`,
   then runs `scripts/release_workflow_sign.py` in the `release-signing` environment. The step

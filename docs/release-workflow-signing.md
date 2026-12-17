@@ -56,6 +56,7 @@ Even after the owner configures keys: signing proves possession of the private k
 build environment was uncompromised; there is no transparency log, network revocation service,
 expiry-enforced update feed or freeze protection in the current primitive. The local revocation
 list and `--min-tag` are caller-supplied and must be persisted/controlled outside the artifact for
-rollback resistance. `verify-release.sh`, `verify-release.ps1` and default installers still do not
-consume signed metadata, and there is no OS code signing/notarization or GitHub artifact
+rollback resistance. The [development Bash verifier](release-verification.md#verify-workflow-metadata-before-smoke)
+accepts local signed metadata explicitly. PowerShell and default installers still do not
+consume it, and there is no OS code signing/notarization or GitHub artifact
 attestation/SLSA provenance. No universal protection claim is made.

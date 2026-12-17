@@ -20,6 +20,8 @@ SKIP_SMOKE=0
 LINUX_PIN=""
 PUBLIC_KEY=""
 SIGNATURE=""
+METADATA=""
+REVOCATIONS=""
 MINIMUM=""
 REPO="dolev159/Nrea"
 
@@ -31,8 +33,10 @@ Usage: verify-release.sh [options]
   --keep-downloads    Keep the work directory after verification
   --skip-smoke        Verify downloads without executing the Linux binary
   --linux-sha256 HEX  Also require a trusted Linux digest for an explicit tag
-  --publisher-key PEM Trusted Ed25519 public key (requires both options below)
+  --publisher-key PEM Trusted Ed25519 key; requires a floor and signature or metadata
   --signature FILE    Detached release signature; verify before smoke
+  --metadata FILE     Local signed release metadata; verify all assets before smoke
+  --revocation-list FILE  Local revoked tags/key IDs (requires --metadata)
   --minimum-tag TAG   Trusted inclusive stable version floor, e.g. v0.9.0
   --repo <owner/repo> GitHub repository (default: dolev159/Nrea)
   -h, --help          Show this help
@@ -41,12 +45,14 @@ EOF
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--minimum-tag)
+        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--metadata|--revocation-list|--minimum-tag)
             [[ -n "${2:-}" && "$2" != -* ]] || { echo "Missing value for $1" >&2; exit 1; } ;;
     esac
     case "$1" in
         --publisher-key) PUBLIC_KEY="$2"; shift 2 ;;
         --signature) SIGNATURE="$2"; shift 2 ;;
+        --metadata) METADATA="$2"; shift 2 ;;
+        --revocation-list) REVOCATIONS="$2"; shift 2 ;;
         --minimum-tag) MINIMUM="$2"; shift 2 ;;
         --linux-sha256)
             [[ "$2" =~ ^[0-9A-Fa-f]{64}$ ]] || { echo 'Invalid SHA-256 pin' >&2; exit 1; }
@@ -61,12 +67,18 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-if [[ -n "$PUBLIC_KEY$SIGNATURE$MINIMUM" ]]; then
-    if [[ -z "$PUBLIC_KEY" || -z "$SIGNATURE" || -z "$MINIMUM" || "$REPO" != dolev159/Nrea ]]; then
-        echo 'Use --publisher-key, --signature and --minimum-tag together for dolev159/Nrea' >&2
+if [[ -n "$REVOCATIONS" && -z "$METADATA" ]]; then
+    echo '--revocation-list requires --metadata' >&2
+    exit 1
+fi
+if [[ -n "$PUBLIC_KEY$SIGNATURE$METADATA$MINIMUM" ]]; then
+    if [[ -z "$PUBLIC_KEY" || -z "$SIGNATURE$METADATA" || -z "$MINIMUM" || "$REPO" != dolev159/Nrea ]]; then
+        echo 'Use --publisher-key, --minimum-tag and --signature or --metadata for dolev159/Nrea' >&2
         exit 1
     fi
-    set -- "$PUBLIC_KEY" "$SIGNATURE" "$MINIMUM"
+    if [[ -n "$SIGNATURE" ]]; then
+        set -- "$PUBLIC_KEY" "$SIGNATURE" "$MINIMUM"
+    fi
 else
     echo 'WARNING: No publisher signature or rollback policy requested' >&2
 fi
@@ -134,6 +146,15 @@ python3 -I "$CHECKS" plan "$META_FILE" "$VERSION" > "$PLAN" || fail "Invalid rel
     done
 } < "$PLAN"
 python3 -I "$CHECKS" verify "$META_FILE" "$TAG" "$DOWNLOAD_DIR" "$LINUX_PIN" "$@" || fail "Asset verification failed"
+
+if [[ -n "$METADATA" ]]; then
+    set -- verify --metadata "$METADATA" --assets-dir "$DOWNLOAD_DIR" --public-key "$PUBLIC_KEY" \
+        --min-tag "$MINIMUM" --expected-tag "$TAG"
+    if [[ -n "$REVOCATIONS" ]]; then
+        set -- "$@" --revocation-list "$REVOCATIONS"
+    fi
+    python3 -I "$SCRIPT_DIR/release_metadata.py" "$@" || fail "Signed release metadata verification failed"
+fi
 
 if [ "$SKIP_SMOKE" -eq 1 ]; then
     SMOKE_SUMMARY="SKIPPED (--skip-smoke)"

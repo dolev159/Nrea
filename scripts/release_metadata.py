@@ -531,6 +531,8 @@ def run_sign(args):
 def run_verify(args):
     try:
         data = verify_metadata_file(args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag, args.revocation_list)
+        if args.expected_tag is not None and data['tag'] != args.expected_tag:
+            raise ValueError('release metadata tag does not match requested release tag')
     except (ValueError, OSError, RecursionError) as exc:
         if args.json:
             print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
@@ -632,6 +634,7 @@ def build_parser():
     verify.add_argument('--public-key', required=True, type=Path)
     verify.add_argument('--now')
     verify.add_argument('--min-tag')
+    verify.add_argument('--expected-tag', help='require an exact match with the resolved release tag')
     verify.add_argument('--revocation-list', type=Path)
     verify.add_argument('--json', action='store_true')
 

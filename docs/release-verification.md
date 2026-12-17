@@ -19,8 +19,8 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
    - `nrea-macos-x86_64` and `nrea-macos-x86_64.sha256`
 
    An optional `nrea-release-metadata.json` asset (produced only when the owner configures release
-   signing secrets) is ignored with a warning by these checksum-only scripts; they do not verify
-   signed metadata.
+   signing secrets) is not downloaded automatically. The development Bash verifier can
+   authenticate a separately supplied copy with `--metadata` as described below.
 3. **Downloaded bytes** - downloads each expected asset and checks that the downloaded binary size matches the release metadata size.
 4. **Checksum format** - each `.sha256` file must contain exactly one non-empty line in the format produced by `.github/workflows/release.yml`:
 
@@ -96,11 +96,31 @@ bash scripts/verify-release.sh --version latest --skip-smoke --keep-downloads \
   --publisher-key "${TRUSTED_PEM:?}" --signature release.sig --minimum-tag "${TRUSTED_FLOOR:?}"
 ```
 
-All three options are required together. They cover `dolev159/Nrea` only. A missing signature,
+The publisher key and minimum tag require a detached signature, signed metadata or both.
+They cover `dolev159/Nrea` only. A missing requested signature,
 wrong signer, renamed or substituted binary, tag mismatch, or version below the floor stops
 verification **before** smoke, even if the same channel supplies new checksums and metadata.
 The Linux pin, when given with an explicit version, is an additional requirement. Without the
 signed options, the old checksum policy still applies; do not fall back on verification failure.
+
+### Verify workflow metadata before smoke
+
+If the owner provides [signed metadata](release-metadata.md), save the JSON separately
+from the download directory. It can come from the release, but **not** the trusted key,
+minimum version or revocation policy. Use a trusted local clock and checkout:
+
+```bash
+bash scripts/verify-release.sh --version latest --skip-smoke \
+  --publisher-key "${TRUSTED_PEM:?}" --minimum-tag "${TRUSTED_FLOOR:?}" \
+  --metadata ./nrea-release-metadata.json --revocation-list "${LOCAL_REVOCATIONS:?}"
+```
+
+`--metadata` binds the resolved release tag (including `latest`), exact binary and checksum
+bytes, issue time and any expiry. `--revocation-list` is optional, local and valid only
+with metadata. Without it no revocation check runs. If both `--signature` and `--metadata`
+are requested, both must verify under the same pin and floor. All requested checks apply
+even with `--skip-smoke`. There is no automatic fallback or persisted update floor.
+Replay without network access: `python3 scripts/test_verify_release.py` in the same environment.
 
 Compare numeric `(major, minor, patch)` tuples inclusively. Each part is one to nine ASCII
 digits without leading zeros except `0`; prerelease and build suffixes are not accepted.
