@@ -296,7 +296,7 @@ Raw evidence under `benchmarks/raw/`, harness `scripts/run-ai-benchmark.py`, sco
   findings across 8 exercised rules, 5 hard negatives + 4 negatives; measured TP 33 / FP 0 / FN 0,
   micro/macro precision and recall 1.0.
 
-Threshold-gated JSON output fails closed on incomplete scans or unexpected rules. **MEASURED on first-party corpora only** (an external manifest ingestion workflow exists for caller-supplied independent corpora, but no third-party corpus is committed); explicitly not independent third-party real-world ground truth and not evidence of protection (`docs/support-matrix.md`, `benchmarks/raw/detection-metrics/`).
+Threshold-gated JSON output fails closed on incomplete scans or unexpected rules. **MEASURED on first-party corpora only** (an external manifest ingestion workflow exists; a third-party provenance sample from `openclaw@2026.4.2` MIT covers 20 files / 9 `NREA-MAP-001` expectations with TP 9/FP 0/FN 0, but the third-party files are not vendored and labels are caller-attested; independent human-labeled real-world precision/recall is NOT MEASURED); explicitly not independent third-party real-world ground truth and not evidence of protection (`docs/support-matrix.md`, `benchmarks/raw/detection-metrics/`).
 
 ### 4.8 Large-release scale benchmarks (64 MiB and 128 MiB)
 

@@ -228,7 +228,7 @@ strict JSON manifest `nrea-detection-external-manifest-v1` and pass it with its 
   "license": "MIT",
   "notes": "caller-attested labeling protocol",
   "files": [
-    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "label reason"},
+    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "label reason", "sha256": "<optional 64 lowercase hex>"},
     {"path": "docs/guide.md", "expected": [], "kind": "hard-negative"}
   ]
 }
@@ -242,11 +242,16 @@ python scripts/detection_metrics.py --nrea target/release/nrea.exe \
 
 The loader requires regular files under a real root directory (no symlink/reparse components, no
 absolute/`..` paths), rejects duplicate JSON keys/unknown fields/duplicate paths/invalid kinds or
-rule IDs, caps manifest/files/size, copies exact bytes into a temporary corpus and reports the
-manifest SHA-256, source, license and `external-labeled-corpus` scope. Labels and provenance are
-**caller-attested**; NREA validates structure and computes metrics but does not independently verify
-label correctness. No independent third-party corpus is included in this repository, so
-independent real-world precision/recall remains **NOT MEASURED**.
+rule IDs, caps manifest/files/size, optionally verifies per-file `sha256` hashes, copies exact bytes
+into a temporary corpus and reports the manifest SHA-256, source, license and
+`external-labeled-corpus` scope. Labels and provenance are **caller-attested**; NREA validates
+structure and computes metrics but does not independently verify label correctness.
+
+A committed third-party provenance sample (`benchmarks/raw/detection-metrics/thirdparty-openclaw-2026.4.2-manifest.json`
+and result JSON) covers 20 files from `openclaw@2026.4.2` (MIT, `@agentclientprotocol/sdk` dist
+JS/maps plus package metadata) without vendoring those files: 9 expected `NREA-MAP-001` findings,
+measured TP 9 / FP 0 / FN 0, micro/macro 1.0, 1 of 13 scored rules exercised. Labels remain
+caller-attested; independent human-labeled real-world precision/recall remains **NOT MEASURED**.
 
 See [`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md),
 `benchmarks/raw/detection-metrics/`, and `scripts/test_detection_metrics.py` (14 tests).

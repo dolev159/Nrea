@@ -330,7 +330,7 @@ manifest plus a root directory:
   "license": "MIT",
   "notes": "caller-attested labeling protocol",
   "files": [
-    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "label reason"},
+    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "label reason", "sha256": "<optional 64 lowercase hex>"},
     {"path": "docs/guide.md", "expected": [], "kind": "hard-negative"}
   ]
 }
@@ -344,12 +344,19 @@ python scripts/detection_metrics.py --nrea target/release/nrea.exe \
 
 The manifest must contain exactly `schema`, `name`, `source`, optional `license`/`notes` and
 `files`; each file entry has `path`, `expected` rule IDs (all in `SCORED_RULES`), `kind`
-(`positive`/`negative`/`hard-negative`) and optional `note`. The loader rejects duplicate JSON
-keys, unknown fields, duplicate/unsafe paths, symlink/reparse components, missing/non-regular
-files, positive entries without labels, non-positive entries with labels, and oversized manifests
-or corpora (4 MiB manifest, 100,000 files, 512 MiB total). Files are copied byte-for-byte into a
-temporary corpus; the result reports `scope: external-labeled-corpus`, corpus name, manifest
-SHA-256, source and license. Labels/provenance are caller-attested and not independently verified
-by NREA; rules with no labels/predictions are skipped by per-rule thresholds. Independent
-real-world precision/recall remains **NOT MEASURED** until such a corpus is actually supplied and
-reviewed.
+(`positive`/`negative`/`hard-negative`), optional `note` and optional `sha256` (verified when
+present). The loader rejects duplicate JSON keys, unknown fields, duplicate/unsafe paths,
+symlink/reparse components, missing/non-regular files, positive entries without labels,
+non-positive entries with labels, SHA-256 mismatches, and oversized manifests or corpora (4 MiB
+manifest, 100,000 files, 512 MiB total). Files are copied byte-for-byte into a temporary corpus;
+the result reports `scope: external-labeled-corpus`, corpus name, manifest SHA-256, source and
+license. Labels/provenance are caller-attested and not independently verified by NREA; rules with
+no labels/predictions are skipped by per-rule thresholds.
+
+A committed third-party provenance sample
+(`benchmarks/raw/detection-metrics/thirdparty-openclaw-2026.4.2-manifest.json` and
+`thirdparty-openclaw-2026.4.2.json`) records 20 files from `openclaw@2026.4.2` (MIT,
+`@agentclientprotocol/sdk` dist JS/maps plus package metadata) with per-file SHA-256 hashes but
+**without vendoring the third-party files**. Measured: 9 expected `NREA-MAP-001` findings, TP 9 /
+FP 0 / FN 0, micro/macro 1.0, 1 of 13 scored rules exercised. Labels are caller-attested; independent
+human-labeled real-world precision/recall remains **NOT MEASURED**.

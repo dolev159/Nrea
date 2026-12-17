@@ -1,0 +1,209 @@
+{
+  "benchmark": "nrea-builtin-detection-metrics",
+  "claim": "MEASURED on caller-supplied externally labeled corpus 'openclaw-2026.4.2-agentclientprotocol-sdk'; labels and provenance are caller-attested, not independently verified by NREA.",
+  "corpus": {
+    "bytes": 322892,
+    "expected_findings": 9,
+    "files": 20,
+    "hard_negative_files": 11,
+    "name": "openclaw-2026.4.2-agentclientprotocol-sdk",
+    "negative_files": 11,
+    "positive_files": 9,
+    "rules_with_support": 1,
+    "sha256": "a44c412c2d20256a7261a1bdc453c493f1b22ae362a8cfec10b38863e17faee4"
+  },
+  "corpus_selection": "external",
+  "duplicate_builtin_findings": [],
+  "external_manifest": {
+    "license": "MIT",
+    "manifest_sha256": "6a568fdfb133f3b664fc454126e90aedc28318f58deea6f3b9a7938e13815de2",
+    "name": "openclaw-2026.4.2-agentclientprotocol-sdk",
+    "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; bundled JS/package/LICENSE -> no expected built-in finding).",
+    "schema": "nrea-detection-external-manifest-v1",
+    "source": "npm:openclaw@2026.4.2 (MIT), https://www.npmjs.com/package/openclaw/v/2026.4.2; files under node_modules/@agentclientprotocol/sdk/dist plus package.json and LICENSE"
+  },
+  "false_negatives": [],
+  "false_positives": [],
+  "ignored_builtin_findings": [
+    {
+      "path": ".",
+      "rule_id": "NREA-INT-001"
+    }
+  ],
+  "limitations": [
+    "MEASURED on a caller-supplied externally labeled corpus; labels, provenance and independence are caller-attested and not independently verified by NREA.",
+    "Only built-in scanner findings for SCORED_RULES are scored; external adapter findings and NREA-INT-001 are excluded.",
+    "Rules without labels/predictions are skipped by per-rule thresholds; passing thresholds on a small corpus is not evidence of universal 99% precision or recall."
+  ],
+  "macro": {
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "rules_with_f1": 1,
+    "rules_with_precision": 1,
+    "rules_with_recall": 1
+  },
+  "measurement": "MEASURED",
+  "micro": {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 9
+  },
+  "passed": true,
+  "rules": {
+    "NREA-ARCH-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-ASSET-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-CFG-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-DBG-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-DOC-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-MAP-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 9,
+      "recall": 1.0,
+      "support": 9,
+      "tp": 9
+    },
+    "NREA-META-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-002": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-003": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-004": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-005": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SRC-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    }
+  },
+  "scanner": {
+    "binary": "nrea.exe",
+    "complete": true,
+    "exit_code": 0,
+    "files_scanned": 20,
+    "name": "nrea",
+    "profile": "standard",
+    "version": "0.9.0"
+  },
+  "schema_version": "1.0",
+  "scope": "external-labeled-corpus",
+  "threshold_failures": [],
+  "thresholds": {
+    "macro_precision": 0.9,
+    "macro_recall": 0.9,
+    "micro_precision": 0.9,
+    "micro_recall": 0.9,
+    "rule_precision": 0.9,
+    "rule_recall": 0.9
+  },
+  "unexpected_builtin_findings": []
+}

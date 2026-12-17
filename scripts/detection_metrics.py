@@ -1307,7 +1307,7 @@ def _load_external_manifest(path: Path) -> tuple[dict[str, Any], str]:
     for index, entry in enumerate(files):
         if not isinstance(entry, dict):
             raise ValueError(f"external manifest file entry {index} must be an object")
-        allowed_entry = {"path", "expected", "kind", "note"}
+        allowed_entry = {"path", "expected", "kind", "note", "sha256"}
         unknown = set(entry) - allowed_entry
         if unknown:
             raise ValueError(f"external manifest file entry {index} has unknown field(s): " + ", ".join(sorted(unknown)))
@@ -1339,6 +1339,9 @@ def _load_external_manifest(path: Path) -> tuple[dict[str, Any], str]:
             raise ValueError(f"non-positive external corpus file has expected rules: {rel}")
         if "note" in entry and (not isinstance(entry["note"], str) or len(entry["note"]) > 500):
             raise ValueError(f"invalid external corpus note for {rel}")
+        if "sha256" in entry:
+            if not isinstance(entry["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]):
+                raise ValueError(f"invalid external corpus sha256 for {rel}")
     return data, hashlib.sha256(raw).hexdigest()
 
 
@@ -1365,6 +1368,8 @@ def _materialize_external_corpus(manifest_path: Path, root_path: Path, dest: Pat
         data = source.read_bytes()
         if len(data) != size:
             raise ValueError(f"external corpus file changed while reading: {rel}")
+        if "sha256" in entry and hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            raise ValueError(f"external corpus file sha256 mismatch: {rel}")
         total += len(data)
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)
