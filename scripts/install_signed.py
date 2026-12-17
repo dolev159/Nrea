@@ -350,6 +350,8 @@ def select_target():
 
 
 def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None):
+    if metadata is None and (metadata_now is not None or revocation_list is not None):
+        raise ValueError('--metadata-now and --revocation-list require --metadata')
     selected, name, check_header = select_target()
     windows = selected == release.WINDOWS
     release.stable_version(tag)
@@ -433,8 +435,8 @@ if __name__ == '__main__':
     parser.add_argument('--publisher-key', type=Path)
     parser.add_argument('--signature', type=Path)
     parser.add_argument('--metadata', type=Path, help='optional signed release metadata JSON to verify')
-    parser.add_argument('--metadata-now', help='optional UTC timestamp for metadata validity checks')
-    parser.add_argument('--revocation-list', type=Path, help='optional nrea-revocation-list-v1 JSON for metadata checks')
+    parser.add_argument('--metadata-now', help='UTC timestamp for validity checks (requires --metadata)')
+    parser.add_argument('--revocation-list', type=Path, help='local nrea-revocation-list-v1 JSON (requires --metadata)')
     parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
     if args.rollback:

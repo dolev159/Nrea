@@ -64,6 +64,19 @@ class SignedInstall(SignedFixture):
         self.assertEqual(self.binary.stat().st_mode & 0o777, 0o700)
         self.assertEqual(set(self.output.iterdir()), {self.record, self.binary})
 
+    def test_cli_requires_metadata_for_policy_options(self):
+        for option, value in [('--metadata-now', '2020-01-01T00:00:00Z'),
+                              ('--revocation-list', str(self.root / 'local policy.json'))]:
+            with self.subTest(option=option):
+                result = subprocess.run([
+                    sys.executable, '-I', installer.__file__, self.assets, '--install-dir', self.output,
+                    '--version', 'v0.9.0', '--minimum-tag', 'v0.9.0', '--publisher-key', self.public,
+                    '--signature', self.signature, option, value,
+                ], cwd=self.root, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(b'require --metadata', result.stderr)
+                self.assertEqual(list(self.output.iterdir()), [])
+
     def test_even_signed_assets_must_match_the_linux_header(self):
         for bad in [b'short', bytes(64), HEADER[:18] + b'\xb7\0' + HEADER[20:],
                     HEADER[:16] + b'\x01\0' + HEADER[18:]]:

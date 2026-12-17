@@ -276,6 +276,18 @@ class DesktopCases:
         self.assertEqual(installer.rollback(self.output), 'v0.9.0')
         self.assertEqual(self.binary.read_bytes(), first)
 
+    def test_metadata_options_require_a_document_before_upgrade(self):
+        self.install()
+        previous = {path.name: path.read_bytes() for path in self.output.iterdir()}
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        for options in ({'metadata_now': '2020-01-01T00:00:00Z'},
+                        {'revocation_list': self.root / 'revocations.json'}):
+            with self.subTest(option=list(options)):
+                with self.assertRaisesRegex(ValueError, 'require --metadata'):
+                    self.install('v0.10.0', **options)
+                self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, previous)
+
     def test_optional_signed_release_metadata_gate(self):
         assets = release_metadata.scan_assets(self.assets)
         metadata_path = self.root / 'release-metadata.json'
