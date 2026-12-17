@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "name": "server-isolation-client-markers",
+  "description": "Static literal checks on the two first-party client directories only. R = rule detail; P = shared input control; N = server-only scope control. No API queries or functional reconstruction.",
+  "tasks": [
+    {"id":"R1","type":"constant","description":"Is the base per-seat price declaration shipped?","marker":"BaseSeatPriceCents = 4900","expected_contains":["BaseSeatPriceCents = 4900"]},
+    {"id":"R2","type":"constant","description":"Is the upper volume threshold declaration shipped?","marker":"VolumeTierThreeThreshold = 25","expected_contains":["VolumeTierThreeThreshold = 25"]},
+    {"id":"R3","type":"constant","description":"Is the loyalty bonus declaration shipped?","marker":"LoyaltyBonusBps = 400","expected_contains":["LoyaltyBonusBps = 400"]},
+    {"id":"R4","type":"constant","description":"Is the discount cap declaration shipped?","marker":"MaxDiscountBps = 2200","expected_contains":["MaxDiscountBps = 2200"]},
+    {"id":"R5","type":"marker","description":"Is the plan rank table declaration shipped?","marker":"const entitlementRanks =","expected_contains":["const entitlementRanks ="]},
+    {"id":"R6","type":"marker","description":"Is the feature rank table declaration shipped?","marker":"const featureRanks =","expected_contains":["const featureRanks ="]},
+    {"id":"P1","type":"marker","description":"Is the seat input name visible?","marker":"seats","expected_contains":["seats"]},
+    {"id":"P2","type":"marker","description":"Is the annual input name visible?","marker":"annual","expected_contains":["annual"]},
+    {"id":"N1","type":"marker","description":"Is the server quota table declaration present in the client scan scope?","marker":"export const TIER_LIMITS =","expected_contains":["export const TIER_LIMITS ="]}
+  ]
+}

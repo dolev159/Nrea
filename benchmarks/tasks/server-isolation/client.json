@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "variant": "thin",
+  "tool": {"name": "fixture-expectations", "mode": "precomputed-regression-control"},
+  "answers": {
+    "R1": "VERDICT: ABSENT",
+    "R2": "VERDICT: ABSENT",
+    "R3": "VERDICT: ABSENT",
+    "R4": "VERDICT: ABSENT",
+    "R5": "VERDICT: ABSENT",
+    "R6": "VERDICT: ABSENT",
+    "P1": "VERDICT: PRESENT\nseats",
+    "P2": "VERDICT: PRESENT\nannual",
+    "N1": "VERDICT: ABSENT"
+  }
+}
