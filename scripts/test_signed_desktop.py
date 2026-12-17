@@ -12,6 +12,7 @@ from unittest import mock
 
 import install_signed as installer
 import release_checks as release
+import release_metadata
 from test_install_signed import SignedFixture
 
 
@@ -273,6 +274,41 @@ class DesktopCases:
         self.assertEqual(len(self.record.read_bytes().split()), 3)
         self.assertEqual(installer.rollback(self.output), 'v0.9.0')
         self.assertEqual(self.binary.read_bytes(), first)
+
+    def test_optional_signed_release_metadata_gate(self):
+        assets = release_metadata.scan_assets(self.assets)
+        metadata_path = self.root / 'release-metadata.json'
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        self.install(metadata=metadata_path)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        # Wrong tag metadata is rejected before activation.
+        self.binary.unlink()
+        wrong = release_metadata.build_metadata(assets, 'v0.10.0', self.key)
+        wrong_path = self.root / 'wrong-metadata.json'
+        wrong_path.write_bytes(release_metadata.serialize_metadata(wrong))
+        with self.assertRaisesRegex(ValueError, 'tag does not match'):
+            self.install(metadata=wrong_path)
+        self.assertFalse(self.binary.exists())
+        # Expired metadata is rejected.
+        expired = release_metadata.build_metadata(
+            assets, 'v0.9.0', self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2020-01-02T00:00:00Z'
+        )
+        expired_path = self.root / 'expired-metadata.json'
+        expired_path.write_bytes(release_metadata.serialize_metadata(expired))
+        with self.assertRaisesRegex(ValueError, 'expired'):
+            self.install(metadata=expired_path)
+        self.assertFalse(self.binary.exists())
+        # Tampered metadata signature is rejected.
+        tampered = dict(metadata)
+        tampered['tag'] = 'v0.9.0'
+        tampered['signature'] = ('0' if metadata['signature'][0] != '0' else '1') + metadata['signature'][1:]
+        tampered_path = self.root / 'tampered-metadata.json'
+        tampered_path.write_bytes(release_metadata.serialize_metadata(tampered))
+        with self.assertRaisesRegex(ValueError, 'signature mismatch'):
+            self.install(metadata=tampered_path)
+        self.assertFalse(self.binary.exists())
+        self.assertTrue(assets)
 
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):

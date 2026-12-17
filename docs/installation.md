@@ -357,3 +357,7 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 | `nrea doctor` or reports show optional tools as `MISSING` / `UNKNOWN` / `SKIPPED` | Optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) are not installed. This is not an error and NREA works without them; missing tools are never reported as clean. |
 | `node` missing when benchmarking the JavaScript fixture | Node.js is only needed to execute the fixture's `app.js` as a benchmark command. NREA itself does not require Node.js. |
 | macOS x86_64 binary / arm64 host | The published v0.9.0 asset is x86_64; its historical Mach-O architecture was not re-inspected offline and it has not been runtime-verified on an Intel Mac. arm64 prebuilt assets are not published. macOS arm64 source builds pass CI tests/smoke, so build from source on arm64, or use Linux/Windows x86_64. |
+
+### Optional signed release metadata gate
+
+The signed offline installer accepts `--metadata <nrea-release-metadata.json>` (and optional `--metadata-now <UTC>`) to verify an offline `nrea-release-metadata-v1` document with `--publisher-key` before activation; wrong tag, expiry, tampering or key mismatch fail closed. This is optional and does not mean published releases are signed today.

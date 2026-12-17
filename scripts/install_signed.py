@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_checks as release
+import release_metadata
 
 
 STATE = '.nrea-accepted'
@@ -348,7 +349,7 @@ def select_target():
     return targets[host]
 
 
-def install(assets, output, tag, minimum, public_key, signature):
+def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None):
     selected, name, check_header = select_target()
     windows = selected == release.WINDOWS
     release.stable_version(tag)
@@ -360,6 +361,12 @@ def install(assets, output, tag, minimum, public_key, signature):
             staged = Path(temp) / name
             hashes = stage_release(assets, staged, selected)
             release.authenticate(tag, hashes, public_key, signature, minimum)
+            if metadata is not None:
+                metadata_doc = release_metadata.verify_metadata_file(
+                    metadata, assets, public_key, now=metadata_now, min_tag=minimum
+                )
+                if metadata_doc['tag'] != tag:
+                    raise ValueError('release metadata tag does not match requested release tag')
             check_header(staged)
             fingerprint = hashlib.sha256(release.statement(tag, hashes)).hexdigest()
             binary = output / name
@@ -424,10 +431,12 @@ if __name__ == '__main__':
     parser.add_argument('--minimum-tag')
     parser.add_argument('--publisher-key', type=Path)
     parser.add_argument('--signature', type=Path)
+    parser.add_argument('--metadata', type=Path, help='optional signed release metadata JSON to verify')
+    parser.add_argument('--metadata-now', help='optional UTC timestamp for metadata validity checks')
     parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
     if args.rollback:
-        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature)):
+        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now)):
             parser.error('--rollback does not accept release inputs')
         try:
             tag = rollback(args.install_dir)
@@ -443,7 +452,8 @@ if __name__ == '__main__':
             parser.error('the following arguments are required: ' + ', '.join(missing))
         try:
             install(args.assets, args.install_dir, args.version, args.minimum_tag,
-                    args.publisher_key, args.signature)
+                    args.publisher_key, args.signature, metadata=args.metadata,
+                    metadata_now=args.metadata_now)
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             sys.exit(f'Installation failed: {error}')
         print(f'Installed NREA {args.version}; binary not executed')

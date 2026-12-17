@@ -9,9 +9,11 @@ signed today.
 
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json).
-- **Not wired into the published release workflow.** `.github/workflows/release.yml`,
-  `verify-release.sh`, `verify-release.ps1`, `install_signed.py` and the default installers do
-  not consume this metadata yet. Published releases must not be described as signed with it.
+- **Optional gate in the signed offline installer only.** `scripts/install_signed.py --metadata <file>`
+  now verifies this metadata (with `--publisher-key` and optional `--metadata-now`) before
+  activation; tests cover valid/tampered/expired/wrong-tag metadata. `.github/workflows/release.yml`,
+  `verify-release.sh`, `verify-release.ps1` and the default installers do not consume this
+  metadata yet. Published releases must not be described as signed with it.
 - **No owner key is provisioned or committed.** `keygen` exists only to create synthetic test
   keys. Real key generation, custody, protected-environment signing and publication of the
   metadata/signature remain an owner action.
