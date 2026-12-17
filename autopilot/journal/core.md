@@ -497,3 +497,17 @@
   9,110,560 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-17 05:17 UTC ? cycle 38 (branch feat/protection-cycle38)
+- Baseline: main `1acdaf2` (cycle 37 merge; CI green).
+- Shared manifest semantic validator (schema_version, algorithm, duplicate paths,
+  file_count/total_bytes consistency) used by verify and attest; integration test covers tampered
+  file_count.
+- Security review round 36 (`docs/security-review-round36.md`): no High/Medium; R36-1 Low fixed
+  (asset envelope invalid-UTF8, duplicate asset path, full asset parent-junction cases, repeated
+  no-provenance assertions, docs precision; docs index round 36; link check 438/23/0).
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 38 committed at `b7202ea`; evidence refreshed at 05:22 UTC (139 sessions, 39,162,299 in /
+  9,160,989 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
