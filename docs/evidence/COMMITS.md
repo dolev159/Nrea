@@ -1,9 +1,18 @@
 # Commits made with the coding agent
 
-444 of 452 commits carry a `Coding-Agent:` trailer.
+453 of 461 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `e56e1b8` | 2026-12-18 | bench: add repository-derived real-code detection corpus | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `60465ae` | 2026-12-18 | docs: refresh README card for cycle 73 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7ea56bd` | 2026-12-18 | docs: refresh evidence and cycle 73 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `bf29977` | 2026-12-18 | feat(release): add local signed append-only transparency ledger | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9a3a357` | 2026-12-18 | docs: refresh README card for cycle 72 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5ae64fc` | 2026-12-18 | docs: refresh evidence and cycle 72 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f388edf` | 2026-12-18 | feat(release): verify signed metadata, revocation and freshness floor in verify-release.sh | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `37399b6` | 2026-12-17 | docs: refresh README card for cycle 71 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9e37330` | 2026-12-17 | docs: refresh evidence and cycle 71 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `29d205a` | 2026-12-17 | feat(unity): hash raw v108 payloads and fail closed on windows-runtime tables | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `a36bc9a` | 2026-12-17 | docs: refresh README card for cycle 70 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `bd5041d` | 2026-12-17 | docs: refresh evidence and cycle 70 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

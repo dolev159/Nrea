@@ -701,6 +701,17 @@ class RevocationListTests(ReleaseMetadataTests):
         self.assertEqual(result.returncode, 1)
         self.assertFalse(json.loads(result.stdout)['valid'])
 
+    def test_require_tag_exact_match(self):
+        self.sign(tag='v1.2.3')
+        result = self.verify(extra=('--require-tag', 'v1.2.3'))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.verify(extra=('--require-tag', 'v1.2.4'))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('does not match the required release tag', result.stdout + result.stderr)
+        result = self.verify(extra=('--require-tag', '1.2.3'))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('invalid required tag', result.stdout + result.stderr)
+
     def test_freshness_floor_roundtrip_and_rollback(self):
         self.sign(tag='v1.2.3', issued=ISSUED, expires=EXPIRES)
         floor = self.root / 'floor.json'

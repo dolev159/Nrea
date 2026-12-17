@@ -194,15 +194,24 @@ python scripts/run-ai-benchmark.py --provider fireworks --model auto `
 
 Raw evidence is written to `benchmarks/raw/<fixture>/`; dashboards to `benchmarks/results/`.
 
-## Detection precision/recall corpus (synthetic controlled)
+## Detection precision/recall corpora (synthetic + repository-derived real-code)
 
-`scripts/detection_metrics.py` materializes a fixed synthetic labeled corpus in a temporary
-directory, runs the built CLI (`nrea scan --no-config --profile standard`), compares emitted
-built-in `(rule_id, path)` findings with labels, and reports per-rule plus micro/macro
-precision/recall/F1 with configurable thresholds. It fails closed on incomplete scans, missing
-corpus files or unexpected built-in rules; duplicate identical built-in findings are deduplicated
-for scoring and listed in `duplicate_builtin_findings`. The checked-in corpus is small and
-synthetic with hard negatives; results are **MEASURED on a synthetic controlled corpus only**, not
-a real-world precision/recall estimate or evidence of protection. See
-[`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md) and
-`scripts/test_detection_metrics.py`.
+`scripts/detection_metrics.py` materializes a fixed labeled corpus in a temporary directory, runs
+the built CLI (`nrea scan --no-config --profile standard`), compares emitted built-in
+`(rule_id, path)` findings with labels, and reports per-rule plus micro/macro precision/recall/F1
+with configurable thresholds. It fails closed on incomplete scans, missing corpus files or
+unexpected built-in rules; duplicate identical built-in findings are deduplicated for scoring and
+listed in `duplicate_builtin_findings`.
+
+- `--corpus synthetic` (default): 135 tiny synthetic files, 53 expected findings, 13 scored rules;
+  measured TP 53 / FP 0 / FN 0 (micro/macro 1.0).
+- `--corpus real-world-derived`: 21 real tracked first-party repository source/config/doc/manifest/
+  source-map files materialized into realistic release paths, 19 expected findings across 8
+  exercised rules, 4 hard negatives + 1 negative; measured TP 19 / FP 0 / FN 0 (micro/macro 1.0).
+  Rules not represented in this corpus are reported with zero support and skipped by per-rule
+  thresholds.
+
+Both results are **MEASURED on first-party corpora only** (one synthetic, one derived from this
+repository's own files); neither is an independent third-party real-world precision/recall estimate
+or evidence of protection. See [`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md),
+`benchmarks/raw/detection-metrics/`, and `scripts/test_detection_metrics.py` (12 tests).

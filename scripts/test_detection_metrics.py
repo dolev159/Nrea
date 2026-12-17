@@ -103,10 +103,10 @@ def finding(rule_id: str, path: str, origin: str = "builtin-scanner") -> dict:
     }
 
 
-def expected_finding_dicts() -> list[dict]:
+def expected_finding_dicts(corpus=None) -> list[dict]:
     return [
         finding(rule, path)
-        for rule, path in sorted(METRICS.expected_findings())
+        for rule, path in sorted(METRICS.expected_findings(METRICS.CORPUS if corpus is None else corpus))
     ]
 
 
@@ -323,6 +323,35 @@ class CorpusTests(unittest.TestCase):
         for path in new_hard_negatives:
             self.assertEqual(by_path[path].expected, (), path)
 
+    def test_real_world_derived_corpus_is_deterministic_and_labeled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = METRICS.materialize_corpus(Path(tmp) / "one", METRICS.REAL_WORLD_CORPUS)
+            second = METRICS.materialize_corpus(Path(tmp) / "two", METRICS.REAL_WORLD_CORPUS)
+            self.assertEqual(first, second)
+            self.assertEqual(
+                METRICS.corpus_fingerprint(first), METRICS.corpus_fingerprint(second)
+            )
+            self.assertEqual(len(first), 21)
+            self.assertEqual(len(METRICS.expected_findings(METRICS.REAL_WORLD_CORPUS)), 19)
+            for rel, data in first.items():
+                self.assertNotIn("\\", rel)
+                self.assertFalse(rel.startswith("/"))
+                self.assertNotIn("..", rel.split("/"))
+                self.assertNotIn(b"\r\n", data)
+            kinds = {
+                kind: sum(1 for item in METRICS.REAL_WORLD_CORPUS if item.kind == kind)
+                for kind in ("positive", "negative", "hard-negative")
+            }
+            self.assertEqual(kinds, {"positive": 16, "negative": 1, "hard-negative": 4})
+            for item in METRICS.REAL_WORLD_CORPUS:
+                self.assertTrue(item.source_path, item.path)
+                self.assertTrue((ROOT / item.source_path).is_file(), item.source_path)
+                self.assertEqual(item.content, "", item.path)
+                if item.kind == "positive":
+                    self.assertTrue(item.expected, item.path)
+                else:
+                    self.assertEqual(item.expected, (), item.path)
+
     def test_validation_rejects_unsafe_or_unscored_corpus_labels(self):
         with self.assertRaises(ValueError):
             METRICS._validate_corpus(
@@ -338,6 +367,18 @@ class CorpusTests(unittest.TestCase):
                     METRICS.CorpusFile("a.txt", "x\n", (), "negative", ""),
                     METRICS.CorpusFile("a.txt", "y\n", (), "negative", ""),
                 ]
+            )
+        with self.assertRaises(ValueError):
+            METRICS._validate_corpus(
+                [METRICS.CorpusFile("a.txt", "", (), "negative", "", "../escape")]
+            )
+        with self.assertRaises(ValueError):
+            METRICS._validate_corpus(
+                [METRICS.CorpusFile("a.txt", "", (), "negative", "", "missing-source-file.txt")]
+            )
+        with self.assertRaises(ValueError):
+            METRICS._validate_corpus(
+                [METRICS.CorpusFile("a.txt", "x", (), "negative", "", "README.md")]
             )
 
 
@@ -590,6 +631,38 @@ class MetricsTests(unittest.TestCase):
                 [{"rule_id": "NREA-WASM-001", "path": "dist/app.js"}],
             )
             self.assertIn("threshold failure:", stderr)
+
+    def test_real_world_corpus_fake_cli_and_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            findings = expected_finding_dicts(METRICS.REAL_WORLD_CORPUS)
+            fake = make_fake_cli(
+                tmp_path,
+                {"findings": findings, "exit_code": 1, "files_scanned": 21},
+            )
+            code, stdout, stderr = run_main(
+                ["--nrea", str(fake), "--corpus", "real-world-derived"]
+            )
+            self.assertEqual(code, 0, stderr)
+            result = json.loads(stdout)
+            self.assertEqual(result["measurement"], "MEASURED")
+            self.assertEqual(result["scope"], "repository-derived-real-code-corpus")
+            self.assertEqual(result["corpus_selection"], "real-world-derived")
+            self.assertEqual(result["corpus"]["name"], "detection-corpus-real-world-derived")
+            self.assertEqual(result["corpus"]["files"], 21)
+            self.assertEqual(result["corpus"]["expected_findings"], 19)
+            self.assertEqual(result["corpus"]["positive_files"], 16)
+            self.assertEqual(result["corpus"]["negative_files"], 5)
+            self.assertEqual(result["corpus"]["hard_negative_files"], 4)
+            self.assertEqual(result["micro"]["tp"], 19)
+            self.assertEqual(result["micro"]["fp"], 0)
+            self.assertEqual(result["micro"]["fn"], 0)
+            self.assertIn("not independent third-party real-world", result["claim"])
+            self.assertTrue(result["passed"])
+            again = METRICS.run_benchmark(fake, corpus_name="real-world-derived")
+            self.assertEqual(again, result)
+            with self.assertRaises(ValueError):
+                METRICS.run_benchmark(fake, corpus_name="unknown")
 
     def test_cli_errors_and_missing_report_return_exit_two(self):
         with tempfile.TemporaryDirectory() as tmp:

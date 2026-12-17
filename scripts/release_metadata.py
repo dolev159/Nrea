@@ -602,7 +602,7 @@ def record_metadata_floor(floor_path, data):
     return floor
 
 
-def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True):
+def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True, require_tag=None):
     data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
     public_key, fingerprint = load_public_key(public_key_path)
     if data['key_id'] != fingerprint:
@@ -624,6 +624,15 @@ def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, m
             raise ValueError('invalid minimum tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
         if release.stable_version(data['tag']) < release.stable_version(min_tag):
             raise ValueError('release below trusted minimum version')
+    if require_tag is not None:
+        if not isinstance(require_tag, str):
+            raise ValueError('invalid required tag')
+        try:
+            release.stable_version(require_tag)
+        except ValueError as exc:
+            raise ValueError('invalid required tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
+        if data['tag'] != require_tag:
+            raise ValueError('metadata tag does not match the required release tag')
     _verify_signature(public_key, data)
     if revocation_list is not None:
         revoked = load_revocation_list(revocation_list, revocation_public_key, format_utc(now_dt))
@@ -712,7 +721,7 @@ def run_verify(args):
         data = verify_metadata_file(
             args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag,
             args.revocation_list, args.revocation_public_key, args.floor_file,
-            floor_require_exists=not args.update_floor,
+            floor_require_exists=not args.update_floor, require_tag=args.require_tag,
         )
         revocation_signed = False
         if args.revocation_list is not None:
@@ -845,6 +854,7 @@ def build_parser():
     verify.add_argument('--public-key', required=True, type=Path)
     verify.add_argument('--now')
     verify.add_argument('--min-tag')
+    verify.add_argument('--require-tag')
     verify.add_argument('--revocation-list', type=Path)
     verify.add_argument('--revocation-public-key', type=Path)
     verify.add_argument('--floor-file', type=Path)
