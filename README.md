@@ -115,6 +115,8 @@ powershell -ExecutionPolicy Bypass -File scripts/demo.ps1
 
 Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Contributors can run the mandatory gates with `powershell -ExecutionPolicy Bypass -File scripts/verify-all.ps1` (or `bash scripts/verify-all.sh`). See [testing and reproduction](#testing-and-reproduction) and [docs/testing.md](docs/testing.md).
 
+**Check signed inventories without compiling Rust:** from a development checkout with Node and Python `cryptography`, run `bash scripts/sdk-interop.sh --portable`. This checks the Node and Python verifiers against first-party fixtures, not the Rust CLI or a production release. See [SDK prerequisites](docs/testing.md#portable-sdk-checks).
+
 ## Pipeline
 
 ```text
