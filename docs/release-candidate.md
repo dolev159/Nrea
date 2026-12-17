@@ -74,7 +74,10 @@
   Cycle 41 (untagged) adds macOS arm64 CI smoke; cycle 42 adds full macOS cargo tests + x86_64
   release cross-build assertion and SDK C1 path parity; cycle 43 adds strict Syft CycloneDX
   validation and round-40 fixes; cycle 44 adds canonical asset paths and round-41 fixes; cycle 45
-  adds optional `external_sbom` report summary and round-42 fixes.
+  adds optional `external_sbom` report summary and round-42 fixes; cycle 46 hardens reserved-name
+  schema paths with spaces before extensions, expands the validate-schemas self-check, aligns
+  `external_sbom` summary docs and adds round-43 fixes; cycle 47 adds a Syft output-to-summary unit
+  test and round-44 fixes.
 
 ## Build and local verification
 

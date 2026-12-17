@@ -6,6 +6,13 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 47 (development branch)
+- Factored Syft stdout handling into `syft_output_result` and added a unit test asserting valid
+  CycloneDX output produces `supported` + `ExternalSbomSummary` while malformed output yields
+  `unknown` + no summary.
+- Security review round 44 (`docs/security-review-round44.md`) remediation: R44-1 release-candidate
+  cycle history includes cycles 46-47; docs index round 44.
+
 ### Added — protection cycle 46 (development branch)
 - Schema canonical path patterns now reject Windows reserved device names with spaces before an
   extension (`con .txt`, `COM1 .txt`), matching runtime verification; `validate-schemas.py` path
