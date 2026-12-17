@@ -8,7 +8,7 @@ Complete draft submission write-up grounded in repository evidence: [`docs/SUBMI
 (project overview, what was built, Nexus usage, demo commands/results, limitations, disclosure,
 private proof reminder and demo video checklist).
 
-Rules checked on 2026-12-16 against the official buildathon page, rules page and submission guide
+Rules rechecked on 2026-12-17 against the official buildathon page, rules page and submission guide
 (`https://ultra-fast-buildathon.fireworks.ai/`, `/rules`, `/what-to-submit`; recorded in
 `docs/nexus-build-log.md`): new project built Dec 14–20, 2026; public GitHub repository;
 meaningful Fireworks Nexus usage with private usage proof; demo video with a human speaker
@@ -39,8 +39,7 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
       (`docs/nexus-build-log.md`, `docs/evidence/COMMITS.md`).
 - [x] **Coding agent, model option and track disclosed**: OpenCode 1.19.6 + Fireworks Nexus Auto
       (`nexus-fireworks/auto`), track Indie — `docs/AI-DISCLOSURE.md`.
-- [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (includes the non-Nexus setup/scaffolding
-      note for Claude Code).
+- [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (Claude Code scaffolding and separate AgentRun / OpenAI Codex work; neither counts as Nexus proof).
 - [x] **Meaningful Nexus usage evidence** (current count read fresh from `docs/evidence/SESSIONS.md`,
       generated 2026-12-16 23:46 UTC):
       - `docs/evidence/SESSIONS.md`: **135 sessions**, all **135** ran only on `nexus-fireworks/*`;
@@ -149,6 +148,9 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
       handoff; hooks also guard commits/pushes).
 
 ## Pending owner actions — NOT DONE
+
+- [ ] Confirm each builder registered and received approval, meets age and location requirements, and accepted the waiver. List every contributor; submit once via the designated builder.
+- [ ] Recheck [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [video guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) before uploading. Final judging weights were pending at review. Deadline in Jerusalem: 21 December 2026, 09:59. Preserve a timestamped entry, exact commit, upload receipt and working judge links.
 
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
       voiceover is prohibited. Script: `docs/demo-video-script.md`; requirements and recording

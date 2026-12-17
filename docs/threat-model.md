@@ -122,8 +122,7 @@ JS/TS auditing.
 
 1. **An untrusted client can always be analyzed.** Any code or data shipped to a user-controlled
    device can eventually be read, decompiled, dumped, or reimplemented by a sufficiently
-   motivated analyst. NREA does not claim otherwise and does not ship obfuscation/virtualization
-   to pretend otherwise.
+   motivated analyst. NREA does not claim otherwise. Optional JS and .NET transformations add friction, not secrecy.
 2. **Secrets must stay server-side.** API keys, signing keys, master keys, and entitlement
    secrets embedded in a client are recoverable. NREA's secret scanning exists to catch and
    remove them, not to hide them in the client.
@@ -170,15 +169,15 @@ Any feature request that requires one of the above is out of scope and should be
 
 | Threat | NREA controls | Crate / surface | Residual risk |
 |---|---|---|---|
-| T1 Copying / redistribution | Staging hardening (remove/archive prohibited non-runtime files); signed manifest for provenance; architecture advisory (move crown-jewel logic server-side) | `nrea-protect`, `nrea-integrity`, architecture advisory | Client code remains copyable/analyzable; NREA does not obfuscate or enforce licensing |
+| T1 Copying / redistribution | Staging hardening (remove/archive prohibited non-runtime files); signed manifest for provenance; architecture advisory (move crown-jewel logic server-side) | `nrea-protect`, `nrea-integrity`, architecture advisory | Client code remains copyable/analyzable; optional obfuscation does not enforce licensing |
 | T2 IP reconstruction | Exposure reduction via hardening; architecture advisory; AI Shield benchmark quantifies reconstruction resistance of fixtures/patterns | `nrea-scan`, `nrea-protect`, `nrea-benchmark` | Hardened release can still be reverse-engineered by a determined analyst |
-| T3 AI-assisted understanding | Scanner flags source maps, symbols/PDBs, source, metadata that accelerate LLM understanding; hardening removes/archives them; AI Shield measures agent reconstruction success on fixtures | `nrea-scan`, `nrea-protect`, `nrea-benchmark` | Obfuscation is not performed; runtime behavior remains observable |
+| T3 AI-assisted understanding | Scanner flags source maps, symbols/PDBs, source, metadata that accelerate LLM understanding; hardening removes/archives them; AI Shield measures agent reconstruction success on fixtures | `nrea-scan`, `nrea-protect`, `nrea-benchmark` | Runtime behavior remains observable after optional transformations |
 | T4 Accidental source exposure | Release-directory IP-exposure scan: source files, debug symbols/PDB, source maps, dev configs, metadata, proprietary assets; deterministic staging-based hardening; HTML/JSON/SARIF reports | `nrea-scan`, `nrea-protect`, `nrea-report` | New artifact types or custom build layouts may need rules/updates; scanner is pattern/heuristic-based and can miss or false-positive |
 | T5 Artifact tampering | Deterministic SHA-256 manifests; Ed25519-signed manifests; integrity verification / tamper detection | `nrea-integrity`, `nrea-cli` | If private signing key leaks or verification public key is taken from an untrusted source, signatures can be forged/misled; post-install tampering of a running process is out of scope |
 | T6 Resource / artifact substitution | Per-file SHA-256 manifest covers release tree; signature binds manifest; asset inventory tracks expected assets | `nrea-integrity`, `nrea-protect` | Substitution before signing is not detectable; CDN/registry compromise is detected only where verification is enforced |
 | T7 Secret leakage | Secret-pattern scanning (built-in; optional external Gitleaks if installed); hardening removes/archives offending dev configs/files; reports with SARIF for CI gating | `nrea-scan`, `nrea-report` | Entropy/pattern scanners miss novel or encoded secrets; scanning is not a substitute for secret rotation and server-side storage |
-| T8 Dependency compromise | Optional external checks (OSV-Scanner, Trivy, Syft, Cosign) when installed; release manifest detects changed shipped files; NREA itself keeps a small pinned dependency set with notices | `nrea-scan` integrations, `nrea-integrity`, `THIRD_PARTY_NOTICES.md` | NREA does not replace SCA/SBOM tooling; transitive dependencies of external tools are out of NREA's control |
-| T9 Build substitution | Manifest + Ed25519 signature lets consumers verify the shipped tree matches what was signed; reproducible deterministic manifest enables diffing; MSBuild/Unity integration runs in the build | `nrea-integrity`, .NET MSBuild integration, Unity UPM package (experimental) | Does not attest the build environment or source provenance (no SLSA/in-toto attestation); trust anchors on signing key custody |
+| T8 Dependency compromise | Optional Syft inventory; OSV-Scanner, Trivy and Cosign availability checks only; release manifest detects changed shipped files; NREA itself keeps a small pinned dependency set with notices | `nrea-scan` integrations, `nrea-integrity`, `THIRD_PARTY_NOTICES.md` | NREA does not replace SCA/SBOM tooling; transitive dependencies of external tools are out of NREA's control |
+| T9 Build substitution | Manifest + Ed25519 signature lets consumers verify the shipped tree matches what was signed; reproducible deterministic manifest enables diffing; MSBuild/Unity integration runs in the build | `nrea-integrity`, .NET MSBuild integration, Unity UPM package (experimental) | [Local attestation](provenance.md) binds a manifest, not independent proof of an honest builder; trust depends on key custody |
 | T10 Client-side trust violation | Architecture advisory recommends server-authoritative validation and keeping secrets server-side; integrity verification detects modified release files at rest | architecture advisory, `nrea-integrity` | Runtime patching/hooking/memory dumps are out of scope; client integrity is not player trust |
 | T11 Modified package distribution | Signed manifest verification by installer/launcher/CI; asset inventory and hash mismatch reporting | `nrea-integrity`, `nrea-report` | Consumers must actually verify; stores/installers outside NREA's control may not check |
 | T12 Analyzer / agent manipulation | Explicit non-goals prohibit prompt injection, analyzer disruption, exhaustion, and anti-debug; reports are structured (JSON/SARIF/HTML) for legitimate tooling | policy + all crates | Third-party tools may still misinterpret findings; NREA outputs should be treated as advisory evidence |
@@ -201,10 +200,9 @@ Any feature request that requires one of the above is out of scope and should be
 
 ## 10. Out-of-scope environments and follow-ups
 
-- Runtime memory protection, packing, obfuscation, and virtualization (covered by other tool
+- Runtime memory protection, native packing and virtualization (covered by other tool
   categories; explicitly not NREA).
 - Kernel-level anti-cheat, anti-debug, or anti-VM (explicitly not NREA).
-- Build provenance attestation (in-toto/SLSA) and keyless signing (Cosign/Sigstore) are
-  complementary ecosystems NREA may integrate with optionally, but does not claim today.
+- Hosted builder attestations and keyless signing (Cosign/Sigstore) are not implied by local Ed25519 provenance.
 - Threat model should be revisited whenever a new scanner rule category, integration, or report
   format is added.

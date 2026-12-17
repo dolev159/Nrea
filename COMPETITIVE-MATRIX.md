@@ -1,0 +1,19 @@
+# Compare release tasks, not protection percentages
+
+2026-12-17 · Public descriptions only. No competitor was installed or benchmarked. Cost, setup time,
+runtime overhead, compatibility and relative security outcomes are **NOT MEASURED**. A missing
+entry means unknown, not absent. See the [earlier research](docs/competitor-comparison.md) and
+[project survey](docs/competitive-analysis.md) for provenance and limitations.
+
+| Decision | Publicly documented alternative | What to compare with NREA |
+|---|---|---|
+| Native code transformation | [VMProtect](https://vmpsoft.com/vmprotect/overview) describes virtualization; [Themida](https://www.oreans.com/Themida.php) targets Windows; [Enigma Protector](https://enigmaprotector.com/en/about.html) describes protection and licensing. | NREA audits release files and documents compiler options. Compare clean installs, debugging, signature validity and runtime on identical owner-built inputs. |
+| Java / Android | [ProGuard](https://www.guardsquare.com/proguard) is a free open-source shrinker; [R8](https://developer.android.com/build/shrink-code) optimizes builds; [DexGuard](https://www.guardsquare.com/dexguard) describes Gradle integration and runtime checks. | Complement build tools with mapping-file and debug metadata checks. Do not equate an APK audit with runtime defenses. |
+| Unity builds | [Unity managed stripping](https://docs.unity3d.com/Manual/ManagedCodeStripping.html) removes unused managed code. | Retain runtime tests, compare built size and inspect what still ships. Test reflection-heavy content separately. |
+| Supply-chain integrity | [in-toto](https://in-toto.io/) describes supply-chain steps and participants. | NREA signs local statements. Compare trust anchors, builder provenance, key rotation, asset inventory and repeatability. |
+| Managed and mobile suites | Prior survey: Dotfuscator, Obfuscar, Promon and Unity tools. Eazfuscator.NET and AppSealing need verified primary sources. | Record licensing, CLI/CI friction, app signing, asset handling and failure behavior before scoring. |
+| BLA | The prior survey identifies a candidate, Blind LLM Agents. Current identity and scope were not independently verified here. | No ranking. Compare only authorized, reproducible release checks without disrupting inspection. |
+
+NREA's demonstrable use case is an inspectable, local before/after experiment with raw evidence
+and explicit residual exposure. [Reproduce it](EVIDENCE-INDEX.md). For a fair comparison, pin
+versions and inputs, publish the commands and failure counts, and disclose license restrictions.

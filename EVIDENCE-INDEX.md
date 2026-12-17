@@ -1,0 +1,130 @@
+# Release evidence: what actually changed?
+
+Development checkout, 2026-12-17. All inputs below are first-party synthetic fixtures.
+Run from the repository root on Linux x86-64. Numbers are **MEASURED** unless marked otherwise.
+No model calls, external samples or live customer inputs. These are regression comparisons,
+not independent statistical samples or protection percentages.
+
+## What disappears when decisions leave the client?
+
+[Task manifest](benchmarks/tasks/server-isolation.json) · [Embedded results](benchmarks/raw/server-isolation-demo/markers/client-insecure-example.json) · [Thin results](benchmarks/raw/server-isolation-demo/markers/client.json)
+
+The observer receives only the indicated client directory, not the server, answers or API access.
+Each contains one JS module. The clients already existed; NREA did not transform one into the other.
+
+| Exact, case-sensitive text probes | Embedded | Thin | Why it matters |
+|---|---:|---:|---|
+| R1–R6: four price declarations and two rank table declarations | 6/6 | 0/6 | Selected rule text is absent from the thin client. |
+| P1–P2: shared input names | 2/2 | 2/2 | An empty input must not look like successful removal. |
+| N1: server quota declaration | 0/1 | 0/1 | Scanning the whole demo would include the server. |
+
+Python 3.12.16, Node v24.22.3. Use the offline evaluator's **ground_truth_present** field for
+exposure. Its `passed` field instead checks agreement with the hand-written regression expectations
+(9/9 for each client). They are not model answers. Task, answer and input hashes are in each JSON.
+
+```bash
+set -eu
+out=$(mktemp -d)
+for variant in client-insecure-example client; do
+  root="fixtures/server-isolation-demo/$variant"
+  python3 scripts/evaluate-offline.py --tasks benchmarks/tasks/server-isolation.json \
+    --answers "benchmarks/tasks/server-isolation/$variant.json" --release "$root" \
+    --artifacts "$root" --out "$out/$variant.json"
+  python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); a=r["precomputed_artifacts"]; assert r["passed"]==r["total_tasks"]==9 and a["file_count"]==1 and not (a["truncated"] or a["entry_errors"] or a["listing_errors"]) and a["total_bytes"]==a["total_bytes_hashed"]; print([t["id"] for t in r["results"] if t["ground_truth_present"]])' "$out/$variant.json"
+done
+node --test fixtures/server-isolation-demo/test.mjs
+```
+
+Both reports repeated identically excluding `generated_utc` and `wall_clock_seconds`. Independent
+byte matching agreed with every oracle verdict. On temporary thin-client copies, appending the R1 or
+N1 literal failed that expectation; an empty module failed both P checks. The server demo passed
+28/28 tests. Renaming or reformatting a declaration can fool a literal check. API inference,
+functional reconstruction and human resistance are **NOT MEASURED**. See [server isolation](docs/server-isolation.md).
+
+## Can a source path return at link time?
+
+[ELF measurements](benchmarks/raw/native-demo/path-remap/measurement.json) · [Functional log](benchmarks/raw/native-demo/path-remap/functional.txt) · [Test vectors](fixtures/native-demo/tests/test-quote.sh)
+
+Zig 0.14.1, Linux x86-64. Compare two synthetic build directories under the same temporary parent,
+same SDK and same source. Each cell counts files containing **either exact absolute source root**.
+
+| Build | Objects | Linked ELF | Identical ELF hashes across roots? |
+|---|---:|---:|---|
+| Debug build | 2/2 | 2/2 | No |
+| Remap during compilation, link in source root | 0/2 | 2/2 | No |
+| Same remapped objects, link from shared neutral directory | 0/2 | 0/2 | Yes, within this run |
+
+All six executables passed the fixture tests and cross-binary comparison. `.text` hashes matched;
+all `quote.c` compilation units retained 376 line-table rows. **The stage path remained in both
+staged files and the SDK path in all six.** Use non-sensitive build, SDK and staging paths. Check
+the final distribution, not just the intermediate object. This is not a path-free build or proof of
+cross-machine reproducibility: a separate temporary SDK installation produced a different object hash.
+
+```bash
+set -eu
+work=$(mktemp -d)
+mkdir "$work/stage"
+for label in agent-alpha agent-bravo; do
+  mkdir "$work/$label"
+  cp fixtures/native-demo/src/quote.c "$work/$label/"
+  (
+    cd "$work/$label"
+    for variant in original remapped; do
+      export ZIG_GLOBAL_CACHE_DIR="$work/global-$label-$variant" ZIG_LOCAL_CACHE_DIR="$work/local-$label-$variant"
+      opt=()
+      if [ "$variant" = remapped ]; then opt=("-ffile-prefix-map=$PWD=."); fi
+      zig cc -O2 -g "${opt[@]}" -c quote.c -o "$variant.o"
+      zig cc "$variant.o" -o "$variant"
+    done
+    cp remapped.o ../stage/quote.o
+    cd ../stage
+    export ZIG_GLOBAL_CACHE_DIR="$work/global-stage" ZIG_LOCAL_CACHE_DIR="$work/local-stage"
+    zig cc quote.o -o quote
+    cp quote "../$label/staged"
+  )
+done
+bash fixtures/native-demo/tests/test-quote.sh "$work"/agent-{alpha,bravo}/{original,remapped,staged}
+cmp "$work"/agent-{alpha,bravo}/staged
+for file in "$work"/agent-{alpha,bravo}/{original.o,remapped.o,original,remapped,staged}; do
+  python3 -c 'import pathlib,sys; data=pathlib.Path(sys.argv[1]).read_bytes(); print(pathlib.Path(sys.argv[1]).name, any((sys.argv[2]+"/agent-"+name).encode() in data for name in ("alpha","bravo")))' "$file" "$work"
+done
+```
+
+For the additional ELF fields use pyelftools 0.33: SHA-256 over `.text` section data, read
+`DW_AT_comp_dir` on the `quote.c` unit, and count line-program entries with non-null state.
+The two staged links intentionally share a cache; the direct links use separate caches. This
+compares complete recipes, not the isolated causal effect of one flag. Debugger UX and runtime
+overhead **NOT MEASURED**.
+
+## Can Python keep working without the build prefix?
+
+[Original](benchmarks/raw/python-demo/path-remap/original.json) · [Remapped](benchmarks/raw/python-demo/path-remap/remapped.json) · [Before tests](benchmarks/raw/python-demo/path-remap/original-test.txt) · [After tests](benchmarks/raw/python-demo/path-remap/remapped-test.txt)
+
+CPython 3.12.16, Node v24.22.3, same module, checked-hash mode. The synthetic absolute prefix
+triggered `NREA-PY-011` (1 → 0); `NREA-PY-002` remained (1 → 1). Module size: 1,623 → 1,608 bytes.
+Both variants passed 10/10 self-checks and repeated compilations matched byte for byte. This tests
+a single sourceless module, not a packaged application. Bytecode remains inspectable.
+
+```bash
+set -eu
+work=$(mktemp -d)
+src=fixtures/python-demo/app-src
+for variant in original remapped; do
+  dir="$work/$variant"
+  mkdir -p "$dir/src"
+  cp "$src/src/pricing_engine.py" "$dir/src/"
+  cp "$src/app.py" "$dir/"
+  prefix=/build/nrea-demo
+  if [ "$variant" = remapped ]; then prefix=.; fi
+  python3 -m compileall -q -b -f --invalidation-mode checked-hash -d "$prefix" "$dir/src"
+  mv "$dir/src/pricing_engine.pyc" "$dir/"
+  python3 -B "$dir/app.py" --self-test
+  node integrations/python/scan-python.mjs "$dir/pricing_engine.pyc" --fail-on none --json "$work/$variant.json"
+  python3 -m compileall -q -b -f --invalidation-mode checked-hash -d "$prefix" "$dir/src"
+  cmp "$dir/pricing_engine.pyc" "$dir/src/pricing_engine.pyc"
+done
+```
+
+`--fail-on none` collects both variants, including the expected finding. Reject missing reports,
+uninspected files or unexpected rule sets when comparing. Remove temporary directories after review.
+For earlier experiments see [benchmark results](docs/benchmark-results.md) and [methods](docs/benchmark-methodology.md).

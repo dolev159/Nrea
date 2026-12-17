@@ -53,12 +53,12 @@ You might have removed your source repository from the download. But what about 
 > [!NOTE]
 > Release v0.8.0 includes executable hardening (`nrea harden`), Java/JAR, Electron/ASAR + fuses, Tauri v2, Unreal `.pak` + IoStore, Unity AssetBundles (UnityFS) + IL2CPP metadata, Godot PCK, Android APK + DEX (with Kotlin metadata marker advisory), iOS IPA, Python, Web Shield (with SRI/crossorigin/CSP/large-bundle advisories), native PE/ELF/Mach-O + exports auditing, `nrea plan`, chunked AES-256-GCM asset encryption with keyring/rotation, signed asset metadata, app-side JS/Java/Python/.NET verifiers, Unity IL2CPP verification, the expanded server-isolation demo, statistical AI Shield reporting, offline/tool-assisted evaluation mode, CLI shell completions, large-build benchmark, Java/WASM/.NET/JS reconstruction benchmarks and the honest limitations described below.
 
-Or build from source with Rust (1.80+; tested with 1.100):
+Or build the development version with stable Rust and Cargo:
 
 ```bash
 git clone https://github.com/dolev159/Nrea.git
 cd Nrea
-cargo build --release -p nrea-cli
+cargo build --locked --release -p nrea-cli
 # Windows: target\release\nrea.exe
 # Linux/macOS: target/release/nrea
 ```
@@ -68,9 +68,6 @@ cargo build --release -p nrea-cli
 ```bash
 nrea doctor
 nrea scan ./release --profile standard --html exposure.html --sarif exposure.sarif
-# Optional CI adoption: suppress findings from a previous scan report
-nrea scan ./release --baseline baseline.json --json current.json
-nrea ai scan ./release --baseline baseline.json --json ai-current.json
 nrea protect ./release --output ./protected --dry-run
 nrea protect ./release --output ./protected --profile standard
 nrea verify ./protected
@@ -80,7 +77,17 @@ nrea ai scan ./protected --json ai-exposure.json
 
 The `protect` command writes a new staged copy; it **does not edit** `./release`. Start with `--dry-run` and check the proposed actions before applying. To authenticate the release, generate signing keys and use `--sign-key` / `--public-key` as documented in the [full workflow](docs/release-candidate.md) and [provenance guide](docs/provenance.md).
 
-Project defaults (`profile`, `policy`, `fail_on`) can be stored in an optional `nrea.config.json` (auto-discovered in the current directory) or passed with global `--config <path>`; explicit CLI flags always override config values. Auto-discovered config/policy files are trusted project input — in CI pass explicit flags, a trusted `--config` path, or `--no-config` alone to disable auto-discovery (`--config` and `--no-config` cannot be combined), and protect those files as base-branch files. See the [CLI reference](docs/cli-reference.md) for fields, precedence and fail-closed validation.
+**Development builds only (not v0.8.0):** For incremental CI adoption, save a reviewed scan of a known-good build outside the release directory. Use that same trusted scan report for both comparisons:
+
+```bash
+nrea scan ./known-good --json baseline.json
+nrea scan ./release --baseline baseline.json --json current.json
+nrea ai scan ./release --baseline baseline.json --json ai-current.json
+```
+
+Suppressing a finding does not remove its cause. Run a full scan before shipping.
+
+**Development configuration:** Project defaults (`profile`, `policy`, `fail_on`) can be stored in an optional `nrea.config.json` (auto-discovered in the current directory) or passed with global `--config <path>`; explicit CLI flags always override config values. Auto-discovered config/policy files are trusted project input — in CI pass explicit flags, a trusted `--config` path, or `--no-config` alone to disable auto-discovery (`--config` and `--no-config` cannot be combined), and protect those files as base-branch files. See the [CLI reference](docs/cli-reference.md) for fields, precedence and fail-closed validation.
 
 **Want to harden executable code as well?** `nrea harden` transforms actual runtime files in a new staged copy using optional, explicitly installed tools (missing tools fail with a clear error):
 
@@ -133,6 +140,8 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 </details>
 
 ## 📊 Measured, not marketed
+
+**New on the development branch:** [Run three offline experiments](EVIDENCE-INDEX.md) on client-side rule exposure, Python build paths and native linking. The thin client omits the selected rule declarations but still exposes input names. A clean object file can regain a build path at link time. [Platform limits and release checks](ENGINEERING-STATUS.md).
 
 **Published first-party synthetic fixture results — 16 December 2026, nrea 0.2.0.** Raw evidence lives in [`benchmarks/raw/`](benchmarks/raw/) and dashboards in [`benchmarks/results/`](benchmarks/results/).
 

@@ -3,7 +3,12 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [Unreleased] — cycle 13 development branch
+## [Unreleased] — development branch
+
+### Release verification and exposure evidence
+- Restore executable modes on the existing Linux native-audit fixtures. Binary contents are unchanged.
+- Add a paired offline AI Shield task suite with scope controls, plus Linux ELF and CPython path-remapping [measurements](EVIDENCE-INDEX.md). No change to the Rust CLI or release assets.
+- Separate source-only configuration and baseline flags from the v0.8.0 quick start and clarify AI attribution.
 
 
 ### Added — protection cycle 34 (development branch)

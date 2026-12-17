@@ -1,5 +1,7 @@
 # NREA v0.1.0 release acceptance gates
 
+Historical gates only. For the development checkout see [current blockers](ENGINEERING-STATUS.md) and the [owner checklist](docs/SUBMISSION-CHECKLIST.md). Do not transfer PASS labels to another commit.
+
 Release candidate: **0.1.0** (commit containing this file; evidence tied to 2026-12-16 runs).
 Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 
@@ -61,7 +63,7 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
 | G10 | Submission-ready candidate before deadline | PASS | v0.8.0 verified live at tag commit `31ec4b2` (release workflow 49888689753, assets + SHA-256 verified with `scripts/verify-release.ps1`, Windows smoke `nrea 0.8.0`; cycles 11-12: Web/Android/planner hardening, regression expansion, security round 10 fixes, CLI completions, CI packaging, docs/SUBMISSION, offline evaluation, large-build benchmark); v0.7.0 also verified live at `3c465f9` (workflow 49883501720). |
 
-## Release decision
+## Historical release decision
 
 All mandatory gates G01–G27 pass with evidence (with the documented scope notes: memory and human
 benchmark NOT MEASURED; macOS and other Unity versions untested; clean environment verified via

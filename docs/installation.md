@@ -129,12 +129,12 @@ Put that line in your shell profile (for example `~/.bashrc` or `~/.zshrc`) to m
 
 ## From source
 
-Requirements: Rust 1.80+ (tested with Rust 1.100) and Cargo. No other runtime is needed to run NREA.
+Use stable Rust and Cargo, as in CI. The core CLI runs standalone; adapters may need other tools.
 
 ```sh
 git clone https://github.com/dolev159/Nrea.git
 cd Nrea
-cargo build --release -p nrea-cli
+cargo build --locked --release -p nrea-cli
 ```
 
 The binary is written to:

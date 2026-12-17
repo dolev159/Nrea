@@ -1,0 +1,13 @@
+# Engineering resource checkpoint
+
+Owner authorization is a ceiling, not a balance. Keep billing details and screenshots private.
+
+| Item | Status |
+|---|---|
+| Owner-specified allocation | $500 maximum; availability not independently confirmed |
+| Final verification, independent review and submission | MODELED: roughly 15% ($75) reserved; not an observed balance |
+| AgentRun spend / remaining | NOT MEASURED: no account ledger available. Do not assume zero spend or use earlier Nexus totals. |
+| [Offline fixture scoring](EVIDENCE-INDEX.md) | MEASURED: both raw reports record $0 provider cost. No paid model run initiated. This excludes engineering and infrastructure costs. |
+
+Before paid work, reconcile actual charges privately, confirm the reserve and approve the next
+bounded run. Do not enable new services, publish billing records or infer spend from token counts.

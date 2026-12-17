@@ -1,5 +1,7 @@
 # NREA capability and platform support matrix
 
+See the [development matrix](../ENGINEERING-STATUS.md) for per-platform limits, runtime evidence and remaining tests. [Path remapping and client isolation](../EVIDENCE-INDEX.md) are fixture experiments, not new CLI transformations.
+
 Status meanings: **Supported** (implemented + acceptance evidence), **Experimental** (implemented but
 not verified on the real target or with known gaps), **Planned** (design only), **Unsupported**
 (explicitly out of scope / not implemented).
@@ -26,12 +28,11 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | .NET release auditing | Supported | Real .NET 10 publish (`fixtures/dotnet-demo/artifacts/release`); scan/protect/verify/self-test in `benchmarks/raw/dotnet-demo/` |
 | .NET MSBuild integration | Supported | `integrations/dotnet/Nrea.targets`; opt-in targets `NreaScan`/`NreaVerify`; documented; no binary rewriting |
 | .NET app-side manifest verifier | Supported (canonical bytes matching nrea/JS/Java/Python; pluggable Ed25519 callback) | `integrations/dotnet/NreaVerifier.cs` + demo (6 tests) + `NreaVerifierSelfTest` (23 checks: 22 passed, 1 skipped where Windows denies file-symlink privilege; real nrea keygen/protect output, non-ASCII paths, strict parsing, fail-closed callback, 16 MiB manifest / 1 MiB signature / depth-32 / 20,000-file / 4 GiB walk / 2 GiB per-file bounds, streaming hashing, symlink/reparse rejection, locked/unexpected-file and unreadable-subdirectory fail-closed regressions, issue-detail path redaction for drive/UNC/POSIX paths); .NET 10 has no built-in Ed25519 public API, so signature authenticity requires callback or `nrea verify` (documented, no fake verification); `scripts/verifier-sdk-tests.ps1` PASS |
-| .NET binary rewriting / IL obfuscation | Unsupported | Not implemented; NREA removes non-runtime exposure and adds integrity only |
+| Built-in .NET binary rewriting | Unsupported | No native IL rewriter. The separate `nrea harden` adapter calls Obfuscar (see below). |
 | JavaScript/TypeScript release auditing | Supported | `fixtures/javascript-demo/`; raw evidence + `node app.js` functional 5/5 |
 | JavaScript app-side manifest verifier | Supported (full Ed25519, canonical manifest bytes) | `integrations/javascript/verify-manifest.mjs`; `node --test` 18 passed, 1 skipped (file-symlink privilege on Windows; reformatted manifests verify; canonical field tampering fails) |
 | Java app-side manifest verifier | Supported (JDK 21 stdlib Ed25519) | `integrations/java/NreaManifestVerifier.java` + self-test; 19 tests passing; canonical manifest bytes, path traversal refusal, file integrity |
 | Python app-side manifest verifier | Supported (Python 3.12 + `cryptography` Ed25519) | `integrations/python-verifier/verify_manifest.py`; 16 tests passing; clear dependency error if `cryptography` missing; canonical manifest bytes |
-
 | Java build hardening (`javac -g:none`) | Supported (verified OpenJDK 21) | `scripts/java-hardening-e2e.ps1`, `benchmarks/raw/java-hardening/`, `docs/java-hardening.md`; JAR −12.0%, `NREA-JAR-002` cleared, self-test 17/17 both; debug-attribute removal only, logic remains inspectable |
 | Java/JAR release auditing | Supported (verified javac 21 fixture) | Built-in JAR/WAR inspection (zip 9.5.1): shipped `.java` sources, class debug attributes (`SourceFile`/`LineNumberTable`/`LocalVariableTable`), dev configs, docs; bounded entries/bytes. `benchmarks/raw/java-demo/`, `docs/java-auditing.md`; no JAR rewriting (reports remaining debug exposure, recommends `-g:none`/R8) |
 | Electron/ASAR release auditing | Experimental (adapter tested on synthetic real ASAR + synthetic fuse binaries; Electron runtime not installed) | `integrations/electron/scan-asar.mjs` (@electron/asar 4.3.4 MIT, 12 tests) and `scan-fuses.mjs` (bounded fuse sentinel/wire parser, 12 tests, `NREA-EFUSE-001..014`), `fixtures/electron-demo` (7 fixture tests; synthetic default-insecure/hardened fuse binaries), `scripts/electron-e2e.ps1`, `benchmarks/raw/electron-demo/`, `docs/electron-auditing.md`; archive size/entry/text bounds; fuse audit 8 findings default-insecure / 0 hardened; fuses are not encryption and require OS code signing; no Electron binary/V8 bytecode inspection |

@@ -37,6 +37,8 @@ reconstruction of small synthetic logic; larger-budget results are mixed and doc
 Mention no prompt injection or analyzer disruption is used.
 
 ## 3:30–4:15 — Evidence, limitations, call to action
+
+If including the development experiments, show the [client controls](../EVIDENCE-INDEX.md) and explain: “We checked which declarations shipped, not whether a model could infer the rules.” Credit AgentRun / OpenAI Codex separately from the specific Nexus work shown.
 Show `benchmarks/raw/`, `benchmarks/results/*.html`, `docs/benchmark-results.md`, `RELEASE-GATES.md`,
 `docs/security-review-round11.md` (or round 10) and the GitHub release (`v0.8.0`). Optionally show
 `nrea harden` on the JS fixture or the Godot/Unreal/Android/Python audit fixtures.

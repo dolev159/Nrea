@@ -76,8 +76,7 @@ or kernel components.
 
 ## 2. What was built
 
-All product code, tests, fixtures and documentation were written during the build window through
-OpenCode with Fireworks Nexus Auto (see §3 and [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md)).
+Development used OpenCode with Fireworks Nexus Auto and separately disclosed non-Nexus assistance (see §3 and [AI disclosure](AI-DISCLOSURE.md)).
 
 ### Core CLI and workspace
 
@@ -214,11 +213,11 @@ isolation remains the real boundary.
 
 - **Coding agent:** OpenCode 1.19.6.
 - **Model option:** Fireworks Nexus Auto (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
-- **Scope of use:** all product code, tests, fixtures and documentation in the repository were
-  written through OpenCode with the Fireworks Nexus provider, including parallel OpenCode subagent
+- **Scope of use:** product development, tests, fixtures and documentation through OpenCode with the Fireworks Nexus provider included parallel OpenCode subagent
   workstreams (Unity build integration, platform adapters, provenance, verifiers, dashboard, extra
   tests, security reviews). Nexus Auto also powered the optional paid reconstruction-resistance
   benchmarks on first-party synthetic fixtures only (explicit `--confirm-spend`).
+- **Additional non-Nexus assistance:** AgentRun / OpenAI Codex prepared fixture permissions, offline benchmark inputs and measurements, validation and documentation on `agentrun/release-evidence`. Do not count this work as Nexus usage.
 - **Non-Nexus setup note:** initial repository setup and project scaffolding (repo, docs,
   `tools/evidence.py`) used Claude Code (Anthropic Claude), not routed through Nexus — disclosed in
   [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md).
@@ -401,7 +400,7 @@ and [`docs/benchmark-results.md`](benchmark-results.md) for the full, test-linke
 | Track | **Indie** |
 | Coding agent | **OpenCode 1.19.6** |
 | Model option | **Nexus Auto** (`nexus-fireworks/auto`, open and closed weights), routed by Nexus CLI 0.12.8 |
-| AI assistance disclosure | [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md) (includes non-Nexus Claude Code setup/scaffolding note) |
+| AI assistance disclosure | [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md) (includes Claude Code setup and separate AgentRun / OpenAI Codex contributions) |
 | Repository | https://github.com/dolev159/Nrea (public, MIT, default branch `main`) |
 | Release | https://github.com/dolev159/Nrea/releases/tag/v0.8.0 (verified live; three binaries + `.sha256`) |
 | Builder/contributor info | Complete in the HackerSquad form with every contributor; repository owner account `dolev159` (owner action, NOT DONE) |
@@ -444,8 +443,7 @@ Official requirements:
       real human voice throughout; do not use TTS/AI narration.
 - [ ] Video covers **(1) the problem and intended user**.
 - [ ] Video covers **(2) walkthrough of what was built and how Fireworks Nexus was used with the
-      coding agent/model option** (OpenCode + Nexus Auto; show session/token/commit evidence and
-      that all product code went through Nexus Auto).
+      coding agent/model option** (OpenCode + Nexus Auto; show a concrete, verifiable Nexus contribution and distinguish other AI assistance).
 - [ ] Video covers **(3) a working demo with a real input and result** — e.g. `scripts/demo.ps1`
       or the generic-release commands in §4, showing real scan findings, staged protection,
       verify OK, tamper detection and AI Shield oracle 8/8 → 1/8 (or .NET 7/7 → 2/7).
