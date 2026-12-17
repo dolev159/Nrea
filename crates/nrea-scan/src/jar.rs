@@ -790,11 +790,12 @@ mod tests {
         let mut source = ZipArchive::new(Cursor::new(original.as_slice())).unwrap();
         let mut files = Vec::new();
         for index in 0..source.len() {
-            let entry = source.by_index(index).unwrap();
-            if entry.is_dir() {
+            let metadata = source.by_index_data(index).unwrap();
+            if metadata.is_dir() {
                 continue;
             }
-            let name = entry.name().to_owned();
+            let name = metadata.name().unwrap().into_owned();
+            let entry = source.by_index(index).unwrap();
             let mut bytes = Vec::new();
             entry.take(8193).read_to_end(&mut bytes).unwrap();
             assert!(bytes.len() <= 8192);
