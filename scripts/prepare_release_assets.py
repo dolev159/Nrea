@@ -1,0 +1,173 @@
+"""Collect and verify the exact allowlisted NREA release assets before upload.
+
+Reads the downloaded GitHub Actions artifacts under ``--dist``, rejects any
+unexpected, missing, duplicate or link-like entry, verifies each binary against
+its same-release ``.sha256`` file and copies only the allowlisted files into a
+fresh output directory. No network access and no asset execution.
+"""
+import argparse
+import hashlib
+import re
+import shutil
+import stat
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_metadata as rm
+
+
+BINARIES = (
+    'nrea-linux-x86_64',
+    'nrea-macos-x86_64',
+    'nrea-windows-x86_64.exe',
+)
+EXPECTED_ASSETS = tuple(sorted(name + suffix for name in BINARIES for suffix in ('', '.sha256')))
+SHA_LINE_RE = re.compile(r'^([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._-]{0,254})$')
+MAX_SHA_FILE = 4096
+CHUNK = 1024 * 1024
+
+
+def real_dir(path, label):
+    path = Path(path)
+    try:
+        info = path.lstat()
+    except FileNotFoundError as exc:
+        raise ValueError(f'missing {label}: {path.name}') from exc
+    if rm.is_reparse(info) or stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
+        raise ValueError(f'expected a real {label}: {path.name}')
+    return path
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as stream:
+        while True:
+            chunk = stream.read(CHUNK)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def parse_sha_file(path, expected_name):
+    rm.regular_file_info(Path(path), 'checksum file')
+    with Path(path).open('rb') as stream:
+        raw = stream.read(MAX_SHA_FILE + 1)
+    if len(raw) > MAX_SHA_FILE:
+        raise ValueError(f'checksum file too large: {expected_name}')
+    try:
+        text = raw.decode('ascii')
+    except UnicodeDecodeError as exc:
+        raise ValueError(f'checksum file is not ASCII: {expected_name}') from exc
+    if text.endswith('\r\n'):
+        text = text[:-2]
+    elif text.endswith('\n'):
+        text = text[:-1]
+    match = SHA_LINE_RE.fullmatch(text)
+    if not match:
+        raise ValueError(f'malformed checksum file: {expected_name}')
+    digest, listed_name = match.groups()
+    if listed_name != expected_name:
+        raise ValueError(f'checksum file names {listed_name!r}, expected {expected_name!r}')
+    return digest
+
+
+def scan_dist(dist):
+    found = {}
+    for root, dirs, files in os_walk_no_links(dist):
+        for name in files:
+            path = Path(root) / name
+            rm.regular_file_info(path, 'release asset')
+            if name in found:
+                raise ValueError(f'duplicate release asset: {name}')
+            found[name] = path
+    missing = sorted(set(EXPECTED_ASSETS) - set(found))
+    if missing:
+        raise ValueError(f'missing release asset: {missing[0]}')
+    extra = sorted(set(found) - set(EXPECTED_ASSETS))
+    if extra:
+        raise ValueError(f'unexpected release asset: {extra[0]}')
+    return found
+
+
+def os_walk_no_links(directory):
+    stack = [Path(directory)]
+    while stack:
+        current = stack.pop()
+        entries = sorted(current.iterdir(), key=lambda item: item.name)
+        dirs = []
+        files = []
+        for entry in entries:
+            info = entry.lstat()
+            if rm.is_reparse(info) or stat.S_ISLNK(info.st_mode):
+                raise ValueError(f'link or reparse point is not allowed: {entry.name}')
+            if stat.S_ISDIR(info.st_mode):
+                dirs.append(entry)
+            elif stat.S_ISREG(info.st_mode):
+                files.append(entry.name)
+            else:
+                raise ValueError(f'unsupported entry in dist: {entry.name}')
+        yield str(current), [d.name for d in dirs], files
+        stack.extend(reversed(dirs))
+
+
+def collect(dist_dir, out_dir):
+    dist = real_dir(dist_dir, 'dist directory')
+    out = Path(out_dir)
+    if out.exists() or out.is_symlink():
+        raise ValueError('output directory must not already exist')
+    found = scan_dist(dist)
+    expected_digests = {}
+    for binary in BINARIES:
+        expected = parse_sha_file(found[binary + '.sha256'], binary)
+        actual = file_sha256(found[binary])
+        if actual != expected:
+            raise ValueError(f'SHA-256 mismatch for release asset: {binary}')
+        expected_digests[binary] = expected
+    out.mkdir(parents=False, exist_ok=False)
+    try:
+        for name in EXPECTED_ASSETS:
+            target = out / name
+            with found[name].open('rb') as src, target.open('xb') as dst:
+                shutil.copyfileobj(src, dst, CHUNK)
+        for binary, expected in expected_digests.items():
+            if file_sha256(out / binary) != expected:
+                raise ValueError(f'copied release asset does not match checksum: {binary}')
+            sidecar = out / (binary + '.sha256')
+            if parse_sha_file(sidecar, binary) != expected:
+                raise ValueError(f'copied checksum file changed: {binary}')
+    except BaseException:
+        for entry in out.iterdir():
+            try:
+                entry.unlink()
+            except OSError:
+                pass
+        try:
+            out.rmdir()
+        except OSError:
+            pass
+        raise
+    return list(EXPECTED_ASSETS)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--dist', required=True, type=Path)
+    parser.add_argument('--out-dir', required=True, type=Path)
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        names = collect(args.dist, args.out_dir)
+    except (ValueError, OSError) as exc:
+        print(f'Release asset preparation failed: {exc}', file=sys.stderr)
+        return 1
+    print(f'Collected {len(names)} verified release asset(s)')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -9,11 +9,13 @@ fn completed(log: &str, summary: &str, case: &str) -> bool {
 
 #[test]
 fn empty_or_skipped_suites_do_not_prove_interoperability() {
-    assert!(!completed("Ran 0 tests\nOK", "OK", "test_signed"));
-    assert!(!completed("test_signed\nOK (skipped=1)", "OK", "test_signed"));
-    assert!(!completed("# tests 0\n# skipped 0", "# skipped 0", "signed"));
-    assert!(completed("test_signed ... ok\nOK", "OK", "test_signed"));
-    assert!(completed("ok 1 - signed\n# skipped 0", "# skipped 0", "signed"));
+    let python = |log| completed(log, "OK", "test_signed");
+    let node = |log| completed(log, "# skipped 0", "signed");
+    assert!(!python("Ran 0 tests\nOK"));
+    assert!(!python("test_signed\nOK (skipped=1)"));
+    assert!(!node("# tests 0\n# skipped 0"));
+    assert!(python("test_signed ... ok\nOK"));
+    assert!(node("ok 1 - signed\n# skipped 0"));
 }
 
 fn replay(runtime: &str, arguments: &[&str], summary: &str, case: &str) {

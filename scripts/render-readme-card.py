@@ -225,6 +225,9 @@ def collect_evidence() -> dict:
         "literals": meta["string_literal_count"],
         "literal_bytes": meta["string_literal_data_bytes"],
         "images": meta["image_count"],
+        "types": meta["type_definition_records_parsed"],
+        "methods": meta["method_records_parsed"],
+        "fields": meta["field_records_parsed"],
     }
     if unity["version"] != 108 or not unity["partial"] or unity["complete"]:
         fail("Unity IL2CPP metadata is not the documented partial v108 observation")
@@ -234,7 +237,10 @@ def collect_evidence() -> dict:
         unity["strings"],
         unity["literals"],
         unity["images"],
-    ) != (500, 41, 21515, 3538, 49):
+        unity["types"],
+        unity["methods"],
+        unity["fields"],
+    ) != (500, 41, 21515, 3538, 49, 2929, 13454, 11444):
         fail(f"unexpected Unity IL2CPP metadata counts: {unity}")
 
     # Unity AssetBundle real build validation.
@@ -280,7 +286,7 @@ def collect_evidence() -> dict:
     if not matches:
         fail("no verify-all step record found in docs/NEXUS-LOG.md")
     steps, passed, skipped = (int(v) for v in matches[-1])
-    if (steps, passed, skipped) != (58, 57, 1):
+    if (steps, passed, skipped) != (59, 58, 1):
         fail(f"unexpected verify-all record: {steps}/{passed}/{skipped}")
     verify_all = {"steps": steps, "passed": passed, "skipped": skipped}
 
@@ -443,7 +449,7 @@ def render(ev: dict) -> str:
             title="Unity 6000.6.11f1 real builds",
             line1=(
                 f"IL2CPP v{unity['version']} partial: {fmt_int(unity['strings'])} strings · "
-                f"{fmt_int(unity['literals'])} literals · {unity['images']} images · complete=false"
+                f"{fmt_int(unity['literals'])} literals | {unity['images']} images | {fmt_int(unity['types'])} types / {fmt_int(unity['methods'])} methods / {fmt_int(unity['fields'])} fields | complete=false"
             ),
             line2=(
                 f"type/method not decoded · AssetBundles: {bundle['complete']}/{bundle['scanned']} "
@@ -485,7 +491,7 @@ def render(ev: dict) -> str:
                 f"{verify_all['skipped']} skip (opt-in E2E suites)"
             ),
             line2="Rust fmt/clippy/tests/build · schemas · docs links · secret scan · adapters",
-            source="docs/NEXUS-LOG.md (cycle 64) · docs/testing.md",
+            source="docs/NEXUS-LOG.md (cycle 67) · docs/testing.md",
         ),
         card(
             608,

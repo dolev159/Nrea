@@ -107,4 +107,6 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: -r scripts/signed-linux-requirements.txt
           python scripts/test_install_signed.py
           python scripts/test_signed_desktop.py
+          python scripts/test_release_metadata.py
+          python scripts/test_release_workflow.py
           python scripts/test_verify_release.py

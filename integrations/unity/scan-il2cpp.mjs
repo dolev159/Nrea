@@ -137,6 +137,10 @@ export const DEFAULT_LIMITS = Object.freeze({
   maxStringLiteralDataBytes: 4 * 1024 * 1024,
   maxStringLiterals: 100000,
   maxImages: 4096,
+  maxTypeDefinitions: 100000,
+  maxMethods: 200000,
+  maxFields: 200000,
+  maxDefinitionSectionBytes: 32 * 1024 * 1024,
   maxReportedPaths: 16,
   maxIdentifierSamples: 8,
   maxLiteralSamples: 5,
@@ -161,6 +165,10 @@ Options:
   --max-string-literal-data-bytes <n>  Maximum string-literal data bytes declared/read (default: ${DEFAULT_LIMITS.maxStringLiteralDataBytes})
   --max-string-literals <n>            Maximum string-literal entries parsed (default: ${DEFAULT_LIMITS.maxStringLiterals})
   --max-images <n>                     Maximum image definitions parsed (default: ${DEFAULT_LIMITS.maxImages})
+  --max-type-definitions <n>           Maximum version-108 type definition records parsed (default: ${DEFAULT_LIMITS.maxTypeDefinitions})
+  --max-methods <n>                    Maximum version-108 method definition records parsed (default: ${DEFAULT_LIMITS.maxMethods})
+  --max-fields <n>                     Maximum version-108 field definition records parsed (default: ${DEFAULT_LIMITS.maxFields})
+  --max-definition-section-bytes <n>   Maximum bytes read from each version-108 definition section (default: ${DEFAULT_LIMITS.maxDefinitionSectionBytes})
   --max-reported-paths <n>             Maximum path samples listed per layout (default: ${DEFAULT_LIMITS.maxReportedPaths})
   --max-identifier-samples <n>         Maximum identifier samples listed (default: ${DEFAULT_LIMITS.maxIdentifierSamples})
   --max-literal-samples <n>            Maximum string-literal samples listed (default: ${DEFAULT_LIMITS.maxLiteralSamples})
@@ -267,6 +275,16 @@ function sanitizeImageName(raw, maxLength = 96) {
   return raw.length > maxLength ? `${raw.slice(0, maxLength - 3)}...` : raw;
 }
 
+export function sanitizeDefinitionName(raw, maxLength = 96) {
+  if (typeof raw !== "string" || raw.length === 0) return "[empty-identifier]";
+  if (isPathLike(raw) || isSecretLike(raw) || isEmailLike(raw) || /[\\/]/.test(raw)) {
+    return "[redacted-identifier]";
+  }
+  if (/[\x00-\x1f\x7f\s]/.test(raw)) return "[unprintable-identifier]";
+  if (!/^[\x20-\x7e\u00a0-\uffff]+$/.test(raw)) return "[unprintable-identifier]";
+  return raw.length > maxLength ? `${raw.slice(0, maxLength - 3)}...` : raw;
+}
+
 function validateLimits(limits) {
   const positive = [
     "maxMetadataFiles",
@@ -278,6 +296,10 @@ function validateLimits(limits) {
     "maxStringLiteralDataBytes",
     "maxStringLiterals",
     "maxImages",
+    "maxTypeDefinitions",
+    "maxMethods",
+    "maxFields",
+    "maxDefinitionSectionBytes",
     "maxReportedPaths",
     "maxIdentifierSamples",
     "maxLiteralSamples",
@@ -301,9 +323,12 @@ function validateLimits(limits) {
   if (limits.maxLiteralReadBytes > 1024) throw new Error("limit maxLiteralReadBytes must be at most 1024");
   if (limits.maxStrings > 1000000) throw new Error("limit maxStrings must be at most 1000000");
   const maxSection = 64 * 1024 * 1024;
-  for (const key of ["maxStringTableBytes", "maxStringLiteralTableBytes", "maxStringLiteralDataBytes"]) {
+  for (const key of ["maxStringTableBytes", "maxStringLiteralTableBytes", "maxStringLiteralDataBytes", "maxDefinitionSectionBytes"]) {
     if (limits[key] > maxSection) throw new Error(`limit ${key} must be at most ${maxSection}`);
   }
+  if (limits.maxTypeDefinitions > 500000) throw new Error("limit maxTypeDefinitions must be at most 500000");
+  if (limits.maxMethods > 1000000) throw new Error("limit maxMethods must be at most 1000000");
+  if (limits.maxFields > 1000000) throw new Error("limit maxFields must be at most 1000000");
   if (limits.maxMetadataBytes > 2 * 1024 * 1024 * 1024) {
     throw new Error("limit maxMetadataBytes must be at most 2147483648");
   }
@@ -401,6 +426,12 @@ function decodeUtf8Strict(buf, message) {
 // bounded samples, and image name indexes. It does not decode type/method/
 // field/attribute tables or native code, and is marked partial/unverified for
 // full metadata layouts.
+function indexWidthForCount(count) {
+  if (count <= 255) return 1;
+  if (count <= 65535) return 2;
+  return 4;
+}
+
 function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   const fail = (message, reason = "corrupt", extra = {}) => {
     throw new Il2CppMetadataError(message, {
@@ -547,20 +578,303 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   }
   let imageRecordSize = null;
   const imageNamesSample = [];
+  let imageTypeCountTotal = 0;
+  const declaredTypeCount = sections.type_definitions.count;
+  const declaredMethodCount = sections.methods.count;
+  const typeIndexWidth = indexWidthForCount(declaredTypeCount);
+  const methodIndexWidth = indexWidthForCount(declaredMethodCount);
+  const expectedImageRecordSize = 44 + 3 * typeIndexWidth + methodIndexWidth;
   if (imgSec.count > 0) {
     if (imgSec.size % imgSec.count !== 0) {
       fail(`images section size ${imgSec.size} is not a multiple of declared count ${imgSec.count}`);
     }
     imageRecordSize = imgSec.size / imgSec.count;
-    if (imageRecordSize < 4) fail(`images record size ${imageRecordSize} is smaller than a name index`);
+    if (imageRecordSize !== expectedImageRecordSize) {
+      fail(
+        `images record size ${imageRecordSize} does not match version-108 layout ${expectedImageRecordSize} for declared type/method index widths ${typeIndexWidth}/${methodIndexWidth}`
+      );
+    }
     for (let i = 0; i < imgSec.count; i += 1) {
-      const rec = readExact(fd, imgSec.offset + i * imageRecordSize, 4);
+      const rec = readExact(fd, imgSec.offset + i * imageRecordSize, imageRecordSize);
       const nameIndex = rec.readUInt32LE(0);
+      const assemblyIndex = rec.readInt32LE(4);
+      if (assemblyIndex < 0 || assemblyIndex >= sections.assemblies.count) {
+        fail(`image ${i} assembly index ${assemblyIndex} is outside the declared assembly table (${sections.assemblies.count})`);
+      }
+      const firstTypeIndex =
+        typeIndexWidth === 1
+          ? rec.readUInt8(8)
+          : typeIndexWidth === 2
+            ? rec.readUInt16LE(8)
+            : rec.readUInt32LE(8);
+      const typeCount = rec.readUInt32LE(8 + typeIndexWidth);
+      if (!Number.isSafeInteger(firstTypeIndex + typeCount) || firstTypeIndex + typeCount > declaredTypeCount) {
+        fail(
+          `image ${i} type range ${firstTypeIndex}+${typeCount} exceeds declared type definition count ${declaredTypeCount}`
+        );
+      }
+      imageTypeCountTotal += typeCount;
+      if (!Number.isSafeInteger(imageTypeCountTotal)) {
+        fail("image type count total exceeds safe integer range");
+      }
       if (!strings.has(nameIndex) || strings.get(nameIndex) === null) {
         fail(`image ${i} name index ${nameIndex} does not point to a valid string-table entry start`);
       }
       if (imageNamesSample.length < limits.maxIdentifierSamples) {
         imageNamesSample.push(sanitizeImageName(strings.get(nameIndex)));
+      }
+    }
+  }
+
+  const typeDefSec = sections.type_definitions;
+  const methodSec = sections.methods;
+  const fieldSec = sections.fields;
+  if (typeDefSec.count > limits.maxTypeDefinitions) {
+    fail(`type definition count ${typeDefSec.count} exceeds maxTypeDefinitions ${limits.maxTypeDefinitions}`, "bounds-exceeded");
+  }
+  if (methodSec.count > limits.maxMethods) {
+    fail(`method count ${methodSec.count} exceeds maxMethods ${limits.maxMethods}`, "bounds-exceeded");
+  }
+  if (fieldSec.count > limits.maxFields) {
+    fail(`field count ${fieldSec.count} exceeds maxFields ${limits.maxFields}`, "bounds-exceeded");
+  }
+  const widths = {
+    typeDefinition: indexWidthForCount(typeDefSec.count),
+    genericContainer: indexWidthForCount(sections.generic_containers.count),
+    parameterDefinition: indexWidthForCount(sections.parameters.count),
+    interfaceOffset: indexWidthForCount(sections.interface_offsets.count),
+    event: indexWidthForCount(sections.events.count),
+    property: indexWidthForCount(sections.properties.count),
+    nestedType: indexWidthForCount(sections.nested_types.count),
+    methodDefinition: indexWidthForCount(methodSec.count),
+    genericParameter: indexWidthForCount(sections.generic_parameters.count),
+    field: indexWidthForCount(fieldSec.count),
+    defaultValueData: indexWidthForCount(sections.field_and_parameter_default_value_data.count),
+    type: null
+  };
+  const io = sections.interface_offsets;
+  if (io.count > 0) {
+    if (io.size % io.count !== 0) {
+      fail(`interface_offsets section size ${io.size} is not a multiple of declared count ${io.count}`);
+    }
+    const ioRecordSize = io.size / io.count;
+    if (![5, 6, 8].includes(ioRecordSize)) {
+      fail(`interface_offsets record size ${ioRecordSize} does not match version-108 layout (type index width plus 4-byte offset)`);
+    }
+    widths.type = ioRecordSize - 4;
+    if (![1, 2, 4].includes(widths.type)) {
+      fail(`derived version-108 type index width ${widths.type} is not 1, 2 or 4 bytes`);
+    }
+  } else if (io.size > 0) {
+    fail(`interface_offsets section has ${io.size} bytes but zero declared count`);
+  }
+  const anyDefinition = typeDefSec.count > 0 || methodSec.count > 0 || fieldSec.count > 0;
+  if (anyDefinition && widths.type === null) {
+    fail("cannot derive version-108 type index width from an empty interface_offsets section");
+  }
+  if (widths.type !== null) {
+    const iface = sections.interfaces;
+    if (iface.size !== iface.count * widths.type) {
+      fail(`interfaces section size ${iface.size} does not match declared count ${iface.count} times type index width ${widths.type}`);
+    }
+  } else if (sections.interfaces.size > 0) {
+    fail("interfaces section has bytes but no version-108 type index width is available");
+  }
+  if (sections.vtable_methods.size % 4 !== 0) {
+    fail("vtable_methods section size is not a multiple of 4 bytes");
+  }
+  if (sections.vtable_methods.count !== sections.vtable_methods.size / 4) {
+    fail(`vtable_methods section count ${sections.vtable_methods.count} does not match size/4 ${sections.vtable_methods.size / 4}`);
+  }
+
+  const layoutFields = (fields) => {
+    let pos = 0;
+    const offsets = {};
+    for (const [name, size] of fields) {
+      if (!Number.isInteger(size) || size <= 0) {
+        fail(`invalid version-108 layout width for ${name}: ${size}`);
+      }
+      offsets[name] = pos;
+      pos += size;
+    }
+    offsets.recordSize = pos;
+    return offsets;
+  };
+  const readVar = (buf, offset, width, label) => {
+    if (offset < 0 || offset + width > buf.length) {
+      fail(`version-108 ${label} read exceeds its section buffer`);
+    }
+    if (width === 1) {
+      const raw = buf.readUInt8(offset);
+      return raw === 0xff ? { value: -1, isNull: true } : { value: raw, isNull: false };
+    }
+    if (width === 2) {
+      const raw = buf.readUInt16LE(offset);
+      return raw === 0xffff ? { value: -1, isNull: true } : { value: raw, isNull: false };
+    }
+    if (width === 4) {
+      const raw = buf.readInt32LE(offset);
+      if (raw === -1) return { value: -1, isNull: true };
+      if (raw < 0) fail(`version-108 ${label} has invalid negative index ${raw}`);
+      return { value: raw, isNull: false };
+    }
+    fail(`invalid variable index width ${width} for ${label}`);
+  };
+  const stringAt = (index, label) => {
+    if (index < 0 || !strings.has(index) || strings.get(index) === null) {
+      fail(`version-108 ${label} string index ${index} does not point to a valid string-table entry`);
+    }
+    return strings.get(index);
+  };
+  const checkOptionalRange = (idx, count, sectionCount, label) => {
+    if (count > 0) {
+      if (idx.isNull) {
+        fail(`version-108 ${label} declares ${count} entries but its start index is null`);
+      }
+      if (idx.value + count > sectionCount) {
+        fail(`version-108 ${label} range ${idx.value}+${count} exceeds declared section count ${sectionCount}`);
+      }
+    } else if (!idx.isNull && idx.value > sectionCount) {
+      fail(`version-108 ${label} start index ${idx.value} exceeds declared section count ${sectionCount}`);
+    }
+  };
+  const checkDefinitionSection = (name, sec, layout) => {
+    if (sec.size > limits.maxDefinitionSectionBytes) {
+      fail(`${name} section size ${sec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
+    }
+    if (sec.count === 0) {
+      if (sec.size !== 0) fail(`${name} section has ${sec.size} bytes but zero declared count`);
+      return;
+    }
+    if (sec.size % sec.count !== 0) {
+      fail(`${name} section size ${sec.size} is not a multiple of declared count ${sec.count}`);
+    }
+    const recordSize = sec.size / sec.count;
+    if (recordSize !== layout.recordSize) {
+      fail(`${name} record size ${recordSize} does not match version-108 layout ${layout.recordSize} for derived variable widths`);
+    }
+  };
+
+  let typeLayout = null;
+  let methodLayout = null;
+  let fieldLayout = null;
+  const typeNamesSample = [];
+  const methodNamesSample = [];
+  const fieldNamesSample = [];
+  const seenTypeNames = new Set();
+  const seenMethodNames = new Set();
+  const seenFieldNames = new Set();
+  let typeRecordsParsed = 0;
+  let methodRecordsParsed = 0;
+  let fieldRecordsParsed = 0;
+  const addNameSample = (list, seen, raw) => {
+    if (list.length >= limits.maxIdentifierSamples) return;
+    const value = sanitizeDefinitionName(raw);
+    if (seen.has(value)) return;
+    seen.add(value);
+    list.push(value);
+  };
+  if (anyDefinition) {
+    typeLayout = layoutFields([
+      ["name", 4], ["namespace", 4],
+      ["byval", widths.type], ["declaring", widths.type], ["parent", widths.type],
+      ["generic", widths.genericContainer], ["flags", 4],
+      ["firstField", widths.field], ["firstMethod", widths.methodDefinition],
+      ["firstEvent", widths.event], ["firstProperty", widths.property],
+      ["nestedStart", widths.nestedType], ["interfacesStart", widths.interfaceOffset],
+      ["vtableStart", 4], ["interfaceOffsetsStart", widths.interfaceOffset],
+      ["methodCount", 2], ["propertyCount", 2], ["fieldCount", 2], ["eventCount", 2],
+      ["nestedCount", 2], ["vtableCount", 2], ["interfacesCount", 2], ["interfaceOffsetsCount", 2],
+      ["bitfield", 4], ["token", 4]
+    ]);
+    methodLayout = layoutFields([
+      ["name", 4], ["declaringType", widths.typeDefinition], ["returnType", widths.type],
+      ["returnParameterToken", 4], ["parameterStart", widths.parameterDefinition],
+      ["genericContainer", widths.genericContainer], ["token", 4],
+      ["flags", 2], ["iflags", 2], ["slot", 2], ["parameterCount", 2]
+    ]);
+    fieldLayout = layoutFields([
+      ["name", 4], ["type", widths.type], ["token", 4]
+    ]);
+    checkDefinitionSection("type_definitions", typeDefSec, typeLayout);
+    checkDefinitionSection("methods", methodSec, methodLayout);
+    checkDefinitionSection("fields", fieldSec, fieldLayout);
+
+    if (typeDefSec.count > 0) {
+      const buf = readExact(fd, typeDefSec.offset, typeDefSec.size);
+      for (let i = 0; i < typeDefSec.count; i += 1) {
+        const base = i * typeLayout.recordSize;
+        const nameText = stringAt(buf.readInt32LE(base + typeLayout.name), `type ${i} name`);
+        stringAt(buf.readInt32LE(base + typeLayout.namespace), `type ${i} namespace`);
+        readVar(buf, base + typeLayout.byval, widths.type, `type ${i} byval`);
+        readVar(buf, base + typeLayout.declaring, widths.type, `type ${i} declaring`);
+        readVar(buf, base + typeLayout.parent, widths.type, `type ${i} parent`);
+        const generic = readVar(buf, base + typeLayout.generic, widths.genericContainer, `type ${i} generic container`);
+        if (!generic.isNull && generic.value >= sections.generic_containers.count) {
+          fail(`type ${i} generic container index ${generic.value} exceeds declared generic_containers count ${sections.generic_containers.count}`);
+        }
+        const firstField = readVar(buf, base + typeLayout.firstField, widths.field, `type ${i} first field`);
+        const fieldCount = buf.readUInt16LE(base + typeLayout.fieldCount);
+        checkOptionalRange(firstField, fieldCount, fieldSec.count, `type ${i} fields`);
+        const firstMethod = readVar(buf, base + typeLayout.firstMethod, widths.methodDefinition, `type ${i} first method`);
+        const methodCount = buf.readUInt16LE(base + typeLayout.methodCount);
+        checkOptionalRange(firstMethod, methodCount, methodSec.count, `type ${i} methods`);
+        const firstEvent = readVar(buf, base + typeLayout.firstEvent, widths.event, `type ${i} first event`);
+        const eventCount = buf.readUInt16LE(base + typeLayout.eventCount);
+        checkOptionalRange(firstEvent, eventCount, sections.events.count, `type ${i} events`);
+        const firstProperty = readVar(buf, base + typeLayout.firstProperty, widths.property, `type ${i} first property`);
+        const propertyCount = buf.readUInt16LE(base + typeLayout.propertyCount);
+        checkOptionalRange(firstProperty, propertyCount, sections.properties.count, `type ${i} properties`);
+        const nestedStart = readVar(buf, base + typeLayout.nestedStart, widths.nestedType, `type ${i} nested types start`);
+        const nestedCount = buf.readUInt16LE(base + typeLayout.nestedCount);
+        checkOptionalRange(nestedStart, nestedCount, sections.nested_types.count, `type ${i} nested types`);
+        const interfacesStart = readVar(buf, base + typeLayout.interfacesStart, widths.interfaceOffset, `type ${i} interfaces start`);
+        const interfacesCount = buf.readUInt16LE(base + typeLayout.interfacesCount);
+        checkOptionalRange(interfacesStart, interfacesCount, sections.interfaces.count, `type ${i} interfaces`);
+        const vtableStart = buf.readInt32LE(base + typeLayout.vtableStart);
+        const vtableCount = buf.readUInt16LE(base + typeLayout.vtableCount);
+        if (vtableCount > 0 && (vtableStart < 0 || vtableStart + vtableCount > sections.vtable_methods.count)) {
+          fail(`type ${i} vtable range ${vtableStart}+${vtableCount} is outside declared vtable_methods count ${sections.vtable_methods.count}`);
+        }
+        const interfaceOffsetsStart = readVar(buf, base + typeLayout.interfaceOffsetsStart, widths.interfaceOffset, `type ${i} interface offsets start`);
+        const interfaceOffsetsCount = buf.readUInt16LE(base + typeLayout.interfaceOffsetsCount);
+        checkOptionalRange(interfaceOffsetsStart, interfaceOffsetsCount, sections.interface_offsets.count, `type ${i} interface offsets`);
+        addNameSample(typeNamesSample, seenTypeNames, nameText);
+        typeRecordsParsed += 1;
+      }
+    }
+    if (methodSec.count > 0) {
+      const buf = readExact(fd, methodSec.offset, methodSec.size);
+      for (let i = 0; i < methodSec.count; i += 1) {
+        const base = i * methodLayout.recordSize;
+        const nameText = stringAt(buf.readInt32LE(base + methodLayout.name), `method ${i} name`);
+        const declaringType = readVar(buf, base + methodLayout.declaringType, widths.typeDefinition, `method ${i} declaring type`);
+        if (declaringType.isNull || declaringType.value >= typeDefSec.count) {
+          fail(`method ${i} declaring type index ${declaringType.value} is outside declared type_definitions count ${typeDefSec.count}`);
+        }
+        readVar(buf, base + methodLayout.returnType, widths.type, `method ${i} return type`);
+        const parameterStart = readVar(buf, base + methodLayout.parameterStart, widths.parameterDefinition, `method ${i} parameter start`);
+        const parameterCount = buf.readUInt16LE(base + methodLayout.parameterCount);
+        checkOptionalRange(parameterStart, parameterCount, sections.parameters.count, `method ${i} parameters`);
+        const generic = readVar(buf, base + methodLayout.genericContainer, widths.genericContainer, `method ${i} generic container`);
+        if (!generic.isNull && generic.value >= sections.generic_containers.count) {
+          fail(`method ${i} generic container index ${generic.value} exceeds declared generic_containers count ${sections.generic_containers.count}`);
+        }
+        addNameSample(methodNamesSample, seenMethodNames, nameText);
+        methodRecordsParsed += 1;
+      }
+    }
+    if (fieldSec.count > 0) {
+      const buf = readExact(fd, fieldSec.offset, fieldSec.size);
+      for (let i = 0; i < fieldSec.count; i += 1) {
+        const base = i * fieldLayout.recordSize;
+        const nameText = stringAt(buf.readInt32LE(base + fieldLayout.name), `field ${i} name`);
+        const typeIdx = readVar(buf, base + fieldLayout.type, widths.type, `field ${i} type`);
+        if (typeIdx.isNull) {
+          fail(`field ${i} type index is null`);
+        }
+        addNameSample(fieldNamesSample, seenFieldNames, nameText);
+        fieldRecordsParsed += 1;
       }
     }
   }
@@ -622,13 +936,36 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
     string_literal_total_bytes: literalTotalBytes,
     string_literal_data_bytes: slDataSec.size,
     image_count: imgSec.count,
-    image_type_count_total: null,
+    image_type_count_total: imageTypeCountTotal,
     image_record_size: imageRecordSize,
     image_names_sample: imageNamesSample,
     identifier_sample: identifierSample,
     string_literal_sample: literalSample,
     string_literal_sample_redacted: literalSampleRedacted,
     string_literal_sample_truncated: literalSampleTruncated,
+    type_definition_records_parsed: typeRecordsParsed,
+    method_records_parsed: methodRecordsParsed,
+    field_records_parsed: fieldRecordsParsed,
+    type_definition_record_size: typeLayout ? typeLayout.recordSize : null,
+    method_record_size: methodLayout ? methodLayout.recordSize : null,
+    field_record_size: fieldLayout ? fieldLayout.recordSize : null,
+    variable_index_widths: anyDefinition ? {
+      type: widths.type,
+      type_definition: widths.typeDefinition,
+      generic_container: widths.genericContainer,
+      parameter_definition: widths.parameterDefinition,
+      interface_offset: widths.interfaceOffset,
+      event: widths.event,
+      property: widths.property,
+      nested_type: widths.nestedType,
+      method_definition: widths.methodDefinition,
+      generic_parameter: widths.genericParameter,
+      field: widths.field,
+      default_value_data: widths.defaultValueData
+    } : null,
+    type_names_sample: typeNamesSample,
+    method_names_sample: methodNamesSample,
+    field_names_sample: fieldNamesSample,
     sections: sectionSummary,
     declared_section_counts: declaredSectionCounts,
     type_definition_count: declaredSectionCounts.type_definitions,
@@ -1061,6 +1398,16 @@ function emptyMetadataRecord(label) {
     string_literal_sample: [],
     string_literal_sample_redacted: 0,
     string_literal_sample_truncated: 0,
+    type_definition_records_parsed: null,
+    method_records_parsed: null,
+    field_records_parsed: null,
+    type_definition_record_size: null,
+    method_record_size: null,
+    field_record_size: null,
+    variable_index_widths: null,
+    type_names_sample: [],
+    method_names_sample: [],
+    field_names_sample: [],
     sections: null,
     declared_section_counts: null,
     type_definition_count: null,
@@ -1177,11 +1524,11 @@ async function scanMetadata(candidate, limits) {
     record.string_literal_sample.length > 0 ? record.string_literal_sample.join(" | ") : "(none)";
 
   const partialNote = record.partial_version
-    ? ` Version 108 is observed partially: ${V108_SECTION_NAMES.length} header sections, bounded string table, string-literal offset/data sample and image names were checked; type/method/field/attribute tables and native code were not decoded.`
+    ? ` Version 108 is observed partially: ${V108_SECTION_NAMES.length} header sections, bounded string table, string-literal offset/data sample, image definitions and bounded type/method/field definition records were checked; attribute/generic-parameter/parameter/default-value tables and native code were not decoded.`
     : "";
   if (record.partial_version) {
     notes.push(
-      `metadata ${candidate.label}: partial version 108 observation (header/section table, bounded string table, string-literal sample and image names only; other tables not decoded; complete=false)`
+      `metadata ${candidate.label}: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field records; other tables not decoded; complete=false)`
     );
   }
 
@@ -1213,10 +1560,10 @@ async function scanMetadata(candidate, limits) {
         `${record.string_count} string(s) (${record.string_table_bytes} bytes), ` +
         `${record.string_literal_count} string literal(s) (${record.string_literal_total_bytes} bytes, ` +
         `${record.string_literal_data_bytes} data bytes), ${record.image_count} image(s) ` +
-        `(${record.image_type_count_total === null ? "type counts not decoded" : `${record.image_type_count_total} declared type(s)`}). ` +
+        `(${record.image_type_count_total} declared type(s)). ` +
         `Image name sample (sanitized): ${imageSample}. Identifier sample (sanitized): ${identifierSample}. ` +
         (record.partial_version
-          ? `Declared section counts (header metadata, not decoded records): ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Only the version-108 header/section table, bounded string table, string-literal offset table/data sample and image names were parsed; other tables were bounds-checked only.`
+          ? `Version-108 bounded records parsed: ${record.type_definition_records_parsed} type definition(s) (record size ${record.type_definition_record_size}), ${record.method_records_parsed} method(s) (record size ${record.method_record_size}), ${record.field_records_parsed} field(s) (record size ${record.field_record_size}); type name sample (sanitized): ${record.type_names_sample.length > 0 ? record.type_names_sample.join(", ") : "(none)"}; method name sample (sanitized): ${record.method_names_sample.length > 0 ? record.method_names_sample.join(", ") : "(none)"}; field name sample (sanitized): ${record.field_names_sample.length > 0 ? record.field_names_sample.join(", ") : "(none)"}. Header-declared counts: ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Other tables were bounds-checked only.`
           : `Only header, string, string-literal and image tables were parsed; other definition tables were bounds-checked only.`),
       "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
     )
@@ -1755,6 +2102,10 @@ function parseCliArgs(argv) {
     "--max-string-literal-data-bytes": ["maxStringLiteralDataBytes", false],
     "--max-string-literals": ["maxStringLiterals", false],
     "--max-images": ["maxImages", false],
+    "--max-type-definitions": ["maxTypeDefinitions", false],
+    "--max-methods": ["maxMethods", false],
+    "--max-fields": ["maxFields", false],
+    "--max-definition-section-bytes": ["maxDefinitionSectionBytes", false],
     "--max-reported-paths": ["maxReportedPaths", false],
     "--max-identifier-samples": ["maxIdentifierSamples", false],
     "--max-literal-samples": ["maxLiteralSamples", false]

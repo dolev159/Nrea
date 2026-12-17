@@ -1,75 +1,61 @@
-# Release workflow signing: owner action and integration plan
+# Release workflow signing: owner action and integration status
 
-Date: 2026-12-17 (UTC). Status: **not wired into `.github/workflows/release.yml`; owner key and
-protected environment required.** This document records the exact remaining step so the signed
-release metadata primitive and the optional installer gate can be connected without committing any
-secret.
+Date: 2026-12-17 (UTC). Status: **wired into `.github/workflows/release.yml` behind an
+owner-key-gated protected environment; no publisher key or environment secrets exist in the
+repository, so published releases remain unsigned until the owner configures them.**
 
 ## Current state
 
 - `scripts/release_metadata.py` creates and verifies offline Ed25519-signed
   `nrea-release-metadata-v1` JSON (`sign`, `verify`, `keygen`; tests in
-  `scripts/test_release_metadata.py`).
+  `scripts/test_release_metadata.py`, including local `nrea-revocation-list-v1` revocation checks).
 - `scripts/install_signed.py --metadata <file>` verifies that metadata with `--publisher-key`
-  before activation; wrong tag, expiry, tampering and key mismatch fail closed.
-- `.github/workflows/release.yml` still builds and uploads binaries plus same-workflow `.sha256`
-  files only. It does not publish signed release metadata, has no protected release environment
-  approval, and uses `gh release upload --clobber`.
+  before activation; wrong tag, expiry, revocation, tampering and key mismatch fail closed.
+- `scripts/prepare_release_assets.py` collects exactly the six allowlisted release assets from
+  downloaded artifacts, rejects missing/extra/duplicate/link entries, verifies each binary against
+  its `.sha256` sidecar and copies only the verified set into a fresh directory.
+- `scripts/release_workflow_sign.py` reads `NREA_RELEASE_METADATA_KEY_PEM` and
+  `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
+  verifies the metadata against the pinned public key and writes it outside the assets directory.
+  With no signing key it skips signing and leaves the release explicitly unsigned; a signing key
+  without a public verification key fails closed.
+- `.github/workflows/release.yml` now builds with `cargo build --release --locked` (including the
+  macOS x86_64 cross-build), runs `publish` in the `release-signing` environment, uploads an
+  explicit asset allowlist plus `nrea-release-metadata.json` only when signing produced it, and
+  no longer uses `--clobber` or `find dist ... cp` wildcard collection.
+- `scripts/test_release_workflow.py` (19 tests) covers asset allowlisting/checksum checks, the
+  signing helper's skip/fail-closed/sign/verify paths and static workflow policy. CI runs it in
+  `schemas-and-secrets` with the other signed-release tests.
 - No publisher private key exists in the repository, and no key may ever be committed. Published
-  releases must not be described as signed until the owner completes this action.
+  releases must not be described as signed until the owner completes the steps below.
 
 ## Owner steps (one-time, outside the repository)
 
 1. Generate an Ed25519 release metadata keypair **offline** (for example with
    `python scripts/release_metadata.py keygen --out-dir <private-dir>` on a trusted machine).
-2. Store the private key as a GitHub Actions secret in a protected environment (for example
-   `release-signing` with required reviewers) named `NREA_RELEASE_METADATA_KEY_PEM`; keep the
-   public key in the repository only if it is intended as a trust anchor (public keys are not
-   secrets, but publishing one is an owner decision).
-3. Add tag/environment protection so only the audited release commit can run the publish job.
+2. Create a protected GitHub environment named `release-signing` with required reviewers and
+   deployment branch/tag restrictions. Store the private key PEM as environment secret
+   `NREA_RELEASE_METADATA_KEY_PEM` and the public key PEM as environment secret
+   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM`. Publishing the public key as a repository trust anchor
+   is a separate owner decision; verifiers still need it supplied out-of-band.
+3. Add tag protection/immutable release policy so only the audited release commit can run the
+   publish job.
 4. Approve the first signed release explicitly; do not rewrite or force-push tags.
 
-## Workflow integration sketch (not yet applied)
+## Verification performed locally
 
-The signing step must run in the publish job **after** downloading/building the exact release
-assets, produce `nrea-release-metadata.json`, verify it locally with the public key, and upload it
-with the assets. Sketch only — review and test in a non-publishing workflow run before enabling:
-
-```yaml
-# In the protected publish job, after release assets are present in ./dist:
-- name: Sign release metadata (optional; requires protected environment secret)
-  env:
-    NREA_RELEASE_METADATA_KEY_PEM: ${{ secrets.NREA_RELEASE_METADATA_KEY_PEM }}
-  run: |
-    set -euo pipefail
-    if [ -z "${NREA_RELEASE_METADATA_KEY_PEM:-}" ]; then
-      echo "No release metadata signing key configured; skipping signed metadata (release remains unsigned)."
-      exit 0
-    fi
-    # Write the key only to a private temporary file, never to the repository or logs.
-    umask 077
-    key_file="$(mktemp)"
-    trap 'rm -f "$key_file"' EXIT
-    printf '%s' "$NREA_RELEASE_METADATA_KEY_PEM" > "$key_file"
-    python scripts/release_metadata.py sign \
-      --assets-dir ./dist --tag "$TAG" --key "$key_file" \
-      --issued-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-      --out ./nrea-release-metadata.json
-    # Verify against the public key before upload; pin the public key outside the artifact.
-    python scripts/release_metadata.py verify \
-      --metadata ./nrea-release-metadata.json --assets-dir ./dist \
-      --public-key ./release-metadata-public.pem --min-tag "$MINIMUM_TAG" --json
-```
-
-Before enabling: remove `--clobber` from the upload command, upload an explicit allowlisted asset
-set including `nrea-release-metadata.json`, add `cargo build --locked` to the release build, and
-add a release-workflow check that the tag commit matches the audited commit. These changes require
-owner review because they affect official release publication.
+- `python scripts/test_release_workflow.py` passes (19 tests, 1 symlink test skipped on Windows).
+- `python scripts/test_release_metadata.py` passes (21 tests).
+- `python scripts/test_signed_desktop.py` passes (35 tests, 15 skipped on this host).
+- Workflow YAML parses and keeps pinned action SHAs, `persist-credentials: false`, least-privilege
+  permissions and the green-CI `preflight` gate.
 
 ## Honest limits
 
-Even after wiring: signing proves possession of the private key, not that the build environment was
-uncompromised; there is no transparency log, revocation list, expiry-enforced update feed or
-freeze protection in the current primitive. `--min-tag` and clock checks are caller-supplied and
-must be persisted/controlled outside the artifact for rollback resistance. No universal protection
-claim is made.
+Even after the owner configures keys: signing proves possession of the private key, not that the
+build environment was uncompromised; there is no transparency log, network revocation service,
+expiry-enforced update feed or freeze protection in the current primitive. The local revocation
+list and `--min-tag` are caller-supplied and must be persisted/controlled outside the artifact for
+rollback resistance. `verify-release.sh`, `verify-release.ps1` and default installers still do not
+consume signed metadata, and there is no OS code signing/notarization or GitHub artifact
+attestation/SLSA provenance. No universal protection claim is made.

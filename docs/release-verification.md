@@ -17,6 +17,10 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`
    - `nrea-macos-x86_64` and `nrea-macos-x86_64.sha256`
+
+   An optional `nrea-release-metadata.json` asset (produced only when the owner configures release
+   signing secrets) is ignored with a warning by these checksum-only scripts; they do not verify
+   signed metadata.
 3. **Downloaded bytes** - downloads each expected asset and checks that the downloaded binary size matches the release metadata size.
 4. **Checksum format** - each `.sha256` file must contain exactly one non-empty line in the format produced by `.github/workflows/release.yml`:
 
@@ -200,6 +204,6 @@ Smoke details measured for v0.9.0:
 
 ## Related files
 
-- Release workflow and green-CI preflight job: [`.github/workflows/release.yml`](../.github/workflows/release.yml) (`preflight` job requires a successful `ci.yml` run for the tagged commit before building; `build` jobs are read-only, `publish` has `contents: write`).
+- Release workflow and green-CI preflight job: [`.github/workflows/release.yml`](../.github/workflows/release.yml) (`preflight` job requires a successful `ci.yml` run for the tagged commit before building; `build` jobs are read-only with `--locked`; `publish` has `contents: write`, runs in `environment: release-signing`, verifies the explicit asset allowlist with `scripts/prepare_release_assets.py`, optionally signs metadata with `scripts/release_workflow_sign.py` when owner secrets exist, and uploads without `--clobber`).
 - Installer with SHA-256 verification: [`scripts/install.ps1`](../scripts/install.ps1) and [`scripts/install.sh`](../scripts/install.sh).
 - Verification scripts: [`scripts/verify-release.ps1`](../scripts/verify-release.ps1) and [`scripts/verify-release.sh`](../scripts/verify-release.sh).

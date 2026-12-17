@@ -12,12 +12,20 @@ signed today.
 - **Optional gate in the signed offline installer only.** `scripts/install_signed.py --metadata <file>`
   now verifies this metadata (with `--publisher-key`, optional `--metadata-now` and optional
   `--revocation-list <nrea-revocation-list-v1.json>`) before activation; tests cover
-  valid/tampered/expired/wrong-tag metadata and revoked key IDs/tags. `.github/workflows/release.yml`,
-  `verify-release.sh`, `verify-release.ps1` and the default installers do not consume this
-  metadata yet. Published releases must not be described as signed with it.
+  valid/tampered/expired/wrong-tag metadata and revoked key IDs/tags. `verify-release.sh`,
+  `verify-release.ps1` and the default installers do not consume this metadata yet.
+- **Optional owner-key-gated release-workflow step wired.** `.github/workflows/release.yml`
+  collects and verifies the six allowlisted assets with `scripts/prepare_release_assets.py`,
+  then runs `scripts/release_workflow_sign.py` in the `release-signing` environment. The step
+  reads `NREA_RELEASE_METADATA_KEY_PEM` and `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from
+  environment secrets; if the signing key is absent it prints a skip notice and the release
+  remains unsigned, and if signing is configured but verification fails it fails closed before
+  upload. When metadata is produced, it is uploaded as `nrea-release-metadata.json` alongside the
+  explicit asset allowlist with no `--clobber`. Tests: `scripts/test_release_workflow.py`.
 - **No owner key is provisioned or committed.** `keygen` exists only to create synthetic test
-  keys. Real key generation, custody, protected-environment signing and publication of the
-  metadata/signature remain an owner action.
+  keys. Real key generation, custody, protected-environment secrets/approval and publishing a
+  signed release remain an owner action; until then published releases must not be described as
+  signed.
 - No network access and no execution of assets: `sign` hashes regular files, `verify` hashes
   regular files and checks signatures. Nothing is downloaded, run, installed or released.
 - The schema is validated by the tests when the optional `jsonschema` package is available.

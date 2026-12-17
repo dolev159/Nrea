@@ -37,8 +37,8 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Experimental post-quantum manifest signing](post-quantum-signing.md) ? optional ML-DSA-65 signature over canonical manifest bytes (Node >= 24 stdlib only; separate from Rust Ed25519 verification).
 - [MCP server (local stdio)](mcp-server.md) ? experimental read-only MCP tools (`nrea_scan`, `nrea_verify`, `nrea_plan`, `nrea_doctor`) with root-confined paths, no shell and bounded output.
 - [MCP integration examples](mcp-integration-examples.md) ? client configs and smoke tests for the read-only MCP server.
-- [Signed release metadata](release-metadata.md) ? offline `nrea-release-metadata-v1` primitive (experimental, not wired into the release workflow yet).
-- [Release workflow signing plan](release-workflow-signing.md) ? owner key/environment steps and integration sketch (not wired into the release workflow yet).
+- [Signed release metadata](release-metadata.md) ? offline `nrea-release-metadata-v1` primitive with an optional owner-key-gated release-workflow signing step (releases remain unsigned until owner secrets exist).
+- [Release workflow signing](release-workflow-signing.md) ? wired optional signing/allowlist verification and remaining owner key/environment steps.
   private archiving, signed manifests, and AES-256-GCM encryption at rest.
 - [Application-side manifest verifier SDK](sdk-verifiers.md) — JavaScript, .NET, Java, and Python
   verifiers sharing the canonical manifest format.

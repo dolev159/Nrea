@@ -362,16 +362,26 @@ try {
         }
     }
     if ($metadataPartial) {
-        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample and image names; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images); type/method/field tables were not decoded"
+        if ($dirMeta.metadata_version -eq 108) {
+            if ($dirMeta.type_definition_records_parsed -ne $dirMeta.type_definition_count -or
+                $dirMeta.method_records_parsed -ne $dirMeta.method_count -or
+                $dirMeta.field_records_parsed -ne $dirMeta.field_count) {
+                throw "real v108 bounded definition counts do not match declared counts: types=$($dirMeta.type_definition_records_parsed)/$($dirMeta.type_definition_count) methods=$($dirMeta.method_records_parsed)/$($dirMeta.method_count) fields=$($dirMeta.field_records_parsed)/$($dirMeta.field_count)"
+            }
+            if (-not $dirMeta.type_definition_record_size -or -not $dirMeta.method_record_size -or -not $dirMeta.field_record_size) {
+                throw "real v108 definition record sizes were not reported"
+            }
+        }
+        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample, image definitions and bounded type/method/field records; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images, $($dirMeta.type_definition_records_parsed) types, $($dirMeta.method_records_parsed) methods, $($dirMeta.field_records_parsed) fields; other tables were not decoded)"
     } elseif (-not $metadataAudited) {
         Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) could not be audited; fail-closed NREA-IL2CPP-004, no metadata counts/samples parsed"
     }
     $summaryStatus = if ($metadataAudited) { "real-build-validated" } elseif ($metadataPartial) { "real-build-validated-metadata-partial-v$($dirMeta.metadata_version)" } else { "real-build-validated-metadata-fail-closed" }
-    $summaryAuditResult = if ($metadataAudited) { "audited" } elseif ($metadataPartial) { "partial-v$($dirMeta.metadata_version)-header-strings-literals-image-names" } else { "fail-closed-" + (@($dirMeta.limited_reasons) -join "-") }
+    $summaryAuditResult = if ($metadataAudited) { "audited" } elseif ($metadataPartial) { "partial-v$($dirMeta.metadata_version)-header-strings-literals-images-type-method-field-records" } else { "fail-closed-" + (@($dirMeta.limited_reasons) -join "-") }
     $summaryNote = if ($metadataAudited) {
         "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy; adapter parsed bounded metadata/layout only (no disassembly, decompilation, decryption, rewriting or runtime execution of the player)."
     } elseif ($metadataPartial) {
-        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version); the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample and image names only. Type, method, field, attribute and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
+        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version); the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample, image definitions and bounded type/method/field definition records. Attribute, generic-parameter, parameter, default-value and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
     } else {
         "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version), which could not be audited, so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
     }
@@ -441,6 +451,16 @@ try {
             event_count = $dirMeta.event_count
             assembly_count = $dirMeta.assembly_count
             generic_parameter_count = $dirMeta.generic_parameter_count
+            type_definition_records_parsed = $dirMeta.type_definition_records_parsed
+            method_records_parsed = $dirMeta.method_records_parsed
+            field_records_parsed = $dirMeta.field_records_parsed
+            type_definition_record_size = $dirMeta.type_definition_record_size
+            method_record_size = $dirMeta.method_record_size
+            field_record_size = $dirMeta.field_record_size
+            variable_index_widths = $dirMeta.variable_index_widths
+            type_names_sample = @($dirMeta.type_names_sample)
+            method_names_sample = @($dirMeta.method_names_sample)
+            field_names_sample = @($dirMeta.field_names_sample)
         }
         adapter_real_build_scan = [ordered]@{
             tool = $dirReport.tool.name
