@@ -1,0 +1,13 @@
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -98,3 +98,10 @@
+         run: python -m pip install jsonschema
+       - name: Validate committed raw reports against schemas
+         run: python scripts/validate-schemas.py
++      - name: Signed download and offline Linux installer tests
++        run: |
++          python -m venv "$RUNNER_TEMP/signed-tests"
++          source "$RUNNER_TEMP/signed-tests/bin/activate"
++          python -m pip install --require-hashes --only-binary=:all: -r scripts/signed-linux-requirements.txt
++          python scripts/test_install_signed.py
++          python scripts/test_verify_release.py

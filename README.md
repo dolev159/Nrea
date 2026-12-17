@@ -309,6 +309,8 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 **Verify downloads before execution (development checkout):** `bash scripts/verify-release.sh --skip-smoke` checks all expected release files without running them. For Linux, [pin an independently trusted digest](docs/release-verification.md#linux--macos--wsl-bash) before allowing smoke checks. Same-release checksums alone do not establish publisher identity. With an independently provisioned key, signature and minimum version, [verify the complete binary set](docs/release-verification.md#publisher-signature-and-rollback-floor) before smoke tests. This opt-in check does not mean published releases are signed.
 
+**Linux x86-64 development checkout:** [Install a signed local set](docs/installation.md#offline-signed-install-on-linux) without executing it. A private version record blocks downgrades and same-version replacements while intact.
+
 ### Protection profiles and commands
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
