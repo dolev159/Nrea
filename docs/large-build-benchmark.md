@@ -148,6 +148,24 @@ probe runs on the last timed staged copy (`protected-run3`).
 - `cleanup.temp_workspace_removed: true`; the temporary workspace under the system temp
   directory was removed and verified absent.
 
+### 128 MiB scale run (MEASURED, clean commit `8a833c1`)
+
+A second recorded run uses the same script and deterministic layout with `-TotalMB 128 -Seed 1337 -Runs 3`
+and a separate evidence directory: `benchmarks/raw/large-build-128mb/`. The tree is **1,737 files,
+134,217,728 bytes (128.000 MiB)**, generated in 3,953.901 ms; it produced 166 findings (130 high,
+34 medium, 2 low), `protect` copied 1,572 files / 111,735,893 bytes, removed 4, archived 161, and
+`verify` verified 1,572/1,572 files with 0 missing/modified/unexpected.
+
+| Operation | Runs | Raw ms | Min ms | Median ms | Max ms | Mean ms | Peak working set (KiB) |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| `nrea scan` (baseline tree) | 3 | 3970.754, 4403.520, 4470.586 | 3970.754 | **4403.520** | 4470.586 | 4281.620 | 13,900 |
+| `nrea protect` (staged copy) | 3 | 7927.728, 9484.498, 9165.697 | 7927.728 | **9165.697** | 9484.498 | 8859.308 | 16,180 |
+| `nrea verify` (staged copy) | 3 | 204.889, 195.837, 242.596 | 195.837 | **204.889** | 242.596 | 214.441 | 9,380 |
+
+All 8 evidence files passed path hygiene, the temporary workspace was removed, and the run is
+recorded as `main` @ `8a833c1` in `benchmarks/raw/large-build-128mb/summary.json`. Single-machine,
+synthetic, 3-run medians remain noisy and indicative; 256 MiB through 10 GiB are NOT MEASURED.
+
 ## 3. Raw evidence
 
 Under `benchmarks/raw/large-build-benchmark/`:

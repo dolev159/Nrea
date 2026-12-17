@@ -1,0 +1,249 @@
+{
+    "schema_version":  "1.0",
+    "benchmark":  "large-build-benchmark",
+    "generated_utc":  "2026-12-17T16:59:57Z",
+    "measurement_label":  "MEASURED",
+    "parameters":  {
+                       "total_mb":  128,
+                       "seed":  1337,
+                       "runs":  3,
+                       "profile":  "standard",
+                       "probe_timeout_secs":  600
+                   },
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.19045.0",
+                        "powershell":  "5.1.19041.6456",
+                        "processor_count":  12,
+                        "processor_identifier":  "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+                        "total_memory_mb":  32472,
+                        "nrea_version":  "nrea 0.9.0",
+                        "git_branch":  "main",
+                        "git_commit":  "8a833c1"
+                    },
+    "synthetic_tree":  {
+                           "description":  "Deterministic synthetic release tree generated in a temporary directory; not a real application and contains no executable code.",
+                           "total_files":  1737,
+                           "total_bytes":  134217728,
+                           "total_mb":  128,
+                           "generation_ms":  3953.901,
+                           "categories":  [
+                                              {
+                                                  "name":  "binary_runtime",
+                                                  "file_count":  128,
+                                                  "bytes":  72477573,
+                                                  "examples":  [
+                                                                   "bin/runtime/native-0000.bin",
+                                                                   "dist/wasm/module-0001.wasm",
+                                                                   "assets/packs/pack-0002.pak",
+                                                                   "assets/levels/level-0003.asset",
+                                                                   "bin/runtime/native-0004.bin"
+                                                               ]
+                                              },
+                                              {
+                                                  "name":  "text_runtime",
+                                                  "file_count":  1440,
+                                                  "bytes":  36238786,
+                                                  "examples":  [
+                                                                   "dist/assets/chunks/g00/chunk-0000.js",
+                                                                   "dist/assets/chunks/g00/chunk-0001.js",
+                                                                   "dist/assets/chunks/g00/chunk-0002.js",
+                                                                   "dist/assets/chunks/g00/chunk-0003.js",
+                                                                   "dist/assets/chunks/g00/chunk-0004.js"
+                                                               ]
+                                              },
+                                              {
+                                                  "name":  "source_maps",
+                                                  "file_count":  128,
+                                                  "bytes":  10737418,
+                                                  "examples":  [
+                                                                   "dist/assets/chunks/g00/chunk-0000.js.map",
+                                                                   "dist/assets/chunks/g00/chunk-0001.js.map",
+                                                                   "dist/assets/chunks/g00/chunk-0002.js.map",
+                                                                   "dist/assets/chunks/g00/chunk-0003.js.map",
+                                                                   "dist/assets/chunks/g00/chunk-0004.js.map"
+                                                               ]
+                                              },
+                                              {
+                                                  "name":  "pdb_placeholders",
+                                                  "file_count":  32,
+                                                  "bytes":  10737418,
+                                                  "examples":  [
+                                                                   "debug/symbols/symbols-0000.pdb",
+                                                                   "debug/symbols/symbols-0001.pdb",
+                                                                   "debug/symbols/symbols-0002.pdb",
+                                                                   "debug/symbols/symbols-0003.pdb",
+                                                                   "debug/symbols/symbols-0004.pdb"
+                                                               ]
+                                              },
+                                              {
+                                                  "name":  "misc",
+                                                  "file_count":  9,
+                                                  "bytes":  4026533,
+                                                  "examples":  [
+                                                                   "README.txt",
+                                                                   "public/index.html",
+                                                                   "src/main.ts",
+                                                                   "config/settings.Development.json",
+                                                                   "docs/design-notes.md"
+                                                               ]
+                                              }
+                                          ]
+                       },
+    "results":  {
+                    "scan":  {
+                                 "measurement":  "MEASURED",
+                                 "wall_clock_ms":  {
+                                                       "runs":  3,
+                                                       "raw_ms":  [
+                                                                      3970.754,
+                                                                      4403.52,
+                                                                      4470.586
+                                                                  ],
+                                                       "min_ms":  3970.754,
+                                                       "median_ms":  4403.52,
+                                                       "max_ms":  4470.586,
+                                                       "mean_ms":  4281.62
+                                                   },
+                                 "exit_codes":  [
+                                                    1,
+                                                    1,
+                                                    1
+                                                ],
+                                 "files_scanned":  1737,
+                                 "total_bytes":  134217728,
+                                 "findings":  {
+                                                  "critical":  0,
+                                                  "high":  130,
+                                                  "medium":  34,
+                                                  "low":  2,
+                                                  "info":  0,
+                                                  "total":  166
+                                              },
+                                 "completeness_complete":  true
+                             },
+                    "protect":  {
+                                    "measurement":  "MEASURED",
+                                    "wall_clock_ms":  {
+                                                          "runs":  3,
+                                                          "raw_ms":  [
+                                                                         7927.728,
+                                                                         9484.498,
+                                                                         9165.697
+                                                                     ],
+                                                          "min_ms":  7927.728,
+                                                          "median_ms":  9165.697,
+                                                          "max_ms":  9484.498,
+                                                          "mean_ms":  8859.308
+                                                      },
+                                    "exit_codes":  [
+                                                       0,
+                                                       0,
+                                                       0
+                                                   ],
+                                    "files_copied":  1572,
+                                    "files_removed":  4,
+                                    "files_archived":  161,
+                                    "bytes_copied":  111735893,
+                                    "before_findings":  {
+                                                            "critical":  0,
+                                                            "high":  130,
+                                                            "medium":  34,
+                                                            "low":  2,
+                                                            "info":  0,
+                                                            "total":  166
+                                                        },
+                                    "after_findings":  {
+                                                           "critical":  0,
+                                                           "high":  0,
+                                                           "medium":  0,
+                                                           "low":  0,
+                                                           "info":  0,
+                                                           "total":  0
+                                                       },
+                                    "manifest_written":  true
+                                },
+                    "verify":  {
+                                   "measurement":  "MEASURED",
+                                   "wall_clock_ms":  {
+                                                         "runs":  3,
+                                                         "raw_ms":  [
+                                                                        204.889,
+                                                                        195.837,
+                                                                        242.596
+                                                                    ],
+                                                         "min_ms":  195.837,
+                                                         "median_ms":  204.889,
+                                                         "max_ms":  242.596,
+                                                         "mean_ms":  214.441
+                                                     },
+                                   "exit_codes":  [
+                                                      0,
+                                                      0,
+                                                      0
+                                                  ],
+                                   "ok":  true,
+                                   "files_expected":  1572,
+                                   "files_verified":  1572,
+                                   "files_missing":  0,
+                                   "files_modified":  0,
+                                   "files_unexpected":  0
+                               }
+                },
+    "memory_probe":  {
+                         "method":  "nrea benchmark --command with sysinfo working-set sampling every 5 ms; one child run per operation. The benchmark aggregate-hash pass happens before the child run and is not part of child_wall_ms or memory_peak_kb.",
+                         "scan":  {
+                                      "benchmark_exit_code":  0,
+                                      "command_label":  "nrea.exe scan release --fail-on critical --json mem-scan.json",
+                                      "child_wall_ms":  5399,
+                                      "memory_peak_kb":  13900,
+                                      "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                      "functional_passed":  1,
+                                      "functional_failed":  0
+                                  },
+                         "protect":  {
+                                         "benchmark_exit_code":  0,
+                                         "command_label":  "nrea.exe protect release --output mem-protected --json mem-protect.json",
+                                         "child_wall_ms":  11058,
+                                         "memory_peak_kb":  16180,
+                                         "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                         "functional_passed":  1,
+                                         "functional_failed":  0
+                                     },
+                         "verify":  {
+                                        "benchmark_exit_code":  0,
+                                        "command_label":  "nrea.exe verify protected-run3 --json mem-verify.json",
+                                        "child_wall_ms":  316,
+                                        "memory_peak_kb":  9380,
+                                        "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
+                                        "functional_passed":  1,
+                                        "functional_failed":  0
+                                    }
+                     },
+    "path_hygiene":  {
+                         "checked_files":  [
+                                               "scan-baseline.json",
+                                               "protect.json",
+                                               "verify.json",
+                                               "benchmark-scan.json",
+                                               "benchmark-protect.json",
+                                               "benchmark-verify.json",
+                                               "summary.json",
+                                               "summary.txt"
+                                           ],
+                         "passed":  true,
+                         "notes":  [
+                                       "Evidence files are scrubbed of repo/user/temp/work paths and asserted free of drive-letter absolute paths and the temp workspace name before parsing."
+                                   ]
+                     },
+    "cleanup":  {
+                    "temp_workspace_removed":  true,
+                    "keep_temp_requested":  false
+                },
+    "caveats":  [
+                    "Single machine, single local filesystem; wall-clock numbers are noisy and include process startup and PowerShell invocation overhead.",
+                    "Synthetic data only: generated placeholders, not a real application; no functional execution of the artifact is measured.",
+                    "Peak memory is sampled by nrea benchmark/sysinfo at a 5 ms interval on a separate child run; short spikes may be missed and it is a sampled peak, not an exact high-water mark.",
+                    "Runs per operation are small (default 3); treat medians as indicative, not statistically rigorous.",
+                    "The scan/protect timings include NREA policy scanning, hashing, copying, manifest writing, and after-protect scanning; results depend on filesystem cache and disk speed."
+                ]
+}

@@ -22,6 +22,8 @@
 #   -Seed 1337         deterministic layout/content seed (default 1337)
 #   -Runs 3            timed runs per operation (default 3)
 #   -NreaPath <path>   explicit nrea binary (default target/release/nrea.exe)
+#   -OutDir <relative> evidence directory relative to repo root
+#                      (default benchmarks/raw/large-build-benchmark)
 #   -KeepTemp          keep the temporary workspace for inspection (default off)
 param(
     [ValidateRange(4, 512)]
@@ -32,6 +34,7 @@ param(
     [ValidateRange(1, 3600)]
     [int]$ProbeTimeoutSecs = 600,
     [string]$NreaPath = '',
+    [string]$OutDir = 'benchmarks\raw\large-build-benchmark',
     [switch]$KeepTemp
 )
 
@@ -39,7 +42,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$raw = Join-Path $root 'benchmarks\raw\large-build-benchmark'
+if ([System.IO.Path]::IsPathRooted($OutDir)) { throw 'OutDir must be relative to the repository root.' }
+$raw = Join-Path $root $OutDir
 New-Item -ItemType Directory -Force -Path $raw | Out-Null
 
 if ($NreaPath) {
@@ -783,6 +787,6 @@ foreach ($name in $evidenceNames) {
 Scrub-AndAssert -Path (Join-Path $raw 'summary.json') -WorkPath $work -WorkName $workName -IsJson $true
 Scrub-AndAssert -Path (Join-Path $raw 'summary.txt') -WorkPath $work -WorkName $workName -IsJson $false
 
-Write-Host "== done. Evidence in benchmarks/raw/large-build-benchmark/ =="
+Write-Host "== done. Evidence in $OutDir =="
 Write-Host ("scan median {0} ms; protect median {1} ms; verify median {2} ms" -f $r.scan.wall_clock_ms.median_ms, $r.protect.wall_clock_ms.median_ms, $r.verify.wall_clock_ms.median_ms)
 Write-Host ("memory_peak_kb: scan={0}, protect={1}, verify={2}" -f $m.scan.memory_peak_kb, $m.protect.memory_peak_kb, $m.verify.memory_peak_kb)
