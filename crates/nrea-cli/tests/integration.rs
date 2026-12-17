@@ -976,6 +976,86 @@ fn compare_benchmark_ai_sbom_doctor_init_report() {
     assert!(html.contains("NOT MEASURED"));
 }
 #[test]
+fn benchmark_timeout_secs_accepts_valid_values() {
+    let t = TempDir::new("benchtimeoutvalid");
+    let rel = t.path.join("release");
+    make_fixture(&rel);
+    let cmd = format!("\"{}\" --version", nrea_bin().display());
+    for timeout in ["1", "3600"] {
+        let bench_json = t.path.join(format!("bench-{timeout}.json"));
+        let out = run(&[
+            "benchmark",
+            rel.to_str().unwrap(),
+            "--command",
+            &cmd,
+            "--runs",
+            "1",
+            "--timeout-secs",
+            timeout,
+            "--json",
+            bench_json.to_str().unwrap(),
+        ]);
+        assert_eq!(
+            out.status.code(),
+            Some(0),
+            "timeout {timeout} should be accepted; stderr: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let br = load_json(&bench_json);
+        assert_eq!(br["functional"]["passed"], 1);
+        assert_eq!(br["functional"]["measurement"], "MEASURED");
+    }
+}
+
+#[test]
+fn benchmark_timeout_secs_rejects_invalid_values_before_running_command() {
+    let t = TempDir::new("benchtimeoutinvalid");
+    let rel = t.path.join("release");
+    make_fixture(&rel);
+    for (idx, timeout) in ["0", "3601", "abc"].iter().enumerate() {
+        let marker_dir = t.path.join(format!("marker-{idx}"));
+        let bench_json = t.path.join(format!("bench-{idx}.json"));
+        let cmd = format!(
+            "\"{}\" init --dir \"{}\" --profile standard",
+            nrea_bin().display(),
+            marker_dir.display()
+        );
+        let out = run(&[
+            "benchmark",
+            rel.to_str().unwrap(),
+            "--command",
+            &cmd,
+            "--runs",
+            "1",
+            "--timeout-secs",
+            timeout,
+            "--json",
+            bench_json.to_str().unwrap(),
+        ]);
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(
+            out.status.code(),
+            Some(2),
+            "timeout {timeout} must be rejected by clap; stderr: {stderr}"
+        );
+        assert!(
+            stderr.contains("invalid value")
+                && stderr.contains("--timeout-secs")
+                && stderr.contains("timeout must be"),
+            "expected clap timeout validation error for {timeout}, got: {stderr}"
+        );
+        assert!(
+            !marker_dir.exists(),
+            "command ran despite invalid timeout {timeout}"
+        );
+        assert!(
+            !bench_json.exists(),
+            "benchmark output written despite invalid timeout {timeout}"
+        );
+    }
+}
+
+#[test]
 fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
     let t = TempDir::new("mapdup");
     let rel = t.path.join("release");
