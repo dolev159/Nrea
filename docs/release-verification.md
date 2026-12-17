@@ -6,7 +6,7 @@ Reproducible checks for the binaries published on the public GitHub releases pag
 The scripts share core checks. The Bash changes below are for the **development checkout**, not the published tag:
 
 - `scripts/verify-release.ps1` - Windows PowerShell 5+ (uses `gh` when available, falls back to the GitHub REST API and HTTPS downloads).
-- `scripts/verify-release.sh` - Bash with curl and Python 3 (standard library, including the adjacent `release_checks.py`). `--work-dir` selects an empty parent; only a fresh private subdirectory is cleaned up.
+- `scripts/verify-release.sh` - Bash with curl and Python 3 (standard library for checksum/smoke mode, including the adjacent `release_checks.py`; optional signed-metadata mode additionally requires Python `cryptography`). `--work-dir` selects an empty parent; only a fresh private subdirectory is cleaned up.
 
 Neither script modifies the repository. All downloads and JSON reports go to a temporary work directory that is removed on exit unless `-KeepDownloads` / `--keep-downloads` is passed.
 
@@ -19,8 +19,10 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
    - `nrea-macos-x86_64` and `nrea-macos-x86_64.sha256`
 
    An optional `nrea-release-metadata.json` asset (produced only when the owner configures release
-   signing secrets) is ignored with a warning by these checksum-only scripts; they do not verify
-   signed metadata.
+   signing secrets) is ignored with a warning by the default checksum-only path. The Bash verifier
+   can additionally verify a local signed metadata file with `--metadata`/`--metadata-public-key`
+   (plus optional signed revocation list and persisted freshness floor; see below); the PowerShell
+   verifier does not consume signed metadata yet.
 3. **Downloaded bytes** - downloads each expected asset and checks that the downloaded binary size matches the release metadata size.
 4. **Checksum format** - each `.sha256` file must contain exactly one non-empty line in the format produced by `.github/workflows/release.yml`:
 
@@ -69,6 +71,26 @@ bash scripts/verify-release.sh --skip-smoke
 bash scripts/verify-release.sh --keep-downloads
 bash scripts/verify-release.sh --work-dir /tmp/nrea-release-check
 ```
+
+Optional signed metadata, revocation and freshness-floor checks (Bash verifier; requires Python
+`cryptography` and runs before smoke execution):
+
+```bash
+bash scripts/verify-release.sh --skip-smoke \
+  --metadata ./nrea-release-metadata.json \
+  --metadata-public-key ./release-metadata-public.pem \
+  --metadata-now 2026-12-15T00:00:00Z \
+  --revocation-list ./revocations-v2.json \
+  --revocation-public-key ./revocation-public.pem \
+  --metadata-floor ./metadata-floor.json --update-metadata-floor
+```
+
+`--metadata` requires `--metadata-public-key` and verifies the metadata tag exactly matches the
+downloaded release tag; `--revocation-list` accepts unsigned v1 or signed v2 lists (v2 requires
+`--revocation-public-key` and freshness checks); `--metadata-floor` requires an existing strict
+`nrea-metadata-floor-v1` file and rejects metadata below it, while `--update-metadata-floor`
+advances it only after successful metadata verification. Incomplete option combinations fail
+before any network request.
 
 Use a trusted checkout. Without `--skip-smoke`, a Linux x86_64 host runs the downloaded CLI **after** checking all artifacts. Use `--skip-smoke` unless you trust the release. To require exact Linux bytes, get the expected digest independently from a trusted source for the selected version and platform, then run:
 
@@ -160,7 +182,7 @@ real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** 
 
 ## Offline regression
 
-**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests pass. A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
+**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The suite now contains 16 tests, adding signed metadata/revocation/freshness-floor integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
 
 To replay the negative baseline, copy the test next to the old verifier in a disposable tree with an empty fixture directory. The final command is **expected to fail**:
 
@@ -172,7 +194,7 @@ cp scripts/test_verify_release.py "$old/scripts/"
 python3 "$old/scripts/test_verify_release.py" ReleaseChecks.test_metadata_sizes_and_hashes_gate_the_whole_set
 ```
 
-Live downloads with the new script, macOS, Windows, signing and freshness are **NOT MEASURED** here. The following historical results predate this change.
+Live downloads with the new script, macOS, Windows and real published signed metadata are **NOT MEASURED** here (signed metadata remains owner-key-gated and unpublished). The following historical results predate this change.
 
 ## Current verified release
 
@@ -198,7 +220,7 @@ Smoke details measured for v0.9.0:
 
 - Only the Windows binary is executed on Windows; the bash script executes the Linux binary only on a Linux host (including WSL) and skips it on Git Bash/MINGW. The macOS binary is not executed by these scripts; only its checksum and transport are checked here. Separately, CI `macos-smoke` verifies macOS arm64 full tests + CLI smoke and asserts the x86_64 cross-build architecture (`docs/macos-verification.md`); the published v0.9.0 macOS x86_64 Mach-O architecture was not re-inspected offline and has not been executed on an Intel Mac.
 - Smoke tests run on a minimal synthetic fixture (`fixtures/generic-release`) and check CLI startup, doctor JSON and scan JSON; they are not a full functional test suite.
-- SHA-256 checksums verify integrity and transport of the downloaded bytes; they do **not** prove publisher identity. The `.sha256` files are uploaded to the same GitHub release by the release workflow, so trust relies on GitHub release access control and the workflow run history. There is no GPG or minisign signing of assets yet.
+- SHA-256 checksums verify integrity and transport of the downloaded bytes; they do **not** prove publisher identity. Signed metadata is opt-in in the Bash verifier and requires a caller-supplied trusted key, revocation list and floor file; PowerShell does not yet support these flags. The `.sha256` files are uploaded to the same GitHub release by the release workflow, so trust relies on GitHub release access control and the workflow run history. There is no GPG or minisign signing of assets yet.
 - `gh`-based metadata requires an authenticated or working `gh` CLI; the PowerShell script falls back to the unauthenticated GitHub REST API, which is rate-limited.
 - The API and release downloads share a trust boundary. The optional local digest pin is separate; the pinned hash is not an independent verification of how those bytes were built.
 
