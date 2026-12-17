@@ -248,7 +248,9 @@ fn dry_run_writes_nothing() {
     assert_eq!(out.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(
-        stdout.contains("zero output/archive writes") && !stdout.contains("zero filesystem writes"),
+        stdout.contains("zero output/archive writes")
+            && stdout.contains("optional external adapters may use OS temp files")
+            && !stdout.contains("zero filesystem writes"),
         "unexpected dry-run wording: {stdout}"
     );
     assert!(!out_dir.exists(), "dry-run created the output directory");
@@ -274,6 +276,7 @@ fn dry_run_writes_nothing() {
     assert!(report["actions"].as_array().unwrap().len() >= 5);
     let html = fs::read_to_string(&dry_html).unwrap();
     assert!(html.contains("yes (zero output/archive writes)"));
+    assert!(html.contains("optional external scanner adapters"));
     assert!(!html.contains("yes (zero writes)"));
 }
 

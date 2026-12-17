@@ -311,6 +311,12 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 52 (branch feat/protection-cycle52)
+- Added `schemas/protect.schema.json`; validate-schemas validates 39 committed `protect*.json`
+  reports (checked=165 failed=0) with path self-check; docs updated.
+- Security review round 49 (`docs/security-review-round49.md`): no High/Medium; R49-1 independent
+  harden path-field checks and R49-2 README/test assertions fixed; docs index round 49.
+
 ### 2026-12-17 - Protection R&D cycle 51 (branch feat/protection-cycle51)
 - `validate-schemas.py` path self-check extended to `harden.schema.json` (targets/changes paths);
   expected `checked=126 failed=0`.
