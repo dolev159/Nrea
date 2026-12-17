@@ -533,9 +533,13 @@ the other 16 `deepseek-v4p1-flash-1214-ultrafast`. Raw
 `benchmarks/raw/higher-budget-sweep/`, docs `docs/higher-budget-sweep.md`. Honest: budget changes
 the result; `javap` is not a full decompiler; single/few model routes; small synthetic fixture.
 
+### Functional outcome replay (development, MEASURED)
+
+At input revision `f197da8`, `python scripts/summarize-ai-runs.py --input benchmarks/raw --fail-on-skipped --markdown summary.md` read 86 runs, 355 task attempts, 0 skips. Of 223 explicit functional attempts, 173 were scorable: 156 complete, 8 partial, 9 incorrect. The other 50 were inconclusive: 41 budget stops, 6 provider errors, 2 timeouts and 1 parse error. [Definitions](statistical-methods.md#functional-outcomes). This is an inventory across heterogeneous inputs including offline controls and repeated tasks, not an independent trial series, model ranking or protection rate.
+
 ### Statistical AI Shield reporting (MEASURED)
 
-`scripts/summarize-ai-runs.py` (stdlib-only; 14 tests + 27 harness tests) reports task/case
+`scripts/summarize-ai-runs.py` (stdlib-only; development: 18 tests + 27 harness tests) reports task/case
 denominators, failure classes, costs and exact Clopper-Pearson confidence intervals. Verified
 examples: `0/12` two-sided 95% CI `[0.000000, 0.264648]`, one-sided 95% upper `0.220922`; `12/12`
 one-sided lower `0.779078`; `0/298` upper `0.010002`; `0/299` upper `0.009969`; required

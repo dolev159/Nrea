@@ -123,6 +123,8 @@ python scripts/run-ai-benchmark.py --provider fireworks --model auto \
   --max-tokens 16384 --out baseline.json
 ```
 
+**Development checkout, no provider required:** run `python scripts/summarize-ai-runs.py --input benchmarks/raw --fail-on-skipped --markdown summary.md` to separate [complete, partial, incorrect and inconclusive reconstructions](docs/statistical-methods.md#functional-outcomes). A timeout is not evidence that the code is protected.
+
 The CLI oracle measures **presence and recoverability of known information**. The optional LLM harness tests real model responses and requires explicit permission before model spending. Human task packs and a local session runner exist, but human participant outcomes have not yet been measured.
 
 <details>
