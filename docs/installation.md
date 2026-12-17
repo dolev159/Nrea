@@ -77,6 +77,49 @@ $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 [Environment]::SetEnvironmentVariable('Path', $userPath + ';' + (Join-Path $env:LOCALAPPDATA 'Nrea\bin'), 'User')
 ```
 
+## Offline signed install on Linux
+
+**Development checkout, Linux x86-64 only.** This separate installer does not run downloaded
+code, edit PATH, fetch releases, or change `install.sh`. Use it only with a trusted checkout,
+a stable local copy of the three named binaries, an independently trusted publisher public key,
+a [detached signature](release-verification.md#publisher-signature-and-rollback-floor), and a
+minimum acceptable version set independently of the download. No production signing key or
+signed public release is implied. Do not switch to checksum-only installation on failure.
+
+In an isolated CPython 3.12 environment on Linux x86-64, provision the hash-pinned wheels before
+going offline. Use a dedicated private directory on a trusted local filesystem with locking,
+atomic rename and directory sync. Create it once, **not** on every upgrade.
+
+```bash
+python3 -m pip install --require-hashes --only-binary=:all: -r scripts/signed-linux-requirements.txt
+mkdir -m 700 "$HOME/nrea-signed"
+```
+
+For initial installation, repair or upgrade, point `ASSETS` at the local binary directory:
+
+```bash
+python3 -I scripts/install_signed.py "${ASSETS:?}" --install-dir "$HOME/nrea-signed" \
+  --version "${TAG:?}" --minimum-tag "${TRUSTED_FLOOR:?}" \
+  --publisher-key "${TRUSTED_PEM:?}" --signature release.sig
+```
+
+The installer hashes the staged Linux copy and the other two binaries against the signed
+statement, not adjacent checksums. It checks the Linux ELF class, byte order, machine and type,
+not loadability, ABI compatibility, program identity or behavior. A successful exit installs
+`nrea` with user-only permissions. To exercise the synthetic tests: `python3 scripts/test_install_signed.py`.
+
+**Preserve `.nrea-accepted`** alongside the binary. This record pins the highest accepted tag
+and the full statement hash. Reinstalling that exact release is allowed. Older or relabeled
+sets, changed bytes at the same version, corrupt records and untracked installations fail closed.
+Concurrent installers cannot hold the directory lock together. The record is replaced and synced
+**before** replacing the binary. An interruption can leave a newer floor with the old program;
+retry with the identical approved set or a newer one. These are separate atomic replacements,
+not a transaction. A writer who can restore or delete local state can also roll it back; retain
+an external minimum and trusted backups. No protection against a compromised signer, malicious
+local administrator, writable parent directories or frozen update feeds is claimed.
+
+[Proposed CI checks](proposals/signed-install.patch) are not an active workflow.
+
 ## Linux and macOS
 
 Run the shell installer from the repository checkout:
