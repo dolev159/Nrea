@@ -3,8 +3,8 @@
 > **Status: Experimental.** The optional Android adapter was tested on the first-party synthetic
 > fixture `fixtures/android-demo/` (Node 24, no external dependencies) and on temporary synthetic
 > ZIP/APK archives in its `node:test` suites. Development also covers AAPT2-compiled manifests with
-> first-party framework stubs. It does **not** establish a Gradle build, a real `d8`/`r8` DEX,
-> or a device. The Rust core scanner is unchanged by this work.
+> first-party framework stubs and D8 output packaged in an APK and a bundletool AAB. It does **not**
+> establish a Gradle build, R8 optimization or device compatibility. The Rust core scanner is unchanged.
 
 ## 1. Android packaging exposure model
 
@@ -148,6 +148,42 @@ used by the existing AXML reader. It links the same XML twice per configuration 
 and `--proto-format`), placing only the latter manifest into a synthetic bundle ZIP. It
 asserts parsed values, paths, exact rule sets and exit codes. [Results](../benchmarks/raw/android-demo/aapt2.json)
 are manifest-level evidence only. Use `--aapt2` to select a local compiler.
+
+### D8 and bundletool replay
+
+From a trusted development checkout, run with Python, Node, Java, AAPT2 on PATH and local
+compiler JARs. No `javap`, downloads, device, credentials or Gradle project are needed.
+
+```sh
+python scripts/android-dex-check.py --ecj "$ECJ_JAR" --bundletool "$BUNDLETOOL_JAR"
+```
+
+[MEASURED results and versions](../benchmarks/raw/android-demo/d8.json): Linux, ECJ 3.45.0
+(target 17), Java 21.0.13.1, D8 3.3.28 from bundletool 1.18.3. The script also accepts
+`--d8-jar` if D8 is separate, or omit `--ecj` for `javac --release 17` (alternate toolchains
+NOT MEASURED). Rebuild from the first-party Java sources: this D8 version rejected the
+committed Java 21 class files. Both variants use `D8 --debug --min-api 26` and the same
+manifest with explicit false flags. Only the Java compiler debug flag changes.
+
+| MEASURED fixture result | `-g` | `-g:none` |
+|---|---:|---:|
+| JVM self-test before D8 | 17/17 | 17/17 |
+| DEX bytes | 6,884 | 6,192 |
+| Methods with debug info / methods with code | 15/15 | 0/15 |
+| Classes with source file / classes | 3/3 | 0/3 |
+| Adapter exit at medium (APK and AAB) | 1 | 0 |
+
+Each run adds the same DEX bytes to an unsigned AAPT2 APK and to a base module with
+protobuf resources. The script runs `bundletool build-bundle` and `validate`, compares the
+packaged bytes and checks manifest flags, coverage, paths, exit codes and exact rules in
+both containers. Only `NREA-DEX-001` and `NREA-DEX-002` appear with `-g`; no findings
+appear in this control with `-g:none`. A missing source name can make crash reports harder
+to diagnose. Retain private diagnostics and test your own build before changing flags.
+
+This is compiler metadata evidence, not an installable app, behavior on Android, or proof of
+source secrecy. The framework stub adds only version code and minimum SDK attributes to the
+manifest replay's definitions. No app signing or code shrinking. AgentRun / OpenAI Codex,
+not Nexus work.
 
 ### DEX metadata parsing (classes*.dex)
 
@@ -393,8 +429,8 @@ Android SDK/Gradle build, real APK/AAB, emulator or device was involved. Raw evi
 
 ## 4. Limitations
 
-- **Not validated on full application builds.** Beyond the AAPT2 replay above, testing used
-  first-party synthetic fixtures. Gradle-built APKs, bundletool AABs, `d8`/`r8`-generated DEX files, multidex edge cases, resource obfuscation, APK alignment
+- **Not validated on full application builds.** The compiler replays above use a first-party fixture.
+  Gradle-built apps, dynamic features, R8 output, multidex edge cases, resource obfuscation, APK alignment
   padding, signing blocks (APK Signing Block before the central directory), and vendor ZIP quirks
   have not been tested. The parser requires entry data to end at or before the central directory
   offset; if a real archive places data differently it will fail closed with `NREA-APK-009` rather

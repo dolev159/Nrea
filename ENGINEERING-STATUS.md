@@ -52,8 +52,8 @@ Use the [test-linked matrix](docs/support-matrix.md) for evidence. **VERIFIED** 
 | Godot | PARTIAL | Synthetic PCK script/config audit only | Test real editor export and startup. |
 | Java | VERIFIED fixture | JAR debug/source checks and compiler flags; separate experimental [pinned signer policy](docs/java-auditing.md) | Validate payload coverage with a trusted certificate. Test signing rotation separately. |
 | Kotlin | PARTIAL | DEX marker advisory, not language analysis | Test release builds with reflection and R8. |
-| Android APK / DEX | EXPERIMENTAL | Compiled binary XML and synthetic DEX metadata | [AAPT2 replay](docs/android-auditing.md) uses stub attributes. Test signed Gradle multi-DEX install and startup. |
-| Android AAB | EXPERIMENTAL | [Compiled base protobuf manifest](docs/android-auditing.md) in a synthetic container | Validate real Gradle bundles, split generation and device delivery separately. |
+| Android APK / DEX | EXPERIMENTAL | AAPT2 binary XML and [D8 metadata](docs/android-auditing.md#d8-and-bundletool-replay) with and without Java debug info | Stub framework. Test signed Gradle multi-DEX install and startup. |
+| Android AAB | EXPERIMENTAL | [Validated bundletool base module](benchmarks/raw/android-demo/d8.json) with protobuf manifest and the same DEX as the APK | Test Gradle bundles, split generation and device delivery separately. |
 | iOS IPA | EXPERIMENTAL | Synthetic plist and provisioning audit only | Real signed Xcode archive and device test needed. |
 | Swift | PLANNED | No dedicated transformation | Inspect symbols in real builds; test app launch. |
 | Python | EXPERIMENTAL | Source and bytecode audit; CPython path remapping at build; [wheel RECORD and archive pin](docs/python-auditing.md) | Separate the wheel gate from the app-side signature verifier. Test installation in isolation. |
