@@ -152,6 +152,52 @@ Additional safety properties:
   auditor; NREA integrity verification covers the outer file hash through
   `nrea-manifest.json`.
 
+## Pinned JAR signer gate
+
+**Experimental, development only.** For a stable, owner-built JAR signed by a single release
+certificate, run the separate Java 21 helper before promotion. Get the SHA-256 fingerprint of
+the DER leaf certificate from a trusted release policy, not from the JAR being checked. Supply
+exactly 64 hex digits without separators. No private key or network service is required.
+
+```sh
+java integrations/java/NreaJarPolicy.java release/app.jar "$TRUSTED_CERT_SHA256"
+```
+
+The helper reads the physical ZIP inventory, then uses the JDK's verifying `JarFile` to read
+every payload entry through EOF before checking its signer. It never loads classes from the
+input. Service descriptors, versioned entries, empty files and nested archives as opaque bytes
+all require coverage. Exactly one uppercase `META-INF/<alias>.SF` and matching `.RSA`, `.DSA`
+or `.EC` block are permitted (alias: one to eight ASCII capitals, digits, `_` or `-`). Only
+that pair, `META-INF/MANIFEST.MF` and empty directories are outside the payload. Manifest
+entry names must equal the nonempty payload inventory. This intentionally rejects some legal
+JARs, including multi-signer layouts and manifests with separate package sections.
+
+- Exit `0`: JSON `ok: true` and `signed_payload_entries`. Exit `1`: `ok: false` with a fixed
+  reason code, including incomplete/unreadable input. Exit `2`: usage error. Gate on exit `0` only.
+- Policy limits: 128 MiB archive, 10,000 entries, 1,024 UTF-16 units per name, 64 MiB per
+  payload file, 1 MiB per signing metadata file, 256 MiB total declared uncompressed size.
+  Use an isolated, immutable staging directory. The helper reopens the file between inventory
+  and verification; it does not defend against concurrent changes or bound JDK parser resources.
+- Pinning and current leaf validity are not CA trust, revocation, timestamp, certificate usage,
+  full ZIP byte identity, rollback prevention or application safety checks. Pair with a trusted
+  signed outer NREA inventory for exact release bytes. Do not substitute this check for `nrea scan`.
+
+### Replay
+
+Run `python integrations/java/test_jar_policy.py -v` with Python `cryptography` and a full
+JDK 21, or set `NREA_ECJ_JAR` to a trusted Eclipse batch compiler JAR with a Java 21 runtime.
+The test constructs a temporary signed package from the committed Java fixture's compiled
+classes, a service descriptor and an empty file. Python creates the detached signature; the JDK
+checks it independently. Signing keys stay in memory. Only the original and positive-control
+first-party fixtures are executed.
+
+MEASURED on Linux with Temurin 21.0.13.1, Eclipse compiler 3.46.100, Python 3.12.16 and
+`cryptography` 51.0.1: 10/10 tests passed. Both the original and signed package passed 17/17
+fixture checks. Negative cases include a valid signature covering only part of the inventory,
+changed contents, unsigned additions, deletion, wrong pin, expiry and ambiguous metadata.
+NOT MEASURED: `javac` compilation of the helper, `jarsigner` output, other JDKs, signing
+services, production archives or performance impact.
+
 ## Fixture and evidence
 
 `fixtures/java-demo/` is a first-party synthetic Java 21 fixture:
