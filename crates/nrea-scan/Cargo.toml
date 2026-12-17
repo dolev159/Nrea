@@ -12,6 +12,8 @@ serde_json.workspace = true
 regex.workspace = true
 # JAR/WAR inspection. MIT licensed; deflate-only, no encryption/compression writers needed at runtime.
 zip = { version = "9.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+# Unreal .pak index/FDI integrity checks (RustCrypto, Apache-2.0/MIT).
+sha1 = "0.10.7"
 
 [[example]]
 name = "elf_policy"

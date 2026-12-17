@@ -4,8 +4,9 @@
 > fixture `fixtures/unreal-demo/` (Node 24, no external dependencies) and on temporary synthetic
 > `.pak` archives and `.utoc`/`.ucas` containers in its `node:test` suite. It has **not** been run
 > against a real Unreal Engine project, editor, runtime, a `.pak` produced by UnrealPak, or a
-> `.utoc`/`.ucas` produced by Unreal Engine 5 / IoStore tooling. The Rust core scanner is unchanged
-> by this work.
+> `.utoc`/`.ucas` produced by Unreal Engine 5 / IoStore tooling. The Rust core scanner now also
+> audits bounded `.pak` path/metadata entries (`NREA-PAK-001..007,009`); the standalone adapter
+> adds bounded text content checks (`NREA-PAK-008/010`) and IoStore metadata.
 
 ## 1. Unreal packaging exposure model
 
@@ -323,8 +324,10 @@ Raw evidence is under `benchmarks/raw/unreal-demo/`.
 - **Bounded coverage.** Entries/files above limits, compressed/encrypted pak entries, deleted
   entries, and IoStore chunk contents are not inspected; the report records counters and notes, and
   the gate only fails on findings at/above `--fail-on`.
-- **Core scanner unchanged.** `nrea scan` still treats `.pak`, `.utoc`, and `.ucas` as opaque
-  binaries; run the adapter separately (see below).
+- **Core scanner scope.** `nrea scan` audits bounded `.pak` index path/metadata entries
+  (`NREA-PAK-001..007,009`) but does not extract or decrypt pak contents, so content-based
+  findings (`NREA-PAK-008/010`) and IoStore `.utoc`/`.ucas` metadata require the standalone adapter
+  (see below).
 - **No protection guarantee.** Unreal client binaries, paks, and IoStore containers are client-side;
   shipping without debug symbols/source and with encrypted containers is hygiene, not secrecy. Keep
   authoritative logic and secrets server-side.

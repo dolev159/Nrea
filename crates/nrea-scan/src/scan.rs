@@ -186,6 +186,11 @@ struct FileInspection {
     pck_entries: usize,
     pck_truncated: bool,
     pck_incomplete: bool,
+    unreal_paks_scanned: usize,
+    unreal_entries: usize,
+    unreal_failures: usize,
+    unreal_truncated: bool,
+    unreal_incomplete: bool,
     native_scanned: usize,
     native_pe: usize,
     native_elf: usize,
@@ -598,6 +603,23 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
         }
     }
 
+    // Unreal pak index auditing (read-only, bounded path/metadata subset).
+    if crate::unreal::is_unreal_pak(rel) {
+        let audit = crate::unreal::scan_pak_file(rel, &file.abs);
+        if audit.incomplete {
+            out.unreal_failures += 1;
+        } else {
+            out.unreal_paks_scanned += 1;
+            out.unreal_entries += audit.entries;
+        }
+        out.unreal_truncated |= audit.truncated;
+        out.unreal_incomplete |= audit.incomplete;
+        for note in audit.notes {
+            out.notes.push(format!("Unreal pak '{rel}': {note}"));
+        }
+        out.findings.extend(audit.findings);
+    }
+
     // Native binary (PE/ELF/Mach-O) metadata auditing (read-only, bounded).
     // Binaries are reported, never executed or rewritten.
     if lower.ends_with(".wasm") {
@@ -732,6 +754,11 @@ fn scan_directory_with_worker_limit(
     let mut pck_entries = 0usize;
     let mut pck_truncated = false;
     let mut pck_incomplete = false;
+    let mut unreal_paks_scanned = 0usize;
+    let mut unreal_entries = 0usize;
+    let mut unreal_failures = 0usize;
+    let mut unreal_truncated = false;
+    let mut unreal_incomplete = false;
     let mut native_scanned = 0usize;
     let mut native_pe = 0usize;
     let mut native_elf = 0usize;
@@ -761,6 +788,11 @@ fn scan_directory_with_worker_limit(
         pck_entries += inspection.pck_entries;
         pck_truncated |= inspection.pck_truncated;
         pck_incomplete |= inspection.pck_incomplete;
+        unreal_paks_scanned += inspection.unreal_paks_scanned;
+        unreal_entries += inspection.unreal_entries;
+        unreal_failures += inspection.unreal_failures;
+        unreal_truncated |= inspection.unreal_truncated;
+        unreal_incomplete |= inspection.unreal_incomplete;
         native_scanned += inspection.native_scanned;
         native_pe += inspection.native_pe;
         native_elf += inspection.native_elf;
@@ -862,6 +894,24 @@ fn scan_directory_with_worker_limit(
                 format!(
                     "Audited {} Godot PCK archive(s) ({} entries; {} archive(s) could not be opened). PCK contents are reported, not rewritten.",
                     pcks_scanned, pck_entries, pck_failures
+                )
+            },
+        },
+        CapabilityStatus {
+            id: "unreal-pak-auditing".into(),
+            name: "Unreal Engine pak path/metadata auditing".into(),
+            status: "experimental".into(),
+            detail: if unreal_paks_scanned == 0 && unreal_failures == 0 {
+                "No .pak archives present; Unreal pak index inspection did not run for this release.".into()
+            } else if unreal_truncated || unreal_incomplete {
+                format!(
+                    "Audited {} Unreal pak archive(s) ({} entries; {} archive(s) could not be inspected); bounds or format errors made pak results incomplete. Path/metadata findings only; archive contents are not extracted or rewritten.",
+                    unreal_paks_scanned, unreal_entries, unreal_failures
+                )
+            } else {
+                format!(
+                    "Audited {} Unreal pak archive(s) ({} entries; {} archive(s) could not be inspected). Path/metadata findings only; archive contents are not extracted or rewritten.",
+                    unreal_paks_scanned, unreal_entries, unreal_failures
                 )
             },
         },
@@ -1007,6 +1057,28 @@ fn scan_directory_with_worker_limit(
                 .into(),
         );
     }
+    if unreal_truncated {
+        limitations.push(
+            "Unreal pak inspection hit entry or index bounds; pak findings may be incomplete."
+                .into(),
+        );
+        notes
+            .push("Unreal pak inspection was truncated by the built-in entry/index limits.".into());
+    }
+    if unreal_failures > 0 {
+        limitations.push(format!(
+            "{unreal_failures} Unreal pak archive(s) could not be inspected (unreadable, corrupt, encrypted index, unsupported version, or larger than the {} MiB archive size limit); findings for those archives are not claimed and results are incomplete.",
+            crate::unreal::MAX_ARCHIVE_BYTES / (1024 * 1024)
+        ));
+        notes.push(format!(
+            "{unreal_failures} Unreal pak archive(s) could not be inspected; see completeness.notes for per-archive reasons."
+        ));
+    }
+    if unreal_paks_scanned + unreal_failures > 0 {
+        limitations.push(
+            "Built-in Unreal pak auditing inspects bounded path/metadata entries only (NREA-PAK-001..007,009); it does not extract or decrypt archive contents, so content-based findings (NREA-PAK-008/010) remain in the standalone Node adapter.".into(),
+        );
+    }
     if native_truncated {
         limitations.push(
             "Native binary inspection hit section, debug-directory, load-command, export, or string-table bounds; native findings may be incomplete."
@@ -1049,6 +1121,9 @@ fn scan_directory_with_worker_limit(
         && !pck_truncated
         && !pck_incomplete
         && pck_failures == 0
+        && !unreal_truncated
+        && !unreal_incomplete
+        && unreal_failures == 0
         && !native_truncated
         && !native_incomplete
         && native_failures == 0

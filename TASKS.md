@@ -171,3 +171,6 @@ separately from Nexus in `docs/AI-DISCLOSURE.md`; none of it is counted as Nexus
   added `nexus/unity-il2cpp-diagnostics` PR #37 (bounded header diagnostics for unsupported
   IL2CPP metadata versions, 23 adapter tests); applied CI desktop signed-install test and
   skipped duplicate macOS smoke pushes for `nexus/*` branches; removed merged branches.
+- Added built-in `nrea scan` Unreal `.pak` path/metadata auditing (bounded index/FDI parser with
+  SHA-1 checks, NREA-PAK-001..007/009, fixture/malformed tests); standalone adapter remains for
+  content extraction and IoStore metadata.
