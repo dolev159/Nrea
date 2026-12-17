@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-17 13:01 UTC by `python tools/evidence.py`.
+Generated 2026-12-17 16:37 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **155**, of which **155** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 44,789,753 in, 10,311,064 out.
+- Sessions: **162**, of which **162** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 49,862,752 in, 10,804,298 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 2836 | 15,837,469 | 2,284,473 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 3264 | 19,320,071 | 2,485,728 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -164,3 +164,10 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-17 09:10 | `ses_d7cbb8be1ffe7Nxt3WsjBL9e5t` | Security review round 50 | nexus-fireworks/auto | 31 | 130,739 | 43,532 | 0 |
 | 2026-12-17 09:38 | `ses_d7ca20a20ffefB62ofkENHm2Pb` | Security review round 51 | nexus-fireworks/auto | 28 | 152,551 | 47,042 | 0 |
 | 2026-12-17 09:54 | `ses_d7c930f80ffeLcNiTSJSGZjB7c` | Security review round 52 | nexus-fireworks/auto | 28 | 142,502 | 43,497 | 0 |
+| 2026-12-17 13:07 | `ses_d7be25477ffeiZxU94IDfWtcTl` | Audit Unity IL2CPP 108 gap | nexus-fireworks/auto | 6 | 104,222 | 6,024 | 0 |
+| 2026-12-17 13:07 | `ses_d7be2410cffeEAJDadhUq00uEf` | Find next high-value gaps | nexus-fireworks/auto | 8 | 76,254 | 6,548 | 0 |
+| 2026-12-17 16:15 | `ses_d7b362e75ffe7KsD7CkIefK707` | Port Unreal IoStore parser to Rust | nexus-fireworks/auto | 20 | 230,898 | 42,100 | 0 |
+| 2026-12-17 16:15 | `ses_d7b361adcffeMZrTU0O8ilXtu5` | Build labeled detection metrics benchmark | nexus-fireworks/auto | 31 | 363,893 | 57,540 | 0 |
+| 2026-12-17 16:15 | `ses_d7b36075cffehpb84mfhq62LvA` | Audit Unity Addressables exposure | nexus-fireworks/auto | 34 | 453,264 | 113,475 | 0 |
+| 2026-12-17 16:16 | `ses_d7b35f535ffekR4zVqJvLZ7QhR` | Review merged post-v0.9.0 batch | nexus-fireworks/auto | 45 | 341,321 | 64,460 | 0 |
+| 2026-12-17 16:16 | `ses_d7b35dd40ffexzqLDAS3h6R0as` | Fix signed desktop test portability | nexus-fireworks/auto | 6 | 20,545 | 1,832 | 0 |

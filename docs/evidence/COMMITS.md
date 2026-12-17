@@ -1,9 +1,53 @@
 # Commits made with the coding agent
 
-314 of 321 commits carry a `Coding-Agent:` trailer.
+358 of 365 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `ad5bcda` | 2026-12-17 | test: make signed desktop tests portable across Windows hosts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `da1cf3a` | 2026-12-17 | docs: record security review round 54 and post-release integration | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8dd780b` | 2026-12-17 | fix(benchmark): validate timeout range and refresh large-build evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c914e1c` | 2026-12-17 | feat(detection): add synthetic precision/recall benchmark | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4a1452c` | 2026-12-17 | feat(unity): add experimental Addressables release scanner | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7320037` | 2026-12-17 | feat(unreal): add core IoStore audit and harden pak parsing | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c9c653a` | 2026-12-17 | test: check a fixed archive corpus against signed release inventories (#45) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `92ae21d` | 2026-12-17 | test(java): replay committed fixture answers without javac or javap (#47) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `368af17` | 2026-12-17 | docs: separate candidate evidence, CI blockers and shipped capabilities (#46) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `02f6336` | 2026-12-17 | fix: give actionable config errors and test the documented example (#44) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3180b87` | 2026-12-17 | test(android): verify D8 metadata in APKs and validated bundletool AABs (#48) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0f7cb28` | 2026-12-17 | feat(unreal): audit bounded pak path metadata in built-in scan (#49) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0c20c23` | 2026-12-17 | merge: sync main into nexus/unreal-core-pak | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `13c30cb` | 2026-12-17 | test: replay Unity build receipts across directory, single scans and summaries (#43) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0b039c5` | 2026-12-17 | feat(benchmark): add command timeout option and fix large-build WASM placeholders (#39) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `06b939c` | 2026-12-17 | feat(unreal): audit bounded pak path metadata in built-in scan | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6357f75` | 2026-12-17 | test(android): compare D8 metadata in APK and validated bundletool builds | Codex (AgentRun, GPT-6.3 Astra) |
+| `a41bcc4` | 2026-12-17 | test(java): verify committed fixture cases with a runtime alone | Codex (AgentRun, GPT-6.3 Astra) |
+| `5da2c77` | 2026-12-17 | test: exercise the same Rust fixture in V8, Wasmtime and native ELF (#41) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `41ec9f1` | 2026-12-17 | docs: link desktop installer prerequisites from the quick start | Codex (AgentRun, GPT-6.3 Astra) |
+| `69ccb59` | 2026-12-17 | docs: distinguish package verification from manifest trust and disclose assistance | Codex (AgentRun, GPT-6.3 Astra) |
+| `a9bec63` | 2026-12-17 | docs: record integration checks and remaining verification gates | Codex (AgentRun, GPT-6.3 Astra) |
+| `62f4643` | 2026-12-17 | docs: index development replays and their measurement limits | Codex (AgentRun, GPT-6.3 Astra) |
+| `bb0126c` | 2026-12-17 | test: bind a bounded archive inventory to canonical signed manifest checks | Codex (AgentRun, GPT-6.3 Astra) |
+| `0f62c38` | 2026-12-17 | fix: explain config field errors with schema-checked examples | Codex (AgentRun, GPT-6.3 Astra) |
+| `5943965` | 2026-12-17 | docs: separate recorded Unity metadata from a new editor run | Codex (AgentRun, GPT-6.3 Astra) |
+| `f53eb67` | 2026-12-17 | test: cross-check Unity editor build receipts against individual and directory scans | Codex (AgentRun, GPT-6.3 Astra) |
+| `c9e4d83` | 2026-12-17 | test: propose native checkout execution on Windows x64 and Intel macOS (#40) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c48c289` | 2026-12-17 | test: replay the Rust quote fixture in V8 and Wasmtime against shared ELF cases | Codex (AgentRun, GPT-6.3 Astra) |
+| `075a41e` | 2026-12-17 | docs: index the native evidence replay separately from desktop cross-builds | Codex (AgentRun, GPT-6.3 Astra) |
+| `8afe189` | 2026-12-17 | docs: link checkout tests to release gates and disclose separate assistance | Codex (AgentRun, GPT-6.3 Astra) |
+| `fa67069` | 2026-12-17 | docs: record native runner prerequisites and measurement boundaries | Codex (AgentRun, GPT-6.3 Astra) |
+| `1c21082` | 2026-12-17 | docs: distinguish Windows provisioning from the Intel Mac dependency gap | Codex (AgentRun, GPT-6.3 Astra) |
+| `e9d7b25` | 2026-12-17 | fix(cli): satisfy clippy argument lint for benchmark timeout flag | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e41f329` | 2026-12-17 | test: propose native Windows and Intel Mac checkout execution gates | Codex (AgentRun, GPT-6.3 Astra) |
+| `2c6cc6a` | 2026-12-17 | feat(benchmark): add command timeout option and fix large-build WASM placeholders | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `379073e` | 2026-12-17 | chore(ci): run desktop signed-install tests and skip nexus duplicate macOS jobs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `17d5685` | 2026-12-17 | feat: extend signed offline installation to Windows x64 and Intel macOS (#38) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `051f5d5` | 2026-12-17 | feat(unity): record bounded header diagnostics for unsupported IL2CPP metadata versions (#37) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `052d847` | 2026-12-17 | test: replay source-path exposure in cross-linked Mach-O, Windows PE and PDB files (#36) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `210c87d` | 2026-12-17 | feat(unity): record bounded header diagnostics for unsupported IL2CPP metadata versions | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `cedb13c` | 2026-12-17 | docs: record verified v0.9.0 release, evidence and security review round 53 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4d8096f` | 2026-12-17 | feat: extend signed offline installation to Windows x64 and Intel macOS | Codex (AgentRun, GPT-6.3 Astra) |
+| `09c7069` | 2026-12-17 | test: replay source path exposure across Mach-O, PE and Windows symbols | Codex (AgentRun, GPT-6.3 Astra) |
 | `ffe178a` | 2026-12-17 | chore(release): finalize v0.9.0 integration, README and CI guards | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `aa6dbd4` | 2026-12-17 | docs: correct submission cutoff and distinguish published assets from checkout defaults (#35) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d51d287` | 2026-12-17 | feat: install signed local Linux releases with persistent rollback protection (#34) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

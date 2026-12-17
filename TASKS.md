@@ -151,9 +151,9 @@ separately from Nexus in `docs/AI-DISCLOSURE.md`; none of it is counted as Nexus
 - Repository cleanup: deleted all merged remote development branches; only `main` remains.
 - Nexus fix in the same batch: Windows portability of the wheel backslash-path test (`d6c1163`).
 - Local verification on final tree: `cargo fmt --check` clean, `cargo clippy --workspace
-  --all-targets -- -D warnings` clean, `cargo test --workspace` pass, `verify-all.ps1` 49 steps
-  (48 pass, 1 opt-in e2e skip), schema validation `checked=174 failed=0`, docs links
-  `files=132 local_links=563 anchors=65 broken=0`, secret scan clean.
+  --all-targets -- -D warnings` clean, `cargo test --workspace` pass, `verify-all.ps1` 51 steps
+  (50 pass, 1 opt-in e2e skip), schema validation `checked=174 failed=0`, docs links
+  `files=136 local_links=579 anchors=69 broken=0`, secret scan clean.
 - Release prep: version `0.9.0`, CHANGELOG release section, installer/verifier defaults and
   disclosure table updated at commit `3da35e1`.
 

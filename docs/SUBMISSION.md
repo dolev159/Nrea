@@ -16,7 +16,7 @@ video, private Nexus screenshots, final HackerSquad form submission) are tracked
 - **Coding agent / model option:** OpenCode 1.19.6 + Fireworks Nexus Auto
   (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
 - **Build window:** Dec 14–20, 2026. **Submission deadline:** Mon Dec 21, 2026, 04:59 UTC.
-- **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 13:01 UTC by
+- **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 16:37 UTC by
   `python tools/evidence.py`.
 
 ---
@@ -230,12 +230,12 @@ included. Do not attribute this work to OpenCode or include it in Nexus usage to
 
 ### Current measured session, token and commit evidence
 
-From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 13:01 UTC by
+From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 16:37 UTC by
 `python tools/evidence.py`, reading OpenCode's own session store read-only):
 
-- **Sessions:** **155**, of which **155** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- **Tokens:** **44,789,753** input tokens and **10,311,064** output tokens.
-- **Per-session table:** 155 session rows with start time, session ID, task title, model(s),
+- **Sessions:** **162**, of which **162** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- **Tokens:** **49,862,752** input tokens and **10,804,298** output tokens.
+- **Per-session table:** 162 session rows with start time, session ID, task title, model(s),
   replies, token counts and files changed; machine-readable copy in
   [`docs/evidence/sessions.json`](evidence/sessions.json). Full session records stay private and
   can be shared with judges on request.
@@ -256,7 +256,7 @@ From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 1
 
 > Note: some older notes (for example `docs/nexus-dashboard-note.md`) contain an earlier
 > 2026-12-16 16:03 UTC snapshot (49 sessions / 8,367,967 input / 2,720,003 output). The current
-> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 13:01 UTC.
+> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 16:37 UTC.
 
 ---
 
@@ -430,8 +430,8 @@ public repository**:
   account identifiers. Check the image at full resolution before submitting.
 - Add the short note connecting Nexus activity to this project (draft/checklist in
   [`docs/nexus-dashboard-note.md`](nexus-dashboard-note.md); use the current session counts from
-  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 155 sessions, 44,789,753 input / 10,311,064
-  output tokens, generated 2026-12-17 13:01 UTC).
+  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 162 sessions, 49,862,752 input / 10,804,298
+  output tokens, generated 2026-12-17 16:37 UTC).
 - Attach privately with the HackerSquad submission; never commit the screenshot or account details.
 - Supporting public evidence that contains no secrets: `docs/evidence/SESSIONS.md`,
   `docs/evidence/sessions.json`, `docs/evidence/COMMITS.md`, `docs/NEXUS-LOG.md`,
@@ -487,7 +487,7 @@ project awards, earn no judging points and are NOT DONE; launch drafts in
 - **Release verification record:** [`docs/release-verification.md`](release-verification.md),
   [`docs/release-candidate.md`](release-candidate.md)
 - **Submission checklist:** [`docs/SUBMISSION-CHECKLIST.md`](SUBMISSION-CHECKLIST.md)
-- **Nexus session evidence (current, generated 2026-12-17 13:01 UTC):**
+- **Nexus session evidence (current, generated 2026-12-17 16:37 UTC):**
   [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md), [`docs/evidence/sessions.json`](evidence/sessions.json)
 - **Coding-agent commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md)
 - **Nexus task log and timeline:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md),

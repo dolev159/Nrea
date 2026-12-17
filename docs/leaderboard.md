@@ -252,7 +252,7 @@ Generated buildathon evidence under [`docs/evidence/`](evidence/):
 
 | Evidence | Measured record | Link |
 | --- | --- | --- |
-| OpenCode sessions | Generated 2026-12-17 13:01 UTC by `python tools/evidence.py`; **155** sessions, all **155** ran only on `nexus-fireworks/*`; **44,789,753** input tokens and **10,311,064** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
+| OpenCode sessions | Generated 2026-12-17 16:37 UTC by `python tools/evidence.py`; **162** sessions, all **162** ran only on `nexus-fireworks/*`; **49,862,752** input tokens and **10,804,298** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
 | Coding-agent commits | Commits carrying a `Coding-Agent:` trailer are listed in [COMMITS.md](evidence/COMMITS.md) (counts snapshot at evidence generation time). | [COMMITS.md](evidence/COMMITS.md) |
 | AI disclosure | OpenCode 1.19.6 + Fireworks Nexus Auto (`nexus-fireworks/auto`), track Indie; setup/scaffolding used Claude Code and was not routed through Nexus. | [AI-DISCLOSURE.md](AI-DISCLOSURE.md) |
 | Raw benchmark and dashboard files | Committed per-fixture raw JSON/reports and 30 rendered HTML dashboards. | [`benchmarks/raw/`](../benchmarks/raw/), [`benchmarks/results/`](../benchmarks/results/) |

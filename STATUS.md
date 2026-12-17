@@ -10,10 +10,10 @@ Later development snapshot: [engineering status and platform limits](ENGINEERING
 - Integrated AgentRun PRs #2-#35 (separate OpenAI Codex / GPT-6.3 Astra work disclosed in
   `docs/AI-DISCLOSURE.md`), resolved conflicts, applied macOS CI concurrency/offline-eval/signed-install
   CI steps, deleted merged remote branches (only `main` remains).
-- Local verification: `verify-all.ps1` 49 steps (48 pass, 1 opt-in e2e skip); schema validation
-  `checked=174 failed=0`; docs links `files=132 local_links=563 anchors=65 broken=0`; secret scan
-  clean; security review round 53 (no High/Medium/Critical); evidence refreshed 13:01 UTC (155
-  sessions, 44,789,753 input / 10,311,064 output tokens).
+- Local verification: `verify-all.ps1` 51 steps (50 pass, 1 opt-in e2e skip); schema validation
+  `checked=174 failed=0`; docs links `files=136 local_links=579 anchors=69 broken=0`; secret scan
+  clean; security review rounds 53-54 (R54 findings remediated); evidence refreshed 16:37 UTC (162
+  sessions, 49,862,752 input / 10,804,298 output tokens).
 
 ## v0.8.0 released & verified (cycles 11-12)
 - **v0.8.0 published & verified live**: tag commit `31ec4b2` (cycles 11-12 merge `918e40e`), CI

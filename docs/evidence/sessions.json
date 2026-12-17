@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 2836,
-    "tokens_in": 15837469,
-    "tokens_out": 2284473,
+    "assistant_messages": 3264,
+    "tokens_in": 19320071,
+    "tokens_out": 2485728,
     "files_changed": 0
   },
   {
@@ -2012,6 +2012,97 @@
     "assistant_messages": 28,
     "tokens_in": 142502,
     "tokens_out": 43497,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7be25477ffeiZxU94IDfWtcTl",
+    "created_utc": "2026-12-17 13:07",
+    "title": "Audit Unity IL2CPP 108 gap",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 6,
+    "tokens_in": 104222,
+    "tokens_out": 6024,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7be2410cffeEAJDadhUq00uEf",
+    "created_utc": "2026-12-17 13:07",
+    "title": "Find next high-value gaps",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 8,
+    "tokens_in": 76254,
+    "tokens_out": 6548,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b362e75ffe7KsD7CkIefK707",
+    "created_utc": "2026-12-17 16:15",
+    "title": "Port Unreal IoStore parser to Rust",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 20,
+    "tokens_in": 230898,
+    "tokens_out": 42100,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b361adcffeMZrTU0O8ilXtu5",
+    "created_utc": "2026-12-17 16:15",
+    "title": "Build labeled detection metrics benchmark",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 31,
+    "tokens_in": 363893,
+    "tokens_out": 57540,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b36075cffehpb84mfhq62LvA",
+    "created_utc": "2026-12-17 16:15",
+    "title": "Audit Unity Addressables exposure",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 34,
+    "tokens_in": 453264,
+    "tokens_out": 113475,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b35f535ffekR4zVqJvLZ7QhR",
+    "created_utc": "2026-12-17 16:16",
+    "title": "Review merged post-v0.9.0 batch",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 45,
+    "tokens_in": 341321,
+    "tokens_out": 64460,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b35dd40ffexzqLDAS3h6R0as",
+    "created_utc": "2026-12-17 16:16",
+    "title": "Fix signed desktop test portability",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 6,
+    "tokens_in": 20545,
+    "tokens_out": 1832,
     "files_changed": 0
   }
 ]
