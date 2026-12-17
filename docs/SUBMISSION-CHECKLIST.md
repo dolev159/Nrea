@@ -1,7 +1,8 @@
 # Submission checklist — Fireworks Ultra-fast Buildathon
 
-Deadline: **Mon Dec 21, 2026, 07:59 UTC**. Build window: **Dec 14–20, 2026**.
-Submission platform: **HackerSquad**.
+Deadline: **Mon Dec 21, 2026, 04:59 UTC**. Build window: **Dec 14–20, 2026**.
+Use the [event dashboard](https://ultra-fast-buildathon.fireworks.ai/dashboard).
+[Updated rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) checked 2026-12-17. This cutoff supersedes earlier planning notes.
 **Status: NOT SUBMITTED.** Nothing has been submitted or published to HackerSquad yet; the
 remaining owner actions below are open and explicitly marked NOT DONE.
 Complete draft submission write-up grounded in repository evidence: [`docs/SUBMISSION.md`](SUBMISSION.md)
@@ -17,16 +18,17 @@ ineligible); track **Indie**; coding agent **OpenCode** with model option **Nexu
 (`nexus-fireworks/auto`).
 
 Official submission materials required (draft in `docs/SUBMISSION.md`):
-- Project overview (intended user, problem, approach) + public GitHub repository.
+- Project overview (up to 180 characters: intended user, problem, approach) + public GitHub repository.
+  Draft: **NREA helps developers find source and debug files in release builds, stage a cleaner copy and verify its signed inventory before shipping.**
 - Demo video on HackerSquad covering: (1) the problem, (2) walkthrough of what was built and how
   Fireworks Nexus was used with the coding agent/model option, (3) a working demo with a real
   input and result, (4) "My favorite feature about Fireworks Nexus is..." in the chosen language
   with an example from the build.
 - Builder and track information (every contributor, track, coding agent, Nexus model option).
-- Private Nexus usage proof: redacted Nexus dashboard screenshot from each builder's registered
-  account showing models used and usage/spend during the build window when visible, plus
-  estimated savings, and a short note connecting Nexus activity to the project (submitted via the
-  designated private channel, not committed).
+- Each builder uploads two redacted screenshots privately, from their registered account:
+  **Analytics → Usage** (chart, total tokens and model names), then **Savings** (estimated savings
+  and spend). Include build dates where visible and a note explaining the contribution of Nexus.
+  Never commit the images. Public session counts do not replace this proof.
 - Honest evidence: real run, measured vs estimated clearly separated, material limitations stated.
 - Optional booster posts (Dec 15–19 daily challenges on LinkedIn/X before 23:00 UTC) are separate
   from project awards and earn no judging points.
@@ -52,7 +54,7 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
       - `docs/NEXUS-LOG.md`: per-task Nexus usage log with commit hashes.
       - `docs/nexus-build-log.md`: build timeline and rules notes.
       - `docs/nexus-dashboard-note.md`: note on what Nexus was used for + redaction checklist for
-        the private dashboard screenshot.
+        both private screenshots.
       - Raw LLM benchmark runs through Nexus Auto: `benchmarks/raw/*/llm-*.json`,
         `benchmarks/raw/llm-budget-research/` (`docs/benchmark-results.md`,
         `docs/llm-budget-research.md`).
@@ -158,7 +160,11 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
       (grounded in repository evidence); NOT DONE in HackerSquad. Earlier launch material remains in
       `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval required
       before posting anywhere).
-- [ ] **Redacted Nexus dashboard screenshot** — NOT DONE. Capture the dashboard showing models,
+- [ ] **Final eligibility and disclosure** — confirm each builder's registration and approval,
+      applicable age and location requirements, and the track and model used. Credit prior work
+      and disclose material AI assistance on the submitted revision, including any AgentRun/Codex
+      work separately from Nexus. Verified Nexus usage is required; spending does not earn points.
+- [ ] **Two private screenshots per builder** — NOT DONE. Capture both views showing models,
       usage and estimated savings; hide email, API keys and billing details. Add the short note
       from `docs/nexus-dashboard-note.md` (use the current 2026-12-17 10:05 UTC counts from
       `docs/evidence/SESSIONS.md`: 155 sessions, 43,226,127 input / 10,149,083 output tokens; older
@@ -172,9 +178,10 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
       `scripts/verify-release.ps1` (Windows smoke `nrea 0.8.0`); v0.7.0 also verified live at
       `3c465f9` (workflow 49883501720); documented in `docs/release-candidate.md` and
       `docs/release-verification.md`.
-- [ ] **HackerSquad submission** — NOT DONE. Submit before Mon Dec 21, 2026, 07:59 UTC with the
-      public repo, demo video, track Indie, coding agent OpenCode + Nexus Auto, AI disclosure and
-      private Nexus proof.
+- [ ] **Submit once** — NOT DONE. Test public links and keep a timestamped copy of the entry.
+      Every builder selects “I’m ready to submit”; one designated builder completes submission
+      before **Mon Dec 21, 2026, 04:59 UTC**. If submission fails, save the error and timestamped
+      entry and contact buildathon support.
 - [ ] **Optional booster posts (LinkedIn / X) with link + screenshot** — NOT DONE; owner approval
       required; nothing has been published.
 

@@ -73,8 +73,8 @@ is marked Supported. Last updated 2026-12-17 UTC.
 ## Current priorities
 
 1. **Submission deliverables (owner actions, NOT DONE):** record the human-narrated demo video (no
-   AI voiceover), capture the redacted Nexus dashboard screenshot, refresh evidence with
-   `python tools/evidence.py`, and submit on HackerSquad before 2026-12-21 07:59 UTC. The latest
+   AI voiceover), capture both redacted Nexus screenshots per builder, refresh evidence with
+   `python tools/evidence.py`, and submit via the event dashboard before 2026-12-21 04:59 UTC. The latest
    verified published release is v0.8.0; post-release development cycles 13 onward are untagged and no
    new release is published without owner authorization.
 2. **Keep documentation aligned with evidence:** fix stale claims/counts when found and keep
