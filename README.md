@@ -58,6 +58,11 @@ Find accidentally exposed code and sensitive artifacts. Prepare cleaner releases
 
 ## Quick start
 
+**Try signed verification without building the CLI.** From a development checkout with Node 24+, run
+`node integrations/javascript/signed-demo.mjs`. The demo signs a temporary inventory, changes a file,
+then restores it. Expect **PASS → REJECT → PASS**. The signature stays trusted throughout because the
+manifest never changes. [How the demo works](integrations/javascript/README.md#offline-signed-demo).
+
 **Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.9.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
 
 Or build from source with stable Rust and Cargo:

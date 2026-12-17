@@ -164,3 +164,29 @@ untrusted-key note, modified file, missing file, unexpected file, ignored root
 fields, reformatted manifest canonical equivalence, mismatched counts/totals
 rejection, unsigned artifact with/without `--require-signature`, path traversal
 rejection, and CLI exit codes `0`/`1`/`2`.
+
+## Offline signed demo
+
+From the repository root with Node 24+:
+
+```sh
+node integrations/javascript/signed-demo.mjs
+```
+
+This example uses the JavaScript verifier directly. No `npm install`, Rust build,
+existing release, signing credentials or network connection is needed. The demo
+creates an ephemeral Ed25519 signer and keeps the verification pin in memory.
+It writes only in a fresh temporary directory and removes it before returning.
+Do not pass a release path: this example operates only on its own data.
+
+```text
+Original: PASS — signature trusted, game.dat matches
+Changed: REJECT — signature trusted, game.dat changed
+Restored: PASS — signature trusted, game.dat matches
+```
+
+The middle rejection is expected: the file changed but its size and the signed
+manifest did not. The demo exits successfully only for the expected sequence.
+For a real release, provision the public key independently of the artifact and
+check **both** `report.ok` and `report.signature_trusted === true`. For the
+full CLI workflow, including staging, see the [first-run guide](../../docs/first-run.md).
