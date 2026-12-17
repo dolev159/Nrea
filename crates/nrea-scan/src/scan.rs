@@ -604,8 +604,9 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
         inspect_wasm(file, &mut out);
     }
     if crate::native::is_native_candidate(rel) {
-        match crate::native::scan_native_file(rel, &file.abs) {
-            Ok(audit) => {
+        match crate::native::scan_candidate(rel, &file.abs) {
+            Ok(None) => {}
+            Ok(Some(audit)) => {
                 out.native_scanned += 1;
                 match audit.kind {
                     crate::native::NativeKind::Pe => out.native_pe += 1,
@@ -921,7 +922,7 @@ fn scan_directory_with_worker_limit(
             crate::godot::MAX_TOTAL_INSPECTED_BYTES / (1024 * 1024)
         ),
         format!(
-            "Native binary (PE/ELF) auditing is read-only and bounded (max {} MiB file, max {} PE sections, max {} ELF sections, max {} MiB ELF section-name table, {} PE debug-directory entries, {} byte CodeView/debuglink path reads, max {} PE export names, max {} MiB PE export directory, {} byte export-name reads, max {} ELF .dynsym symbols, max {} MiB ELF .dynstr, max {} exported names reported); Mach-O metadata auditing is read-only and bounded (max {} load commands, max {} sections, max {} MiB load-command bytes, max {} fat slices). It inspects headers, section tables, PE debug-directory CodeView records, PE export-directory exported names, ELF .symtab/.dynsym/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, does not inspect the Mach-O exports trie, and does not detect packers or obfuscators. Extensionless native executables are not classified. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries with only undefined dynamic imports produce no native findings, while defined dynamic exports report Low advisories; stripped binaries remain executable and analyzable; rebuild releases without debug info and with a minimal exported API surface (see docs/native-hardening.md and docs/native-auditing.md).",
+            "Native binary (PE/ELF) auditing is read-only and bounded (max {} MiB file, max {} PE sections, max {} ELF sections, max {} MiB ELF section-name table, {} PE debug-directory entries, {} byte CodeView/debuglink path reads, max {} PE export names, max {} MiB PE export directory, {} byte export-name reads, max {} ELF .dynsym symbols, max {} MiB ELF .dynstr, max {} exported names reported); Mach-O metadata auditing is read-only and bounded (max {} load commands, max {} sections, max {} MiB load-command bytes, max {} fat slices). It inspects headers, section tables, PE debug-directory CodeView records, PE export-directory exported names, ELF .symtab/.dynsym/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, does not inspect the Mach-O exports trie, and does not detect packers or obfuscators. Extensionless files are only checked for Mach-O magic directly under Contents/MacOS at the scan root or in an .app bundle. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries with only undefined dynamic imports produce no native findings, while defined dynamic exports report Low advisories; stripped binaries remain executable and analyzable; rebuild releases without debug info and with a minimal exported API surface (see docs/native-hardening.md and docs/native-auditing.md).",
             crate::native::MAX_NATIVE_BYTES / (1024 * 1024),
             crate::native::MAX_PE_SECTIONS,
             crate::native::MAX_ELF_SECTIONS,

@@ -118,6 +118,9 @@ SemVer once 1.0 ships.
   architecture/labeling, R39-2 SDK C1 path parity, R39-3 stale macOS status docs and supply-chain
   job inventory; docs index round 39.
 
+### Added — macOS app discovery (unreleased)
+- Scan extensionless Mach-O files in app executable directories without treating shell launchers as corrupt binaries. Add cross-compiled object evidence and a macOS-only Clang staging test.
+
 ### Added — protection cycle 41 (development branch)
 - CI `macos-smoke` job added to `.github/workflows/ci.yml`: builds the release binary and runs
   `doctor`, `scan fixtures/generic-release`, `keygen`, `protect` and signed `verify` on

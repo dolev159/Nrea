@@ -624,6 +624,149 @@ fn corrupt_native_candidate_next_to_valid_binary_keeps_valid_findings() {
 }
 
 #[test]
+fn extensionless_macho_detection_is_scoped_to_app_executable_slots() {
+    let tmp = TempDir::new("app-layout");
+    let release = tmp.path.join("release");
+    let app = release.join("Demo.app");
+    let binaries = app.join("Contents/MacOS");
+    fs::create_dir_all(&binaries).unwrap();
+    let fixtures = macho_fixture_release().join("baseline/macho");
+    let thin = fs::read(fixtures.join("native-audit-debug.macho")).unwrap();
+    fs::write(binaries.join("Demo"), &thin).unwrap();
+    fs::copy(
+        fixtures.join("native-audit-fat.macho"),
+        binaries.join("Helper"),
+    )
+    .unwrap();
+    fs::write(binaries.join("Launch"), b"#!/bin/sh\nexit 0\n").unwrap();
+    fs::write(binaries.join("Empty"), b"").unwrap();
+    fs::write(release.join("Dotless"), &thin).unwrap();
+    fs::write(app.join("Contents/Other"), &thin).unwrap();
+    for (root, prefix) in [(&release, "Demo.app/"), (&app, "")] {
+        let json = tmp.path.join("scan.json");
+        let scan = run(&[
+            "scan",
+            root.to_str().unwrap(),
+            "--json",
+            json.to_str().unwrap(),
+        ]);
+        assert!(
+            scan.status.success(),
+            "{}",
+            String::from_utf8_lossy(&scan.stderr)
+        );
+        let report = load_json(&json);
+        assert_eq!(report["completeness"]["complete"], true);
+        assert!(native_capability_detail(&report).contains("2 Mach-O"));
+        for name in ["Demo", "Helper"] {
+            let path = format!("{prefix}Contents/MacOS/{name}");
+            for rule in ["NREA-NATIVE-001", "NREA-NATIVE-005"] {
+                assert!(has_finding(&report, rule, &path), "{rule}: {path}");
+            }
+        }
+        assert_no_local_paths(&report);
+    }
+    fs::write(binaries.join("Truncated"), &thin[..4]).unwrap();
+    let json = tmp.path.join("truncated.json");
+    let scan = run(&[
+        "scan",
+        app.to_str().unwrap(),
+        "--json",
+        json.to_str().unwrap(),
+    ]);
+    assert!(scan.status.success());
+    let report = load_json(&json);
+    assert_eq!(report["completeness"]["complete"], false);
+    assert!(strings(&report, "notes")
+        .iter()
+        .any(|note| note.contains("Contents/MacOS/Truncated")));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn macos_clang_objects_and_extensionless_application_survive_staging() {
+    let tmp = TempDir::new("apple-clang");
+    let release = tmp.path.join("release");
+    let relative = "Demo.app/Contents/MacOS/Demo";
+    let executable = release.join(relative);
+    fs::create_dir_all(executable.parent().unwrap()).unwrap();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures/native-audit-demo/src/native_audit_demo.c");
+    for (flag, name) in [("-g", "debug.o"), ("-g0", "release.o")] {
+        let build = Command::new("clang")
+            .args(["-O2", flag, "-c"])
+            .arg(&source)
+            .arg("-o")
+            .arg(release.join(name))
+            .output()
+            .unwrap();
+        assert!(
+            build.status.success(),
+            "{}",
+            String::from_utf8_lossy(&build.stderr)
+        );
+    }
+    let link = Command::new("clang")
+        .arg(release.join("release.o"))
+        .arg("-o")
+        .arg(&executable)
+        .output()
+        .unwrap();
+    assert!(
+        link.status.success(),
+        "{}",
+        String::from_utf8_lossy(&link.stderr)
+    );
+    let json = tmp.path.join("scan.json");
+    let scan = run(&[
+        "scan",
+        release.to_str().unwrap(),
+        "--json",
+        json.to_str().unwrap(),
+    ]);
+    assert!(
+        scan.status.success(),
+        "{}",
+        String::from_utf8_lossy(&scan.stderr)
+    );
+    let report = load_json(&json);
+    assert_eq!(
+        report["completeness"]["complete"], true,
+        "{:?}",
+        report["completeness"]
+    );
+    assert!(has_finding(&report, "NREA-NATIVE-001", "debug.o"));
+    assert!(!has_finding(&report, "NREA-NATIVE-001", "release.o"));
+    for path in ["debug.o", "release.o", relative] {
+        assert!(has_finding(&report, "NREA-NATIVE-005", path), "{path}");
+    }
+    assert_no_local_paths(&report);
+    let output = tmp.path.join("staged");
+    let protect = run(&[
+        "protect",
+        release.to_str().unwrap(),
+        "--output",
+        output.to_str().unwrap(),
+    ]);
+    assert!(
+        protect.status.success(),
+        "{}",
+        String::from_utf8_lossy(&protect.stderr)
+    );
+    assert!(run(&["verify", output.to_str().unwrap()]).status.success());
+    let staged = output.join(relative);
+    assert_eq!(fs::read(&executable).unwrap(), fs::read(&staged).unwrap());
+    for program in [executable, staged] {
+        let result = Command::new(program).arg("--self-test").output().unwrap();
+        assert!(result.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout).trim(),
+            "PASS 5/5 checks"
+        );
+    }
+}
+
+#[test]
 fn macho_fixture_baseline_reports_debug_and_symbols_and_stripped_is_clean() {
     let tmp = TempDir::new("macho-scan");
     let release = macho_fixture_release();

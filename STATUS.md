@@ -215,6 +215,10 @@ The CLI rejects malformed file digests before attestation. [Regression](docs/ben
   denominators, required-trials table; 13 summarizer + 27 harness tests); Firecrawl deep research
   and official Buildathon rules/submission guide integrated into docs.
 
+## Development checkpoint — macOS bundles
+
+[Mach-O controls](docs/native-auditing.md#macos-app-bundles) cover extensionless app layouts and cross-compiled objects. The native macOS test requires Clang. No notarization, App Store or Intel runtime claim.
+
 ## v0.4.0 release line (cycle 7 merged to main `854923f`)
 - **v0.4.0 published**: cycle 7 merged to `main` (`854923f`), CI/secret-scan/dogfood green,
   Windows/Linux/macOS binaries + SHA-256 at
