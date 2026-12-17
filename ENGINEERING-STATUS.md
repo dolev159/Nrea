@@ -2,10 +2,13 @@
 
 ## Signed SDK review · development only
 
-The [combined replay](EVIDENCE-INDEX.md#signed-sdk-integration) used `c58f849` plus the listed
+The [combined replay](EVIDENCE-INDEX.md#signed-sdk-integration) used `e511317` plus the listed
 review heads in a disposable checkout. MEASURED: Node and Python accepted matching signed packs
 and rejected partially applied updates. The SDK tests now run without compiling Rust on those
-branches. This is not a release build, a merge decision or a change to the published CLI.
+branches. Both SDKs rejected a signed fixture without an external pin in required mode.
+The [Java branch Linux job](https://github.com/dolev159/Nrea/actions/runs/50141439829/job/154614623877)
+passed the Cargo workspace suite separately, including the Java publisher check.
+This is not a release build, a merge decision or a change to the published CLI.
 
 **Open gate:** the local Rust toolchain download was refused. Individual PR checks do not prove
 that the combined tree passes. Run the workspace gates and full SDK interoperability on the

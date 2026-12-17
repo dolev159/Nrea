@@ -21,20 +21,20 @@ For CLI behavior review the [first-run test](https://github.com/dolev159/Nrea/pu
 ## Signed SDK integration
 
 MEASURED on Linux in a disposable checkout, **not a merge or a release**. Start at
-`c58f8492a226d034b8ecff27cf73d230a27e03b5`. The [review list](docs/AI-DISCLOSURE.md#signed-sdk-review)
+`e5113177446182e793bfd290c4271cbc6377e1ff`. The [review list](docs/AI-DISCLOSURE.md#signed-sdk-review)
 records the PR heads in application order. These commands reconstruct the tested tree in a clean
 checkout with those commits and their merge bases available. Stop if a revision is missing or
 the resulting tree differs. Do not run in a working directory containing local changes.
 
 ```bash
 set -euo pipefail
-base=c58f8492a226d034b8ecff27cf73d230a27e03b5
+base=e5113177446182e793bfd290c4271cbc6377e1ff
 test "$(git rev-parse HEAD)" = "$base"
 test -z "$(git status --porcelain)"
-for head in e08f5dd ead5543 f2307d5 85dc386 5952dec 1328981 0375da4 a9d8a4c 67a4c2f b18a395 7b7e506 c3624fc; do
+for head in e08f5dd ead5543 f2307d5 85dc386 5952dec 1328981 0375da4 a9d8a4c 67a4c2f 50d5254 6257600 8d3b133 be1195a 9e1f4c9 a5da425; do
   git diff --binary "$base...$head" | git apply --3way --index
 done
-test "$(git write-tree)" = 9da7f2483b51aa054ddde309aed3d15d923623b4
+test "$(git write-tree)" = 96e9ec6e053b075bf4ffe2ec491cc298f40caed1
 ```
 
 Use Bash, Node, Python with `cryptography` and `jsonschema`, and no built CLI for this replay.
@@ -42,16 +42,16 @@ Run the following commands from the repository root. Counts are test cases, not 
 
 | Command | MEASURED result |
 |---|---|
-| `bash scripts/sdk-interop.sh --portable` | Signed inventory test and five archive tests passed. |
+| `bash scripts/sdk-interop.sh --portable` | Signed inventory (including required-mode rejection without a pin) and five archive tests passed. |
 | `python3 scripts/test_verify_all.py` and `python3 scripts/test_sdk_interop.py` | Five and six harness tests passed, respectively. |
 | `python3 scripts/test_manifest_bytes.py` | Both SDK serializers matched the empty and nested snapshots. |
 | `python3 scripts/test_mobile_archive_contract.py` | Both mobile adapters retained coverage and findings across all tested ZIP layouts. |
 | `python3 scripts/test_pack_update.py` | Only matching pack, inventory and signature combinations passed for each SDK. |
 | `python3 scripts/test_verifier_options.py` | Two argument-handling tests passed. |
 | `node integrations/javascript/signed-demo.mjs` | PASS → REJECT → PASS. |
-| `node --test integrations/javascript/{signed-demo,verify-manifest}.test.mjs` | 21 passed, 2 Rust comparisons skipped. |
-| `python3 -m unittest integrations/python-verifier/test_verify_manifest.py` | 17 passed, 2 Rust comparisons skipped. |
-| `python3 scripts/validate-schemas.py` | 189 checked, zero failures. |
+| `node --test integrations/javascript/{signed-demo,verify-manifest}.test.mjs` | 23 passed, 2 Rust comparisons skipped. |
+| `python3 -m unittest integrations/python-verifier/test_verify_manifest.py` | 18 passed, 2 Rust comparisons skipped. |
+| `python3 scripts/validate-schemas.py` | 191 checked, zero failures. |
 
 **NOT MEASURED on this combined tree:** Rust and JDK interoperability, macOS, real devices,
 production signing and update freshness. Do not treat skipped checks or a signature alone as approval.

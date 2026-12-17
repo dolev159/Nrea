@@ -58,5 +58,4 @@ powershell -ExecutionPolicy Bypass -File scripts/large-build-benchmark.ps1 `
 Synthetic placeholders only, not a real application; wall-clock values include process startup and
 PowerShell overhead and vary with host load; memory is a 5 ms sampled peak on a separate child run;
 only 3 runs per operation. The default standard policy's 20,000-file bound was raised explicitly
-for this synthetic tree; this is not a change to product defaults. 8 GiB through 10 GiB are NOT
-MEASURED.
+for this synthetic tree; this is not a change to product defaults. The 8 GiB run is recorded in [large-build-8192mb.md](large-build-8192mb.md); 10 GiB is NOT MEASURED.

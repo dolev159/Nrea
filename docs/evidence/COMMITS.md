@@ -1,9 +1,17 @@
 # Commits made with the coding agent
 
-410 of 418 commits carry a `Coding-Agent:` trailer.
+418 of 426 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `eb06656` | 2026-12-17 | bench: measure 10 GiB release tree with capped file-count layout | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e511317` | 2026-12-17 | docs: refresh README card for cycle 62 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9e5a003` | 2026-12-17 | docs: refresh evidence and cycle 62 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `73c7e23` | 2026-12-17 | bench: measure 8 GiB release tree with capped file-count layout | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2046404` | 2026-12-17 | bench: cap generated file count for multi-GiB trees at 4 GiB layout scale | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ccdadb7` | 2026-12-17 | bench: raise large-tree policy file cap for 8 GiB runs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c58f849` | 2026-12-17 | docs: refresh README card for cycle 61 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a4a4404` | 2026-12-17 | docs: refresh evidence and cycle 61 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `06f5bca` | 2026-12-17 | bench: measure 4 GiB release tree and document workflow signing plan | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f5627bc` | 2026-12-17 | bench: allow benchmark tree sizes up to 10 GiB | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e4d7b71` | 2026-12-17 | docs: refresh README card for cycle 60 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

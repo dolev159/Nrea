@@ -80,9 +80,12 @@ redacted Nexus evidence separate, as specified in the [submission guide](https:/
 | [#57](https://github.com/dolev159/Nrea/pull/57) | `0375da4` | Mobile archive layouts |
 | [#58](https://github.com/dolev159/Nrea/pull/58) | `a9d8a4c` | Partial pack updates |
 | [#59](https://github.com/dolev159/Nrea/pull/59) | `67a4c2f` | Verifier option errors |
-| [#60](https://github.com/dolev159/Nrea/pull/60) | `b18a395` | Offline signed demo |
-| [#61](https://github.com/dolev159/Nrea/pull/61) | `7b7e506` | Standalone Python tests |
-| [#62](https://github.com/dolev159/Nrea/pull/62) | `c3624fc` | Standalone Node tests |
+| [#60](https://github.com/dolev159/Nrea/pull/60) | `50d5254` | Offline signed demo |
+| [#61](https://github.com/dolev159/Nrea/pull/61) | `6257600` | Standalone Python tests |
+| [#62](https://github.com/dolev159/Nrea/pull/62) | `8d3b133` | Standalone Node tests |
+| [#64](https://github.com/dolev159/Nrea/pull/64) | `be1195a` | CLI verification guidance |
+| [#65](https://github.com/dolev159/Nrea/pull/65) | `9e1f4c9` | Node and Python mandatory signer trust |
+| [#66](https://github.com/dolev159/Nrea/pull/66) | `a5da425` | Java publisher trust and Cargo interoperability |
 
 ## Other tools and model use
 

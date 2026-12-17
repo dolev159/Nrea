@@ -205,17 +205,25 @@ peak 28,036 / 38,592 / 27,452 KiB; **2 GiB / 27,657 files** (clean `ec0677b`, ex
 policy raising max_files) scan 43,232.108 ms (2,566 findings), protect 93,136.272 ms (2,566 -> 0,
 25,092 files), verify 2,607.222 ms, peak 49,172 / 67,932 / 48,872 KiB; **4 GiB / 55,305 files**
 (clean `f5627bc`, explicit large-tree policy) scan 73,684.859 ms (5,126 findings), protect
-168,297.727 ms (5,126 -> 0, 50,180 files), verify 6,139.413 ms, peak 80,068 / 123,588 / 87,044 KiB.
-Synthetic placeholders only, noisy single-machine wall-clock, memory sampled every 5 ms; 8 GiB
-through 10 GiB **NOT MEASURED**. Evidence:
+168,297.727 ms (5,126 -> 0, 50,180 files), verify 6,139.413 ms, peak 80,068 / 123,588 / 87,044 KiB;
+**8 GiB / 55,305 files** (clean `2046404`, explicit large-tree policy, single run, file count capped
+at 4 GiB layout) scan 106,178.677 ms (5,126 findings), protect 375,113.439 ms (5,126 -> 0, 50,180
+files / 7,151,120,182 B), verify 9,110.332 ms, peak 79,260 / 113,928 / 90,348 KiB; **10 GiB /
+55,305 files** (clean `e511317`, explicit large-tree policy, single run, file count capped at 4 GiB
+layout) scan 71,235.682 ms (5,126 findings), protect 266,115.906 ms (5,126 -> 0, 50,180 files /
+8,938,900,319 B), verify 9,622.424 ms, peak 81,988 / 115,080 / 86,544 KiB. Synthetic placeholders
+only, noisy single-machine wall-clock, memory sampled every 5 ms; real applications/file mixes
+**NOT MEASURED**. Evidence:
 [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/),
 [`benchmarks/raw/large-build-128mb/`](../benchmarks/raw/large-build-128mb/),
 [`benchmarks/raw/large-build-256mb/`](../benchmarks/raw/large-build-256mb/),
 [`benchmarks/raw/large-build-512mb/`](../benchmarks/raw/large-build-512mb/),
 [`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/large-build-1024mb/),
 [`benchmarks/raw/large-build-2048mb/`](../benchmarks/raw/large-build-2048mb/),
-[`benchmarks/raw/large-build-4096mb/`](../benchmarks/raw/large-build-4096mb/), [large-build benchmark](large-build-benchmark.md),
-[256 MiB](large-build-256mb.md), [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md), [2 GiB](large-build-2048mb.md) and [4 GiB](large-build-4096mb.md).
+[`benchmarks/raw/large-build-4096mb/`](../benchmarks/raw/large-build-4096mb/),
+[`benchmarks/raw/large-build-8192mb/`](../benchmarks/raw/large-build-8192mb/),
+[`benchmarks/raw/large-build-10240mb/`](../benchmarks/raw/large-build-10240mb/), [large-build benchmark](large-build-benchmark.md),
+[256 MiB](large-build-256mb.md), [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md), [2 GiB](large-build-2048mb.md), [4 GiB](large-build-4096mb.md), [8 GiB](large-build-8192mb.md) and [10 GiB](large-build-10240mb.md).
 `python/protected` is functionally **NOT MEASURED** because `nrea protect` removed 7 files including
 `app.py`, leaving no runnable entry point; scan findings dropped 9 → 0 and verify was OK. See
 [regression benchmarks](regression-benchmarks.md#measured-results--2026-12-16-utc).
@@ -266,7 +274,7 @@ Generated buildathon evidence under [`docs/evidence/`](evidence/):
 
 | Evidence | Measured record | Link |
 | --- | --- | --- |
-| OpenCode sessions | Generated 2026-12-17 18:55 UTC by `python tools/evidence.py`; **186** sessions, all **186** ran only on `nexus-fireworks/*`; **55,981,783** input tokens and **12,186,477** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
+| OpenCode sessions | Generated 2026-12-17 19:56 UTC by `python tools/evidence.py`; **186** sessions, all **186** ran only on `nexus-fireworks/*`; **56,842,565** input tokens and **12,210,181** output tokens; full session records kept private and available to judges on request. | [SESSIONS.md](evidence/SESSIONS.md), [sessions.json](evidence/sessions.json) |
 | Coding-agent commits | Commits carrying a `Coding-Agent:` trailer are listed in [COMMITS.md](evidence/COMMITS.md) (counts snapshot at evidence generation time). | [COMMITS.md](evidence/COMMITS.md) |
 | AI disclosure | OpenCode 1.19.6 + Fireworks Nexus Auto (`nexus-fireworks/auto`), track Indie; setup/scaffolding used Claude Code and was not routed through Nexus. | [AI-DISCLOSURE.md](AI-DISCLOSURE.md) |
 | Raw benchmark and dashboard files | Committed per-fixture raw JSON/reports and 30 rendered HTML dashboards. | [`benchmarks/raw/`](../benchmarks/raw/), [`benchmarks/results/`](../benchmarks/results/) |
