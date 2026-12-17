@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 45 (branch feat/protection-cycle45)
+- Scan reports include optional `external_sbom` summary (`tool`, `spec_version`, `component_count`)
+  when Syft validates CycloneDX; omitted when absent/invalid; HTML renders escaped summary; schema
+  and tests; SBOM not embedded.
+- Security review round 42 (`docs/security-review-round42.md`): no High/Medium; R42-1
+  release-candidate Syft wording/cycle history and R42-2 canonical schema path patterns +
+  validate-schemas path self-check fixed; docs index round 42.
+
 ### 2026-12-17 - Protection R&D cycle 44 (branch feat/protection-cycle44)
 - Asset manifest verification rejects non-canonical relative asset paths (interior `.`/empty
   segments, trailing slash, backslash aliases) and normalized duplicate asset paths as

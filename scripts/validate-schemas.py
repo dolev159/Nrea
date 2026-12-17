@@ -29,6 +29,7 @@ def main():
     policy_schema = load(SCHEMAS / "policy.schema.json")
     plan_schema = load(SCHEMAS / "plan.schema.json")
     config_schema = load(SCHEMAS / "config.schema.json")
+    assets_schema = load(SCHEMAS / "assets.schema.json")
 
     targets = []
     if len(sys.argv) > 1:
@@ -68,6 +69,68 @@ def main():
         except jsonschema.ValidationError as exc:
             failed += 1
             print(f"FAIL {path}: {exc.message}")
+    def path_schema_check(label, schema, instance_for):
+        validator = jsonschema.Draft202012Validator(schema)
+        valid_paths = ["README.txt", "assets/nested.dat", "unicode-?.txt"]
+        invalid_paths = [
+            "./README.txt",
+            "assets//nested.dat",
+            "assets/nested.dat/",
+            "assets/./nested.dat",
+            "../escape.txt",
+            "/abs.txt",
+            "C:/win.txt",
+            "assets\\nested.dat",
+            "assets/con.txt",
+            "assets/foo.",
+            "assets/foo ",
+            "a/\u0085b.txt",
+        ]
+        bad = []
+        for path in valid_paths:
+            if not validator.is_valid(instance_for(path)):
+                bad.append(f"rejected valid {path!r}")
+        for path in invalid_paths:
+            if validator.is_valid(instance_for(path)):
+                bad.append(f"accepted invalid {path!r}")
+        if bad:
+            print(f"FAIL schema path self-check {label}: " + "; ".join(bad))
+            return 1
+        return 0
+
+    failed += path_schema_check(
+        "manifest.schema.json",
+        manifest_schema,
+        lambda p: {
+            "schema_version": "1.0",
+            "algorithm": "sha256",
+            "file_count": 1,
+            "total_bytes": 1,
+            "files": [{"path": p, "size": 1, "sha256": "0" * 64}],
+        },
+    )
+    failed += path_schema_check(
+        "assets.schema.json",
+        assets_schema,
+        lambda p: {
+            "schema_version": "1.0",
+            "artifact_label": "release",
+            "generated_utc": "2026-01-01T00:00:00Z",
+            "algorithm": "sha256",
+            "asset_count": 1,
+            "total_bytes": 1,
+            "assets": [
+                {
+                    "path": p,
+                    "size": 1,
+                    "sha256": "0" * 64,
+                    "sensitivity": "internal",
+                    "distribution": "authenticated",
+                    "reason": "test",
+                }
+            ],
+        },
+    )
     print(f"schema validation: checked={checked} failed={failed}")
     return 1 if failed else 0
 

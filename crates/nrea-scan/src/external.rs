@@ -9,7 +9,7 @@
 use crate::tools::{find_tool, run_with_timeout, tool_version};
 use nrea_core::fsutil::is_link_or_reparse;
 use nrea_core::json::parse_unique_json;
-use nrea_core::model::{CapabilityStatus, Finding, Severity};
+use nrea_core::model::{CapabilityStatus, ExternalSbomSummary, Finding, Severity};
 use serde::Deserialize;
 use std::fs;
 use std::io::Read;
@@ -41,6 +41,7 @@ static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 pub struct ExternalScanOutcome {
     pub findings: Vec<Finding>,
     pub capabilities: Vec<CapabilityStatus>,
+    pub sbom: Option<ExternalSbomSummary>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -78,7 +79,9 @@ pub fn run_external_adapters(root: &Path, enabled: bool) -> ExternalScanOutcome 
     let (gitleaks_findings, gitleaks_cap) = run_gitleaks(root);
     outcome.findings.extend(gitleaks_findings);
     outcome.capabilities.push(gitleaks_cap);
-    outcome.capabilities.push(run_syft(root));
+    let (syft_cap, syft_sbom) = run_syft(root);
+    outcome.capabilities.push(syft_cap);
+    outcome.sbom = syft_sbom;
     for tool in ["osv-scanner", "trivy", "cosign"] {
         outcome.capabilities.push(probe_tool_version(tool));
     }
@@ -413,9 +416,9 @@ fn parse_syft_sbom(json: &str) -> Result<SyftSbomSummary, String> {
     })
 }
 
-fn run_syft(root: &Path) -> CapabilityStatus {
+fn run_syft(root: &Path) -> (CapabilityStatus, Option<ExternalSbomSummary>) {
     let Some(exe) = find_tool("syft") else {
-        return unknown_missing("syft");
+        return (unknown_missing("syft"), None);
     };
     let version = version_suffix("syft", &exe);
     // Canonicalize the root so a relative path beginning with '-' can never be parsed as a flag.
@@ -426,29 +429,43 @@ fn run_syft(root: &Path) -> CapabilityStatus {
         Ok((0, stdout, _)) => {
             let bytes = stdout.len();
             match parse_syft_sbom(&stdout) {
-                Ok(sbom) => capability(
-                    "syft",
-                    "supported",
-                    format!(
-                        "Executed (syft{version}): CycloneDX JSON SBOM validated ({bytes} bytes, {} component(s), spec {}); SBOM is not embedded in the scan report.",
-                        sbom.component_count, sbom.spec_version
+                Ok(sbom) => {
+                    let cap = capability(
+                        "syft",
+                        "supported",
+                        format!(
+                            "Executed (syft{version}): CycloneDX JSON SBOM validated ({bytes} bytes, {} component(s), spec {}); SBOM is not embedded in the scan report.",
+                            sbom.component_count, sbom.spec_version
+                        ),
+                    );
+                    let summary = ExternalSbomSummary {
+                        tool: "syft".into(),
+                        spec_version: sbom.spec_version,
+                        component_count: sbom.component_count,
+                    };
+                    (cap, Some(summary))
+                }
+                Err(_) => (
+                    capability(
+                        "syft",
+                        "unknown",
+                        format!(
+                            "syft{version} ran but did not return valid CycloneDX JSON ({bytes} bytes); result is UNKNOWN, not clean."
+                        ),
                     ),
-                ),
-                Err(_) => capability(
-                    "syft",
-                    "unknown",
-                    format!(
-                        "syft{version} ran but did not return valid CycloneDX JSON ({bytes} bytes); result is UNKNOWN, not clean."
-                    ),
+                    None,
                 ),
             }
         }
-        Ok((code, _, _)) => capability(
-            "syft",
-            "unknown",
-            format!(
-                "syft{version} execution failed with exit code {code}; SBOM check result is UNKNOWN, not clean."
+        Ok((code, _, _)) => (
+            capability(
+                "syft",
+                "unknown",
+                format!(
+                    "syft{version} execution failed with exit code {code}; SBOM check result is UNKNOWN, not clean."
+                ),
             ),
+            None,
         ),
         Err(err) => {
             let reason = if err.starts_with("timeout") {
@@ -456,12 +473,15 @@ fn run_syft(root: &Path) -> CapabilityStatus {
             } else {
                 "could not be started or exited abnormally".to_string()
             };
-            capability(
-                "syft",
-                "unknown",
-                format!(
-                    "syft{version} execution failed ({reason}); SBOM check result is UNKNOWN, not clean."
+            (
+                capability(
+                    "syft",
+                    "unknown",
+                    format!(
+                        "syft{version} execution failed ({reason}); SBOM check result is UNKNOWN, not clean."
+                    ),
                 ),
+                None,
             )
         }
     }

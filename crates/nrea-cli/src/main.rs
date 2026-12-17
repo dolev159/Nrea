@@ -1888,6 +1888,7 @@ fn cmd_ai_report(input: &Path, scan_path: &Option<PathBuf>, output: &Path) -> Re
                 summary: Default::default(),
                 assets: Vec::new(),
                 capabilities: Vec::new(),
+                external_sbom: None,
                 completeness: nrea_core::model::Completeness {
                     complete: true,
                     skipped: Vec::new(),

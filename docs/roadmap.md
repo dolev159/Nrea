@@ -65,7 +65,7 @@ is marked Supported. Last updated 2026-12-17 UTC.
       binary runtime on Intel remains NOT MEASURED (`docs/macos-verification.md`).
 - [x] Regression benchmark suite: 16 scenarios / 44 variants / 405 measured functional runs
       (43 measured variants + 1 NOT MEASURED), with raw evidence and dashboard.
-- [x] Forty-one internal security review rounds with regression tests and documented residual
+- [x] Forty-two internal security review rounds with regression tests and documented residual
       risks; honest competitor comparison (`docs/competitor-comparison.md`, 42 external sources
       accessed 2026-12-16).
 
@@ -101,8 +101,9 @@ is marked Supported. Last updated 2026-12-17 UTC.
   6000.7.0f1 / 6000.6.11f1 (including declared minimum 2022.3) remain untested; UnityFS
   LZMA/LZHAM/encrypted bundles remain partial by design.
 - **SBOM and vulnerability adapters**: Syft CycloneDX output is strictly validated and summarized
-  (component count/spec version) in the capability detail, but the SBOM is not embedded in the
-  scan report; OSV-Scanner/Trivy remain availability/version detection only.
+  (component count/spec version) in capability detail and the optional `external_sbom` scan-report
+  field, but the SBOM itself is not embedded; OSV-Scanner/Trivy remain availability/version
+  detection only.
 - **Binary rewriting / virtualization** (Unsupported): not implemented by design; NREA does not
   rewrite native binaries, add packers, or virtualize code.
 - **Residual security hardening items** from the security review rounds (e.g. third-party tool

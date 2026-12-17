@@ -81,7 +81,9 @@ values. Capability details contain tool names/versions and relative paths only.
   are rejected, `bomFormat` must be `CycloneDX`, `specVersion` must be a dotted
   numeric version (2-3 numeric components, 1-3 digits each), and optional
   `components` must be an array of objects capped at 20,000 entries. On success the capability detail records the tool
-  version, output size, component count and spec version; the generated SBOM is
+  version, output size, component count and spec version, and the scan report
+  includes an optional `external_sbom` object (`tool`, `spec_version`,
+  `component_count`; omitted when absent/invalid). The generated SBOM itself is
   **not** embedded in the scan report. Invalid JSON/output, failures and
   timeouts are reported as `unknown` (not clean).
 - Syft is not vendored. Upstream project: Anchore Syft

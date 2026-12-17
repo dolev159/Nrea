@@ -183,6 +183,7 @@ mod tests {
             summary,
             assets: Vec::new(),
             capabilities: Vec::new(),
+            external_sbom: None,
             completeness: nrea_core::model::Completeness {
                 complete: true,
                 skipped: Vec::new(),

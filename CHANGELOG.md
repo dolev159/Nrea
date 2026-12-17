@@ -6,6 +6,15 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 45 (development branch)
+- Scan reports now include an optional `external_sbom` summary object (`tool`, `spec_version`,
+  `component_count`) when Syft returns a validated CycloneDX SBOM; omitted when Syft is absent or
+  invalid. HTML dashboard renders the summary with escaping; schema and tests updated; the SBOM
+  itself remains not embedded.
+- Security review round 42 (`docs/security-review-round42.md`) remediation: R42-1 release-candidate
+  Syft wording/cycle history; R42-2 canonical path patterns in assets/manifest schemas with
+  validate-schemas self-check for non-canonical paths; docs index round 42.
+
 ### Added — protection cycle 44 (development branch)
 - Asset manifest verification now requires canonical relative asset paths
   (forward slashes, no interior `.`/empty segments/trailing slash/backslash aliases) and rejects
