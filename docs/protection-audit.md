@@ -76,8 +76,8 @@ per run; three reported failures). That result shows exposure reduction, not exe
 
 External adapters (`nrea-scan::external`) are gated by `policy.scan.secret_scan` (line 389):
 gitleaks (redacted findings), syft (strict CycloneDX JSON validation with bounded component-count/spec
-summary in capability detail; SBOM not embedded; invalid output => `unknown`), and version checks for
-osv-scanner/trivy/cosign. Missing/skipped/failed tools are reported as `unknown`/`skipped`, never clean. The scan report's
+summary in capability detail and optional `external_sbom` report field; SBOM not embedded; invalid
+output => `unknown`), and version checks for osv-scanner/trivy/cosign. Missing/skipped/failed tools are reported as `unknown`/`skipped`, never clean. The scan report's
 capability list explicitly states `binary-rewriting` is `unsupported`: "NREA does not rewrite native
 binaries or add packers. Use compiler/linker hardening and platform release settings."
 

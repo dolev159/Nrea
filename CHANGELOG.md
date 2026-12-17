@@ -6,6 +6,14 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 46 (development branch)
+- Schema canonical path patterns now reject Windows reserved device names with spaces before an
+  extension (`con .txt`, `COM1 .txt`), matching runtime verification; `validate-schemas.py` path
+  self-check expanded.
+- Security review round 43 (`docs/security-review-round43.md`) remediation: R43-1 schema
+  reserved-space forms; R43-2 documentation mention of optional `external_sbom` report field;
+  docs index round 43.
+
 ### Added — protection cycle 45 (development branch)
 - Scan reports now include an optional `external_sbom` summary object (`tool`, `spec_version`,
   `component_count`) when Syft returns a validated CycloneDX SBOM; omitted when Syft is absent or

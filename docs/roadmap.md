@@ -26,9 +26,10 @@ is marked Supported. Last updated 2026-12-17 UTC.
 - [x] Optional project CLI config (`nrea.config.json` / `--config` / `--no-config`), shell
       completions, policy presets, and fail-closed config validation.
 - [x] Optional external tool adapters: gitleaks live-tested; syft CycloneDX JSON strictly
-      validated with bounded component-count/spec summary in capability detail (SBOM not
-      embedded; invalid output => UNKNOWN); osv-scanner/trivy/cosign availability-checked and
-      honestly reported UNKNOWN/SKIPPED when missing.
+      validated with bounded component-count/spec summary in capability detail and optional
+      `external_sbom` report field (SBOM not embedded; invalid output => UNKNOWN);
+      osv-scanner/trivy/cosign availability-checked and honestly reported UNKNOWN/SKIPPED when
+      missing.
 - [x] Real integrations/fixtures: .NET 10 publish + MSBuild targets + app-side verifier, JavaScript
       demo + wrapper + Ed25519 verifier, GitHub composite action, Unity Editor package + build hook
       (verified in Unity 6000.7.0f1 batchmode and 6000.6.11f1; GUI not clicked interactively),
@@ -65,7 +66,7 @@ is marked Supported. Last updated 2026-12-17 UTC.
       binary runtime on Intel remains NOT MEASURED (`docs/macos-verification.md`).
 - [x] Regression benchmark suite: 16 scenarios / 44 variants / 405 measured functional runs
       (43 measured variants + 1 NOT MEASURED), with raw evidence and dashboard.
-- [x] Forty-two internal security review rounds with regression tests and documented residual
+- [x] Forty-three internal security review rounds with regression tests and documented residual
       risks; honest competitor comparison (`docs/competitor-comparison.md`, 42 external sources
       accessed 2026-12-16).
 

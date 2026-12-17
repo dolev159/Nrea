@@ -919,6 +919,7 @@ mod tests {
     fn disabled_adapters_are_skipped_not_clean() {
         let outcome = run_external_adapters(Path::new("."), false);
         assert!(outcome.findings.is_empty());
+        assert!(outcome.sbom.is_none());
         assert_eq!(outcome.capabilities.len(), 5);
         for cap in &outcome.capabilities {
             assert_eq!(cap.status, "skipped");
