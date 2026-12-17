@@ -180,7 +180,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 
 </div>
 
-[Full results, limitations and raw evidence](docs/benchmark-results.md) · [Methodology](docs/benchmark-methodology.md) · [Raw JSON](benchmarks/raw/)
+[Full results, limitations and raw evidence](docs/benchmark-results.md) · [Methodology](docs/benchmark-methodology.md) · [Raw JSON](benchmarks/raw/) · [Reproduce checkout hashes (development)](docs/checkout-replay.md)
 
 ## 🔐 More than a scanner
 

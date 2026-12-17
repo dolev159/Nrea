@@ -6,6 +6,11 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Fixed — reproducible checkouts (unreleased)
+- Stabilize fixture and benchmark input bytes across Git line-ending settings. Preserve
+  executable modes and LF shebangs for shell scripts and the existing opt-in secret-scan
+  hooks. [Replay the offline comparison](docs/checkout-replay.md).
+
 ### Added — protection cycle 34 (development branch)
 - Extended strict UTF-8/duplicate-key JSON handling to remaining asset and scanner surfaces:
   `nrea-assets` manifest/signature/key/encrypted-envelope/stream-header loaders use

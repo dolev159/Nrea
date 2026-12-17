@@ -233,10 +233,10 @@ script exits `1`. A missing optional toolchain never fails the suite by itself.
 
 ### Fixture self-test note (Windows line endings)
 
-On a Windows worktree with `core.autocrlf=true`, git can materialize text fixtures with
-CRLF while the fixture builders produce canonical LF bytes (`fixtures/electron-demo/
-resources/electron.exe`, `electron-hardened.exe`, and `fixtures/unreal-demo/release/
-Game/Content/Paks/Game-Windows.ucas` are tracked as LF text). The suite runs the
+Older or already-populated worktrees can contain CRLF where the fixture builders
+produce LF. Fresh development checkouts [pin fixture text to LF](checkout-replay.md)
+and preserve explicit byte exceptions, including the synthetic Electron executables
+and Unreal `.ucas` file. The suite runs the
 `electron-demo` and `unreal-demo` fixture `node --test` self-tests in a temp copy of the
 fixture with those text fixture files normalized to LF (plus the needed repo modules
 copied into the temp root), so the self-test checks the canonical fixture bytes without

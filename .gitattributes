@@ -1,9 +1,14 @@
-scripts/pre-commit-nrea.sh text eol=lf
+fixtures/** text=auto eol=lf
+benchmarks/tasks/** text=auto eol=lf
+benchmarks/raw/offline-eval-demo/precomputed-artifacts/** text=auto eol=lf
+*.sh text eol=lf
+.githooks/* text eol=lf
+
 fixtures/web-demo/release/** text eol=lf
 fixtures/unity-demo/il2cpp/** text eol=lf
 fixtures/unity-demo/il2cpp/**/global-metadata.dat -text -eol
-fixtures/unreal-demo/release/Game/Content/Paks/*.ucas -text
-fixtures/unreal-demo/release/Game/Content/Paks/*.utoc -text
-fixtures/unreal-demo/release/Game/Content/Paks/*.pak -text
-fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch -text
-fixtures/electron-demo/resources/*.exe -text
+fixtures/unreal-demo/release/Game/Content/Paks/*.ucas -text -eol
+fixtures/unreal-demo/release/Game/Content/Paks/*.utoc -text -eol
+fixtures/unreal-demo/release/Game/Content/Paks/*.pak -text -eol
+fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch -text -eol
+fixtures/electron-demo/resources/*.exe -text -eol
