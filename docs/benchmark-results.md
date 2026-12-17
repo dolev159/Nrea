@@ -446,6 +446,10 @@ control 0 findings; core `nrea scan` 12 findings.
 Raw `benchmarks/raw/web-demo/`, docs `docs/web-auditing.md`. Honest: pattern/heuristic checks, not
 semantic proof; no rewriting; server-side isolation remains the real boundary.
 
+### Inline map evidence (development)
+
+MEASURED on Linux, Node 24.22.3 and esbuild 0.28.2: [replay](web-auditing.md#inline-map-replay) and [raw results](../benchmarks/raw/web-demo/esbuild.json). One 90-byte TypeScript input, four configurations. Inline map: 1,017-byte bundle, 90 bytes of embedded source. Inline with source content disabled: 857 bytes, zero embedded source bytes; the inline reference still gates high. Both external builds produced identical 502-byte bundles; shipping the map exposed 90 source bytes and keeping it outside the distribution left no map finding. All four returned 42 on input 21. This measures disclosure of original source text, not secrecy of the compiled logic.
+
 ### Android APK adapter (Experimental, MEASURED on synthetic fixture)
 
 `integrations/android/scan-apk.mjs` + `scan-dex.mjs` (Node stdlib bounded ZIP + binary AXML manifest
