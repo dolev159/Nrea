@@ -13,5 +13,7 @@ The [release and regression work](docs/AI-DISCLOSURE.md) used local fixtures, no
 benchmarks. Its total engineering cost remains **NOT MEASURED**. Do not count offline test
 results as a billing receipt or Nexus usage proof.
 
+The [desktop replay](EVIDENCE-INDEX.md#desktop-path-replay) cross-compiles locally without model calls. Infrastructure cost is **NOT MEASURED**.
+
 Before paid work, reconcile actual charges privately, confirm the reserve and approve the next
 bounded run. Do not enable new services, publish billing records or infer spend from token counts.
