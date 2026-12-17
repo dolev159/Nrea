@@ -6,6 +6,50 @@
 > Python application or packaging toolchain (PyInstaller, cx_Freeze, Nuitka, Cython, zipapp, …).
 > The Rust core scanner is unchanged by this work.
 
+## Wheel RECORD verification
+
+**Development only, experimental.** A separate Python standard-library command checks the ZIP
+inventory of a built wheel before installation. It never installs, imports or extracts the package.
+It emits JSON containing counts, the archive digest and fixed reason codes, not member names or
+contents. Run on an immutable copy in a trusted directory with Python 3.12:
+
+```bash
+python integrations/python/verify_wheel.py dist/example.whl
+python integrations/python/verify_wheel.py dist/example.whl --sha256 "$TRUSTED_WHEEL_SHA256"
+```
+
+Without a pin, `ok: true` only means that the wheel is internally consistent (`pin_matched: null`).
+A replacement can carry a new RECORD. Obtain the lowercase archive SHA-256 independently, for
+example from an authenticated build manifest; do not copy it from the download being tested.
+A wrong pin stops the check before ZIP parsing. Check `ok` even when `pin_matched` is true.
+Exit 0 means accepted, 1 means rejected or unsupported, 2 means invalid CLI/pin or input I/O error.
+Source and bytecode counts are inventories, not failures or measures of source secrecy.
+
+Strict subset: a single top-level `.dist-info` with WHEEL, METADATA and a UTF-8 CSV RECORD.
+Every other regular file must match exactly one SHA-256 and decimal size. RECORD itself must have
+one empty digest/size row. Limits are 32 MiB compressed input, 4,096 entries, 1 MiB each for
+central directory and RECORD, 16 MiB per member and 64 MiB total declared expansion. Stored and
+deflated entries only. Ambiguous names (including NFC/case-fold duplicates), links, explicit
+directory members, archive comments, encrypted members and ZIP64 end records are not supported.
+Some valid wheels will be rejected. This checks the inventory exposed by Python `zipfile`, not
+all ZIP structure, installer path semantics, package dependencies, metadata contents, signatures
+or runtime safety. Input checks do not prevent concurrent changes. For loose files use the Node
+adapter below; the two reports have different scopes.
+
+**Reproduce:** run the offline suite, then optionally build the repository's synthetic pricing
+module in fresh temporary directories. Only the opt-in replay runs code from its own generated
+baseline and matching rebuild, never a supplied wheel. Use a disposable environment outside the
+checkout with the versions in [the measured replay](../benchmarks/raw/python-demo/wheel-replay.json):
+
+```bash
+python integrations/python/test_verify_wheel.py
+python -m pip install build==1.6.1 setuptools==84.2.1 wheel==0.48.0
+python scripts/python-wheel-check.py
+```
+
+The fixed build timestamp and normalized fixture line endings are test controls. The replay pins
+its first build for comparison, not as proof of origin. [Results](benchmark-results.md#wheel-replay-development).
+
 ## 1. Python release exposure model
 
 A Python release tree often ships `.py` sources, `__pycache__`/`.pyc` bytecode, test suites,
@@ -246,7 +290,7 @@ paid service was involved; the adapter never executes scanned files. Raw evidenc
   (3.0–3.13). Newer or non-CPython bytecode is reported as uninspected (`NREA-PY-009` high), not
   clean. Legacy 8/12-byte headers are only length/terminator checked; their timestamp fields are not
   interpreted.
-- **Packaging formats are not unpacked.** `.pyc` files inside zipapp/pex archives, PyInstaller
+- **The Node adapter does not unpack packaging formats.** `.pyc` files inside zipapp/pex archives, PyInstaller
   bundles, wheels, eggs, or installers are not extracted or inspected unless they are present as
   loose files in the scanned directory. Scan an extracted release tree or add a dedicated step.
 - **Heuristic path rules.** `NREA-PY-001`–`NREA-PY-007` are path/extension heuristics and can

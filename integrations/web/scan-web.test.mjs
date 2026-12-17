@@ -1146,6 +1146,72 @@ test("report paths stay relative and hostile embedded path strings are never ech
   }
 });
 
+test("inline JS and CSS map metadata uses UTF-8 byte counts and redacts source and URL", async (t) => {
+  const root = makeTemp(t);
+  const source = `${MAP_SENTINEL} 🎨`;
+  const map = { mappings: "", sources: ["private-name.ts", "other.ts"], sourcesContent: [source, null] };
+  const payload = Buffer.from(JSON.stringify({ sections: [{ map }] })).toString("base64");
+  writeFiles(root, {
+    "app.js": `//# sourceMappingURL=data:application/json;charset=utf-8;base64,${payload}\n`,
+    "app.css": `/*# sourceMappingURL=data:application/json,${encodeURIComponent(JSON.stringify(map))} */`,
+    "empty.js": `//# sourceMappingURL=data:application/json,${encodeURIComponent('{"mappings":""}')}`
+  });
+  const report = await scanRelease(root);
+  assert.equal(report.files.source_maps_found, 0);
+  assert.equal(report.inline_source_maps.length, 3);
+  for (const record of report.inline_source_maps) {
+    const empty = record.path === "empty.js";
+    assert.equal(record.status, "inspected");
+    assert.equal(record.sources, empty ? 0 : 2);
+    assert.equal(record.sources_content_entries, empty ? 0 : 1);
+    assert.equal(record.sources_content_bytes, empty ? 0 : Buffer.byteLength(source));
+  }
+  const single = await scanRelease(path.join(root, "app.js"));
+  assert.equal(single.inline_source_maps[0].sources_content_entries, 1);
+  for (const forbidden of [MAP_SENTINEL, "private-name.ts", payload, "data:application"]) {
+    assert.equal(JSON.stringify(report).includes(forbidden), false);
+  }
+});
+
+test("invalid, incomplete and over-limit inline maps never imply zero source", async (t) => {
+  const root = makeTemp(t);
+  const encode = (text) => `application/json;base64,${Buffer.from(text).toString("base64")}`;
+  const valid = encode('{"mappings":""}');
+  const invalid = [
+    "text/plain,unhandled", "application/json,%FF", "application/json;broken",
+    encode(Buffer.from([0xff])), encode("not JSON"), encode("{}"), `${valid}!`,
+    encode('{"sections":[{"url":"external.map"}]}'),
+    encode('{"mappings":"","sourcesContent":[123]}'),
+    encode(JSON.stringify({ sections: Array(1001).fill({ map: { mappings: "" } }) })),
+    encode(JSON.stringify({ sections: [{ map: { sections: [{ map: { sections: [{ map: {} }] } }] } }] })),
+    encode(" ".repeat(256 * 1024) + '{"mappings":""}')
+  ];
+  writeFiles(root, { "app.js": invalid.map(value => `//# sourceMappingURL=data:${value}`).join("\n") });
+  const report = await scanRelease(root);
+  assert.equal(report.inline_source_maps.length, invalid.length);
+  for (const record of report.inline_source_maps) {
+    assert.equal(record.status, "uninspected");
+    assert.equal(record.sources_content_entries, null);
+    assert.equal(record.sources_content_bytes, null);
+    assert.ok(record.error);
+  }
+  assert.equal(report.findings.find(item => item.rule_id === "NREA-WEB-002").severity, "high");
+  assert.doesNotMatch(JSON.stringify(report), /external\.map|unhandled|%FF/);
+});
+
+test("inline map cap is separate from classification of local and remote references", async (t) => {
+  const root = makeTemp(t);
+  const local = "//# sourceMappingURL=main.map\n";
+  const inline = `//# sourceMappingURL=data:application/json,${encodeURIComponent('{"mappings":""}')}\n`;
+  writeFiles(root, { "app.js": local.repeat(20) + inline.repeat(21) + "//# sourceMappingURL=//example.invalid/ignored" });
+  const report = await scanRelease(root);
+  assert.deepEqual(report.bundles[0].source_mapping_url_types, ["local", "remote", "data-uri"]);
+  assert.equal(report.inline_source_maps.length, 20);
+  assert.equal(report.inline_source_maps.at(-1).index, 19);
+  assert.ok(report.notes.some(note => note.includes("inline map limit: skipped 1")));
+  assert.equal(report.findings.find(item => item.rule_id === "NREA-WEB-002").severity, "high");
+});
+
 test("default limits are frozen, invalid limits are rejected and temporary test directories are cleaned up", async () => {
   assert.equal(Object.isFrozen(DEFAULT_LIMITS), true);
   assert.equal(DEFAULT_LIMITS.maxDirFiles, 5000);

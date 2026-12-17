@@ -180,6 +180,10 @@
   fix (19/16/15 tests), planner cycle-8 rule/platform integration (17+7 tests), regression suite
   11 scenarios/31 variants/275 runs, security review round 8 remediation (R8-1..R8-8).
 
+## Development checkpoint — manifest input
+
+The CLI rejects malformed file digests before attestation. [Regression](docs/benchmark-results.md#manifest-validation-regression). This checks syntax, not the corresponding file bytes.
+
 ## v0.5.0 released + cycle 9 (branch feat/protection-cycle9)
 - **v0.5.0 published & verified live**: tag commit `da58ca3` (cycle 8 merge `8e6d882`), CI run
   49873379916 green, release workflow 49873825180 green (preflight, Windows/Linux/macOS builds,
@@ -190,11 +194,19 @@
   (3 runs each, 2/3 tasks both, total $0.17060089); plus in-progress planner integration, app-side
   Java/Python verifiers, regression suite expansion, and security review round 8.
 
+## Development — Go verifier
+
+Experimental Linux SDK; signed, unchanged staging output only. [Scope and tests](integrations/go-verifier/README.md). AgentRun / OpenAI Codex, not Nexus.
+
 ## v0.5.0 release line (cycle 8 merged to main `8e6d882`)
 - Cycle 8: Electron fuses, Android DEX debug/source metadata, Unreal IoStore `.utoc`/`.ucas`,
   Asset Vault key IDs/keyring/rotation + streaming evidence, native PE export + ELF `.dynsym`
   advisories, AI Shield statistical reporting (Clopper-Pearson CIs, denominators, required trials),
   Firecrawl deep research + official Buildathon rules/submission guide integrated.
+
+## Development — Android base manifests
+
+AAPT2 output checked in APK and synthetic AAB layouts. [Replay and limits](docs/android-auditing.md); no device or Gradle validation. AgentRun / OpenAI Codex, not Nexus.
 
 ## v0.4.0 released + cycle 8 (branch feat/protection-cycle8)
 - **v0.4.0 published & verified live**: tag commit `856ecdd` (cycles 6–7), release workflow
@@ -210,6 +222,10 @@
   tests, fixture self-test 13/13); AI Shield statistical reporting (exact Clopper-Pearson CIs,
   denominators, required-trials table; 13 summarizer + 27 harness tests); Firecrawl deep research
   and official Buildathon rules/submission guide integrated into docs.
+
+## Development checkpoint — macOS bundles
+
+[Mach-O controls](docs/native-auditing.md#macos-app-bundles) cover extensionless app layouts and cross-compiled objects. The native macOS test requires Clang. No notarization, App Store or Intel runtime claim.
 
 ## v0.4.0 release line (cycle 7 merged to main `854923f`)
 - **v0.4.0 published**: cycle 7 merged to `main` (`854923f`), CI/secret-scan/dogfood green,
@@ -241,6 +257,10 @@
   asset key exclusive-create + schema tests, comma-flag sanitizer, e2e hygiene, release workflow
   CI gate + least privilege, release-state docs).
 
+## Development checkpoint — Rust shared libraries
+
+[Linux replay](docs/native-auditing.md#rust-shared-library-replay) separates stripping from export selection. Test downstream consumers before removing any existing symbols. No cross-platform ABI or reconstruction result.
+
 ## Cycle 4 (branch feat/executable-protection, merged into main)
 - Java hardened build verified: `javac -g:none` JAR 8,192→7,207 B (−12.0%), `NREA-JAR-002` cleared
   (3/3 classes→0), self-test 17/17 and benchmark 10/10 both; raw `benchmarks/raw/java-hardening/`.
@@ -254,6 +274,10 @@
 - Extra tests: Electron/ASAR 12/12 + 5/5, server isolation 28/28, dotnet prep 8/8; ASAR size check
   before hashing, CRLF-normalized deterministic rebuild, stricter token claims.
 - README branding PR #1 merged to main and published in v0.2.0.
+
+## Development checkpoint — AI Shield reporting
+
+[Functional outcomes](docs/statistical-methods.md#functional-outcomes) distinguish incomplete evidence from incorrect answers. Replayed existing raw inputs without a provider. No new model coverage, cost estimate or independent protection result.
 
 ## Latest cycle 3 (branch feat/executable-protection, unmerged/unpushed)
 - Java/JAR auditing: built-in bounded JAR/WAR inspection (zip 9.5.1), Java fixture, 9 findings baseline
@@ -273,6 +297,10 @@
   evidence scrubbing, benchmark sanitizer; fmt/clippy/tests/schemas/Node/Python tests green.
 - Next: README branding upgrade PR on dedicated branch; continue R&D.
 
+## Development checkpoint — WebAssembly
+
+[AssemblyScript replay](docs/wasm-protection.md#built-in-metadata-check) distinguishes diagnostic custom sections from the release build. Metadata only: no body validation, rewriting or inference about logic recovery.
+
 ## Latest cycle (branch feat/executable-protection, unmerged/unpushed)
 - .NET deployment hardening verified: single-file FDD 4 files/178KB; trimmed self-contained 12.8MB;
   Native AOT 1.04MB, 35ms median, 5.4MB peak RAM (baseline 190KB, 65ms, 16.4MB); all self-test 24/24.
@@ -290,6 +318,10 @@
   exit (2s grace), version sanitization, bounded tasks read, write_atomic cleanup/private mode.
 - Tests: 97+ tests (harden_security 8 new, descendant pipe test, version sanitize test) pass Windows;
   clippy/fmt clean; next: commit/push checkpoint on branch, continue R&D.
+
+## Development checkpoint — Python wheels
+
+[Wheel controls](docs/python-auditing.md#wheel-record-verification) cover a real first-party pure-Python build, exact RECORD checks and an optional out-of-band digest. Native wheels and Windows builds remain unmeasured.
 
 ## Branch checkpoint: feat/executable-protection (unmerged, not pushed per owner instruction)
 - Added `nrea harden` executable-code hardening: JS Terser/javascript-obfuscator, .NET Obfuscar
@@ -316,6 +348,10 @@
 documented). Remaining non-gate deliverables: git tag/release binaries, human-narrated demo video,
 HackerSquad submission.
 
+## Development checkpoint — SDK interoperability
+
+[Paired Node and Python checks](docs/benchmark-results.md#portable-sdk-regression) cover the count correction on main. Use `bash scripts/sdk-interop.sh` for JDK and Rust-built fixture coverage; the separate .NET callback still needs its own suite.
+
 ## Working now (verified)
 - Rust workspace builds on Windows and Linux (WSL2 Ubuntu 24.04); fmt + clippy clean; 49 tests pass
   on both platforms (22 unit + 27 integration, including 10 extra security tests and 4 provenance tests).
@@ -334,11 +370,19 @@ HackerSquad submission.
 - Clean-environment standalone runs: Windows empty PATH and WSL Ubuntu empty PATH (`linux-e2e.sh`).
 - Security defect found by tests fixed: malformed trusted public key now fails closed (exit 1).
 
+## Development checkpoint — Web Shield
+
+[esbuild replay](docs/web-auditing.md#inline-map-replay) covers inline maps with and without original text and public versus private sidecars. Browser and multi-chunk builds remain untested.
+
 ## Measured headline
 - generic-release: findings 7→0, oracle 8/8→1/8, LLM 8/8→7/8 (1 false PRESENT).
 - javascript-demo: findings 5→0, oracle 7/7→2/7, LLM 7/7→6/7 (1 false PRESENT), `node app.js` 5/5 both (86→85 ms).
 - dotnet-demo: findings 7→0, oracle 7/7→2/7, LLM 7/7→6/7 (1 reasoning-budget exhaustion), self-test 5/5 both (75→87 ms, noise).
 - unity-demo (real Unity player): findings 1→0, 165 files verified, tamper detected, self-test 5/5 both (~2700→2709 ms).
+
+## Development checkpoint — offline coverage
+
+[Exact-byte controls](docs/tool-assisted-evaluation.md#exact-byte-regression) pass. Historical verdicts and the separate Rust and paid harness oracles do not automatically inherit this scope. Next: align evidence scopes before pooling trials.
 
 ## Honest gaps / not measured
 - Human software-understanding sessions: NOT MEASURED (task pack + protocol ready).
@@ -350,6 +394,14 @@ HackerSquad submission.
 - CI and release workflows green on GitHub Actions: `ci`/`secret-scan`/`dogfood` pass on `main`
   `0ea158e`; `release` built and uploaded Windows/Linux/macOS assets for tags `v0.1.0` and `v0.2.0`.
 
+## Development checkpoint — Bash release gate
+
+[Offline regression](docs/release-verification.md#offline-regression) passes with Python and a synthetic Linux CLI; no new release, publisher signature or native platform validation. Next: test the development script against an owner-approved release with an independently trusted pin.
+
 ## Next critical path
 1. Record human-narrated demo video and complete `docs/SUBMISSION-CHECKLIST.md`.
 2. Submit on HackerSquad (deadline Mon Dec 21, 2026, 07:59 UTC) with private Nexus dashboard screenshot.
+
+## Development — Go compiler metadata
+
+[Build gate and replay](integrations/go-build/README.md) checked on Linux. Other target runtimes and performance unmeasured. AgentRun / OpenAI Codex, not Nexus.

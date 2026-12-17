@@ -251,7 +251,9 @@ invalid provenance envelope is reported in output but does not by itself fail `v
 relative paths (no interior `.`/empty segments, trailing slash or backslash aliases), no duplicate
 `manifest.files` paths, and consistent `file_count`/`total_bytes` totals without `u64` overflow.
 `verify` reports violations as `manifest_invalid` issues; `attest` exits `2` with an error before
-signing and writes no provenance file. See
+signing and writes no provenance file. In development, each entry must also have a 64-character
+lowercase hexadecimal SHA-256 digest. `attest` binds manifest bytes; it does not rehash the release
+files. Run `verify` with a trusted key for that check. See
 [`docs/provenance.md`](provenance.md) for the envelope format and trust model.
 
 ## Examples

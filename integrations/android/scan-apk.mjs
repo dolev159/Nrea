@@ -39,6 +39,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
+import { BundleManifestError, parseBundleManifest } from "./bundle-manifest.mjs";
 import { DexFormatError, isDexEntry, parseDexBuffer } from "./scan-dex.mjs";
 
 const ADAPTER_NAME = "nrea-android-apk-adapter";
@@ -51,7 +52,7 @@ const ADAPTER_CAPABILITIES = Object.freeze([
     name: "Android APK/AAB archive exposure audit",
     status: "experimental",
     detail:
-      "Bounded classic-ZIP central-directory, manifest (AXML/plain XML), text and native metadata checks in memory; no extraction to disk, execution or rewriting."
+      "Bounded classic-ZIP central-directory, manifest (AXML/plain XML or AAB base protobuf), text and native metadata checks in memory; no extraction to disk, execution or rewriting."
   },
   {
     id: "android-dex-metadata",
@@ -1000,8 +1001,7 @@ function parseManifestBuffer(buffer) {
   throw new ManifestFormatError("manifest is neither binary AXML nor plain-text XML");
 }
 
-function addManifestFindings(archiveLabel, manifest, findings) {
-  const manifestPath = `${archiveLabel}!AndroidManifest.xml`;
+function addManifestFindings(manifestPath, manifest, findings) {
   if (manifest.debuggable === true) {
     findings.push(
       makeFinding(
@@ -1395,9 +1395,11 @@ async function scanArchive(archive, limits) {
     };
 
     // Manifest is processed first so it is checked before other entries consume the byte budget.
-    const manifestEntry = entries.find(
-      (entry) => entry.label === "AndroidManifest.xml" && !entry.duplicate
-    );
+    const bundle = archive.label.toLowerCase().endsWith(".aab");
+    const manifestName = bundle ? "base/manifest/AndroidManifest.xml" : "AndroidManifest.xml";
+    const manifestPath = `${archive.label}!${manifestName}`;
+    const candidates = entries.filter((entry) => entry.label === manifestName);
+    const manifestEntry = candidates[0];
     const manifest = archiveRecord.manifest;
     const failManifest = (message) => {
       manifest.error = message;
@@ -1408,14 +1410,17 @@ async function scanArchive(archive, limits) {
           "medium",
           "AndroidManifest.xml could not be parsed or inspected",
           "audit-coverage",
-          `${archive.label}!AndroidManifest.xml`,
+          manifestPath,
           `Manifest checks were not performed: ${message}.`,
-          "Audit an APK with a standard AndroidManifest.xml (binary AXML or plain XML) within --max-manifest-bytes, or inspect the merged release manifest in the build pipeline."
+          "Check the APK root or AAB base manifest, parser limits and compiled values, or inspect the merged release manifest in the build pipeline."
         )
       );
     };
     if (!manifestEntry) {
-      failManifest("AndroidManifest.xml not found in archive");
+      failManifest(`${manifestName} not found in archive`);
+    } else if (bundle && (candidates.length !== 1 || manifestEntry.rawName !== manifestName || parsed.entriesTruncated)) {
+      manifest.present = true;
+      failManifest("base manifest path is ambiguous or archive listing incomplete");
     } else {
       manifest.present = true;
       manifestEntry.manifestHandled = true;
@@ -1435,7 +1440,7 @@ async function scanArchive(archive, limits) {
         try {
           const data = readEntryData(fd, parsed.cdOffset, manifestEntry, limits);
           inspectedBytes += data.length;
-          const parsedManifest = parseManifestBuffer(data);
+          const parsedManifest = bundle ? parseBundleManifest(data) : parseManifestBuffer(data);
           manifest.format = parsedManifest.format;
           manifest.parsed = true;
           manifest.package = parsedManifest.package;
@@ -1444,13 +1449,13 @@ async function scanArchive(archive, limits) {
           manifest.uses_cleartext_traffic = parsedManifest.uses_cleartext_traffic;
           manifest.exported_components = parsedManifest.exported_components;
           manifest.exported_components_truncated = parsedManifest.exported_components_truncated;
-          addManifestFindings(archive.label, manifest, findings);
+          addManifestFindings(manifestPath, manifest, findings);
         } catch (err) {
           if (err instanceof ZipFormatError) {
             archiveRecord.entries_read_errors += 1;
             markUninspected(manifestEntry);
             failManifest(err.message);
-          } else if (err instanceof ManifestFormatError) {
+          } else if (err instanceof ManifestFormatError || err instanceof BundleManifestError) {
             failManifest(err.message);
           } else {
             failManifest("manifest could not be parsed");

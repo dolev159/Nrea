@@ -1,35 +1,38 @@
-# Nexus dashboard proof — submission note (screenshot NOT CAPTURED yet)
+# Private Nexus proof — builder worksheet
 
-Status: **NOT DONE** — the redacted screenshot still has to be captured by the owner and attached
-privately to the HackerSquad submission. Do not commit the screenshot or account details to the
-public repository.
+**Owner action, not submitted.** Each builder must supply their own proof privately. Never put
+screenshots, account data, prompts, billing details or full session exports in the public repository.
+Check the [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) and
+[video instructions](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) before submission.
 
-## What Nexus was used for
+## Connect a specific contribution to the project
 
-- All product code, tests, fixtures and documentation in this repository were written through
-  OpenCode with the Fireworks Nexus provider (`nexus-fireworks/auto`, model option Nexus Auto),
-  routed by Nexus CLI. See `docs/AI-DISCLOSURE.md`, `docs/evidence/SESSIONS.md`,
-  `docs/evidence/COMMITS.md`, `docs/NEXUS-LOG.md` and `docs/nexus-build-log.md`.
-- Nexus Auto also powered the paid reconstruction-resistance benchmarks on first-party synthetic
-  fixtures only: the exposure benchmark (3 runs per variant, $0.14214 reported), small/large JS
-  and .NET functional reconstruction runs, the WASM/WAT run, and the 32768-token reasoning-budget
-  research (7 runs, $0.82763174 reported). Raw answers, usage and costs are in `benchmarks/raw/`;
-  summaries are in `docs/benchmark-results.md` and `docs/llm-budget-research.md`.
-- Session evidence (generated 2026-12-16 16:03 UTC): 49 OpenCode sessions, all on
-  `nexus-fireworks/*`; 8,367,967 input tokens and 2,720,003 output tokens. Full session records
-  stay private and can be shared with judges on request.
+Pick work that your own dashboard and project records support. A repository example to check:
 
-## Screenshot capture and redaction checklist
+- **Problem:** a release can include a provenance statement, but consumers need to verify who
+  signed it and whether its contents still match.
+- **Implementation:** the [Nexus task log](NEXUS-LOG.md) and [commit snapshot](evidence/COMMITS.md)
+  associate `24fd473` with OpenCode using Fireworks Nexus Auto. Inspect the actual patch with
+  `git show 24fd473 -- crates/nrea-integrity/src/provenance.rs crates/nrea-cli/tests/provenance.rs`.
+- **Demonstration:** run `cargo test -p nrea-cli --test provenance` on the exact submission commit.
+  Show the [round trip, changed statement and wrong-key cases](../crates/nrea-cli/tests/provenance.rs).
+  Explain that a signer must be trusted separately. A local attestation is not a hosted build identity.
+- **Limit:** the task log and commit trailers are project records, not private account verification.
+  This example does not establish which builder operated a particular session.
 
-- [ ] Capture the Nexus dashboard showing models used, usage/token totals and estimated savings.
-- [ ] Hide or crop: email address, API keys/tokens, billing/payment details, personal paths, other
-      account identifiers.
-- [ ] Check the image at full resolution for any remaining personal or secret text.
-- [ ] Attach privately with the HackerSquad submission; do not commit it to the public repo.
+## Before uploading
 
-## Supporting public evidence (no secrets)
-
-- `docs/evidence/SESSIONS.md` — per-session model, replies and token counts.
-- `docs/evidence/COMMITS.md` — commits with the `Coding-Agent:` trailer.
-- `docs/NEXUS-LOG.md` — task-level log with commit hashes.
-- `docs/AI-DISCLOSURE.md` — tools, models and the non-Nexus setup note.
+- [ ] Confirm individual registration and approval, legal age, eligible location, waiver, and the
+      final builder list. Designate one submitter for the team.
+- [ ] From **each registered account**, capture models, build-window usage or spend when visible,
+      and dashboard estimated savings. Use the designated private HackerSquad channel only.
+- [ ] For each builder, record the task, agent, model option, date, relevant commit and observed
+      result. Check them against the dashboard and [dated OpenCode snapshot](evidence/SESSIONS.md).
+      Do not copy another builder's totals, infer a bill from tokens or use total trailer counts.
+- [ ] Remove unrelated projects, private prompts, credentials, contact details, payment information,
+      session identifiers and personal paths. Inspect the final image at full resolution.
+- [ ] Reconcile the [AI disclosure](AI-DISCLOSURE.md) with the submitted commit. Neither Claude Code
+      setup nor AgentRun / OpenAI Codex (GPT-6.3 Astra) work is Nexus usage. Benchmark model
+      responses are not coding sessions. Explain the work in your own voice; no synthetic narration.
+- [ ] Test public links, preserve the exact revision and timestamped entry, and keep the receipt.
+      Follow the [submission checklist](SUBMISSION-CHECKLIST.md). Do not mark complete in advance.

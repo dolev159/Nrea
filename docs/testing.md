@@ -189,6 +189,9 @@ python scripts/test_java_reconstruct_prep.py
 python benchmarks/human/test_human_harness.py
 python scripts/human-benchmark.py --self-test
 
+# Offline wheel integrity controls; also in both verify-all scripts
+python integrations/python/test_verify_wheel.py
+
 # Hygiene and schemas (schema validation needs: python -m pip install jsonschema)
 python tools/secret_scan.py --all
 python scripts/validate-schemas.py

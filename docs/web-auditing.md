@@ -2,8 +2,8 @@
 
 > **Status: Experimental.** The optional web release-bundle adapter was tested on the first-party
 > synthetic fixture `fixtures/web-demo/` (Node 24.14.1, `nrea` 0.2.0) and on temporary synthetic
-> bundles in its `node:test` suite. It has **not** been validated against a real production web
-> application, SPA framework, bundler (webpack, Vite, Rollup, esbuild, Parcel, …) or live site.
+> bundles in its `node:test` suite. The development checkout also covers real esbuild output
+> from first-party TypeScript. No production application, SPA framework or live site was tested.
 > The Rust core scanner is unchanged by this work.
 
 ## 1. Web release exposure model
@@ -66,8 +66,8 @@ inspection happens in memory within the limits below.
     embedded `sourcesContent`, unparseable/non-source-map JSON, or maps skipped by text bounds.
     Index maps with `sections[].map` are inspected up to depth 2 and 1,000 sections.
   - `sourceMappingURL` comments in JS/CSS: `NREA-WEB-002`, `medium` for local or remote URLs and
-    `high` for `data:` URI maps. The URL itself is never echoed; only `local`, `remote` or
-    `data-uri` type labels are recorded.
+    `high` for `data:` URI maps. The URL itself is never echoed. Local and remote references
+    are classified, not resolved. See [inline inspection](#inline-map-replay) for data URIs.
 - **Shipped source/dev files** (path rules)
   - `NREA-WEB-003` (`high`): `.ts`, `.tsx`, `.jsx`, `.vue`, `.svelte`, `.scss`, `.less` sources.
   - `NREA-WEB-004`: `.env` / `*.env` / `.env.*` (`high`); `config/dev.*` (and
@@ -187,7 +187,7 @@ script/link/CSP/SRI/crossorigin counts plus `csp_meta_weak`), `findings` (`id`, 
 Bundle records additionally carry `size_bucket` and `obfuscation_cost_tier` derived from `bytes`;
 `html` records additionally carry `external_scripts_missing_crossorigin`, `link_tags`,
 `external_links`, `external_links_without_integrity`, `external_links_missing_crossorigin` and
-`csp_meta_weak`. No new top-level schema fields were added; `schema_version` remains `"1.0"`.
+`csp_meta_weak`. Adapter 0.2.0 adds `inline_source_maps`; `schema_version` remains `"1.0"`.
 
 Reported paths are relative to the target and sanitized: backslashes become `/`, drive prefixes
 are stripped, control characters become `?`, `.`/`..` segments are dropped and `:` becomes `_`.
@@ -360,12 +360,45 @@ involved; the adapter never executes scanned files. Raw evidence is under
   non-text assets are not deeply analyzed. Only `.js`/`.mjs`/`.cjs` single files are accepted as
   bundle targets. The adapter does not validate source-map `mappings`/VLQ or resolve remote maps.
 - **Synthetic testing only.** The adapter was tested on the synthetic fixture and temporary
-  synthetic files; it has not been validated against a real web application, real bundler output,
-  source-map variants, service workers or obfuscation toolchains. The generated fixture `.env` is
+  synthetic files, including an esbuild replay; no real production application, service worker
+  or obfuscation toolchain is covered by that replay. The generated fixture `.env` is
   ignored by the repository root `.gitignore` and recreated deterministically by
   `fixtures/web-demo/build-fixture.mjs` (the fixture self-test also ensures it exists).
 - **No third-party dependency.** Adapter and fixture use Node stdlib only; no npm package was
   added and the Rust core is unchanged.
+
+## Inline map replay
+
+In the development adapter, `inline_source_maps` is separate from `.map` file counts. Each record
+identifies the containing file and zero-based inline index. For `inspected` records, the counts are
+source references, string entries in `sourcesContent` (empty strings count, nulls do not), and
+UTF-8 bytes in those strings. Unsupported or malformed data, incomplete indexed sections and
+oversized maps are `uninspected` with null counts, not evidence of absence. The high reference
+finding remains even without embedded strings. No external references are loaded.
+
+Within existing text budgets the adapter inspects up to 20 data URIs per JS/CSS file, each up to
+256 KiB decoded. Further inline references are counted in a note. It recognizes `application/json`
+with optional UTF-8 charset and standard base64 or percent encoding. It uses comment patterns and
+JSON.parse, not a language parser or source-map validator: strings may resemble directives, duplicate
+JSON keys use the last value and skipped files remain out of scope. No recursive URL retrieval.
+
+To replay on Linux with Node and npm, run from the checkout:
+
+```bash
+(
+  set -eu
+  tools=$(mktemp -d)
+  trap 'rm -rf "$tools"' EXIT
+  npm install --prefix "$tools" --ignore-scripts --no-audit --no-fund esbuild@0.28.2
+  PATH="$tools/node_modules/.bin:$PATH" node scripts/web-esbuild-check.mjs
+  node --test integrations/web/scan-web.test.mjs
+)
+```
+
+Only this opt-in harness runs the generated first-party function. It compares executable text
+before the directive, checks the result and report redaction, then removes the temporary build.
+[Raw measurements](../benchmarks/raw/web-demo/esbuild.json) include full bundle hashes; byte sizes
+exclude sidecars. No browser execution, reconstruction score or runtime overhead claim.
 
 ## 6. Reproduction
 
