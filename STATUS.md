@@ -142,6 +142,8 @@
 - Post-release cycle 46 development branch: schema reserved-name-space path hardening + expanded
   self-check; external_sbom docs alignment; security review round 43 fixes (R43-1..R43-2; docs
   index round 43).
+- Post-release cycle 47 development branch: Syft output-to-summary helper unit test; security
+  review round 44 fixes (R44-1 release-candidate cycle history; docs index round 44).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

@@ -416,6 +416,41 @@ fn parse_syft_sbom(json: &str) -> Result<SyftSbomSummary, String> {
     })
 }
 
+fn syft_output_result(
+    stdout: &str,
+    version: &str,
+) -> (CapabilityStatus, Option<ExternalSbomSummary>) {
+    let bytes = stdout.len();
+    match parse_syft_sbom(stdout) {
+        Ok(sbom) => {
+            let cap = capability(
+                "syft",
+                "supported",
+                format!(
+                    "Executed (syft{version}): CycloneDX JSON SBOM validated ({bytes} bytes, {} component(s), spec {}); SBOM is not embedded in the scan report.",
+                    sbom.component_count, sbom.spec_version
+                ),
+            );
+            let summary = ExternalSbomSummary {
+                tool: "syft".into(),
+                spec_version: sbom.spec_version,
+                component_count: sbom.component_count,
+            };
+            (cap, Some(summary))
+        }
+        Err(_) => (
+            capability(
+                "syft",
+                "unknown",
+                format!(
+                    "syft{version} ran but did not return valid CycloneDX JSON ({bytes} bytes); result is UNKNOWN, not clean."
+                ),
+            ),
+            None,
+        ),
+    }
+}
+
 fn run_syft(root: &Path) -> (CapabilityStatus, Option<ExternalSbomSummary>) {
     let Some(exe) = find_tool("syft") else {
         return (unknown_missing("syft"), None);
@@ -426,37 +461,7 @@ fn run_syft(root: &Path) -> (CapabilityStatus, Option<ExternalSbomSummary>) {
     let root_arg = canonical_root.to_string_lossy().into_owned();
     let args = [root_arg.as_str(), "-o", "cyclonedx-json"];
     match run_with_timeout(&exe, &args, SYFT_TIMEOUT, None) {
-        Ok((0, stdout, _)) => {
-            let bytes = stdout.len();
-            match parse_syft_sbom(&stdout) {
-                Ok(sbom) => {
-                    let cap = capability(
-                        "syft",
-                        "supported",
-                        format!(
-                            "Executed (syft{version}): CycloneDX JSON SBOM validated ({bytes} bytes, {} component(s), spec {}); SBOM is not embedded in the scan report.",
-                            sbom.component_count, sbom.spec_version
-                        ),
-                    );
-                    let summary = ExternalSbomSummary {
-                        tool: "syft".into(),
-                        spec_version: sbom.spec_version,
-                        component_count: sbom.component_count,
-                    };
-                    (cap, Some(summary))
-                }
-                Err(_) => (
-                    capability(
-                        "syft",
-                        "unknown",
-                        format!(
-                            "syft{version} ran but did not return valid CycloneDX JSON ({bytes} bytes); result is UNKNOWN, not clean."
-                        ),
-                    ),
-                    None,
-                ),
-            }
-        }
+        Ok((0, stdout, _)) => syft_output_result(&stdout, &version),
         Ok((code, _, _)) => (
             capability(
                 "syft",
@@ -913,6 +918,31 @@ mod tests {
                 .join(",")
         );
         assert!(parse_syft_sbom(&many).unwrap_err().contains("components"));
+    }
+
+    #[test]
+    fn syft_output_maps_to_capability_and_summary_only_when_valid() {
+        let (cap, sbom) = syft_output_result(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"name":"a"},{"name":"b"}]}"#,
+            " 1.0.0",
+        );
+        assert_eq!(cap.status, "supported");
+        assert!(cap.detail.contains("2 component(s)"));
+        assert!(cap.detail.contains("spec 1.5"));
+        let summary = sbom.expect("valid SBOM summary");
+        assert_eq!(summary.tool, "syft");
+        assert_eq!(summary.spec_version, "1.5");
+        assert_eq!(summary.component_count, 2);
+
+        let (cap, sbom) =
+            syft_output_result(r#"{"bomFormat":"CycloneDX","specVersion":"..."}"#, "");
+        assert_eq!(cap.status, "unknown");
+        assert!(cap.detail.contains("UNKNOWN, not clean"));
+        assert!(sbom.is_none());
+
+        let (cap, sbom) = syft_output_result("not json", "");
+        assert_eq!(cap.status, "unknown");
+        assert!(sbom.is_none());
     }
 
     #[test]

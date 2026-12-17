@@ -311,6 +311,12 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 47 (branch feat/protection-cycle47)
+- Refactored Syft stdout handling into `syft_output_result` with unit test covering valid
+  supported+summary mapping and invalid unknown+none mapping.
+- Security review round 44 (`docs/security-review-round44.md`): no High/Medium; R44-1
+  release-candidate cycle history updated with cycles 46-47; docs index round 44.
+
 ### 2026-12-17 - Protection R&D cycle 46 (branch feat/protection-cycle46)
 - Schema canonical path patterns reject reserved device names with spaces before extension
   (`con .txt`, `COM1 .txt`); validate-schemas self-check expanded; external_sbom docs aligned;
