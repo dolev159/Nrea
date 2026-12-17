@@ -666,3 +666,11 @@
   link check 454/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 171/0; secret scan clean.
 - Evidence refreshed 09:17 UTC (153 sessions, 42,884,496 in / 10,033,370 out).
+
+## 2026-12-17 09:45 UTC ? cycle 54 (provenance verify schema, hardening, round 51)
+- Added schemas/provenance-verify.schema.json; validate-schemas validates 3 committed
+  verify-provenance reports (checked=174 failed=0); provenance matcher broadened + self-check;
+  provenance schema metadata/negative self-checks hardened; R51-1..R51-3 fixed; docs index round
+  51; link check 455/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 174/0; secret scan clean.
+- Evidence refreshed 09:45 UTC (154 sessions, 43,062,853 in / 10,093,985 out).
