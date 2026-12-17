@@ -311,6 +311,161 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 55 (branch feat/protection-cycle55)
+- Protect/harden report schemas reject unknown extra fields at root/tool/action-or-change/findings
+  levels with negative self-checks; all committed reports still validate (`checked=174 failed=0`).
+- Security review round 52 (`docs/security-review-round52.md`): no High/Medium; R52-1 shared
+  classifier, R52-2 harden manifest wording, R52-3 provenance-verify/provenance negative checks
+  fixed; docs index round 52.
+
+### 2026-12-17 - Protection R&D cycle 54 (branch feat/protection-cycle54)
+- Added `schemas/provenance-verify.schema.json`; validate-schemas validates 3 committed
+  `verify-provenance.json` reports (checked=174 failed=0); docs updated.
+- Security review round 51 (`docs/security-review-round51.md`): no High/Medium; R51-1 matcher
+  self-check, R51-2 provenance schema/negative checks, R51-3 protection-audit wording fixed; docs
+  index round 51.
+
+### 2026-12-17 - Protection R&D cycle 53 (branch feat/protection-cycle53)
+- Wired `schemas/provenance.schema.json` into validate-schemas for committed provenance envelope
+  reports (6 additional; checked=171 failed=0); docs updated.
+- Security review round 50 (`docs/security-review-round50.md`): no High/Medium; R50-1
+  protection-audit field list split and R50-2 protect path patterns/self-check fixed; docs index
+  round 50.
+
+### 2026-12-17 - Protection R&D cycle 52 (branch feat/protection-cycle52)
+- Added `schemas/protect.schema.json`; validate-schemas validates 39 committed `protect*.json`
+  reports (checked=165 failed=0) with path self-check; docs updated.
+- Security review round 49 (`docs/security-review-round49.md`): no High/Medium; R49-1 independent
+  harden path-field checks and R49-2 README/test assertions fixed; docs index round 49.
+
+### 2026-12-17 - Protection R&D cycle 51 (branch feat/protection-cycle51)
+- `validate-schemas.py` path self-check extended to `harden.schema.json` (targets/changes paths);
+  expected `checked=126 failed=0`.
+- Security review round 48 (`docs/security-review-round48.md`): no High/Medium; R48-1 self-check,
+  R48-2 historical raw dry-run snapshot annotation, R48-3 HTML/JSON wording regression assertions;
+  docs index round 48.
+
+### 2026-12-17 - Protection R&D cycle 50 (branch feat/protection-cycle50)
+- Added `schemas/harden.schema.json` with canonical path patterns; validate-schemas validates
+  committed `harden-*.json`/`nrea-harden.json` reports (checked=126 failed=0); F13/docs updated.
+- Security review round 47 (`docs/security-review-round47.md`): no High/Medium; R47-1 dry-run
+  wording completed in HTML/harden CLI/tests/docs; docs index round 47.
+
+### 2026-12-17 - Protection R&D cycle 49 (branch feat/protection-cycle49)
+- Protect dry-run CLI wording aligned with report: zero output/archive writes + optional external
+  adapters may use OS temp files; integration test and docs updated.
+- Security review round 46 (`docs/security-review-round46.md`): no High/Medium; R46-1
+  release-candidate cycle history includes cycles 48-49; docs index round 46.
+
+### 2026-12-17 - Protection R&D cycle 48 (branch feat/protection-cycle48)
+- Security review round 45 (`docs/security-review-round45.md`): no High/Medium/Low new findings;
+  R44-1 verified fixed; docs index round 45.
+
+### 2026-12-17 - Protection R&D cycle 47 (branch feat/protection-cycle47)
+- Refactored Syft stdout handling into `syft_output_result` with unit test covering valid
+  supported+summary mapping and invalid unknown+none mapping.
+- Security review round 44 (`docs/security-review-round44.md`): no High/Medium; R44-1
+  release-candidate cycle history updated with cycles 46-47; docs index round 44.
+
+### 2026-12-17 - Protection R&D cycle 46 (branch feat/protection-cycle46)
+- Schema canonical path patterns reject reserved device names with spaces before extension
+  (`con .txt`, `COM1 .txt`); validate-schemas self-check expanded; external_sbom docs aligned;
+  external adapter disabled test asserts no sbom.
+- Security review round 43 (`docs/security-review-round43.md`): no High/Medium; R43-1..R43-2 Low
+  fixed; docs index round 43.
+
+### 2026-12-17 - Protection R&D cycle 45 (branch feat/protection-cycle45)
+- Scan reports include optional `external_sbom` summary (`tool`, `spec_version`, `component_count`)
+  when Syft validates CycloneDX; omitted when absent/invalid; HTML renders escaped summary; schema
+  and tests; SBOM not embedded.
+- Security review round 42 (`docs/security-review-round42.md`): no High/Medium; R42-1
+  release-candidate Syft wording/cycle history and R42-2 canonical schema path patterns +
+  validate-schemas path self-check fixed; docs index round 42.
+
+### 2026-12-17 - Protection R&D cycle 44 (branch feat/protection-cycle44)
+- Asset manifest verification rejects non-canonical relative asset paths (interior `.`/empty
+  segments, trailing slash, backslash aliases) and normalized duplicate asset paths as
+  `manifest_invalid`; unit tests.
+- Security review round 41 (`docs/security-review-round41.md`): no High/Medium; R41-1 Syft
+  specVersion dotted numeric validation + malformed tests, R41-2 Syft summary wording updated;
+  docs index round 41.
+
+### 2026-12-17 - Protection R&D cycle 43 (branch feat/protection-cycle43)
+- Syft adapter strictly validates CycloneDX JSON (duplicate keys rejected, bomFormat/specVersion
+  checked, components array of objects capped at 20,000) and reports component count/spec in the
+  capability detail; invalid output is UNKNOWN; unit tests.
+- Security review round 40 (`docs/security-review-round40.md`): no High/Medium; R40-1 Java/Python
+  C1 tests made discriminating, R40-2 residual macOS/supply-chain docs updated; docs index round
+  40.
+
+### 2026-12-17 - Protection R&D cycle 42 (branch feat/protection-cycle42)
+- `macos-smoke` runs full `cargo test --workspace` with canonical `TMPDIR` and cross-compiles the
+  x86_64 release binary with `lipo -archs == x86_64` assertion; CI run `49988798017` passed.
+- Release workflow cross-builds/asserts macOS x86_64 before and after packaging; SDK verifiers
+  reject C1 controls (U+0080-U+009F); docs aligned for macOS status and supply-chain inventory.
+- Security review round 39 (`docs/security-review-round39.md`): R39-1 Medium + R39-2..R39-3 Low
+  fixed; docs index round 39.
+
+### 2026-12-17 - Protection R&D cycle 41 (branch feat/protection-cycle41)
+- Added CI `macos-smoke` job (macos-latest, arm64): release build, doctor, scan, keygen, protect
+  and signed verify. GitHub Actions run `49986917131` passed on macOS 26.7.3 arm64 with Rust
+  1.100.1; `docs/macos-verification.md` records MEASURED output and limitations (published x86_64
+  binary and full macOS cargo test suite not measured).
+- Updated support matrix, roadmap, release-candidate macOS status and stale SDK/provenance counts.
+
+### 2026-12-17 - Protection R&D cycle 40 (branch feat/protection-cycle40)
+- Shared manifest semantic validation rejects unsafe and non-canonical paths (interior `./`,
+  repeated separators, trailing slash, Windows backslash) in verify (`manifest_invalid`) and
+  attest (pre-sign error); single-alias integration tests.
+- Closed test-precision residuals: BOM+malformed source-map severity/evidence, gitleaks
+  duplicate-key error detail, PCK map severity/evidence, `//` alias and unsafe-path attest tests.
+- Security review round 38 (`docs/security-review-round38.md`): no High/Medium; R38-1 docs
+  classification precision and R38-2 canonical paths fixed; docs index round 38.
+
+### 2026-12-17 - Protection R&D cycle 39 (branch feat/protection-cycle39)
+- Shared manifest semantic validator detects normalized-path duplicate entries (`./`/`//`
+  aliases) for verify and attest; integration test covers alias duplicate.
+- Checked u64 totals for manifest and asset manifests; overflow rejected as manifest_invalid;
+  integration and asset tests cover overflow.
+- JS/.NET/Java/Python SDK verifiers reject mismatched file_count/total_bytes like nrea verify;
+  SDK tests/demo/docs refreshed; verifier-sdk-tests.ps1 precedence fix; JS verifier test added to
+  default verify-all (44 steps: 43 pass, 1 opt-in e2e skip).
+- Security review round 37 (`docs/security-review-round37.md`): no High/Medium; R37-1..R37-3 Low
+  fixed (SDK parity/evidence, checked totals, test/docs precision; docs index round 37).
+
+### 2026-12-17 - Protection R&D cycle 38 (branch feat/protection-cycle38)
+- Shared manifest semantic validator used by verify and attest (schema_version, algorithm,
+  duplicate paths, file_count/total_bytes consistency); integration test covers tampered
+  file_count.
+- Security review round 36 (`docs/security-review-round36.md`): no High/Medium; R36-1 Low fixed
+  (envelope invalid-UTF-8, duplicate asset path, extended asset parent-junction cases, repeated
+  no-provenance assertions and docs precision; docs index round 36).
+
+### 2026-12-17 - Protection R&D cycle 37 (branch feat/protection-cycle37)
+- `nrea attest` validates manifest schema_version/algorithm/duplicate file paths before creating
+  provenance; integration test covers duplicate paths, unsupported schema_version/algorithm and
+  no provenance output on failure.
+- Security review round 35 (`docs/security-review-round35.md`): no High/Medium; R35-1..R35-2 Low
+  fixed (attest manifest validation; asset manifest/signature/stream-header strict-JSON tests,
+  BOM map severity/evidence assertions; docs index round 35).
+
+### 2026-12-17 - Protection R&D cycle 36 (branch feat/protection-cycle36)
+- Manifest verification rejects duplicate file paths in `manifest.files` fail-closed
+  (`manifest_invalid`) with integration test; CLI reference adds provenance attestation/verify
+  options section (including opt-in `--provenance` gating and duplicate-path rejection).
+- Security review round 34 (`docs/security-review-round34.md`): R34-1/R34-2 Medium fixed (Godot
+  PCK and directory BOM/duplicate/malformed JSON-like maps flagged fail-closed), R34-3 Low fixed
+  (asset stream/plain inputs reject ancestor symlink/reparse), R34-4 Low fixed (docs/test
+  precision, gitleaks invalid-UTF-8 and asset parent-junction tests; docs index round 34).
+
+### 2026-12-17 - Protection R&D cycle 35 (branch feat/protection-cycle35)
+- Godot PCK source-map JSON detection uses `parse_unique_json` with unit regression test.
+- Security review round 33 (`docs/security-review-round33.md`): R33-1 Medium fixed (duplicate-key
+  or unparseable JSON-like `.map` files flagged fail-closed; integration tests), R33-2 Low fixed
+  (asset manifest/signature/key/keyring/envelope readers reject ancestor symlink/reparse points),
+  R33-3 Low fixed (docs/test precision, invalid-UTF-8 manifest/signature/provenance/public-key
+  tests, nested duplicate manifest and asset key/envelope tests; docs index round 33).
+
 ### 2026-12-17 - Protection R&D cycle 34 (branch feat/protection-cycle34)
 - Extended strict UTF-8/duplicate-key JSON handling to asset manifest/signature/key/envelope/
   stream-header loaders, gitleaks reports and source-map JSON detection; added helper tests and

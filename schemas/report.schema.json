@@ -97,6 +97,15 @@
         }
       }
     },
+    "external_sbom": {
+      "type": "object",
+      "required": ["tool", "spec_version", "component_count"],
+      "properties": {
+        "tool": { "type": "string" },
+        "spec_version": { "type": "string" },
+        "component_count": { "type": "integer", "minimum": 0 }
+      }
+    },
     "completeness": {
       "type": "object",
       "required": ["complete", "skipped", "notes"],

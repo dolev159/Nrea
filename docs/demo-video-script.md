@@ -42,8 +42,9 @@ Show `benchmarks/raw/`, `benchmarks/results/*.html`, `docs/benchmark-results.md`
 `nrea harden` on the JS fixture or the Godot/Unreal/Android/Python audit fixtures.
 Say honestly: client-side protection is tamper evidence and defense-in-depth, not an unbreakable
 wall; keep secrets and authoritative logic server-side (server-isolation demo); some platform
-adapters are experimental and not tested on real editor/toolchain output; macOS binary is published
-but not runtime-verified. Invite contributions (MIT) and thank the Fireworks Ultra-fast Buildathon /
+adapters are experimental and not tested on real editor/toolchain output; macOS arm64 CI tests/smoke
+and x86_64 cross-build architecture are measured, but the published macOS x86_64 binary has not been
+executed on an Intel Mac. Invite contributions (MIT) and thank the Fireworks Ultra-fast Buildathon /
 Nexus Auto.
 
 ## Required submission structure (official guide, fetched 2026-12-16)
@@ -52,6 +53,13 @@ what was built and how Fireworks Nexus was used with the coding agent/model opti
 demo with a real input and result, (4) the phrase "My favorite feature about Fireworks Nexus is…"
 in the chosen language with a concrete example from this build. AI-generated voiceover is
 strictly prohibited.
+
+## Show a verifiable Nexus contribution
+
+Use the [provenance walkthrough](nexus-dashboard-note.md) only if it matches your own work.
+Point to the relevant OpenCode commit, run the tests, and explain why the wrong key must fail.
+If showing the newer Bash release checks or offline inventory, credit **AgentRun / OpenAI Codex
+(GPT-6.3 Astra)** separately. Do not put private dashboard evidence on screen.
 
 ## Recording checklist
 - [ ] Terminal font large enough; no personal paths, keys, emails, or tokens on screen.

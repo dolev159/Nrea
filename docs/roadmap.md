@@ -2,7 +2,7 @@
 
 Status labels match `docs/support-matrix.md`: Supported / Experimental / Planned / Unsupported.
 Dates are targets, not promises; every item needs an acceptance test and honest evidence before it
-is marked Supported. Last updated 2026-12-16 UTC.
+is marked Supported. Last updated 2026-12-17 UTC.
 
 ## Completed and verified (evidence in `docs/support-matrix.md`)
 
@@ -15,7 +15,7 @@ is marked Supported. Last updated 2026-12-16 UTC.
       findings. `nrea scan --baseline` is wired through the GitHub Action, pre-commit scripts, and
       CI smoke test; `nrea ai scan --baseline` is available via the CLI and covered by the cycle-26
       CI smoke test.
-- [x] Staged protection (`nrea protect`): dry-run zero writes, copy, remove, private archive,
+- [x] Staged protection (`nrea protect`): dry-run zero output/archive writes (optional external adapters may use OS temp files), copy, remove, private archive,
       action log, deterministic SHA-256 manifest, Ed25519 signing, trusted-key verification,
       tamper detection; original artifacts unchanged.
 - [x] Provenance attestation (`nrea attest`, `verify --provenance`): local signed
@@ -25,8 +25,11 @@ is marked Supported. Last updated 2026-12-16 UTC.
       both verify-all harnesses and GitHub Actions `ci`.
 - [x] Optional project CLI config (`nrea.config.json` / `--config` / `--no-config`), shell
       completions, policy presets, and fail-closed config validation.
-- [x] Optional external tool adapters: gitleaks live-tested; syft/osv-scanner/trivy/cosign
-      detected and honestly reported UNKNOWN/SKIPPED when missing.
+- [x] Optional external tool adapters: gitleaks live-tested; syft CycloneDX JSON strictly
+      validated with bounded component-count/spec summary in capability detail and optional
+      `external_sbom` report field (SBOM not embedded; invalid output => UNKNOWN);
+      osv-scanner/trivy/cosign availability-checked and honestly reported UNKNOWN/SKIPPED when
+      missing.
 - [x] Real integrations/fixtures: .NET 10 publish + MSBuild targets + app-side verifier, JavaScript
       demo + wrapper + Ed25519 verifier, GitHub composite action, Unity Editor package + build hook
       (verified in Unity 6000.7.0f1 batchmode and 6000.6.11f1; GUI not clicked interactively),
@@ -58,9 +61,12 @@ is marked Supported. Last updated 2026-12-16 UTC.
 - [x] Peak-memory sampling in `nrea benchmark` (MEASURED via `sysinfo` when a command is provided;
       NOT MEASURED otherwise), plus bounded parallel scan/large-build benchmark evidence.
 - [x] Clean-PATH standalone verification on Windows 11 and WSL2 Ubuntu 24.04; Linux CI test suite.
+- [x] macOS arm64 full `cargo test --workspace` + CLI smoke and x86_64 cross-build architecture
+      assertion verified on GitHub `macos-26-arm64` runner (run `49988798017`); published x86_64
+      binary runtime on Intel remains NOT MEASURED (`docs/macos-verification.md`).
 - [x] Regression benchmark suite: 16 scenarios / 44 variants / 405 measured functional runs
       (43 measured variants + 1 NOT MEASURED), with raw evidence and dashboard.
-- [x] Thirty-two internal security review rounds with regression tests and documented residual
+- [x] Fifty-two internal security review rounds with regression tests and documented residual
       risks; honest competitor comparison (`docs/competitor-comparison.md`, 42 external sources
       accessed 2026-12-16).
 
@@ -85,8 +91,9 @@ is marked Supported. Last updated 2026-12-16 UTC.
 - **Multi-model and larger-budget AI benchmarks**: current LLM evidence uses Nexus Auto only on
   first-party synthetic fixtures; 65536-token runs, other model families, larger/more realistic
   artifacts, and tool-using settings are untested. Any paid runs require explicit owner approval.
-- **macOS runtime validation**: binary is published by CI but not runtime-verified on macOS; add a
-  macOS runner check and evidence to `docs/support-matrix.md`.
+- **macOS runtime validation (partial):** arm64 full tests + CLI smoke and x86_64 cross-build
+  architecture assertion are verified in CI (`docs/macos-verification.md`); executing the published
+  x86_64 binary on an Intel Mac remains NOT MEASURED.
 - **Code signing / notarization and transparency-log integration**: no OS code signing
   (Authenticode/Developer ID) and no Sigstore/Cosign transparency-log interoperability yet; local
   Ed25519 provenance remains the zero-dependency default.
@@ -94,8 +101,10 @@ is marked Supported. Last updated 2026-12-16 UTC.
   Godot PCK on a real export, Electron adapter with an Electron runtime, and Unity versions beyond
   6000.7.0f1 / 6000.6.11f1 (including declared minimum 2022.3) remain untested; UnityFS
   LZMA/LZHAM/encrypted bundles remain partial by design.
-- **SBOM and vulnerability adapters**: parse Syft CycloneDX into the report and run
-  OSV-Scanner/Trivy when installed; currently optional detection/SBOM inventory only.
+- **SBOM and vulnerability adapters**: Syft CycloneDX output is strictly validated and summarized
+  (component count/spec version) in capability detail and the optional `external_sbom` scan-report
+  field, but the SBOM itself is not embedded; OSV-Scanner/Trivy remain availability/version
+  detection only.
 - **Binary rewriting / virtualization** (Unsupported): not implemented by design; NREA does not
   rewrite native binaries, add packers, or virtualize code.
 - **Residual security hardening items** from the security review rounds (e.g. third-party tool

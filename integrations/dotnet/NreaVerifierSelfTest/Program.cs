@@ -226,12 +226,17 @@ namespace NreaVerifierSelfTest
             {
                 reversed.Add(item!.DeepClone());
             }
+            long totalBytes = 0;
+            foreach (var item in files)
+            {
+                totalBytes += item!["size"]!.GetValue<long>();
+            }
             var reformatted = new JsonObject
             {
                 ["files"] = reversed,
                 ["extra_unknown_field"] = new JsonObject { ["ignored"] = true },
-                ["total_bytes"] = 0,
-                ["file_count"] = 0,
+                ["total_bytes"] = totalBytes,
+                ["file_count"] = files.Count,
                 ["algorithm"] = "sha256",
                 ["schema_version"] = "1.0"
             };
@@ -245,7 +250,7 @@ namespace NreaVerifierSelfTest
             Check(result.SignatureVerified == true && result.SignatureTrusted == true, "reformatted manifest signature must verify and be trusted");
             Check(result.FilesVerified == 7 && result.Issues.Count == 0, "reformatted manifest must still verify all files with no issues");
 
-            // Real nrea verify agrees: canonicalization recomputes counts and sorts files.
+            // Real nrea verify agrees: counts/totals match entries and canonicalization sorts files.
             RunNrea("verify", dir, "--public-key", _publicKeyFile, "--require-signature");
         }
 
@@ -383,10 +388,13 @@ namespace NreaVerifierSelfTest
                 ("missing-total-bytes", node => node.Remove("total_bytes")),
                 ("string-file-count", node => node["file_count"] = "7"),
                 ("negative-total-bytes", node => node["total_bytes"] = -1),
+                ("mismatched-file-count", node => node["file_count"] = node["files"]!.AsArray().Count + 1),
+                ("mismatched-total-bytes", node => node["total_bytes"] = node["total_bytes"]!.GetValue<long>() + 1),
                 ("missing-schema-version", node => node.Remove("schema_version")),
                 ("unsupported-algorithm", node => node["algorithm"] = "sha1"),
                 ("invalid-entry-sha256", node => node["files"]!.AsArray()[0]!.AsObject()["sha256"] = "not-hex"),
-                ("invalid-entry-size", node => node["files"]!.AsArray()[0]!.AsObject()["size"] = "abc")
+                ("invalid-entry-size", node => node["files"]!.AsArray()[0]!.AsObject()["size"] = "abc"),
+                ("c1-control-path", node => node["files"]!.AsArray()[0]!.AsObject()["path"] = "app\u0085.txt")
             };
             foreach (var mutation in mutations)
             {
@@ -868,6 +876,8 @@ namespace NreaVerifierSelfTest
                     ["sha256"] = new string('0', 64)
                 });
             }
+            node["file_count"] = files.Count;
+            node["total_bytes"] = node["total_bytes"]!.GetValue<long>() + 10_001;
             WriteJson(manifestPath, node);
             var result = NreaVerifier.VerifyManifest(dir, null, false, null);
             Check(!result.Ok, "manifest with many missing entries must fail");

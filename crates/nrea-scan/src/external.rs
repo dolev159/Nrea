@@ -9,7 +9,7 @@
 use crate::tools::{find_tool, run_with_timeout, tool_version};
 use nrea_core::fsutil::is_link_or_reparse;
 use nrea_core::json::parse_unique_json;
-use nrea_core::model::{CapabilityStatus, Finding, Severity};
+use nrea_core::model::{CapabilityStatus, ExternalSbomSummary, Finding, Severity};
 use serde::Deserialize;
 use std::fs;
 use std::io::Read;
@@ -24,6 +24,7 @@ const SYFT_TIMEOUT: Duration = Duration::from_secs(EXTERNAL_TIMEOUT_SECS);
 const VERSION_TIMEOUT: Duration = Duration::from_secs(5);
 /// Upper bound on the gitleaks JSON report we are willing to read into memory.
 const MAX_GITLEAKS_REPORT_BYTES: u64 = 16 * 1024 * 1024;
+const MAX_SYFT_COMPONENTS: usize = 20_000;
 const MAX_DESCRIPTION_CHARS: usize = 160;
 const MAX_RULE_CHARS: usize = 80;
 const MAX_VERSION_CHARS: usize = 80;
@@ -40,6 +41,7 @@ static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 pub struct ExternalScanOutcome {
     pub findings: Vec<Finding>,
     pub capabilities: Vec<CapabilityStatus>,
+    pub sbom: Option<ExternalSbomSummary>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -77,7 +79,9 @@ pub fn run_external_adapters(root: &Path, enabled: bool) -> ExternalScanOutcome 
     let (gitleaks_findings, gitleaks_cap) = run_gitleaks(root);
     outcome.findings.extend(gitleaks_findings);
     outcome.capabilities.push(gitleaks_cap);
-    outcome.capabilities.push(run_syft(root));
+    let (syft_cap, syft_sbom) = run_syft(root);
+    outcome.capabilities.push(syft_cap);
+    outcome.sbom = syft_sbom;
     for tool in ["osv-scanner", "trivy", "cosign"] {
         outcome.capabilities.push(probe_tool_version(tool));
     }
@@ -350,9 +354,106 @@ fn run_gitleaks(root: &Path) -> (Vec<Finding>, CapabilityStatus) {
     }
 }
 
-fn run_syft(root: &Path) -> CapabilityStatus {
+#[derive(Debug)]
+struct SyftSbomSummary {
+    component_count: usize,
+    spec_version: String,
+}
+
+/// Strictly validate a Syft CycloneDX JSON SBOM and summarize it. The SBOM is not
+/// embedded in the scan report; only the bounded component count/spec version
+/// are used in the capability detail.
+fn is_valid_spec_version(v: &str) -> bool {
+    if v.is_empty() || v.len() > 16 {
+        return false;
+    }
+    let mut parts = 0usize;
+    for part in v.split('.') {
+        if part.is_empty() || part.len() > 3 || !part.chars().all(|c| c.is_ascii_digit()) {
+            return false;
+        }
+        parts += 1;
+    }
+    (2..=3).contains(&parts)
+}
+
+fn parse_syft_sbom(json: &str) -> Result<SyftSbomSummary, String> {
+    let text = json.trim_start_matches('\u{feff}').trim_start();
+    let value = parse_unique_json(text).map_err(|e| format!("invalid CycloneDX JSON: {e}"))?;
+    let obj = value
+        .as_object()
+        .ok_or_else(|| "CycloneDX JSON root must be an object".to_string())?;
+    let bom_format = obj
+        .get("bomFormat")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| "missing string bomFormat".to_string())?;
+    if bom_format != "CycloneDX" {
+        return Err("unsupported bomFormat (expected CycloneDX)".to_string());
+    }
+    let spec_version = obj
+        .get("specVersion")
+        .and_then(|v| v.as_str())
+        .filter(|v| is_valid_spec_version(v))
+        .ok_or_else(|| "missing or invalid specVersion".to_string())?;
+    let components = match obj.get("components") {
+        None => &[][..],
+        Some(v) => v
+            .as_array()
+            .map(|a| a.as_slice())
+            .ok_or_else(|| "components must be an array".to_string())?,
+    };
+    if components.len() > MAX_SYFT_COMPONENTS {
+        return Err(format!(
+            "SBOM lists more than {MAX_SYFT_COMPONENTS} components"
+        ));
+    }
+    if components.iter().any(|c| !c.is_object()) {
+        return Err("components must contain JSON objects".to_string());
+    }
+    Ok(SyftSbomSummary {
+        component_count: components.len(),
+        spec_version: spec_version.to_string(),
+    })
+}
+
+fn syft_output_result(
+    stdout: &str,
+    version: &str,
+) -> (CapabilityStatus, Option<ExternalSbomSummary>) {
+    let bytes = stdout.len();
+    match parse_syft_sbom(stdout) {
+        Ok(sbom) => {
+            let cap = capability(
+                "syft",
+                "supported",
+                format!(
+                    "Executed (syft{version}): CycloneDX JSON SBOM validated ({bytes} bytes, {} component(s), spec {}); SBOM is not embedded in the scan report.",
+                    sbom.component_count, sbom.spec_version
+                ),
+            );
+            let summary = ExternalSbomSummary {
+                tool: "syft".into(),
+                spec_version: sbom.spec_version,
+                component_count: sbom.component_count,
+            };
+            (cap, Some(summary))
+        }
+        Err(_) => (
+            capability(
+                "syft",
+                "unknown",
+                format!(
+                    "syft{version} ran but did not return valid CycloneDX JSON ({bytes} bytes); result is UNKNOWN, not clean."
+                ),
+            ),
+            None,
+        ),
+    }
+}
+
+fn run_syft(root: &Path) -> (CapabilityStatus, Option<ExternalSbomSummary>) {
     let Some(exe) = find_tool("syft") else {
-        return unknown_missing("syft");
+        return (unknown_missing("syft"), None);
     };
     let version = version_suffix("syft", &exe);
     // Canonicalize the root so a relative path beginning with '-' can never be parsed as a flag.
@@ -360,33 +461,16 @@ fn run_syft(root: &Path) -> CapabilityStatus {
     let root_arg = canonical_root.to_string_lossy().into_owned();
     let args = [root_arg.as_str(), "-o", "cyclonedx-json"];
     match run_with_timeout(&exe, &args, SYFT_TIMEOUT, None) {
-        Ok((0, stdout, _)) => {
-            let bytes = stdout.len();
-            let trimmed = stdout.trim_start_matches('\u{feff}').trim_start();
-            if trimmed.starts_with('{') && stdout.contains("\"bomFormat\"") {
-                capability(
-                    "syft",
-                    "supported",
-                    format!(
-                        "Executed (syft{version}): CycloneDX JSON SBOM generated ({bytes} bytes); SBOM is not embedded in the scan report."
-                    ),
-                )
-            } else {
-                capability(
-                    "syft",
-                    "unknown",
-                    format!(
-                        "syft{version} ran but did not return CycloneDX JSON ({bytes} bytes); result is UNKNOWN, not clean."
-                    ),
-                )
-            }
-        }
-        Ok((code, _, _)) => capability(
-            "syft",
-            "unknown",
-            format!(
-                "syft{version} execution failed with exit code {code}; SBOM check result is UNKNOWN, not clean."
+        Ok((0, stdout, _)) => syft_output_result(&stdout, &version),
+        Ok((code, _, _)) => (
+            capability(
+                "syft",
+                "unknown",
+                format!(
+                    "syft{version} execution failed with exit code {code}; SBOM check result is UNKNOWN, not clean."
+                ),
             ),
+            None,
         ),
         Err(err) => {
             let reason = if err.starts_with("timeout") {
@@ -394,12 +478,15 @@ fn run_syft(root: &Path) -> CapabilityStatus {
             } else {
                 "could not be started or exited abnormally".to_string()
             };
-            capability(
-                "syft",
-                "unknown",
-                format!(
-                    "syft{version} execution failed ({reason}); SBOM check result is UNKNOWN, not clean."
+            (
+                capability(
+                    "syft",
+                    "unknown",
+                    format!(
+                        "syft{version} execution failed ({reason}); SBOM check result is UNKNOWN, not clean."
+                    ),
                 ),
+                None,
             )
         }
     }
@@ -431,7 +518,8 @@ fn read_gitleaks_report(path: &Path, root: &Path) -> Result<Vec<Finding>, String
 /// never copied into the finding.
 pub fn parse_gitleaks_findings(json: &str, root: &Path) -> Result<Vec<Finding>, String> {
     let text = json.trim_start_matches('\u{feff}');
-    let value = parse_unique_json(text).map_err(|_| "invalid gitleaks JSON report".to_string())?;
+    let value =
+        parse_unique_json(text).map_err(|e| format!("invalid gitleaks JSON report: {e}"))?;
     let raw: Vec<GitleaksRawFinding> =
         serde_json::from_value(value).map_err(|_| "invalid gitleaks JSON report".to_string())?;
     let mut findings = Vec::with_capacity(raw.len());
@@ -755,15 +843,113 @@ mod tests {
         assert!(parse_gitleaks_findings("not json", root).is_err());
         assert!(parse_gitleaks_findings("{}", root).is_err());
         assert!(parse_gitleaks_findings("[]", root).unwrap().is_empty());
+        let dup_err = parse_gitleaks_findings(r#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#, root)
+            .unwrap_err();
+        assert!(dup_err.contains("duplicate JSON object key"), "{dup_err}");
+    }
+
+    #[test]
+    fn read_gitleaks_report_rejects_invalid_utf8_and_duplicate_keys() {
+        let tmp = TempDir::new("gitleaks-strict");
+        let root = Path::new("release");
+        let bad = tmp.path.join("bad.json");
+        fs::write(&bad, b"[{\"RuleID\":\"a\",\"File\":\"\xff\"}]").unwrap();
+        let err = read_gitleaks_report(&bad, root).unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
+        let dup = tmp.path.join("dup.json");
+        fs::write(&dup, br#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#).unwrap();
+        let err = read_gitleaks_report(&dup, root).unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
+    }
+
+    #[test]
+    fn parse_syft_sbom_validates_cyclonedx_and_bounds_components() {
+        let ok = parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"name":"a"},{"name":"b"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(ok.component_count, 2);
+        assert_eq!(ok.spec_version, "1.5");
+        let zero = parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.6"}"#).unwrap();
+        assert_eq!(zero.component_count, 0);
+        assert!(parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","bomFormat":"CycloneDX"}"#
+        )
+        .unwrap_err()
+        .contains("duplicate JSON object key"));
+        assert!(parse_syft_sbom(r#"{"bomFormat":"SPDX","specVersion":"1.5"}"#).is_err());
+        assert!(parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","components":{}}"#
+        )
+        .is_err());
+        assert!(parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","components":[1]}"#
+        )
+        .is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5/evil"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"..."}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"zzz"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1."}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5.0.0"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1111.5"}"#).is_err());
         assert!(
-            parse_gitleaks_findings(r#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#, root).is_err()
+            parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5"} trailing"#).is_err()
         );
+        assert!(parse_syft_sbom(r#"[]"#).is_err());
+        assert!(parse_syft_sbom(r#"{"specVersion":"1.5"}"#).is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX"}"#).is_err());
+        assert!(parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","metadata":{"a":1,"a":2}}"#
+        )
+        .is_err());
+        let bom_ok =
+            parse_syft_sbom("\u{feff}{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.5\"}")
+                .unwrap();
+        assert_eq!(bom_ok.component_count, 0);
+        let dotted_ok =
+            parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5.0"}"#).unwrap();
+        assert_eq!(dotted_ok.spec_version, "1.5.0");
+        let many = format!(
+            "{{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.5\",\"components\":[{}]}}",
+            (0..=MAX_SYFT_COMPONENTS)
+                .map(|_| "{}")
+                .collect::<Vec<_>>()
+                .join(",")
+        );
+        assert!(parse_syft_sbom(&many).unwrap_err().contains("components"));
+    }
+
+    #[test]
+    fn syft_output_maps_to_capability_and_summary_only_when_valid() {
+        let (cap, sbom) = syft_output_result(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"name":"a"},{"name":"b"}]}"#,
+            " 1.0.0",
+        );
+        assert_eq!(cap.status, "supported");
+        assert!(cap.detail.contains("2 component(s)"));
+        assert!(cap.detail.contains("spec 1.5"));
+        let summary = sbom.expect("valid SBOM summary");
+        assert_eq!(summary.tool, "syft");
+        assert_eq!(summary.spec_version, "1.5");
+        assert_eq!(summary.component_count, 2);
+
+        let (cap, sbom) =
+            syft_output_result(r#"{"bomFormat":"CycloneDX","specVersion":"..."}"#, "");
+        assert_eq!(cap.status, "unknown");
+        assert!(cap.detail.contains("UNKNOWN, not clean"));
+        assert!(sbom.is_none());
+
+        let (cap, sbom) = syft_output_result("not json", "");
+        assert_eq!(cap.status, "unknown");
+        assert!(sbom.is_none());
     }
 
     #[test]
     fn disabled_adapters_are_skipped_not_clean() {
         let outcome = run_external_adapters(Path::new("."), false);
         assert!(outcome.findings.is_empty());
+        assert!(outcome.sbom.is_none());
         assert_eq!(outcome.capabilities.len(), 5);
         for cap in &outcome.capabilities {
             assert_eq!(cap.status, "skipped");

@@ -179,9 +179,10 @@ ignored. The policy JSON Schema is
 loader constraints for field names, ranges, and suffix restrictions; JSON Schema
 cannot distinguish integer literals from zero-fraction floats, so the CLI loader
 additionally rejects fractional numbers for integer fields.
-Signing keys, trusted public keys, manifests, signatures, and provenance files follow the same
-strict local-file rules: regular files only, all existing path components must be free of
-symlinks/reparse points, JSON must be valid UTF-8 without duplicate keys, and metadata is
+Signing keys, trusted public keys, manifests, signatures, provenance files, asset
+manifests/signatures/keys, keyring directories, and encrypted asset envelopes/stream headers follow
+the same strict local-file rules: regular files/directories only, all existing path components must
+be free of symlinks/reparse points, JSON must be valid UTF-8 without duplicate keys, and metadata is
 re-checked on the opened handle.
 
 ```text
@@ -232,6 +233,28 @@ trusted input that can hide known findings, so in CI keep it on a trusted
 branch or pass an explicit path you control and refresh it after reviewing
 artifact changes. The optional GitHub Action `baseline` input and pre-commit
 `--baseline`/`NREA_PRECOMMIT_BASELINE` option forward this flag.
+
+## Provenance attestation (`nrea attest`, `verify --provenance`)
+
+```text
+nrea attest <DIR> --sign-key <KEY.json> [--json <OUT.json>]
+nrea verify <DIR> --public-key <PUB.json> --provenance [--provenance-json <OUT.json>]
+```
+
+`nrea attest` reads `nrea-manifest.json` from a prepared release, builds a signed local
+in-toto Statement v1 / SLSA-style provenance envelope bound to the manifest bytes, and writes
+`nrea-provenance.json` (plus an optional copy with `--json`). `nrea verify` reports provenance
+status when present; `--provenance` makes a missing or invalid provenance envelope fail the exit
+code, and `--provenance-json` writes the verification result. Without `--provenance`, a missing or
+invalid provenance envelope is reported in output but does not by itself fail `verify`. Both
+`attest` and `verify` require manifest schema_version `1.0`, algorithm `sha256`, safe canonical
+relative paths (no interior `.`/empty segments, trailing slash or backslash aliases), no duplicate
+`manifest.files` paths, and consistent `file_count`/`total_bytes` totals without `u64` overflow.
+`verify` reports violations as `manifest_invalid` issues; `attest` exits `2` with an error before
+signing and writes no provenance file. In development, each entry must also have a 64-character
+lowercase hexadecimal SHA-256 digest. `attest` binds manifest bytes; it does not rehash the release
+files. Run `verify` with a trusted key for that check. See
+[`docs/provenance.md`](provenance.md) for the envelope format and trust model.
 
 ## Examples
 

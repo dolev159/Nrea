@@ -390,6 +390,8 @@ namespace Nrea.Verifier
             }
 
             var records = new List<ManifestFileRecord>();
+            long fileCount = 0;
+            long totalBytes = 0;
             using (doc)
             {
                 var rootEl = doc.RootElement;
@@ -405,8 +407,8 @@ namespace Nrea.Verifier
                 {
                     schema = RequireString(rootEl, "schema_version");
                     algorithm = RequireString(rootEl, "algorithm");
-                    RequireNonNegativeInteger(rootEl, "file_count");
-                    RequireNonNegativeInteger(rootEl, "total_bytes");
+                    fileCount = RequireNonNegativeInteger(rootEl, "file_count");
+                    totalBytes = RequireNonNegativeInteger(rootEl, "total_bytes");
                 }
                 catch (FormatException ex)
                 {
@@ -479,6 +481,44 @@ namespace Nrea.Verifier
                         Size = size,
                         Sha256 = sha!
                     });
+                }
+            }
+
+            if (result.Issues.Count == issuesBefore)
+            {
+                if (fileCount != records.Count)
+                {
+                    AddIssue(
+                        result,
+                        "manifest_invalid",
+                        ManifestFileName,
+                        "manifest file_count " + fileCount + " does not match files length " + records.Count);
+                }
+                ulong computedTotal = 0;
+                bool overflow = false;
+                foreach (var rec in records)
+                {
+                    try
+                    {
+                        computedTotal = checked(computedTotal + (ulong)rec.Size);
+                    }
+                    catch (OverflowException)
+                    {
+                        overflow = true;
+                        break;
+                    }
+                }
+                if (overflow)
+                {
+                    AddIssue(result, "manifest_invalid", ManifestFileName, "manifest total_bytes overflow");
+                }
+                else if ((ulong)totalBytes != computedTotal)
+                {
+                    AddIssue(
+                        result,
+                        "manifest_invalid",
+                        ManifestFileName,
+                        "manifest total_bytes " + totalBytes + " does not match sum of file sizes " + computedTotal);
                 }
             }
 
@@ -1192,7 +1232,7 @@ namespace Nrea.Verifier
             if (p.StartsWith("/", StringComparison.Ordinal)) return false;
             foreach (char c in p)
             {
-                if (c < 0x20 || c == 0x7f) return false;
+                if (c < 0x20 || (c >= 0x7f && c <= 0x9f)) return false;
             }
             var parts = p.Split('/');
             foreach (var seg in parts)

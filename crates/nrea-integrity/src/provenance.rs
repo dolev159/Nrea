@@ -1,11 +1,10 @@
 //! Signed release provenance: an in-toto Statement v1 / SLSA-style provenance
 //! attestation bound to the NREA manifest and signed with Ed25519.
 
-use crate::manifest::is_metadata_file;
+use crate::manifest::{is_metadata_file, manifest_semantic_issues};
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
-    is_link_or_reparse, path_label, reject_link_components, sha256_bytes, utc_now, validate_rel,
-    write_atomic,
+    is_link_or_reparse, path_label, reject_link_components, sha256_bytes, utc_now, write_atomic,
 };
 use nrea_core::json::parse_unique_json;
 use nrea_core::model::Manifest;
@@ -172,15 +171,16 @@ pub fn create_statement(
                 parse_unique_json(text).map_err(|e| format!("parse {MANIFEST_FILE}: {e}"))?;
             serde_json::from_value(value).map_err(|e| format!("parse {MANIFEST_FILE}: {e}"))
         })?;
-    let manifest_sha256 = sha256_bytes(&manifest_bytes);
-    let mut file_count = 0usize;
-    for f in &manifest.files {
-        validate_rel(&f.path)
-            .map_err(|e| format!("manifest contains unsafe path '{}': {e}", f.path))?;
-        if !is_metadata_file(&f.path, metadata_prefix) {
-            file_count += 1;
-        }
+    let semantic_issues = manifest_semantic_issues(&manifest);
+    if !semantic_issues.is_empty() {
+        return Err(semantic_issues.join("; "));
     }
+    let manifest_sha256 = sha256_bytes(&manifest_bytes);
+    let file_count = manifest
+        .files
+        .iter()
+        .filter(|entry| !is_metadata_file(&entry.path, metadata_prefix))
+        .count();
     let generated_utc = utc_now();
     let root_label = path_label(root);
     let invocation_seed = format!("{manifest_sha256}:{generated_utc}");

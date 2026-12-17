@@ -16,6 +16,7 @@
 
 use crate::scan::{redact, secret_rules};
 use nrea_core::glob::{any_glob, path_has_extension};
+use nrea_core::json::parse_unique_json;
 use nrea_core::model::{Finding, Severity};
 use nrea_core::policy::Policy;
 use std::collections::HashSet;
@@ -266,14 +267,15 @@ fn is_pck_text_like(entry_lower: &str) -> bool {
 }
 
 fn looks_like_source_map(text: &str) -> bool {
-    match serde_json::from_str::<serde_json::Value>(text) {
+    let cleaned = text.trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+    match parse_unique_json(cleaned) {
         Ok(v) => {
             v.is_object()
                 && (v.get("sources").is_some()
                     || v.get("mappings").is_some()
                     || v.get("sections").is_some())
         }
-        Err(_) => false,
+        Err(_) => cleaned.starts_with('{'),
     }
 }
 
@@ -626,6 +628,74 @@ mod tests {
 
     fn md5_placeholder() -> [u8; 16] {
         [0u8; 16]
+    }
+
+    #[test]
+    fn source_map_detection_fails_closed_for_ambiguous_json() {
+        assert!(looks_like_source_map(
+            r#"{"version":3,"sources":["a.js"],"mappings":""}"#
+        ));
+        assert!(looks_like_source_map(
+            r#"{"sources":["a.js"],"sources":[],"mappings":""}"#
+        ));
+        assert!(looks_like_source_map(
+            "\u{feff}{\"version\":3,\"sources\":[\"a.js\"]}"
+        ));
+        assert!(looks_like_source_map("{\"version\":3,"));
+        assert!(!looks_like_source_map(
+            "<?xml version=\"1.0\"?><settingsMap/>"
+        ));
+    }
+
+    #[test]
+    fn pck_duplicate_malformed_and_bom_maps_are_flagged_but_xml_is_not() {
+        let bom_map = b"\xef\xbb\xbf{\"version\":3,\"sources\":[\"a.js\"],\"mappings\":\"\"}";
+        let bytes = build_pck(
+            2,
+            &[
+                (
+                    "res://valid.map",
+                    br#"{"version":3,"sources":["a.js"],"mappings":""}"#,
+                ),
+                (
+                    "res://dup.map",
+                    br#"{"version":3,"version":3,"sources":["a.js"],"mappings":""}"#,
+                ),
+                ("res://bad.map", br#"{"version":3,"sources":["a.js"]"#),
+                ("res://bom.map", bom_map),
+                (
+                    "res://settings.map",
+                    br#"<?xml version="1.0"?><settingsMap/>"#,
+                ),
+            ],
+        );
+        let audit = audit_bytes("pck-map-failclosed", &bytes).unwrap();
+        let map_paths: Vec<String> = audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-PCK-002" && f.path.ends_with(".map"))
+            .map(|f| f.path.clone())
+            .collect();
+        for expected in [
+            "test.pck!valid.map",
+            "test.pck!dup.map",
+            "test.pck!bad.map",
+            "test.pck!bom.map",
+        ] {
+            let finding = audit
+                .findings
+                .iter()
+                .find(|f| f.rule_id == "NREA-PCK-002" && f.path.ends_with(expected))
+                .unwrap_or_else(|| panic!("{expected} missing: {map_paths:?}"));
+            assert_eq!(finding.severity, Severity::Medium, "{expected}");
+            assert!(finding
+                .evidence
+                .contains("Debug symbol or source map entry"));
+        }
+        assert!(
+            !map_paths.iter().any(|p| p.ends_with("settings.map")),
+            "{map_paths:?}"
+        );
     }
 
     /// Minimal deterministic PCK builder matching the Godot writer layout:

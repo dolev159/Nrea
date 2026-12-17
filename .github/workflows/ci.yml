@@ -39,6 +39,41 @@ jobs:
           python3 -c "import json; r=json.load(open('/tmp/current.json')); assert r['summary']['total']==0; assert any('Suppressed' in n for n in r['completeness']['notes'])"
           ./target/release/nrea ai scan fixtures/generic-release --baseline /tmp/baseline.json --tasks benchmarks/tasks/generic-release.json --json /tmp/ai-current.json
           python3 -c "import json; r=json.load(open('/tmp/ai-current.json')); assert r['summary']['findings_total']==0; assert r['summary']['logic_markers_exposed']==8; assert any('logic marker(s) remain exposed' in x for x in r['recommendations'])"
+  macos-smoke:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Tests
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --release -p nrea-cli
+      - name: Cross-compile macOS x86_64 release binary
+        run: |
+          rustup target add x86_64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin -p nrea-cli
+          arch="$(lipo -archs target/x86_64-apple-darwin/release/nrea)"
+          echo "macOS x86_64 cross-build architectures: $arch"
+          test "$arch" = "x86_64"
+      - name: CLI smoke test
+        run: |
+          ./target/release/nrea --version
+          ./target/release/nrea doctor
+          tmp="$(python3 -c 'import os,tempfile; print(os.path.realpath(tempfile.mkdtemp(prefix="nrea-macos-")))')"
+          trap 'rm -rf "$tmp"' EXIT
+          set +e
+          ./target/release/nrea scan fixtures/generic-release --json "$tmp/scan.json"
+          scan_status=$?
+          set -e
+          test "$scan_status" -eq 1
+          python3 -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['schema_version']=='1.0'; assert r['findings']" "$tmp/scan.json"
+          ./target/release/nrea keygen --out "$tmp/key.json" --public-out "$tmp/pub.json"
+          ./target/release/nrea protect fixtures/javascript-demo --output "$tmp/out" --sign-key "$tmp/key.json"
+          ./target/release/nrea verify "$tmp/out" --public-key "$tmp/pub.json" --require-signature
   schemas-and-secrets:
     runs-on: ubuntu-latest
     steps:

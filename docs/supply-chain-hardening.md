@@ -1,6 +1,6 @@
 # GitHub Actions supply-chain hardening
 
-Date: 2026-12-16 (UTC)
+Date: 2026-12-17 (UTC)
 
 Scope: all files under `.github/workflows/` (`ci.yml`, `secret-scan.yml`, `release.yml`,
 `dogfood.yml`). There are no composite actions or other workflow files in `.github/`.
@@ -54,6 +54,7 @@ using the update policy below.
 | --- | --- | --- |
 | `ci.yml` | `rust` | `actions/checkout@11d5960...` (`persist-credentials: false`), `dtolnay/rust-toolchain@e3de266...` |
 | `ci.yml` | `schemas-and-secrets` | `actions/checkout@11d5960...` (`persist-credentials: false`), `actions/setup-python@a26af69...` |
+| `ci.yml` | `macos-smoke` | `actions/checkout@11d5960...` (`persist-credentials: false`), `dtolnay/rust-toolchain@e3de266...` |
 | `secret-scan.yml` | `scan` | `actions/checkout@11d5960...` (`fetch-depth: 0`, `persist-credentials: false`) |
 | `release.yml` | `build` | `actions/checkout@11d5960...` (`persist-credentials: false`), `dtolnay/rust-toolchain@e3de266...`, `actions/upload-artifact@ea165f8...` |
 | `release.yml` | `publish` | `actions/checkout@11d5960...` (`persist-credentials: false`), `actions/download-artifact@d3f86a1...` |
@@ -63,6 +64,10 @@ using the update policy below.
 performs a `git push` or needs the checkout token in `.git/config`; disabling credential
 persistence reduces token exposure, especially in the `publish` job (`contents: write`).
 Behavior is otherwise unchanged (same triggers, inputs, commands, matrix and artifact names).
+The `macos-smoke` job uses the same pinned checkout/toolchain actions with non-persisted
+credentials, canonical temporary paths and no secrets; the release workflow cross-builds the macOS
+`x86_64` target with `rustup target add x86_64-apple-darwin` (Rust toolchain distribution, no new
+third-party action) and asserts `lipo -archs == x86_64`.
 
 ## Permissions and triggers review
 
@@ -75,6 +80,7 @@ PATs, or third-party non-GitHub actions. The only credential used is the automat
 | --- | --- | --- | --- | --- | --- |
 | `ci.yml` | `push` (all refs), `pull_request` | `contents: read` | `rust` | inherits `contents: read` | checkout only (not persisted) |
 | `ci.yml` | same | `contents: read` | `schemas-and-secrets` | inherits `contents: read` | checkout only (not persisted) |
+| `ci.yml` | same | `contents: read` | `macos-smoke` | inherits `contents: read` | checkout only (not persisted) |
 | `secret-scan.yml` | `push`, `pull_request` | `contents: read` | `scan` | inherits `contents: read` | checkout only (`fetch-depth: 0`, not persisted) |
 | `release.yml` | `push` tags `v*` | `contents: read` | `preflight` | `contents: read`, `actions: read` | `GH_TOKEN=${{ github.token }}` to list completed `ci.yml` runs for `GITHUB_SHA` (read-only) |
 | `release.yml` | same | `contents: read` | `build` | `contents: read` | checkout only (not persisted) |
@@ -210,13 +216,14 @@ diff before staging. Never commit keys, tokens, `.env` files or personal paths.
 - **Branch protection / required checks:** not managed by files in this repository; enable
   required `ci`, `secret-scan` and `dogfood` checks in GitHub branch protection separately.
 
-## Validation performed (2026-12-16 UTC)
+## Validation performed (2026-12-17 UTC)
 
 - YAML parse with Python 3.12.10 + PyYAML 6.0.3: all four workflow files parsed successfully
-  (`ci.yml` jobs `rust`, `schemas-and-secrets`; `dogfood.yml` job `dogfood`; `release.yml`
-  jobs `preflight`, `build`, `publish`; `secret-scan.yml` job `scan`).
-- `actionlint -no-color`: exit 0, no findings.
-- Pin check script: all 14 `uses:` entries across the four workflows matched
+  (`ci.yml` jobs `rust`, `macos-smoke`, `schemas-and-secrets`; `dogfood.yml` job `dogfood`;
+  `release.yml` jobs `preflight`, `build`, `publish`; `secret-scan.yml` job `scan`).
+- Earlier 2026-12-16 `actionlint -no-color`: exit 0, no findings (re-run after workflow edits is
+  recommended in CI/local tooling when available).
+- Pin check: all 16 `uses:` entries across the four workflows matched
   `owner/repo@<40-hex-sha> # <tag>`; zero unpinned entries.
 - Secret scan: `python tools/secret_scan.py --all` passed and a working-tree scan of the
   changed workflow files and this document against the `tools/secret_scan.py` rules found no

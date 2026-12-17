@@ -11,6 +11,225 @@ SemVer once 1.0 ships.
   executable modes and LF shebangs for shell scripts and the existing opt-in secret-scan
   hooks. [Replay the offline comparison](docs/checkout-replay.md).
 
+### Added — protection cycle 55 (development branch)
+- `schemas/protect.schema.json` and `schemas/harden.schema.json` now reject unknown extra fields
+  at root/tool/action-or-change/findings levels (`additionalProperties: false`), with negative
+  self-checks; all 39 protect and 14 harden reports still validate (`checked=174 failed=0`).
+- Security review round 52 (`docs/security-review-round52.md`) remediation: R52-1 shared provenance
+  classifier + verification-result name coverage; R52-2 protection-audit harden manifest/signing
+  wording; R52-3 provenance-verify/provenance negative self-checks; docs index round 52.
+
+### Added — protection cycle 54 (development branch)
+- Added `schemas/provenance-verify.schema.json` and wired committed `verify-provenance.json`
+  reports into `scripts/validate-schemas.py` (3 additional reports; `checked=174 failed=0`); docs
+  updated.
+- Security review round 51 (`docs/security-review-round51.md`) remediation: R51-1 provenance
+  matcher broadened + self-check; R51-2 provenance schema metadata/negative self-check hardened;
+  R51-3 protection-audit manifest wording qualified; docs index round 51.
+
+### Added — protection cycle 53 (development branch)
+- `scripts/validate-schemas.py` now validates committed provenance envelope reports
+  (`provenance.json` / `provenance-file.json` / `nrea-provenance.json`) against
+  `schemas/provenance.schema.json` (6 additional reports; `checked=171 failed=0`); docs updated.
+- Security review round 50 (`docs/security-review-round50.md`) remediation: R50-1 protection-audit
+  field list split; R50-2 protect destination/private_archive_dir canonical path patterns +
+  independent self-check cases; docs index round 50.
+
+### Added — protection cycle 52 (development branch)
+- Added `schemas/protect.schema.json` and wired committed `protect*.json` reports (including
+  dry-run and historical snapshots) into `scripts/validate-schemas.py` (39 additional reports;
+  `checked=165 failed=0`); path self-check for protect schema; docs updated.
+- Security review round 49 (`docs/security-review-round49.md`) remediation: R49-1 independent
+  harden path-field self-checks; R49-2 exact assertion attribution in `benchmarks/raw/README.md` +
+  protect stdout/HTML caveat assertions; docs index round 49.
+
+### Added — protection cycle 51 (development branch)
+- `validate-schemas.py` now runs the canonical-path self-check against `harden.schema.json`
+  as well (targets/changes paths); expected `checked=126 failed=0`.
+- Security review round 48 (`docs/security-review-round48.md`) remediation: R48-1 harden schema
+  path self-check; R48-2 historical raw dry-run snapshot annotation (`benchmarks/raw/README.md`,
+  G07); R48-3 HTML/JSON dry-run wording regression assertions; docs index round 48.
+
+### Added — protection cycle 50 (development branch)
+- Added `schemas/harden.schema.json` and wired committed `harden-*.json` / `nrea-harden.json` reports
+  into `scripts/validate-schemas.py` (14 additional reports; `checked=126 failed=0`); canonical path
+  patterns enforced for targets/changes/mapping archive; docs updated (F13).
+- Security review round 47 (`docs/security-review-round47.md`) remediation: R47-1 HTML/CLI/doc
+  dry-run wording completed (HTML zero output/archive writes; harden CLI temp-file caveat + test;
+  SUBMISSION/protection-audit/RELEASE-GATES/TASKS/demo wording); docs index round 47.
+
+### Changed — protection cycle 49 (development branch)
+- Protect dry-run CLI wording now matches the report: "zero output/archive writes; optional external
+  adapters may use OS temp files" instead of "zero filesystem writes"; integration test asserts the
+  wording; docs updated.
+- Security review round 46 (`docs/security-review-round46.md`) remediation: R46-1 release-candidate
+  cycle history includes cycle 48 and 49; docs index round 46.
+
+### Added — Go verifier (unreleased)
+- Verify a signed staging directory from Go with a required public-key pin, strict metadata and streaming file hashes. Includes Node and Rust compatibility tests.
+
+### Added — protection cycle 48 (development branch)
+- Security review round 45 (`docs/security-review-round45.md`) of cycle 47 found no High/Medium/Low
+  findings; R44-1 verified fixed; docs index round 45.
+
+### Added — protection cycle 47 (development branch)
+- Factored Syft stdout handling into `syft_output_result` and added a unit test asserting valid
+  CycloneDX output produces `supported` + `ExternalSbomSummary` while malformed output yields
+  `unknown` + no summary.
+- Security review round 44 (`docs/security-review-round44.md`) remediation: R44-1 release-candidate
+  cycle history includes cycles 46-47; docs index round 44.
+
+### Added — Android bundles (unreleased)
+- Read base-module protobuf manifests under existing ZIP budgets and report explicit flags, exported components and inspection gaps. Added a paired AAPT2 replay.
+
+### Added — protection cycle 46 (development branch)
+- Schema canonical path patterns now reject Windows reserved device names with spaces before an
+  extension (`con .txt`, `COM1 .txt`), matching runtime verification; `validate-schemas.py` path
+  self-check expanded.
+- Security review round 43 (`docs/security-review-round43.md`) remediation: R43-1 schema
+  reserved-space forms; R43-2 documentation mention of optional `external_sbom` report field;
+  docs index round 43.
+
+### Added — protection cycle 45 (development branch)
+- Scan reports now include an optional `external_sbom` summary object (`tool`, `spec_version`,
+  `component_count`) when Syft returns a validated CycloneDX SBOM; omitted when Syft is absent or
+  invalid. HTML dashboard renders the summary with escaping; schema and tests updated; the SBOM
+  itself remains not embedded.
+- Security review round 42 (`docs/security-review-round42.md`) remediation: R42-1 release-candidate
+  Syft wording/cycle history; R42-2 canonical path patterns in assets/manifest schemas with
+  validate-schemas self-check for non-canonical paths; docs index round 42.
+
+### Added — Go build hygiene (unreleased)
+- Standalone redacted Go build-info gate and cross-directory replay for Linux, Windows and macOS targets. Stripping alone retained the fixture source-path marker.
+
+### Added — protection cycle 44 (development branch)
+- Asset manifest verification now requires canonical relative asset paths
+  (forward slashes, no interior `.`/empty segments/trailing slash/backslash aliases) and rejects
+  non-canonical paths and normalized-path duplicate assets as `manifest_invalid`; tests added.
+- Security review round 41 (`docs/security-review-round41.md`) remediation: R41-1 Syft
+  `specVersion` dotted numeric validation + malformed-input tests; R41-2 residual Syft summary
+  wording in README/roadmap/architecture/protection-audit; docs index round 41.
+
+### Added — protection cycle 43 (development branch)
+- Syft adapter now strictly validates CycloneDX JSON output (duplicate-key rejection,
+  `bomFormat == CycloneDX`, `specVersion` token, optional `components` array of objects capped at
+  20,000) and reports component count/spec in the capability detail; invalid output is UNKNOWN,
+  not clean. SBOM remains not embedded; unit tests added.
+- Security review round 40 (`docs/security-review-round40.md`) remediation: R40-1 Java/Python C1
+  tests made discriminating (consistent counts/totals + path-detail assertions); R40-2 residual
+  macOS/supply-chain docs updated (G24, 16 pinned uses, installation caveat); docs index round 40.
+
+### Added — protection cycle 42 (development branch)
+- CI `macos-smoke` now runs the full `cargo test --workspace` suite with canonical `TMPDIR` and
+  cross-compiles the x86_64 macOS release binary with a `lipo -archs == x86_64` assertion; run
+  `49988798017` passed (Tests, Build release, cross-build, CLI smoke).
+- Release workflow builds the macOS `nrea-macos-x86_64` asset by cross-compiling
+  `x86_64-apple-darwin` on `macos-latest`, asserts `lipo -archs == x86_64` before and after
+  packaging, and uses `shasum -a 256`; no new release was published.
+- SDK path parity: JS/.NET/Java/Python verifiers reject Unicode C1 control characters
+  (U+0080-U+009F) in manifest paths like Rust `validate_rel`; tests added, SDK evidence refreshed.
+- Security review round 39 (`docs/security-review-round39.md`) remediation: R39-1 macOS artifact
+  architecture/labeling, R39-2 SDK C1 path parity, R39-3 stale macOS status docs and supply-chain
+  job inventory; docs index round 39.
+
+### Added — macOS app discovery (unreleased)
+- Scan extensionless Mach-O files in app executable directories without treating shell launchers as corrupt binaries. Add cross-compiled object evidence and a macOS-only Clang staging test.
+
+### Added — protection cycle 41 (development branch)
+- CI `macos-smoke` job added to `.github/workflows/ci.yml`: builds the release binary and runs
+  `doctor`, `scan fixtures/generic-release`, `keygen`, `protect` and signed `verify` on
+  `macos-26-arm64` (macOS 26.7.3, Rust 1.100.1). Run `49986917131` passed; `docs/macos-verification.md`
+  records MEASURED output and scope (x86_64 binary and full macOS test suite NOT MEASURED).
+- Support matrix/roadmap/release-candidate macOS status updated; stale SDK/provenance test counts
+  corrected.
+
+### Added — WebAssembly metadata checks (unreleased)
+- Inspect core module headers and custom section names during `nrea scan`. Report debug metadata and map references without opening sidecars. Incomplete framing is not a clean result.
+
+### Added — protection cycle 40 (development branch)
+- Manifest semantic validation now rejects unsafe and non-canonical paths (interior `./`, repeated
+  separators, trailing slash, Windows backslash aliases) consistently in `verify` (`manifest_invalid`)
+  and `attest` (pre-sign error, no provenance); single-alias integration tests added.
+- Closed remaining test-precision residuals: BOM+malformed source-map severity/evidence assertion,
+  gitleaks duplicate-key error detail assertions (parser now preserves strict JSON error detail),
+  PCK map finding severity/evidence assertions, `//` alias and unsafe-path attest integration cases.
+- Security review round 38 (`docs/security-review-round38.md`) remediation: R38-1 docs
+  classification precision (verify `manifest_invalid`, attest error message) and R38-2 canonical
+  manifest path validation; docs index round 38.
+
+### Added — protection cycle 39 (development branch)
+- Shared manifest semantic validator now detects duplicate file paths after path normalization
+  (`bin/app.dat` vs `bin//app.dat` / `./bin/app.dat`), closing the alias-duplicate residual in both
+  verify and attest; integration test covers alias duplicate.
+- Manifest/asset byte totals use checked `u64` arithmetic; overflow is reported as
+  `manifest_invalid` / `total_bytes overflow` by verify, attest and asset verification instead of
+  wrapping in release or panicking in debug; integration and asset tests cover overflow.
+- Unreleased CLI: reject file digests that do not match the SHA-256 schema before attesting or accepting a manifest.
+- CLI/SDK parity: JavaScript, .NET, Java and Python manifest verifiers now reject mismatched
+  `file_count` / `total_bytes` as `manifest_invalid` like `nrea verify`; SDK tests/demo updated,
+  `docs/sdk-verifiers.md` and READMEs refreshed, and the JS verifier test is now in the default
+  `verify-all` Node suite (44 steps: 43 pass, 1 opt-in e2e skip).
+- Development: portable signed SDK regression with Unicode paths and independent signature generation. Keep aggregate counts valid in signature-tamper tests and clean up Java test fixtures before process exit.
+- Fixed `scripts/verifier-sdk-tests.ps1` PowerShell comparison precedence so optional .NET failures
+  cannot be reported as overall PASS; re-ran SDK matrix with `nrea 0.8.0` (all suites pass).
+- Security review round 37 (`docs/security-review-round37.md`) remediation: R37-1 (SDK parity and
+  stale docs/tests), R37-2 (checked totals) and R37-3 (total_bytes/overflow/no-provenance tests,
+  duplicate asset path `valid`/counts assertions, root/stream/keyring parent-junction cases,
+  accurate wording, CLI reference count/total rule); docs index round 37.
+
+### Added — Web Shield inline maps (unreleased)
+- Report bounded source counts and UTF-8 bytes for inline JS/CSS maps, distinguishing unreadable maps from zero embedded source. Add a real esbuild replay and controls.
+
+### Added — protection cycle 38 (development branch)
+- Shared manifest semantic validator (`manifest_semantic_issues`) used by both `verify` and
+  `nrea attest`: checks schema_version, algorithm, duplicate paths, and adds `file_count` /
+  `total_bytes` consistency checks; integration test covers tampered `file_count` for verify and
+  attest.
+- Security review round 36 (`docs/security-review-round36.md`) remediation: R36-1 Low fixed by
+  adding envelope invalid-UTF-8, duplicate asset path, extended asset parent-junction cases
+  (manifest/signature/keyring/decrypt/rotate), repeated no-provenance assertions for schema/
+  algorithm failures, and aligned round-35/34 test-coverage wording; docs index round 36.
+
+### Added — Python wheel integrity (unreleased)
+- Check a bounded wheel inventory offline, optionally pin the whole archive, and distinguish payload counts from publisher trust. Include a real build replay and negative controls.
+
+### Added — protection cycle 37 (development branch)
+- `nrea attest` now validates the manifest before attesting: schema_version `1.0`, algorithm
+  `sha256`, safe relative paths, and no duplicate file paths (integration test covers duplicate
+  paths and unsupported schema_version).
+- Security review round 35 (`docs/security-review-round35.md`) remediation: R35-1 fixed by the
+  attest validation above (test also covers unsupported algorithm and asserts no provenance file
+  written); R35-2 fixed with asset manifest/signature/stream-header duplicate/invalid-UTF-8 tests,
+  BOM map severity/evidence and BOM+malformed integration assertions; docs/index round 35.
+
+### Added — Rust shared-library replay (unreleased)
+- Test real versioned Linux libraries against the native scanner. Show what stripping alone leaves public, then verify a narrower ABI with a Python caller.
+
+### Added — protection cycle 36 (development branch)
+- Manifest verification rejects duplicate file paths in `manifest.files` fail-closed
+  (`manifest_invalid` issue) instead of last-wins map insertion; integration test covers duplicate
+  file entry. Added `docs/cli-reference.md` provenance attestation section (`attest`,
+  `verify --provenance`/`--provenance-json`, opt-in gating and duplicate-path rejection).
+- Security review round 34 (`docs/security-review-round34.md`) remediation: R34-1 Medium Godot
+  PCK duplicate-key/malformed/BOM maps flagged fail-closed with PCK test; R34-2 Medium BOM-prefixed
+  directory source maps stripped and classified (integration test); R34-3 Low asset stream/plain
+  inputs reject ancestor symlink/reparse points (`open_regular_input`); R34-4 docs/test precision
+  updated, added gitleaks invalid-UTF-8 test and asset parent-junction test; docs index round 34.
+
+### Added — AI Shield functional outcomes (unreleased)
+- Separate partially correct answers from inconclusive attempts. Reject malformed scoring flags rather than treating nonempty strings as passes. Use `--fail-on-skipped` to withhold partial summaries.
+
+### Added — protection cycle 35 (development branch)
+- Godot PCK source-map JSON detection uses `parse_unique_json` with fail-closed JSON-like
+  classification and duplicate/BOM/malformed map tests; directory source-map detection keeps the
+  guarded lenient duplicate-key shape fallback.
+- Security review round 33 (`docs/security-review-round33.md`) remediation: R33-1 source-map
+  detection now flags duplicate-key or unparseable JSON-like `.map` files fail-closed (lenient
+  shape fallback for duplicate keys; integration test for top-level/nested duplicate and
+  malformed maps); R33-2 asset manifest/signature/key/keyring/envelope readers reject ancestor
+  symlink/reparse points; R33-3 docs/test precision updated with invalid-UTF-8 manifest/signature/
+  provenance/public-key cases, nested duplicate manifest case and asset key/envelope tests.
+
 ### Added — protection cycle 34 (development branch)
 - Extended strict UTF-8/duplicate-key JSON handling to remaining asset and scanner surfaces:
   `nrea-assets` manifest/signature/key/encrypted-envelope/stream-header loaders use
@@ -22,6 +241,9 @@ SemVer once 1.0 ships.
   test for `--sign-key`/`--public-key`); R32-2 committed duplicate-key/invalid-UTF-8 regression
   tests for manifest, signature, provenance and signing key; docs index round 32.
 
+### Fixed — Bash release verification (unreleased)
+- Validate the entire release against structured metadata, exact checksums and optional API digests before smoke checks. Support an independent Linux digest pin. Requires Python 3 alongside curl. [Offline evidence](docs/release-verification.md#offline-regression).
+
 ### Added — protection cycle 33 (development branch)
 - Hardened manifest, signature, provenance, and Ed25519 key JSON loaders: strict UTF-8 and
   duplicate JSON object key rejection via `nrea_core::json::parse_unique_json` (previously
@@ -31,6 +253,9 @@ SemVer once 1.0 ships.
   re-check (parent junction integration test); R31-2 `nrea plan` scan-report input uses
   `parse_unique_json` (duplicate-key test); R31-3 config checks metadata/regular-file before open
   and propagates explicit-path metadata errors; docs index round 31.
+
+### Fixed — offline verdict coverage (unreleased)
+- Bind literal and path verdicts to one bounded release inventory. Reject incomplete inputs instead of scoring absence. [Scope and regression cases](docs/tool-assisted-evaluation.md#exact-byte-regression).
 
 ### Added — protection cycle 32 (development branch)
 - Config and policy loaders now reject symlink/reparse-point files fail-closed (auto-discovered

@@ -70,6 +70,10 @@ Interpretation (honest):
   Auto), small synthetic fixtures, binary files shown only as bounded hex previews. Not a guarantee
   about arbitrary software or other models.
 
+## Manifest validation regression
+
+Development only, separate from the historical measurements. Replay `cargo test -p nrea-cli --test provenance verify_and_attest_enforce_manifest_invariants` and repeat with `--release`. Both commands exercise digest syntax and a signed reordering control. `cargo test -p nrea-integrity canonical_byte_total_accepts_limit_and_rejects_overflow` checks the exact byte limit and overflow. Require a structured `manifest_invalid` report and no new provenance on rejection. The reordered signed control must still verify. Performance impact: NOT MEASURED.
+
 ## Integrity, provenance, and tamper detection (MEASURED)
 
 All five protected outputs verified OK (expected = verified, 0 missing/modified/unexpected). Provenance
@@ -77,6 +81,8 @@ attestation (`nrea attest`) + `nrea verify --provenance --public-key` passed for
 fixtures (`verify-provenance.json`, `provenance.json`, `provenance-file.json`). Controlled modification
 of one runtime file in a copy was detected in all five (`verify-tampered.json`, exit code 1, issue kind
 `modified`).
+
+Separate development check: [offline release metadata regression](release-verification.md#offline-regression). This measures verifier decisions, not application tamper resistance.
 
 ## Functional compatibility, timing, and peak memory (MEASURED)
 
@@ -95,6 +101,10 @@ Protected artifacts contain byte-identical runtime files for the tested executab
 exe/dll, JS `app.js`, and both entire Unity players are copied, not rewritten), so no runtime overhead
 is expected; observed timing/memory differences are within noise on a 5-run sample. Memory measurement
 is labelled MEASURED (Windows working set / Linux RSS via sysinfo).
+
+## Go signed-release verification (development, MEASURED correctness only)
+
+`cd integrations/go-verifier && go test -count=1 -v ./...` (Linux amd64, Go 1.26.6, Node 24.22.3): Node accepted the Go-signed fixture, Go rejected 14 filesystem/metadata changes and 13 independently signed malformed inventories. Direct Rust replay requires `NREA_CLI` (not measured locally). Runtime overhead NOT MEASURED. [Test source](../integrations/go-verifier/verify_test.go).
 
 ## Executable-code hardening (MEASURED, nrea harden)
 
@@ -166,6 +176,10 @@ Managed stripping is not obfuscation; logic in remaining assemblies is still ins
 
 Note: Ubuntu 24.04 gcc already defaults to stack protector, FORTIFY, PIE, RELRO/NOW, so the measured
 delta comes mainly from stripping, symbol visibility, and LTO. Documented in `docs/native-hardening.md`.
+
+### Go compile-path replay (development, MEASURED)
+
+`python scripts/go-build-check.py` with Go 1.26.6 on Linux amd64: 24 builds across Linux amd64, Windows amd64 and macOS arm64, four flag combinations, two checkout roots. With `-trimpath`, 6/6 pairs had identical SHA-256 and 0/12 binaries contained the absolute fixture source marker. Without it, 0/6 pairs matched and 12/12 contained the marker, including stripped binaries. The module marker remained in 24/24. Linux passed 72/72 functional checks. Other runtimes, performance and AI outcomes NOT MEASURED. [Raw evidence](../benchmarks/raw/go-build-demo/replay.json) · [Method and limits](../integrations/go-build/README.md).
 
 ### Functional reconstruction benchmark (`function_io`, MEASURED, Nexus Auto)
 
@@ -282,6 +296,10 @@ generalization is NOT MEASURED**; raw `benchmarks/raw/multi-model-research/`, do
 records 2026 papers showing frontier LLM + decompiler MCP reconstruction up to 91.7% of obfuscated
 native programs (78.8% with virtualization), reinforcing that obfuscation is cost-raising only.
 
+### WebAssembly metadata replay (development, MEASURED)
+
+[Reproduction](wasm-protection.md#built-in-metadata-check) · [Raw JSON](../benchmarks/raw/js-protect-demo-wasm/metadata-replay.json). Same AssemblyScript source and optimization: adding `--debug --sourceMap` produced a 519-byte module with one name section and one source map reference. The 393-byte release matched the checked-in module and had neither. Both passed 19/19 Node checks. This measures metadata, not resistance to reconstruction.
+
 ### WebAssembly (WAT-disassembly) functional reconstruction (MEASURED, Nexus Auto)
 
 `fixtures/js-protect-demo-wasm` compiles the same synthetic pricing/entitlement logic to a 393-byte
@@ -300,6 +318,10 @@ Honest interpretation: WebAssembly binary is not directly readable text, but WAT
 readable enough for a strong model to reconstruct function outputs in most runs; WASM is not an
 obfuscation boundary. Text-only WAT benchmarking is a proxy (a model with code execution could run
 the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protection.md`.
+
+### Portable SDK regression
+
+MEASURED on Linux with Node 24.22.3, Python 3.12.16 and cryptography 51.0.1: `python3 scripts/test_sdk_counts.py` against the SDK files at `74a53e7` accepted 8/8 mismatches; `53fbf18` rejected 8/8. All 4 valid controls passed in each revision. Denominator: 2 verifiers × 2 trust modes × 2 changed fields, plus one valid control per verifier and mode. The runtime correction came from main; the [new harness](sdk-verifiers.md#portable-interoperability-check) tests it independently. To replay on another revision, copy this test unchanged into its `scripts/` directory. Java and .NET are not included in those counts.
 
 ### Java/JAR, Electron/ASAR, signed asset metadata, Unity IL2CPP (MEASURED)
 
@@ -398,6 +420,10 @@ only LZ4/LZ4HC blocks-info decompression is implemented (LZMA/LZHAM, malformed L
 encrypted/unknown bundles remain partial); data blocks are never read, decompressed, decrypted or
 extracted; no SerializedFile parsing; no rewriting; UnityFS encryption is not DRM.
 
+### Rust shared library (development, MEASURED)
+
+`python3 scripts/rust-abi-check.py` on Linux x86_64: 7,184 → 1,864 → 1,672 bytes, 8 → 0 → 0 debug sections, 3 → 3 → 1 defined exports. All 13 quote cases passed in each variant. [Method and limitations](native-auditing.md#rust-shared-library-replay) · [Raw results](../benchmarks/raw/rust-abi-demo/replay.json).
+
 ### Native export metadata auditing (MEASURED)
 
 PE export directory (`NREA-NATIVE-006`, Low) and ELF `.dynsym` defined exports (`NREA-NATIVE-007`,
@@ -409,6 +435,10 @@ preserves bytes and verify OK; compare 2,240→2,152 bytes, findings 3→1. Raw
 `benchmarks/raw/native-exports-demo/`, docs `docs/native-auditing.md`. Exported names are advisory
 metadata (internal API naming exposure), not secrets; stripping/visibility flags reduce exposure;
 Mach-O export trie not parsed (documented).
+
+### Mach-O object comparison (development, MEASURED)
+
+[Cross-build replay](native-auditing.md#macos-app-bundles) using Zig 0.17.1: `-g` → `-g0` removed 9 debug sections on each target. The symbol count stayed at 10 on arm64 and 3 on x86_64. [Object sizes, hashes and flags](../benchmarks/raw/macho-audit-demo/toolchain.json). This replay did not run the cross-built objects or the CLI.
 
 ### Native PE/ELF metadata auditing (MEASURED)
 
@@ -446,6 +476,10 @@ control 0 findings; core `nrea scan` 12 findings.
 Raw `benchmarks/raw/web-demo/`, docs `docs/web-auditing.md`. Honest: pattern/heuristic checks, not
 semantic proof; no rewriting; server-side isolation remains the real boundary.
 
+### Inline map evidence (development)
+
+MEASURED on Linux, Node 24.22.3 and esbuild 0.28.2: [replay](web-auditing.md#inline-map-replay) and [raw results](../benchmarks/raw/web-demo/esbuild.json). One 90-byte TypeScript input, four configurations. Inline map: 1,017-byte bundle, 90 bytes of embedded source. Inline with source content disabled: 857 bytes, zero embedded source bytes; the inline reference still gates high. Both external builds produced identical 502-byte bundles; shipping the map exposed 90 source bytes and keeping it outside the distribution left no map finding. All four returned 42 on input 21. This measures disclosure of original source text, not secrecy of the compiled logic.
+
 ### Android APK adapter (Experimental, MEASURED on synthetic fixture)
 
 `integrations/android/scan-apk.mjs` + `scan-dex.mjs` (Node stdlib bounded ZIP + binary AXML manifest
@@ -457,10 +491,14 @@ markers, DEX debug/source/path metadata and Kotlin metadata marker advisory (`NR
 labels only) (2/2 DEX files parsed, `multi_dex=true`, 3 methods with debug info, 2 classes with
 source_file, embedded synthetic path redacted `<abs>/.../PricingEngine.kt`, 0 parse errors). Core
 `nrea scan` treats the APK as opaque (1 low missing-manifest finding). Raw
-`benchmarks/raw/android-demo/`, docs `docs/android-auditing.md`. Honest: not tested on real
+`benchmarks/raw/android-demo/`, docs `docs/android-auditing.md`. This synthetic run did not test
 Gradle/aapt2 output; no bytecode decompilation, Kotlin payload decoding, signing-block or
 resource-table analysis; no
 rewriting.
+
+### Android compiler replay (development, MEASURED)
+
+`python scripts/android-manifest-check.py` with AAPT2 2.20-15009934 and Node 24.22.3: all four checks passed. Binary XML and protobuf XML each produced the same four expected rule IDs with explicit flags enabled (exit 1), none disabled (exit 0). [Raw manifest sizes, hashes and outcomes](../benchmarks/raw/android-demo/aapt2.json). Stub framework and synthetic bundle layout, not installable apps. Runtime compatibility NOT MEASURED.
 
 ### Python release auditing (Experimental, MEASURED on synthetic fixture)
 
@@ -471,6 +509,10 @@ marker; bounded `.pyc` inspection (magic `0x0dcb`, checked-hash) detects embedde
 path (redacted, medium) while unsupported/corrupt pyc fail closed (high); core `nrea scan` 9 findings
 on release tree. Raw `benchmarks/raw/python-demo/`, docs `docs/python-auditing.md`. Honest: no
 bytecode disassembly/decompilation; `.pyc` remains recoverable; no rewriting.
+
+### Wheel replay (development)
+
+MEASURED: [recipe](python-auditing.md#wheel-record-verification) and [JSON](../benchmarks/raw/python-demo/wheel-replay.json). Two clean builds of the same first-party module yielded identical 1,785-byte wheels, each with 4 verified RECORD payloads and 2 passing pricing checks. A third build with a changed source label was internally consistent but failed the original archive pin. This is one Linux packaging configuration, not evidence of publisher identity or ecosystem-wide reproducibility.
 
 ### Unreal Engine adapter (Experimental, MEASURED on synthetic fixture)
 
@@ -511,9 +553,13 @@ the other 16 `deepseek-v4p1-flash-1214-ultrafast`. Raw
 `benchmarks/raw/higher-budget-sweep/`, docs `docs/higher-budget-sweep.md`. Honest: budget changes
 the result; `javap` is not a full decompiler; single/few model routes; small synthetic fixture.
 
+### Functional outcome replay (development, MEASURED)
+
+At input revision `f197da8`, `python scripts/summarize-ai-runs.py --input benchmarks/raw --fail-on-skipped --markdown summary.md` read 86 runs, 355 task attempts, 0 skips. Of 223 explicit functional attempts, 173 were scorable: 156 complete, 8 partial, 9 incorrect. The other 50 were inconclusive: 41 budget stops, 6 provider errors, 2 timeouts and 1 parse error. [Definitions](statistical-methods.md#functional-outcomes). This is an inventory across heterogeneous inputs including offline controls and repeated tasks, not an independent trial series, model ranking or protection rate.
+
 ### Statistical AI Shield reporting (MEASURED)
 
-`scripts/summarize-ai-runs.py` (stdlib-only; 14 tests + 27 harness tests) reports task/case
+`scripts/summarize-ai-runs.py` (stdlib-only; development: 18 tests + 27 harness tests) reports task/case
 denominators, failure classes, costs and exact Clopper-Pearson confidence intervals. Verified
 examples: `0/12` two-sided 95% CI `[0.000000, 0.264648]`, one-sided 95% upper `0.220922`; `12/12`
 one-sided lower `0.779078`; `0/298` upper `0.010002`; `0/299` upper `0.009969`; required
@@ -546,12 +592,16 @@ feature entitlements and per-license quota, quote/entitlement endpoints, 400/401
 logic. NREA scan: thin client 0 architecture findings; insecure embedded-logic example 1
 architecture finding. Details: `docs/server-isolation.md`.
 
+### Offline verdict coverage (development, MEASURED)
+
+[Exact-byte regression](tool-assisted-evaluation.md#exact-byte-regression): both missed markers are now detected, the invalid-byte gap no longer produces a false match, and an empty release no longer scores. The synthetic function-only replay above remains 1/3 tasks and 7/12 cases. No historical raw results were replaced.
+
 ## Not measured (honest gaps)
 
 - **Human software-understanding success** — runnable harness (`scripts/human-benchmark.py`), tests
   (11), protocol (`docs/human-benchmark.md`) and task pack (`benchmarks/tasks/human-tasks.md`) are
   ready; no participant sessions recorded yet (**NOT MEASURED**; no fabricated results).
-- **macOS runtime** — release binary built by CI workflow, but not runtime-verified on a macOS machine.
+- **macOS runtime** - macOS arm64 source builds pass full `cargo test --workspace` and CLI smoke in CI; x86_64 cross-build architecture is asserted; the published macOS x86_64 binary has not been executed on an Intel Mac (`docs/macos-verification.md`).
 - **Unity GUI window** — compiled in the Editor assembly but not clicked interactively in batchmode;
   other Unity versions (including declared minimum 2022.3) not independently verified.
 - **External tools other than gitleaks** — syft/osv-scanner/trivy/cosign are not installed on the

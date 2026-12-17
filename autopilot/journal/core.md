@@ -454,3 +454,231 @@
   8,886,515 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-17 04:34 UTC ? cycle 35 (branch feat/protection-cycle35)
+- Baseline: main `13a1c62` (cycle 34 merge; CI green).
+- Godot PCK source-map JSON detection uses parse_unique_json with regression test.
+- Security review round 33 (`docs/security-review-round33.md`): R33-1 Medium fixed (duplicate-key
+  or JSON-like unparseable .map files flagged fail-closed; lenient shape fallback; integration
+  tests), R33-2 Low fixed (asset manifest/signature/key/keyring/envelope readers reject ancestor
+  symlink/reparse points), R33-3 Low fixed (docs precision + invalid-UTF-8 manifest/signature/
+  provenance/public-key tests, nested duplicate manifest, asset key/envelope tests); docs index
+  round 33; link check 434/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 35 committed at `818cdd9`; evidence refreshed at 04:40 UTC 2026-12-17 (136 sessions,
+  38,568,042 in / 8,969,005 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
+
+## 2026-12-17 04:55 UTC ? cycle 36 (branch feat/protection-cycle36)
+- Baseline: main `90eb79e` (cycle 35 merge; CI green).
+- Manifest verification rejects duplicate file paths fail-closed; CLI reference adds provenance
+  attestation/verify options section.
+- Security review round 34 (`docs/security-review-round34.md`): R34-1/R34-2 Medium fixed (Godot
+  PCK + directory BOM/duplicate/malformed JSON-like maps flagged fail-closed with tests); R34-3
+  Low fixed (asset stream/plain inputs reject ancestor symlink/reparse via open_regular_input);
+  R34-4 Low fixed (docs/test precision, gitleaks invalid-UTF-8/duplicate test, asset
+  parent-junction test); docs index round 34; link check 436/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 36 committed at `5f840cf`; evidence refreshed at 05:00 UTC (137 sessions, 38,811,119 in /
+  9,042,369 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
+
+## 2026-12-17 05:07 UTC ? cycle 37 (branch feat/protection-cycle37)
+- Baseline: main `81a0a2c` (cycle 36 merge; CI green).
+- `nrea attest` validates manifest schema_version/algorithm/duplicate file paths before signing;
+  integration test covers duplicate path, schema 9.9, algorithm md5 and no provenance file written.
+- Security review round 35 (`docs/security-review-round35.md`): no High/Medium; R35-1..R35-2 Low
+  fixed: attest manifest validation; asset manifest/signature/stream-header strict JSON tests;
+  BOM map severity/evidence + BOM malformed assertions; docs index round 35; link check 437/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 37 committed at `1b89749`; evidence refreshed at 05:12 UTC (138 sessions, 39,020,082 in /
+  9,110,560 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
+
+## 2026-12-17 05:17 UTC ? cycle 38 (branch feat/protection-cycle38)
+- Baseline: main `1acdaf2` (cycle 37 merge; CI green).
+- Shared manifest semantic validator (schema_version, algorithm, duplicate paths,
+  file_count/total_bytes consistency) used by verify and attest; integration test covers tampered
+  file_count.
+- Security review round 36 (`docs/security-review-round36.md`): no High/Medium; R36-1 Low fixed
+  (asset envelope invalid-UTF8, duplicate asset path, extended asset parent-junction cases, repeated
+  no-provenance assertions, docs precision; docs index round 36; link check 438/23/0).
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 38 committed at `b7202ea`; evidence refreshed at 05:22 UTC (139 sessions, 39,162,299 in /
+  9,160,989 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
+
+## 2026-12-17 05:37 UTC ? cycle 39 (branch feat/protection-cycle39)
+- Baseline: main `74a53e7` (cycle 38 merge; CI green).
+- Shared manifest semantic validator detects normalized-path alias duplicates (`./`/`//`) for
+  verify and attest; integration test covers alias duplicate.
+- Manifest/asset totals use checked u64 arithmetic; overflow rejected fail-closed with tests.
+- SDK parity: JS/.NET/Java/Python verifiers reject mismatched file_count/total_bytes like
+  `nrea verify`; SDK tests/demo/docs refreshed; `verifier-sdk-tests.ps1` PowerShell precedence bug
+  fixed; JS verifier test added to default verify-all (44 steps: 43 pass, 1 skip).
+- Security review round 37 (`docs/security-review-round37.md`): no High/Medium; R37-1..R37-3 Low
+  fixed (SDK parity/evidence, checked totals, test/docs precision; docs index round 37; link check
+  439/23/0).
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 39 committed at `c31373f`; evidence refreshed at 05:37 UTC (140 sessions, 39,582,584 in /
+  9,255,844 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog.
+
+## 2026-12-17 05:46 UTC ? cycle 40 (branch feat/protection-cycle40)
+- Baseline: main `53fbf18` (cycle 39 merge; CI green).
+- Shared manifest semantic validation rejects unsafe/non-canonical paths (interior `./`, `//`,
+  trailing slash, Windows backslash) in verify (`manifest_invalid`) and attest (pre-sign error, no
+  provenance); single-alias integration tests added.
+- Closed test-precision residuals: BOM+malformed source-map severity/evidence, gitleaks
+  duplicate-key error detail, PCK map severity/evidence, `//` alias and unsafe-path attest tests.
+- Security review round 38 (`docs/security-review-round38.md`): no High/Medium; R38-1 docs
+  classification precision and R38-2 canonical paths fixed; docs index round 38; link check
+  440/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 40 committed at `ba993af`; evidence refreshed at 05:46 UTC (141 sessions, 39,918,252 in /
+  9,341,908 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog.
+
+## 2026-12-17 05:49 UTC ? cycle 40 CI fix
+- CI failed on Linux because backslash alias is rejected as unsafe path (not canonical) there;
+  test now accepts either fail-closed reason while still requiring manifest_invalid and no
+  provenance. Fix commit `7427fde`, merge `0e91143`; CI, secret-scan and dogfood green.
+- Evidence refreshed 05:49 UTC (141 sessions, 39,930,383 in / 9,344,733 out).
+
+## 2026-12-17 05:53 UTC ? cycle 41 (macOS arm64 CI smoke)
+- Added CI `macos-smoke` job (macos-latest): release build + doctor + scan generic-release
+  (7 findings, expected exit 1) + keygen/protect/signed verify. Run `49986917131` passed on
+  macOS 26.7.3 arm64 (macos-26-arm64), Rust 1.100.1; `docs/macos-verification.md` records MEASURED
+  output and limits (published x86_64 binary and full macOS test suite NOT MEASURED).
+- Updated support matrix (macOS row, stale Java/Python/provenance counts), roadmap,
+  release-candidate and testing CI mapping; docs link check 441/23/0.
+- Evidence refreshed 05:53 UTC (141 sessions, 39,966,058 in / 9,357,729 out).
+
+## 2026-12-17 06:11 UTC ? cycle 42 (macOS full tests + x86_64 cross-build, SDK C1 parity, round 39)
+- `macos-smoke` now runs full `cargo test --workspace` with canonical `TMPDIR` and cross-compiles
+  x86_64 (`lipo -archs == x86_64`); CI run `49988798017` passed on macOS 26.7.3 arm64/Rust 1.100.1.
+- Release workflow cross-builds/asserts macOS x86_64 before/after packaging; no new release.
+- SDK path predicates reject C1 controls U+0080-U+009F matching Rust; tests added; SDK matrix
+  re-ran PASS (generated 06:04:07Z).
+- Security review round 39 (`docs/security-review-round39.md`): R39-1 Medium (macOS artifact
+  architecture) + R39-2..R39-3 Low fixed; stale macOS docs updated across docs; supply-chain
+  inventory and roadmap date aligned; docs index round 39; link check 443/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 06:11 UTC (142 sessions, 40,234,514 in / 9,442,589 out).
+
+## 2026-12-17 06:21 UTC ? cycle 43 (strict Syft CycloneDX validation, round 40)
+- Syft adapter strictly validates CycloneDX JSON (duplicate keys, bomFormat/specVersion,
+  components array objects capped at 20,000) and reports component count/spec in capability
+  detail; unit test; docs/external-tools/support-matrix/roadmap updated.
+- Security review round 40 (`docs/security-review-round40.md`): no High/Medium; R40-1 Java/Python
+  C1 tests made discriminating (consistent counts/totals + path detail), R40-2 RELEASE-GATES G24,
+  supply-chain 16 pinned uses inventory, support-matrix and installation caveat fixed; docs index
+  round 40; link check 444/23/0.
+- SDK matrix re-ran PASS (generated 06:18:41Z); full verify-all PASS (44 steps: 43 pass, 1 skip);
+  schema 112/0; secret scan clean.
+- Evidence refreshed 06:21 UTC (143 sessions, 40,443,273 in / 9,506,803 out).
+
+## 2026-12-17 06:38 UTC ? cycle 44 (asset canonical paths, Syft specVersion, round 41)
+- Asset manifest verification rejects non-canonical/alias duplicate asset paths as
+  `manifest_invalid`; unit tests.
+- Syft `specVersion` now requires dotted numeric 2-3 components (1-3 digits each); malformed-input
+  tests for root/bomFormat/specVersion/BOM/trailing/nested duplicate keys.
+- Security review round 41 (`docs/security-review-round41.md`): no High/Medium; R41-1..R41-2 Low
+  fixed; Syft summary wording aligned in README/roadmap/architecture/protection-audit; docs index
+  round 41; link check 445/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 06:38 UTC (144 sessions, 40,618,012 in / 9,563,248 out).
+
+## 2026-12-17 06:50 UTC ? cycle 45 (external_sbom summary, schema paths, round 42)
+- Optional `external_sbom` scan-report field (`tool`, `spec_version`, `component_count`) set only
+  for validated Syft CycloneDX output; omitted otherwise; HTML renders escaped summary; report
+  schema updated; tests.
+- Security review round 42 (`docs/security-review-round42.md`): no High/Medium; R42-1
+  release-candidate Syft wording/cycle history, R42-2 canonical path patterns for assets/manifest
+  schemas + validate-schemas path self-check fixed; docs index round 42; link check 446/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 06:50 UTC (145 sessions, 40,820,368 in / 9,634,184 out).
+
+## 2026-12-17 07:01 UTC ? cycle 46 (schema reserved names, external_sbom docs, round 43)
+- Asset/manifest schema path patterns reject reserved device names with spaces before extension
+  (`con .txt`, `COM1 .txt`); validate-schemas self-check adds these invalid forms and console.txt
+  control; docs mention optional `external_sbom` report field; disabled adapter test asserts no
+  sbom.
+- Security review round 43 (`docs/security-review-round43.md`): no High/Medium; R43-1..R43-2 Low
+  fixed; docs index round 43; link check 447/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 07:01 UTC (146 sessions, 41,031,822 in / 9,705,107 out).
+
+## 2026-12-17 07:11 UTC ? cycle 47 (Syft output summary test, round 44)
+- Factored `syft_output_result` with unit test: valid CycloneDX output => supported +
+  ExternalSbomSummary; invalid => unknown + none.
+- Security review round 44 (`docs/security-review-round44.md`): no High/Medium; R44-1
+  release-candidate cycle history includes cycles 46-47; docs index round 44; link check 448/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 07:11 UTC (147 sessions, 41,200,675 in / 9,755,631 out).
+
+## 2026-12-17 07:15 UTC ? cycle 48 (security review round 45, no findings)
+- Security review round 45 (`docs/security-review-round45.md`): no High/Medium/Low new findings;
+  R44-1 verified fixed; docs index round 45; link check 449/23/0; schema 112/0; secret scan clean.
+- Evidence refreshed 07:15 UTC (148 sessions, 41,350,446 in / 9,781,657 out).
+
+## 2026-12-17 07:27 UTC ? cycle 49 (dry-run wording, round 46)
+- Protect dry-run CLI wording now matches report: zero output/archive writes + optional external
+  adapters may use OS temp files; integration test assertion; docs SUBMISSION/roadmap/
+  protection-audit updated (F10 wording fixed).
+- Security review round 46 (`docs/security-review-round46.md`): no High/Medium; R46-1
+  release-candidate cycle history includes cycles 48-49; docs index round 46; link check 450/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 07:27 UTC (149 sessions, 41,509,177 in / 9,816,524 out).
+
+## 2026-12-17 07:55 UTC ? cycle 50 (harden schema, dry-run wording, round 47)
+- Added `schemas/harden.schema.json`; validate-schemas now validates 14 committed harden reports
+  (checked=126 failed=0); canonical path patterns for targets/changes/mapping archive.
+- Security review round 47 (`docs/security-review-round47.md`): no High/Medium; R47-1 HTML/harden
+  CLI/tests/docs dry-run wording completed; docs index round 47; link check 451/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 126/0; secret scan clean.
+- Evidence refreshed 07:55 UTC (150 sessions, 42,366,330 in / 9,867,443 out).
+
+## 2026-12-17 08:25 UTC ? cycle 51 (harden schema self-check, wording tests, round 48)
+- validate-schemas.py path self-check extended to harden.schema.json; HTML/protect/harden dry-run
+  wording assertions added; historical pre-cycle-49 raw dry-run snapshots annotated in
+  benchmarks/raw/README.md and RELEASE-GATES G07; R48-1..R48-3 fixed; docs index round 48.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 126/0; link check 452/23/0.
+- Evidence refreshed 08:25 UTC (151 sessions, 42,558,391 in / 9,928,377 out).
+
+## 2026-12-17 08:45 UTC ? cycle 52 (protect schema, path checks, round 49)
+- Added schemas/protect.schema.json; validate-schemas validates 39 committed protect reports
+  (checked=165 failed=0) with protect path self-check.
+- Harden schema path self-check now tests targets/changes/mapping_archive independently; protect
+  integration test asserts stdout/HTML temp-file caveats; benchmarks/raw/README exact assertions;
+  R49-1..R49-2 fixed; docs index round 49; link check 453/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 165/0; secret scan clean.
+- Evidence refreshed 08:45 UTC (152 sessions, 42,724,861 in / 9,978,417 out).
+
+## 2026-12-17 09:17 UTC ? cycle 53 (provenance schema, protect path hardening, round 50)
+- validate-schemas now validates 6 committed provenance envelope reports (checked=171 failed=0);
+  protect schema destination/private_archive_dir canonical path patterns + independent self-check;
+  protection-audit harden/protect field lists split; R50-1..R50-2 fixed; docs index round 50;
+  link check 454/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 171/0; secret scan clean.
+- Evidence refreshed 09:17 UTC (153 sessions, 42,884,496 in / 10,033,370 out).
+
+## 2026-12-17 09:45 UTC ? cycle 54 (provenance verify schema, hardening, round 51)
+- Added schemas/provenance-verify.schema.json; validate-schemas validates 3 committed
+  verify-provenance reports (checked=174 failed=0); provenance matcher broadened + self-check;
+  provenance schema metadata/negative self-checks hardened; R51-1..R51-3 fixed; docs index round
+  51; link check 455/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 174/0; secret scan clean.
+- Evidence refreshed 09:45 UTC (154 sessions, 43,062,853 in / 10,093,985 out).
+
+## 2026-12-17 10:05 UTC ? cycle 55 (strict schemas, provenance matcher, round 52)
+- protect/harden schemas reject unknown extra fields at root/tool/action-or-change/findings levels
+  with negative self-checks; shared provenance classifier covers verification-result names; added
+  provenance/provenance-verify negative self-checks; R52-1..R52-3 fixed; docs index round 52;
+  link check 456/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 174/0; secret scan clean.
+- Evidence refreshed 10:05 UTC (155 sessions, 43,226,127 in / 10,149,083 out).

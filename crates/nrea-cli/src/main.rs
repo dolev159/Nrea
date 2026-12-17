@@ -716,7 +716,7 @@ fn cmd_protect(
     let r = &outcome.report;
     if dry_run {
         println!(
-            "dry-run: planned {} action(s) for '{}' -> '{}' (zero filesystem writes)",
+            "dry-run: planned {} action(s) for '{}' -> '{}' (zero output/archive writes; optional external adapters may use OS temp files)",
             r.actions.len(),
             r.source_label,
             r.output_label
@@ -799,7 +799,7 @@ fn cmd_harden(
     let r = &outcome.report;
     if dry_run {
         println!(
-            "harden dry-run: adapter '{}' via {} would transform {} target(s) in '{}' -> '{}' (zero output/mapping writes)",
+            "harden dry-run: adapter '{}' via {} would transform {} target(s) in '{}' -> '{}' (zero output/mapping writes; optional external adapters may use OS temp files)",
             r.adapter,
             r.tool_command,
             r.targets.len(),
@@ -1888,6 +1888,7 @@ fn cmd_ai_report(input: &Path, scan_path: &Option<PathBuf>, output: &Path) -> Re
                 summary: Default::default(),
                 assets: Vec::new(),
                 capabilities: Vec::new(),
+                external_sbom: None,
                 completeness: nrea_core::model::Completeness {
                     complete: true,
                     skipped: Vec::new(),

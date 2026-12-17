@@ -1,9 +1,96 @@
 # Commits made with the coding agent
 
-125 of 130 commits carry a `Coding-Agent:` trailer.
+212 of 217 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `d8a8d34` | 2026-12-17 | merge: protection R&D cycle 55 (strict protect/harden schemas, provenance matcher, security round 52 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e3b707b` | 2026-12-17 | fix: protection cycle 55 (strict protect/harden schemas, provenance matcher, security round 52 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5ce9b17` | 2026-12-17 | merge: refresh cycle 54 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a3f7889` | 2026-12-17 | docs: refresh cycle 54 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3586b8e` | 2026-12-17 | merge: protection R&D cycle 54 (provenance verify schema, provenance hardening, security round 51 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `479582e` | 2026-12-17 | feat: protection cycle 54 (provenance verify schema, provenance hardening, security round 51 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7a5270f` | 2026-12-17 | merge: refresh cycle 53 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `526a96b` | 2026-12-17 | docs: refresh cycle 53 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1ed8ec9` | 2026-12-17 | merge: protection R&D cycle 53 (provenance schema validation, protect path hardening, security round 50 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e1651ef` | 2026-12-17 | feat: protection cycle 53 (provenance schema validation, protect path hardening, security round 50 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a34f66d` | 2026-12-17 | merge: refresh cycle 52 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `481f256` | 2026-12-17 | docs: refresh cycle 52 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2a000d1` | 2026-12-17 | merge: protection R&D cycle 52 (protect report schema, independent path checks, security round 49 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `66f3b57` | 2026-12-17 | feat: protection cycle 52 (protect report schema, independent path checks, security round 49 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7aec0d8` | 2026-12-17 | merge: refresh cycle 51 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d39fbd9` | 2026-12-17 | docs: refresh cycle 51 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `bed839d` | 2026-12-17 | merge: protection R&D cycle 51 (harden schema path self-check, wording regression tests, round 48 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d199bea` | 2026-12-17 | test: protection cycle 51 (harden schema path self-check, wording regression tests, round 48 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `41dce6a` | 2026-12-17 | merge: refresh cycle 50 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1b9fe06` | 2026-12-17 | docs: refresh cycle 50 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4c19e31` | 2026-12-17 | merge: protection R&D cycle 50 (harden report schema, dry-run wording, security round 47 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `87593e8` | 2026-12-17 | feat: protection cycle 50 (harden report schema, dry-run wording, security round 47 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ab93136` | 2026-12-17 | merge: refresh cycle 49 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `fe9be97` | 2026-12-17 | docs: refresh cycle 49 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b6ecbcc` | 2026-12-17 | merge: protection R&D cycle 49 (accurate protect dry-run wording, security round 46 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d853f9b` | 2026-12-17 | fix: protection cycle 49 (accurate protect dry-run wording, security round 46 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c063f2e` | 2026-12-17 | merge: refresh cycle 48 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `19aba4d` | 2026-12-17 | docs: refresh cycle 48 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d579861` | 2026-12-17 | merge: protection R&D cycle 48 (security review round 45, no findings) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `39594ad` | 2026-12-17 | docs: protection cycle 48 (security review round 45, no findings) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ec34573` | 2026-12-17 | merge: refresh cycle 47 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0b4aa2f` | 2026-12-17 | docs: refresh cycle 47 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2859c77` | 2026-12-17 | merge: protection R&D cycle 47 (Syft output summary test, security round 44 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `790587d` | 2026-12-17 | fix: protection cycle 47 (Syft output summary test, security round 44 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `85256b2` | 2026-12-17 | merge: refresh cycle 46 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `71b2bb1` | 2026-12-17 | docs: refresh cycle 46 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `db3ca60` | 2026-12-17 | merge: protection R&D cycle 46 (schema reserved-name hardening, external_sbom docs, round 43 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `45c63c1` | 2026-12-17 | fix: protection cycle 46 (schema reserved-name hardening, external_sbom docs, round 43 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `11ecb46` | 2026-12-17 | merge: refresh cycle 45 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7ac14c5` | 2026-12-17 | docs: refresh cycle 45 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b8d89d9` | 2026-12-17 | merge: protection R&D cycle 45 (external_sbom report summary, schema path hardening, round 42 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6db4550` | 2026-12-17 | feat: protection cycle 45 (external_sbom report summary, schema path hardening, round 42 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `aff8c7b` | 2026-12-17 | merge: refresh cycle 44 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f9bd208` | 2026-12-17 | docs: refresh cycle 44 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `36b5625` | 2026-12-17 | merge: protection R&D cycle 44 (asset canonical paths, Syft specVersion hardening, round 41 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9784efa` | 2026-12-17 | feat: protection cycle 44 (asset canonical paths, Syft specVersion hardening, round 41 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6ef4f56` | 2026-12-17 | merge: refresh cycle 43 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5ab5f02` | 2026-12-17 | docs: refresh cycle 43 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a4ce7db` | 2026-12-17 | merge: protection R&D cycle 43 (strict Syft CycloneDX validation, security round 40 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `fd6de7d` | 2026-12-17 | feat: protection cycle 43 (strict Syft CycloneDX validation, security round 40 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f197da8` | 2026-12-17 | merge: refresh cycle 42 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0fb32ee` | 2026-12-17 | docs: refresh cycle 42 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e230f50` | 2026-12-17 | merge: record macOS full tests, x86_64 cross-build and security round 39 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1ed3233` | 2026-12-17 | docs: record macOS full tests, x86_64 cross-build and security round 39 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `149b41c` | 2026-12-17 | merge: macOS x86_64 release cross-build, full macOS tests, SDK C1 path parity | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `29d2098` | 2026-12-17 | fix: macOS x86_64 release cross-build, full macOS tests, SDK C1 path parity | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `03e0150` | 2026-12-17 | merge: run full cargo test suite on macOS with canonical TMPDIR | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `22f8205` | 2026-12-17 | ci: run full cargo test suite on macOS with canonical TMPDIR | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `66c1137` | 2026-12-17 | merge: refresh cycle 41 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `491e1d6` | 2026-12-17 | docs: refresh cycle 41 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `816484b` | 2026-12-17 | merge: record macOS arm64 CI runtime smoke evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6a6c2a9` | 2026-12-17 | docs: record macOS arm64 CI runtime smoke evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3307e4c` | 2026-12-17 | merge: add macOS release smoke job | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `18fba21` | 2026-12-17 | ci: add macOS release smoke job | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `96d3c5c` | 2026-12-17 | docs: refresh evidence after cycle 40 CI portability fix | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0e91143` | 2026-12-17 | merge: fix Linux portability of canonical manifest path test | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7427fde` | 2026-12-17 | fix: make canonical path alias test portable on Linux | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `73ba08f` | 2026-12-17 | merge: protection R&D cycle 40 (canonical manifest paths, test precision, security round 38 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5c9d6c1` | 2026-12-17 | docs: refresh cycle 40 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ba993af` | 2026-12-17 | feat: protection cycle 40 (canonical manifest paths, test precision, security round 38 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `53fbf18` | 2026-12-17 | merge: protection R&D cycle 39 (checked totals, SDK parity, security round 37 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `16d9598` | 2026-12-17 | docs: refresh cycle 39 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c31373f` | 2026-12-17 | feat: protection cycle 39 (checked totals, SDK parity, security round 37 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `74a53e7` | 2026-12-17 | merge: protection R&D cycle 38 (shared manifest validator, security round 36 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8cfaad5` | 2026-12-17 | docs: refresh cycle 38 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b7202ea` | 2026-12-17 | feat: protection cycle 38 (shared manifest validator, security round 36 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1acdaf2` | 2026-12-17 | merge: protection R&D cycle 37 (attest manifest validation, security round 35 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f79a2b8` | 2026-12-17 | docs: refresh cycle 37 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1b89749` | 2026-12-17 | feat: protection cycle 37 (attest manifest validation, security round 35 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `81a0a2c` | 2026-12-17 | merge: protection R&D cycle 36 (source-map BOM/PCK fail-closed, manifest duplicate paths, security round 34 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7b89f1c` | 2026-12-17 | docs: refresh cycle 36 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5f840cf` | 2026-12-17 | feat: protection cycle 36 (source-map BOM/PCK fail-closed, manifest duplicate paths, security round 34 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `90eb79e` | 2026-12-17 | merge: protection R&D cycle 35 (source-map fail-closed, asset link checks, security round 33 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6b666d1` | 2026-12-17 | docs: refresh cycle 35 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `818cdd9` | 2026-12-17 | feat: protection cycle 35 (source-map fail-closed, asset link checks, security round 33 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `13a1c62` | 2026-12-17 | merge: protection R&D cycle 34 (remaining JSON hardening, ancestor link checks, security round 32 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `91cf14f` | 2026-12-17 | docs: refresh cycle 34 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `1ca535b` | 2026-12-17 | feat: protection cycle 34 (remaining JSON hardening, ancestor link checks, security round 32 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f05ae9e` | 2026-12-17 | merge: protection R&D cycle 33 (integrity JSON hardening, ancestor symlink checks, security round 31 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `09fa638` | 2026-12-17 | docs: refresh cycle 33 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
