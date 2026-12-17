@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-17 16:57 UTC by `python tools/evidence.py`.
+Generated 2026-12-17 17:12 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **166**, of which **166** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 50,579,154 in, 10,978,553 out.
+- Sessions: **170**, of which **170** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 51,760,773 in, 11,294,864 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 3361 | 19,456,519 | 2,541,012 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 3449 | 20,028,804 | 2,618,112 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -175,3 +175,7 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-17 16:39 | `ses_d7b20468affeH3p8fcbY9tzm6K` | Security review round 55 | nexus-fireworks/auto | 42 | 300,407 | 61,525 | 0 |
 | 2026-12-17 16:39 | `ses_d7b200fcdffeCcSqM7nsJWIi9w` | Test benchmark timeout CLI validation | nexus-fireworks/auto | 12 | 66,810 | 6,044 | 0 |
 | 2026-12-17 16:40 | `ses_d7b1ff0f4ffeUN236iqpPKCV8X` | Add Addressables e2e evidence script | nexus-fireworks/auto | 10 | 32,249 | 5,957 | 0 |
+| 2026-12-17 17:02 | `ses_d7b0bde9cffeKWjgMOqctlCUbD` | Build safe NREA MCP server | nexus-fireworks/auto | 33 | 192,397 | 96,895 | 0 |
+| 2026-12-17 17:02 | `ses_d7b0bde9bffe5fkkwSiWyIcCW0` | Build ML-DSA manifest signing tool | nexus-fireworks/auto | 20 | 98,062 | 53,766 | 0 |
+| 2026-12-17 17:02 | `ses_d7b0bde9bffd5NUiNkbrYDSQq8` | Expand detection precision corpus | nexus-fireworks/auto | 21 | 131,121 | 42,402 | 0 |
+| 2026-12-17 17:05 | `ses_d7b08e051ffeIJKBx1npooaNp4` | Review new MCP and PQ code | nexus-fireworks/auto | 17 | 187,754 | 46,148 | 0 |

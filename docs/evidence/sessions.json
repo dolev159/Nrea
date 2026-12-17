@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 3361,
-    "tokens_in": 19456519,
-    "tokens_out": 2541012,
+    "assistant_messages": 3449,
+    "tokens_in": 20028804,
+    "tokens_out": 2618112,
     "files_changed": 0
   },
   {
@@ -2155,6 +2155,58 @@
     "assistant_messages": 10,
     "tokens_in": 32249,
     "tokens_out": 5957,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b0bde9cffeKWjgMOqctlCUbD",
+    "created_utc": "2026-12-17 17:02",
+    "title": "Build safe NREA MCP server",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 33,
+    "tokens_in": 192397,
+    "tokens_out": 96895,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b0bde9bffe5fkkwSiWyIcCW0",
+    "created_utc": "2026-12-17 17:02",
+    "title": "Build ML-DSA manifest signing tool",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 20,
+    "tokens_in": 98062,
+    "tokens_out": 53766,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b0bde9bffd5NUiNkbrYDSQq8",
+    "created_utc": "2026-12-17 17:02",
+    "title": "Expand detection precision corpus",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 21,
+    "tokens_in": 131121,
+    "tokens_out": 42402,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7b08e051ffeIJKBx1npooaNp4",
+    "created_utc": "2026-12-17 17:05",
+    "title": "Review new MCP and PQ code",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 17,
+    "tokens_in": 187754,
+    "tokens_out": 46148,
     "files_changed": 0
   }
 ]
