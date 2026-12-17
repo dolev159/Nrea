@@ -8,4 +8,6 @@ pub use ai::{
     ai_benchmark, ai_scan, ai_scan_recommendations, ai_scan_summary, load_tasks, AiBenchmark,
     AiShieldScan, AiTask, AiTaskComparison,
 };
-pub use bench::{benchmark_artifact, compare_directories, split_command};
+pub use bench::{
+    benchmark_artifact, benchmark_artifact_with_timeout, compare_directories, split_command,
+};

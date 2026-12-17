@@ -845,6 +845,8 @@ fn compare_benchmark_ai_sbom_doctor_init_report() {
         &cmd,
         "--runs",
         "2",
+        "--timeout-secs",
+        "60",
         "--json",
         bench_json.to_str().unwrap(),
     ]);

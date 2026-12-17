@@ -12,6 +12,9 @@ SemVer once 1.0 ships.
 - Integrate AgentRun desktop path-replay evidence (#36) and extend signed offline installation to
   Windows x64 and Intel macOS (#38); run desktop signed-install tests in CI and skip duplicate
   macOS smoke pushes for `nexus/*` branches.
+- Add `nrea benchmark --timeout-secs` (default 30, range 1-3600) for long-running smoke commands;
+  fix the large-build benchmark generator to emit valid bounded WASM custom-section modules so
+  scans remain complete with the built-in WASM metadata audit, and refresh 64 MiB raw evidence.
 
 ## [0.9.0] — 2026-12-17 (released)
 

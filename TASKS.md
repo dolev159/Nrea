@@ -171,3 +171,6 @@ separately from Nexus in `docs/AI-DISCLOSURE.md`; none of it is counted as Nexus
   added `nexus/unity-il2cpp-diagnostics` PR #37 (bounded header diagnostics for unsupported
   IL2CPP metadata versions, 23 adapter tests); applied CI desktop signed-install test and
   skipped duplicate macOS smoke pushes for `nexus/*` branches; removed merged branches.
+- Fixed the large-build benchmark generator to emit valid bounded WASM custom-section modules and
+  added `nrea benchmark --timeout-secs` (default 30, range 1-3600); refreshed 64 MiB raw evidence
+  and updated `docs/large-build-benchmark.md` / `docs/benchmark-methodology.md`.
