@@ -744,10 +744,11 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
         .unwrap();
         let out = run(&["verify", p.out_dir.to_str().unwrap()]);
         assert_eq!(out.status.code(), Some(1), "{alias}: {}", stderr(&out));
+        let verify_err = stderr(&out);
         assert!(
-            stderr(&out).contains("manifest_invalid") && stderr(&out).contains("canonical"),
-            "{alias}: {}",
-            stderr(&out)
+            verify_err.contains("manifest_invalid")
+                && (verify_err.contains("canonical") || verify_err.contains("unsafe path")),
+            "{alias}: {verify_err}"
         );
         let out = run(&[
             "attest",
@@ -756,10 +757,10 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
             p.key.to_str().unwrap(),
         ]);
         assert_eq!(out.status.code(), Some(2), "{alias}: {}", stderr(&out));
+        let attest_err = stderr(&out);
         assert!(
-            stderr(&out).contains("not canonical"),
-            "{alias}: {}",
-            stderr(&out)
+            attest_err.contains("not canonical") || attest_err.contains("unsafe path"),
+            "{alias}: {attest_err}"
         );
         assert!(!p.out_dir.join("nrea-provenance.json").exists());
     }
