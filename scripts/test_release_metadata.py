@@ -1,5 +1,7 @@
 """Offline tests for the nrea-release-metadata-v1 signed metadata primitive."""
+from contextlib import redirect_stdout
 import hashlib
+import io
 import importlib.util
 import json
 import os
@@ -8,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as rm
@@ -609,6 +612,46 @@ class RevocationListTests(ReleaseMetadataTests):
             path = self.write_list(bad)
             with self.assertRaises(ValueError):
                 rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW, None, path)
+
+    def test_policy_options_require_their_inputs(self):
+        self.sign()
+        floor = self.root / 'not-created.json'
+        for options, message in [
+            (['--update-floor'], '--update-floor requires --floor-file'),
+            (['--revocation-public-key', self.keys['public_pem'], '--floor-file', floor, '--update-floor'],
+             '--revocation-public-key requires --revocation-list'),
+        ]:
+            with self.subTest(message=message):
+                result = self.verify(extra=options, as_json=True)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout), {'valid': False, 'error': message})
+                self.assertEqual(result.stderr, '')
+                self.assertFalse(floor.exists())
+        with self.assertRaisesRegex(ValueError, 'requires --revocation-list'):
+            rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW,
+                                    revocation_public_key=self.keys['public_pem'])
+
+    def test_report_uses_one_revocation_read_and_distinct_authority(self):
+        self.sign()
+        _, authority = write_key_files(self.root / 'policy authority')
+        signed = self.signed_revocations(key=authority['private_pem'])
+        unsigned = self.write_list({'schema': rm.REVOCATION_SCHEMA})
+        for document, key in [(unsigned, None), (signed, authority['public_pem'])]:
+            with self.subTest(document=document.name):
+                args = ['verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
+                        '--public-key', self.keys['public_pem'], '--now', NOW, '--json',
+                        '--revocation-list', document]
+                if key is not None:
+                    args.extend(['--revocation-public-key', key])
+                output = io.StringIO()
+                with patch.object(rm, 'load_revocation_list', wraps=rm.load_revocation_list) as load:
+                    with redirect_stdout(output):
+                        self.assertEqual(rm.main(list(map(str, args))), 0)
+                    load.assert_called_once_with(document, key, NOW)
+                report = json.loads(output.getvalue())
+                self.assertIs(report['revocation_checked'], True)
+                self.assertIs(report['revocation_signed'], key is not None)
+                self.assertEqual(report['checked_utc'], NOW)
 
     def test_cli_revocation_list(self):
         self.sign()

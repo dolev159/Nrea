@@ -603,6 +603,8 @@ def record_metadata_floor(floor_path, data):
 
 
 def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True):
+    if revocation_public_key is not None and revocation_list is None:
+        raise ValueError('--revocation-public-key requires --revocation-list')
     data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
     public_key, fingerprint = load_public_key(public_key_path)
     if data['key_id'] != fingerprint:
@@ -709,16 +711,17 @@ def run_sign(args):
 
 def run_verify(args):
     try:
+        if args.update_floor and args.floor_file is None:
+            raise ValueError('--update-floor requires --floor-file')
+        checked_utc = args.now if args.now is not None else format_utc(datetime.now(timezone.utc))
         data = verify_metadata_file(
-            args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag,
+            args.metadata, args.assets_dir, args.public_key, checked_utc, args.min_tag,
             args.revocation_list, args.revocation_public_key, args.floor_file,
             floor_require_exists=not args.update_floor,
         )
         revocation_signed = False
         if args.revocation_list is not None:
-            revocation_signed = bool(load_revocation_list(
-                args.revocation_list, args.revocation_public_key, args.now
-            )['signed'])
+            revocation_signed = args.revocation_public_key is not None
         floor_updated = False
         if args.floor_file is not None and args.update_floor:
             record_metadata_floor(args.floor_file, data)
@@ -728,7 +731,7 @@ def run_verify(args):
             print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
             return 1
         raise
-    report = verify_report(data, args.now, args.min_tag,
+    report = verify_report(data, checked_utc, args.min_tag,
                            revocation_checked=args.revocation_list is not None,
                            revocation_signed=revocation_signed,
                            floor_checked=args.floor_file is not None,

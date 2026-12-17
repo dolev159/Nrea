@@ -159,10 +159,19 @@ python scripts/release_metadata.py verify \
 
 ### Signed revocation list (v2)
 
+Use a separate test authority in a fresh scratch directory. Never replace a real policy
+with this empty example. In the development CLI, `--revocation-public-key` requires
+`--revocation-list`, and `--update-floor` requires `--floor-file`. An incomplete policy
+returns an error before writing the floor. The JSON fields `revocation_checked`,
+`revocation_signed` and `checked_utc` describe the same verification, without reopening
+the policy file to produce the report.
+
 ```bash
+python scripts/release_metadata.py keygen --out-dir "$WORK/revocation-key"
+printf '%s\n' '{"schema":"nrea-revocation-list-v1","revoked_tags":[]}' > "$WORK/revocations-v1.json"
 python scripts/release_metadata.py sign-revocations \
   --revocations "$WORK/revocations-v1.json" \
-  --key "$WORK/test-key/private.pem" \
+  --key "$WORK/revocation-key/private.pem" \
   --issued-utc 2026-12-01T00:00:00Z \
   --expires-utc 2027-01-01T00:00:00Z \
   --out "$WORK/revocations-v2.json"
