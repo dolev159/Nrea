@@ -625,3 +625,12 @@
 - Security review round 45 (`docs/security-review-round45.md`): no High/Medium/Low new findings;
   R44-1 verified fixed; docs index round 45; link check 449/23/0; schema 112/0; secret scan clean.
 - Evidence refreshed 07:15 UTC (148 sessions, 41,350,446 in / 9,781,657 out).
+
+## 2026-12-17 07:27 UTC ? cycle 49 (dry-run wording, round 46)
+- Protect dry-run CLI wording now matches report: zero output/archive writes + optional external
+  adapters may use OS temp files; integration test assertion; docs SUBMISSION/roadmap/
+  protection-audit updated (F10 wording fixed).
+- Security review round 46 (`docs/security-review-round46.md`): no High/Medium; R46-1
+  release-candidate cycle history includes cycles 48-49; docs index round 46; link check 450/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 07:27 UTC (149 sessions, 41,509,177 in / 9,816,524 out).
