@@ -487,10 +487,14 @@ markers, DEX debug/source/path metadata and Kotlin metadata marker advisory (`NR
 labels only) (2/2 DEX files parsed, `multi_dex=true`, 3 methods with debug info, 2 classes with
 source_file, embedded synthetic path redacted `<abs>/.../PricingEngine.kt`, 0 parse errors). Core
 `nrea scan` treats the APK as opaque (1 low missing-manifest finding). Raw
-`benchmarks/raw/android-demo/`, docs `docs/android-auditing.md`. Honest: not tested on real
+`benchmarks/raw/android-demo/`, docs `docs/android-auditing.md`. This synthetic run did not test
 Gradle/aapt2 output; no bytecode decompilation, Kotlin payload decoding, signing-block or
 resource-table analysis; no
 rewriting.
+
+### Android compiler replay (development, MEASURED)
+
+`python scripts/android-manifest-check.py` with AAPT2 2.20-15009934 and Node 24.22.3: all four checks passed. Binary XML and protobuf XML each produced the same four expected rule IDs with explicit flags enabled (exit 1), none disabled (exit 0). [Raw manifest sizes, hashes and outcomes](../benchmarks/raw/android-demo/aapt2.json). Stub framework and synthetic bundle layout, not installable apps. Runtime compatibility NOT MEASURED.
 
 ### Python release auditing (Experimental, MEASURED on synthetic fixture)
 

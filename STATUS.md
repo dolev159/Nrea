@@ -204,6 +204,10 @@ Experimental Linux SDK; signed, unchanged staging output only. [Scope and tests]
   advisories, AI Shield statistical reporting (Clopper-Pearson CIs, denominators, required trials),
   Firecrawl deep research + official Buildathon rules/submission guide integrated.
 
+## Development — Android base manifests
+
+AAPT2 output checked in APK and synthetic AAB layouts. [Replay and limits](docs/android-auditing.md); no device or Gradle validation. AgentRun / OpenAI Codex, not Nexus.
+
 ## v0.4.0 released + cycle 8 (branch feat/protection-cycle8)
 - **v0.4.0 published & verified live**: tag commit `856ecdd` (cycles 6–7), release workflow
   49871298506 green (preflight, Windows/Linux/macOS builds, publish); assets + SHA-256 verified by

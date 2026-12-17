@@ -74,6 +74,9 @@ SemVer once 1.0 ships.
 - Security review round 44 (`docs/security-review-round44.md`) remediation: R44-1 release-candidate
   cycle history includes cycles 46-47; docs index round 44.
 
+### Added — Android bundles (unreleased)
+- Read base-module protobuf manifests under existing ZIP budgets and report explicit flags, exported components and inspection gaps. Added a paired AAPT2 replay.
+
 ### Added — protection cycle 46 (development branch)
 - Schema canonical path patterns now reject Windows reserved device names with spaces before an
   extension (`con .txt`, `COM1 .txt`), matching runtime verification; `validate-schemas.py` path
