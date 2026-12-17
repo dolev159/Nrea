@@ -1,9 +1,40 @@
 # Commits made with the coding agent
 
-358 of 365 commits carry a `Coding-Agent:` trailer.
+392 of 400 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `7ba3617` | 2026-12-17 | bench: rerun 128 MiB benchmark on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f59661a` | 2026-12-17 | docs: refresh README evidence card from committed logs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8c3917e` | 2026-12-17 | docs: refresh evidence and cycle 57 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c246eee` | 2026-12-17 | feat(unity): validate Addressables 4.2 real build and integrate evidence docs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4321cc6` | 2026-12-17 | feat(godot): support PCK format 4 and validate real Godot 4.7.2 export | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a24ef9c` | 2026-12-17 | fix(il2cpp): broaden v108 literal redaction and align docs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `55f546c` | 2026-12-17 | feat(release): add signed metadata, installer rollback and gap analyses | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d8cac71` | 2026-12-17 | bench: measure 256 MiB release tree on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e1f598d` | 2026-12-17 | test(detection): expand synthetic corpus to 135 files and 53 findings | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e451f45` | 2026-12-17 | fix(crypto): harden PQ tooling bounds, redaction and keygen rollback | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c22a6dd` | 2026-12-17 | fix(mcp): bound pre-delimiter input and harden strict JSON normalization | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `27d8e25` | 2026-12-17 | fix(verify): require trusted key for required signature and provenance | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8428137` | 2026-12-17 | test: make simulated macOS installer tests host-independent | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5789fcb` | 2026-12-17 | feat(unity): add partial IL2CPP metadata v108 observation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `977f254` | 2026-12-17 | test: avoid host xattr dependency in simulated macOS installer tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `10d69e6` | 2026-12-17 | docs: record cycle 56 log and fix submission session count | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `bc9473a` | 2026-12-17 | docs: refresh evidence after MCP, PQ and corpus additions | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `cce869d` | 2026-12-17 | docs: integrate MCP, post-quantum tools, 128 MiB benchmark and competitive update | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b4782d3` | 2026-12-17 | test(detection): expand synthetic controlled corpus to 80 files | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0562550` | 2026-12-17 | feat(crypto): add experimental ML-DSA-65 signing and ML-KEM-768 envelope | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `48e8c75` | 2026-12-17 | feat(mcp): add read-only local stdio MCP server | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1cd157b` | 2026-12-17 | fix(cli): make first_run temp dir builder portable for clippy | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7cef5fe` | 2026-12-17 | bench: measure 128 MiB release tree and add evidence output dir | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8a833c1` | 2026-12-17 | docs: sync session evidence counts and record PR 42 merge | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6ed7b81` | 2026-12-17 | docs: refresh evidence after round 55 remediation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ab12f88` | 2026-12-17 | docs: refresh large-build evidence on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8a88006` | 2026-12-17 | docs: record security review round 55 and remediation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e8763c6` | 2026-12-17 | feat(unreal): add bounded pak content checks and harden index/IoStore dispatch | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `61c3428` | 2026-12-17 | test(unity): add Addressables e2e evidence script | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ebcf27d` | 2026-12-17 | test(cli): cover benchmark timeout validation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `99c0b8f` | 2026-12-17 | docs: refresh evidence and verification counts after post-release hardening | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ad5bcda` | 2026-12-17 | test: make signed desktop tests portable across Windows hosts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `da1cf3a` | 2026-12-17 | docs: record security review round 54 and post-release integration | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8dd780b` | 2026-12-17 | fix(benchmark): validate timeout range and refresh large-build evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
@@ -31,7 +62,10 @@
 | `0f62c38` | 2026-12-17 | fix: explain config field errors with schema-checked examples | Codex (AgentRun, GPT-6.3 Astra) |
 | `5943965` | 2026-12-17 | docs: separate recorded Unity metadata from a new editor run | Codex (AgentRun, GPT-6.3 Astra) |
 | `f53eb67` | 2026-12-17 | test: cross-check Unity editor build receipts against individual and directory scans | Codex (AgentRun, GPT-6.3 Astra) |
+| `d1146b8` | 2026-12-17 | chore: merge current main into the first-run walkthrough | Codex (AgentRun, GPT-6.3 Astra) |
+| `160df0d` | 2026-12-17 | docs: surface the executable first run in the documentation index | Codex (AgentRun, GPT-6.3 Astra) |
 | `c9e4d83` | 2026-12-17 | test: propose native checkout execution on Windows x64 and Intel macOS (#40) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `70e6b03` | 2026-12-17 | test: keep the first-run signed staging walkthrough in sync with the CLI | Codex (AgentRun, GPT-6.3 Astra) |
 | `c48c289` | 2026-12-17 | test: replay the Rust quote fixture in V8 and Wasmtime against shared ELF cases | Codex (AgentRun, GPT-6.3 Astra) |
 | `075a41e` | 2026-12-17 | docs: index the native evidence replay separately from desktop cross-builds | Codex (AgentRun, GPT-6.3 Astra) |
 | `8afe189` | 2026-12-17 | docs: link checkout tests to release gates and disclose separate assistance | Codex (AgentRun, GPT-6.3 Astra) |

@@ -1,0 +1,139 @@
+{
+    "schema":  "nrea.unity.addressables.real-artifact-observations.v1",
+    "evidenceName":  "unity-addressables-real",
+    "measurement":  "MEASURED",
+    "generatedUtc":  "2026-12-17T17:43:15Z",
+    "catalog":  {
+                    "path":  "aa/Windows/catalog.json",
+                    "bytes":  6735,
+                    "sha256":  "55e6de1f65ad3caa2e11ea45842fd1c34022cf42dd7ccc402f3a08377d1d9995",
+                    "topLevelKeys":  [
+                                         "m_BucketDataString",
+                                         "m_BuildResultHash",
+                                         "m_EntryDataString",
+                                         "m_ExtraDataString",
+                                         "m_InstanceProviderData",
+                                         "m_InternalIdPrefixes",
+                                         "m_InternalIds",
+                                         "m_KeyDataString",
+                                         "m_LocatorId",
+                                         "m_ProviderIds",
+                                         "m_ResourceProviderData",
+                                         "m_resourceTypes",
+                                         "m_SceneProviderData"
+                                     ],
+                    "scannerCatalogKeysExpected":  [
+                                                       "m_InternalIds",
+                                                       "m_ProviderIds",
+                                                       "m_ResourceTypes",
+                                                       "m_KeyData",
+                                                       "m_BucketDataString",
+                                                       "m_EntryDataString",
+                                                       "m_BuildResultHash",
+                                                       "m_InternalIdPrefixes",
+                                                       "m_LocatorId",
+                                                       "m_InstanceProviderData",
+                                                       "m_SceneProviderData",
+                                                       "m_ResourceProviderData"
+                                                   ],
+                    "scannerCatalogKeysRecognized":  [
+                                                         "m_InternalIds",
+                                                         "m_ProviderIds",
+                                                         "m_BucketDataString",
+                                                         "m_EntryDataString",
+                                                         "m_BuildResultHash",
+                                                         "m_InternalIdPrefixes",
+                                                         "m_LocatorId",
+                                                         "m_InstanceProviderData",
+                                                         "m_SceneProviderData",
+                                                         "m_ResourceProviderData"
+                                                     ],
+                    "locatorId":  "AddressablesMainContentCatalog",
+                    "internalIdsCount":  4,
+                    "internalIds":  [
+                                        "Assets/Scenes/Demo.unity",
+                                        "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/StandaloneWindows64/161c6cad8d2d02eb63792b6e733f4f6c_monoscripts_5506c709a42ce9854e6ca1fe49cd9cae.bundle",
+                                        "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/StandaloneWindows64/161c6cad8d2d02eb63792b6e733f4f6c_unitybuiltinassets_f9a69c65b75cedea7e36a4ca23b6b144.bundle",
+                                        "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/StandaloneWindows64/nreademogroup_scenes_all_133c755de73478d0d1ffe208cbc41f3d.bundle"
+                                    ],
+                    "internalIdsNote":  "path separators normalized to \u0027/\u0027 for evidence hygiene; values use runtime path placeholders"
+                },
+    "settings":  {
+                     "path":  "aa/Windows/settings.json",
+                     "bytes":  1581,
+                     "sha256":  "b3363cfb3b5ae9c182d138a9d078a00f72b4a4205dff60e8e22e2dc6ff0688e8",
+                     "topLevelKeys":  [
+                                          "m_AddressablesVersion",
+                                          "m_buildTarget",
+                                          "m_CatalogLocations",
+                                          "m_CatalogRequestsTimeout",
+                                          "m_CertificateHandlerType",
+                                          "m_DisableCatalogUpdateOnStart",
+                                          "m_ExtraInitializationData",
+                                          "m_IsLocalCatalogInBundle",
+                                          "m_LogResourceManagerExceptions",
+                                          "m_maxConcurrentWebRequests",
+                                          "m_SettingsHash"
+                                      ],
+                     "scannerSettingsKeysExpected":  [
+                                                         "m_ProfileSettings",
+                                                         "m_BuildSettings",
+                                                         "m_GroupAssets",
+                                                         "m_RemoteCatalogLoadPath",
+                                                         "m_RemoteCatalogBuildPath",
+                                                         "m_RemoteBuildPath",
+                                                         "m_RemoteLoadPath",
+                                                         "m_LocalBuildPath",
+                                                         "m_LocalLoadPath",
+                                                         "m_ContentStateBuildPath",
+                                                         "m_DefaultGroup",
+                                                         "m_ActiveProfileId"
+                                                     ],
+                     "scannerSettingsKeysRecognized":  [
+
+                                                       ],
+                     "scannerRuntimeSettingsKeysExpected":  [
+                                                                "m_buildTarget",
+                                                                "m_SettingsHash",
+                                                                "m_CatalogLocations",
+                                                                "m_LogResourceManagerExceptions",
+                                                                "m_ExtraInitializationData",
+                                                                "m_DisableCatalogUpdateOnStart",
+                                                                "m_IsLocalCatalogInBundle",
+                                                                "m_CertificateHandlerType",
+                                                                "m_AddressablesVersion",
+                                                                "m_maxConcurrentWebRequests",
+                                                                "m_CatalogRequestsTimeout"
+                                                            ],
+                     "scannerRuntimeSettingsKeysRecognized":  [
+                                                                  "m_buildTarget",
+                                                                  "m_SettingsHash",
+                                                                  "m_CatalogLocations",
+                                                                  "m_LogResourceManagerExceptions",
+                                                                  "m_ExtraInitializationData",
+                                                                  "m_DisableCatalogUpdateOnStart",
+                                                                  "m_IsLocalCatalogInBundle",
+                                                                  "m_CertificateHandlerType",
+                                                                  "m_AddressablesVersion",
+                                                                  "m_maxConcurrentWebRequests",
+                                                                  "m_CatalogRequestsTimeout"
+                                                              ],
+                     "runtimeSettingsSchemaRecognized":  true,
+                     "addressablesVersion":  "4.2.0",
+                     "buildTarget":  "StandaloneWindows64",
+                     "catalogLocationInternalIds":  "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/catalog.json",
+                     "scannerResult":  {
+                                           "artifactComplete":  true,
+                                           "settingsSchema":  "runtime",
+                                           "addressablesVersion":  "4.2.0",
+                                           "catalogLocationCount":  1
+                                       }
+                 },
+    "findings":  {
+                     "catalogJsonParsed":  true,
+                     "catalogHashInspected":  true,
+                     "linkXmlInspected":  true,
+                     "settingsJsonFailClosed":  false,
+                     "explanation":  "Real Addressables 4.2.0 runtime settings.json (ResourceManagerRuntimeData) was scanned by the schema/version-aware scanner: settings_schema=runtime, artifact_complete=True, settingsJsonFailClosed=False, NREA-ADDR-008_count=0. Catalog location internal ids are recorded as load-path configuration and checked for local paths/remote URLs/secret-like markers; SerializedData byte arrays are validated but not decoded. Real catalog.json was parsed complete; catalog.hash and link.xml were inspected; the 3 real bundle files are non-text and only path-policy checked."
+                 }
+}

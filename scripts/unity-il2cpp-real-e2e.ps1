@@ -174,7 +174,11 @@ if ($env:NREA_UNITY_PATH -and (Test-Path -LiteralPath $env:NREA_UNITY_PATH)) {
 $editors = @()
 foreach ($exe in $candidates) { $editors += Get-EditorInfo -UnityExe $exe }
 $selected = $null
-foreach ($ed in $editors) { if ($ed.moduleComplete) { $selected = $ed; break } }
+# Prefer Unity 6000.6.* (the repository's prioritized real metadata-108
+# compatibility target) when it has a complete IL2CPP module; otherwise use
+# the newest complete editor. NREA_UNITY_PATH still overrides this choice.
+foreach ($ed in $editors) { if ($ed.moduleComplete -and $ed.version -like '6000.6.*') { $selected = $ed; break } }
+if ($null -eq $selected) { foreach ($ed in $editors) { if ($ed.moduleComplete) { $selected = $ed; break } } }
 $toolchain = Get-ToolchainInfo
 
 $generatedUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
@@ -349,23 +353,28 @@ try {
         throw "real IL2CPP layout did not detect GameAssembly.dll/UnityPlayer.dll"
     }
     $metadataAudited = [bool]($dirMeta.complete -and $dirMeta.supported_version)
-    if (-not $metadataAudited) {
+    $metadataPartial = [bool]($dirMeta.partial_version -and $dirMeta.supported_version -and $dirMeta.header_valid -and (-not $dirMeta.error))
+    $metadataObserved = $metadataAudited -or $metadataPartial
+    if (-not $metadataObserved) {
         $has004 = [bool](@($dirReport.findings | Where-Object { $_.rule_id -eq "NREA-IL2CPP-004" -and $_.severity -eq "high" }).Count -gt 0)
         if (-not $has004) {
             throw "metadata was not audited but adapter did not report high NREA-IL2CPP-004 (error=$($dirMeta.error))"
         }
-        if ((-not $dirMeta.supported_version) -and ($dirMeta.metadata_version -eq 108) -and (@($dirMeta.limited_reasons) -contains "unsupported-version")) {
-            Write-Host "  honest result: real metadata version 108 is outside the adapter's supported subset (27, 29, 31); fail-closed NREA-IL2CPP-004, no metadata counts/samples parsed"
-        }
     }
-    $summaryStatus = if ($metadataAudited) { "real-build-validated" } else { "real-build-validated-metadata-fail-closed" }
-    $summaryAuditResult = if ($metadataAudited) { "audited" } else { "fail-closed-" + (@($dirMeta.limited_reasons) -join "-") }
+    if ($metadataPartial) {
+        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample and image names; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images); type/method/field tables were not decoded"
+    } elseif (-not $metadataAudited) {
+        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) could not be audited; fail-closed NREA-IL2CPP-004, no metadata counts/samples parsed"
+    }
+    $summaryStatus = if ($metadataAudited) { "real-build-validated" } elseif ($metadataPartial) { "real-build-validated-metadata-partial-v$($dirMeta.metadata_version)" } else { "real-build-validated-metadata-fail-closed" }
+    $summaryAuditResult = if ($metadataAudited) { "audited" } elseif ($metadataPartial) { "partial-v$($dirMeta.metadata_version)-header-strings-literals-image-names" } else { "fail-closed-" + (@($dirMeta.limited_reasons) -join "-") }
     $summaryNote = if ($metadataAudited) {
         "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy; adapter parsed bounded metadata/layout only (no disassembly, decompilation, decryption, rewriting or runtime execution of the player)."
+    } elseif ($metadataPartial) {
+        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version); the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample and image names only. Type, method, field, attribute and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
     } else {
-        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version), outside the adapter's supported subset (27, 29, 31), so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
+        "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version $($dirMeta.metadata_version), which could not be audited, so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed."
     }
-
     $summary = [ordered]@{
         schema_version = "1.0"
         label = "MEASURED"
@@ -405,6 +414,7 @@ try {
             magic_hex = $dirMeta.magic_hex
             metadata_version = $dirMeta.metadata_version
             supported_version = $dirMeta.supported_version
+            partial_version = $dirMeta.partial_version
             complete = $dirMeta.complete
             header_valid = $dirMeta.header_valid
             header_size = $dirMeta.header_size
@@ -412,6 +422,7 @@ try {
             error = $dirMeta.error
             string_count = $dirMeta.string_count
             string_table_bytes = $dirMeta.string_table_bytes
+            invalid_utf8_strings = $dirMeta.invalid_utf8_strings
             string_literal_count = $dirMeta.string_literal_count
             string_literal_total_bytes = $dirMeta.string_literal_total_bytes
             string_literal_data_bytes = $dirMeta.string_literal_data_bytes

@@ -436,7 +436,8 @@ fn signing_trust_wrong_key_malformed_key_and_required_signature() {
         stderr(&out)
     );
 
-    // Without a trusted key the signature is cryptographically valid but untrusted.
+    // Without a trusted key the signature is cryptographically valid but
+    // untrusted, so --require-signature fails closed for authenticity.
     let out = run(&[
         "assets",
         "verify",
@@ -447,15 +448,19 @@ fn signing_trust_wrong_key_malformed_key_and_required_signature() {
     ]);
     assert_eq!(
         out.status.code(),
-        Some(0),
-        "verify failed: {}",
+        Some(1),
+        "untrusted required signature must fail: {}",
         stderr(&out)
     );
     let verify = load_json(&verify_path);
-    assert_eq!(verify["valid"], true);
+    assert_eq!(verify["valid"], false);
     assert_eq!(verify["signature_ok"], true);
     assert!(verify["signature_trusted"].is_null());
-    assert!(!verify["notes"].as_array().unwrap().is_empty());
+    assert!(verify["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|i| i.as_str().unwrap().starts_with("[signature_untrusted]")));
 
     // Wrong trusted key fails.
     let out = run(&[

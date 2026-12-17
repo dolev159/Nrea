@@ -200,7 +200,8 @@ Raw evidence is written to `benchmarks/raw/<fixture>/`; dashboards to `benchmark
 directory, runs the built CLI (`nrea scan --no-config --profile standard`), compares emitted
 built-in `(rule_id, path)` findings with labels, and reports per-rule plus micro/macro
 precision/recall/F1 with configurable thresholds. It fails closed on incomplete scans, missing
-corpus files, unexpected built-in rules or duplicate findings. The checked-in corpus is small and
+corpus files or unexpected built-in rules; duplicate identical built-in findings are deduplicated
+for scoring and listed in `duplicate_builtin_findings`. The checked-in corpus is small and
 synthetic with hard negatives; results are **MEASURED on a synthetic controlled corpus only**, not
 a real-world precision/recall estimate or evidence of protection. See
 [`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md) and

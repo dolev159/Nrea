@@ -2,11 +2,11 @@
     "schema_version":  "1.0",
     "label":  "MEASURED",
     "evidenceName":  "unity-il2cpp-real",
-    "status":  "real-build-validated-metadata-fail-closed",
+    "status":  "real-build-validated-metadata-partial-v108",
     "metadata_audited":  false,
-    "metadata_audit_result":  "fail-closed-unsupported-version",
-    "generated_utc":  "2026-12-16T20:51:11Z",
-    "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108, outside the adapter\u0027s supported subset (27, 29, 31), so the adapter failed closed with NREA-IL2CPP-004 and parsed no metadata counts/samples; the layout scan still inspected the release directory. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
+    "metadata_audit_result":  "partial-v108-header-strings-literals-image-names",
+    "generated_utc":  "2026-12-17T17:29:19Z",
+    "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108; the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample and image names only. Type, method, field, attribute and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
     "feasibility":  {
                         "unityVersion":  "6000.6.11f1",
                         "moduleComplete":  true,
@@ -22,14 +22,14 @@
                   "schema":  "nrea.unity.il2cpp.real.buildlog.v1",
                   "evidenceName":  "unity-il2cpp-real",
                   "measurement":  "MEASURED",
-                  "generatedUtc":  "2026-12-16T20:50:17Z",
+                  "generatedUtc":  "2026-12-17T17:28:06Z",
                   "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
                   "unityVersion":  "6000.6.11f1",
                   "unityExitCode":  0,
-                  "wallClockSeconds":  53.897,
+                  "wallClockSeconds":  72.286,
                   "buildResultOk":  true,
                   "buildResultLines":  [
-                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:00:43.4748783 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:00:57.7350495 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
                                        ],
                   "compileErrorCount":  0,
                   "compileErrors":  [
@@ -75,29 +75,49 @@
                      "sha256":  "158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e",
                      "magic_hex":  "0xfab11baf",
                      "metadata_version":  108,
-                     "supported_version":  false,
+                     "supported_version":  true,
+                     "partial_version":  true,
                      "complete":  false,
-                     "header_valid":  false,
-                     "header_size":  null,
+                     "header_valid":  true,
+                     "header_size":  500,
                      "limited_reasons":  [
-                                             "unsupported-version"
+                                             "partial-version-108"
                                          ],
-                     "error":  "unsupported metadata version 108 (supported: 27, 29, 31)",
-                     "string_count":  null,
-                     "string_table_bytes":  null,
-                     "string_literal_count":  null,
-                     "string_literal_total_bytes":  null,
-                     "string_literal_data_bytes":  null,
-                     "image_count":  null,
+                     "error":  null,
+                     "string_count":  21515,
+                     "string_table_bytes":  363885,
+                     "invalid_utf8_strings":  14,
+                     "string_literal_count":  3538,
+                     "string_literal_total_bytes":  92201,
+                     "string_literal_data_bytes":  92201,
+                     "image_count":  49,
                      "image_type_count_total":  null,
                      "image_names_sample":  [
-
+                                                "mscorlib.dll",
+                                                "UnityEngine.CoreModule.dll",
+                                                "UnityEngine.TextCoreTextEngineModule.dll",
+                                                "System.dll",
+                                                "UnityEngine.AdaptivePerformanceModule.dll",
+                                                "UnityEngine.PhysicsCore2DModule.dll",
+                                                "UnityEngine.IMGUIModule.dll",
+                                                "UnityEngine.AndroidJNIModule.dll"
                                             ],
                      "identifier_sample":  [
-
+                                               "mscorlib",
+                                               "mscorlib.dll",
+                                               "Interop",
+                                               "buffer",
+                                               "length",
+                                               "GetRandomBytes",
+                                               "Kernel32",
+                                               "hModule"
                                            ],
                      "string_literal_sample":  [
-
+                                                   "",
+                                                   "- W:",
+                                                   "Character:",
+                                                   "KeyCode:",
+                                                   "Modifiers:"
                                                ],
                      "string_literal_sample_redacted":  0,
                      "string_literal_sample_truncated":  0
@@ -137,17 +157,19 @@
                                                    "il2cpp_resources_file_count":  1,
                                                    "il2cpp_resources_bytes":  337563
                                                },
-                                    "findings_total":  2,
+                                    "findings_total":  4,
                                     "summary":  {
                                                     "critical":  0,
-                                                    "high":  2,
+                                                    "high":  1,
                                                     "medium":  0,
                                                     "low":  0,
-                                                    "info":  0,
-                                                    "total":  2
+                                                    "info":  3,
+                                                    "total":  4
                                                 },
                                     "findings_by_rule":  {
-                                                             "NREA-IL2CPP-004":  1,
+                                                             "NREA-IL2CPP-001":  1,
+                                                             "NREA-IL2CPP-002":  1,
+                                                             "NREA-IL2CPP-003":  1,
                                                              "NREA-IL2CPP-005":  1
                                                          },
                                     "gate":  {
@@ -155,7 +177,7 @@
                                                  "exit_code":  1
                                              },
                                     "notes":  [
-                                                  "metadata could not be audited: NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))"
+                                                  "metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample and image names only; other tables not decoded; complete=false)"
                                               ]
                                 },
     "adapter_real_metadata_scan":  {
@@ -165,24 +187,26 @@
                                        "metadata_version":  108,
                                        "layouts_count":  0,
                                        "layout_not_inspected_note":  true,
-                                       "findings_total":  1,
+                                       "findings_total":  3,
                                        "summary":  {
                                                        "critical":  0,
-                                                       "high":  1,
+                                                       "high":  0,
                                                        "medium":  0,
                                                        "low":  0,
-                                                       "info":  0,
-                                                       "total":  1
+                                                       "info":  3,
+                                                       "total":  3
                                                    },
                                        "findings_by_rule":  {
-                                                                "NREA-IL2CPP-004":  1
+                                                                "NREA-IL2CPP-001":  1,
+                                                                "NREA-IL2CPP-002":  1,
+                                                                "NREA-IL2CPP-003":  1
                                                             },
                                        "gate":  {
                                                     "fail_on":  "high",
-                                                    "exit_code":  1
+                                                    "exit_code":  0
                                                 },
                                        "notes":  [
-                                                     "metadata could not be audited: global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))",
+                                                     "metadata global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample and image names only; other tables not decoded; complete=false)",
                                                      "single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected"
                                                  ]
                                    },

@@ -464,7 +464,8 @@ fn wrong_public_key_and_untrusted_embedded_key() {
     assert_eq!(out.status.code(), Some(0));
     let pv_json = p.tmp.path.join("pv.json");
 
-    // Without a trusted public key the signature is valid but untrusted.
+    // Without a trusted public key the signature is cryptographically valid but
+    // untrusted, so --provenance fails closed for authenticity.
     let out = run(&[
         "verify",
         p.out_dir.to_str().unwrap(),
@@ -472,12 +473,16 @@ fn wrong_public_key_and_untrusted_embedded_key() {
         "--provenance-json",
         pv_json.to_str().unwrap(),
     ]);
-    assert_eq!(out.status.code(), Some(0));
+    assert_eq!(out.status.code(), Some(1));
     let pv = load_json(&pv_json);
-    assert_eq!(pv["valid"], true);
+    assert_eq!(pv["valid"], false);
     assert_eq!(pv["signature_valid"], true);
     assert_eq!(pv["signature_trusted"], Value::Null);
-    assert!(!pv["notes"].as_array().unwrap().is_empty());
+    assert!(pv["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|i| i.as_str().unwrap().contains("provenance_untrusted")));
 
     // Wrong trusted public key fails provenance trust.
     let out = run(&[

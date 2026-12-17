@@ -150,6 +150,7 @@ findings are reported.
 - R54-5 fixed: removed the stray leading apostrophe in `docs/SUBMISSION-CHECKLIST.md`.
 - R54-6 fixed: CLI now rejects `--timeout-secs` outside `1..=3600`; methodology and large-build
   benchmark docs updated to the refreshed 64 MiB evidence (`nrea 0.9.0`, current main).
-- Also added built-in IoStore `.utoc` metadata auditing to core scan, experimental Unity
-  Addressables scanner (synthetic fixture only), and the synthetic detection precision/recall
-  benchmark script/tests.
+- Also added built-in IoStore `.utoc` metadata auditing to core scan, bounded unencrypted/
+  uncompressed `.pak` text content checks (`NREA-PAK-008/010`), experimental Unity Addressables
+  scanner (synthetic fixture only), and the synthetic detection precision/recall benchmark
+  script/tests.

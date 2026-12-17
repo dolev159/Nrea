@@ -1,0 +1,347 @@
+{
+    "schema_version":  "1.0",
+    "label":  "MEASURED",
+    "status":  "real-export-validated-format-v4",
+    "real_pck_contents_audited":  true,
+    "fail_closed":  false,
+    "generated_utc":  "2026-12-17T17:42:24Z",
+    "note":  "Real Godot 4.7.2.stable.official.ed1daf0bf export in a temporary first-party project produced a PCK format 4 archive; NREA parsed its metadata/entries read-only and reported the expected synthetic-class exposures with complete=true. NREA reports exposures and never extracts, decrypts, or rewrites PCK contents.",
+    "godot":  {
+                  "available":  true,
+                  "discovery":  "common install path",
+                  "binary_name":  "Godot_v4.7.2-stable_win64_console.exe",
+                  "version":  "4.7.2.stable.official.ed1daf0bf",
+                  "bytes":  198152,
+                  "sha256":  "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+                  "offline":  true
+              },
+    "project":  {
+                    "temporary_first_party":  true,
+                    "source_file_count":  9,
+                    "manifest":  "project-manifest.txt",
+                    "files":  [
+                                  "config/application-dev.cfg",
+                                  "data/catalog.json",
+                                  "debug/game.pdb",
+                                  "debug/source.map",
+                                  "docs/design-notes.md",
+                                  "export_presets.cfg",
+                                  "main.tscn",
+                                  "project.godot",
+                                  "scripts/main.gd"
+                              ],
+                    "export_preset":  "Windows Desktop",
+                    "export_filter":  "all_resources",
+                    "include_filter":  "config/*,docs/*,debug/*,data/*,export_presets.cfg",
+                    "script_export_mode":  0
+                },
+    "export":  {
+                   "command":  "godot --headless --language en --path \u003cTEMP_PROJECT\u003e --export-pack \"Windows Desktop\" \u003cTEMP_EXPORT\u003e/game.pck",
+                   "exit_code":  0,
+                   "log":  "godot-export.txt",
+                   "stored_files":  [
+                                        "res://data/catalog.json",
+                                        "res://scripts/main.gd",
+                                        "res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn",
+                                        "res://export_presets.cfg",
+                                        "res://config/application-dev.cfg",
+                                        "res://debug/game.pdb",
+                                        "res://debug/source.map",
+                                        "res://docs/design-notes.md",
+                                        "res://main.tscn.remap",
+                                        "res://.godot/global_script_class_cache.cfg",
+                                        "res://.godot/uid_cache.bin",
+                                        "res://project.binary"
+                                    ],
+                   "project_godot_stored":  false,
+                   "pck":  {
+                               "path":  "game.pck",
+                               "bytes":  3152,
+                               "sha256":  "98ede4395ac798d3328b955dc900585f1e0ec3f79acde04b3f14fa12bd20053c",
+                               "magic":  "GDPC",
+                               "format_version":  4,
+                               "engine_version":  "4.7.2",
+                               "pack_flags":  2,
+                               "file_base":  112,
+                               "dir_offset":  2368,
+                               "header_hex_first_32":  "47 44 50 43 04 00 00 00 04 00 00 00 07 00 00 00 02 00 00 00 02 00 00 00 70 00 00 00 00 00 00 00",
+                               "header_file":  "pck-header.txt"
+                           },
+                   "run_pack":  {
+                                    "command":  "godot --headless --language en --main-pack \u003cTEMP_EXPORT\u003e/game.pck",
+                                    "exit_code":  0,
+                                    "marker_seen":  true,
+                                    "log":  "godot-run-pack.txt"
+                                }
+               },
+    "nrea":  {
+                 "version":  "0.9.0",
+                 "baseline_scan":  {
+                                       "exit_code":  1,
+                                       "files_scanned":  1,
+                                       "total_bytes":  3152,
+                                       "findings_total":  8,
+                                       "summary":  {
+                                                       "critical":  0,
+                                                       "high":  4,
+                                                       "medium":  3,
+                                                       "low":  1,
+                                                       "info":  0,
+                                                       "total":  8
+                                                   },
+                                       "findings_by_rule":  {
+                                                                "NREA-PCK-002":  4,
+                                                                "NREA-PCK-004":  1,
+                                                                "NREA-PCK-001":  1,
+                                                                "NREA-PCK-003":  1,
+                                                                "NREA-INT-001":  1
+                                                            },
+                                       "pck_findings_total":  7,
+                                       "pck_findings":  [
+                                                            {
+                                                                "rule_id":  "NREA-PCK-002",
+                                                                "path":  "game.pck!config/application-dev.cfg",
+                                                                "severity":  "high",
+                                                                "category":  "config-exposure"
+                                                            },
+                                                            {
+                                                                "rule_id":  "NREA-PCK-004",
+                                                                "path":  "game.pck!config/application-dev.cfg",
+                                                                "severity":  "high",
+                                                                "category":  "secret-exposure"
+                                                            },
+                                                            {
+                                                                "rule_id":  "NREA-PCK-002",
+                                                                "path":  "game.pck!export_presets.cfg",
+                                                                "severity":  "high",
+                                                                "category":  "config-exposure"
+                                                            },
+                                                            {
+                                                                "rule_id":  "NREA-PCK-001",
+                                                                "path":  "game.pck!scripts/main.gd",
+                                                                "severity":  "high",
+                                                                "category":  "source-exposure"
+                                                            },
+                                                            {
+                                                                "rule_id":  "NREA-PCK-002",
+                                                                "path":  "game.pck!debug/game.pdb",
+                                                                "severity":  "medium",
+                                                                "category":  "debug-symbol-exposure"
+                                                            },
+                                                            {
+                                                                "rule_id":  "NREA-PCK-002",
+                                                                "path":  "game.pck!debug/source.map",
+                                                                "severity":  "medium",
+                                                                "category":  "debug-symbol-exposure"
+                                                            },
+                                                            {
+                                                                "rule_id":  "NREA-PCK-003",
+                                                                "path":  "game.pck!docs/design-notes.md",
+                                                                "severity":  "medium",
+                                                                "category":  "documentation-exposure"
+                                                            }
+                                                        ],
+                                       "completeness":  true,
+                                       "notes":  [
+
+                                                 ],
+                                       "capability_status":  "supported",
+                                       "capability_detail":  "Audited 1 Godot PCK archive(s) (12 entries; 0 archive(s) could not be opened). PCK contents are reported, not rewritten.",
+                                       "report":  "scan-baseline.json"
+                                   },
+                 "protect":  {
+                                 "exit_code":  1,
+                                 "actions":  1,
+                                 "files_copied":  1,
+                                 "bytes_copied":  3152,
+                                 "files_removed":  0,
+                                 "before_findings":  {
+                                                         "critical":  0,
+                                                         "high":  4,
+                                                         "medium":  3,
+                                                         "low":  1,
+                                                         "info":  0,
+                                                         "total":  8
+                                                     },
+                                 "after_findings":  {
+                                                        "critical":  0,
+                                                        "high":  4,
+                                                        "medium":  3,
+                                                        "low":  0,
+                                                        "info":  0,
+                                                        "total":  7
+                                                    },
+                                 "manifest_written":  true,
+                                 "pck_copied_byte_for_byte":  true,
+                                 "report":  "protect.json"
+                             },
+                 "protected_scan":  {
+                                        "exit_code":  1,
+                                        "findings_total":  7,
+                                        "summary":  {
+                                                        "critical":  0,
+                                                        "high":  4,
+                                                        "medium":  3,
+                                                        "low":  0,
+                                                        "info":  0,
+                                                        "total":  7
+                                                    },
+                                        "findings_by_rule":  {
+                                                                 "NREA-PCK-002":  4,
+                                                                 "NREA-PCK-004":  1,
+                                                                 "NREA-PCK-001":  1,
+                                                                 "NREA-PCK-003":  1
+                                                             },
+                                        "pck_findings_total":  7,
+                                        "pck_findings":  [
+                                                             {
+                                                                 "rule_id":  "NREA-PCK-002",
+                                                                 "path":  "game.pck!config/application-dev.cfg",
+                                                                 "severity":  "high",
+                                                                 "category":  "config-exposure"
+                                                             },
+                                                             {
+                                                                 "rule_id":  "NREA-PCK-004",
+                                                                 "path":  "game.pck!config/application-dev.cfg",
+                                                                 "severity":  "high",
+                                                                 "category":  "secret-exposure"
+                                                             },
+                                                             {
+                                                                 "rule_id":  "NREA-PCK-002",
+                                                                 "path":  "game.pck!export_presets.cfg",
+                                                                 "severity":  "high",
+                                                                 "category":  "config-exposure"
+                                                             },
+                                                             {
+                                                                 "rule_id":  "NREA-PCK-001",
+                                                                 "path":  "game.pck!scripts/main.gd",
+                                                                 "severity":  "high",
+                                                                 "category":  "source-exposure"
+                                                             },
+                                                             {
+                                                                 "rule_id":  "NREA-PCK-002",
+                                                                 "path":  "game.pck!debug/game.pdb",
+                                                                 "severity":  "medium",
+                                                                 "category":  "debug-symbol-exposure"
+                                                             },
+                                                             {
+                                                                 "rule_id":  "NREA-PCK-002",
+                                                                 "path":  "game.pck!debug/source.map",
+                                                                 "severity":  "medium",
+                                                                 "category":  "debug-symbol-exposure"
+                                                             },
+                                                             {
+                                                                 "rule_id":  "NREA-PCK-003",
+                                                                 "path":  "game.pck!docs/design-notes.md",
+                                                                 "severity":  "medium",
+                                                                 "category":  "documentation-exposure"
+                                                             }
+                                                         ],
+                                        "completeness":  true,
+                                        "notes":  [
+
+                                                  ],
+                                        "report":  "scan-protected.json"
+                                    },
+                 "verify":  {
+                                "exit_code":  0,
+                                "ok":  true,
+                                "manifest_ok":  true,
+                                "files_expected":  1,
+                                "files_verified":  1,
+                                "report":  "verify.json"
+                            }
+             },
+    "synthetic_comparison":  {
+                                 "real_format_version":  4,
+                                 "supported_versions":  [
+                                                            1,
+                                                            2,
+                                                            4
+                                                        ],
+                                 "real_completeness":  true,
+                                 "real_pck_findings":  7,
+                                 "expected_pck_findings_if_format_supported":  7,
+                                 "expected_summary_if_format_supported":  {
+                                                                              "critical":  0,
+                                                                              "high":  4,
+                                                                              "medium":  3,
+                                                                              "low":  0,
+                                                                              "info":  0,
+                                                                              "total":  7
+                                                                          },
+                                 "expected_findings_if_format_supported":  [
+                                                                               {
+                                                                                   "rule_id":  "NREA-PCK-001",
+                                                                                   "path":  "game.pck!scripts/main.gd",
+                                                                                   "severity":  "high",
+                                                                                   "category":  "source-exposure"
+                                                                               },
+                                                                               {
+                                                                                   "rule_id":  "NREA-PCK-002",
+                                                                                   "path":  "game.pck!export_presets.cfg",
+                                                                                   "severity":  "high",
+                                                                                   "category":  "config-exposure"
+                                                                               },
+                                                                               {
+                                                                                   "rule_id":  "NREA-PCK-002",
+                                                                                   "path":  "game.pck!config/application-dev.cfg",
+                                                                                   "severity":  "high",
+                                                                                   "category":  "config-exposure"
+                                                                               },
+                                                                               {
+                                                                                   "rule_id":  "NREA-PCK-002",
+                                                                                   "path":  "game.pck!debug/game.pdb",
+                                                                                   "severity":  "medium",
+                                                                                   "category":  "debug-symbol-exposure"
+                                                                               },
+                                                                               {
+                                                                                   "rule_id":  "NREA-PCK-002",
+                                                                                   "path":  "game.pck!debug/source.map",
+                                                                                   "severity":  "medium",
+                                                                                   "category":  "debug-symbol-exposure"
+                                                                               },
+                                                                               {
+                                                                                   "rule_id":  "NREA-PCK-003",
+                                                                                   "path":  "game.pck!docs/design-notes.md",
+                                                                                   "severity":  "medium",
+                                                                                   "category":  "documentation-exposure"
+                                                                               },
+                                                                               {
+                                                                                   "rule_id":  "NREA-PCK-004",
+                                                                                   "path":  "game.pck!config/application-dev.cfg",
+                                                                                   "severity":  "high",
+                                                                                   "category":  "secret-exposure"
+                                                                               }
+                                                                           ],
+                                 "synthetic_fixture":  {
+                                                           "path":  "benchmarks/raw/godot-demo/summary.json",
+                                                           "format_version":  2,
+                                                           "engine_version":  "4.3.0",
+                                                           "baseline_completeness":  true,
+                                                           "baseline_pck_findings":  7,
+                                                           "protected_pck_findings":  7,
+                                                           "note":  "First-party synthetic fixture (format 2) is audited by NREA; it is not a real Godot export."
+                                                       }
+                             },
+    "evidence":  {
+                     "directory":  "benchmarks/raw/godot-real",
+                     "path_hygiene":  "checked after writing; script fails on any absolute/temp/repo/user path or unredacted marker",
+                     "files":  [
+                                   "godot-version.txt",
+                                   "project-manifest.txt",
+                                   "godot-export.txt",
+                                   "godot-run-pack.txt",
+                                   "pck-header.txt",
+                                   "scan-baseline.json",
+                                   "scan-baseline.txt",
+                                   "protect.json",
+                                   "protect.txt",
+                                   "scan-protected.json",
+                                   "scan-protected.txt",
+                                   "verify.json",
+                                   "verify.txt",
+                                   "summary.json"
+                               ]
+                 }
+}

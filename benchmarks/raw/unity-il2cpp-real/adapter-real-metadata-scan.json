@@ -4,7 +4,7 @@
     "name": "nrea-unity-il2cpp-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-16T20:51:11Z",
+  "generated_utc": "2026-12-17T17:29:19Z",
   "experimental": true,
   "root_label": "global-metadata.dat",
   "target_kind": "metadata-file",
@@ -36,52 +36,307 @@
       "sha256": "158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e",
       "magic_hex": "0xfab11baf",
       "metadata_version": 108,
-      "supported_version": false,
-      "header_size": null,
-      "header_valid": false,
+      "supported_version": true,
+      "partial_version": true,
+      "header_size": 500,
+      "header_valid": true,
       "complete": false,
       "limited_reasons": [
-        "unsupported-version"
+        "partial-version-108"
       ],
-      "string_count": null,
-      "string_table_bytes": null,
-      "string_literal_count": null,
-      "string_literal_total_bytes": null,
-      "string_literal_data_bytes": null,
-      "image_count": null,
+      "string_count": 21515,
+      "string_table_bytes": 363885,
+      "invalid_utf8_strings": 14,
+      "string_literal_count": 3538,
+      "string_literal_total_bytes": 92201,
+      "string_literal_data_bytes": 92201,
+      "image_count": 49,
       "image_type_count_total": null,
-      "image_names_sample": [],
-      "identifier_sample": [],
-      "string_literal_sample": [],
+      "image_record_size": 52,
+      "image_names_sample": [
+        "mscorlib.dll",
+        "UnityEngine.CoreModule.dll",
+        "UnityEngine.TextCoreTextEngineModule.dll",
+        "System.dll",
+        "UnityEngine.AdaptivePerformanceModule.dll",
+        "UnityEngine.PhysicsCore2DModule.dll",
+        "UnityEngine.IMGUIModule.dll",
+        "UnityEngine.AndroidJNIModule.dll"
+      ],
+      "identifier_sample": [
+        "mscorlib",
+        "mscorlib.dll",
+        "Interop",
+        "buffer",
+        "length",
+        "GetRandomBytes",
+        "Kernel32",
+        "hModule"
+      ],
+      "string_literal_sample": [
+        "",
+        "- W:",
+        "Character:",
+        "KeyCode:",
+        "Modifiers:"
+      ],
       "string_literal_sample_redacted": 0,
       "string_literal_sample_truncated": 0,
-      "sections": null,
-      "error": "unsupported metadata version 108 (supported: 27, 29, 31)"
+      "sections": {
+        "string_literal_table": {
+          "offset": 500,
+          "size": 14156,
+          "count": 3539
+        },
+        "string_literal_data": {
+          "offset": 14656,
+          "size": 92201,
+          "count": 3538
+        },
+        "string_table": {
+          "offset": 106860,
+          "size": 363885,
+          "count": 21350
+        },
+        "events": {
+          "offset": 470748,
+          "size": 416,
+          "count": 26
+        },
+        "properties": {
+          "offset": 471164,
+          "size": 34080,
+          "count": 2130
+        },
+        "methods": {
+          "offset": 505244,
+          "size": 376712,
+          "count": 13454
+        },
+        "parameter_default_values": {
+          "offset": 881956,
+          "size": 990,
+          "count": 165
+        },
+        "field_default_values": {
+          "offset": 882948,
+          "size": 24954,
+          "count": 4159
+        },
+        "field_and_parameter_default_value_data": {
+          "offset": 907904,
+          "size": 59308,
+          "count": 59308
+        },
+        "field_marshaled_sizes": {
+          "offset": 967212,
+          "size": 5184,
+          "count": 648
+        },
+        "parameters": {
+          "offset": 972396,
+          "size": 163180,
+          "count": 16318
+        },
+        "fields": {
+          "offset": 1135576,
+          "size": 114440,
+          "count": 11444
+        },
+        "generic_parameters": {
+          "offset": 1250016,
+          "size": 9072,
+          "count": 648
+        },
+        "generic_parameter_constraints": {
+          "offset": 1259088,
+          "size": 322,
+          "count": 161
+        },
+        "generic_containers": {
+          "offset": 1259412,
+          "size": 4383,
+          "count": 487
+        },
+        "nested_types": {
+          "offset": 1263796,
+          "size": 3292,
+          "count": 823
+        },
+        "interfaces": {
+          "offset": 1267088,
+          "size": 1450,
+          "count": 725
+        },
+        "vtable_methods": {
+          "offset": 1268540,
+          "size": 77724,
+          "count": 19431
+        },
+        "interface_offsets": {
+          "offset": 1346264,
+          "size": 13878,
+          "count": 2313
+        },
+        "type_definitions": {
+          "offset": 1360144,
+          "size": 178669,
+          "count": 2929
+        },
+        "type_inline_arrays": {
+          "offset": 1538816,
+          "size": 0,
+          "count": 0
+        },
+        "images": {
+          "offset": 1538816,
+          "size": 2548,
+          "count": 49
+        },
+        "assemblies": {
+          "offset": 1541364,
+          "size": 3332,
+          "count": 49
+        },
+        "field_refs": {
+          "offset": 1544696,
+          "size": 736,
+          "count": 184
+        },
+        "referenced_assemblies": {
+          "offset": 1545432,
+          "size": 980,
+          "count": 245
+        },
+        "attribute_data": {
+          "offset": 1546412,
+          "size": 389844,
+          "count": 389841
+        },
+        "attribute_data_ranges": {
+          "offset": 1936256,
+          "size": 26544,
+          "count": 3318
+        },
+        "unresolved_virtual_call_parameter_types": {
+          "offset": 1962800,
+          "size": 3510,
+          "count": 1755
+        },
+        "unresolved_virtual_call_parameter_ranges": {
+          "offset": 1966312,
+          "size": 4600,
+          "count": 575
+        },
+        "windows_runtime_type_names": {
+          "offset": 1970912,
+          "size": 0,
+          "count": 0
+        },
+        "windows_runtime_strings": {
+          "offset": 1970912,
+          "size": 0,
+          "count": 0
+        },
+        "exported_type_definitions": {
+          "offset": 1970912,
+          "size": 6664,
+          "count": 1666
+        },
+        "method_specs_on_generic_type": {
+          "offset": 1977576,
+          "size": 55112,
+          "count": 13778
+        },
+        "generic_method_specs_on_type": {
+          "offset": 2032688,
+          "size": 15232,
+          "count": 3808
+        },
+        "method_specs": {
+          "offset": 2047920,
+          "size": 270,
+          "count": 45
+        },
+        "generic_method_functions_definitions": {
+          "offset": 2048192,
+          "size": 65754,
+          "count": 10959
+        },
+        "generic_method_functions_definitions_with_adjustor": {
+          "offset": 2113948,
+          "size": 13360,
+          "count": 1670
+        },
+        "invoker_indices": {
+          "offset": 2127308,
+          "size": 26908,
+          "count": 13454
+        },
+        "rgctx_ranges": {
+          "offset": 2154216,
+          "size": 4512,
+          "count": 376
+        },
+        "rgctx_values": {
+          "offset": 2158728,
+          "size": 9800,
+          "count": 1960
+        },
+        "static_constructor_type_indices": {
+          "offset": 2168528,
+          "size": 42,
+          "count": 21
+        }
+      },
+      "error": null
     }
   ],
   "findings": [
     {
-      "id": "NREA-IL2CPP-004:global-metadata.dat",
-      "rule_id": "NREA-IL2CPP-004",
-      "title": "IL2CPP global-metadata.dat could not be audited",
-      "severity": "high",
-      "category": "audit-coverage",
+      "id": "NREA-IL2CPP-001:global-metadata.dat",
+      "rule_id": "NREA-IL2CPP-001",
+      "title": "Readable IL2CPP global-metadata.dat (plain metadata)",
+      "severity": "info",
+      "category": "metadata-exposure",
       "path": "global-metadata.dat",
       "origin": "nrea-unity-il2cpp-adapter",
-      "evidence": "Metadata was not audited (fail-closed): unsupported metadata version 108 (supported: 27, 29, 31). No metadata or exposure claim is made for this file.",
-      "remediation": "Audit an intact, unmodified Unity IL2CPP global-metadata.dat for a supported metadata version (27, 29 or 31) within the configured --max-* bounds. Unsupported, corrupt, truncated, oversized or third-party modified/encrypted metadata is reported as uninspected, not clean; no decryption is attempted."
+      "evidence": "Unity IL2CPP global-metadata.dat is present and readable: metadata version 108, 2168570 bytes, SHA-256 158ba486333d4322b99dfc1b905ca4da81e44135527228d0f246d6565b17cf6e. The header magic and section bounds are valid and the metadata is not encrypted or obfuscated by a non-standard scheme that this adapter can detect. Version 108 is observed partially: 41 header sections, bounded string table, string-literal offset/data sample and image names were checked; type/method/field/attribute tables and native code were not decoded. IL2CPP metadata is readable by design; this is not by itself a vulnerability or a protection claim.",
+      "remediation": "Treat global-metadata.dat as client-visible: keep authoritative game logic, pricing/business rules and secrets on a server you control. Metadata encryption/obfuscation tools exist but their client-side keys and decryption routines are extractable; do not rely on metadata secrecy as DRM."
+    },
+    {
+      "id": "NREA-IL2CPP-002:global-metadata.dat",
+      "rule_id": "NREA-IL2CPP-002",
+      "title": "IL2CPP metadata summary",
+      "severity": "info",
+      "category": "metadata-summary",
+      "path": "global-metadata.dat",
+      "origin": "nrea-unity-il2cpp-adapter",
+      "evidence": "Metadata version 108 (partial observation; full versions 27/29/31): 21515 string(s) (363885 bytes), 3538 string literal(s) (92201 bytes, 92201 data bytes), 49 image(s) (type counts not decoded). Image name sample (sanitized): mscorlib.dll, UnityEngine.CoreModule.dll, UnityEngine.TextCoreTextEngineModule.dll, System.dll, UnityEngine.AdaptivePerformanceModule.dll, UnityEngine.PhysicsCore2DModule.dll, UnityEngine.IMGUIModule.dll, UnityEngine.AndroidJNIModule.dll. Identifier sample (sanitized): mscorlib, mscorlib.dll, Interop, buffer, length, GetRandomBytes, Kernel32, hModule. Only the version-108 header/section table, bounded string table, string-literal offset table/data sample and image names were parsed; other tables were bounds-checked only.",
+      "remediation": "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
+    },
+    {
+      "id": "NREA-IL2CPP-003:global-metadata.dat",
+      "rule_id": "NREA-IL2CPP-003",
+      "title": "Readable string literals in IL2CPP metadata",
+      "severity": "info",
+      "category": "string-literal-exposure",
+      "path": "global-metadata.dat",
+      "origin": "nrea-unity-il2cpp-adapter",
+      "evidence": "3538 string literal(s) (92201 bytes) are readable in global-metadata.dat. Bounded sanitized sample (5 of 3538, redacted 0, truncated 0):  | - W: | Character: | KeyCode: | Modifiers:. Raw literal values are not logged when they look path-like, email-like or secret-like; redaction is heuristic.",
+      "remediation": "Do not ship secrets, credentials, internal URLs or authoritative business rules in client string literals. Move authoritative logic and secret material to a server you control; client strings are extractable from a shipped player."
     }
   ],
   "summary": {
     "critical": 0,
-    "high": 1,
+    "high": 0,
     "medium": 0,
     "low": 0,
-    "info": 0,
-    "total": 1
+    "info": 3,
+    "total": 3
   },
   "notes": [
-    "metadata could not be audited: global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))",
+    "metadata global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample and image names only; other tables not decoded; complete=false)",
     "single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected"
   ]
 }

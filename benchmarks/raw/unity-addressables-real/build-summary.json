@@ -1,0 +1,329 @@
+{
+    "schema":  "nrea.unity.addressables.real.buildlog.v1",
+    "evidenceName":  "unity-addressables-real",
+    "measurement":  "MEASURED",
+    "generatedUtc":  "2026-12-17T17:42:46Z",
+    "buildMethod":  "Nrea.AddressablesValidation.NreaAddressablesBuild.BuildAll",
+    "unityVersion":  "6000.7.0f1",
+    "addressablesVersion":  "4.2.0",
+    "unityExitCode":  0,
+    "wallClockSeconds":  29.142,
+    "buildResultOk":  true,
+    "buildResultLines":  [
+                             "[NreaAddressables] Setup: group=NreaDemoGroup entries=1 entry=Assets/Scenes/Demo.unity address=nrea-demo-scene jsonCatalog=True catalogProvider=JsonCatalogProvider buildScript=Default Build Script buildPath=[UnityEngine.AddressableAssets.Addressables.BuildPath]/[BuildTarget] loadPath={UnityEngine.AddressableAssets.Addressables.RuntimePath}/[BuildTarget]",
+                             "[NreaAddressables] Build result: Succeeded duration=4.177 locations=4 output=Library/com.unity.addressables/aa/Windows/settings.json libraryRoot=Library/com.unity.addressables"
+                         ],
+    "builtFileLogLines":  [
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/AddressablesBuildSteps.json bytes=8354",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/AddressablesBuildTEP.json bytes=26489",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/Windows/addressables_content_state.bin bytes=2582",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/aa/Windows/AddressablesLink/link.xml bytes=2023",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/aa/Windows/StandaloneWindows64/161c6cad8d2d02eb63792b6e733f4f6c_monoscripts_5506c709a42ce9854e6ca1fe49cd9cae.bundle bytes=1744",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/aa/Windows/StandaloneWindows64/161c6cad8d2d02eb63792b6e733f4f6c_unitybuiltinassets_f9a69c65b75cedea7e36a4ca23b6b144.bundle bytes=140432",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/aa/Windows/StandaloneWindows64/nreademogroup_scenes_all_133c755de73478d0d1ffe208cbc41f3d.bundle bytes=6672",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/aa/Windows/catalog.hash bytes=32",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/aa/Windows/catalog.json bytes=6735",
+                              "[NreaAddressables] BuiltFile Library/com.unity.addressables/aa/Windows/settings.json bytes=1581"
+                          ],
+    "compileErrorCount":  0,
+    "compileErrors":  [
+
+                      ],
+    "compileWarningCount":  0,
+    "compileWarnings":  [
+
+                        ],
+    "builtFromTempCopy":  true,
+    "fixturePlayerBuildScriptRemovedFromTemp":  true,
+    "removedPackageDependencies":  [
+                                       "com.nrea.shield"
+                                   ],
+    "removedBuiltInModules":  [
+
+                              ],
+    "targetPlatform":  "StandaloneWindows64",
+    "setup":  {
+                  "settingsAsset":  "Assets/AddressableAssetsData/AddressableAssetSettings.asset",
+                  "jsonCatalogEnabled":  true,
+                  "catalogProvider":  "JsonCatalogProvider",
+                  "groupName":  "NreaDemoGroup",
+                  "groupSchema":  "BundledAssetGroupSchema + ContentUpdateGroupSchema",
+                  "bundleMode":  "PackTogether",
+                  "compression":  "LZ4",
+                  "addressableEntry":  "Assets/Scenes/Demo.unity",
+                  "address":  "nrea-demo-scene",
+                  "defaultLocalBuildPath":  "[UnityEngine.AddressableAssets.Addressables.BuildPath]/[BuildTarget]",
+                  "defaultLocalLoadPath":  "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/[BuildTarget]",
+                  "note":  "Addressables 4.2.0 defaults to a binary catalog; EnableJsonCatalog=true was set so the real build emits the text catalog.json/catalog.hash audited by the scanner."
+              },
+    "outputRootLabel":  "aa",
+    "outputFiles":  [
+                        {
+                            "path":  "aa/Windows/AddressablesLink/link.xml",
+                            "bytes":  2023,
+                            "sha256":  "90e4cf7b353080ddc3aaa8a5e451c55908e6fdd9bd3a77d1af220e02a25edb19"
+                        },
+                        {
+                            "path":  "aa/Windows/catalog.hash",
+                            "bytes":  32,
+                            "sha256":  "ba1d7340c45bce766f1cca416617dc901712096501330fe095814a477b4852a5"
+                        },
+                        {
+                            "path":  "aa/Windows/catalog.json",
+                            "bytes":  6735,
+                            "sha256":  "55e6de1f65ad3caa2e11ea45842fd1c34022cf42dd7ccc402f3a08377d1d9995"
+                        },
+                        {
+                            "path":  "aa/Windows/settings.json",
+                            "bytes":  1581,
+                            "sha256":  "b3363cfb3b5ae9c182d138a9d078a00f72b4a4205dff60e8e22e2dc6ff0688e8"
+                        },
+                        {
+                            "path":  "aa/Windows/StandaloneWindows64/161c6cad8d2d02eb63792b6e733f4f6c_monoscripts_5506c709a42ce9854e6ca1fe49cd9cae.bundle",
+                            "bytes":  1744,
+                            "sha256":  "cfa1fbef9bf21c318fc57208e195d9cc16a12c3dc75d928d3f9ba505608ab57b"
+                        },
+                        {
+                            "path":  "aa/Windows/StandaloneWindows64/161c6cad8d2d02eb63792b6e733f4f6c_unitybuiltinassets_f9a69c65b75cedea7e36a4ca23b6b144.bundle",
+                            "bytes":  140432,
+                            "sha256":  "9466f1fa82215b49a5bde90ad9f11b25071a98ed75c0a3bfea62aae9deaf502b"
+                        },
+                        {
+                            "path":  "aa/Windows/StandaloneWindows64/nreademogroup_scenes_all_133c755de73478d0d1ffe208cbc41f3d.bundle",
+                            "bytes":  6672,
+                            "sha256":  "2010ded6bb422ff0a77589fe94974b4c8554d473d2977d7a7aa8f3735624885a"
+                        }
+                    ],
+    "catalogFiles":  [
+                         {
+                             "path":  "aa/Windows/catalog.json",
+                             "bytes":  6735,
+                             "sha256":  "55e6de1f65ad3caa2e11ea45842fd1c34022cf42dd7ccc402f3a08377d1d9995"
+                         }
+                     ],
+    "settingsFiles":  [
+                          {
+                              "path":  "aa/Windows/settings.json",
+                              "bytes":  1581,
+                              "sha256":  "b3363cfb3b5ae9c182d138a9d078a00f72b4a4205dff60e8e22e2dc6ff0688e8"
+                          }
+                      ],
+    "catalogHashFiles":  [
+                             {
+                                 "path":  "aa/Windows/catalog.hash",
+                                 "bytes":  32,
+                                 "sha256":  "ba1d7340c45bce766f1cca416617dc901712096501330fe095814a477b4852a5"
+                             }
+                         ],
+    "linkXmlFiles":  [
+                         {
+                             "path":  "aa/Windows/AddressablesLink/link.xml",
+                             "bytes":  2023,
+                             "sha256":  "90e4cf7b353080ddc3aaa8a5e451c55908e6fdd9bd3a77d1af220e02a25edb19"
+                         }
+                     ],
+    "bundleFiles":  [
+                        {
+                            "path":  "aa/Windows/StandaloneWindows64/161c6cad8d2d02eb63792b6e733f4f6c_monoscripts_5506c709a42ce9854e6ca1fe49cd9cae.bundle",
+                            "bytes":  1744,
+                            "sha256":  "cfa1fbef9bf21c318fc57208e195d9cc16a12c3dc75d928d3f9ba505608ab57b"
+                        },
+                        {
+                            "path":  "aa/Windows/StandaloneWindows64/161c6cad8d2d02eb63792b6e733f4f6c_unitybuiltinassets_f9a69c65b75cedea7e36a4ca23b6b144.bundle",
+                            "bytes":  140432,
+                            "sha256":  "9466f1fa82215b49a5bde90ad9f11b25071a98ed75c0a3bfea62aae9deaf502b"
+                        },
+                        {
+                            "path":  "aa/Windows/StandaloneWindows64/nreademogroup_scenes_all_133c755de73478d0d1ffe208cbc41f3d.bundle",
+                            "bytes":  6672,
+                            "sha256":  "2010ded6bb422ff0a77589fe94974b4c8554d473d2977d7a7aa8f3735624885a"
+                        }
+                    ],
+    "generatedConfigFiles":  [
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AddressableAssetSettings.asset",
+                                     "bytes":  4707,
+                                     "sha256":  "4625bcb8fd259af9aa8238074e702c499d3e88dafbc99795a34e54b8d1199fb8"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AddressableAssetSettings.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "7ae286e3b9b93ba43651d7f5ca065e6ca6d7bdfdfd55a6482e0f229904914606"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups.meta",
+                                     "bytes":  172,
+                                     "sha256":  "0cd7c39e4788f6694385d57289b78fefc5e320ede52df2bf0c344d200691bc60"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Default Local Group.asset",
+                                     "bytes":  1053,
+                                     "sha256":  "fec015e1c8193130644e7b9783a64e6cabcf67b25772f2c5941ffd7abea59882"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Default Local Group.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "9b306402e0f0c41fce3576580fe1061c738c59b58df0a44df7b884a1c42ef645"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/NreaDemoGroup.asset",
+                                     "bytes":  1211,
+                                     "sha256":  "cf715fb31e0abc7c3275b6bc40b0d89855dd49e04e27ff8f4ddcfd4aabbea4f4"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/NreaDemoGroup.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "feeb5c089621a5f9ca0bed6ba765db2ee127e75f10074662aa6868a228469862"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas.meta",
+                                     "bytes":  172,
+                                     "sha256":  "0252a211b0bc37668674efa6493bdf75386fadd7dc5fc8902ab57dcba129d72d"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas/Default Local Group_BundledAssetGroupSchema.asset",
+                                     "bytes":  1751,
+                                     "sha256":  "0012c4d8b12385aee9ac1c61a31c4192e3dbe571b4e2f77a43b1db578c59fb6f"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas/Default Local Group_BundledAssetGroupSchema.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "75678ebed3049c0d54f644463901305c76d0f49d61aeff9078b605a8e8d89b54"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas/Default Local Group_ContentUpdateGroupSchema.asset",
+                                     "bytes":  659,
+                                     "sha256":  "d78b3da7772e6bda1837009a1d0a954f56c0594e6f992807bd342b45f382053e"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas/Default Local Group_ContentUpdateGroupSchema.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "e44c6525187dbb40afce196eb0ba3066ed4c004188ffb19b82b45ad66c4d762a"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas/NreaDemoGroup_BundledAssetGroupSchema.asset",
+                                     "bytes":  1745,
+                                     "sha256":  "e2c8b25b847565bfceb4318c9d540bc2e89c3a02c0b5a798085a81688d413bfd"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas/NreaDemoGroup_BundledAssetGroupSchema.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "0869853e0e9a8405c93613d57d4836175cb81075b2d64694ba8362d010baef2f"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas/NreaDemoGroup_ContentUpdateGroupSchema.asset",
+                                     "bytes":  653,
+                                     "sha256":  "d5b54d4a6c199aa06e86ad23b9a95288cfa64fbce3dbd22a17a7d00044498123"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroups/Schemas/NreaDemoGroup_ContentUpdateGroupSchema.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "6ad118e4f555bf0c6ccb7558d54f9348778114f9225afd3709f1384c4f60aa9c"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroupTemplates.meta",
+                                     "bytes":  172,
+                                     "sha256":  "9532a8b20c455bd9014ec98b55d9d8c53c4a86467a3d287e8c61a39759f1cceb"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroupTemplates/Content Directory.asset",
+                                     "bytes":  1613,
+                                     "sha256":  "04af1966a793e79ceed6a069787f5293a75256cad7fcc7e02f79a595b35fb506"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroupTemplates/Content Directory.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "eaaf8aaca51bf1cb99bff976bdf1bc62c54acd24b2518b357c28b258d40cde99"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroupTemplates/Packed Assets.asset",
+                                     "bytes":  2755,
+                                     "sha256":  "a394657bf28d8919e215524be26dfac1dcfc0dad8ff8b3d86faf786b186dff23"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/AssetGroupTemplates/Packed Assets.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "0e79633dc7d1d06a2a125df1e8f4169ea64f9a519ceef52611a65eba91956727"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders.meta",
+                                     "bytes":  172,
+                                     "sha256":  "7d7253cec7492a9227636fc74d862ee3d792801608d508387c795512d052a2a6"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders/BuildScriptFastMode.asset",
+                                     "bytes":  503,
+                                     "sha256":  "b3b59dedfe0f3a16eb6ae671a75622add9ac8ad121bd72d2a328135fc07eb50a"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders/BuildScriptFastMode.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "fce3a0d06cafdb9bf759f2559decb8a447998243c5b286cb4f0223cdaef2cfa2"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders/BuildScriptPackedMode.asset",
+                                     "bytes":  507,
+                                     "sha256":  "2ec3ee4fee878a4001c13a57cc7e0895ce2d85fc194a0e9fa853f9011f51cac2"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders/BuildScriptPackedMode.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "b555ef54a9e2299cd5b5cfd7ef89af488fddf79b6f71ae8ad040844438075b08"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders/BuildScriptPackedPlayMode.asset",
+                                     "bytes":  515,
+                                     "sha256":  "273b8a13af16a3964746b2fdf0d1155dd8201f112ca412691e97b87688a16339"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders/BuildScriptPackedPlayMode.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "7074dbdb3f783835775263f1d67138481da84e5da6151f8481238b67cff410b0"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders/BuildScriptSchemaDriven.asset",
+                                     "bytes":  511,
+                                     "sha256":  "0f7b3a8593545173c0db5c705ca75d27ebf22d58e77f80dfffbbc273af56164e"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DataBuilders/BuildScriptSchemaDriven.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "0345fe4ac55e84ccd29f4045eb02b492f820fb840b0d074c81d6ed6ad812bc54"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DefaultObject.asset",
+                                     "bytes":  563,
+                                     "sha256":  "3415e9743be98849cabde60a6f0a971783dc71138b007e5e071e26844e90cac3"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/DefaultObject.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "cd9afba4e2a734966fcbe17cc6edbfcc4d06d00ea2c62f2a4f36986d6a64c839"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/ProfileDataSourceSettings.asset",
+                                     "bytes":  917,
+                                     "sha256":  "f8de3d32f69bdd89cd640986e03089048c2254d92b7067f6d649e084d360fdfb"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/ProfileDataSourceSettings.asset.meta",
+                                     "bytes":  189,
+                                     "sha256":  "f228cedb4f06174197f85d3a24f484b1784d6a106a374a16cdf8cfff40b6d102"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/Windows.meta",
+                                     "bytes":  172,
+                                     "sha256":  "4fe51cacb464f8f8f63ef7503401047f809ffeda4d7393ef64fd32a127d5f0cc"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/Windows/addressables_content_state.bin",
+                                     "bytes":  2582,
+                                     "sha256":  "ca7b76e0cf9e8a4b9f520fce18d4ed0008b29ed453497a60351dc018c5f2dfbf"
+                                 },
+                                 {
+                                     "path":  "Assets/AddressableAssetsData/Windows/addressables_content_state.bin.meta",
+                                     "bytes":  155,
+                                     "sha256":  "31875dcfcd97e56a61a7ac464856b28813e72403f3c5221204fb82d77a114b5a"
+                                 }
+                             ]
+}

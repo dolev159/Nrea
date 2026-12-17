@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // NREA optional Unity Addressables release-artifact scanner (experimental).
 //
-// EXPERIMENTAL / SYNTHETIC-FIXTURE-VALIDATED ONLY:
-// This adapter has been validated only against the synthetic JSON/text fixtures
-// under fixtures/unity-demo/addressables/. It does not validate real Unity
-// Addressables builds, binary catalog data, AssetBundle contents or Unity
-// serialization formats. Catalog/settings fields are inspected heuristically
-// as JSON; no base64/binary catalog payload is decoded or extracted.
+// EXPERIMENTAL:
+// Validated against the synthetic JSON/text fixtures under
+// fixtures/unity-demo/addressables/ and a real Unity 6000.7.0f1 Addressables
+// 4.2.0 JSON-catalog build (including runtime ResourceManagerRuntimeData
+// settings.json). Binary catalog data, AssetBundle contents and other
+// Addressables versions are not validated. Catalog/settings fields are
+// inspected heuristically as JSON; no base64/binary catalog payload is decoded
+// or extracted.
 //
 // What it does:
 // - Walks a release directory within strict entry/depth/file/byte bounds and
@@ -49,7 +51,7 @@ const ADAPTER_VERSION = "0.1.0";
 const DEFAULT_FAIL_ON = "high";
 
 export const VALIDATION_SCOPE =
-  "experimental-synthetic-fixture-only; not validated against real Unity Addressables builds";
+  "experimental; validated against synthetic fixtures and a real Unity 6000.7.0f1 Addressables 4.2.0 JSON-catalog build (including runtime ResourceManagerRuntimeData settings); binary catalogs, AssetBundle contents and other Addressables versions not validated";
 
 export const DEFAULT_LIMITS = Object.freeze({
   maxAddressablesFiles: 16,
@@ -106,6 +108,50 @@ const SETTINGS_KEYS = [
   "m_DefaultGroup",
   "m_ActiveProfileId"
 ];
+
+// Addressables 4.x runtime settings (ResourceManagerRuntimeData) emitted as
+// settings.json by a real Addressables content build. The legacy editor
+// settings keys above remain supported for the synthetic fixtures and older
+// editor-shaped settings files.
+const RUNTIME_SETTINGS_REQUIRED_KEYS = [
+  "m_buildTarget",
+  "m_SettingsHash",
+  "m_CatalogLocations",
+  "m_LogResourceManagerExceptions",
+  "m_ExtraInitializationData",
+  "m_DisableCatalogUpdateOnStart",
+  "m_IsLocalCatalogInBundle",
+  "m_CertificateHandlerType",
+  "m_AddressablesVersion",
+  "m_maxConcurrentWebRequests",
+  "m_CatalogRequestsTimeout"
+];
+
+const RUNTIME_SETTINGS_ALLOWED_KEYS = new Set([
+  ...RUNTIME_SETTINGS_REQUIRED_KEYS,
+  "m_CcdManagedData"
+]);
+
+const RUNTIME_CATALOG_LOCATION_KEYS = new Set([
+  "m_Keys",
+  "m_InternalId",
+  "m_Provider",
+  "m_Dependencies",
+  "m_ResourceType",
+  "SerializedData"
+]);
+
+const RUNTIME_INITIALIZATION_DATA_KEYS = new Set(["m_Id", "m_ObjectType", "m_Data"]);
+
+const RUNTIME_CCD_KEYS = new Set([
+  "EnvironmentId",
+  "EnvironmentName",
+  "BucketId",
+  "Badge",
+  "State"
+]);
+
+const RUNTIME_SETTINGS_VERSION_RE = /^4\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 
 const TEXT_EXTENSIONS = new Set([
   ".txt", ".md", ".json", ".xml", ".config", ".ini", ".yml", ".yaml", ".toml",
@@ -178,7 +224,8 @@ Options:
   --max-display-length <n>             Maximum sanitized sample length (default: ${DEFAULT_LIMITS.maxDisplayLength})
   -h, --help                           Show this help
 
-Experimental and validated only against synthetic fixtures; not real Unity Addressables validation.
+Experimental: validated against synthetic fixtures and a real Addressables 4.2.0 JSON-catalog build
+(runtime settings included); binary catalogs, AssetBundle contents and other versions are not validated.
 Exit codes: 0 pass, 1 findings at/above threshold, 2 usage or IO error.
 `;
 
@@ -651,9 +698,21 @@ export function localPathKind(raw) {
 }
 
 export function redactLocalPath(raw, maxLength = DEFAULT_LIMITS.maxDisplayLength) {
-  const value = String(raw).trim();
+  let value = String(raw).trim();
   if (value.length === 0) return "[redacted-local-path]";
   if (findDirectSecretPatterns(value).length > 0) return "[redacted-secret-like]";
+  if (value.includes(";")) {
+    return sanitizeText(
+      value
+        .split(";")
+        .map((part) => (part.trim() ? redactLocalPath(part, maxLength) : part))
+        .join(";"),
+      maxLength
+    );
+  }
+  if (/^file:\/\//i.test(value)) value = value.split(/[?#]/)[0];
+  value = value.split(/[?#]/)[0];
+  value = value.replace(/^\\\\\?\\/, "").replace(/^\/\/\?\/?/, "");
 
   if (/^file:\/\//i.test(value)) {
     const inner = value.replace(/^file:\/\//i, "").replace(/^\/+/, "");
@@ -801,17 +860,34 @@ export function sanitizeUrl(raw, maxLength = DEFAULT_LIMITS.maxDisplayLength) {
 
 function sanitizeConfigValue(raw, maxLength) {
   const value = String(raw);
-  const urls = extractUrls(value);
-  if (urls.length > 0) {
-    let display = value;
-    for (const url of urls) {
-      display = display.split(url).join(sanitizeUrl(url, maxLength).url);
-    }
-    return sanitizeText(display, maxLength);
-  }
-  if (localPathKind(value)) return redactLocalPath(value, maxLength);
   if (findDirectSecretPatterns(value).length > 0) return "[redacted-secret-like]";
-  return sanitizeText(value, maxLength);
+  if (
+    /\b(?:api[_-]?key|client[_-]?secret|secret|password|passwd|access[_-]?token|auth[_-]?token|refresh[_-]?token|private[_-]?key|credential|credentials|connection[_-]?string)\b\s*[:=]\s*\S{8,}/i.test(
+      value
+    )
+  ) {
+    return "[redacted-secret-like]";
+  }
+  TEXT_SECRET_ASSIGNMENT_RE.lastIndex = 0;
+  if (TEXT_SECRET_ASSIGNMENT_RE.test(value)) return "[redacted-secret-like]";
+  const urls = extractUrls(value);
+  let display = value;
+  const placeholders = [];
+  for (let index = 0; index < urls.length; index += 1) {
+    const token = `\u0000URL${index}\u0000`;
+    display = display.split(urls[index]).join(token);
+    placeholders.push(sanitizeUrl(urls[index], maxLength).url);
+  }
+  const pathPattern =
+    /(?:file:\/\/[^\s;,'"<>]+|\\\\\?\\[A-Za-z]:[\\/][^\s;,'"<>]*|\\\\[^\\/\s]+\\[^\s;,'"<>]*|[A-Za-z]:[\\/][^\s;,'"<>]*|\/(?:home|Users|root|tmp|var|etc|opt|mnt|Volumes|private|srv|builds|workspace|github|jenkins)\/[^\s;,'"<>]*)/g;
+  display = display.replace(pathPattern, (match) => redactLocalPath(match, maxLength));
+  TEXT_SECRET_ASSIGNMENT_RE.lastIndex = 0;
+  if (TEXT_SECRET_ASSIGNMENT_RE.test(display)) return "[redacted-secret-like]";
+  for (let index = 0; index < placeholders.length; index += 1) {
+    display = display.split(`\u0000URL${index}\u0000`).join(placeholders[index]);
+  }
+  if (urls.length === 0 && localPathKind(display)) return redactLocalPath(display, maxLength);
+  return sanitizeText(display, maxLength);
 }
 
 function isPathConfigKey(key) {
@@ -1133,6 +1209,26 @@ function analyzeAddressablesJson(root, source, limits, state) {
       ) {
         recordLoadPathConfig(state, source, `${jsonPath}.m_Value`, value.m_Id, value.m_Value);
       }
+      // Addressables 4.x runtime settings catalog locations
+      // (ResourceLocationData): record the catalog load/internal id as a
+      // load-path configuration entry. URLs/local paths are also handled by
+      // the generic string inspection below.
+      if (
+        typeof value.m_InternalId === "string" &&
+        Array.isArray(value.m_Keys) &&
+        typeof value.m_Provider === "string" &&
+        value.m_ResourceType &&
+        typeof value.m_ResourceType === "object" &&
+        !Array.isArray(value.m_ResourceType)
+      ) {
+        recordLoadPathConfig(
+          state,
+          source,
+          `${jsonPath}.m_InternalId`,
+          "CatalogLocation.InternalId",
+          value.m_InternalId
+        );
+      }
       if (depth + 1 > limits.maxJsonDepth) continue;
       const keys = Object.keys(value);
       for (let index = keys.length - 1; index >= 0; index -= 1) {
@@ -1184,6 +1280,207 @@ function emptyArtifactRecord(candidate) {
 
 function hasRecognizableKeys(obj, keys) {
   return keys.some((key) => Object.prototype.hasOwnProperty.call(obj, key));
+}
+
+function isJsonObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isStringArray(value) {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isSerializedType(value) {
+  if (!isJsonObject(value)) return false;
+  const keys = Object.keys(value);
+  return (
+    keys.length === 2 &&
+    keys.includes("m_AssemblyName") &&
+    keys.includes("m_ClassName") &&
+    typeof value.m_AssemblyName === "string" &&
+    typeof value.m_ClassName === "string"
+  );
+}
+
+function validateRuntimeCatalogLocation(item, index) {
+  if (!isJsonObject(item)) {
+    return `m_CatalogLocations[${index}] must be an object`;
+  }
+  for (const key of Object.keys(item)) {
+    if (!RUNTIME_CATALOG_LOCATION_KEYS.has(key)) {
+      return `m_CatalogLocations[${index}] has an unexpected field`;
+    }
+  }
+  if (!isStringArray(item.m_Keys)) return `m_CatalogLocations[${index}].m_Keys must be an array of strings`;
+  if (typeof item.m_InternalId !== "string") {
+    return `m_CatalogLocations[${index}].m_InternalId must be a string`;
+  }
+  if (typeof item.m_Provider !== "string") {
+    return `m_CatalogLocations[${index}].m_Provider must be a string`;
+  }
+  if (!isStringArray(item.m_Dependencies)) {
+    return `m_CatalogLocations[${index}].m_Dependencies must be an array of strings`;
+  }
+  if (!isSerializedType(item.m_ResourceType)) {
+    return `m_CatalogLocations[${index}].m_ResourceType must be a SerializedType object`;
+  }
+  if (Object.prototype.hasOwnProperty.call(item, "SerializedData")) {
+    if (
+      !Array.isArray(item.SerializedData) ||
+      !item.SerializedData.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255)
+    ) {
+      return `m_CatalogLocations[${index}].SerializedData must be an array of byte values (0-255)`;
+    }
+  }
+  return null;
+}
+
+function validateRuntimeInitializationData(item, index) {
+  if (!isJsonObject(item)) return `m_ExtraInitializationData[${index}] must be an object`;
+  for (const key of Object.keys(item)) {
+    if (!RUNTIME_INITIALIZATION_DATA_KEYS.has(key)) {
+      return `m_ExtraInitializationData[${index}] has an unexpected field`;
+    }
+  }
+  if (typeof item.m_Id !== "string") return `m_ExtraInitializationData[${index}].m_Id must be a string`;
+  if (!isSerializedType(item.m_ObjectType)) {
+    return `m_ExtraInitializationData[${index}].m_ObjectType must be a SerializedType object`;
+  }
+  if (Object.prototype.hasOwnProperty.call(item, "m_Data") && typeof item.m_Data !== "string") {
+    return `m_ExtraInitializationData[${index}].m_Data must be a string`;
+  }
+  return null;
+}
+
+function validateRuntimeCcdData(value) {
+  if (!isJsonObject(value)) return "m_CcdManagedData must be an object";
+  for (const key of Object.keys(value)) {
+    if (!RUNTIME_CCD_KEYS.has(key)) return "m_CcdManagedData has an unexpected field";
+  }
+  for (const key of ["EnvironmentId", "EnvironmentName", "BucketId", "Badge"]) {
+    if (Object.prototype.hasOwnProperty.call(value, key) && typeof value[key] !== "string") {
+      return `m_CcdManagedData.${key} must be a string`;
+    }
+  }
+  if (
+    Object.prototype.hasOwnProperty.call(value, "State") &&
+    (!Number.isInteger(value.State) || value.State < 0 || value.State > 2)
+  ) {
+    return "m_CcdManagedData.State must be an integer 0-2";
+  }
+  return null;
+}
+
+function validateRuntimeSettings(parsed) {
+  for (const key of Object.keys(parsed)) {
+    if (!RUNTIME_SETTINGS_ALLOWED_KEYS.has(key)) {
+      return {
+        error: "runtime settings contains unexpected top-level field(s); refusing to claim clean",
+        reason: "unrecognized-shape"
+      };
+    }
+  }
+  for (const key of RUNTIME_SETTINGS_REQUIRED_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(parsed, key)) {
+      return {
+        error: `runtime settings is missing required field ${key}; refusing to claim clean`,
+        reason: "unrecognized-shape"
+      };
+    }
+  }
+  if (
+    typeof parsed.m_AddressablesVersion !== "string" ||
+    !RUNTIME_SETTINGS_VERSION_RE.test(parsed.m_AddressablesVersion)
+  ) {
+    return {
+      error:
+        "runtime settings m_AddressablesVersion is not a supported Addressables 4.x version; refusing to claim clean",
+      reason: "unsupported-settings-version"
+    };
+  }
+  if (typeof parsed.m_buildTarget !== "string" || parsed.m_buildTarget.length === 0) {
+    return {
+      error: "runtime settings m_buildTarget must be a non-empty string",
+      reason: "invalid-shape"
+    };
+  }
+  if (typeof parsed.m_SettingsHash !== "string") {
+    return { error: "runtime settings m_SettingsHash must be a string", reason: "invalid-shape" };
+  }
+  for (const key of [
+    "m_LogResourceManagerExceptions",
+    "m_DisableCatalogUpdateOnStart",
+    "m_IsLocalCatalogInBundle"
+  ]) {
+    if (typeof parsed[key] !== "boolean") {
+      return { error: `runtime settings ${key} must be a boolean`, reason: "invalid-shape" };
+    }
+  }
+  if (
+    !Number.isInteger(parsed.m_maxConcurrentWebRequests) ||
+    parsed.m_maxConcurrentWebRequests < 1 ||
+    parsed.m_maxConcurrentWebRequests > 1024
+  ) {
+    return {
+      error: "runtime settings m_maxConcurrentWebRequests must be an integer 1-1024",
+      reason: "invalid-shape"
+    };
+  }
+  if (!Number.isInteger(parsed.m_CatalogRequestsTimeout) || parsed.m_CatalogRequestsTimeout < 0) {
+    return {
+      error: "runtime settings m_CatalogRequestsTimeout must be a non-negative integer",
+      reason: "invalid-shape"
+    };
+  }
+  if (!isSerializedType(parsed.m_CertificateHandlerType)) {
+    return {
+      error: "runtime settings m_CertificateHandlerType must be a SerializedType object",
+      reason: "invalid-shape"
+    };
+  }
+  if (!Array.isArray(parsed.m_CatalogLocations)) {
+    return { error: "runtime settings m_CatalogLocations must be an array", reason: "invalid-shape" };
+  }
+  for (let index = 0; index < parsed.m_CatalogLocations.length; index += 1) {
+    const error = validateRuntimeCatalogLocation(parsed.m_CatalogLocations[index], index);
+    if (error) return { error, reason: "invalid-shape" };
+  }
+  if (!Array.isArray(parsed.m_ExtraInitializationData)) {
+    return {
+      error: "runtime settings m_ExtraInitializationData must be an array",
+      reason: "invalid-shape"
+    };
+  }
+  for (let index = 0; index < parsed.m_ExtraInitializationData.length; index += 1) {
+    const error = validateRuntimeInitializationData(parsed.m_ExtraInitializationData[index], index);
+    if (error) return { error, reason: "invalid-shape" };
+  }
+  if (Object.prototype.hasOwnProperty.call(parsed, "m_CcdManagedData")) {
+    const error = validateRuntimeCcdData(parsed.m_CcdManagedData);
+    if (error) return { error, reason: "invalid-shape" };
+  }
+  return {
+    schema: "runtime",
+    addressables_version: parsed.m_AddressablesVersion,
+    build_target: parsed.m_buildTarget,
+    catalog_location_count: parsed.m_CatalogLocations.length
+  };
+}
+
+function classifySettingsSchema(parsed) {
+  if (hasRecognizableKeys(parsed, SETTINGS_KEYS)) {
+    return { ok: true, schema: "legacy-editor" };
+  }
+  if (hasRecognizableKeys(parsed, RUNTIME_SETTINGS_REQUIRED_KEYS)) {
+    const result = validateRuntimeSettings(parsed);
+    if (result.error) return { ok: false, ...result };
+    return { ok: true, ...result };
+  }
+  return {
+    ok: false,
+    error: "settings.json lacks recognizable Addressables settings fields; refusing to claim clean",
+    reason: "unrecognized-shape"
+  };
 }
 
 function scanArtifact(candidate, limits, budget, state) {
@@ -1272,11 +1569,10 @@ function scanArtifact(candidate, limits, budget, state) {
         "unrecognized-shape"
       );
     }
-    if (candidate.kind === "settings" && !hasRecognizableKeys(parsed, SETTINGS_KEYS)) {
-      return fail(
-        "settings.json lacks recognizable Addressables settings fields; refusing to claim clean",
-        "unrecognized-shape"
-      );
+    let settingsSchema = null;
+    if (candidate.kind === "settings") {
+      settingsSchema = classifySettingsSchema(parsed);
+      if (!settingsSchema.ok) return fail(settingsSchema.error, settingsSchema.reason);
     }
 
     const summary = analyzeAddressablesJson(parsed, candidate.label, limits, state);
@@ -1285,9 +1581,28 @@ function scanArtifact(candidate, limits, budget, state) {
       strings_inspected: summary.strings,
       objects_inspected: summary.objects,
       arrays_inspected: summary.arrays,
-      max_depth: summary.max_depth
+      max_depth: summary.max_depth,
+      ...(settingsSchema ? { settings_schema: settingsSchema.schema } : {}),
+      ...(settingsSchema?.schema === "runtime"
+        ? {
+            addressables_version: settingsSchema.addressables_version,
+            build_target: settingsSchema.build_target,
+            catalog_location_count: settingsSchema.catalog_location_count
+          }
+        : {})
     };
+    if (settingsSchema?.schema === "runtime") {
+      notes.push(
+        `runtime settings schema validated (ResourceManagerRuntimeData, Addressables ${settingsSchema.addressables_version}, target ${settingsSchema.build_target}, ${settingsSchema.catalog_location_count} catalog location(s)); catalog location SerializedData byte arrays are validated but not decoded`
+      );
+    }
     record.complete = true;
+    const schemaEvidence =
+      settingsSchema?.schema === "runtime"
+        ? ` Settings schema: runtime ResourceManagerRuntimeData (Addressables ${settingsSchema.addressables_version}, target ${settingsSchema.build_target}, ${settingsSchema.catalog_location_count} catalog location(s)); catalog location SerializedData byte arrays are validated but not decoded.`
+        : settingsSchema?.schema === "legacy-editor"
+          ? " Settings schema: legacy-editor shape."
+          : "";
     findings.push(
       makeFinding(
         "NREA-ADDR-001",
@@ -1295,7 +1610,7 @@ function scanArtifact(candidate, limits, budget, state) {
         "Unity Addressables artifact parsed (experimental)",
         "addressables-summary",
         candidate.label,
-        `Strict JSON accepted for ${candidate.kind} artifact (${record.bytes} bytes, SHA-256 ${record.sha256}); root object; inspected ${summary.strings} string value(s), ${summary.objects} object(s) and ${summary.arrays} array(s) (max depth ${summary.max_depth}). This is a synthetic-fixture-validated experimental check, not validation of a real Unity Addressables build.`,
+        `Strict JSON accepted for ${candidate.kind} artifact (${record.bytes} bytes, SHA-256 ${record.sha256}); root object; inspected ${summary.strings} string value(s), ${summary.objects} object(s) and ${summary.arrays} array(s) (max depth ${summary.max_depth}).${schemaEvidence} Experimental check; see validation_scope for measured coverage (binary catalogs and AssetBundle contents are not audited).`,
         "Informational only: use the reported local paths, remote configuration, shipped files and redacted markers to review release hygiene. Do not treat this experimental adapter as proof of a real Addressables build layout."
       )
     );

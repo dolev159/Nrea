@@ -244,8 +244,9 @@ nrea verify <DIR> --public-key <PUB.json> --provenance [--provenance-json <OUT.j
 `nrea attest` reads `nrea-manifest.json` from a prepared release, builds a signed local
 in-toto Statement v1 / SLSA-style provenance envelope bound to the manifest bytes, and writes
 `nrea-provenance.json` (plus an optional copy with `--json`). `nrea verify` reports provenance
-status when present; `--provenance` makes a missing or invalid provenance envelope fail the exit
-code, and `--provenance-json` writes the verification result. Without `--provenance`, a missing or
+status when present; `--provenance` requires a trusted `--public-key` and makes a missing, invalid
+or embedded-key-only (untrusted) provenance envelope fail the exit code (`provenance_invalid` /
+`provenance_untrusted`), and `--provenance-json` writes the verification result. Without `--provenance`, a missing or
 invalid provenance envelope is reported in output but does not by itself fail `verify`. Both
 `attest` and `verify` require manifest schema_version `1.0`, algorithm `sha256`, safe canonical
 relative paths (no interior `.`/empty segments, trailing slash or backslash aliases), no duplicate

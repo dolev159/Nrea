@@ -285,13 +285,16 @@ explicitly out of scope or not implemented. See the [support matrix](support-mat
 Most experimental adapters are tested on first-party synthetic fixtures only, not real toolchain or
 runtime output. For example, Electron/ASAR, Tauri v2, Android APK, iOS IPA, Python, Web and Unreal
 adapters state their synthetic-fixture limits in their documents. Two Unity adapters were also run
-on real Unity 6000.6.11f1 build output, with honest partial/fail-closed results: the IL2CPP metadata
-adapter fails closed on the real metadata version 108 (`NREA-IL2CPP-004`, no real metadata parsed;
-layout backup-folder/PDB findings only), and the AssetBundle adapter decompresses the bounded
-LZ4HC-compressed blocks-info in memory and parses all three real bundles completely (2 nodes each,
-`NREA-UNITYFS-001` medium; data blocks are never decompressed/decrypted). Positive IL2CPP metadata
-parsing evidence remains synthetic-fixture-based; the AssetBundle adapter's real block/node parsing
-is measured, while LZMA/LZHAM, malformed LZ4 and encrypted/unknown bundles remain partial. The
+on real Unity 6000.6.11f1 build output, with honest partial results: the IL2CPP metadata adapter
+now partially observes the real metadata version 108 (500-byte header/41 sections, 21,515 strings,
+3,538 literals/92,201 bytes, 49 image names; `partial_version=true`, `complete=false`; type/method/
+field/attribute tables and image type counts are not decoded), while corrupt/truncated v108 and
+unsupported v112 still fail closed (`NREA-IL2CPP-004`); layout backup-folder/PDB findings remain
+separate. The AssetBundle adapter decompresses the bounded LZ4HC-compressed blocks-info in memory
+and parses all three real bundles completely (2 nodes each, `NREA-UNITYFS-001` medium; data blocks
+are never decompressed/decrypted). Full-table IL2CPP metadata parsing evidence remains
+synthetic-fixture-based; the AssetBundle adapter's real block/node parsing is measured, while
+LZMA/LZHAM, malformed LZ4 and encrypted/unknown bundles remain partial. The
 separate Unity IL2CPP real-build hardening evidence is in
 [Unity IL2CPP build evidence](unity-il2cpp.md).
 See the [support matrix](support-matrix.md) and the adapter documents in the

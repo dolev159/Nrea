@@ -165,8 +165,10 @@ Checks:
 
 Trust semantics match `nrea verify`: with a trusted `--public-key`, the
 embedded key must match it; without a trusted key a valid signature yields
-`signature_ok: true`, `signature_trusted: null`, and a note explaining that
-trust was not established. A malformed `--public-key` fails closed with an
+`signature_ok: true`, `signature_trusted: null`, and (without
+`--require-signature`) a note explaining that trust was not established. With
+`--require-signature`, a trusted `--public-key` is required: embedded-key-only
+signatures fail closed with `valid: false` and a `signature_untrusted` issue. A malformed `--public-key` fails closed with an
 issue and exit code 1. Exit codes: `0` valid, `1` verification failed,
 `2` usage or IO error.
 
@@ -190,9 +192,9 @@ field to drive delivery:
   anonymous access; signed URL expiry should be short; logs should record
   issuance without logging secrets.
 - **Verify manifests in CI, installers, and launchers.** Pin the trusted public
-  key outside the artifact and fail closed on missing/invalid signatures when
-  `--require-signature` is used. This detects tampering after signing, but only
-  where verification is actually enforced.
+  key outside the artifact and fail closed on missing/invalid/untrusted
+  signatures when `--require-signature` is used. This detects tampering and
+  establishes publisher trust, but only where verification is actually enforced.
 
 ### Encryption at rest vs. client extraction
 

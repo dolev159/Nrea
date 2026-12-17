@@ -139,10 +139,15 @@ struct ScanShared<'a> {
     secrets: &'a [SecretRule],
     arch_keywords: Vec<ArchKeyword>,
     arch_recommendation: &'a str,
+    iostore_allowed: std::collections::HashSet<String>,
 }
 
 impl<'a> ScanShared<'a> {
-    fn new(policy: &'a Policy, secrets: &'a [SecretRule]) -> Self {
+    fn new(
+        policy: &'a Policy,
+        secrets: &'a [SecretRule],
+        iostore_allowed: std::collections::HashSet<String>,
+    ) -> Self {
         let keyword_source: &[String] = if policy.architecture.keywords.is_empty() {
             &policy.scan.architecture_keywords
         } else {
@@ -166,6 +171,7 @@ impl<'a> ScanShared<'a> {
             secrets,
             arch_keywords,
             arch_recommendation,
+            iostore_allowed,
         }
     }
 }
@@ -625,7 +631,11 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     }
 
     // Unreal IoStore (.utoc) metadata auditing (read-only, bounded).
-    if lower.ends_with(".utoc") {
+    // Generic .utoc files without IoStore magic stay opaque binaries.
+    if lower.ends_with(".utoc")
+        && crate::unreal_iostore::has_iostore_magic(&file.abs)
+        && shared.iostore_allowed.contains(rel)
+    {
         let limits = crate::unreal_iostore::IostoreLimits::default();
         let audit = crate::unreal_iostore::scan_iostore_container(rel, &file.abs, &limits);
         if audit.container.error.is_some() {
@@ -761,7 +771,21 @@ fn scan_directory_with_worker_limit(
         .collect();
 
     let secrets = secret_rules();
-    let shared = ScanShared::new(policy, &secrets);
+    let iostore_limit = crate::unreal_iostore::IostoreLimits::default().max_containers;
+    let mut iostore_candidates: Vec<String> = walked
+        .files
+        .iter()
+        .filter(|f| {
+            f.rel.to_ascii_lowercase().ends_with(".utoc")
+                && crate::unreal_iostore::has_iostore_magic(&f.abs)
+        })
+        .map(|f| f.rel.clone())
+        .collect();
+    iostore_candidates.sort();
+    let iostore_limit_exceeded = iostore_candidates.len() > iostore_limit;
+    let iostore_allowed: std::collections::HashSet<String> =
+        iostore_candidates.into_iter().take(iostore_limit).collect();
+    let shared = ScanShared::new(policy, &secrets, iostore_allowed);
     let manifest_present = walked.files.iter().any(|f| f.rel == MANIFEST_FILE);
     let mut jars_scanned = 0usize;
     let mut jar_failures = 0usize;
@@ -1003,7 +1027,7 @@ fn scan_directory_with_worker_limit(
             crate::jar::MAX_ENTRY_COMPRESSION_RATIO
         ),
         format!(
-            "Godot PCK (.pck) auditing is read-only and bounded (max {} MiB archive file, {} entries, {} byte entry paths, {} MiB per entry, {} MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files.",
+            "Godot PCK (.pck) auditing is read-only and bounded (max {} MiB archive file, {} entries, {} byte entry paths, {} MiB per entry, {} MiB total inspected). Supported pack format versions are 1 (Godot 3.x), 2 (Godot 4.x), and 4 (Godot 4.7+); encrypted directories, encrypted entries, sparse bundles, delta patches, unsupported versions/flags, overlapping or out-of-bounds format 4 entry ranges, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA reads header/directory metadata and bounded text-entry byte ranges only; it does not extract, repack, or rewrite PCK files.",
             crate::godot::MAX_ARCHIVE_BYTES / (1024 * 1024),
             crate::godot::MAX_PCK_ENTRIES,
             crate::godot::MAX_PATH_LENGTH,
@@ -1079,7 +1103,7 @@ fn scan_directory_with_worker_limit(
     }
     if pck_failures > 0 {
         limitations.push(format!(
-            "{pck_failures} Godot PCK archive(s) could not be inspected (unreadable, corrupt, empty, encrypted directory, unsupported format version/flags, or larger than the {} MiB archive size limit); findings for those archives are not claimed and results are incomplete.",
+            "{pck_failures} Godot PCK archive(s) could not be inspected (unreadable, corrupt, empty, encrypted directory, sparse bundle, unsupported format version/flags, or larger than the {} MiB archive size limit); findings for those archives are not claimed and results are incomplete.",
             crate::godot::MAX_ARCHIVE_BYTES / (1024 * 1024)
         ));
         notes.push(format!(
@@ -1088,7 +1112,7 @@ fn scan_directory_with_worker_limit(
     }
     if pck_incomplete {
         limitations.push(
-            "Godot PCK inspection skipped unreadable, duplicate, encrypted, unsupported, removal, empty, or unsafe-path entries; PCK findings may be incomplete."
+            "Godot PCK inspection skipped unreadable, duplicate, encrypted, delta, unsupported, removal, overlapping, out-of-bounds, empty, or unsafe-path entries; PCK findings may be incomplete."
                 .into(),
         );
         notes.push(
@@ -1115,7 +1139,7 @@ fn scan_directory_with_worker_limit(
     }
     if unreal_paks_scanned + unreal_failures > 0 {
         limitations.push(
-            "Built-in Unreal pak auditing inspects bounded path/metadata entries only (NREA-PAK-001..007,009); it does not extract or decrypt archive contents, so content-based findings (NREA-PAK-008/010) remain in the standalone Node adapter.".into(),
+            "Built-in Unreal pak auditing inspects bounded path/metadata entries and bounded unencrypted, uncompressed text-like entries (NREA-PAK-001..010); compressed/encrypted entries are not extracted and .ucas chunk payloads are not read; no decryption or rewriting is performed.".into(),
         );
     }
     if unreal_iostore_failures > 0 {
@@ -1124,6 +1148,14 @@ fn scan_directory_with_worker_limit(
         ));
         notes.push(format!(
             "{unreal_iostore_failures} Unreal IoStore container(s) could not be inspected; see completeness.notes for per-container reasons."
+        ));
+    }
+    if iostore_limit_exceeded {
+        limitations.push(format!(
+            "More than {iostore_limit} Unreal IoStore (.utoc) containers were present; only the first {iostore_limit} sorted paths were inspected and results are incomplete."
+        ));
+        notes.push(format!(
+            "Unreal IoStore container inspection was limited to {iostore_limit} containers; remaining containers were not inspected."
         ));
     }
     if unreal_iostore_scanned + unreal_iostore_failures > 0 {
@@ -1177,6 +1209,7 @@ fn scan_directory_with_worker_limit(
         && !unreal_incomplete
         && unreal_failures == 0
         && unreal_iostore_failures == 0
+        && !iostore_limit_exceeded
         && !native_truncated
         && !native_incomplete
         && native_failures == 0

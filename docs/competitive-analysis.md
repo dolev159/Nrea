@@ -294,3 +294,45 @@ encryption, control-flow flattening, virtualization, or packing, so against an a
 already obtained a clean, minimal release, NREA's direct resistance to manual reverse engineering
 is lower than Obfuz, BitMono, VMProtect, Themida, DexGuard, or iXGuard. Its value is exposure
 elimination, integrity, and measured evidence — not making disassembly hard.
+---
+
+## 6. 2026-12-17 update: BLA current release, public counter-tools, and NREA response
+
+Public sources re-checked on 2026-12-17 (UTC): the BLA GitHub README and the `bla.tools` landing
+page. No private source or non-public data was inspected.
+
+### What changed in the public BLA story
+
+- BLA now advertises **31 MCP defense tools**, **26 artifact formats**, npm package
+  `bla-agents` v3.10.13, and a five-stage pipeline exposed through `bla harden`/MCP tools.
+- Its public page states the three defense layers explicitly: analyzer resource-budget guards
+  (admission caps such as `primitive-candidates > 256`, `alias-selections > 512`,
+  `primitive-bytes > 1 MiB`), evidence/control-flow decoys and shadow state machines, and
+  one-command MCP/CLI/bundler integration.
+- BLA's own README acknowledges that most analyzer budgets are caller-raisable, that its
+  16-target numbers are modeled token amplification (105.6x-4,817.7x, not recorded sessions),
+  and that a shell-capable agent still reconstructed all 12/12 checks in its live study. A
+  public counter-tool ("anti-anti-REA") also advertises removing BLA hardening without running
+  the build. These are public claims about BLA, not independent reproductions by NREA.
+- NREA does **not** copy BLA's decoy/honey-token, resource-exhaustion, prompt-directive,
+  debugger/CDP/Frida-detection, or anti-VM techniques: those conflict with NREA's defensive
+  boundaries (no analyzer disruption, no anti-debug/anti-VM, no deception or hidden prompt
+  injection). NREA's answer is measurable release-hygiene reduction, verifiable integrity,
+  real encryption/signing, and agent-safe tooling.
+
+### NREA response shipped or added in this cycle
+
+| Area | NREA capability | Honest status |
+| --- | --- | --- |
+| Agent integration | Local stdio MCP server with bounded, read-only NREA tools (scan, verify, plan, doctor) and root-confined paths; no shell and no write/protect tools exposed | Experimental, tested; see [MCP server](mcp-server.md) |
+| Post-quantum signing | Experimental ML-DSA-65 signature over NREA canonical manifest bytes in a separate `nrea-manifest.pq.sig.json` artifact using Node/OpenSSL stdlib only | Experimental, tested; see [post-quantum signing](post-quantum-signing.md); core Rust Ed25519 remains unchanged |
+| Encryption at rest | Chunked AES-256-GCM (1 MiB chunks, per-chunk nonce, AAD-bound header/index, keyring/rotation) for assets; symmetric 256-bit keys retain ~128-bit post-quantum confidentiality under Grover, while Ed25519 signatures are not post-quantum secure | Implemented and tested; not DRM and not runtime secrecy |
+| Hybrid PQ file envelope | Experimental ML-KEM-768 + HKDF-SHA256 + AES-256-GCM binary `.nreapq` envelope (bounded 64 MiB) for small files/messages; keygen/seal/open/inspect/capabilities | Experimental, tested (7 Node tests); see [post-quantum envelope](post-quantum-envelope.md); separate from Rust `nrea assets` streaming format |
+| Hardening | `nrea harden` for JavaScript (Terser/javascript-obfuscator, opt-in stronger profiles) and .NET (Obfuscar), plus verified Unity/.NET/native/Java build hardening | Implemented with measured limits; obfuscation raises analysis cost, does not prove impossibility |
+| Detection quality | Expanded synthetic controlled detection corpus and threshold-gated precision/recall harness | MEASURED on synthetic corpus only; not real-world 99% evidence |
+| Scale | 64 MiB and 128 MiB deterministic release-tree benchmarks with bounded memory | MEASURED single-machine synthetic; 256 MiB-10 GiB NOT MEASURED |
+
+The comparison table in section 4 predates the `nrea harden` adapters and the MCP/PQ additions;
+read its "No code obfuscation" and "AI-agent-specific benchmark" rows together with this update.
+The core conclusion is unchanged: no client-side transform makes reverse engineering impossible,
+and NREA will not claim a universal 99% boundary or fabricate a comparison victory.

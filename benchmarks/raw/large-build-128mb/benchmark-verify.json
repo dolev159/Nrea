@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "0.9.0"
+  },
+  "generated_utc": "2026-12-17T17:48:14Z",
+  "artifact_label": "protected-run3",
+  "artifact_files": 1572,
+  "artifact_bytes": 111735893,
+  "artifact_sha256": "e891f1d1c712e5530893a8caad568d4666ff021c936ff4a9000f28f76f09b924",
+  "functional": {
+    "command": "nrea.exe verify protected-run3 --json mem-verify.json",
+    "runs": 1,
+    "passed": 1,
+    "failed": 0,
+    "exit_codes": [
+      0
+    ],
+    "raw_run_ms": [
+      180
+    ],
+    "min_ms": 180,
+    "median_ms": 180,
+    "max_ms": 180,
+    "measurement": "MEASURED"
+  },
+  "startup_ms": 180.0,
+  "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
+  "memory_peak_kb": 7700,
+  "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
+  "notes": [
+    "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

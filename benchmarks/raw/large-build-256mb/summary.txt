@@ -1,0 +1,34 @@
+NREA large-build performance benchmark (MEASURED)
+Generated UTC: 2026-12-17T17:36:51Z
+Environment: Microsoft Windows NT 10.0.19045.0; PowerShell 5.1.19041.6456; 12 logical CPUs; 32472 MB RAM; nrea 0.9.0; branch main @ 8428137
+Parameters: TotalMB=256, Seed=1337, Runs=3, Profile=standard
+Synthetic tree: 3465 files, 268435456 bytes (256 MiB), generated in 13756.064 ms
+  category binary_runtime: 256 files, 144955146 bytes; examples: bin/runtime/native-0000.bin, dist/wasm/module-0001.wasm, assets/packs/pack-0002.pak, assets/levels/level-0003.asset, bin/runtime/native-0004.bin
+  category text_runtime: 2880 files, 72477573 bytes; examples: dist/assets/chunks/g00/chunk-0000.js, dist/assets/chunks/g00/chunk-0001.js, dist/assets/chunks/g00/chunk-0002.js, dist/assets/chunks/g00/chunk-0003.js, dist/assets/chunks/g00/chunk-0004.js
+  category source_maps: 256 files, 21474836 bytes; examples: dist/assets/chunks/g00/chunk-0000.js.map, dist/assets/chunks/g00/chunk-0001.js.map, dist/assets/chunks/g00/chunk-0002.js.map, dist/assets/chunks/g00/chunk-0003.js.map, dist/assets/chunks/g00/chunk-0004.js.map
+  category pdb_placeholders: 64 files, 21474836 bytes; examples: debug/symbols/symbols-0000.pdb, debug/symbols/symbols-0001.pdb, debug/symbols/symbols-0002.pdb, debug/symbols/symbols-0003.pdb, debug/symbols/symbols-0004.pdb
+  category misc: 9 files, 8053065 bytes; examples: README.txt, public/index.html, src/main.ts, config/settings.Development.json, docs/design-notes.md
+
+Timed operations (wall clock, MEASURED):
+  scan: runs=3, min=11362.149 ms, median=12860.086 ms, max=15365.593 ms, mean=13195.943 ms, raw=[15365.593, 12860.086, 11362.149] ms, exit_codes=[1, 1, 1]
+  protect: runs=3, min=18874.096 ms, median=26199.649 ms, max=37937.885 ms, mean=27670.543 ms, raw=[37937.885, 18874.096, 26199.649] ms, exit_codes=[0, 0, 0]
+  verify: runs=3, min=468.769 ms, median=786.259 ms, max=795.931 ms, mean=683.653 ms, raw=[795.931, 468.769, 786.259] ms, exit_codes=[0, 0, 0]
+  scan findings: total=326 (critical=0, high=258, medium=66, low=2, info=0); files=3465, bytes=268435456, complete=True
+  protect: copied=3140 files/223472152 bytes, removed=4, archived=321, findings 326 -> 0, manifest_written=True
+  verify: ok=True, expected=3140, verified=3140, missing=0, modified=0, unexpected=0
+
+Memory probes (nrea benchmark --command, sysinfo 5 ms sampling, one child run):
+  scan: memory_peak_kb=14964 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=11756, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe scan release --fail-on critical --json mem-scan.json
+  protect: memory_peak_kb=18852 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=27553, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe protect release --output mem-protected --json mem-protect.json
+  verify: memory_peak_kb=10868 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=630, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe verify protected-run3 --json mem-verify.json
+
+Path hygiene: passed=True; checked files: scan-baseline.json, protect.json, verify.json, benchmark-scan.json, benchmark-protect.json, benchmark-verify.json, summary.json, summary.txt
+Cleanup: temp_workspace_removed=True, keep_temp_requested=False
+
+Caveats:
+  - Single machine, single local filesystem; wall-clock numbers are noisy and include process startup and PowerShell invocation overhead.
+  - Synthetic data only: generated placeholders, not a real application; no functional execution of the artifact is measured.
+  - Peak memory is sampled by nrea benchmark/sysinfo at a 5 ms interval on a separate child run; short spikes may be missed and it is a sampled peak, not an exact high-water mark.
+  - Runs per operation are small (default 3); treat medians as indicative, not statistically rigorous.
+  - The scan/protect timings include NREA policy scanning, hashing, copying, manifest writing, and after-protect scanning; results depend on filesystem cache and disk speed.
+

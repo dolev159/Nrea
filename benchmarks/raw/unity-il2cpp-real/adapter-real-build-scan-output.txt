@@ -1,9 +1,11 @@
-unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 1 layout(s), 2 finding(s) [critical=0 high=2 medium=0 low=0 info=0]
-  metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: error: unsupported metadata version 108 (supported: 27, 29, 31)
+unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 1 layout(s), 4 finding(s) [critical=0 high=1 medium=0 low=0 info=3]
+  metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: version=108 strings=21515 literals=3538 images=49 partial (partial-version-108)
   layout Windows64-Il2Cpp: entries=244 gameAssembly=true managedDlls=0 symbols=1 sourceExposure=true complete
-  - [high] NREA-IL2CPP-004 NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: IL2CPP global-metadata.dat could not be audited
+  - [info] NREA-IL2CPP-001 NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: Readable IL2CPP global-metadata.dat (plain metadata)
+  - [info] NREA-IL2CPP-002 NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: IL2CPP metadata summary
+  - [info] NREA-IL2CPP-003 NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: Readable string literals in IL2CPP metadata
   - [high] NREA-IL2CPP-005 Windows64-Il2Cpp: Debug symbols or generated IL2CPP sources shipped in release layout
-  note: metadata could not be audited: NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat (unsupported metadata version 108 (supported: 27, 29, 31))
+  note: metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample and image names only; other tables not decoded; complete=false)
 report: <temp>/evidence/adapter-real-build-scan.json
-unity-il2cpp-adapter: 2 finding(s) at or above severity "high"
+unity-il2cpp-adapter: 1 finding(s) at or above severity "high"
 

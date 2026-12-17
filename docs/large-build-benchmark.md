@@ -33,20 +33,20 @@ Environment (from `summary.json`):
 
 | Field | Value |
 | --- | --- |
-| Generated UTC | 2026-12-17T16:23:35Z |
+| Generated UTC | 2026-12-17T16:53:19Z |
 | OS | Microsoft Windows NT 10.0.19045.0 |
 | PowerShell | 5.1.19041.6456 |
 | CPU | Intel64 Family 6 Model 186 Stepping 2, GenuineIntel; 12 logical processors |
 | RAM | 32,472 MB |
-| NREA | `nrea 0.9.0` (release binary with bounded parallel per-file scanning and built-in WASM metadata audit) |
-| Git | `main` @ `c9c653a` (working tree) |
+| NREA | `nrea 0.9.0` (release binary with bounded parallel scanning, built-in WASM metadata audit and Unreal `.pak`/`.utoc` auditing) |
+| Git | `main` @ `8a88006` |
 | Optional external adapters | gitleaks, syft, osv-scanner, trivy, cosign not found on PATH in this environment (skipped by NREA) |
 
 Parameters: `-TotalMB 64 -Seed 1337 -Runs 3 -ProbeTimeoutSecs 600` (defaults; timeout raised for larger runs). Profile: `standard`.
 
 ### Synthetic tree
 
-Generated in 2,308.75 ms (MEASURED, not part of NREA timings): **873 files, 67,108,864 bytes
+Generated in 2,962.071 ms (MEASURED, not part of NREA timings): **873 files, 67,108,864 bytes
 (64.000 MiB)** exactly. The `.wasm` placeholders are valid core WebAssembly v1 modules with a
 single bounded custom section, and `.pak` placeholders have no Unreal footer magic so the built-in
 Unreal audit treats them as opaque generic binaries (previously random WASM bytes made the built-in
@@ -92,9 +92,9 @@ synthetic tree intentionally contains high-severity findings (maps, dev config, 
 
 | Operation | Runs | Raw ms | Min ms | Median ms | Max ms | Mean ms | Exit codes |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | --- |
-| `nrea scan` (baseline tree) | 3 | 2603.894, 2920.942, 2796.650 | 2603.894 | **2796.650** | 2920.942 | 2773.829 | 1, 1, 1 |
-| `nrea protect` (staged copy) | 3 | 5794.508, 5451.527, 4804.064 | 4804.064 | **5451.527** | 5794.508 | 5350.033 | 0, 0, 0 |
-| `nrea verify` (staged copy) | 3 | 117.661, 108.254, 89.453 | 89.453 | **108.254** | 117.661 | 105.123 | 0, 0, 0 |
+| `nrea scan` (baseline tree) | 3 | 3386.562, 4031.032, 2554.901 | 2554.901 | **3386.562** | 4031.032 | 3324.165 | 1, 1, 1 |
+| `nrea protect` (staged copy) | 3 | 7589.962, 6267.401, 6616.767 | 6267.401 | **6616.767** | 7589.962 | 6824.710 | 0, 0, 0 |
+| `nrea verify` (staged copy) | 3 | 135.235, 92.745, 132.915 | 92.745 | **132.915** | 135.235 | 120.298 | 0, 0, 0 |
 
 Observed pipeline results for the same tree:
 
@@ -118,7 +118,7 @@ script defaults (`-TotalMB 64 -Seed 1337 -Runs 3`, profile `standard`).
 | Previously committed raw evidence (`benchmarks/raw/large-build-benchmark/` at `2ca6099`) | 0.7.0 / `feat/protection-cycle12` | 2714.582 (2735.295, 2714.582, 2319.118) | 4859.616 (4859.616, 4343.183, 5265.103) | 83.987 (77.683, 83.987, 88.430) | 10,712 / 11,872 / 7,088 |
 | Fresh pre-change local run at `88300f5` (sequential per-file inspection; overwritten by the post-change run, not retained in raw evidence) | 0.8.0 / `feat/protection-cycle15` | 2249.202 (3847.236, 2249.202, 2075.180) | 4072.125 (5850.471, 3873.386, 4072.125) | 82.286 (94.893, 82.286, 72.782) | 9,908 / 10,712 / 7,112 |
 | Prior recorded run (parallel per-file inspection, v0.8.0-era evidence) | 0.8.0 / `feat/protection-cycle15` working tree | **1778.275** (1970.723, 1778.275, 1735.113) | **3520.289** (3765.070, 3459.858, 3520.289) | **69.287** (69.287, 71.069, 69.111) | 11,212 / 12,436 / 8,716 |
-| Current recorded run (v0.9.0 + built-in Unreal audits, raw evidence checked in) | 0.9.0 / `main` @ `c9c653a` working tree | **2796.650** (2603.894, 2920.942, 2796.650) | **5451.527** (5794.508, 5451.527, 4804.064) | **108.254** (117.661, 108.254, 89.453) | 11,128 / 13,756 / 7,480 |
+| Current recorded run (v0.9.0 + built-in Unreal audits, clean commit) | 0.9.0 / `main` @ `8a88006` | **3386.562** (3386.562, 4031.032, 2554.901) | **6616.767** (7589.962, 6267.401, 6616.767) | **132.915** (135.235, 92.745, 132.915) | 12,116 / 13,576 / 7,912 |
 
 The prior v0.8.0-era row was recorded with the same script defaults on the same host; the current
 row additionally exercises the built-in WASM metadata audit and built-in Unreal `.pak`/`.utoc`
@@ -136,9 +136,9 @@ probe runs on the last timed staged copy (`protected-run3`).
 
 | Operation | Peak working set (`memory_peak_kb`, KiB) | Child wall (`raw_run_ms`, ms) | Measurement label | Benchmark exit / functional |
 | --- | ---: | ---: | --- | --- |
-| `nrea scan` | 11,128 | 2,400 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
-| `nrea protect` | 13,756 | 5,728 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
-| `nrea verify` | 7,480 | 158 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea scan` | 12,116 | 4,125 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea protect` | 13,576 | 9,049 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea verify` | 7,912 | 184 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
 
 ### Path hygiene and cleanup
 
@@ -147,6 +147,25 @@ probe runs on the last timed staged copy (`protected-run3`).
   `summary.json`, `summary.txt`.
 - `cleanup.temp_workspace_removed: true`; the temporary workspace under the system temp
   directory was removed and verified absent.
+
+### 128 MiB scale run (MEASURED, clean commit `f59661a`)
+
+A second recorded run uses the same script and deterministic layout with `-TotalMB 128 -Seed 1337 -Runs 3`
+and a separate evidence directory: `benchmarks/raw/large-build-128mb/`. The tree is **1,737 files,
+134,217,728 bytes (128.000 MiB)**, generated in 2,483.392 ms; it produced 166 findings (130 high,
+34 medium, 2 low), `protect` copied 1,572 files / 111,735,893 bytes, removed 4, archived 161, and
+`verify` verified 1,572/1,572 files with 0 missing/modified/unexpected.
+
+| Operation | Runs | Raw ms | Min ms | Median ms | Max ms | Mean ms | Peak working set (KiB) |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| `nrea scan` (baseline tree) | 3 | 2660.198, 2849.844, 2757.748 | 2660.198 | **2757.748** | 2849.844 | 2755.930 | 12,596 |
+| `nrea protect` (staged copy) | 3 | 5125.650, 5322.896, 5420.665 | 5125.650 | **5322.896** | 5420.665 | 5289.737 | 15,820 |
+| `nrea verify` (staged copy) | 3 | 132.470, 128.467, 135.057 | 128.467 | **132.470** | 135.057 | 131.998 | 7,700 |
+
+All 8 evidence files passed path hygiene, the temporary workspace was removed, and the run is
+recorded as `main` @ `f59661a` in `benchmarks/raw/large-build-128mb/summary.json` (this rerun
+supersedes the earlier dirty-tree run recorded at `8a833c1`). Single-machine, synthetic, 3-run
+medians remain noisy and indicative; 512 MiB through 10 GiB are NOT MEASURED.
 
 ## 3. Raw evidence
 

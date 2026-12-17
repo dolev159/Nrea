@@ -1,0 +1,9 @@
+magic: GDPC
+format_version: 4
+engine_version: 4.7.2
+pack_flags: 2
+bytes: 3152
+sha256: 98ede4395ac798d3328b955dc900585f1e0ec3f79acde04b3f14fa12bd20053c
+header_hex_first_32: 47 44 50 43 04 00 00 00 04 00 00 00 07 00 00 00 02 00 00 00 02 00 00 00 70 00 00 00 00 00 00 00
+file_base: 112
+dir_offset: 2368

@@ -1,0 +1,619 @@
+"""Offline signed release metadata primitive (nrea-release-metadata-v1).
+
+Signs and verifies a small JSON document binding repository, stable release
+tag, signer key ID, validity window and per-asset size/SHA-256. The Ed25519
+signature is embedded as lowercase hex. This script never uses the network,
+never executes assets and is not wired into the published release workflow.
+"""
+import argparse
+import codecs
+import hashlib
+import json
+import os
+import re
+import stat
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_checks as release
+
+
+SCHEMA = 'nrea-release-metadata-v1'
+REPO = 'dolev159/Nrea'
+DOMAIN = b'nrea-release-metadata-v1\n'
+MAX_METADATA = release.MAX_JSON
+MAX_ASSET = release.MAX_BINARY
+MAX_ASSETS = 64
+MAX_KEY_FILE = 16 * 1024
+
+KEY_ID_RE = re.compile(r'^[0-9a-f]{16}$')
+SHA256_RE = re.compile(r'^[0-9a-f]{64}$')
+SIGNATURE_RE = re.compile(r'^[0-9a-f]{128}$')
+UTC_RE = re.compile(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$')
+ASSET_NAME_RE = re.compile(
+    r'^(?!.*\.$)'
+    r'(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|'
+    r'[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:\.|$))'
+    r'[A-Za-z0-9][A-Za-z0-9._-]{0,254}$'
+)
+RESERVED_NAMES = frozenset(
+    ['CON', 'PRN', 'AUX', 'NUL']
+    + [f'COM{index}' for index in range(1, 10)]
+    + [f'LPT{index}' for index in range(1, 10)]
+)
+
+METADATA_KEYS = frozenset(
+    ['schema', 'repo', 'tag', 'version', 'key_id', 'issued_utc', 'expires_utc', 'assets', 'signature']
+)
+REQUIRED_METADATA_KEYS = METADATA_KEYS - {'expires_utc'}
+PRIVATE_KEY_SCHEMA = 'nrea-ed25519-private-key-v1'
+PUBLIC_KEY_SCHEMA = 'nrea-ed25519-public-key-v1'
+
+
+def is_reparse(info):
+    flag = getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)
+    return bool(getattr(info, 'st_file_attributes', 0) & flag)
+
+
+def regular_file_info(path, label='file'):
+    info = path.lstat()
+    if is_reparse(info) or not stat.S_ISREG(info.st_mode):
+        raise ValueError(f'expected a regular {label}: {path.name}')
+    return info
+
+
+def real_directory(path, label='directory'):
+    info = path.lstat()
+    if is_reparse(info) or not stat.S_ISDIR(info.st_mode):
+        raise ValueError(f'expected a real {label}: {path.name}')
+    return info
+
+
+def parse_utc(value, label='timestamp'):
+    if not isinstance(value, str) or not UTC_RE.fullmatch(value):
+        raise ValueError(f'invalid {label}: expected YYYY-MM-DDTHH:MM:SSZ')
+    try:
+        parsed = datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ')
+    except ValueError as exc:
+        raise ValueError(f'invalid {label}: not a calendar date/time') from exc
+    return parsed.replace(tzinfo=timezone.utc)
+
+
+def format_utc(value):
+    return value.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _reject_constant(token):
+    raise ValueError(f'non-finite JSON number is not allowed: {token}')
+
+
+def decode_json_object(raw, max_bytes, label='JSON'):
+    if len(raw) > max_bytes:
+        raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
+    for bom in (codecs.BOM_UTF8, codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE,
+                codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE):
+        if raw.startswith(bom):
+            raise ValueError(f'{label} UTF BOM is not allowed')
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError as exc:
+        raise ValueError(f'{label} is not valid UTF-8') from exc
+    if text.startswith('\ufeff'):
+        raise ValueError(f'{label} UTF BOM is not allowed')
+    try:
+        data = json.loads(text, object_pairs_hook=release.unique_object, parse_constant=_reject_constant)
+    except RecursionError as exc:
+        raise ValueError(f'{label} nesting is too deep') from exc
+    if not isinstance(data, dict):
+        raise ValueError(f'{label} must be a JSON object')
+    return data
+
+
+def load_json_object(path, max_bytes=MAX_METADATA, label='JSON'):
+    path = Path(path)
+    regular_file_info(path, label)
+    with path.open('rb') as stream:
+        raw = stream.read(max_bytes + 1)
+    return decode_json_object(raw, max_bytes, label)
+
+
+def validate_asset_name(name):
+    if not isinstance(name, str) or not ASSET_NAME_RE.fullmatch(name):
+        raise ValueError(f'unsafe or invalid asset name: {name!r}')
+    if name.split('.', 1)[0].upper() in RESERVED_NAMES:
+        raise ValueError(f'unsafe or invalid asset name: {name!r}')
+    return name
+
+
+def key_id_for(public_key):
+    try:
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    except ImportError as exc:
+        raise ValueError('release metadata verification requires Python cryptography') from exc
+    raw = public_key.public_bytes(Encoding.Raw, PublicFormat.Raw)
+    return hashlib.sha256(raw).hexdigest()[:16]
+
+
+def read_key_bytes(path):
+    path = Path(path)
+    regular_file_info(path, 'key file')
+    with path.open('rb') as stream:
+        raw = stream.read(MAX_KEY_FILE + 1)
+    if len(raw) > MAX_KEY_FILE:
+        raise ValueError(f'key file exceeds size limit ({MAX_KEY_FILE} bytes)')
+    if not raw:
+        raise ValueError('empty key file')
+    return raw
+
+
+def load_public_key(path):
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+    except ImportError as exc:
+        raise ValueError('release metadata verification requires Python cryptography') from exc
+
+    raw = read_key_bytes(path)
+    declared_key_id = None
+    if raw.lstrip().startswith(b'-----BEGIN'):
+        try:
+            key = load_pem_public_key(raw)
+        except Exception as exc:  # noqa: BLE001 - fail closed on any parse error
+            raise ValueError('invalid Ed25519 public key PEM') from exc
+        if not isinstance(key, Ed25519PublicKey):
+            raise ValueError('expected an Ed25519 public key')
+    else:
+        data = decode_json_object(raw, MAX_KEY_FILE, 'public key JSON')
+        expected = {'schema', 'algorithm', 'key_id', 'public_key'}
+        if set(data) != expected:
+            raise ValueError('public key JSON must contain exactly schema, algorithm, key_id and public_key')
+        if data['schema'] != PUBLIC_KEY_SCHEMA or data['algorithm'] != 'ed25519':
+            raise ValueError('unsupported public key JSON schema or algorithm')
+        if not isinstance(data['key_id'], str) or not KEY_ID_RE.fullmatch(data['key_id']):
+            raise ValueError('invalid public key key_id')
+        if not isinstance(data['public_key'], str) or not SHA256_RE.fullmatch(data['public_key']):
+            raise ValueError('invalid raw Ed25519 public key encoding')
+        try:
+            key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(data['public_key']))
+        except Exception as exc:  # noqa: BLE001 - fail closed on invalid key bytes
+            raise ValueError('invalid Ed25519 public key bytes') from exc
+        declared_key_id = data['key_id']
+    fingerprint = key_id_for(key)
+    if declared_key_id is not None and declared_key_id != fingerprint:
+        raise ValueError('public key key_id mismatch')
+    return key, fingerprint
+
+
+def load_private_key(path):
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import load_pem_private_key
+    except ImportError as exc:
+        raise ValueError('release metadata signing requires Python cryptography') from exc
+
+    raw = read_key_bytes(path)
+    if raw.lstrip().startswith(b'-----BEGIN'):
+        try:
+            key = load_pem_private_key(raw, password=None)
+        except TypeError as exc:
+            raise ValueError('encrypted or unsupported private key is not accepted') from exc
+        except Exception as exc:  # noqa: BLE001 - fail closed on any parse error
+            raise ValueError('invalid Ed25519 private key PEM') from exc
+        if not isinstance(key, Ed25519PrivateKey):
+            raise ValueError('expected an Ed25519 private key')
+        return key
+
+    data = decode_json_object(raw, MAX_KEY_FILE, 'private key JSON')
+    expected = {'schema', 'algorithm', 'key_id', 'private_key', 'public_key'}
+    if set(data) != expected:
+        raise ValueError('private key JSON must contain exactly schema, algorithm, key_id, private_key and public_key')
+    if data['schema'] != PRIVATE_KEY_SCHEMA or data['algorithm'] != 'ed25519':
+        raise ValueError('unsupported private key JSON schema or algorithm')
+    if not isinstance(data['key_id'], str) or not KEY_ID_RE.fullmatch(data['key_id']):
+        raise ValueError('invalid private key key_id')
+    if not isinstance(data['private_key'], str) or not SHA256_RE.fullmatch(data['private_key']):
+        raise ValueError('invalid raw Ed25519 private key encoding')
+    if not isinstance(data['public_key'], str) or not SHA256_RE.fullmatch(data['public_key']):
+        raise ValueError('invalid raw Ed25519 public key encoding')
+    try:
+        key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(data['private_key']))
+    except Exception as exc:  # noqa: BLE001 - fail closed on invalid key bytes
+        raise ValueError('invalid Ed25519 private key bytes') from exc
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    derived_public = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    if derived_public.hex() != data['public_key']:
+        raise ValueError('private key public_key mismatch')
+    if key_id_for(key.public_key()) != data['key_id']:
+        raise ValueError('private key key_id mismatch')
+    return key
+
+
+def scan_assets(directory):
+    directory = Path(directory)
+    real_directory(directory, 'assets directory')
+    entries = []
+    for entry in directory.iterdir():
+        validate_asset_name(entry.name)
+        info = entry.lstat()
+        if is_reparse(info) or not stat.S_ISREG(info.st_mode):
+            raise ValueError(f'unsafe asset entry: {entry.name}')
+        size = info.st_size
+        if not 0 < size <= MAX_ASSET:
+            raise ValueError(f'invalid asset size: {entry.name}')
+        entries.append((entry.name, entry, size))
+        if len(entries) > MAX_ASSETS:
+            raise ValueError(f'too many assets (maximum {MAX_ASSETS})')
+    if not entries:
+        raise ValueError('assets directory contains no assets')
+    entries.sort(key=lambda item: item[0])
+    assets = []
+    for name, path, size in entries:
+        try:
+            digest = release.binary_digest(path, size)
+        except ValueError as exc:
+            raise ValueError(f'invalid asset {name}: {exc}') from exc
+        assets.append({'name': name, 'size': size, 'sha256': digest})
+    return assets
+
+
+def unsigned_payload(data):
+    payload = {
+        'schema': data['schema'],
+        'repo': data['repo'],
+        'tag': data['tag'],
+        'version': data['version'],
+        'key_id': data['key_id'],
+        'issued_utc': data['issued_utc'],
+    }
+    if 'expires_utc' in data:
+        payload['expires_utc'] = data['expires_utc']
+    payload['assets'] = [
+        {'name': item['name'], 'size': item['size'], 'sha256': item['sha256']}
+        for item in data['assets']
+    ]
+    return payload
+
+
+def canonical_bytes(data):
+    payload = unsigned_payload(data)
+    body = json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('ascii')
+    return DOMAIN + body
+
+
+def validate_metadata(data):
+    if not isinstance(data, dict):
+        raise ValueError('expected a metadata JSON object')
+    unknown = sorted(set(data) - METADATA_KEYS)
+    if unknown:
+        raise ValueError(f'unexpected metadata field(s): {", ".join(unknown)}')
+    missing = sorted(REQUIRED_METADATA_KEYS - set(data))
+    if missing:
+        raise ValueError(f'missing metadata field(s): {", ".join(missing)}')
+    if data['schema'] != SCHEMA:
+        raise ValueError('unsupported metadata schema')
+    if data['repo'] != REPO:
+        raise ValueError('unexpected repository')
+    tag = data['tag']
+    if not isinstance(tag, str):
+        raise ValueError('invalid release tag')
+    try:
+        release.stable_version(tag)
+    except ValueError as exc:
+        raise ValueError(f'invalid release tag: {tag!r}') from exc
+    if not isinstance(data['version'], str) or data['version'] != tag[1:]:
+        raise ValueError('metadata version does not match tag')
+    if not isinstance(data['key_id'], str) or not KEY_ID_RE.fullmatch(data['key_id']):
+        raise ValueError('invalid key_id')
+    issued = parse_utc(data['issued_utc'], 'issued_utc')
+    if 'expires_utc' in data:
+        expires = parse_utc(data['expires_utc'], 'expires_utc')
+        if expires <= issued:
+            raise ValueError('expires_utc must be later than issued_utc')
+    assets = data['assets']
+    if not isinstance(assets, list) or not 1 <= len(assets) <= MAX_ASSETS:
+        raise ValueError(f'assets must be a list of 1..{MAX_ASSETS} entries')
+    previous = None
+    for item in assets:
+        if not isinstance(item, dict):
+            raise ValueError('invalid asset entry')
+        if set(item) != {'name', 'size', 'sha256'}:
+            raise ValueError('asset entry must contain exactly name, size and sha256')
+        name = validate_asset_name(item['name'])
+        if previous is not None and name <= previous:
+            raise ValueError('assets must be sorted by name without duplicates')
+        previous = name
+        size = item['size']
+        if type(size) is not int or not 0 < size <= MAX_ASSET:
+            raise ValueError(f'invalid asset size: {name}')
+        digest = item['sha256']
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            raise ValueError(f'invalid asset sha256: {name}')
+    if not isinstance(data['signature'], str) or not SIGNATURE_RE.fullmatch(data['signature']):
+        raise ValueError('invalid Ed25519 signature encoding')
+    return data
+
+
+def build_metadata(assets, tag, private_key, issued_utc=None, expires_utc=None):
+    try:
+        release.stable_version(tag)
+    except ValueError as exc:
+        raise ValueError('invalid release tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
+    issued = format_utc(datetime.now(timezone.utc)) if issued_utc is None else issued_utc
+    issued_dt = parse_utc(issued, 'issued_utc')
+    metadata = {
+        'schema': SCHEMA,
+        'repo': REPO,
+        'tag': tag,
+        'version': tag[1:],
+        'key_id': key_id_for(private_key.public_key()),
+        'issued_utc': issued,
+        'assets': [dict(item) for item in assets],
+    }
+    if expires_utc is not None:
+        expires_dt = parse_utc(expires_utc, 'expires_utc')
+        if expires_dt <= issued_dt:
+            raise ValueError('expires_utc must be later than issued_utc')
+        metadata['expires_utc'] = expires_utc
+    metadata['signature'] = private_key.sign(canonical_bytes(metadata)).hex()
+    validate_metadata(metadata)
+    return metadata
+
+
+def serialize_metadata(metadata):
+    return (json.dumps(metadata, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+
+
+def _verify_signature(public_key, data):
+    from cryptography.exceptions import InvalidSignature
+    try:
+        public_key.verify(bytes.fromhex(data['signature']), canonical_bytes(data))
+    except InvalidSignature as exc:
+        raise ValueError('release metadata signature mismatch') from exc
+
+
+def compare_assets(expected, actual):
+    expected_map = {item['name']: item for item in expected}
+    actual_map = {item['name']: item for item in actual}
+    missing = sorted(set(expected_map) - set(actual_map))
+    if missing:
+        raise ValueError(f'missing asset: {missing[0]}')
+    extra = sorted(set(actual_map) - set(expected_map))
+    if extra:
+        raise ValueError(f'extra asset: {extra[0]}')
+    for name in sorted(expected_map):
+        want = expected_map[name]
+        got = actual_map[name]
+        if got['size'] != want['size']:
+            raise ValueError(f'asset size mismatch: {name}')
+        if got['sha256'] != want['sha256']:
+            raise ValueError(f'asset sha256 mismatch: {name}')
+
+
+def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None):
+    data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
+    public_key, fingerprint = load_public_key(public_key_path)
+    if data['key_id'] != fingerprint:
+        raise ValueError('metadata key_id does not match the trusted public key')
+    now_dt = parse_utc(now, 'now') if now is not None else datetime.now(timezone.utc).replace(microsecond=0)
+    issued_dt = parse_utc(data['issued_utc'], 'issued_utc')
+    if now_dt < issued_dt:
+        raise ValueError('metadata is not yet valid (issued_utc is in the future)')
+    if 'expires_utc' in data:
+        expires_dt = parse_utc(data['expires_utc'], 'expires_utc')
+        if now_dt >= expires_dt:
+            raise ValueError('metadata has expired')
+    if min_tag is not None:
+        if not isinstance(min_tag, str):
+            raise ValueError('invalid minimum tag')
+        try:
+            release.stable_version(min_tag)
+        except ValueError as exc:
+            raise ValueError('invalid minimum tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
+        if release.stable_version(data['tag']) < release.stable_version(min_tag):
+            raise ValueError('release below trusted minimum version')
+    _verify_signature(public_key, data)
+    compare_assets(data['assets'], scan_assets(assets_dir))
+    return data
+
+
+def verify_report(data, now=None, min_tag=None):
+    report = {
+        'valid': True,
+        'schema': data['schema'],
+        'repo': data['repo'],
+        'tag': data['tag'],
+        'version': data['version'],
+        'key_id': data['key_id'],
+        'issued_utc': data['issued_utc'],
+        'assets': data['assets'],
+        'min_tag': min_tag,
+        'checked_utc': now if now is not None else format_utc(datetime.now(timezone.utc)),
+    }
+    if 'expires_utc' in data:
+        report['expires_utc'] = data['expires_utc']
+    return report
+
+
+def write_exclusive(path, data, mode=0o644):
+    path = Path(path)
+    if path.exists() or path.is_symlink():
+        raise ValueError(f'refusing to overwrite existing file: {path.name}')
+    parent = path.parent if str(path.parent) else Path('.')
+    real_directory(parent, 'output directory')
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
+    if hasattr(os, 'O_NOFOLLOW'):
+        flags |= os.O_NOFOLLOW
+    fd = os.open(path, flags, mode)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except BaseException:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def ensure_outside_assets(out_path, assets_dir):
+    assets = Path(assets_dir).resolve()
+    out = Path(out_path).resolve()
+    if out == assets or assets in out.parents:
+        raise ValueError('metadata output must be outside the assets directory')
+
+
+def run_sign(args):
+    try:
+        release.stable_version(args.tag)
+    except ValueError as exc:
+        raise ValueError('invalid release tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
+    ensure_outside_assets(args.out, args.assets_dir)
+    assets_root = Path(args.assets_dir).resolve()
+    key_path = Path(args.key).resolve()
+    if key_path == assets_root or assets_root in key_path.parents:
+        raise ValueError('private key must be outside the assets directory')
+    assets = scan_assets(args.assets_dir)
+    private_key = load_private_key(args.key)
+    metadata = build_metadata(assets, args.tag, private_key, args.issued_utc, args.expires_utc)
+    write_exclusive(args.out, serialize_metadata(metadata))
+    print(f'Signed release metadata for {metadata["tag"]} '
+          f'({len(metadata["assets"])} assets, key_id {metadata["key_id"]})')
+
+
+def run_verify(args):
+    try:
+        data = verify_metadata_file(args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag)
+    except (ValueError, OSError, RecursionError) as exc:
+        if args.json:
+            print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
+            return 1
+        raise
+    report = verify_report(data, args.now, args.min_tag)
+    if args.json:
+        print(json.dumps(report, sort_keys=True))
+    else:
+        print(f'Verified {data["tag"]} release metadata with key_id {data["key_id"]} '
+              f'({len(data["assets"])} assets)')
+    return 0
+
+
+def prepare_out_dir(out_dir):
+    out_dir = Path(out_dir)
+    try:
+        info = out_dir.lstat()
+    except FileNotFoundError:
+        out_dir.mkdir(parents=True, exist_ok=False)
+        info = out_dir.lstat()
+    if is_reparse(info) or not stat.S_ISDIR(info.st_mode):
+        raise ValueError('output directory must be a real directory')
+    if any(out_dir.iterdir()):
+        raise ValueError('output directory must be empty')
+    return out_dir
+
+
+def run_keygen(args):
+    try:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    except ImportError as exc:
+        raise ValueError('release metadata keygen requires Python cryptography') from exc
+
+    out_dir = prepare_out_dir(args.out_dir)
+    private_key = Ed25519PrivateKey.generate()
+    public_key = private_key.public_key()
+    key_id = key_id_for(public_key)
+    private_raw = private_key.private_bytes(
+        serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
+    )
+    public_raw = public_key.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    private_pem = private_key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    )
+    public_pem = public_key.public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    private_json = {
+        'schema': PRIVATE_KEY_SCHEMA,
+        'algorithm': 'ed25519',
+        'key_id': key_id,
+        'private_key': private_raw.hex(),
+        'public_key': public_raw.hex(),
+    }
+    public_json = {
+        'schema': PUBLIC_KEY_SCHEMA,
+        'algorithm': 'ed25519',
+        'key_id': key_id,
+        'public_key': public_raw.hex(),
+    }
+    files = [
+        ('private.pem', private_pem, 0o600),
+        ('private.json', (json.dumps(private_json, sort_keys=True, indent=2) + '\n').encode('ascii'), 0o600),
+        ('public.pem', public_pem, 0o644),
+        ('public.json', (json.dumps(public_json, sort_keys=True, indent=2) + '\n').encode('ascii'), 0o644),
+    ]
+    written = []
+    try:
+        for name, data, mode in files:
+            write_exclusive(out_dir / name, data, mode)
+            written.append(name)
+    except BaseException:
+        for name in written:
+            try:
+                (out_dir / name).unlink()
+            except OSError:
+                pass
+        raise
+    print(json.dumps({'key_id': key_id, 'files': sorted(written)}, sort_keys=True))
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog='release_metadata.py', description=__doc__, allow_abbrev=False)
+    commands = parser.add_subparsers(dest='command', required=True)
+
+    sign = commands.add_parser('sign', help='sign release asset metadata', allow_abbrev=False)
+    sign.add_argument('--assets-dir', required=True, type=Path)
+    sign.add_argument('--tag', required=True)
+    sign.add_argument('--key', required=True, type=Path)
+    sign.add_argument('--issued-utc')
+    sign.add_argument('--expires-utc')
+    sign.add_argument('--out', required=True, type=Path)
+
+    verify = commands.add_parser('verify', help='verify release asset metadata offline', allow_abbrev=False)
+    verify.add_argument('--metadata', required=True, type=Path)
+    verify.add_argument('--assets-dir', required=True, type=Path)
+    verify.add_argument('--public-key', required=True, type=Path)
+    verify.add_argument('--now')
+    verify.add_argument('--min-tag')
+    verify.add_argument('--json', action='store_true')
+
+    keygen = commands.add_parser('keygen', help='generate a synthetic Ed25519 test key pair', allow_abbrev=False)
+    keygen.add_argument('--out-dir', required=True, type=Path)
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == 'sign':
+            run_sign(args)
+            return 0
+        if args.command == 'verify':
+            return run_verify(args)
+        if args.command == 'keygen':
+            run_keygen(args)
+            return 0
+        raise ValueError('unknown command')
+    except (ValueError, OSError, RecursionError) as exc:
+        if args.command == 'verify' and getattr(args, 'json', False):
+            print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
+            return 1
+        print(f'Release metadata check failed: {exc}', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -510,6 +510,39 @@ fn signatures_and_trusted_keys() {
     let v = load_json(&vj);
     assert_eq!(v["signature_ok"], true);
     assert_eq!(v["signature_trusted"], true);
+    // --require-signature without a trusted public key fails closed: the
+    // embedded-key signature is integrity evidence, not publisher authenticity.
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--require-signature",
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let v = load_json(&vj);
+    assert_eq!(v["ok"], false);
+    assert_eq!(v["signature_ok"], true);
+    assert!(v["signature_trusted"].is_null());
+    assert!(v["issues"].as_array().unwrap().iter().any(|i| {
+        i["kind"] == "signature_untrusted" && i["detail"].as_str().unwrap().contains("embedded key")
+    }));
+    // Without --require-signature, embedded-key verification remains integrity-only.
+    let out = run(&[
+        "verify",
+        out_dir.to_str().unwrap(),
+        "--json",
+        vj.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(0));
+    let v = load_json(&vj);
+    assert_eq!(v["ok"], true);
+    assert!(v["signature_trusted"].is_null());
     // Wrong trusted key fails.
     let out = run(&[
         "verify",

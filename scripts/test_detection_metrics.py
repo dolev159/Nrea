@@ -141,8 +141,8 @@ class CorpusTests(unittest.TestCase):
                 METRICS.corpus_fingerprint(first), METRICS.corpus_fingerprint(second)
             )
             self.assertEqual(len(first), len(METRICS.CORPUS))
-            self.assertEqual(len(first), 37)
-            self.assertEqual(METRICS.corpus_fingerprint(first), "6470e96faf6861b5c4ba71eb06475ff230677e7a48aa9d7abf1f54945c1ea56d")
+            self.assertEqual(len(first), 135)
+            self.assertEqual(METRICS.corpus_fingerprint(first), "80afdf9680443475b9ded06a9b7e78db695b04b15255d912107ef5f02b1c00db")
             for rel, data in first.items():
                 self.assertNotIn("\\", rel)
                 self.assertFalse(rel.startswith("/"))
@@ -156,7 +156,7 @@ class CorpusTests(unittest.TestCase):
 
     def test_every_scored_rule_has_positive_labels_and_hard_negatives_exist(self):
         expected = METRICS.expected_findings()
-        self.assertEqual(len(expected), 21)
+        self.assertEqual(len(expected), 53)
         self.assertEqual(set(METRICS.SCORED_RULES), {rule for rule, _ in expected})
         support = {
             rule: sum(1 for r, _ in expected if r == rule)
@@ -164,6 +164,29 @@ class CorpusTests(unittest.TestCase):
         }
         self.assertTrue(all(count >= 1 for count in support.values()), support)
         self.assertEqual(sum(support.values()), len(expected))
+        self.assertEqual(
+            support,
+            {
+                "NREA-ARCH-001": 3,
+                "NREA-ASSET-001": 4,
+                "NREA-CFG-001": 10,
+                "NREA-DBG-001": 5,
+                "NREA-DOC-001": 3,
+                "NREA-MAP-001": 7,
+                "NREA-META-001": 4,
+                "NREA-SEC-001": 2,
+                "NREA-SEC-002": 2,
+                "NREA-SEC-003": 2,
+                "NREA-SEC-004": 3,
+                "NREA-SEC-005": 2,
+                "NREA-SRC-001": 6,
+            },
+        )
+        kinds = {
+            kind: sum(1 for item in METRICS.CORPUS if item.kind == kind)
+            for kind in ("positive", "negative", "hard-negative")
+        }
+        self.assertEqual(kinds, {"positive": 53, "negative": 15, "hard-negative": 67})
 
         by_path = {item.path: item for item in METRICS.CORPUS}
         # Hard negative examples explicitly required by the benchmark scope.
@@ -187,6 +210,118 @@ class CorpusTests(unittest.TestCase):
             "dist/entitlement-check.js",
         ):
             self.assertTrue(by_path[path].expected, path)
+
+    def test_expanded_coverage_and_kind_consistency(self):
+        by_path = {item.path: item for item in METRICS.CORPUS}
+        for item in METRICS.CORPUS:
+            self.assertIn(item.kind, {"positive", "negative", "hard-negative"}, item.path)
+            if item.kind == "positive":
+                self.assertTrue(item.expected, item.path)
+            else:
+                self.assertEqual(item.expected, (), item.path)
+
+        new_positives = {
+            "assets/private-design.secret.dat": "NREA-ASSET-001",
+            "data/private-customers.json": "NREA-ASSET-001",
+            "models/proprietary-weights.onnx": "NREA-ASSET-001",
+            "src/core/engine.rs": "NREA-SRC-001",
+            "src/runtime.mjs": "NREA-SRC-001",
+            "src/player.cjs": "NREA-SRC-001",
+            "src/ui/widget.tsx": "NREA-SRC-001",
+            "symbols/Game.dSYM/Contents/Info.plist": "NREA-DBG-001",
+            "debug/game.sym": "NREA-DBG-001",
+            "debug/app.dbg": "NREA-DBG-001",
+            "dist/index.js.map": "NREA-MAP-001",
+            "dist/duplicate-keys.js.map": "NREA-MAP-001",
+            "dist/bom.js.map": "NREA-MAP-001",
+            "dist/mappings-only.map": "NREA-MAP-001",
+            "web/appsettings.Development.json": "NREA-CFG-001",
+            "services/appsettings.Payments.Development.json": "NREA-CFG-001",
+            "config/dev.properties": "NREA-CFG-001",
+            "config/development.json": "NREA-CFG-001",
+            "config/application-development.properties": "NREA-CFG-001",
+            "config/settings.dev.json": "NREA-CFG-001",
+            "docs/architecture-internal.md": "NREA-DOC-001",
+            "internal/pricing.md": "NREA-DOC-001",
+            "assets/Thumbs.db": "NREA-META-001",
+            "web/.gitignore": "NREA-META-001",
+            "config/db-settings.ini": "NREA-SEC-004",
+            "config/passwd-assignment.ini": "NREA-SEC-004",
+            "docs/key-rsa-example.txt": "NREA-SEC-001",
+            "config/cloud-asia-example.txt": "NREA-SEC-002",
+            "config/github-pat-example.txt": "NREA-SEC-003",
+            "config/session-jwt-example.txt": "NREA-SEC-005",
+            "dist/license-helper.js": "NREA-ARCH-001",
+            "dist/account.js": "NREA-ARCH-001",
+        }
+        for path, rule in new_positives.items():
+            self.assertEqual(by_path[path].expected, (rule,), path)
+
+        new_hard_negatives = (
+            "config/db-settings.json",
+            "config/appsettings.Production.json",
+            "config/settings.Development.json.example",
+            "config/feature.dev.json.bak",
+            "config/development-notes.md",
+            "internal-notes/readme.txt",
+            "docs/design-notes.txt",
+            "docs/security-guidance.md",
+            "docs/key-policy.md",
+            "config/short-value.txt",
+            "config/unquoted-value.txt",
+            "config/template-value.txt",
+            "config/cloud-lower.txt",
+            "config/token-short.txt",
+            "config/jwt-short.txt",
+            "assets/array.map",
+            "assets/empty.map",
+            "assets/source-map.json",
+            "dist/app.js.map.txt",
+            "packages/readme.nupkg.txt",
+            "debug/readme.md",
+            "src/engine.ts.bak",
+            "public/vendor.min.js",
+            "dist/license.js",
+            "config/application-staging.properties",
+            "config/dev.json.example",
+            "config/not-dev.properties",
+            "config/settings.Production.json",
+            "config/appsettings.Development.json.txt",
+            "config/dev.yaml",
+            "docs/design-notes.md.bak",
+            "docs/internal-guide.md",
+            "notes/internal-notes.txt",
+            "docs/entitlement-notes.md",
+            "docs/pricing-overview.md",
+            "web/.gitignore.bak",
+            "packages/app.nupkg.sha512",
+            "src/app.user.txt",
+            "private/readme.txt",
+            "assets/proprietor-model.dat",
+            "assets/public-poster.png",
+            "tools/src/helper.cjs.bak",
+            "src/player.mjs.bak",
+            "docs/example.go.txt",
+            "vendor/third_party/main.pyc",
+            "symbols/game.pdb.txt",
+            "symbols/app.dSYM.txt",
+            "assets/empty-object.map",
+            "assets/bad-array.map",
+            "assets/null.map",
+            "assets/whitespace.map",
+            "config/cloud-long.txt",
+            "config/ghp-29.txt",
+            "config/space-value.txt",
+            "config/my-key-value.txt",
+            "config/angle-value.txt",
+            "config/jwt-not-eyj.txt",
+            "docs/key-lower-example.txt",
+            "docs/pgp-block-example.txt",
+            "assets/icon.bin",
+            "docs/plan-rules.txt",
+        )
+        for path in new_hard_negatives:
+            self.assertEqual(by_path[path].expected, (), path)
 
     def test_validation_rejects_unsafe_or_unscored_corpus_labels(self):
         with self.assertRaises(ValueError):
@@ -260,12 +395,15 @@ class MetricsTests(unittest.TestCase):
             self.assertIn("not evidence of real-world", result["claim"])
             self.assertTrue(result["passed"])
             self.assertEqual(result["threshold_failures"], [])
-            self.assertEqual(result["corpus"]["files"], 37)
-            self.assertEqual(result["corpus"]["expected_findings"], 21)
+            self.assertEqual(result["corpus"]["files"], 135)
+            self.assertEqual(result["corpus"]["expected_findings"], 53)
+            self.assertEqual(result["corpus"]["positive_files"], 53)
+            self.assertEqual(result["corpus"]["negative_files"], 82)
+            self.assertEqual(result["corpus"]["hard_negative_files"], 67)
             self.assertEqual(result["scanner"]["name"], "fake-nrea")
             self.assertEqual(result["scanner"]["version"], "0.0-test")
             self.assertEqual(result["scanner"]["exit_code"], 1)
-            self.assertEqual(result["scanner"]["files_scanned"], 37)
+            self.assertEqual(result["scanner"]["files_scanned"], 135)
             self.assertTrue(result["scanner"]["complete"])
             self.assertEqual(
                 result["ignored_builtin_findings"],
@@ -275,7 +413,7 @@ class MetricsTests(unittest.TestCase):
             self.assertEqual(result["duplicate_builtin_findings"], [])
             self.assertEqual(result["false_positives"], [])
             self.assertEqual(result["false_negatives"], [])
-            self.assertEqual(result["micro"]["tp"], 21)
+            self.assertEqual(result["micro"]["tp"], 53)
             self.assertEqual(result["micro"]["fp"], 0)
             self.assertEqual(result["micro"]["fn"], 0)
             self.assertEqual(result["micro"]["precision"], 1.0)
@@ -319,26 +457,26 @@ class MetricsTests(unittest.TestCase):
             self.assertFalse(result["passed"])
             self.assertIn("NREA-SEC-003 recall", stderr)
             self.assertIn("NREA-MAP-001 precision", stderr)
-            self.assertEqual(result["micro"]["tp"], 20)
+            self.assertEqual(result["micro"]["tp"], 52)
             self.assertEqual(result["micro"]["fp"], 1)
             self.assertEqual(result["micro"]["fn"], 1)
-            self.assertAlmostEqual(result["micro"]["precision"], 20 / 21)
-            self.assertAlmostEqual(result["micro"]["recall"], 20 / 21)
-            self.assertAlmostEqual(result["micro"]["f1"], 20 / 21)
-            self.assertEqual(result["rules"]["NREA-MAP-001"]["tp"], 3)
+            self.assertAlmostEqual(result["micro"]["precision"], 52 / 53)
+            self.assertAlmostEqual(result["micro"]["recall"], 52 / 53)
+            self.assertAlmostEqual(result["micro"]["f1"], 52 / 53)
+            self.assertEqual(result["rules"]["NREA-MAP-001"]["tp"], 7)
             self.assertEqual(result["rules"]["NREA-MAP-001"]["fp"], 1)
             self.assertEqual(result["rules"]["NREA-MAP-001"]["fn"], 0)
-            self.assertAlmostEqual(result["rules"]["NREA-MAP-001"]["precision"], 0.75)
+            self.assertAlmostEqual(result["rules"]["NREA-MAP-001"]["precision"], 7 / 8)
             self.assertEqual(result["rules"]["NREA-MAP-001"]["recall"], 1.0)
-            self.assertEqual(result["rules"]["NREA-SEC-003"]["tp"], 0)
+            self.assertEqual(result["rules"]["NREA-SEC-003"]["tp"], 1)
             self.assertEqual(result["rules"]["NREA-SEC-003"]["fp"], 0)
             self.assertEqual(result["rules"]["NREA-SEC-003"]["fn"], 1)
-            self.assertIsNone(result["rules"]["NREA-SEC-003"]["precision"])
-            self.assertEqual(result["rules"]["NREA-SEC-003"]["recall"], 0.0)
-            # Macro precision averages defined rules only (12 rules here).
-            self.assertAlmostEqual(result["macro"]["precision"], (11 + 0.75) / 12)
-            self.assertAlmostEqual(result["macro"]["recall"], 12 / 13)
-            self.assertAlmostEqual(result["macro"]["f1"], (11 + 6 / 7) / 13)
+            self.assertEqual(result["rules"]["NREA-SEC-003"]["precision"], 1.0)
+            self.assertAlmostEqual(result["rules"]["NREA-SEC-003"]["recall"], 0.5)
+            # Macro averages cover all 13 defined rules.
+            self.assertAlmostEqual(result["macro"]["precision"], (12 + 7 / 8) / 13)
+            self.assertAlmostEqual(result["macro"]["recall"], (12 + 0.5) / 13)
+            self.assertAlmostEqual(result["macro"]["f1"], (11 + 14 / 15 + 2 / 3) / 13)
             self.assertEqual(
                 result["false_positives"],
                 [{"rule_id": "NREA-MAP-001", "path": "assets/lookup.map"}],
@@ -394,7 +532,7 @@ class MetricsTests(unittest.TestCase):
             strict = json.loads(stdout)
             self.assertEqual(
                 strict["threshold_failures"],
-                [f"micro_precision {20 / 21:.6f} < 0.9900"],
+                [f"micro_precision {52 / 53:.6f} < 0.9900"],
             )
 
     def test_duplicates_and_external_origin_findings_are_not_double_counted(self):
@@ -406,7 +544,7 @@ class MetricsTests(unittest.TestCase):
             fake = make_fake_cli(tmp_path, {"findings": findings})
             result = METRICS.run_benchmark(fake)
             self.assertTrue(result["passed"], result["threshold_failures"])
-            self.assertEqual(result["micro"]["tp"], 21)
+            self.assertEqual(result["micro"]["tp"], 53)
             self.assertEqual(result["micro"]["fp"], 0)
             self.assertEqual(result["micro"]["fn"], 0)
             self.assertEqual(
@@ -421,7 +559,7 @@ class MetricsTests(unittest.TestCase):
             findings.append(finding("NREA-WASM-001", "dist/app.js"))
             fake = make_fake_cli(
                 tmp_path,
-                {"findings": findings, "complete": False, "files_scanned": 36},
+                {"findings": findings, "complete": False, "files_scanned": 134},
             )
             code, stdout, stderr = run_main(
                 [

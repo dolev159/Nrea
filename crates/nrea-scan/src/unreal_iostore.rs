@@ -27,6 +27,22 @@ pub const IOSTORE_MIN_VERSION: u8 = 1;
 pub const IOSTORE_MAX_VERSION: u8 = 11;
 pub const IOSTORE_ORIGIN: &str = "builtin-scanner";
 
+/// Returns true only when the file starts with the IoStore TOC magic.
+/// Generic `.utoc` files from other formats stay opaque binaries.
+pub fn has_iostore_magic(abs: &Path) -> bool {
+    let Ok(metadata) = std::fs::metadata(abs) else {
+        return false;
+    };
+    if !metadata.is_file() {
+        return false;
+    }
+    let Ok(mut file) = File::open(abs) else {
+        return false;
+    };
+    let mut magic = [0u8; 16];
+    file.read_exact(&mut magic).is_ok() && &magic == IOSTORE_MAGIC
+}
+
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
 /// Fixed format limits that are not configurable by callers.
@@ -1655,5 +1671,39 @@ mod tests {
             .limitations
             .iter()
             .any(|l| l.contains("never reads, extracts or decrypts .ucas")));
+    }
+
+    #[test]
+    fn non_iostore_utoc_is_not_audited_by_core_scan() {
+        let dir = TempDir::new("generic-utoc");
+        dir.write("resources.utoc", b"generic container without iostore magic");
+        assert!(!has_iostore_magic(&dir.0.join("resources.utoc")));
+        let report =
+            crate::scan::scan_directory(&dir.0, &nrea_core::policy::Policy::default()).unwrap();
+        assert!(!report
+            .findings
+            .iter()
+            .any(|f| f.rule_id.starts_with("NREA-IOSTORE-")));
+        assert!(report.completeness.complete);
+    }
+
+    #[test]
+    fn core_scan_enforces_iostore_container_limit() {
+        let dir = TempDir::new("iostore-limit");
+        let data = std::fs::read(fixture_utoc()).unwrap();
+        for index in 0..17 {
+            dir.write(&format!("container-{index:02}.utoc"), &data);
+        }
+        let report =
+            crate::scan::scan_directory(&dir.0, &nrea_core::policy::Policy::default()).unwrap();
+        assert!(!report.completeness.complete);
+        assert!(report
+            .limitations
+            .iter()
+            .any(|l| l.contains("More than 16 Unreal IoStore")));
+        assert!(report.capabilities.iter().any(|c| {
+            c.id == "unreal-iostore-auditing"
+                && c.detail.contains("Audited 16 Unreal IoStore container(s)")
+        }));
     }
 }

@@ -366,6 +366,10 @@ try {
         @{ Name = 'python test: scripts/test_summarize_ai_runs.py'; Script = 'scripts/test_summarize_ai_runs.py'; Args = @('scripts/test_summarize_ai_runs.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_offline_eval.py'; Script = 'scripts/test_offline_eval.py'; Args = @('scripts/test_offline_eval.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_detection_metrics.py'; Script = 'scripts/test_detection_metrics.py'; Args = @('scripts/test_detection_metrics.py'); Optional = $true },
+        @{ Name = 'python test: scripts/test_release_metadata.py'; Script = 'scripts/test_release_metadata.py'; Args = @('scripts/test_release_metadata.py'); Optional = $true },
+        @{ Name = 'python test: scripts/test_signed_desktop.py'; Script = 'scripts/test_signed_desktop.py'; Args = @('scripts/test_signed_desktop.py'); Optional = $true },
+        @{ Name = 'python test: scripts/test_install_signed.py'; Script = 'scripts/test_install_signed.py'; Args = @('scripts/test_install_signed.py'); Optional = $true },
+        @{ Name = 'README evidence card check'; Script = 'scripts/render-readme-card.py'; Args = @('scripts/render-readme-card.py', '--check'); Optional = $true },
         @{ Name = 'python test: integrations/react-native/test_check_hermes.py'; Script = 'integrations/react-native/test_check_hermes.py'; Args = @('integrations/react-native/test_check_hermes.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_check_docs_links.py'; Script = 'scripts/test_check_docs_links.py'; Args = @('scripts/test_check_docs_links.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_dotnet_reconstruct_prep.py'; Script = 'scripts/test_dotnet_reconstruct_prep.py'; Args = @('scripts/test_dotnet_reconstruct_prep.py'); Optional = $false },
@@ -424,6 +428,9 @@ try {
             @{ Name = 'node test: fixtures/tauri-demo/test-fixture.mjs'; Args = @('fixtures/tauri-demo/test-fixture.mjs') },
             @{ Name = 'node test: integrations/architecture/scan-architecture.test.mjs'; Args = @('--test', 'integrations/architecture/scan-architecture.test.mjs') },
             @{ Name = 'node test: integrations/javascript/verify-manifest.test.mjs'; Args = @('--test', 'integrations/javascript/verify-manifest.test.mjs') },
+            @{ Name = 'node test: integrations/mcp/nrea-mcp.test.mjs'; Args = @('--test', 'integrations/mcp/nrea-mcp.test.mjs') },
+            @{ Name = 'node test: integrations/pq/nrea-pq.test.mjs'; Args = @('--test', 'integrations/pq/nrea-pq.test.mjs') },
+            @{ Name = 'node test: integrations/pq-envelope/nrea-pq-envelope.test.mjs'; Args = @('--test', 'integrations/pq-envelope/nrea-pq-envelope.test.mjs') },
             @{ Name = 'node test: fixtures/web-demo/fixture-self-test.mjs'; Args = @('fixtures/web-demo/fixture-self-test.mjs') },
             @{ Name = 'node test: fixtures/architecture-demo/fixture-self-test.mjs'; Args = @('fixtures/architecture-demo/fixture-self-test.mjs') }
         )

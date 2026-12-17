@@ -12,13 +12,27 @@ SemVer once 1.0 ships.
 - Integrate AgentRun desktop path-replay evidence (#36) and extend signed offline installation to
   Windows x64 and Intel macOS (#38); run desktop signed-install tests in CI and skip duplicate
   macOS smoke pushes for `nexus/*` branches.
-- Add built-in `nrea scan` auditing of bounded Unreal `.pak` index path/metadata entries
-  (`NREA-PAK-001..007,009`; layouts 8A/8B/9/10/11) with SHA-1 index/FDI checks and fixture tests;
-  content extraction and IoStore metadata remain in the standalone Node adapter.
+- Add built-in `nrea scan` auditing of Unreal `.pak` path/metadata/content entries
+  (`NREA-PAK-001..010`; layouts 8A/8B/9/10/11) with SHA-1 index/FDI checks and magic-gated
+  dispatch, plus IoStore `.utoc` metadata auditing (`NREA-IOSTORE-001..003`), experimental Unity
+  Addressables scanner and synthetic detection precision/recall benchmark.
 - Integrate AgentRun verification additions: native checkout proposal (#40), Rust Wasm V8/Wasmtime replay (#41), Unity build-receipt cross-checks (#43), actionable config diagnostics (#44), fixed archive inventory corpus (#45), Java runtime replay (#47), and Android D8 metadata replay (#48).
-- Add `nrea benchmark --timeout-secs` (default 30, range 1-3600) for long-running smoke commands;
-  fix the large-build benchmark generator to emit valid bounded WASM custom-section modules so
-  scans remain complete with the built-in WASM metadata audit, and refresh 64 MiB raw evidence.
+- Add a local read-only stdio MCP server (`integrations/mcp/nrea-mcp.mjs`) exposing bounded `nrea_scan`, `nrea_verify`, `nrea_plan` and `nrea_doctor` tools with root-confined real paths, `--no-config`, no shell, timeout/16 MiB child bounds, bounded pre-delimiter framing and temp cleanup (15 Node tests; docs `docs/mcp-server.md`, `docs/mcp-integration-examples.md`).
+- Add experimental post-quantum integrations (Node >= 24 stdlib only): ML-DSA-65 manifest signing/verification over canonical manifest bytes (`integrations/pq/nrea-pq.mjs`, 25 Node tests, docs `docs/post-quantum-signing.md`) and a bounded ML-KEM-768 + HKDF-SHA256 + AES-256-GCM `.nreapq` file envelope (`integrations/pq-envelope/nrea-pq-envelope.mjs`, 9 Node tests, docs `docs/post-quantum-envelope.md`); both are separate from the Rust core and clearly experimental.
+- Expand the synthetic controlled detection corpus to 135 files / 53 expected findings / 67 hard negatives with 10 unit tests; measured TP 53, FP 0, FN 0, micro/macro 1.0 across 13 rules (synthetic corpus only).
+- Add 128 MiB and 256 MiB deterministic release-tree benchmark evidence (`-OutDir` option; 256 MiB clean commit `8428137`: 3,465 files, scan 12,860.086 ms, protect 26,199.649 ms, verify 786.259 ms median; peak memory 14,964/18,852/10,868 KiB); 512 MiB through 10 GiB remain NOT MEASURED.
+- Merge AgentRun PR #42 (first-run signed staging walkthrough CLI integration test) after green CI; record the 2026-12-17 BLA/counter-tool public update, fair comparison protocol (`docs/competitive-validation.md`), AI Shield gap analysis and release security audit.
+- Partial Unity IL2CPP metadata version 108 observation in `integrations/unity/scan-il2cpp.mjs`: validates the 500-byte header/41-section table, bounded NUL-terminated string table, string-literal offset table/data sample and image-record name indexes (declared record size; real build observed 52 bytes); real Unity 6000.6.11f1 build parsed 21,515 strings (14 invalid UTF-8 counted/skipped), 3,538 literals/92,201 data bytes, 49 images and 8 image-name samples with `partial_version: true`/`complete: false`; corrupt/truncated v108 fails closed; 26 adapter tests and refreshed real-build evidence (`benchmarks/raw/unity-il2cpp-real/`); type/method/field/attribute/generic tables and image type counts remain undecoded.
+- Add Godot PCK format 4 support and validate it on a real Godot 4.7.2 export (format 4, 12 entries, 7 PCK findings, `complete=true`; metadata-only, no extraction/decryption/rewriting); deterministic synthetic format4 fixture and 23 Godot unit tests.
+- Validate Unity Addressables 4.2.0 on a real offline Unity 6000.7.0f1 build (runtime `settings.json` schema 4.x; 4/4 artifacts, 4 info findings, 0 high, `complete=true`; binary catalog and `.bundle` contents not parsed; 18 adapter tests).
+- Add offline signed release metadata primitive (`scripts/release_metadata.py`, `schemas/release-metadata.schema.json`, 9 tests, `docs/release-metadata.md`) and signed-installer last-known-good backup/`--rollback` recovery (`scripts/install_signed.py`; docs `docs/installation.md`, `docs/release-verification.md`); not yet wired into the published release workflow or default installers.
+- Add `nrea benchmark --timeout-secs` (default 30, range 1-3600) for long-running smoke commands; fix the large-build benchmark generator to emit valid bounded WASM custom-section modules and refresh 64 MiB raw evidence.
+
+### Fixed
+- Require a trusted `--public-key` when authenticity is requested: `nrea verify --require-signature`, `nrea verify --provenance` and `nrea assets verify --require-signature` now fail closed (`signature_untrusted` / `provenance_untrusted`) on embedded-key-only signatures; integrity-only optional verification remains available.
+- Security review round 55 remediation: Addressables mixed URL/path/secret redaction, IoStore magic-gated core dispatch, Node Unreal v10/v11 declared-count/PHI validation, core PHI reconciliation/container-limit enforcement, documentation alignment and additional tests.
+- Security review round 56 remediation: broaden IL2CPP v108 literal path/secret redaction, bound MCP pre-delimiter framing and reject `__proto__` prototype pollution in strict JSON normalization, harden PQ/envelope final-component symlink checks and envelope keygen rollback, align v108 docs and test counts; R56-6 128 MiB clean-commit rerun tracked separately.
+- Make simulated macOS signed-installer tests host-independent (mock xattr subprocess instead of requiring `/usr/bin/xattr` on Linux CI).
 
 ## [0.9.0] — 2026-12-17 (released)
 

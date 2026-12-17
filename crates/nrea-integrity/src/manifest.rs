@@ -543,7 +543,15 @@ pub fn verify_directory(
                                                     signature_trusted = Some(true);
                                                 } else if !trusted_load_failed {
                                                     signature_trusted = None;
-                                                    notes.push("Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust.".into());
+                                                    if require_signature {
+                                                        issues.push(VerificationIssue {
+                                                            kind: "signature_untrusted".into(),
+                                                            path: SIGNATURE_FILE.into(),
+                                                            detail: "policy requires a signed manifest and a trusted public key; the signature is valid only against the embedded key. Pass --public-key to establish trust.".into(),
+                                                        });
+                                                    } else {
+                                                        notes.push("Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust.".into());
+                                                    }
                                                 }
                                             }
                                             Err(e) => {
@@ -578,6 +586,7 @@ pub fn verify_directory(
     let sig_failure = signature_ok == Some(false)
         || signature_trusted == Some(false)
         || (require_signature && !signature_present)
+        || (require_signature && signature_trusted != Some(true))
         || issues.iter().any(|i| i.kind == "signature_invalid");
     let ok = manifest_present
         && manifest_ok

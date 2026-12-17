@@ -1,7 +1,7 @@
 {
     "schema_version":  "1.0",
     "benchmark":  "large-build-benchmark",
-    "generated_utc":  "2026-12-17T16:23:35Z",
+    "generated_utc":  "2026-12-17T16:53:19Z",
     "measurement_label":  "MEASURED",
     "parameters":  {
                        "total_mb":  64,
@@ -18,14 +18,14 @@
                         "total_memory_mb":  32472,
                         "nrea_version":  "nrea 0.9.0",
                         "git_branch":  "main",
-                        "git_commit":  "c9c653a"
+                        "git_commit":  "8a88006"
                     },
     "synthetic_tree":  {
                            "description":  "Deterministic synthetic release tree generated in a temporary directory; not a real application and contains no executable code.",
                            "total_files":  873,
                            "total_bytes":  67108864,
                            "total_mb":  64,
-                           "generation_ms":  2308.75,
+                           "generation_ms":  2962.071,
                            "categories":  [
                                               {
                                                   "name":  "binary_runtime",
@@ -95,14 +95,14 @@
                                  "wall_clock_ms":  {
                                                        "runs":  3,
                                                        "raw_ms":  [
-                                                                      2603.894,
-                                                                      2920.942,
-                                                                      2796.65
+                                                                      3386.562,
+                                                                      4031.032,
+                                                                      2554.901
                                                                   ],
-                                                       "min_ms":  2603.894,
-                                                       "median_ms":  2796.65,
-                                                       "max_ms":  2920.942,
-                                                       "mean_ms":  2773.829
+                                                       "min_ms":  2554.901,
+                                                       "median_ms":  3386.562,
+                                                       "max_ms":  4031.032,
+                                                       "mean_ms":  3324.165
                                                    },
                                  "exit_codes":  [
                                                     1,
@@ -126,14 +126,14 @@
                                     "wall_clock_ms":  {
                                                           "runs":  3,
                                                           "raw_ms":  [
-                                                                         5794.508,
-                                                                         5451.527,
-                                                                         4804.064
+                                                                         7589.962,
+                                                                         6267.401,
+                                                                         6616.767
                                                                      ],
-                                                          "min_ms":  4804.064,
-                                                          "median_ms":  5451.527,
-                                                          "max_ms":  5794.508,
-                                                          "mean_ms":  5350.033
+                                                          "min_ms":  6267.401,
+                                                          "median_ms":  6616.767,
+                                                          "max_ms":  7589.962,
+                                                          "mean_ms":  6824.71
                                                       },
                                     "exit_codes":  [
                                                        0,
@@ -167,14 +167,14 @@
                                    "wall_clock_ms":  {
                                                          "runs":  3,
                                                          "raw_ms":  [
-                                                                        117.661,
-                                                                        108.254,
-                                                                        89.453
+                                                                        135.235,
+                                                                        92.745,
+                                                                        132.915
                                                                     ],
-                                                         "min_ms":  89.453,
-                                                         "median_ms":  108.254,
-                                                         "max_ms":  117.661,
-                                                         "mean_ms":  105.123
+                                                         "min_ms":  92.745,
+                                                         "median_ms":  132.915,
+                                                         "max_ms":  135.235,
+                                                         "mean_ms":  120.298
                                                      },
                                    "exit_codes":  [
                                                       0,
@@ -194,8 +194,8 @@
                          "scan":  {
                                       "benchmark_exit_code":  0,
                                       "command_label":  "nrea.exe scan release --fail-on critical --json mem-scan.json",
-                                      "child_wall_ms":  2400,
-                                      "memory_peak_kb":  11128,
+                                      "child_wall_ms":  4125,
+                                      "memory_peak_kb":  12116,
                                       "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                       "functional_passed":  1,
                                       "functional_failed":  0
@@ -203,8 +203,8 @@
                          "protect":  {
                                          "benchmark_exit_code":  0,
                                          "command_label":  "nrea.exe protect release --output mem-protected --json mem-protect.json",
-                                         "child_wall_ms":  5728,
-                                         "memory_peak_kb":  13756,
+                                         "child_wall_ms":  9049,
+                                         "memory_peak_kb":  13576,
                                          "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                          "functional_passed":  1,
                                          "functional_failed":  0
@@ -212,8 +212,8 @@
                          "verify":  {
                                         "benchmark_exit_code":  0,
                                         "command_label":  "nrea.exe verify protected-run3 --json mem-verify.json",
-                                        "child_wall_ms":  158,
-                                        "memory_peak_kb":  7480,
+                                        "child_wall_ms":  184,
+                                        "memory_peak_kb":  7912,
                                         "memory_measurement":  "MEASURED (peak working set sampled during functional runs)",
                                         "functional_passed":  1,
                                         "functional_failed":  0

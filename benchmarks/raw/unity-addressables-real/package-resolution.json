@@ -1,0 +1,158 @@
+{
+    "schema":  "nrea.unity.addressables.package-resolution.v1",
+    "evidenceName":  "unity-addressables-real",
+    "measurement":  "MEASURED",
+    "generatedUtc":  "2026-12-17T17:43:15Z",
+    "requestedAddressablesVersion":  "4.2.0",
+    "tempManifestDependencies":  [
+                                     "com.unity.modules.accessibility",
+                                     "com.unity.modules.adaptiveperformance",
+                                     "com.unity.modules.ai",
+                                     "com.unity.modules.androidjni",
+                                     "com.unity.modules.animation",
+                                     "com.unity.modules.assetbundle",
+                                     "com.unity.modules.audio",
+                                     "com.unity.modules.cloth",
+                                     "com.unity.modules.director",
+                                     "com.unity.modules.imageconversion",
+                                     "com.unity.modules.imgui",
+                                     "com.unity.modules.jsonserialize",
+                                     "com.unity.modules.localizationruntime",
+                                     "com.unity.modules.particlesystem",
+                                     "com.unity.modules.physics",
+                                     "com.unity.modules.physics2d",
+                                     "com.unity.modules.physicscore2d",
+                                     "com.unity.modules.screencapture",
+                                     "com.unity.modules.smartstrings",
+                                     "com.unity.modules.spritemask",
+                                     "com.unity.modules.terrain",
+                                     "com.unity.modules.terrainphysics",
+                                     "com.unity.modules.tetgen",
+                                     "com.unity.modules.tilemap",
+                                     "com.unity.modules.timelinefoundation",
+                                     "com.unity.modules.ui",
+                                     "com.unity.modules.uielements",
+                                     "com.unity.modules.umbra",
+                                     "com.unity.modules.unityanalytics",
+                                     "com.unity.modules.unitywebrequest",
+                                     "com.unity.modules.unitywebrequestassetbundle",
+                                     "com.unity.modules.unitywebrequestaudio",
+                                     "com.unity.modules.unitywebrequesttexture",
+                                     "com.unity.modules.unitywebrequestwww",
+                                     "com.unity.modules.vectorgraphics",
+                                     "com.unity.modules.vehicles",
+                                     "com.unity.modules.video",
+                                     "com.unity.modules.wind",
+                                     "com.unity.modules.xr",
+                                     "com.unity.addressables"
+                                 ],
+    "packagesLockEntries":  {
+                                "com.unity.addressables":  {
+                                                               "version":  "4.2.0",
+                                                               "source":  "registry",
+                                                               "depth":  0
+                                                           },
+                                "com.unity.scriptablebuildpipeline":  {
+                                                                          "version":  "4.0.3",
+                                                                          "source":  "registry",
+                                                                          "depth":  1
+                                                                      },
+                                "com.unity.profiling.core":  {
+                                                                 "version":  "1.0.3",
+                                                                 "source":  "builtin",
+                                                                 "depth":  1
+                                                             },
+                                "com.unity.test-framework":  {
+                                                                 "version":  "1.9.0",
+                                                                 "source":  "builtin",
+                                                                 "depth":  1
+                                                             },
+                                "com.nrea.shield":  null
+                            },
+    "packageCacheDirs":  [
+                             "com.unity.addressables@11fac2293788",
+                             "com.unity.ext.nunit@f6178be85c6e",
+                             "com.unity.modules.accessibility",
+                             "com.unity.modules.adaptiveperformance",
+                             "com.unity.modules.ai",
+                             "com.unity.modules.androidjni",
+                             "com.unity.modules.animation",
+                             "com.unity.modules.assetbundle",
+                             "com.unity.modules.audio",
+                             "com.unity.modules.cloth",
+                             "com.unity.modules.director",
+                             "com.unity.modules.hierarchycore",
+                             "com.unity.modules.imageconversion",
+                             "com.unity.modules.imgui",
+                             "com.unity.modules.jsonserialize",
+                             "com.unity.modules.localizationruntime",
+                             "com.unity.modules.particlesystem",
+                             "com.unity.modules.physics",
+                             "com.unity.modules.physics2d",
+                             "com.unity.modules.physicscore2d",
+                             "com.unity.modules.screencapture",
+                             "com.unity.modules.smartstrings",
+                             "com.unity.modules.spritemask",
+                             "com.unity.modules.subsystems",
+                             "com.unity.modules.terrain",
+                             "com.unity.modules.terrainphysics",
+                             "com.unity.modules.tetgen",
+                             "com.unity.modules.tilemap",
+                             "com.unity.modules.timelinefoundation",
+                             "com.unity.modules.ui",
+                             "com.unity.modules.uielements",
+                             "com.unity.modules.umbra",
+                             "com.unity.modules.unityanalytics",
+                             "com.unity.modules.unitywebrequest",
+                             "com.unity.modules.unitywebrequestassetbundle",
+                             "com.unity.modules.unitywebrequestaudio",
+                             "com.unity.modules.unitywebrequesttexture",
+                             "com.unity.modules.unitywebrequestwww",
+                             "com.unity.modules.vectorgraphics",
+                             "com.unity.modules.vehicles",
+                             "com.unity.modules.video",
+                             "com.unity.modules.wind",
+                             "com.unity.modules.xr",
+                             "com.unity.profiling.core@9f367c25a5d3",
+                             "com.unity.scriptablebuildpipeline@8387807a49fb",
+                             "com.unity.test-framework@952f6b43970a"
+                         ],
+    "bundledTarballHashes":  {
+                                 "addressables":  {
+                                                      "file":  "com.unity.addressables-4.2.0.tgz",
+                                                      "sha1":  "11fac229378876dce41dd40da7cf5936b06a7fc7",
+                                                      "sha256":  "e93e07b48076f8149f95b87251d8042571bcf9e1d3d59574ea436ed65ac86de2"
+                                                  },
+                                 "scriptableBuildPipeline":  {
+                                                                 "file":  "com.unity.scriptablebuildpipeline-4.0.3.tgz",
+                                                                 "sha1":  "8387807a49fb90b069825b1b9433dc5097759ea3",
+                                                                 "sha256":  "980e0bad70f14b89d0f213b89ba0facb72bcee658c01017ce0be28ad431bfb85"
+                                                             }
+                             },
+    "cacheHashVerification":  {
+                                  "addressables":  {
+                                                       "packageCacheDir":  "com.unity.addressables@11fac2293788",
+                                                       "cacheSuffix":  "11fac2293788",
+                                                       "bundledTgzSha1":  "11fac229378876dce41dd40da7cf5936b06a7fc7",
+                                                       "cacheSuffixMatchesBundledTgzSha1Prefix":  true
+                                                   },
+                                  "scriptableBuildPipeline":  {
+                                                                  "packageCacheDir":  "com.unity.scriptablebuildpipeline@8387807a49fb",
+                                                                  "cacheSuffix":  "8387807a49fb",
+                                                                  "bundledTgzSha1":  "8387807a49fb90b069825b1b9433dc5097759ea3",
+                                                                  "cacheSuffixMatchesBundledTgzSha1Prefix":  true
+                                                              }
+                              },
+    "buildLogPackageExcerpt":  [
+                                   "[Package Manager] Done resolving packages in 9.57 seconds",
+                                   "[Package Manager] Lock file was created",
+                                   "[Package Manager] Registered 46 packages:",
+                                   "Packages from [https://packages.unity.com]:",
+                                   "com.unity.addressables@4.2.0 (location: \u003cproject\u003e\\Library\\PackageCache\\com.unity.addressables@11fac2293788)",
+                                   "com.unity.scriptablebuildpipeline@4.0.3 (location: \u003cproject\u003e\\Library\\PackageCache\\com.unity.scriptablebuildpipeline@8387807a49fb)"
+                               ],
+    "globalCachePackagesExistsAfterBuild":  false,
+    "globalCacheAddressablesEntriesAfterBuild":  [
+
+                                                 ]
+}

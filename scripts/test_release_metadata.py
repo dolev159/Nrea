@@ -1,0 +1,582 @@
+"""Offline tests for the nrea-release-metadata-v1 signed metadata primitive."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_metadata as rm
+
+
+SCRIPT = Path(__file__).with_name('release_metadata.py').resolve()
+SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'schemas' / 'release-metadata.schema.json'
+ISSUED = '2026-12-01T00:00:00Z'
+EXPIRES = '2027-01-01T00:00:00Z'
+NOW = '2026-12-15T00:00:00Z'
+ASSET_BYTES = {
+    'alpha.bin': b'AAAA',
+    'beta.bin': b'BBBB',
+    'gamma.sha256': b'CCCCCC',
+}
+
+
+def run_cli(*args, timeout=30):
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *map(str, args)],
+        capture_output=True, text=True, encoding='utf-8', timeout=timeout,
+    )
+
+
+def write_key_files(directory, name='key'):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    private = Ed25519PrivateKey.generate()
+    public = private.public_key()
+    key_id = rm.key_id_for(public)
+    private_raw = private.private_bytes(
+        serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
+    )
+    public_raw = public.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    paths = {
+        'private_pem': directory / f'{name}-private.pem',
+        'public_pem': directory / f'{name}-public.pem',
+        'private_json': directory / f'{name}-private.json',
+        'public_json': directory / f'{name}-public.json',
+    }
+    paths['private_pem'].write_bytes(private.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    ))
+    paths['public_pem'].write_bytes(public.public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    ))
+    paths['private_json'].write_text(json.dumps({
+        'schema': rm.PRIVATE_KEY_SCHEMA,
+        'algorithm': 'ed25519',
+        'key_id': key_id,
+        'private_key': private_raw.hex(),
+        'public_key': public_raw.hex(),
+    }, sort_keys=True), encoding='utf-8')
+    paths['public_json'].write_text(json.dumps({
+        'schema': rm.PUBLIC_KEY_SCHEMA,
+        'algorithm': 'ed25519',
+        'key_id': key_id,
+        'public_key': public_raw.hex(),
+    }, sort_keys=True), encoding='utf-8')
+    return key_id, paths
+
+
+class ReleaseMetadataTests(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        self.assets = self.root / 'assets'
+        self.assets.mkdir()
+        for name, data in ASSET_BYTES.items():
+            (self.assets / name).write_bytes(data)
+        self.key_id, self.keys = write_key_files(self.root / 'keys')
+        self.metadata_path = self.root / 'metadata.json'
+
+    def sign(self, *, tag='v0.9.0', issued=ISSUED, expires=EXPIRES, key=None, out=None,
+             assets=None, extra=(), expected=0):
+        out = Path(out) if out is not None else self.metadata_path
+        command = ['sign', '--assets-dir', assets or self.assets, '--tag', tag,
+                   '--key', key or self.keys['private_pem'], '--out', out]
+        if issued is not None:
+            command += ['--issued-utc', issued]
+        if expires is not None:
+            command += ['--expires-utc', expires]
+        command += list(extra)
+        result = run_cli(*command)
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        return out, result
+
+    def verify(self, *, metadata=None, assets=None, key=None, now=NOW, min_tag=None,
+               as_json=False, extra=()):
+        command = ['verify', '--metadata', metadata or self.metadata_path,
+                   '--assets-dir', assets or self.assets,
+                   '--public-key', key or self.keys['public_pem']]
+        if now is not None:
+            command += ['--now', now]
+        if min_tag is not None:
+            command += ['--min-tag', min_tag]
+        if as_json:
+            command += ['--json']
+        command += list(extra)
+        return run_cli(*command)
+
+    def signed_metadata(self, **kwargs):
+        out, _ = self.sign(**kwargs)
+        return out, json.loads(out.read_text(encoding='utf-8'))
+
+    def write_tampered(self, data, name='tampered.json'):
+        path = self.root / name
+        path.write_text(json.dumps(data, sort_keys=True, indent=2), encoding='utf-8')
+        return path
+
+    def assert_verify_fails(self, *, contains=None, **kwargs):
+        result = self.verify(**kwargs)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        output = result.stdout + result.stderr
+        if contains is not None:
+            self.assertIn(contains, output)
+        return output
+
+    def test_canonical_determinism_and_sign_verify_roundtrip(self):
+        first_path, first_result = self.sign(out=self.root / 'first.json')
+        second_path, _ = self.sign(out=self.root / 'second.json')
+        first_bytes = first_path.read_bytes()
+        self.assertEqual(first_bytes, second_path.read_bytes())
+        metadata = json.loads(first_bytes)
+        self.assertIn('Signed release metadata for v0.9.0', first_result.stdout)
+        self.assertEqual(metadata['schema'], 'nrea-release-metadata-v1')
+        self.assertEqual(metadata['repo'], 'dolev159/Nrea')
+        self.assertEqual(metadata['tag'], 'v0.9.0')
+        self.assertEqual(metadata['version'], '0.9.0')
+        self.assertEqual(metadata['key_id'], self.key_id)
+        self.assertEqual(metadata['issued_utc'], ISSUED)
+        self.assertEqual(metadata['expires_utc'], EXPIRES)
+        self.assertEqual([item['name'] for item in metadata['assets']], sorted(ASSET_BYTES))
+        for item in metadata['assets']:
+            data = ASSET_BYTES[item['name']]
+            self.assertEqual(item['size'], len(data))
+            self.assertEqual(item['sha256'], hashlib.sha256(data).hexdigest())
+
+        expected_payload = {
+            'schema': 'nrea-release-metadata-v1',
+            'repo': 'dolev159/Nrea',
+            'tag': 'v0.9.0',
+            'version': '0.9.0',
+            'key_id': self.key_id,
+            'issued_utc': ISSUED,
+            'expires_utc': EXPIRES,
+            'assets': metadata['assets'],
+        }
+        expected_canonical = (
+            b'nrea-release-metadata-v1\n'
+            + json.dumps(expected_payload, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('ascii')
+        )
+        self.assertEqual(rm.canonical_bytes(metadata), expected_canonical)
+        reordered = {key: metadata[key] for key in reversed(list(metadata))}
+        self.assertEqual(rm.canonical_bytes(reordered), expected_canonical)
+
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+        public = load_pem_public_key(self.keys['public_pem'].read_bytes())
+        public.verify(bytes.fromhex(metadata['signature']), expected_canonical)
+
+        result = self.verify(metadata=first_path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Verified v0.9.0 release metadata', result.stdout)
+        result = self.verify(metadata=first_path, as_json=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIs(report['valid'], True)
+        self.assertEqual(report['tag'], 'v0.9.0')
+        self.assertEqual(report['key_id'], self.key_id)
+        self.assertEqual(report['assets'], metadata['assets'])
+        self.assertEqual(report['checked_utc'], NOW)
+
+        json_out, _ = self.sign(key=self.keys['private_json'], out=self.root / 'json-key.json')
+        self.assertEqual(json_out.read_bytes(), first_bytes)
+        result = self.verify(metadata=json_out, key=self.keys['public_json'])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_tag_version_and_min_tag_floor(self):
+        self.signed_metadata(tag='v1.2.3')
+        metadata = json.loads(self.metadata_path.read_text(encoding='utf-8'))
+        self.assertEqual((metadata['tag'], metadata['version']), ('v1.2.3', '1.2.3'))
+        for floor in ['v1.2.3', 'v1.2.2', 'v0.99.99']:
+            result = self.verify(min_tag=floor)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for floor in ['v1.2.4', 'v1.3.0', 'v2.0.0']:
+            self.assert_verify_fails(min_tag=floor, contains='below trusted minimum')
+        for floor in ['v1.2', '1.2.3', 'v01.2.3', 'v1.2.3-rc', 'v1.2.3+build', 'v1.2.3 ']:
+            self.assert_verify_fails(min_tag=floor, contains='invalid minimum tag')
+        for tag in ['v0.9.0-rc', 'v0.9', 'v00.9.0', 'v0.9.0+build', '0.9.0', 'v1.0.0-rc.1']:
+            _, result = self.sign(tag=tag, out=self.root / f'bad-{len(tag)}.json', expected=1)
+            self.assertIn('invalid release tag', result.stderr)
+
+    def test_tampered_assets_and_metadata_fields_fail_closed(self):
+        self.signed_metadata()
+        original = json.loads(self.metadata_path.read_text(encoding='utf-8'))
+        alpha = self.assets / 'alpha.bin'
+        original_alpha = alpha.read_bytes()
+
+        alpha.write_bytes(b'ZZZZ')
+        self.assert_verify_fails(contains='sha256 mismatch')
+        alpha.write_bytes(original_alpha)
+
+        beta = self.assets / 'beta.bin'
+        original_beta = beta.read_bytes()
+        beta.write_bytes(original_beta + b'!')
+        self.assert_verify_fails(contains='size mismatch')
+        beta.write_bytes(original_beta)
+
+        # Same-size platform swap is detected by hash.
+        alpha.write_bytes(original_beta)
+        beta.write_bytes(original_alpha)
+        self.assert_verify_fails(contains='sha256 mismatch')
+        alpha.write_bytes(original_alpha)
+        beta.write_bytes(original_beta)
+
+        missing = self.assets / 'gamma.sha256'
+        original_gamma = missing.read_bytes()
+        missing.unlink()
+        self.assert_verify_fails(contains='missing asset: gamma.sha256')
+        missing.write_bytes(original_gamma)
+
+        extra = self.assets / 'extra.txt'
+        extra.write_bytes(b'extra')
+        self.assert_verify_fails(contains='extra asset: extra.txt')
+        extra.unlink()
+
+        def tampered(change):
+            data = json.loads(json.dumps(original))
+            change(data)
+            return self.write_tampered(data)
+
+        cases = [
+            ('sha256', lambda d: d['assets'][0].__setitem__('sha256', '0' * 64), 'signature mismatch'),
+            ('size', lambda d: d['assets'][0].__setitem__('size', d['assets'][0]['size'] + 1), 'signature mismatch'),
+            ('tag', lambda d: d.__setitem__('tag', 'v0.9.1'), 'version does not match tag'),
+            ('version', lambda d: d.__setitem__('version', '0.9.1'), 'version does not match tag'),
+            ('relabel', lambda d: d.update(tag='v0.9.1', version='0.9.1'), 'signature mismatch'),
+            ('repo', lambda d: d.__setitem__('repo', 'other/repo'), 'unexpected repository'),
+            ('schema', lambda d: d.__setitem__('schema', 'nrea-release-metadata-v2'), 'unsupported metadata schema'),
+            ('signature', lambda d: d.__setitem__('signature', ('0' if d['signature'][0] != '0' else '1') + d['signature'][1:]), 'signature mismatch'),
+        ]
+        for label, change, message in cases:
+            with self.subTest(case=label):
+                path = tampered(change)
+                self.assert_verify_fails(metadata=path, contains=message)
+
+    def test_wrong_key_and_key_id_mismatch(self):
+        self.signed_metadata()
+        other_key_id, other_keys = write_key_files(self.root / 'other-keys', name='other')
+        self.assertNotEqual(other_key_id, self.key_id)
+        self.assert_verify_fails(key=other_keys['public_pem'], contains='key_id does not match')
+        self.assert_verify_fails(key=other_keys['public_json'], contains='key_id does not match')
+
+        data = json.loads(self.metadata_path.read_text(encoding='utf-8'))
+        data['key_id'] = other_key_id
+        path = self.write_tampered(data, 'wrong-key-id.json')
+        self.assert_verify_fails(metadata=path, key=other_keys['public_pem'], contains='signature mismatch')
+
+        data['key_id'] = 'not-hex'
+        path = self.write_tampered(data, 'bad-key-id.json')
+        self.assert_verify_fails(metadata=path, contains='invalid key_id')
+
+        # Key JSON metadata is validated too.
+        public_json = json.loads(self.keys['public_json'].read_text(encoding='utf-8'))
+        public_json['key_id'] = '0' * 16
+        bad_public = self.write_tampered(public_json, 'bad-public-key.json')
+        self.assert_verify_fails(key=bad_public, contains='public key key_id mismatch')
+
+        public_json = json.loads(self.keys['public_json'].read_text(encoding='utf-8'))
+        public_json['public_key'] = '0' * 64
+        bad_public = self.write_tampered(public_json, 'bad-public-bytes.json')
+        self.assert_verify_fails(key=bad_public)
+
+        private_json = json.loads(self.keys['private_json'].read_text(encoding='utf-8'))
+        private_json['key_id'] = '0' * 16
+        bad_private = self.write_tampered(private_json, 'bad-private-key.json')
+        self.sign(key=bad_private, out=self.root / 'bad-sign.json', expected=1)
+
+        private_json = json.loads(self.keys['private_json'].read_text(encoding='utf-8'))
+        private_json['public_key'] = '0' * 64
+        bad_private = self.write_tampered(private_json, 'bad-private-public.json')
+        self.sign(key=bad_private, out=self.root / 'bad-sign-2.json', expected=1)
+
+        # A private PEM is not a public key.
+        self.assert_verify_fails(key=self.keys['private_pem'])
+
+    def test_expiry_future_issued_and_clock_window(self):
+        self.signed_metadata(issued='2026-12-01T00:00:00Z', expires='2026-12-10T00:00:00Z')
+        self.assertEqual(self.verify(now='2026-11-30T23:59:59Z').returncode, 1)
+        self.assert_verify_fails(now='2026-11-30T23:59:59Z', contains='not yet valid')
+        self.assertEqual(self.verify(now='2026-12-01T00:00:00Z').returncode, 0)
+        self.assertEqual(self.verify(now='2026-12-09T23:59:59Z').returncode, 0)
+        self.assert_verify_fails(now='2026-12-10T00:00:00Z', contains='expired')
+        self.assert_verify_fails(now='2026-12-11T00:00:00Z', contains='expired')
+
+        for expires in ['2026-12-01T00:00:00Z', '2026-11-30T23:59:59Z']:
+            _, result = self.sign(expires=expires, out=self.root / f'bad-exp-{len(expires)}.json', expected=1)
+            self.assertIn('expires_utc must be later', result.stderr)
+
+        no_expiry = self.root / 'no-expiry.json'
+        self.sign(expires=None, out=no_expiry)
+        metadata = json.loads(no_expiry.read_text(encoding='utf-8'))
+        self.assertNotIn('expires_utc', metadata)
+        self.assertEqual(self.verify(metadata=no_expiry, now='2099-01-01T00:00:00Z').returncode, 0)
+
+        default_path = self.root / 'default-issued.json'
+        self.sign(issued=None, out=default_path)
+        default = json.loads(default_path.read_text(encoding='utf-8'))
+        self.assertRegex(default['issued_utc'], r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+        self.assertEqual(self.verify(metadata=default_path, now=default['issued_utc']).returncode, 0)
+
+        for bad_time in ['2026-12-01 00:00:00Z', '2026-13-01T00:00:00Z', '2026-02-30T00:00:00Z',
+                         '2026-12-01T00:00:00+00:00', '2026-12-01T00:00:00z', '2026-12-01T00:00:00']:
+            with self.subTest(bad_time=bad_time):
+                self.sign(issued=bad_time, out=self.root / 'bad-issued.json', expected=1)
+                self.assert_verify_fails(now=bad_time, contains='invalid now')
+
+        data = json.loads(self.metadata_path.read_text(encoding='utf-8'))
+        data['issued_utc'] = 'not-a-time'
+        path = self.write_tampered(data, 'bad-issued-meta.json')
+        self.assert_verify_fails(metadata=path, contains='invalid issued_utc')
+
+    def test_malformed_duplicate_bom_and_oversized_json(self):
+        self.signed_metadata()
+        raw = self.metadata_path.read_bytes()
+        metadata = json.loads(raw)
+        bad_payloads = {
+            'duplicate-top': raw.replace(b'{', b'{"schema":"nrea-release-metadata-v1",', 1),
+            'duplicate-nested': raw.replace(b'"size":', b'"size":1,"size":', 1),
+            'bom-utf8': b'\xef\xbb\xbf' + raw,
+            'bom-utf16': b'\xff\xfe' + raw,
+            'trailing-object': raw + b'{}',
+            'trailing-text': raw + b'\nnot json',
+            'invalid-utf8': b'{"schema":"\xff"}',
+            'non-finite': b'{"schema":NaN}',
+            'top-level-array': b'[]',
+            'empty': b'',
+            'truncated': raw[:-10],
+        }
+        for label, payload in bad_payloads.items():
+            with self.subTest(case=label):
+                path = self.root / f'malformed-{label}.json'
+                path.write_bytes(payload)
+                output = self.assert_verify_fails(metadata=path)
+                if label.startswith('duplicate'):
+                    self.assertIn('duplicate', output)
+                if label.startswith('bom'):
+                    self.assertIn('BOM', output)
+
+        oversized = self.root / 'oversized.json'
+        oversized.write_bytes(b' ' * (rm.MAX_METADATA + 1))
+        self.assert_verify_fails(metadata=oversized, contains='exceeds size limit')
+
+        def mutated(change):
+            data = json.loads(json.dumps(metadata))
+            change(data)
+            return data
+
+        structure_cases = [
+            ('unknown-field', lambda d: d.__setitem__('extra', True), 'unexpected metadata field'),
+            ('missing-field', lambda d: d.pop('key_id'), 'missing metadata field'),
+            ('duplicate-assets', lambda d: d['assets'].insert(1, dict(d['assets'][0])), 'sorted by name'),
+            ('unsorted-assets', lambda d: d['assets'].reverse(), 'sorted by name'),
+            ('empty-assets', lambda d: d.__setitem__('assets', []), 'assets must be a list'),
+            ('too-many-assets', lambda d: d.__setitem__('assets', [dict(d['assets'][0])] * (rm.MAX_ASSETS + 1)), 'assets must be a list'),
+            ('asset-extra-field', lambda d: d['assets'][0].__setitem__('mode', 'x'), 'exactly name, size and sha256'),
+            ('size-bool', lambda d: d['assets'][0].__setitem__('size', True), 'invalid asset size'),
+            ('size-float', lambda d: d['assets'][0].__setitem__('size', 4.0), 'invalid asset size'),
+            ('size-zero', lambda d: d['assets'][0].__setitem__('size', 0), 'invalid asset size'),
+            ('size-negative', lambda d: d['assets'][0].__setitem__('size', -1), 'invalid asset size'),
+            ('size-too-large', lambda d: d['assets'][0].__setitem__('size', rm.MAX_ASSET + 1), 'invalid asset size'),
+            ('sha-uppercase', lambda d: d['assets'][0].__setitem__('sha256', d['assets'][0]['sha256'].upper()), 'invalid asset sha256'),
+            ('sha-short', lambda d: d['assets'][0].__setitem__('sha256', '0' * 63), 'invalid asset sha256'),
+            ('signature-uppercase', lambda d: d.__setitem__('signature', d['signature'].upper()), 'invalid Ed25519 signature encoding'),
+            ('signature-short', lambda d: d.__setitem__('signature', d['signature'][:-2]), 'invalid Ed25519 signature encoding'),
+            ('signature-bad-hex', lambda d: d.__setitem__('signature', 'g' * 128), 'invalid Ed25519 signature encoding'),
+            ('assets-not-list', lambda d: d.__setitem__('assets', 'x'), 'assets must be a list'),
+        ]
+        for label, change, message in structure_cases:
+            with self.subTest(case=label):
+                data = mutated(change)
+                if label == 'signature-uppercase':
+                    message = 'invalid Ed25519 signature encoding'
+                path = self.write_tampered(data, f'structure-{label}.json')
+                self.assert_verify_fails(metadata=path, contains=message)
+
+        # JSON mode reports failures as a machine-readable object.
+        result = self.verify(metadata=self.root / 'malformed-bom-utf8.json', as_json=True)
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertIs(report['valid'], False)
+        self.assertIn('BOM', report['error'])
+
+    def test_asset_name_hygiene_and_directory_entries(self):
+        for name in ['a', 'nrea-linux-x86_64', 'nrea-windows-x86_64.exe.sha256', 'A_b-c.1', 'x' * 255]:
+            self.assertEqual(rm.validate_asset_name(name), name)
+        for name in ['', '.', '..', '../escape', '/abs', 'a/b', 'a\\b', 'C:evil', '.hidden',
+                     'CON', 'con.txt', 'PRN', 'AUX.log', 'NUL', 'COM1', 'com9.sha256', 'LPT1',
+                     'trailing.', 'trailing ', 'space name', 'bad\x00name', 'bad\nname', 'x' * 256, 'ümlaut']:
+            with self.subTest(name=name):
+                with self.assertRaises(ValueError):
+                    rm.validate_asset_name(name)
+
+        subdirectory = self.assets / 'nested'
+        subdirectory.mkdir()
+        _, result = self.sign(out=self.root / 'with-dir.json', expected=1)
+        self.assertIn('unsafe asset entry', result.stderr)
+        subdirectory.rmdir()
+
+        empty_file = self.assets / 'empty.bin'
+        empty_file.write_bytes(b'')
+        _, result = self.sign(out=self.root / 'with-empty.json', expected=1)
+        self.assertIn('invalid asset size', result.stderr)
+        empty_file.unlink()
+
+        empty_dir = self.root / 'empty-assets'
+        empty_dir.mkdir()
+        _, result = self.sign(assets=empty_dir, out=self.root / 'empty.json', expected=1)
+        self.assertIn('contains no assets', result.stderr)
+
+        file_not_dir = self.root / 'not-a-dir'
+        file_not_dir.write_bytes(b'x')
+        _, result = self.sign(assets=file_not_dir, out=self.root / 'not-dir.json', expected=1)
+        self.assertIn('expected a real assets directory', result.stderr)
+
+        try:
+            link = self.assets / 'link.bin'
+            os.symlink(self.assets / 'alpha.bin', link)
+        except (OSError, NotImplementedError):
+            pass
+        else:
+            try:
+                _, result = self.sign(out=self.root / 'with-link.json', expected=1)
+                self.assertIn('unsafe asset entry', result.stderr)
+            finally:
+                link.unlink()
+
+        # The generated document contains no local absolute path.
+        out, _ = self.sign(out=self.root / 'clean.json')
+        text = out.read_text(encoding='utf-8')
+        self.assertNotIn(str(self.root), text)
+        self.assertNotIn(str(self.root).replace('\\', '\\\\'), text)
+
+    def test_cli_exit_codes_output_hygiene_and_keygen(self):
+        self.signed_metadata()
+        self.assertEqual(self.verify().returncode, 0)
+
+        missing_arg = run_cli('verify', '--metadata', self.metadata_path)
+        self.assertEqual(missing_arg.returncode, 2)
+        missing_out = run_cli('sign', '--assets-dir', self.assets, '--tag', 'v0.9.0',
+                              '--key', self.keys['private_pem'])
+        self.assertEqual(missing_out.returncode, 2)
+        unknown = run_cli('unknown-command')
+        self.assertEqual(unknown.returncode, 2)
+
+        existing = self.root / 'existing.json'
+        existing.write_bytes(b'keep me')
+        _, result = self.sign(out=existing, expected=1)
+        self.assertIn('refusing to overwrite', result.stderr)
+        self.assertEqual(existing.read_bytes(), b'keep me')
+
+        inside = self.assets / 'metadata.json'
+        _, result = self.sign(out=inside, expected=1)
+        self.assertIn('outside the assets directory', result.stderr)
+        self.assertFalse(inside.exists())
+
+        key_inside = self.assets / 'private-copy.pem'
+        key_inside.write_bytes(self.keys['private_pem'].read_bytes())
+        _, result = self.sign(key=key_inside, out=self.root / 'key-inside.json', expected=1)
+        self.assertIn('private key must be outside', result.stderr)
+        key_inside.unlink()
+
+        oversized_key = self.root / 'oversized-key.pem'
+        oversized_key.write_bytes(b'x' * (rm.MAX_KEY_FILE + 1))
+        _, result = self.sign(key=oversized_key, out=self.root / 'oversized-key.json', expected=1)
+        self.assertIn('key file exceeds size limit', result.stderr)
+        self.assert_verify_fails(key=oversized_key, contains='key file exceeds size limit')
+
+        self.assert_verify_fails(metadata=self.root / 'missing.json')
+        self.assert_verify_fails(key=self.root / 'missing-key.pem')
+
+        # Keygen writes a fresh synthetic key pair and refuses to clobber.
+        key_dir = self.root / 'generated-keys'
+        result = run_cli('keygen', '--out-dir', key_dir)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        summary = json.loads(result.stdout)
+        self.assertRegex(summary['key_id'], r'^[0-9a-f]{16}$')
+        self.assertEqual(summary['files'], ['private.json', 'private.pem', 'public.json', 'public.pem'])
+        for name in summary['files']:
+            self.assertTrue((key_dir / name).is_file())
+        self.assertEqual(rm.load_public_key(key_dir / 'public.pem')[1], summary['key_id'])
+        self.assertEqual(rm.load_public_key(key_dir / 'public.json')[1], summary['key_id'])
+        generated = self.root / 'generated-metadata.json'
+        self.sign(key=key_dir / 'private.pem', out=generated, expected=0)
+        self.assertEqual(self.verify(metadata=generated, key=key_dir / 'public.pem').returncode, 0)
+
+        result = run_cli('keygen', '--out-dir', key_dir)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('output directory must be empty', result.stderr)
+        file_target = self.root / 'not-a-key-dir'
+        file_target.write_bytes(b'x')
+        result = run_cli('keygen', '--out-dir', file_target)
+        self.assertEqual(result.returncode, 1)
+
+        # Verification hashes assets but never executes them.
+        marker = self.root / 'executed-marker'
+        script_asset = self.assets / 'run.sh'
+        script_asset.write_text(f'#!/bin/sh\ntouch "{marker}"\n', encoding='utf-8')
+        try:
+            execution_metadata = self.root / 'execution.json'
+            self.sign(out=execution_metadata)
+            result = self.verify(metadata=execution_metadata)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertFalse(marker.exists())
+        finally:
+            script_asset.unlink()
+
+    @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema package required')
+    def test_schema_validation(self):
+        import jsonschema
+
+        schema = json.loads(SCHEMA_PATH.read_text(encoding='utf-8'))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
+        self.assertEqual(schema['properties']['assets']['maxItems'], rm.MAX_ASSETS)
+        self.assertEqual(schema['properties']['assets']['items']['properties']['size']['maximum'], rm.MAX_ASSET)
+
+        with_expiry = self.root / 'schema-with-expiry.json'
+        self.sign(out=with_expiry)
+        metadata = json.loads(with_expiry.read_text(encoding='utf-8'))
+        self.assertTrue(validator.is_valid(metadata))
+
+        without_expiry = self.root / 'schema-without-expiry.json'
+        self.sign(expires=None, out=without_expiry)
+        self.assertTrue(validator.is_valid(json.loads(without_expiry.read_text(encoding='utf-8'))))
+
+        def bad(change):
+            data = json.loads(json.dumps(metadata))
+            change(data)
+            return data
+
+        negative = [
+            ('extra-field', lambda d: d.__setitem__('extra', True)),
+            ('wrong-repo', lambda d: d.__setitem__('repo', 'other/repo')),
+            ('bad-tag', lambda d: d.__setitem__('tag', 'v0.09.0')),
+            ('bad-version', lambda d: d.__setitem__('version', '0.9')),
+            ('short-key-id', lambda d: d.__setitem__('key_id', '0' * 15)),
+            ('bad-issued', lambda d: d.__setitem__('issued_utc', '2026-12-01 00:00:00Z')),
+            ('bad-expires', lambda d: d.__setitem__('expires_utc', 'soon')),
+            ('uppercase-sha', lambda d: d['assets'][0].__setitem__('sha256', 'A' * 64)),
+            ('zero-size', lambda d: d['assets'][0].__setitem__('size', 0)),
+            ('huge-size', lambda d: d['assets'][0].__setitem__('size', rm.MAX_ASSET + 1)),
+            ('reserved-name', lambda d: d['assets'][0].__setitem__('name', 'CON')),
+            ('path-name', lambda d: d['assets'][0].__setitem__('name', '../escape')),
+            ('trailing-dot', lambda d: d['assets'][0].__setitem__('name', 'name.')),
+            ('asset-extra', lambda d: d['assets'][0].__setitem__('mode', 'x')),
+            ('bad-signature', lambda d: d.__setitem__('signature', 'A' * 128)),
+            ('short-signature', lambda d: d.__setitem__('signature', '0' * 127)),
+            ('missing-key-id', lambda d: d.pop('key_id')),
+            ('empty-assets', lambda d: d.__setitem__('assets', [])),
+        ]
+        for label, change in negative:
+            with self.subTest(case=label):
+                self.assertFalse(validator.is_valid(bad(change)), label)
+
+
+if __name__ == '__main__':
+    unittest.main()

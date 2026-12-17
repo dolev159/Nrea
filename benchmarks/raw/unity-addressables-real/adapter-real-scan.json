@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-unity-addressables-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-17T17:43:16Z",
+  "experimental": true,
+  "validation_scope": "experimental; validated against synthetic fixtures and a real Unity 6000.7.0f1 Addressables 4.2.0 JSON-catalog build (including runtime ResourceManagerRuntimeData settings); binary catalogs, AssetBundle contents and other Addressables versions not validated",
+  "root_label": "aa",
+  "target_kind": "release-directory",
+  "limits": {
+    "maxAddressablesFiles": 16,
+    "maxSearchDepth": 8,
+    "maxEntriesVisited": 5000,
+    "maxFiles": 500,
+    "maxFileBytes": 4194304,
+    "maxTotalBytes": 8388608,
+    "maxTextBytes": 524288,
+    "maxTotalTextBytes": 2097152,
+    "maxJsonBytes": 2097152,
+    "maxJsonDepth": 64,
+    "maxJsonNodes": 100000,
+    "maxJsonStringLength": 262144,
+    "maxSamples": 32,
+    "maxDisplayLength": 200
+  },
+  "entries_visited": 10,
+  "scan_complete": true,
+  "scan_truncated_reasons": [],
+  "files_found": 7,
+  "files_scanned": 7,
+  "files_truncated": false,
+  "non_text_files_observed": 3,
+  "artifacts_found": 4,
+  "artifacts_scanned": 4,
+  "artifacts_truncated": false,
+  "artifacts": [
+    {
+      "path": "Windows/AddressablesLink/link.xml",
+      "kind": "link_xml",
+      "bytes": 2023,
+      "sha256": "90e4cf7b353080ddc3aaa8a5e451c55908e6fdd9bd3a77d1af220e02a25edb19",
+      "complete": true,
+      "limited_reasons": [],
+      "error": null,
+      "json": null,
+      "hash": null,
+      "xml": {
+        "root": "linker",
+        "doctype_present": false,
+        "entity_declaration_present": false,
+        "preserve_assembly_count": 4,
+        "preserve_type_count": 18
+      }
+    },
+    {
+      "path": "Windows/catalog.hash",
+      "kind": "catalog_hash",
+      "bytes": 32,
+      "sha256": "ba1d7340c45bce766f1cca416617dc901712096501330fe095814a477b4852a5",
+      "complete": true,
+      "limited_reasons": [],
+      "error": null,
+      "json": null,
+      "hash": {
+        "hash_like": true,
+        "value_preview": "f01359e8a0fabe81ea14b76556a34a17",
+        "chars": 32
+      },
+      "xml": null
+    },
+    {
+      "path": "Windows/catalog.json",
+      "kind": "catalog",
+      "bytes": 6735,
+      "sha256": "55e6de1f65ad3caa2e11ea45842fd1c34022cf42dd7ccc402f3a08377d1d9995",
+      "complete": true,
+      "limited_reasons": [],
+      "error": null,
+      "json": {
+        "root_type": "object",
+        "strings_inspected": 40,
+        "objects_inspected": 15,
+        "arrays_inspected": 5,
+        "max_depth": 4
+      },
+      "hash": null,
+      "xml": null
+    },
+    {
+      "path": "Windows/settings.json",
+      "kind": "settings",
+      "bytes": 1581,
+      "sha256": "b3363cfb3b5ae9c182d138a9d078a00f72b4a4205dff60e8e22e2dc6ff0688e8",
+      "complete": true,
+      "limited_reasons": [],
+      "error": null,
+      "json": {
+        "root_type": "object",
+        "strings_inspected": 10,
+        "objects_inspected": 4,
+        "arrays_inspected": 5,
+        "max_depth": 4,
+        "settings_schema": "runtime",
+        "addressables_version": "4.2.0",
+        "build_target": "StandaloneWindows64",
+        "catalog_location_count": 1
+      },
+      "hash": null,
+      "xml": null
+    }
+  ],
+  "local_paths": [],
+  "local_paths_total": 0,
+  "remote_urls": [],
+  "remote_urls_total": 0,
+  "load_path_config": [
+    {
+      "source": "Windows/settings.json",
+      "location": "$.m_CatalogLocations[0].m_InternalId",
+      "key": "CatalogLocation.InternalId",
+      "remote": false,
+      "is_url": false,
+      "value": "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/catalog.json"
+    }
+  ],
+  "load_path_config_total": 1,
+  "secret_like": [],
+  "secret_like_total": 0,
+  "findings": [
+    {
+      "id": "NREA-ADDR-001:Windows/AddressablesLink/link.xml",
+      "rule_id": "NREA-ADDR-001",
+      "title": "Unity Addressables link.xml inspected (experimental)",
+      "severity": "info",
+      "category": "addressables-summary",
+      "path": "Windows/AddressablesLink/link.xml",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "link.xml inspected (2023 bytes, SHA-256 90e4cf7b353080ddc3aaa8a5e451c55908e6fdd9bd3a77d1af220e02a25edb19); linker root present, 4 assembly element(s), 18 type element(s), doctype_present=false, entity_declaration_present=false. XML is not executed and entities are not expanded.",
+      "remediation": "Informational only: link.xml is a Unity linker preservation file; review it as release metadata and do not rely on it for secrecy."
+    },
+    {
+      "id": "NREA-ADDR-001:Windows/catalog.hash",
+      "rule_id": "NREA-ADDR-001",
+      "title": "Unity Addressables catalog.hash inspected (experimental)",
+      "severity": "info",
+      "category": "addressables-summary",
+      "path": "Windows/catalog.hash",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "catalog.hash inspected (32 bytes, SHA-256 ba1d7340c45bce766f1cca416617dc901712096501330fe095814a477b4852a5); contains 32 hexadecimal character(s) and looks hash-like. No hash comparison against a real Addressables build is performed by this experimental adapter.",
+      "remediation": "Informational only: keep catalog.hash aligned with the shipped catalog and verify it in your release pipeline."
+    },
+    {
+      "id": "NREA-ADDR-001:Windows/catalog.json",
+      "rule_id": "NREA-ADDR-001",
+      "title": "Unity Addressables artifact parsed (experimental)",
+      "severity": "info",
+      "category": "addressables-summary",
+      "path": "Windows/catalog.json",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "Strict JSON accepted for catalog artifact (6735 bytes, SHA-256 55e6de1f65ad3caa2e11ea45842fd1c34022cf42dd7ccc402f3a08377d1d9995); root object; inspected 40 string value(s), 15 object(s) and 5 array(s) (max depth 4). Experimental check; see validation_scope for measured coverage (binary catalogs and AssetBundle contents are not audited).",
+      "remediation": "Informational only: use the reported local paths, remote configuration, shipped files and redacted markers to review release hygiene. Do not treat this experimental adapter as proof of a real Addressables build layout."
+    },
+    {
+      "id": "NREA-ADDR-001:Windows/settings.json",
+      "rule_id": "NREA-ADDR-001",
+      "title": "Unity Addressables artifact parsed (experimental)",
+      "severity": "info",
+      "category": "addressables-summary",
+      "path": "Windows/settings.json",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "Strict JSON accepted for settings artifact (1581 bytes, SHA-256 b3363cfb3b5ae9c182d138a9d078a00f72b4a4205dff60e8e22e2dc6ff0688e8); root object; inspected 10 string value(s), 4 object(s) and 5 array(s) (max depth 4). Settings schema: runtime ResourceManagerRuntimeData (Addressables 4.2.0, target StandaloneWindows64, 1 catalog location(s)); catalog location SerializedData byte arrays are validated but not decoded. Experimental check; see validation_scope for measured coverage (binary catalogs and AssetBundle contents are not audited).",
+      "remediation": "Informational only: use the reported local paths, remote configuration, shipped files and redacted markers to review release hygiene. Do not treat this experimental adapter as proof of a real Addressables build layout."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 4,
+    "total": 4
+  },
+  "notes": [
+    "runtime settings schema validated (ResourceManagerRuntimeData, Addressables 4.2.0, target StandaloneWindows64, 1 catalog location(s)); catalog location SerializedData byte arrays are validated but not decoded",
+    "3 non-text file(s) were not opened; only path-policy checks were applied to them"
+  ]
+}

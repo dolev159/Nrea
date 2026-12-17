@@ -114,23 +114,62 @@ statement, not adjacent checksums. It checks the Linux ELF class, byte order, ma
 not loadability, ABI compatibility, program identity or behavior. A successful exit installs
 `nrea` with user-only permissions. To exercise the synthetic tests: `python3 scripts/test_install_signed.py`.
 
-**Preserve `.nrea-accepted`** alongside the binary. This record pins the highest accepted tag
-and the full statement hash. Reinstalling that exact release is allowed. Older or relabeled
-sets, changed bytes at the same version, corrupt records and untracked installations fail closed.
-Concurrent installers cannot hold the directory lock together. The record is replaced and synced
-**before** replacing the binary. An interruption can leave a newer floor with the old program;
-retry with the identical approved set or a newer one. These are separate atomic replacements,
-not a transaction. A writer who can restore or delete local state can also roll it back; retain
-an external minimum and trusted backups. No protection against a compromised signer, malicious
-local administrator, writable parent directories or frozen update feeds is claimed.
+**Preserve `.nrea-accepted`** alongside the binary. This record pins the highest accepted tag,
+the full statement hash, and (for records written by this version) the installed binary's
+SHA-256. Legacy two-field records (`<tag> <statement-sha256>`) are still accepted. Reinstalling
+that exact release is allowed. Older or relabeled sets, changed bytes at the same version, corrupt
+records and untracked installations fail closed. Concurrent installers cannot hold the directory
+lock together. The record is replaced and synced **before** replacing the binary. An interruption
+can leave a newer floor with the old program; retry with the identical approved set or a newer
+one. These are separate atomic replacements, not a transaction.
 
-CI runs the Linux installer tests and simulated desktop cases.
+**Previous binary backup and explicit rollback.** When a genuine previously accepted binary is
+replaced by a different accepted release, the installer writes one retained last-known-good copy
+to `.nrea-previous` in the same private directory before changing the accepted record or binary.
+The backup is a bounded regular file with restrictive permissions (0600 on POSIX; private
+Windows ACL checked when pywin32 is available), fsynced and atomically renamed. It contains a
+small `nrea-previous-v1` header with the previous tag, statement hash and binary SHA-256,
+followed by the binary bytes (maximum 128 MiB plus the header). Rotation keeps only one previous
+copy. Repairing a corrupted binary keeps an existing valid backup instead of backing up the
+corrupt bytes; a corrupt or unsafe existing backup fails closed. Symlinks, reparse points,
+multi-link files and oversized files are refused.
+
+To restore the retained previous binary explicitly:
+
+```bash
+python3 -I scripts/install_signed.py --rollback --install-dir "$HOME/nrea-signed"
+```
+
+Rollback is a local recovery action, not a new signed install. It requires a valid private
+directory and `.nrea-accepted`, verifies that `.nrea-previous` is a regular single-link
+non-reparse file, parses its bounded header, checks that the backup tag is not newer than the
+accepted floor, verifies the backup binary SHA-256 and platform executable header, then stages,
+fsyncs and atomically replaces the binary with user-only permissions. It **does not change
+`.nrea-accepted`**: the accepted floor stays at the highest accepted version, older signed sets
+remain rejected, and a later identical or newer approved set can be installed. It does not
+re-authenticate the publisher because no signature is retained with the backup; it restores
+only local bytes whose digest matches the locally recorded header. Missing, corrupt, truncated,
+tampered or unsafe backups, or a missing/corrupt record, fail closed without changing the binary
+or record. Repeated rollback is idempotent. The installer never executes the binary and has no
+automatic health check or automatic restore; an activation failure leaves the old binary in
+place with the advanced floor and the retained backup, and recovery is either explicit
+`--rollback` or retrying the identical/newer approved set.
+
+These controls do not protect against a compromised signer, a malicious local administrator, a
+writer who can restore or delete local state (including both the record and backup), writable
+parent directories, or frozen update feeds. A local backup digest is not a publisher signature.
+Retain an external minimum and trusted backups. CI runs the Linux installer tests and simulated
+desktop cases; see [release verification](release-verification.md#signed-installer-backup-and-rollback)
+for platform limits.
 
 ## Desktop signed install (development checkout)
 
 Windows x64 uses CPython 3.13 with `scripts/signed-desktop-requirements.txt`. The macOS hashes
 resolve on Apple Silicon, not the Intel host required by the installer. Do not bypass hash checks.
-See the [native checkout proposal](proposals/native-checkout.md) for wheel tests and execution limits.
+The same `.nrea-previous` backup and explicit `--rollback` recovery semantics apply to the
+simulated desktop paths; real Windows ACL behavior and Intel macOS runtime behavior are not
+measured in this checkout. See the [native checkout proposal](proposals/native-checkout.md) for
+wheel tests and execution limits.
 
 ## Linux and macOS
 

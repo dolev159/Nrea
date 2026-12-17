@@ -384,21 +384,25 @@ on temp copies insecure 10 findings (5 high, 3 medium, 2 low) vs hardened 1 low 
 Raw `benchmarks/raw/tauri-demo/`, docs `docs/tauri-auditing.md`. Honest: static/config heuristics
 only; no real Tauri CLI/runtime build tested; no updater-signature verification; no rewriting.
 
-### Unity IL2CPP metadata auditing (Experimental, MEASURED on synthetic fixtures + real build fail-closed)
+### Unity IL2CPP metadata auditing (Experimental, MEASURED on synthetic fixtures + real partial v108 build)
 
-`integrations/unity/scan-il2cpp.mjs` (Node stdlib bounded `global-metadata.dat` parser versions
-27/29/31; 21 adapter + 5 fixture tests) on `fixtures/unity-demo/il2cpp/` (13 synthetic files,
-2,669 bytes): clean fixture 3 info findings (`NREA-IL2CPP-001/002/003`, exit 0 at high); exposed
-fixture 5 findings (1 high `005`, 1 medium `006`, 3 info, exit 1); corrupt/unsupported-version
-temp files fail closed (`NREA-IL2CPP-004` high, 3/3). Real Unity `6000.6.11f1` IL2CPP Release
-build (`benchmarks/raw/unity-il2cpp-real/`, `scripts/unity-il2cpp-real-e2e.ps1`): real
-2,168,570-byte `global-metadata.dat` reports metadata version `108` (unsupported) -> fail-closed
-`NREA-IL2CPP-004` high with no real metadata counts/samples parsed; layout scan 244 entries
-found backup folder/PDB/159 generated sources -> `NREA-IL2CPP-005` high (2 high findings total,
-exit 1). Raw `benchmarks/raw/unity-demo-il2cpp-audit/` and `benchmarks/raw/unity-il2cpp-real/`,
-docs `docs/unity-il2cpp-auditing.md`. Honest: positive metadata parsing is synthetic-fixture-only;
-metadata magic verified `0xFAB11BAF`; no disassembly/decompilation/decryption or rewriting; IL2CPP
-metadata is readable by design.
+`integrations/unity/scan-il2cpp.mjs` (Node stdlib bounded `global-metadata.dat` parser; full
+versions 27/29/31, partial v108; 25 adapter + 5 fixture tests) on `fixtures/unity-demo/il2cpp/`
+(13 synthetic files, 2,669 bytes): clean fixture 3 info findings (`NREA-IL2CPP-001/002/003`, exit 0
+at high); exposed fixture 5 findings (1 high `005`, 1 medium `006`, 3 info, exit 1);
+corrupt/unsupported-version temp files fail closed (`NREA-IL2CPP-004` high, 3/3). Real Unity
+`6000.6.11f1` IL2CPP Release build (`benchmarks/raw/unity-il2cpp-real/`,
+`scripts/unity-il2cpp-real-e2e.ps1`): real 2,168,570-byte `global-metadata.dat` reports metadata
+version `108` -> partial observation (`partial_version=true`, `complete=false`,
+`limited_reasons=["partial-version-108"]`, 500-byte header/41 sections) parsed 21,515 strings
+(14 invalid UTF-8 counted/skipped), 3,538 literals (92,201 data bytes), 49 images and 8 image-name
+samples; single-metadata scan 3 info findings exit 0 at high; build-directory scan 4 findings
+(1 high `NREA-IL2CPP-005` layout backup folder/PDB/159 generated sources + 3 info) exit 1; corrupt
+or truncated v108 fails closed. Raw `benchmarks/raw/unity-demo-il2cpp-audit/` and
+`benchmarks/raw/unity-il2cpp-real/`, docs `docs/unity-il2cpp-auditing.md`. Honest: full-table
+metadata parsing is synthetic-fixture-only; v108 type/method/field/attribute tables and image type
+counts are not decoded; metadata magic verified `0xFAB11BAF`; no disassembly/decompilation/
+decryption or rewriting; IL2CPP metadata is readable by design.
 
 ### Unity AssetBundle (UnityFS) auditing (Experimental, MEASURED on synthetic fixture + real build complete metadata)
 

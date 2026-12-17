@@ -35,6 +35,7 @@ class SignedFixture(unittest.TestCase):
         self.signature = self.root / 'signature'
         self.binary = self.output / 'nrea'
         self.record = self.output / installer.STATE
+        self.backup = self.output / installer.BACKUP
         self.source = self.assets / release.LINUX
         for name in release.BINARIES:
             (self.assets / name).write_bytes(name.encode('ascii'))
@@ -162,12 +163,65 @@ class SignedInstall(SignedFixture):
         with mock.patch.object(os, 'replace', interrupt), self.assertRaisesRegex(OSError, 'interrupted'):
             self.install('v0.10.0')
         self.assertEqual(self.binary.read_bytes(), original)
+        self.assertEqual(self.record.read_bytes().split()[0], b'v0.10.0')
+        self.assertTrue(self.backup.read_bytes().endswith(original))
+        self.assertEqual(installer.rollback(self.output), 'v0.9.0')
+        self.assertEqual(self.binary.read_bytes(), original)
         self.sign()
         with self.assertRaisesRegex(ValueError, 'rollback'):
             self.install()
         self.sign('v0.10.0')
         self.install('v0.10.0')
         self.assertEqual(self.binary.read_bytes(), HEADER + b'new')
+
+    def test_cli_rollback_restores_previous_without_lowering_floor(self):
+        self.install()
+        first = self.binary.read_bytes()
+        self.source.write_bytes(HEADER + b'new')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        current = self.binary.read_bytes()
+        saved = self.record.read_bytes()
+        self.assertEqual(set(self.output.iterdir()), {self.binary, self.record, self.backup})
+        self.assertEqual(self.backup.stat().st_mode & 0o777, 0o600)
+        result = subprocess.run([
+            sys.executable, '-I', installer.__file__, '--rollback', '--install-dir', self.output,
+        ], cwd=self.root, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b'Restored NREA v0.9.0', result.stdout)
+        self.assertIn(b'binary not executed', result.stdout)
+        self.assertEqual(self.binary.read_bytes(), first)
+        self.assertEqual(self.binary.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(self.record.read_bytes(), saved)
+        self.assertTrue(self.backup.exists())
+        self.sign()
+        with self.assertRaisesRegex(ValueError, 'rollback'):
+            self.install()
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), current)
+        self.backup.unlink()
+        result = subprocess.run([
+            sys.executable, '-I', installer.__file__, '--rollback', '--install-dir', self.output,
+        ], cwd=self.root, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(b'Rollback failed', result.stderr)
+        self.assertEqual(self.binary.read_bytes(), current)
+
+    def test_symlink_backup_is_refused(self):
+        self.install()
+        self.source.write_bytes(HEADER + b'new')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        current = self.binary.read_bytes()
+        self.backup.unlink()
+        self.backup.symlink_to(self.source)
+        with self.assertRaisesRegex(ValueError, 'unsafe'):
+            installer.rollback(self.output)
+        self.assertEqual(self.binary.read_bytes(), current)
+        with self.assertRaisesRegex(ValueError, 'unsafe'):
+            self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), current)
 
 
 if __name__ == '__main__':
