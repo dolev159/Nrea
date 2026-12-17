@@ -81,6 +81,24 @@ limit overrun or zero-byte inventory stops verdict scoring (exit 2). There is no
 use a fresh output path and check the exit code. This is not an atomic filesystem snapshot.
 Keep the tree stable during measurement and use trusted, reviewed task definitions.
 
+### Gate fixture expectations
+
+Use `--require-match` with reviewed answers for regression testing. By default a successful
+**evaluation** still exits 0 even when some answers are wrong. With the flag, failed tasks,
+truncated answers or incomplete supplied `--artifacts` (empty, truncated, unreadable or only
+partly hashed) return 1 **after** writing the report. Invalid release inventory still returns
+2 before writing a report. Always use a fresh output path. Treat any nonzero status as failure.
+A passing gate means agreement with the supplied expectations, not low exposure. Review the
+tasks and pin the inputs separately; the generic flag does not restrict which files may ship.
+
+```bash
+python3 scripts/test_offline_eval.py ClientExposureRegression
+```
+
+The [first-party fixture comparison](../EVIDENCE-INDEX.md) checks exact input hashes, one
+module per client, complete inventory, independent byte matches and the identities of exposed
+markers. The [CI patch](proposals/offline-client-replay.patch) is proposed, not installed.
+
 ### Exact-byte regression
 
 **MEASURED**, local synthetic controls: `python3 scripts/test_offline_eval.py OfflineEvaluationTests.test_exact_byte_controls`.
