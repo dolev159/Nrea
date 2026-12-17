@@ -6,6 +6,13 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 51 (development branch)
+- `validate-schemas.py` now runs the canonical-path self-check against `harden.schema.json`
+  as well (targets/changes paths); expected `checked=126 failed=0`.
+- Security review round 48 (`docs/security-review-round48.md`) remediation: R48-1 harden schema
+  path self-check; R48-2 historical raw dry-run snapshot annotation (`benchmarks/raw/README.md`,
+  G07); R48-3 HTML/JSON dry-run wording regression assertions; docs index round 48.
+
 ### Added — protection cycle 50 (development branch)
 - Added `schemas/harden.schema.json` and wired committed `harden-*.json` / `nrea-harden.json` reports
   into `scripts/validate-schemas.py` (14 additional reports; `checked=126 failed=0`); canonical path

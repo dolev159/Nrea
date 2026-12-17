@@ -233,6 +233,7 @@ fn dry_run_writes_nothing() {
     let before = snapshot_tree(&rel);
     let out_dir = t.path.join("out");
     let dry_json = t.path.join("dry.json");
+    let dry_html = t.path.join("dry.html");
     let out = run(&[
         "protect",
         rel.to_str().unwrap(),
@@ -241,6 +242,8 @@ fn dry_run_writes_nothing() {
         "--dry-run",
         "--json",
         dry_json.to_str().unwrap(),
+        "--html",
+        dry_html.to_str().unwrap(),
     ]);
     assert_eq!(out.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -260,7 +263,18 @@ fn dry_run_writes_nothing() {
     );
     let report = load_json(&dry_json);
     assert_eq!(report["dry_run"], true);
+    assert!(
+        report["rollback"]
+            .as_str()
+            .unwrap()
+            .contains("optional external scanner adapters"),
+        "dry-run rollback must include temp-file caveat: {}",
+        report["rollback"]
+    );
     assert!(report["actions"].as_array().unwrap().len() >= 5);
+    let html = fs::read_to_string(&dry_html).unwrap();
+    assert!(html.contains("yes (zero output/archive writes)"));
+    assert!(!html.contains("yes (zero writes)"));
 }
 
 #[test]
