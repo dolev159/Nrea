@@ -311,6 +311,13 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 41 (branch feat/protection-cycle41)
+- Added CI `macos-smoke` job (macos-latest, arm64): release build, doctor, scan, keygen, protect
+  and signed verify. GitHub Actions run `49986917131` passed on macOS 26.7.3 arm64 with Rust
+  1.100.1; `docs/macos-verification.md` records MEASURED output and limitations (published x86_64
+  binary and full macOS cargo test suite not measured).
+- Updated support matrix, roadmap, release-candidate macOS status and stale SDK/provenance counts.
+
 ### 2026-12-17 - Protection R&D cycle 40 (branch feat/protection-cycle40)
 - Shared manifest semantic validation rejects unsafe and non-canonical paths (interior `./`,
   repeated separators, trailing slash, Windows backslash) in verify (`manifest_invalid`) and
