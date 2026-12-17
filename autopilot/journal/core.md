@@ -454,3 +454,18 @@
   8,886,515 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-17 04:34 UTC ? cycle 35 (branch feat/protection-cycle35)
+- Baseline: main `13a1c62` (cycle 34 merge; CI green).
+- Godot PCK source-map JSON detection uses parse_unique_json with regression test.
+- Security review round 33 (`docs/security-review-round33.md`): R33-1 Medium fixed (duplicate-key
+  or JSON-like unparseable .map files flagged fail-closed; lenient shape fallback; integration
+  tests), R33-2 Low fixed (asset manifest/signature/key/keyring/envelope readers reject ancestor
+  symlink/reparse points), R33-3 Low fixed (docs precision + invalid-UTF-8 manifest/signature/
+  provenance/public-key tests, nested duplicate manifest, asset key/envelope tests); docs index
+  round 33; link check 434/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 35 committed at `818cdd9`; evidence refreshed at 04:40 UTC 2026-12-17 (136 sessions,
+  38,568,042 in / 8,969,005 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
