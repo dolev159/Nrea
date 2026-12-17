@@ -66,7 +66,7 @@ is marked Supported. Last updated 2026-12-17 UTC.
       binary runtime on Intel remains NOT MEASURED (`docs/macos-verification.md`).
 - [x] Regression benchmark suite: 16 scenarios / 44 variants / 405 measured functional runs
       (43 measured variants + 1 NOT MEASURED), with raw evidence and dashboard.
-- [x] Forty-nine internal security review rounds with regression tests and documented residual
+- [x] Fifty-two internal security review rounds with regression tests and documented residual
       risks; honest competitor comparison (`docs/competitor-comparison.md`, 42 external sources
       accessed 2026-12-16).
 

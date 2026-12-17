@@ -311,6 +311,27 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 55 (branch feat/protection-cycle55)
+- Protect/harden report schemas reject unknown extra fields at root/tool/action-or-change/findings
+  levels with negative self-checks; all committed reports still validate (`checked=174 failed=0`).
+- Security review round 52 (`docs/security-review-round52.md`): no High/Medium; R52-1 shared
+  classifier, R52-2 harden manifest wording, R52-3 provenance-verify/provenance negative checks
+  fixed; docs index round 52.
+
+### 2026-12-17 - Protection R&D cycle 54 (branch feat/protection-cycle54)
+- Added `schemas/provenance-verify.schema.json`; validate-schemas validates 3 committed
+  `verify-provenance.json` reports (checked=174 failed=0); docs updated.
+- Security review round 51 (`docs/security-review-round51.md`): no High/Medium; R51-1 matcher
+  self-check, R51-2 provenance schema/negative checks, R51-3 protection-audit wording fixed; docs
+  index round 51.
+
+### 2026-12-17 - Protection R&D cycle 53 (branch feat/protection-cycle53)
+- Wired `schemas/provenance.schema.json` into validate-schemas for committed provenance envelope
+  reports (6 additional; checked=171 failed=0); docs updated.
+- Security review round 50 (`docs/security-review-round50.md`): no High/Medium; R50-1
+  protection-audit field list split and R50-2 protect path patterns/self-check fixed; docs index
+  round 50.
+
 ### 2026-12-17 - Protection R&D cycle 52 (branch feat/protection-cycle52)
 - Added `schemas/protect.schema.json`; validate-schemas validates 39 committed `protect*.json`
   reports (checked=165 failed=0) with path self-check; docs updated.

@@ -54,6 +54,18 @@ and `finish_reason` (for older raw files). `failure_class_source` reports `recor
 evidence of semantic resistance; `parse_error` may reflect output formatting rather than
 inability to compute. Always report the failure-class counts next to a pass rate.
 
+### Functional outcomes
+
+Development checkout: `python scripts/summarize-ai-runs.py --input benchmarks/raw --fail-on-skipped --markdown summary.md --json summary.json`. Write outside the input directory. No provider or new scoring run is needed.
+
+JSON adds `functional_outcomes` to each run, variant, group and the overall inventory. Each result has a `reconstruction_outcome` (null for anything other than an explicit `function_io` task). Markdown shows the overall counts. Read both denominators:
+
+- **Attempts** = scorable + inconclusive. This excludes marker verdicts, even successful ABSENT answers.
+- **Scorable** = complete + partial + incorrect. A scored attempt needs at least one recorded case, string answers for every case and a success or wrong-answer classification. Complete means the task passed and all recorded cases matched. Partial means some but not all matched. Incorrect means none matched. A partial answer is still a failed task.
+- **Inconclusive** records the non-semantic failure class (including parse failures) or `missing_evidence` when the case or answer data needed for the split are unavailable. A budget stop takes precedence over individual case matches. Legacy task and case counts remain visible even for inconclusive attempts. The split describes the recorded outputs, not recovered source code, and does not re-grade answers or prove all intended cases were logged.
+
+Each task needs a boolean `success`. Present case arrays must be lists of objects with boolean `correct` flags. A malformed score or a contradictory success/failure class skips the **whole run**, with a warning. The default still summarizes other valid runs. With `--fail-on-skipped` any skip exits nonzero before writing either output; existing files remain untouched, so check the exit code. Unrelated JSON ignored during directory discovery is not a skip. This is not an expected-file inventory check.
+
 ## 3. Exact binomial intervals (Clopper-Pearson)
 
 For `k` successes in `n` trials and confidence level `1 - alpha` (default `0.95`,

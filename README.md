@@ -123,6 +123,8 @@ python scripts/run-ai-benchmark.py --provider fireworks --model auto \
   --max-tokens 16384 --out baseline.json
 ```
 
+**Development checkout, no provider required:** run `python scripts/summarize-ai-runs.py --input benchmarks/raw --fail-on-skipped --markdown summary.md` to separate [complete, partial, incorrect and inconclusive reconstructions](docs/statistical-methods.md#functional-outcomes). A timeout is not evidence that the code is protected.
+
 The CLI oracle measures **presence and recoverability of known information**. The optional LLM harness tests real model responses and requires explicit permission before model spending. Human task packs and a local session runner exist, but human participant outcomes have not yet been measured.
 
 <details>
@@ -155,6 +157,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | .NET deployment | Single-file / trimmed / **Native AOT** | AOT **1.04 MB**, **35 ms**, **5.4 MB** peak vs baseline 190 KB, 65 ms, 16.4 MB | Self-test 24/24 for all variants |
 | Unity 6000.7.0f1 | Managed Stripping High + Strip Engine Code (Mono2x) | Player **95.9 → 71.9 MB** (−25.0%), managed DLLs **118 → 54** | Self-test 5/5 both; median 2572 → 2403 ms; peak **110,268 → 89,668 KiB** |
 | Unity 6000.6.11f1 | IL2CPP Release + High stripping + Strip Engine Code | Shipping files **96.3 → 67.8 MB** (−29.5%), `Assembly-CSharp.dll` absent | Self-test 5/5 both; benchmark 5/5 both; median 2862 → 2332 ms; peak **104,212 → 78,860 KiB** |
+| [Rust shared library (development)](docs/native-auditing.md#rust-shared-library-replay) | Strip symbols, then export only the public C ABI | Stripping alone retained **3/3** named exports; restricting the ABI left **1/3** | **13/13** quote cases passed in each build on Linux x86_64 |
 | Native C (gcc 13.3) | `-s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now` | **30,288 → 14,552 B** (−52%), symbols **37 → 0**, debug sections **8 → 0**, 7/7 → 1/7 tracked identifiers | Identical outputs on all vectors |
 
 ### What AI models actually reconstruct (MEASURED, honest)
@@ -182,11 +185,14 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 
 [Full results, limitations and raw evidence](docs/benchmark-results.md) · [Methodology](docs/benchmark-methodology.md) · [Raw JSON](benchmarks/raw/)
 
+**Development checkout:** [Offline AI Shield verdicts](docs/tool-assisted-evaluation.md#release-inventory-development) record the release hash and decline to score incomplete inventories. An absent literal does not establish that an algorithm is secret.
+
 ## 🔐 More than a scanner
 
 | Capability | What you get |
 |:--|:--|
 | **Release exposure scanner** | Source, source maps, debug symbols, dev configs, internal files, metadata, secrets patterns and sensitive asset inventory. Optional Gitleaks adapter. |
+| **WebAssembly metadata (development, experimental)** | `nrea scan` checks `.wasm` custom section names for diagnostic names, debug data and map references [without executing modules](docs/wasm-protection.md#built-in-metadata-check). |
 | **Java / JAR auditing** | Bounded JAR/WAR inspection: shipped `.java` sources inside archives, class debug attributes (`SourceFile`/`LineNumberTable`), dev configs and docs. No JAR rewriting; recommends `-g:none` / R8. |
 | **Electron / ASAR auditing (experimental)** | Optional adapter for real ASAR archives (source maps, shipped source, dev configs, docs, marker/secret patterns) plus bounded Electron fuse-state auditing (runAsNode/nodeOptions/nodeCliInspect/cookieEncryption/ASAR integrity/onlyLoadAppFromAsar defaults and insecure states). |
 | **Unreal Engine auditing (experimental)** | Directory + bounded `.pak` auditing (layouts 8A/8B/9/10/11) plus IoStore `.utoc`/`.ucas` metadata auditing (container/chunk/compression/encryption state); fail-closed corrupt/encrypted/frozen/unknown containers; no decryption or rewriting. |
@@ -195,9 +201,10 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **Unity IL2CPP metadata auditing (experimental)** | Bounded `global-metadata.dat` header/metadata auditing (supported versions 27/29/31): metadata version/counts, string-literal/type samples (sanitized), shipped debug symbols/managed DLL exposures; corrupt/unsupported versions fail closed; no disassembly/decompilation/decryption or rewriting. Real Unity 6000.6.11f1 IL2CPP Release build validation: real metadata version 108 is unsupported and fails closed (`NREA-IL2CPP-004` high, no real metadata parsed); layout inspection found the backup folder/PDB/159 generated sources (`NREA-IL2CPP-005` high). |
 | **Tauri v2 release auditing (experimental)** | Bounded config/capabilities/frontend scan: CSP, global Tauri API, updater pubkey, asset scope, broad permissions, shipped source/maps/dev configs/docs/secret markers (redacted); hardened fixture 0 findings; no runtime/updater-signature verification or rewriting. |
 | **Android APK auditing (experimental)** | Bounded ZIP + binary AXML manifest inspection plus bounded `classes*.dex` debug/source metadata inspection (`debug_info_item`, `source_file`, embedded path strings redacted, multi-dex): debuggable/cleartext/backup flags, shipped sources/maps, ProGuard mapping, dev configs/docs, redacted secret markers, native `.so` metadata; fail-closed corrupt/encrypted/oversized; no bytecode decompilation, signing verification or rewriting. |
+| **Python wheel verification (development)** | [Check a wheel before installation](docs/python-auditing.md#wheel-record-verification) against its SHA-256 RECORD and an optional independent archive digest. No extraction or imports. |
 | **Python release auditing (experimental)** | Shipped `.py` source, `__pycache__`/`.pyc` inventory, bounded `.pyc` header/string inspection for embedded source paths (redacted), dev configs/docs/tests and redacted secret markers; no bytecode decompilation or rewriting. |
 | **iOS IPA auditing (experimental)** | Bounded ZIP + XML/binary plist + provisioning-profile inspection: development/expired provisioning, get-task-allow/file-sharing/ATS flags, dSYM/source/map/config/docs/secret exposures, native binary metadata; redacted values; no Mach-O disassembly or signing verification. |
-| **Web Shield bundle auditing (experimental)** | Production web bundle checks: source maps and `sourcesContent`, `sourceMappingURL`, shipped TS/JSX/Vue sources, dev build markers, secrets (redacted), client-side pricing/entitlement architecture advisory; bounded in-memory scan, no rewriting. |
+| **Web Shield bundle auditing (experimental)** | Production web bundle checks: source maps and `sourcesContent` ([inline counts and esbuild replay](docs/web-auditing.md#inline-map-replay) in development), `sourceMappingURL`, shipped TS/JSX/Vue sources, dev build markers, secrets (redacted), client-side pricing/entitlement architecture advisory; bounded in-memory scan, no rewriting. |
 | **Native PE/ELF/Mach-O metadata auditing** | Built-in bounded parser: PE debug sections/CodeView PDB (basename only)/COFF symbols/export directory, ELF `.debug*`/`.symtab`/`.dynsym`/`.gnu_debuglink`, Mach-O thin/fat 32/64-bit `__DWARF`/`__debug*` sections and `LC_SYMTAB`; exported-symbol advisories (`NREA-NATIVE-006/007`); fail-closed corrupt/unsupported; no disassembly/decompilation or binary rewriting. |
 | **Policy protection planner (`nrea plan`)** | Turns a scan report + policy + detected platform into a deterministic JSON/Markdown action plan with priorities, reversible/automated flags, platform-specific build/hardening guidance and server-isolation recommendations. Advisory only; never executes commands or rewrites artifacts. |
 | **Secure Architecture analyzer (experimental)** | Multi-language static heuristics (JS/TS, Python, Java/Kotlin, C#, Swift) for client-side pricing/licensing/secret/gating logic and server-authority evidence; heuristic, not semantic proof. |
@@ -212,11 +219,15 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **CI integrations** | GitHub composite action, .NET MSBuild targets, Unity Editor package/build hook, JavaScript verification helper, app-side manifest verifiers. |
 | **Supply chain** | CycloneDX file inventory; optional Gitleaks adapter; Syft CycloneDX JSON strict validation with bounded component-count/spec summary in capability detail and optional `external_sbom` report field (SBOM not embedded; invalid => UNKNOWN); availability detection for OSV-Scanner, Trivy and Cosign (missing tools reported UNKNOWN/SKIPPED). |
 
+**Unreleased:** `verify` and `attest` reject malformed file digests before accepting a [manifest](schemas/manifest.schema.json). Attestation binds the manifest bytes; verify the files separately.
+
 For signed workflows and additional CLI commands, see [the release candidate workflow](docs/release-candidate.md), [provenance documentation](docs/provenance.md), and [`nrea --help`](crates/nrea-cli/src/main.rs).
 
 ## 🎮 Built with developers and game studios in mind
 
 NREA works on **release artifacts**, not on an abstract promise that every binary format can be rewritten.
+
+**Android development update:** The Android row below covers the original APK fixture. The [unreleased adapter](docs/android-auditing.md) now checks AAB base protobuf flags too. Both formats passed an AAPT2 replay with stub attributes, not a full Gradle build or device test.
 
 | Platform / integration | Current status |
 |:--|:--|
@@ -224,16 +235,18 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | .NET | **Supported** — .NET 10 publish demo, MSBuild targets, manifest verifier, Obfuscar and single-file/trimmed/Native AOT hardening evidence |
 | Unity | **Verified** on Unity 6000.7.0f1 Mono hardened build and Unity 6000.6.11f1 Mono + IL2CPP builds; IL2CPP module absent on 6000.7.0f1; other versions/settings not established |
 | JavaScript / TypeScript | **Supported** — audit fixture, Terser/javascript-obfuscator hardening adapters, Node Ed25519 manifest verifier |
+| Go builds | **Experimental (unreleased)** — [metadata gate](integrations/go-build/README.md) checks for missing `-trimpath`, dirty VCS stamps and local replacements without printing build arguments. Linux runtime replay; Windows and macOS cross-builds only. |
 | Java / JAR | **Supported** — bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting |
 | Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
 | Unreal Engine | **Experimental** - directory + synthetic pak v8 and IoStore `.utoc`/`.ucas` metadata fixtures verified; no decryption or rewriting; not tested with real Unreal editor/runtime output |
 | Godot PCK | **Supported (auditing)** - bounded PCK format v1/v2 parsing verified on synthetic fixture; no PCK encryption/rewriting; not tested with real Godot editor/export output |
 | Android APK | **Experimental** - bounded ZIP + binary AXML manifest and `classes*.dex` metadata audit verified on synthetic fixture (debug/source/path metadata, multi-dex, Kotlin metadata marker advisory); no bytecode decompilation, signing-block analysis or rewriting; not tested on real Gradle/aapt2 output |
+| Go app-side verification | **Experimental (unreleased)** — [pinned-key verifier](integrations/go-verifier/README.md) for unmodified signed staging directories; stricter than CLI verification. |
 | Python | **Experimental** - `.py`/`.pyc` release auditing verified on synthetic fixture; no bytecode decompilation; `.pyc` remains recoverable |
 | iOS IPA | **Experimental** - bounded ZIP + plist/provisioning audit verified on synthetic fixture; no Mach-O disassembly or signing verification; not tested on real Xcode output |
 | Web bundles | **Experimental** - production bundle/source-map/dev-marker/architecture plus HTML SRI/crossorigin/CSP/large-bundle advisories verified on synthetic fixture; heuristic checks, no rewriting |
-| React Native / Hermes | **Experimental (development)** — [bundle and sidecar canary gate](integrations/react-native/README.md) tested with a real Hermes compiler; no device or Metro validation |
-| Native binaries | **Supported (auditing)** - bounded PE/ELF/Mach-O metadata parser verified on real MSVC/GCC fixtures and synthetic Mach-O thin/fat fixtures; no macOS execution; no disassembly or binary rewriting |
+| React Native / Hermes | **Experimental (development)** - [bundle and sidecar canary gate](integrations/react-native/README.md) tested with a real Hermes compiler; no device or Metro validation |
+| Native binaries | **Supported (auditing)** - bounded PE/ELF/Mach-O metadata parser verified on real MSVC/GCC fixtures and synthetic Mach-O thin/fat fixtures. Development builds also check [extensionless macOS app executables](docs/native-auditing.md#macos-app-bundles); no disassembly or binary rewriting |
 | Unity AssetBundles | **Experimental** - UnityFS header/blocks-info metadata verified on synthetic bundles and on a real Unity 6000.6.11f1 build (3 bundles; LZ4HC blocks-info decompressed in memory, all 3 parsed completely with node paths); LZMA/LZHAM, malformed LZ4 and encrypted/unknown bundles remain partial/uninspected; no data-block decompression/decryption or serialized asset parsing |
 | Unity IL2CPP metadata | **Experimental** - bounded `global-metadata.dat` auditing verified on synthetic versions 27/29/31 and fail-closed on a real Unity 6000.6.11f1 IL2CPP Release build (metadata version 108 unsupported; no real metadata parsed; layout backup/PDB findings); no disassembly or decryption |
 | Tauri v2 | **Experimental** - config/capabilities/frontend audit verified on synthetic insecure/hardened fixtures; no real Tauri build or updater-signature verification |
@@ -244,6 +257,8 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 [Read the full, test-linked support matrix](docs/support-matrix.md).
 
 **Docs:** [Documentation index](docs/index.md) · [FAQ](docs/FAQ.md) · [Evidence-linked leaderboard](docs/leaderboard.md) · [Submission write-up](docs/SUBMISSION.md) · [CLI reference](docs/cli-reference.md) · [CI integration](docs/ci-integration.md) · [Tool-assisted evaluation](docs/tool-assisted-evaluation.md)
+
+**Development checkout:** [Check SDK interoperability](docs/sdk-verifiers.md#portable-interoperability-check) against independently signed fixtures or your locally built Rust CLI. No provider account needed.
 
 ## 🧠 Our approach
 
@@ -278,6 +293,8 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 ```
 
 Everything runs **locally by default**. NREA does not need a cloud account for its core scan/protect/verify workflow. LLM calls are **optional** and may incur provider charges. The project is **MIT licensed** and developed in Rust.
+
+**Verify downloads before execution (development checkout):** `bash scripts/verify-release.sh --skip-smoke` checks all expected release files without running them. For Linux, [pin an independently trusted digest](docs/release-verification.md#linux--macos--wsl-bash) before allowing smoke checks. Same-release checksums alone do not establish publisher identity.
 
 ### Protection profiles and commands
 

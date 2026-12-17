@@ -219,6 +219,7 @@ run_python_file() {
   run_step "$name" "$PYTHON_CMD" "$script" "$@"
 }
 
+run_python_file "release verifier: offline Bash checks" "scripts/test_verify_release.py" 0
 run_python_file "python test: scripts/test_run_ai_benchmark.py" "scripts/test_run_ai_benchmark.py" 0
 run_python_file "python test: scripts/test_summarize_ai_runs.py" "scripts/test_summarize_ai_runs.py" 1
 run_python_file "python test: scripts/test_offline_eval.py" "scripts/test_offline_eval.py" 1
@@ -226,6 +227,7 @@ run_python_file "python test: integrations/react-native/test_check_hermes.py" "i
 run_python_file "python test: scripts/test_check_docs_links.py" "scripts/test_check_docs_links.py" 1
 run_python_file "python test: scripts/test_dotnet_reconstruct_prep.py" "scripts/test_dotnet_reconstruct_prep.py" 0
 run_python_file "python test: scripts/test_java_reconstruct_prep.py" "scripts/test_java_reconstruct_prep.py" 1
+run_python_file "python test: integrations/python/test_verify_wheel.py" "integrations/python/test_verify_wheel.py" 0
 run_python_file "python test: benchmarks/human/test_human_harness.py" "benchmarks/human/test_human_harness.py" 0
 run_python_file "python test: scripts/human-benchmark.py --self-test" "scripts/human-benchmark.py" 0 --self-test
 

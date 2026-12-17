@@ -31,7 +31,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const ADAPTER_NAME = "nrea-web-release-adapter";
-const ADAPTER_VERSION = "0.1.0";
+const ADAPTER_VERSION = "0.2.0";
 const DEFAULT_FAIL_ON = "high";
 
 export const DEFAULT_LIMITS = Object.freeze({
@@ -344,26 +344,74 @@ function countInternalComments(text) {
   return count;
 }
 
-export function extractSourceMappingUrlTypes(text) {
+const MAX_INLINE_MAPS = 20;
+const MAX_INLINE_BYTES = 256 * 1024;
+
+function sourceMapReferences(text) {
   const types = new Set();
-  const patterns = [
-    /\/\/[#@]\s*sourceMappingURL\s*=\s*([^\s'"`]+)/g,
-    /\/\*[#@]\s*sourceMappingURL\s*=\s*([^*]+?)\s*\*\//g
-  ];
-  let found = 0;
-  for (const re of patterns) {
-    let match;
-    while ((match = re.exec(text)) !== null && found < 20) {
-      const raw = String(match[1] || "").trim();
-      if (!raw) continue;
-      found += 1;
-      if (/^data:/i.test(raw)) types.add("data-uri");
-      else if (/^(?:https?:)?\/\//i.test(raw)) types.add("remote");
-      else types.add("local");
+  const inline = [];
+  let skipped = 0;
+  const pattern = /\/\/[#@]\s*sourceMappingURL\s*=\s*([^\s'"`]+)|\/\*[#@]\s*sourceMappingURL\s*=([^*]+)\*\//g;
+  for (const match of text.matchAll(pattern)) {
+    const raw = (match[1] ?? match[2]).trim();
+    if (!raw) continue;
+    if (/^data:/i.test(raw)) {
+      types.add("data-uri");
+      if (inline.length < MAX_INLINE_MAPS) inline.push(raw);
+      else skipped += 1;
+    } else if (/^(?:https?:)?\/\//i.test(raw)) {
+      types.add("remote");
+    } else {
+      types.add("local");
     }
   }
-  const order = ["local", "remote", "data-uri"];
-  return order.filter((kind) => types.has(kind));
+  return { types: ["local", "remote", "data-uri"].filter(kind => types.has(kind)), inline, skipped };
+}
+
+export function extractSourceMappingUrlTypes(text) {
+  return sourceMapReferences(text).types;
+}
+
+function inspectInlineMap(raw) {
+  const unknown = (error) => ({
+    status: "uninspected",
+    sources: null,
+    sources_content_entries: null,
+    sources_content_bytes: null,
+    error
+  });
+  const comma = raw.indexOf(",");
+  if (comma < 0 || comma > 128) return unknown("invalid data URI header");
+  const header = /^data:application\/json(?:;charset=utf-?8)?(;base64)?$/i.exec(raw.slice(0, comma));
+  if (!header) return unknown("unsupported data URI header");
+  const payload = raw.slice(comma + 1);
+  let text;
+  try {
+    if (header[1]) {
+      if (payload.length > Math.ceil(MAX_INLINE_BYTES / 3) * 4) return unknown("inline map exceeds byte limit");
+      const bytes = Buffer.from(payload, "base64");
+      if (bytes.length > MAX_INLINE_BYTES) return unknown("inline map exceeds byte limit");
+      const encoded = bytes.toString("base64");
+      if (encoded !== payload && encoded.replace(/=+$/, "") !== payload) return unknown("invalid base64");
+      text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } else {
+      if (payload.length > MAX_INLINE_BYTES * 3) return unknown("inline map exceeds byte limit");
+      if (/[^\x21-\x7e]/.test(payload)) return unknown("expected percent-encoded UTF-8");
+      text = decodeURIComponent(payload);
+      if (Buffer.byteLength(text) > MAX_INLINE_BYTES) return unknown("inline map exceeds byte limit");
+    }
+  } catch {
+    return unknown("invalid inline map encoding");
+  }
+  const info = parseSourceMapInfo(text.replace(/^\uFEFF/, ""));
+  if (!info.isSourceMap || info.error) return unknown(info.error || "unrecognized source map");
+  return {
+    status: "inspected",
+    sources: info.sources,
+    sources_content_entries: info.sourcesContentEntries,
+    sources_content_bytes: info.sourcesContentBytes,
+    error: null
+  };
 }
 
 export function parseSourceMapInfo(text) {
@@ -394,15 +442,24 @@ export function parseSourceMapInfo(text) {
   let sources = 0;
   let contentEntries = 0;
   let contentBytes = 0;
+  let incomplete = false;
   const visit = (obj, depth) => {
-    if (!obj || typeof obj !== "object" || Array.isArray(obj) || depth > 2) return;
+    if (!obj || typeof obj !== "object" || Array.isArray(obj) || depth > 2) {
+      incomplete = true;
+      return;
+    }
+    if (obj.sections !== undefined && !Array.isArray(obj.sections)) incomplete = true;
     if (Array.isArray(obj.sections)) {
+      if (obj.sourcesContent !== undefined || !obj.sections.length) incomplete = true;
       isMap = true;
+      if (obj.sections.length > 1000) incomplete = true;
       for (const section of obj.sections.slice(0, 1000)) {
-        if (section && typeof section === "object" && section.map) visit(section.map, depth + 1);
+        visit(section?.map, depth + 1);
       }
       return;
     }
+    if (typeof obj.mappings !== "string" && !Array.isArray(obj.sourcesContent)) incomplete = true;
+    if (obj.sourcesContent != null && !Array.isArray(obj.sourcesContent)) incomplete = true;
     if (Array.isArray(obj.sources)) sources += obj.sources.length;
     if (typeof obj.mappings === "string") isMap = true;
     if (Array.isArray(obj.sourcesContent)) {
@@ -411,7 +468,7 @@ export function parseSourceMapInfo(text) {
         if (typeof item === "string") {
           contentEntries += 1;
           contentBytes += Buffer.byteLength(item, "utf8");
-        }
+        } else if (item !== null) incomplete = true;
       }
     }
   };
@@ -432,7 +489,7 @@ export function parseSourceMapInfo(text) {
     sources,
     sourcesContentEntries: contentEntries,
     sourcesContentBytes: contentBytes,
-    error: null
+    error: incomplete ? "incomplete source map metadata" : null
   };
 }
 
@@ -766,7 +823,7 @@ function makeSourceMapFinding(findingPath, size, info, skipReason) {
       remediation
     );
   }
-  if (info.isSourceMap) {
+  if (info.isSourceMap && !info.error) {
     return makeFinding(
       "NREA-WEB-001",
       "medium",
@@ -966,6 +1023,7 @@ function processFile({
   notes,
   bundles,
   sourceMaps,
+  inlineMaps,
   htmlPages,
   isSingleBundle
 }) {
@@ -1115,7 +1173,12 @@ function processFile({
 
   let urlTypes = [];
   if (js || css) {
-    urlTypes = extractSourceMappingUrlTypes(text);
+    const refs = sourceMapReferences(text);
+    urlTypes = refs.types;
+    for (const [index, raw] of refs.inline.entries()) {
+      inlineMaps.push({ path: entry, index, ...inspectInlineMap(raw) });
+    }
+    if (refs.skipped) notes.push(`inline map limit: skipped ${refs.skipped} in ${entry}`);
     if (urlTypes.length > 0) findings.push(makeSourceMapRefFinding(entry, urlTypes));
   }
 
@@ -1217,6 +1280,7 @@ export async function scanRelease(targetInput, options = {}) {
   const notes = [];
   const bundles = [];
   const sourceMaps = [];
+  const inlineMaps = [];
   const htmlPages = [];
   let targetKind;
 
@@ -1261,6 +1325,7 @@ export async function scanRelease(targetInput, options = {}) {
             notes,
             bundles,
             sourceMaps,
+            inlineMaps,
             htmlPages,
             isSingleBundle: false
           });
@@ -1293,6 +1358,7 @@ export async function scanRelease(targetInput, options = {}) {
       notes,
       bundles,
       sourceMaps,
+      inlineMaps,
       htmlPages,
       isSingleBundle: true
     });
@@ -1329,6 +1395,7 @@ export async function scanRelease(targetInput, options = {}) {
     files,
     bundles,
     source_maps: sourceMaps,
+    inline_source_maps: inlineMaps,
     html: htmlPages,
     findings,
     summary: summarizeFindings(findings),

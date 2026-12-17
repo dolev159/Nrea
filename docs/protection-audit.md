@@ -191,8 +191,10 @@ How it differs from `protect`:
   (source files, PDBs, dev configs, sensitive assets, prohibited globs remain in the hardened output
   unless separately protected; only root `nrea-*` metadata is skipped during copy).
 - `harden` copies the source tree to a new/empty output directory, transforms targets in place in
-  the staged copy, then always writes `nrea-manifest.json` over the hardened output; it signs only if
-  `--sign-key` is provided (it does not enforce `policy.protect.sign_manifest`).
+  the staged copy, then writes `nrea-manifest.json` over the hardened output when
+  `policy.protect.write_manifest` is true (the `audit` profile disables it); it signs only if
+  `--sign-key` is provided and fails closed when the policy requires a signed manifest and no key is
+  supplied.
 - Adapters:
   - `js-terser` (Terser 5.51.4 pinned in `tools/js-hardening/package.json`): wrapper runs
     `minify` with `compress: { passes: 2 }`, `mangle: { toplevel: true }`, `module: true`,
@@ -220,11 +222,18 @@ How it differs from `protect`:
   boundary rejection, mock-tool rewriting, manifest/verify, and signing; real-tool working-tree
   evidence exists under `benchmarks/raw/js-protect-demo/` and
   `benchmarks/raw/dotnet-demo-obfuscated/` (uncommitted at audit time, generated 2026-12-16).
-- Outputs: `nrea-harden.json` report validated by `schemas/harden.schema.json`; `nrea protect --json` reports validate by `schemas/protect.schema.json` (adapter, version, tool command, dry-run flag, targets, per-file
-  before/after SHA-256 and sizes, artifact byte totals, before/after scan summaries, manifest/signing
-  flags, mapping archive label, rollback note, notes) plus `nrea-manifest.json` and optional
-  `nrea-manifest.sig.json`. `nrea-harden.json` is root `nrea-*` metadata, so it is excluded from the
-  manifest and ignored by verification.
+- Outputs: `nrea-harden.json` is validated by `schemas/harden.schema.json` (strict schema:
+  unknown extra fields rejected; adapter, adapter
+  version, tool command, dry-run flag, targets, per-file before/after SHA-256 and sizes, artifact
+  byte totals/files, before/after scan summaries, manifest/signing flags, mapping archive label,
+  rollback note, notes). `nrea protect --json` reports are validated by `schemas/protect.schema.json`
+  (source/output labels, profile, dry-run flag, actions with id/kind/path/status/purpose/reversible/
+  destination/detail, copied/removed/archived counts, bytes copied, before/after scan summaries,
+  manifest/signing flags, private archive dir, rollback note, notes). Both reports include
+  `manifest_written`/`manifest_signed` flags; `nrea-manifest.json` and optional
+  `nrea-manifest.sig.json` accompany the output only when `write_manifest` is enabled, the run is
+  not a dry-run, and (for signatures) a signing key is supplied. `nrea-harden.json` is root `nrea-*`
+  metadata, so it is excluded from the manifest and ignored by verification.
 - Rollback: source artifact is never modified; discard the staged output and re-run from the source.
   There is no automatic rollback/cleanup of a partially written output on tool failure (finding F8).
 
@@ -273,7 +282,7 @@ How it differs from `protect`:
 | F4 | Medium (resolved cycle 10) | `nrea-integrity/src/manifest.rs:424-430` vs `integrations/javascript/verify-manifest.mjs`, `integrations/dotnet/NreaVerifier.cs`, Java/Python verifiers | Rust verification verifies the signature over re-serialized canonical manifest bytes; JS and .NET verifiers originally bound the signature to raw manifest file bytes. Resolved: JS/Java/Python/.NET verifiers now canonicalize manifest bytes identically to Rust (reformatted manifests verify; canonical field tampering fails); see `docs/sdk-verifiers.md` and cross-language tests. |
 | F5 | Medium | `nrea-harden/src/harden.rs:125,148,443-444,664` | `HardenReport.tool_command` stores the full path of the wrapper script or Obfuscar executable (`script.display()`, `c.display()`). When `--tool-dir` is absolute, the JSON report and console output embed a local user/tool path, contrary to the project's report-sanitization rule. Use a safe label/basename. |
 | F6 | Medium | `nrea-harden/src/harden.rs:218` | Obfuscar config sets `SuppressIldasm=true`. Obfuscar's documentation says this only emits `SuppressIldasmAttribute`, which ILSpy/Reflector/JustDecompile/dotPeek ignore ("practically speaking, it is a useless feature"). It adds no real protection and is an anti-disassembly hint that sits awkwardly with NREA's "no analyzer disruption" boundary; decide explicitly whether to keep it and document the decision. |
-| F7 | Medium | `nrea-harden/src/harden.rs:626-640,534` | `harden` always writes a manifest but only signs when `--sign-key` is passed; it does not enforce `policy.protect.sign_manifest` (unlike `protect`), so `--profile hardened` without a key produces an unsigned manifest. `harden` also does not compose `protect`'s removal/archive actions (PDBs, source maps, dev configs, sensitive assets, prohibited globs stay in the output unless `protect` is run separately). |
+| F7 | Medium (manifest/signing enforcement fixed) | `nrea-harden/src/harden.rs:609-619,825-841` | `harden` writes `nrea-manifest.json` only when `policy.protect.write_manifest` is true (`audit` disables it), requires `--sign-key` when the policy requires a signed manifest or `sign_manifest`, and signs when a key is supplied. It still does not compose `protect`'s removal/archive actions (PDBs, source maps, dev configs, sensitive assets, prohibited globs stay in the output unless `protect` is run separately). |
 | F8 | Medium | `nrea-harden/src/harden.rs:279-304,329-344,505-611` | Failure atomicity: output directory and copied files remain on tool failure/timeout/after-scan failure; `transform_js` uses a predictable temp name `<target>.nrea-harden-tmp-<pid>` and can leave it if `fs::copy` fails; `transform_dotnet` temp work dir cleanup is skipped if config write fails; harden creates output before `copy_tree` validates the walk. Stage into a private temp directory and publish atomically (or clean up on failure). |
 | F9 | Low | `nrea-harden/src/harden.rs:453-462,256-258,551-573` | Target validation checks existence/regular-file in source, but not that `copy_tree` will copy it (top-level `nrea-*` metadata targets are skipped by `copy_tree`); dry-run can accept a target that fails after output creation. Report `changes.path` uses the raw `--target` string rather than a normalized relative path. |
 | F10 | Low (wording fixed cycle 49) | `nrea-harden/src/harden.rs:161-170,443-449,469-503` | Dry-run "zero filesystem writes" was not strictly true: `dotnet-obfuscar` runs `obfuscar --version` and `scan_directory()` may run external adapters (temp files). CLI/report wording now says zero output/archive/mapping writes and notes optional external adapters may use OS temp files; tool execution side effects remain documented. |
