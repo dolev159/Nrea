@@ -243,6 +243,8 @@ For signed workflows and additional CLI commands, see [the release candidate wor
 
 NREA works on **release artifacts**, not on an abstract promise that every binary format can be rewritten.
 
+**Java development check:** [Replay the fixture answers](docs/java-reconstruction.md#runtime-only-verification-development-checkout) with a Java runtime and Python, without `javac` or `javap`. This checks behavior, not AI reconstruction.
+
 **Android update:** The Android row below covers the original APK fixture. The [adapter](docs/android-auditing.md) also checks AAB base protobuf flags. Both formats passed an AAPT2 replay with stub attributes, not a full Gradle build or device test.
 
 | Platform / integration | Current status |
