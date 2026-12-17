@@ -1,5 +1,19 @@
 # Engineering checkpoint · 2026-12-17
 
+## Integration review
+
+Base `c9e4d830c61be0ae1101478a5d0bdb5f92239818` · [published v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0) · [review records](docs/AI-DISCLOSURE.md).
+Check the final tree before treating any [branch result](EVIDENCE-INDEX.md#development-replays) as shipped.
+
+**MEASURED** on the [Unity receipt branch](https://github.com/dolev159/Nrea/pull/43) at `5943965`:
+`bash scripts/verify-all.sh` on Linux passed 45 steps, failed 4 and skipped 1. The dependency
+registry blocked Clippy, workspace tests and the release build; the Java suite lacked `javap`.
+The optional end-to-end step was not run. These are step counts, not test counts.
+
+The [first-run](https://github.com/dolev159/Nrea/actions/runs/50074932353) and
+[Unity](https://github.com/dolev159/Nrea/actions/runs/50076011113) initial PR runs passed Rust but
+could not acquire hosted macOS runners. Rerun on the reviewed revision; a cancelled job is not a pass.
+
 ## Native installation · proposal only
 
 [Windows x64 and Intel macOS](docs/proposals/native-checkout.md): **NOT MEASURED** on native runners.
@@ -12,7 +26,7 @@ Do not promote modeled installer tests or a source build to published-asset evid
 first-party C fixture. Check debug companions independently: the Windows PDB retained a source
 root that the PE did not. macOS and Windows runtime behavior remains **NOT MEASURED**.
 
-## Submission checkpoint
+## Earlier submission checkpoint
 
 [Source snapshot](https://github.com/dolev159/Nrea/pull/31) `bd62ff60ec9e2c2e2dd0ff9d992ecd85884a1fdb`.
 The workspace version is not a release receipt. [Published example](https://github.com/dolev159/Nrea/releases/tag/v0.8.0)
