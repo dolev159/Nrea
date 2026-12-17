@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-432 of 440 commits carry a `Coding-Agent:` trailer.
+435 of 443 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `4a17044` | 2026-12-17 | feat(unity): parse additional bounded v108 metadata tables | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6f64894` | 2026-12-17 | docs: refresh README card for cycle 67 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4561c1d` | 2026-12-17 | docs: refresh evidence and cycle 67 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b70857a` | 2026-12-17 | feat(unity): parse bounded v108 type, method and field records | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f4147c3` | 2026-12-17 | fix(release): reject POSIX symlinks in release asset collection | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `a915963` | 2026-12-17 | docs: refresh README card and verification counts for cycle 66 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
