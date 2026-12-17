@@ -104,7 +104,7 @@ nrea verify ./prepared --provenance --public-key public-key.json \
 
 | Flag | Meaning |
 | --- | --- |
-| `--provenance` | Require `nrea-provenance.json`; missing or invalid provenance fails with exit code 1 and an issue containing `provenance_invalid`. |
+| `--provenance` | Require `nrea-provenance.json` and a trusted `--public-key`; missing, invalid or embedded-key-only (untrusted) provenance fails with exit code 1 (`provenance_invalid` or `provenance_untrusted`). |
 | `--provenance-json <path>` | Write the `ProvenanceVerification` JSON result. |
 
 `nrea verify` always prints a `provenance: OK | FAILED | none` line. Existing
@@ -121,8 +121,11 @@ fail verification.
 - **Authenticity requires a trusted public key.** Pass `--public-key <hex or
   file>` to `nrea verify`. If the trusted key does not match the embedded key,
   verification fails (`signature_trusted: false`). If no trusted key is given,
-  `signature_valid` can be `true` while `signature_trusted` is `null` and a note
-  explains that trust was not established.
+  `signature_valid` can be `true` while `signature_trusted` is `null`; with
+  `--provenance`, verification now fails closed (`valid: false`,
+  `provenance_untrusted`) because authenticity was requested without a trust
+  anchor. Without `--provenance`, the untrusted provenance is informational only
+  and does not gate `verify`.
 - Verification recomputes the manifest file SHA-256 and requires it to match
   both the statement subject digest and `external_parameters.manifest_sha256`,
   recomputes the canonical statement hash and compares it to

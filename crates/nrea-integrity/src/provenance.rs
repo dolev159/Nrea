@@ -466,9 +466,21 @@ pub fn verify_provenance(
         signature_valid = Some(false);
     }
 
+    if signature_valid == Some(true) && signature_trusted.is_none() {
+        if require_signature {
+            issues.push(
+                "[provenance_untrusted] provenance signature is valid only against the embedded public key; pass --public-key to establish publisher trust".into(),
+            );
+        } else {
+            notes.push(
+                "Provenance signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied; publisher trust is not established.".into(),
+            );
+        }
+    }
     let valid = issues.is_empty()
         && signature_valid == Some(true)
         && signature_trusted != Some(false)
+        && (!require_signature || signature_trusted == Some(true))
         && subject_digest_matches_manifest;
 
     Ok(ProvenanceVerification {
@@ -572,10 +584,13 @@ mod tests {
         let env = sign_statement(&statement, &key).unwrap();
         write_provenance(&tmp.path, &env).unwrap();
         let result = verify_provenance(&tmp.path, None, true).unwrap();
-        assert!(result.valid);
+        assert!(!result.valid);
         assert_eq!(result.signature_valid, Some(true));
         assert_eq!(result.signature_trusted, None);
-        assert!(!result.notes.is_empty());
+        assert!(result
+            .issues
+            .iter()
+            .any(|i| i.contains("provenance_untrusted")));
     }
 
     #[test]

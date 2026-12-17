@@ -764,7 +764,13 @@ pub fn verify_asset_manifest(
                                 signature_trusted = Some(true);
                             } else {
                                 signature_trusted = None;
-                                notes.push("Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust.".into());
+                                if require_signature {
+                                    issues.push(format!(
+                                        "[signature_untrusted] {ASSET_SIGNATURE_FILE}: policy requires a signed asset manifest and a trusted public key; the signature is valid only against the embedded key. Pass --public-key to establish trust."
+                                    ));
+                                } else {
+                                    notes.push("Signature is cryptographically valid against the embedded public key, but no trusted --public-key was supplied. Pass --public-key to establish trust.".into());
+                                }
                             }
                         }
                         Err(e) => {
@@ -792,7 +798,8 @@ pub fn verify_asset_manifest(
     let sig_failure = signature_ok == Some(false)
         || signature_trusted == Some(false)
         || (require_signature && !signature_present)
-        || (require_signature && signature_ok != Some(true));
+        || (require_signature && signature_ok != Some(true))
+        || (require_signature && signature_trusted != Some(true));
     let valid = !walked.truncated && issues.is_empty() && !sig_failure;
 
     Ok(AssetVerification {
@@ -2242,10 +2249,13 @@ mod tests {
         assert!(trusted.issues.is_empty());
 
         let untrusted = verify_asset_manifest(&tmp.path, None, true).unwrap();
-        assert!(untrusted.valid);
+        assert!(!untrusted.valid);
         assert_eq!(untrusted.signature_ok, Some(true));
         assert_eq!(untrusted.signature_trusted, None);
-        assert!(!untrusted.notes.is_empty());
+        assert!(untrusted
+            .issues
+            .iter()
+            .any(|i| i.starts_with("[signature_untrusted]")));
 
         let other = SigningKey::from_bytes(&[9u8; 32]);
         let wrong = verify_asset_manifest(&tmp.path, Some(&other.verifying_key()), true).unwrap();
