@@ -104,9 +104,18 @@ Report fields mirror `nrea verify` / the JavaScript verifier: `ok`,
 python -m unittest -v integrations/python-verifier/test_verify_manifest.py
 ```
 
-The tests use the real release `nrea` binary (`target/release/nrea.exe`,
-`target/release/nrea`, or `$NREA_BIN`) to build throwaway signed fixtures in a
-temp directory and skip if the binary is not built. They cover: valid signed
+Install `integrations/python-verifier/requirements.txt` first. With no built
+CLI, the tests sign a small fixture in memory using `cryptography`, `hashlib`
+and the standard JSON encoder, independently of the verifier's serializer.
+Only the two Rust interoperability checks need a binary. They are reported as
+skips, not passes. This mode checks the Python SDK, not the Rust producer.
+
+For the full suite, build `target/release/nrea` (`nrea.exe` on Windows) or set
+`NREA_BIN` to the executable. The suite then uses the real CLI to generate
+keys, stage and sign the fixture, and cross-check verification. An explicit
+`NREA_BIN` that does not name a file is an error, not a fallback.
+
+They cover: valid signed
 artifact (including non-ASCII paths), canonical manifest bytes equal the
 written manifest, untrusted key note, modified/missing/unexpected files,
 ignored root `nrea-*` metadata, wrong key, tampered signature, reformatted

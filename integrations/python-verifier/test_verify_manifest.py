@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Tests for integrations/python-verifier/verify_manifest.py.
 
-Uses the real nrea CLI (target/release/nrea[.exe] or $NREA_BIN) to build signed
-fixtures in a temporary directory; skips gracefully when it is not built.
+Use the real nrea CLI when built, otherwise sign temporary fixtures independently.
+Only the explicit Rust interoperability checks require a built binary.
 Run: python -m unittest integrations/python-verifier/test_verify_manifest.py
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -43,11 +44,50 @@ def run_nrea(*args: str) -> subprocess.CompletedProcess:
     return res
 
 
-@unittest.skipUnless(HAS_NREA, f"nrea binary not found at {NREA_BIN}")
+def sign_python_fixture(source: Path, public_file: Path) -> tuple[str, str]:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    records = []
+    for path in sorted(source.rglob("*"), key=lambda item: item.relative_to(source).as_posix()):
+        if path.is_file():
+            data = path.read_bytes()
+            records.append({
+                "path": path.relative_to(source).as_posix(),
+                "size": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            })
+    manifest = {
+        "schema_version": "1.0",
+        "algorithm": "sha256",
+        "file_count": len(records),
+        "total_bytes": sum(record["size"] for record in records),
+        "files": records,
+    }
+    canonical = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
+    signing = Ed25519PrivateKey.generate()
+    public = signing.public_key().public_bytes_raw().hex()
+    envelope = {
+        "schema_version": "1.0",
+        "algorithm": "ed25519",
+        "public_key": public,
+        "manifest_sha256": hashlib.sha256(canonical).hexdigest(),
+        "signature": signing.sign(canonical).hex(),
+    }
+    (source / "nrea-manifest.json").write_bytes(canonical)
+    (source / "nrea-manifest.sig.json").write_bytes(json.dumps(envelope).encode())
+    public_file.write_bytes(json.dumps({"public_key": public}).encode())
+    other = Ed25519PrivateKey.generate().public_key().public_bytes_raw().hex()
+    return public, other
+
+
 class VerifierTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = Path(tempfile.mkdtemp(prefix="nrea-py-verify-"))
+        if ENV_BIN and not HAS_NREA:
+            raise FileNotFoundError("NREA_BIN must point to a built nrea executable")
+        workspace = tempfile.TemporaryDirectory(prefix="nrea-py-verify-")
+        cls.addClassCleanup(workspace.cleanup)
+        cls.tmp = Path(workspace.name).resolve()
         src = cls.tmp / "src"
         (src / "nested").mkdir(parents=True)
         (src / "app.txt").write_text("hello nrea\n", encoding="utf-8")
@@ -58,6 +98,10 @@ class VerifierTests(unittest.TestCase):
 
         key_file = cls.tmp / "signing-key.json"
         cls.public_key_file = cls.tmp / "public-key.json"
+        if not HAS_NREA:
+            cls.fixture = src
+            cls.public_key_hex, cls.other_public_key_hex = sign_python_fixture(src, cls.public_key_file)
+            return
         run_nrea("keygen", "--out", str(key_file), "--public-out", str(cls.public_key_file))
         cls.public_key_hex = json.loads(cls.public_key_file.read_text(encoding="utf-8"))["public_key"]
 
@@ -68,10 +112,6 @@ class VerifierTests(unittest.TestCase):
 
         cls.fixture = cls.tmp / "artifact"
         run_nrea("protect", str(src), "--output", str(cls.fixture), "--sign-key", str(key_file))
-
-    @classmethod
-    def tearDownClass(cls):
-        shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def copy_fixture(self, name: str) -> Path:
         dest = self.tmp / name
@@ -167,16 +207,24 @@ class VerifierTests(unittest.TestCase):
         self.assertIs(report["signature_ok"], False)
         self.assertTrue(any(i["kind"] == "signature_invalid" for i in report["issues"]))
 
-    def test_reformatted_manifest_still_verifies_over_canonical_bytes(self):
+    def reformatted_fixture(self):
         d = self.copy_fixture("reformatted-manifest")
         manifest_path = d / "nrea-manifest.json"
         raw = manifest_path.read_text(encoding="utf-8")
         compact = raw.replace("\n", "").replace("  ", "")
         self.assertNotEqual(compact, raw)
         manifest_path.write_text(compact, encoding="utf-8")
+        return d
+
+    def test_reformatted_manifest_still_verifies_over_canonical_bytes(self):
+        d = self.reformatted_fixture()
         report = vm.verify_artifact(d, public_key=self.public_key_hex, require_signature=True)
         self.assertTrue(report["ok"], report)
         self.assertIs(report["signature_trusted"], True)
+
+    @unittest.skipUnless(HAS_NREA, "Rust interoperability requires a built nrea CLI")
+    def test_rust_verifies_reformatted_manifest(self):
+        d = self.reformatted_fixture()
         nrea_res = subprocess.run(
             [
                 str(NREA_BIN),
@@ -193,7 +241,7 @@ class VerifierTests(unittest.TestCase):
         )
         self.assertEqual(nrea_res.returncode, 0, nrea_res.stdout + nrea_res.stderr)
 
-    def test_mismatched_counts_and_totals_rejected(self):
+    def mismatched_fixtures(self):
         for name, mutate in (
             ("file-count", lambda m: m.__setitem__("file_count", m["file_count"] + 1)),
             ("total-bytes", lambda m: m.__setitem__("total_bytes", m["total_bytes"] + 1)),
@@ -203,10 +251,18 @@ class VerifierTests(unittest.TestCase):
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             mutate(manifest)
             manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+            yield name, d
+
+    def test_mismatched_counts_and_totals_rejected(self):
+        for name, d in self.mismatched_fixtures():
             report = vm.verify_artifact(d)
             self.assertFalse(report["ok"], name)
             self.assertFalse(report["manifest_ok"], name)
             self.assertTrue(any(i["kind"] == "manifest_invalid" for i in report["issues"]), name)
+
+    @unittest.skipUnless(HAS_NREA, "Rust interoperability requires a built nrea CLI")
+    def test_rust_rejects_mismatched_counts_and_totals(self):
+        for name, d in self.mismatched_fixtures():
             nrea_res = subprocess.run(
                 [
                     str(NREA_BIN),
