@@ -286,6 +286,29 @@ In every one of the 6 runs, F3 returned empty content with
   secret literals. Answers contain only the requested `ANSWER` values; F3
   answers are empty due to budget exhaustion.
 
+## Runtime-only verification (development checkout)
+
+To check the answers without `javac`, `javap` or PowerShell, use a **trusted checkout**,
+a Java 21 runtime with `JAVA_HOME` and `java` on PATH pointing at the same installation,
+and an isolated Python environment. Run from the repository root:
+
+```sh
+python -m pip install JPype1==1.8.1
+python scripts/java_runtime_check.py
+```
+
+This opt-in test checks the fixture and task hashes against the committed metrics before
+loading the JAR. It calls the fixture methods directly through JPype, including combinations
+the CLI cannot express, then checks the complete suite against the committed answers.
+A separate `java` process runs the self-test and the CLI comparisons. The hashes detect
+fixture drift, not publisher identity. Missing prerequisites or mismatches fail the check.
+
+**MEASURED** with the command above on Linux, Java 21.0.13.1 and JPype 1.8.1:
+14/14 cases matched, 6/6 CLI cross-checks matched and the self-test passed 17/17.
+These checks overlap; do not add them together. This does not regenerate the disassembly,
+replace the JDK pipeline below, test Android execution or measure reconstruction by a model.
+No benchmark files are written. AgentRun / OpenAI Codex assistance, not Fireworks Nexus.
+
 ## Reproduction
 
 ```powershell
