@@ -1246,6 +1246,7 @@ fn with_new_private_output<T>(
 }
 
 fn open_regular_input(path: &Path, label: &str) -> Result<(fs::File, u64), String> {
+    reject_link_components(path).map_err(|e| format!("{label}: {e}"))?;
     let link_meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
     if is_link_or_reparse(&link_meta) || !link_meta.is_file() {
         return Err(format!("{label} is not a regular file"));
@@ -3695,5 +3696,37 @@ mod tests {
         )
         .unwrap_err();
         assert!(err.contains("duplicate JSON object key"), "{err}");
+    }
+    #[test]
+    fn streaming_input_and_asset_key_reject_parent_junction_when_supported() {
+        let tmp = TempDir::new("junction");
+        let real = tmp.path.join("real");
+        fs::create_dir_all(&real).unwrap();
+        write_file(&real.join("plain.txt"), "secret payload");
+        let key = [7u8; ASSET_KEY_BYTES];
+        save_asset_key(&real.join("asset.key"), &key).unwrap();
+        let link = tmp.path.join("linked");
+        #[cfg(unix)]
+        let created = std::os::unix::fs::symlink(&real, &link).is_ok();
+        #[cfg(windows)]
+        let created = std::process::Command::new("cmd")
+            .args([
+                "/C",
+                "mklink",
+                "/J",
+                link.to_str().unwrap(),
+                real.to_str().unwrap(),
+            ])
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false);
+        if created {
+            let out = tmp.path.join("out.enc");
+            let err = encrypt_file(&link.join("plain.txt"), &out, &key, b"").unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let err = load_asset_key(&link.join("asset.key")).unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let _ = fs::remove_dir(&link);
+        }
     }
 }

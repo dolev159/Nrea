@@ -272,6 +272,25 @@ fn strict_integrity_json_inputs_fail_closed() {
         stderr(&out)
     );
     fs::write(&manifest_path, &manifest_original).unwrap();
+    let mut manifest_value: Value = serde_json::from_str(&manifest_original).unwrap();
+    let first_file = manifest_value["files"][0].clone();
+    manifest_value["files"]
+        .as_array_mut()
+        .unwrap()
+        .push(first_file);
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&manifest_value).unwrap(),
+    )
+    .unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("manifest lists duplicate file path"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&manifest_path, &manifest_original).unwrap();
 
     let sig_path = p.out_dir.join("nrea-manifest.sig.json");
     let sig_original = fs::read_to_string(&sig_path).unwrap();

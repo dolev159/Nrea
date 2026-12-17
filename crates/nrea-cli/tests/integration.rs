@@ -967,6 +967,16 @@ fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
         &rel.join("malformed.js.map"),
         r#"{"version":3,"sources":["app.js"]"#,
     );
+    fs::write(
+        rel.join("bom.js.map"),
+        b"\xef\xbb\xbf{\"version\":3,\"sources\":[\"app.js\"],\"sourcesContent\":[\"const x = 1;\"],\"mappings\":\"\"}",
+    )
+    .unwrap();
+    fs::write(
+        rel.join("bomdup.js.map"),
+        b"\xef\xbb\xbf{\"version\":3,\"version\":3,\"sources\":[\"app.js\"],\"sourcesContent\":[\"const x = 1;\"],\"mappings\":\"\"}",
+    )
+    .unwrap();
     write_file(
         &rel.join("MonoBleedingEdge/etc/mono/2.0/settings.map"),
         "<?xml version=\"1.0\"?><settingsMap><map sectionType=\"x\"/></settingsMap>",
@@ -992,7 +1002,13 @@ fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
         .collect();
     assert_eq!(
         paths,
-        vec!["top.js.map", "malformed.js.map", "nested.js.map"]
+        vec![
+            "bom.js.map",
+            "bomdup.js.map",
+            "top.js.map",
+            "malformed.js.map",
+            "nested.js.map"
+        ]
     );
     let top = map_findings
         .iter()

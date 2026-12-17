@@ -761,6 +761,19 @@ mod tests {
     }
 
     #[test]
+    fn read_gitleaks_report_rejects_invalid_utf8_and_duplicate_keys() {
+        let tmp = TempDir::new("gitleaks-strict");
+        let root = Path::new("release");
+        let bad = tmp.path.join("bad.json");
+        fs::write(&bad, b"[{\"RuleID\":\"a\",\"File\":\"\xff\"}]").unwrap();
+        let err = read_gitleaks_report(&bad, root).unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
+        let dup = tmp.path.join("dup.json");
+        fs::write(&dup, br#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#).unwrap();
+        assert!(read_gitleaks_report(&dup, root).is_err());
+    }
+
+    #[test]
     fn disabled_adapters_are_skipped_not_clean() {
         let outcome = run_external_adapters(Path::new("."), false);
         assert!(outcome.findings.is_empty());

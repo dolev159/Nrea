@@ -469,3 +469,18 @@
   38,568,042 in / 8,969,005 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-17 04:55 UTC ? cycle 36 (branch feat/protection-cycle36)
+- Baseline: main `90eb79e` (cycle 35 merge; CI green).
+- Manifest verification rejects duplicate file paths fail-closed; CLI reference adds provenance
+  attestation/verify options section.
+- Security review round 34 (`docs/security-review-round34.md`): R34-1/R34-2 Medium fixed (Godot
+  PCK + directory BOM/duplicate/malformed JSON-like maps flagged fail-closed with tests); R34-3
+  Low fixed (asset stream/plain inputs reject ancestor symlink/reparse via open_regular_input);
+  R34-4 Low fixed (docs/test precision, gitleaks invalid-UTF-8/duplicate test, asset
+  parent-junction test); docs index round 34; link check 436/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 36 committed at `5f840cf`; evidence refreshed at 05:00 UTC (137 sessions, 38,811,119 in /
+  9,042,369 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).

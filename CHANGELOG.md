@@ -6,10 +6,21 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 36 (development branch)
+- Manifest verification rejects duplicate file paths in `manifest.files` fail-closed
+  (`manifest_invalid` issue) instead of last-wins map insertion; integration test covers duplicate
+  file entry. Added `docs/cli-reference.md` provenance attestation section (`attest`,
+  `verify --provenance`/`--provenance-json`, opt-in gating and duplicate-path rejection).
+- Security review round 34 (`docs/security-review-round34.md`) remediation: R34-1 Medium Godot
+  PCK duplicate-key/malformed/BOM maps flagged fail-closed with PCK test; R34-2 Medium BOM-prefixed
+  directory source maps stripped and classified (integration test); R34-3 Low asset stream/plain
+  inputs reject ancestor symlink/reparse points (`open_regular_input`); R34-4 docs/test precision
+  updated, added gitleaks invalid-UTF-8 test and asset parent-junction test; docs index round 34.
+
 ### Added — protection cycle 35 (development branch)
-- Godot PCK source-map JSON detection now uses `parse_unique_json` (duplicate keys fail closed
-  instead of last-wins), with unit regression test; remaining production `serde_json::from_str`
-  scan surface closed.
+- Godot PCK source-map JSON detection uses `parse_unique_json` with fail-closed JSON-like
+  classification and duplicate/BOM/malformed map tests; directory source-map detection keeps the
+  guarded lenient duplicate-key shape fallback.
 - Security review round 33 (`docs/security-review-round33.md`) remediation: R33-1 source-map
   detection now flags duplicate-key or unparseable JSON-like `.map` files fail-closed (lenient
   shape fallback for duplicate keys; integration test for top-level/nested duplicate and

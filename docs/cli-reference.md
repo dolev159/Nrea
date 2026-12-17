@@ -234,6 +234,22 @@ branch or pass an explicit path you control and refresh it after reviewing
 artifact changes. The optional GitHub Action `baseline` input and pre-commit
 `--baseline`/`NREA_PRECOMMIT_BASELINE` option forward this flag.
 
+## Provenance attestation (`nrea attest`, `verify --provenance`)
+
+```text
+nrea attest <DIR> --sign-key <KEY.json> [--json <OUT.json>]
+nrea verify <DIR> --public-key <PUB.json> --provenance [--provenance-json <OUT.json>]
+```
+
+`nrea attest` reads `nrea-manifest.json` from a prepared release, builds a signed local
+in-toto Statement v1 / SLSA-style provenance envelope bound to the manifest bytes, and writes
+`nrea-provenance.json` (plus an optional copy with `--json`). `nrea verify` reports provenance
+status when present; `--provenance` makes a missing or invalid provenance envelope fail the exit
+code, and `--provenance-json` writes the verification result. Without `--provenance`, a missing or
+invalid provenance envelope is reported in output but does not by itself fail `verify`. Manifest
+files must not list duplicate paths (`manifest_invalid` fail-closed). See
+[`docs/provenance.md`](provenance.md) for the envelope format and trust model.
+
 ## Examples
 
 ```text
