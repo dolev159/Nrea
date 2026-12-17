@@ -99,6 +99,15 @@ Additional safety properties:
   tags fail closed (no attributes reported) without panicking.
 - No bytecode is executed, no class is loaded, and no entry is written to disk.
 
+### Archive read contract
+
+Run `cargo test -p nrea-scan jar_contract` with the normal workspace dependencies. The tests
+build small stored and deflated archives in memory, check that each complete form yields the
+same debug-class count, then try every shorter prefix of each fixture. A second control changes
+one bit at each byte of a stored class without updating its CRC. The audit must become incomplete,
+exclude the damaged class from inspected counts and evidence, and still report the intact sibling.
+These checks exercise read failures, not publisher authenticity or validation of every ZIP member.
+
 ## Protect, verify, and compare behavior
 
 - `nrea protect` stages a copy, removes loose source files, dev configs, and
