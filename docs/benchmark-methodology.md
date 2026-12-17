@@ -205,9 +205,9 @@ listed in `duplicate_builtin_findings`.
 
 - `--corpus synthetic` (default): 135 tiny synthetic files, 53 expected findings, 13 scored rules;
   measured TP 53 / FP 0 / FN 0 (micro/macro 1.0).
-- `--corpus real-world-derived`: 21 real tracked first-party repository source/config/doc/manifest/
-  source-map files materialized into realistic release paths, 19 expected findings across 8
-  exercised rules, 4 hard negatives + 1 negative; measured TP 19 / FP 0 / FN 0 (micro/macro 1.0).
+- `--corpus real-world-derived`: 37 real tracked first-party repository source/config/doc/manifest/
+  source-map files materialized into realistic release paths, 33 expected findings across 8
+  exercised rules, 5 hard negatives + 4 negatives; measured TP 33 / FP 0 / FN 0 (micro/macro 1.0).
   Rules not represented in this corpus are reported with zero support and skipped by per-rule
   thresholds.
 

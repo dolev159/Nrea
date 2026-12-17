@@ -331,8 +331,8 @@ class CorpusTests(unittest.TestCase):
             self.assertEqual(
                 METRICS.corpus_fingerprint(first), METRICS.corpus_fingerprint(second)
             )
-            self.assertEqual(len(first), 21)
-            self.assertEqual(len(METRICS.expected_findings(METRICS.REAL_WORLD_CORPUS)), 19)
+            self.assertEqual(len(first), 37)
+            self.assertEqual(len(METRICS.expected_findings(METRICS.REAL_WORLD_CORPUS)), 33)
             for rel, data in first.items():
                 self.assertNotIn("\\", rel)
                 self.assertFalse(rel.startswith("/"))
@@ -342,7 +342,7 @@ class CorpusTests(unittest.TestCase):
                 kind: sum(1 for item in METRICS.REAL_WORLD_CORPUS if item.kind == kind)
                 for kind in ("positive", "negative", "hard-negative")
             }
-            self.assertEqual(kinds, {"positive": 16, "negative": 1, "hard-negative": 4})
+            self.assertEqual(kinds, {"positive": 28, "negative": 4, "hard-negative": 5})
             for item in METRICS.REAL_WORLD_CORPUS:
                 self.assertTrue(item.source_path, item.path)
                 self.assertTrue((ROOT / item.source_path).is_file(), item.source_path)
@@ -638,7 +638,7 @@ class MetricsTests(unittest.TestCase):
             findings = expected_finding_dicts(METRICS.REAL_WORLD_CORPUS)
             fake = make_fake_cli(
                 tmp_path,
-                {"findings": findings, "exit_code": 1, "files_scanned": 21},
+                {"findings": findings, "exit_code": 1, "files_scanned": 37},
             )
             code, stdout, stderr = run_main(
                 ["--nrea", str(fake), "--corpus", "real-world-derived"]
@@ -649,12 +649,12 @@ class MetricsTests(unittest.TestCase):
             self.assertEqual(result["scope"], "repository-derived-real-code-corpus")
             self.assertEqual(result["corpus_selection"], "real-world-derived")
             self.assertEqual(result["corpus"]["name"], "detection-corpus-real-world-derived")
-            self.assertEqual(result["corpus"]["files"], 21)
-            self.assertEqual(result["corpus"]["expected_findings"], 19)
-            self.assertEqual(result["corpus"]["positive_files"], 16)
-            self.assertEqual(result["corpus"]["negative_files"], 5)
-            self.assertEqual(result["corpus"]["hard_negative_files"], 4)
-            self.assertEqual(result["micro"]["tp"], 19)
+            self.assertEqual(result["corpus"]["files"], 37)
+            self.assertEqual(result["corpus"]["expected_findings"], 33)
+            self.assertEqual(result["corpus"]["positive_files"], 28)
+            self.assertEqual(result["corpus"]["negative_files"], 9)
+            self.assertEqual(result["corpus"]["hard_negative_files"], 5)
+            self.assertEqual(result["micro"]["tp"], 33)
             self.assertEqual(result["micro"]["fp"], 0)
             self.assertEqual(result["micro"]["fn"], 0)
             self.assertIn("not independent third-party real-world", result["claim"])
