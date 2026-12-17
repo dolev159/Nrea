@@ -349,4 +349,4 @@ HackerSquad submission.
 
 ## Next critical path
 1. Record human-narrated demo video and complete `docs/SUBMISSION-CHECKLIST.md`.
-2. Submit on HackerSquad (deadline Mon Dec 21, 2026, 07:59 UTC) with private Nexus dashboard screenshot.
+2. Submit via the event dashboard (deadline Mon Dec 21, 2026, 04:59 UTC) with both private Nexus screenshots per builder.

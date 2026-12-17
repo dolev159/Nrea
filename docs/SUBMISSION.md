@@ -2,7 +2,7 @@
 
 Submission status: **NOT SUBMITTED** to HackerSquad yet. This document is the complete draft
 submission write-up grounded in committed repository evidence; the remaining owner actions (demo
-video, private Nexus dashboard screenshot, final HackerSquad form submission) are tracked in
+video, private Nexus screenshots, final HackerSquad form submission) are tracked in
 [`docs/SUBMISSION-CHECKLIST.md`](SUBMISSION-CHECKLIST.md).
 
 - **Project:** NREA — Protect. Verify. Prove.
@@ -15,7 +15,7 @@ video, private Nexus dashboard screenshot, final HackerSquad form submission) ar
 - **Track:** Indie
 - **Coding agent / model option:** OpenCode 1.19.6 + Fireworks Nexus Auto
   (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
-- **Build window:** Dec 14–20, 2026. **Submission deadline:** Mon Dec 21, 2026, 07:59 UTC.
+- **Build window:** Dec 14–20, 2026. **Submission deadline:** Mon Dec 21, 2026, 04:59 UTC.
 - **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 09:45 UTC by
   `python tools/evidence.py`.
 
@@ -418,16 +418,16 @@ Status: **NOT DONE** — owner action required before submission. The rules requ
 usage proof submitted through the designated private HackerSquad channel, **not committed to the
 public repository**:
 
-- Capture a **redacted Nexus dashboard screenshot** from the registered builder account showing
-  models used, usage/token totals and spend during the build window when visible, plus estimated
-  savings.
+- Each builder captures **two redacted screenshots** from their registered Nexus account:
+  **Analytics → Usage** (chart, total tokens and model names), then **Savings** (estimated savings
+  and spend). Include build dates where visible. See the [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit).
 - Redact/hide: email address, API keys/tokens, billing/payment details, personal paths and other
   account identifiers. Check the image at full resolution before submitting.
 - Add the short note connecting Nexus activity to this project (draft/checklist in
   [`docs/nexus-dashboard-note.md`](nexus-dashboard-note.md); use the current session counts from
   [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 154 sessions, 43,062,853 input / 10,093,985
   output tokens, generated 2026-12-17 09:45 UTC).
-- Attach privately with the HackerSquad submission; never commit the screenshot or account details.
+- Attach privately with the HackerSquad submission; never commit the screenshots or account details.
 - Supporting public evidence that contains no secrets: `docs/evidence/SESSIONS.md`,
   `docs/evidence/sessions.json`, `docs/evidence/COMMITS.md`, `docs/NEXUS-LOG.md`,
   `docs/nexus-build-log.md`, `docs/AI-DISCLOSURE.md` and raw LLM runs under `benchmarks/raw/`.
@@ -468,7 +468,7 @@ Recording checklist (from `docs/demo-video-script.md`):
 - [ ] Show real output from the actual `nrea 0.8.0` binary; re-run scripts before recording; do not
       edit metrics or use simulated screenshots.
 - [ ] Human speaker audible throughout; no AI voiceover.
-- [ ] Upload to HackerSquad before the deadline **Mon Dec 21, 2026, 07:59 UTC**.
+- [ ] Finish uploading and submit via the event dashboard before **Mon Dec 21, 2026, 04:59 UTC**.
 
 Optional booster posts (LinkedIn/X daily challenges Dec 15–19 before 23:00 UTC) are separate from
 project awards, earn no judging points and are NOT DONE; launch drafts in

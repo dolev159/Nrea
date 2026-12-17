@@ -1,7 +1,7 @@
 # Nexus build log — NREA (Fireworks Ultra-fast Buildathon)
 
-Rules checked on 2026-12-16 at https://ultra-fast-buildathon.fireworks.ai/ :
-- Build window Dec 14–20, 2026; submissions due **Mon Dec 21, 2026, 07:59 UTC** on HackerSquad.
+Rules checked on 2026-12-16; cutoff updated from the [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) on 2026-12-17:
+- Build window Dec 14–20, 2026; submissions due **Mon Dec 21, 2026, 04:59 UTC** via the event dashboard.
 - New project started during the build week; meaningful Nexus usage required; public repo.
 - Demo video must include a human speaker (native language allowed); AI-generated voiceover is prohibited.
 - Track: Indie. Coding agent: OpenCode; model option: Nexus Auto (`nexus-fireworks/auto`).
