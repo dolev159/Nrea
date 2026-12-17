@@ -682,10 +682,15 @@ mod tests {
             "test.pck!bad.map",
             "test.pck!bom.map",
         ] {
-            assert!(
-                map_paths.iter().any(|p| p == expected),
-                "{expected} missing: {map_paths:?}"
-            );
+            let finding = audit
+                .findings
+                .iter()
+                .find(|f| f.rule_id == "NREA-PCK-002" && f.path.ends_with(expected))
+                .unwrap_or_else(|| panic!("{expected} missing: {map_paths:?}"));
+            assert_eq!(finding.severity, Severity::Medium, "{expected}");
+            assert!(finding
+                .evidence
+                .contains("Debug symbol or source map entry"));
         }
         assert!(
             !map_paths.iter().any(|p| p.ends_with("settings.map")),

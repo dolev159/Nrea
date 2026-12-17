@@ -1,7 +1,7 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
     is_link_or_reparse, normalize_rel, path_label, reject_link_components, sha256_bytes,
-    sha256_file, utc_now, walk, write_atomic, WalkOptions,
+    sha256_file, utc_now, validate_rel, walk, write_atomic, WalkOptions,
 };
 use nrea_core::json::parse_unique_json;
 use nrea_core::model::{
@@ -61,7 +61,16 @@ pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
     let mut seen = BTreeSet::new();
     let mut duplicates = BTreeSet::new();
     for rec in &manifest.files {
+        if let Err(e) = validate_rel(&rec.path) {
+            issues.push(format!("manifest contains unsafe path '{}': {e}", rec.path));
+        }
         let normalized = normalize_rel(std::path::Path::new(&rec.path));
+        if rec.path != normalized {
+            issues.push(format!(
+                "manifest path '{}' is not canonical (expected '{}')",
+                rec.path, normalized
+            ));
+        }
         if !seen.insert(normalized.clone()) {
             duplicates.insert(normalized);
         }
