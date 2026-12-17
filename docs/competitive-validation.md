@@ -498,6 +498,16 @@ BLA preserved the fixture functional tests (11/11 and 23/23) while increasing `a
 (45.8x/89.2x small, 14.7x/33.4x large); NREA scan reported `NREA-EXT-GITLEAKS` findings on BLA's
 extra shield content. **This is not an LLM reconstruction comparison and does not declare a winner.**
 
+## 7.2 Prepared LLM comparison (NOT MEASURED, spend-gated)
+
+An equivalent-condition LLM comparison plan and zero-cost orchestrator are prepared in
+[bla-llm-comparison-protocol.md](bla-llm-comparison-protocol.md) and
+[`scripts/bla_llm_comparison.py`](../scripts/bla_llm_comparison.py) with plan
+[`benchmarks/raw/bla-llm-comparison/plan.json`](../benchmarks/raw/bla-llm-comparison/plan.json).
+It uses the same task suites, model, budget and run count for baseline and BLA variants; execution
+requires `--execute --confirm-spend` and explicit owner spend approval. **No LLM comparison results
+exist yet; this remains NOT MEASURED.**
+
 ## 8. Sources
 
 All URLs accessed **2026-12-17 (UTC)** unless noted.

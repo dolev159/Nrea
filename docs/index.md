@@ -98,6 +98,7 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Large-build benchmarks](large-build-256mb.md) ? MEASURED single-machine synthetic 256 MiB, 512 MiB, 1 GiB and 2 GiB results (4 GiB-10 GiB NOT MEASURED); see also [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md) and [2 GiB](large-build-2048mb.md).
 - [Competitive validation](competitive-validation.md) ? public-source BLA comparison, measured NREA evidence, and fair-comparison protocol.
 - [Preliminary local BLA comparison](bla-local-comparison.md) ? measured artifact/functional/scan comparison on two synthetic JS fixtures (no LLM runs).
+- [BLA LLM comparison protocol (prepared, NOT MEASURED)](bla-llm-comparison-protocol.md) ? zero-cost plan and spend-gated orchestrator for an equivalent-condition LLM comparison.
 - [AI Shield gap analysis](ai-shield-gap-analysis.md) ? measured inventory, failure classes and multi-model/human plan.
 - [LLM reasoning-budget research](llm-budget-research.md) — 16k vs 32k token budget results and
   caveats.
