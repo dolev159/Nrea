@@ -1,8 +1,8 @@
 NREA large-build performance benchmark (MEASURED)
-Generated UTC: 2026-12-17T16:59:57Z
-Environment: Microsoft Windows NT 10.0.19045.0; PowerShell 5.1.19041.6456; 12 logical CPUs; 32472 MB RAM; nrea 0.9.0; branch main @ 8a833c1
+Generated UTC: 2026-12-17T17:48:14Z
+Environment: Microsoft Windows NT 10.0.19045.0; PowerShell 5.1.19041.6456; 12 logical CPUs; 32472 MB RAM; nrea 0.9.0; branch main @ f59661a
 Parameters: TotalMB=128, Seed=1337, Runs=3, Profile=standard
-Synthetic tree: 1737 files, 134217728 bytes (128 MiB), generated in 3953.901 ms
+Synthetic tree: 1737 files, 134217728 bytes (128 MiB), generated in 2483.392 ms
   category binary_runtime: 128 files, 72477573 bytes; examples: bin/runtime/native-0000.bin, dist/wasm/module-0001.wasm, assets/packs/pack-0002.pak, assets/levels/level-0003.asset, bin/runtime/native-0004.bin
   category text_runtime: 1440 files, 36238786 bytes; examples: dist/assets/chunks/g00/chunk-0000.js, dist/assets/chunks/g00/chunk-0001.js, dist/assets/chunks/g00/chunk-0002.js, dist/assets/chunks/g00/chunk-0003.js, dist/assets/chunks/g00/chunk-0004.js
   category source_maps: 128 files, 10737418 bytes; examples: dist/assets/chunks/g00/chunk-0000.js.map, dist/assets/chunks/g00/chunk-0001.js.map, dist/assets/chunks/g00/chunk-0002.js.map, dist/assets/chunks/g00/chunk-0003.js.map, dist/assets/chunks/g00/chunk-0004.js.map
@@ -10,17 +10,17 @@ Synthetic tree: 1737 files, 134217728 bytes (128 MiB), generated in 3953.901 ms
   category misc: 9 files, 4026533 bytes; examples: README.txt, public/index.html, src/main.ts, config/settings.Development.json, docs/design-notes.md
 
 Timed operations (wall clock, MEASURED):
-  scan: runs=3, min=3970.754 ms, median=4403.52 ms, max=4470.586 ms, mean=4281.62 ms, raw=[3970.754, 4403.52, 4470.586] ms, exit_codes=[1, 1, 1]
-  protect: runs=3, min=7927.728 ms, median=9165.697 ms, max=9484.498 ms, mean=8859.308 ms, raw=[7927.728, 9484.498, 9165.697] ms, exit_codes=[0, 0, 0]
-  verify: runs=3, min=195.837 ms, median=204.889 ms, max=242.596 ms, mean=214.441 ms, raw=[204.889, 195.837, 242.596] ms, exit_codes=[0, 0, 0]
+  scan: runs=3, min=2660.198 ms, median=2757.748 ms, max=2849.844 ms, mean=2755.93 ms, raw=[2660.198, 2849.844, 2757.748] ms, exit_codes=[1, 1, 1]
+  protect: runs=3, min=5125.65 ms, median=5322.896 ms, max=5420.665 ms, mean=5289.737 ms, raw=[5125.65, 5322.896, 5420.665] ms, exit_codes=[0, 0, 0]
+  verify: runs=3, min=128.467 ms, median=132.47 ms, max=135.057 ms, mean=131.998 ms, raw=[132.47, 128.467, 135.057] ms, exit_codes=[0, 0, 0]
   scan findings: total=166 (critical=0, high=130, medium=34, low=2, info=0); files=1737, bytes=134217728, complete=True
   protect: copied=1572 files/111735893 bytes, removed=4, archived=161, findings 166 -> 0, manifest_written=True
   verify: ok=True, expected=1572, verified=1572, missing=0, modified=0, unexpected=0
 
 Memory probes (nrea benchmark --command, sysinfo 5 ms sampling, one child run):
-  scan: memory_peak_kb=13900 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=5399, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe scan release --fail-on critical --json mem-scan.json
-  protect: memory_peak_kb=16180 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=11058, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe protect release --output mem-protected --json mem-protect.json
-  verify: memory_peak_kb=9380 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=316, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe verify protected-run3 --json mem-verify.json
+  scan: memory_peak_kb=12596 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=2897, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe scan release --fail-on critical --json mem-scan.json
+  protect: memory_peak_kb=15820 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=5740, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe protect release --output mem-protected --json mem-protect.json
+  verify: memory_peak_kb=7700 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=180, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe verify protected-run3 --json mem-verify.json
 
 Path hygiene: passed=True; checked files: scan-baseline.json, protect.json, verify.json, benchmark-scan.json, benchmark-protect.json, benchmark-verify.json, summary.json, summary.txt
 Cleanup: temp_workspace_removed=True, keep_temp_requested=False

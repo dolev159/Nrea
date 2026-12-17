@@ -194,8 +194,8 @@ and [dashboard](../benchmarks/results/regression-benchmarks-dashboard.html).
 
 Deterministic synthetic release-tree benchmarks (single Windows machine, 3 sequential runs each,
 `nrea 0.9.0` release binary): **64 MiB / 873 files** scan median 3,386.562 ms, protect 6,616.767 ms,
-verify 132.915 ms, sampled peak memory 12,116 / 13,576 / 7,912 KiB; **128 MiB / 1,737 files** scan
-4,403.520 ms, protect 9,165.697 ms, verify 204.889 ms, peak 13,900 / 16,180 / 9,380 KiB; **256 MiB /
+verify 132.915 ms, sampled peak memory 12,116 / 13,576 / 7,912 KiB; **128 MiB / 1,737 files** (clean commit `f59661a`) scan
+2,757.748 ms, protect 5,322.896 ms, verify 132.470 ms, peak 12,596 / 15,820 / 7,700 KiB; **256 MiB /
 3,465 files** (clean commit `8428137`) scan 12,860.086 ms (326 findings), protect 26,199.649 ms
 (326 -> 0, 3,140 files), verify 786.259 ms (3,140/3,140), peak 14,964 / 18,852 / 10,868 KiB.
 Synthetic placeholders only, noisy single-machine wall-clock, memory sampled every 5 ms; 512 MiB

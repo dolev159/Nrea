@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.9.0"
   },
-  "generated_utc": "2026-12-17T16:59:57Z",
+  "generated_utc": "2026-12-17T17:48:14Z",
   "artifact_label": "protected-run3",
   "artifact_files": 1572,
   "artifact_bytes": 111735893,
@@ -18,16 +18,16 @@
       0
     ],
     "raw_run_ms": [
-      316
+      180
     ],
-    "min_ms": 316,
-    "median_ms": 316,
-    "max_ms": 316,
+    "min_ms": 180,
+    "median_ms": 180,
+    "max_ms": 180,
     "measurement": "MEASURED"
   },
-  "startup_ms": 316.0,
+  "startup_ms": 180.0,
   "startup_measurement": "MEASURED (wall clock of test command, min of runs)",
-  "memory_peak_kb": 9380,
+  "memory_peak_kb": 7700,
   "memory_measurement": "MEASURED (peak working set sampled during functional runs)",
   "notes": [
     "Peak memory is the maximum working-set/RSS sampled from the test process every 5 ms during functional runs; spikes shorter than the sampling interval may be missed.",
