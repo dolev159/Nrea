@@ -1,7 +1,7 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
-    is_link_or_reparse, path_label, reject_link_components, sha256_bytes, sha256_file, utc_now,
-    walk, write_atomic, WalkOptions,
+    is_link_or_reparse, normalize_rel, path_label, reject_link_components, sha256_bytes,
+    sha256_file, utc_now, validate_rel, walk, write_atomic, WalkOptions,
 };
 use nrea_core::json::parse_unique_json;
 use nrea_core::model::{
@@ -12,13 +12,88 @@ use nrea_core::{
     TOOL_NAME, TOOL_VERSION,
 };
 use rand_core::OsRng;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
 use std::path::Path;
 
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
+
+/// Validate manifest metadata independent of file hashes: schema version,
+/// algorithm, file_count/total_bytes consistency, and duplicate paths.
+pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
+    let mut issues = Vec::new();
+    if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
+        issues.push(format!(
+            "unsupported manifest schema_version {}",
+            manifest.schema_version
+        ));
+    }
+    if manifest.algorithm != "sha256" {
+        issues.push(format!(
+            "unsupported manifest algorithm {}",
+            manifest.algorithm
+        ));
+    }
+    if manifest.file_count != manifest.files.len() {
+        issues.push(format!(
+            "manifest file_count {} does not match files length {}",
+            manifest.file_count,
+            manifest.files.len()
+        ));
+    }
+    match manifest
+        .files
+        .iter()
+        .try_fold(0u64, |acc, f| acc.checked_add(f.size))
+    {
+        Some(total_bytes) => {
+            if manifest.total_bytes != total_bytes {
+                issues.push(format!(
+                    "manifest total_bytes {} does not match sum of file sizes {}",
+                    manifest.total_bytes, total_bytes
+                ));
+            }
+        }
+        None => issues.push("manifest total_bytes overflow".into()),
+    }
+    if let Some(index) = manifest.files.iter().position(|entry| {
+        entry.sha256.len() != 64
+            || !entry
+                .sha256
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || matches!(byte, b'a'..=b'f'))
+    }) {
+        issues.push(format!(
+            "manifest contains invalid sha256 at files[{index}]"
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    let mut duplicates = BTreeSet::new();
+    for rec in &manifest.files {
+        if let Err(e) = validate_rel(&rec.path) {
+            issues.push(format!("manifest contains unsafe path '{}': {e}", rec.path));
+        }
+        let normalized = normalize_rel(std::path::Path::new(&rec.path));
+        if rec.path != normalized {
+            issues.push(format!(
+                "manifest path '{}' is not canonical (expected '{}')",
+                rec.path, normalized
+            ));
+        }
+        if !seen.insert(normalized.clone()) {
+            duplicates.insert(normalized);
+        }
+    }
+    if !duplicates.is_empty() {
+        issues.push(format!(
+            "manifest lists duplicate file path(s): {}",
+            duplicates.into_iter().collect::<Vec<_>>().join(", ")
+        ));
+    }
+    issues
+}
 
 fn read_regular_bounded(path: &Path, max: u64, label: &str) -> Result<Vec<u8>, String> {
     reject_link_components(path).map_err(|e| format!("{label}: {e}"))?;
@@ -169,7 +244,10 @@ pub fn build_manifest(
         });
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
-    let total_bytes = files.iter().map(|f| f.size).sum();
+    let total_bytes = files
+        .iter()
+        .try_fold(0u64, |acc, f| acc.checked_add(f.size))
+        .ok_or_else(|| "manifest total_bytes overflow".to_string())?;
     Ok(Manifest {
         schema_version: MANIFEST_SCHEMA_VERSION.into(),
         algorithm: "sha256".into(),
@@ -184,7 +262,11 @@ pub fn canonical_manifest_bytes(manifest: &Manifest) -> Result<Vec<u8>, String> 
     let mut sorted = manifest.clone();
     sorted.files.sort_by(|a, b| a.path.cmp(&b.path));
     sorted.file_count = sorted.files.len();
-    sorted.total_bytes = sorted.files.iter().map(|f| f.size).sum();
+    sorted.total_bytes = sorted
+        .files
+        .iter()
+        .try_fold(0u64, |acc, f| acc.checked_add(f.size))
+        .ok_or_else(|| "manifest total_bytes overflow".to_string())?;
     let text = serde_json::to_string_pretty(&sorted).map_err(|e| e.to_string())?;
     Ok(format!("{text}\n").into_bytes())
 }
@@ -332,24 +414,11 @@ pub fn verify_directory(
                         detail: e,
                     }),
                     Ok(manifest) => {
-                        if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
+                        for detail in manifest_semantic_issues(&manifest) {
                             issues.push(VerificationIssue {
                                 kind: "manifest_invalid".into(),
                                 path: MANIFEST_FILE.into(),
-                                detail: format!(
-                                    "unsupported manifest schema_version {}",
-                                    manifest.schema_version
-                                ),
-                            });
-                        }
-                        if manifest.algorithm != "sha256" {
-                            issues.push(VerificationIssue {
-                                kind: "manifest_invalid".into(),
-                                path: MANIFEST_FILE.into(),
-                                detail: format!(
-                                    "unsupported manifest algorithm {}",
-                                    manifest.algorithm
-                                ),
+                                detail,
                             });
                         }
                         let mut expected: BTreeMap<String, FileRecord> = BTreeMap::new();
@@ -554,4 +623,35 @@ pub fn default_walk_opts() -> WalkOptions {
 #[allow(dead_code)]
 pub fn metadata_prefix_default() -> &'static str {
     METADATA_PREFIX
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn canonical_byte_total_accepts_limit_and_rejects_overflow() {
+        let mut manifest = Manifest {
+            schema_version: MANIFEST_SCHEMA_VERSION.into(),
+            algorithm: "sha256".into(),
+            file_count: 2,
+            total_bytes: u64::MAX,
+            files: [("first", u64::MAX - 1), ("second", 1)]
+                .into_iter()
+                .map(|(path, size)| FileRecord {
+                    path: path.into(),
+                    size,
+                    sha256: "0".repeat(64),
+                })
+                .collect(),
+        };
+        let bytes = canonical_manifest_bytes(&manifest).unwrap();
+        let parsed: Manifest = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(parsed.total_bytes, u64::MAX);
+        assert!(manifest_semantic_issues(&manifest).is_empty());
+        manifest.files[1].size = 2;
+        assert!(canonical_manifest_bytes(&manifest)
+            .unwrap_err()
+            .contains("total_bytes overflow"));
+    }
 }

@@ -286,6 +286,14 @@ fn harden_dry_run_zero_writes_and_input_validation_errors() {
         assert_eq!(report["changes"].as_array().unwrap().len(), 0);
         assert_eq!(report["targets"], serde_json::json!(["app.js"]));
         assert_eq!(report["tool_command"], "node nrea-js-terser.mjs");
+        assert!(
+            report["rollback"]
+                .as_str()
+                .unwrap()
+                .contains("optional external scanner adapters"),
+            "harden dry-run rollback must include temp-file caveat: {}",
+            report["rollback"]
+        );
     }
 
     // Missing tool directory (path does not exist) fails with exit 2.

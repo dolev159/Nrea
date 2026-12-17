@@ -83,8 +83,9 @@ What it checks:
   `manifest_sha256` matches the SHA-256 of the canonical manifest bytes (sorted files,
   recomputed counts, fixed field order, pretty JSON + trailing newline — matching
   `nrea verify`/Java/Python verifiers), and the Ed25519 signature verifies over those
-  canonical bytes with the embedded public key. A reformatted manifest with identical
-  canonical content still verifies; any canonical field change fails.
+  canonical bytes with the embedded public key. A reformatted manifest with matching
+  counts/totals and identical canonical content still verifies; mismatched
+  `file_count`/`total_bytes` or any canonical field change fails.
 - When `--public-key` is supplied, the embedded key must equal the trusted key
   and the signature must verify; otherwise `signature_trusted` is `false` and
   verification fails. Without `--public-key`, a valid signature is reported as
@@ -160,6 +161,6 @@ The tests build signed fixtures with the real `nrea` CLI
 and skip gracefully when it is not built. They cover: valid signed artifact,
 untrusted-key note, modified file, missing file, unexpected file, ignored root
 `nrea-*` metadata, wrong trusted key, tampered signature, tampered canonical manifest
-fields, reformatted manifest canonical equivalence, unsigned artifact with/without
-`--require-signature`, path traversal
+fields, reformatted manifest canonical equivalence, mismatched counts/totals
+rejection, unsigned artifact with/without `--require-signature`, path traversal
 rejection, and CLI exit codes `0`/`1`/`2`.

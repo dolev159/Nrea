@@ -10,8 +10,8 @@ use aes_gcm::aead::{Aead, Generate, Key, KeyInit, Nonce as AeadNonce, Payload};
 use aes_gcm::Aes256Gcm;
 use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
 use nrea_core::fsutil::{
-    format_utc, is_link_or_reparse, path_label, sha256_bytes, sha256_file, validate_rel, walk,
-    write_atomic, WalkOptions,
+    format_utc, is_link_or_reparse, normalize_rel, path_label, reject_link_components,
+    sha256_bytes, sha256_file, validate_rel, walk, write_atomic, WalkOptions,
 };
 use nrea_core::glob::any_glob;
 use nrea_core::json::{parse_unique_json, parse_unique_json_bytes};
@@ -336,7 +336,10 @@ pub fn build_asset_manifest(
         });
     }
     assets.sort_by(|a, b| a.path.cmp(&b.path));
-    let total_bytes = assets.iter().map(|a| a.size).sum();
+    let total_bytes = assets
+        .iter()
+        .try_fold(0u64, |acc, a| acc.checked_add(a.size))
+        .ok_or_else(|| "asset manifest total_bytes overflow".to_string())?;
     let asset_count = assets.len();
     Ok(AssetManifest {
         schema_version: ASSET_MANIFEST_SCHEMA_VERSION.into(),
@@ -354,7 +357,11 @@ pub fn canonical_asset_manifest_bytes(manifest: &AssetManifest) -> Result<Vec<u8
     let mut sorted = manifest.clone();
     sorted.assets.sort_by(|a, b| a.path.cmp(&b.path));
     sorted.asset_count = sorted.assets.len();
-    sorted.total_bytes = sorted.assets.iter().map(|a| a.size).sum();
+    sorted.total_bytes = sorted
+        .assets
+        .iter()
+        .try_fold(0u64, |acc, a| acc.checked_add(a.size))
+        .ok_or_else(|| "asset manifest total_bytes overflow".to_string())?;
     let text = serde_json::to_string_pretty(&sorted).map_err(|e| e.to_string())?;
     Ok(format!("{text}\n").into_bytes())
 }
@@ -402,6 +409,7 @@ pub fn write_asset_signature_to(
 }
 
 fn read_regular_bounded(path: &Path, max: u64, label: &str) -> Result<Vec<u8>, String> {
+    reject_link_components(path).map_err(|e| format!("{label}: {e}"))?;
     let link_meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
     if is_link_or_reparse(&link_meta) || !link_meta.is_file() {
         return Err(format!("{label} is not a regular file"));
@@ -595,12 +603,22 @@ pub fn verify_asset_manifest(
             manifest.assets.len()
         ));
     }
-    let computed_total: u64 = manifest.assets.iter().map(|a| a.size).sum();
-    if manifest.total_bytes != computed_total {
-        issues.push(format!(
-            "[manifest_invalid] {ASSET_MANIFEST_FILE}: total_bytes {} does not match computed {}",
-            manifest.total_bytes, computed_total
-        ));
+    match manifest
+        .assets
+        .iter()
+        .try_fold(0u64, |acc, a| acc.checked_add(a.size))
+    {
+        Some(computed_total) => {
+            if manifest.total_bytes != computed_total {
+                issues.push(format!(
+                    "[manifest_invalid] {ASSET_MANIFEST_FILE}: total_bytes {} does not match computed {}",
+                    manifest.total_bytes, computed_total
+                ));
+            }
+        }
+        None => issues.push(format!(
+            "[manifest_invalid] {ASSET_MANIFEST_FILE}: total_bytes overflow"
+        )),
     }
 
     let mut expected: BTreeMap<String, &AssetEntry> = BTreeMap::new();
@@ -612,6 +630,13 @@ pub fn verify_asset_manifest(
             issues.push(format!(
                 "[manifest_invalid] {}: unsafe asset path: {e}",
                 entry.path
+            ));
+        }
+        let normalized = normalize_rel(std::path::Path::new(&entry.path));
+        if entry.path != normalized {
+            issues.push(format!(
+                "[manifest_invalid] {}: asset path is not canonical (expected '{}')",
+                entry.path, normalized
             ));
         }
         let sensitivity_ok = matches!(
@@ -654,7 +679,7 @@ pub fn verify_asset_manifest(
             "private" => private_assets += 1,
             _ => {}
         }
-        if expected.insert(entry.path.clone(), entry).is_some() {
+        if expected.insert(normalized, entry).is_some() {
             issues.push(format!(
                 "[manifest_invalid] {}: duplicate asset path in manifest",
                 entry.path
@@ -1006,6 +1031,7 @@ impl Keyring {
 /// two files with the same derived key ID. Error messages never include key
 /// material.
 pub fn load_keyring(dir: &Path) -> Result<Keyring, String> {
+    reject_link_components(dir).map_err(|e| format!("keyring directory {}: {e}", dir.display()))?;
     let dir_meta = fs::symlink_metadata(dir)
         .map_err(|e| format!("cannot stat keyring directory {}: {e}", dir.display()))?;
     if is_link_or_reparse(&dir_meta) || !dir_meta.is_dir() {
@@ -1244,6 +1270,7 @@ fn with_new_private_output<T>(
 }
 
 fn open_regular_input(path: &Path, label: &str) -> Result<(fs::File, u64), String> {
+    reject_link_components(path).map_err(|e| format!("{label}: {e}"))?;
     let link_meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
     if is_link_or_reparse(&link_meta) || !link_meta.is_file() {
         return Err(format!("{label} is not a regular file"));
@@ -3671,5 +3698,301 @@ mod tests {
         let empty_dec = tmp.path.join("empty.dec");
         decrypt_file(&empty_rotated, &empty_dec, &new_key, b"").unwrap();
         assert_eq!(fs::read(&empty_dec).unwrap(), b"");
+    }
+    #[test]
+    fn asset_key_and_envelope_reject_duplicate_keys_and_invalid_utf8() {
+        let tmp = TempDir::new("strict-json");
+        let dup_key = tmp.path.join("dup.key");
+        write_file(
+            &dup_key,
+            r#"{"schema_version":"1.0","schema_version":"1.0","algorithm":"aes-256-gcm","key":"00"}"#,
+        );
+        let err = load_asset_key(&dup_key).unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
+        let bad_key = tmp.path.join("bad.key");
+        fs::write(&bad_key, b"{\"key\":\"\xff\"}").unwrap();
+        let err = load_asset_key(&bad_key).unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
+        let err = decrypt_bytes(
+            br#"{"algorithm":"aes-256-gcm","algorithm":"aes-256-gcm"}"#,
+            &[0u8; ASSET_KEY_BYTES],
+            b"",
+        )
+        .unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
+        let err =
+            decrypt_bytes(b"{\"algorithm\":\"\xff\"}", &[0u8; ASSET_KEY_BYTES], b"").unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
+    }
+    #[test]
+    fn streaming_input_and_asset_key_reject_parent_junction_when_supported() {
+        let tmp = TempDir::new("junction");
+        let real = tmp.path.join("real");
+        fs::create_dir_all(&real).unwrap();
+        write_file(&real.join("plain.txt"), "secret payload");
+        let key = [7u8; ASSET_KEY_BYTES];
+        save_asset_key(&real.join("asset.key"), &key).unwrap();
+        let link = tmp.path.join("linked");
+        #[cfg(unix)]
+        let created = std::os::unix::fs::symlink(&real, &link).is_ok();
+        #[cfg(windows)]
+        let created = std::process::Command::new("cmd")
+            .args([
+                "/C",
+                "mklink",
+                "/J",
+                link.to_str().unwrap(),
+                real.to_str().unwrap(),
+            ])
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false);
+        if created {
+            let out = tmp.path.join("out.enc");
+            let err = encrypt_file(&link.join("plain.txt"), &out, &key, b"").unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let err = load_asset_key(&link.join("asset.key")).unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+
+            let policy = Policy::for_profile(Profile::Standard);
+            let manifest = build_asset_manifest(&real, &policy, METADATA_PREFIX).unwrap();
+            write_asset_manifest(&real, &manifest).unwrap();
+            fs::write(real.join(ASSET_SIGNATURE_FILE), b"{}").unwrap();
+            for name in [ASSET_MANIFEST_FILE, ASSET_SIGNATURE_FILE] {
+                let err =
+                    read_regular_bounded(&link.join(name), 1024, "asset metadata").unwrap_err();
+                assert!(err.contains("symlink or reparse point"), "{err}");
+            }
+            let keyring_dir = real.join("keyring");
+            fs::create_dir_all(&keyring_dir).unwrap();
+            save_asset_key(&keyring_dir.join("asset.key"), &key).unwrap();
+            let err = load_keyring(&link.join("keyring")).unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let keyring = load_keyring(&keyring_dir).unwrap();
+            let err = verify_asset_manifest(&link, None, false).unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+
+            write_file(&real.join("stream-plain.txt"), "stream payload");
+            encrypt_file(
+                &real.join("stream-plain.txt"),
+                &real.join("stream.enc"),
+                &key,
+                b"",
+            )
+            .unwrap();
+            let dec_out = tmp.path.join("decrypted.txt");
+            let err = decrypt_file(&link.join("stream.enc"), &dec_out, &key, b"").unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let stream_out = tmp.path.join("stream-decrypted.txt");
+            let err =
+                decrypt_file_stream(&link.join("stream.enc"), &stream_out, &key, b"").unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let keyring_out = tmp.path.join("keyring-decrypted.txt");
+            let err =
+                decrypt_file_with_keyring(&link.join("stream.enc"), &keyring_out, &keyring, b"")
+                    .unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let rot_out = tmp.path.join("rotated.enc");
+            let err = rotate_file(&link.join("stream.enc"), &rot_out, &key, &key, b"").unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let _ = fs::remove_dir(&link);
+        }
+    }
+    #[test]
+    fn asset_manifest_signature_and_stream_header_reject_strict_json_errors() {
+        let tmp = TempDir::new("asset-strict-surface");
+        let rel = tmp.path.join("release");
+        write_file(&rel.join("README.txt"), "public readme\n");
+        let policy = Policy::for_profile(Profile::Standard);
+        let manifest = build_asset_manifest(&rel, &policy, METADATA_PREFIX).unwrap();
+        write_asset_manifest(&rel, &manifest).unwrap();
+        let manifest_path = rel.join(ASSET_MANIFEST_FILE);
+        let original = fs::read_to_string(&manifest_path).unwrap();
+        let dup = original.replacen(
+            "\"schema_version\": \"1.0\"",
+            "\"schema_version\": \"1.0\", \"schema_version\": \"1.0\"",
+            1,
+        );
+        fs::write(&manifest_path, dup).unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("duplicate JSON object key")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&manifest_path, b"{\"schema_version\":\"\xff\"}").unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result.issues.iter().any(|i| i.contains("not valid UTF-8")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&manifest_path, &original).unwrap();
+        let mut manifest_value: serde_json::Value = serde_json::from_str(&original).unwrap();
+        let first_asset = manifest_value["assets"][0].clone();
+        let duplicate_size = first_asset["size"].as_u64().unwrap();
+        manifest_value["assets"]
+            .as_array_mut()
+            .unwrap()
+            .push(first_asset);
+        manifest_value["asset_count"] =
+            serde_json::json!(manifest_value["assets"].as_array().unwrap().len());
+        manifest_value["total_bytes"] =
+            serde_json::json!(manifest_value["total_bytes"].as_u64().unwrap() + duplicate_size);
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&manifest_value).unwrap(),
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("duplicate asset path")),
+            "{:?}",
+            result.issues
+        );
+        assert!(
+            !result
+                .issues
+                .iter()
+                .any(|i| i.contains("asset_count") || i.contains("total_bytes")),
+            "{:?}",
+            result.issues
+        );
+
+        let mut noncanonical: serde_json::Value = serde_json::from_str(&original).unwrap();
+        noncanonical["assets"][0]["path"] = serde_json::json!("./README.txt");
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&noncanonical).unwrap(),
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result.issues.iter().any(|i| i.contains("not canonical")),
+            "{:?}",
+            result.issues
+        );
+
+        let mut alias_dup: serde_json::Value = serde_json::from_str(&original).unwrap();
+        let mut alias_entry = alias_dup["assets"][0].clone();
+        alias_entry["path"] = serde_json::json!("./README.txt");
+        alias_dup["assets"]
+            .as_array_mut()
+            .unwrap()
+            .push(alias_entry);
+        alias_dup["asset_count"] = serde_json::json!(2u64);
+        alias_dup["total_bytes"] =
+            serde_json::json!(alias_dup["total_bytes"].as_u64().unwrap() * 2);
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&alias_dup).unwrap(),
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("duplicate asset path")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&manifest_path, &original).unwrap();
+
+        let mut overflow: serde_json::Value = serde_json::from_str(&original).unwrap();
+        let mut second_asset = overflow["assets"][0].clone();
+        second_asset["path"] = serde_json::json!("README2.txt");
+        second_asset["size"] = serde_json::json!(1u64);
+        overflow["assets"][0]["size"] = serde_json::json!(u64::MAX);
+        overflow["assets"]
+            .as_array_mut()
+            .unwrap()
+            .push(second_asset);
+        overflow["asset_count"] = serde_json::json!(2u64);
+        overflow["total_bytes"] = serde_json::json!(0u64);
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&overflow).unwrap(),
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("total_bytes overflow")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&manifest_path, &original).unwrap();
+
+        let sig_path = rel.join(ASSET_SIGNATURE_FILE);
+        fs::write(
+            &sig_path,
+            br#"{"schema_version":"1.0","schema_version":"1.0"}"#,
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("duplicate JSON object key")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&sig_path, b"{\"schema_version\":\"\xff\"}").unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(
+            result.issues.iter().any(|i| i.contains("not valid UTF-8")),
+            "{:?}",
+            result.issues
+        );
+        let _ = fs::remove_file(&sig_path);
+
+        let key = [9u8; ASSET_KEY_BYTES];
+        let plain = tmp.path.join("plain.txt");
+        write_file(&plain, "hello");
+        let enc = tmp.path.join("stream.enc");
+        encrypt_file(&plain, &enc, &key, b"").unwrap();
+        let bytes = fs::read(&enc).unwrap();
+        let magic = STREAM_MAGIC_LINE.as_bytes();
+        assert!(bytes.starts_with(magic));
+        let nl = bytes[magic.len()..]
+            .iter()
+            .position(|b| *b == b'\n')
+            .unwrap()
+            + magic.len();
+        let header = std::str::from_utf8(&bytes[magic.len()..nl]).unwrap();
+        let dup_header = format!("{{\"schema_version\":\"1.0\",{}", &header[1..]);
+        let mut dup_file = magic.to_vec();
+        dup_file.extend_from_slice(dup_header.as_bytes());
+        dup_file.push(b'\n');
+        dup_file.extend_from_slice(&bytes[nl + 1..]);
+        let dup_path = tmp.path.join("stream-dup.enc");
+        fs::write(&dup_path, dup_file).unwrap();
+        let out = tmp.path.join("dup.out");
+        let err = decrypt_file(&dup_path, &out, &key, b"").unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
+        let mut bad_file = magic.to_vec();
+        bad_file.extend_from_slice(b"{\"schema_version\":\"\xff\"}\n");
+        bad_file.extend_from_slice(&bytes[nl + 1..]);
+        let bad_path = tmp.path.join("stream-bad.enc");
+        fs::write(&bad_path, bad_file).unwrap();
+        let out2 = tmp.path.join("bad.out");
+        let err = decrypt_file(&bad_path, &out2, &key, b"").unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
     }
 }

@@ -6,7 +6,8 @@ glob of JSON files produced by scripts/run-ai-benchmark.py. Produces a stable
 JSON and/or Markdown summary with pass rates, explicit task and case
 denominators, failure_class counts, reported costs, provider/model/max_tokens,
 per-run/per-variant/per-task aggregates, and variant x provider x model x
-max_tokens groups.
+max_tokens groups. Functional outcomes distinguish complete, partial and
+incorrect answers from inconclusive attempts without changing pass rates.
 
 Statistics: exact Clopper-Pearson binomial confidence intervals (two-sided and
 one-sided) for task-level and case-level success rates, plus required independent
@@ -373,6 +374,55 @@ def _normalize_failure_class(value):
     return value if value in FAILURE_CLASSES else "other"
 
 
+def _score_fields(result, failure_class):
+    success = result.get("success")
+    if not isinstance(success, bool):
+        raise ValueError("task success must be a JSON boolean")
+    if success != (failure_class == "none") or (success and result.get("error")):
+        raise ValueError("task success contradicts failure_class or error")
+    cases = result.get("function_io_cases", [])
+    if not isinstance(cases, list) or any(
+        not isinstance(case, dict) or not isinstance(case.get("correct"), bool)
+        for case in cases
+    ):
+        raise ValueError("function_io_cases must be a list of objects with boolean correct")
+    total = len(cases)
+    passed = sum(case["correct"] for case in cases)
+    if result.get("task_type") != "function_io":
+        return total, passed, None
+    if success and passed != total:
+        raise ValueError("successful function_io task has incorrect cases")
+    if failure_class not in ("none", "wrong_answer"):
+        outcome = failure_class
+    elif not cases or any(not isinstance(case.get("answer_value"), str) for case in cases):
+        outcome = "missing_evidence"
+    elif success:
+        outcome = "complete"
+    elif passed == total:
+        raise ValueError("wrong_answer contradicts all-correct cases")
+    else:
+        outcome = "partial" if passed else "incorrect"
+    return total, passed, outcome
+
+
+def _functional_counts(rows):
+    counts = {"attempts": 0, "scorable": 0, "complete": 0, "partial": 0,
+              "incorrect": 0, "inconclusive": 0, "inconclusive_reasons": {}}
+    reasons = counts["inconclusive_reasons"]
+    for row in rows:
+        outcome = row["reconstruction_outcome"]
+        if outcome is None:
+            continue
+        counts["attempts"] += 1
+        if outcome in ("complete", "partial", "incorrect"):
+            counts[outcome] += 1
+            counts["scorable"] += 1
+        else:
+            counts["inconclusive"] += 1
+            reasons[outcome] = reasons.get(outcome, 0) + 1
+    return counts
+
+
 def _per_task_entry():
     return {
         "attempts": 0,
@@ -446,22 +496,14 @@ def summarize_run(path, data, label, variant, confidence=0.95):
             finish_reason = usage.get("finish_reason")
         if finish_reason is None:
             finish_reason = raw.get("finish_reason")
-        row_cases_total = 0
-        row_cases_passed = 0
-        raw_cases = result.get("function_io_cases")
-        if isinstance(raw_cases, list):
-            for case in raw_cases:
-                if not isinstance(case, dict):
-                    continue
-                row_cases_total += 1
-                if case.get("correct") is True:
-                    row_cases_passed += 1
+        row_cases_total, row_cases_passed, outcome = _score_fields(result, failure_class)
         cases_total += row_cases_total
         cases_passed += row_cases_passed
         rows.append({
             "id": str(result.get("id")),
             "task_type": result.get("task_type"),
-            "success": bool(result.get("success")),
+            "success": result["success"],
+            "reconstruction_outcome": outcome,
             "failure_class": failure_class,
             "finish_reason": finish_reason,
             "error": result.get("error"),
@@ -521,6 +563,7 @@ def summarize_run(path, data, label, variant, confidence=0.95):
         "completion_tokens": completion_total,
         "failure_counts": failure_counts,
         "failure_class_source": source,
+        "functional_outcomes": _functional_counts(rows),
         "per_task": per_task,
         "confidence_intervals": {
             "task_level": clopper_pearson(passed, total, confidence),
@@ -577,6 +620,7 @@ def _aggregate(runs, confidence=0.95):
         "reasoning_tokens": sum(run["reasoning_tokens"] for run in runs),
         "completion_tokens": sum(run["completion_tokens"] for run in runs),
         "failure_counts": failure_counts,
+        "functional_outcomes": _functional_counts(row for run in runs for row in run["results"]),
         "providers": providers,
         "models": models,
         "observed_models": observed,
@@ -783,6 +827,7 @@ def render_markdown(summary):
     conf_label = f"{confidence * 100:g}%"
     task_overall_ci = overall["confidence_intervals"]["task_level"]
     case_overall_ci = overall["confidence_intervals"]["case_level"]
+    outcomes = overall["functional_outcomes"]
     lines = [
         "# AI benchmark run summary",
         "",
@@ -805,6 +850,17 @@ def render_markdown(summary):
         f"- Observed models: {', '.join(overall['observed_models']) or '(none)'}",
         f"- Max tokens: {', '.join(str(v) for v in overall['max_tokens']) or '(none)'}",
         f"- Skipped malformed files: {len(overall['skipped_files'])}",
+        "",
+        "## Functional reconstruction outcomes",
+        "",
+        f"- Scorable `function_io` attempts: {outcomes['scorable']}/{outcomes['attempts']}",
+        f"- Complete: {outcomes['complete']}; partial: {outcomes['partial']}; "
+        f"incorrect: {outcomes['incorrect']}; inconclusive: {outcomes['inconclusive']}",
+        "- Inconclusive reasons: " + (", ".join(
+            f"{reason}={count}" for reason, count in sorted(outcomes['inconclusive_reasons'].items())
+        ) or "none"),
+        "- Partial means some but not all recorded outputs matched in a fully answered task. "
+        "Inconclusive attempts do not demonstrate protection. Original pass rates are unchanged.",
         "",
         "## Statistical summary",
         "",
@@ -942,6 +998,10 @@ def main(argv=None):
         required=True,
         help="Directory of raw benchmark JSON files, a JSON file, or a glob pattern",
     )
+    ap.add_argument(
+        "--fail-on-skipped", action="store_true",
+        help="Exit without writing a summary if any input is skipped (unrelated files remain ignored)",
+    )
     ap.add_argument("--json", dest="json_out", default=None, help="Write JSON summary here")
     ap.add_argument(
         "--markdown", dest="markdown_out", default=None, help="Write Markdown summary here"
@@ -956,6 +1016,9 @@ def main(argv=None):
     if not (0.0 < args.confidence < 1.0):
         ap.error("--confidence must be strictly between 0 and 1")
     summary = summarize(args.input, confidence=args.confidence)
+    if args.fail_on_skipped and summary["overall"]["skipped_files"]:
+        print("Skipped input files; refusing to write a partial summary.", file=sys.stderr)
+        return 1
     if not summary["runs"]:
         print("No AI benchmark run files found in the given input.", file=sys.stderr)
         return 1

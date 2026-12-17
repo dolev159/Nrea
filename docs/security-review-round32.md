@@ -324,3 +324,7 @@ source edit was performed by this reviewer; the only file written is this docume
   `duplicate JSON object key`; invalid-UTF-8 signing key exits `2`. Cycle 34 also extends strict
   UTF-8/duplicate-key parsing to asset manifest/signature/key/envelope/stream-header loaders,
   gitleaks reports and source-map JSON detection with helper/gitleaks tests.
+
+Note (cycle 35): source-map detection reads bounded lossy text and then uses the duplicate-key
+parser; duplicate-key or JSON-like unparseable `.map` files are now classified fail-closed as
+source-map candidates (see round 33 R33-1/R33-3), not strict UTF-8 rejection.

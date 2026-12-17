@@ -12,10 +12,11 @@ PASS: unsigned artifact fails with require-signature and passes without
 PASS: path traversal and unsafe manifest paths are rejected
 PASS: malformed signature JSON fails
 PASS: malformed manifest JSON fails
+PASS: mismatched manifest counts and totals are rejected
 PASS: unsupported signature algorithm fails
 PASS: invalid trusted key spec fails closed
 PASS: --manifest/--signature detached overrides work
 PASS: CLI exit codes 0/1/2 and JSON report
 PASS: java NreaManifestVerifier.java single-file source launch works
-SUMMARY: 19 passed, 0 failed
+SUMMARY: 20 passed, 0 failed
 

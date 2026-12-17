@@ -47,20 +47,21 @@ public final class NreaVerifierSelfTest {
             System.exit(2);
             return;
         }
+        int exitCode = 0;
         try {
             tmpRoot = Files.createTempDirectory("nrea-java-verify-");
             setup();
             runAll();
             System.out.println("SUMMARY: " + passed + " passed, 0 failed");
-            System.exit(0);
         } catch (Throwable t) {
             System.err.println("FAIL: " + t.getClass().getSimpleName() + ": " + t.getMessage());
-            System.exit(1);
+            exitCode = 1;
         } finally {
             if (tmpRoot != null) {
                 deleteTree(tmpRoot);
             }
         }
+        System.exit(exitCode);
     }
 
     private static void setup() throws Exception {
@@ -295,11 +296,11 @@ public final class NreaVerifierSelfTest {
         Path alteredDir = copyFixture("altered-manifest");
         Path alteredManifest = alteredDir.resolve("nrea-manifest.json");
         String altered = Files.readString(alteredManifest, StandardCharsets.UTF_8)
-                .replace("\"size\": 11", "\"size\": 12");
+                .replace("\"path\": \"app.txt\"", "\"path\": \"other.txt\"");
         Files.writeString(alteredManifest, altered, StandardCharsets.UTF_8);
         NreaManifestVerifier.Result alteredRes = NreaManifestVerifier.verifyArtifact(
                 alteredDir, publicKeyHex, true);
-        check(!alteredRes.ok, "altered manifest should fail");
+        check(!alteredRes.ok && alteredRes.manifestOk, "altered manifest must pass syntax but fail verification");
         check(Boolean.FALSE.equals(alteredRes.signatureOk), "altered manifest signature_ok false");
         pass("semantically altered manifest fails signature verification");
 
@@ -316,10 +317,19 @@ public final class NreaVerifierSelfTest {
         pass("unsigned artifact fails with require-signature and passes without");
 
         // 10. Path traversal and other unsafe manifest entries.
-        for (String badPath : new String[] {"../outside.txt", "/abs.txt", "C:/win.txt", "a\\\\b.txt", "a/../b.txt"}) {
+        for (String badPath : new String[] {"../outside.txt", "/abs.txt", "C:/win.txt", "a\\\\b.txt", "a/../b.txt", "a\u0085b.txt"}) {
             Path travDir = copyFixture("traversal-" + Math.abs(badPath.hashCode()));
             Path travManifest = travDir.resolve("nrea-manifest.json");
             String text = Files.readString(travManifest, StandardCharsets.UTF_8);
+            java.util.regex.Matcher fc = java.util.regex.Pattern
+                    .compile("\"file_count\":\\s*(\\d+)").matcher(text);
+            java.util.regex.Matcher tb = java.util.regex.Pattern
+                    .compile("\"total_bytes\":\\s*(\\d+)").matcher(text);
+            check(fc.find() && tb.find(), "fixture counts present");
+            long newCount = Long.parseLong(fc.group(1)) + 1;
+            long newTotal = Long.parseLong(tb.group(1)) + 1;
+            text = text.replaceFirst("\"file_count\":\\s*\\d+", "\"file_count\": " + newCount);
+            text = text.replaceFirst("\"total_bytes\":\\s*\\d+", "\"total_bytes\": " + newTotal);
             int idx = text.indexOf("\"files\": [");
             String injected = "{\n      \"path\": \"" + badPath.replace("\\", "\\\\")
                     + "\",\n      \"size\": 1,\n      \"sha256\": \"" + "0".repeat(64) + "\"\n    },";
@@ -328,8 +338,10 @@ public final class NreaVerifierSelfTest {
             Files.writeString(travManifest, text, StandardCharsets.UTF_8);
             NreaManifestVerifier.Result trav = NreaManifestVerifier.verifyArtifact(travDir, null, false);
             check(!trav.ok && !trav.manifestOk, "unsafe path should fail manifest: " + badPath);
-            check(trav.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")), "manifest_invalid issue");
+            check(trav.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")
+                    && i.detail.contains("unsafe or invalid path")), "manifest_invalid path issue");
         }
+        check(!NreaManifestVerifier.isSafeManifestPath("a\u0085b.txt"), "C1 control path must be rejected");
         pass("path traversal and unsafe manifest paths are rejected");
 
         // 11. Malformed signature / manifest / wrong envelope fields.
@@ -345,6 +357,27 @@ public final class NreaVerifierSelfTest {
         check(!malMan.ok && !malMan.manifestOk, "malformed manifest fails");
         check(malMan.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")), "manifest_invalid issue");
         pass("malformed manifest JSON fails");
+
+        Path mismatchCountDir = copyFixture("mismatched-file-count");
+        Path mismatchCountManifest = mismatchCountDir.resolve("nrea-manifest.json");
+        String countText = Files.readString(mismatchCountManifest, StandardCharsets.UTF_8);
+        String countMutated = countText.replaceFirst("\"file_count\":\\s*\\d+", "\"file_count\": 4");
+        check(!countMutated.equals(countText), "file_count mutation must change manifest");
+        Files.writeString(mismatchCountManifest, countMutated, StandardCharsets.UTF_8);
+        NreaManifestVerifier.Result badCount = NreaManifestVerifier.verifyArtifact(mismatchCountDir, null, false);
+        check(!badCount.ok && !badCount.manifestOk, "mismatched file_count must fail manifest");
+        check(badCount.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")), "manifest_invalid issue");
+
+        Path mismatchTotalDir = copyFixture("mismatched-total-bytes");
+        Path mismatchTotalManifest = mismatchTotalDir.resolve("nrea-manifest.json");
+        String totalText = Files.readString(mismatchTotalManifest, StandardCharsets.UTF_8);
+        String totalMutated = totalText.replaceFirst("\"total_bytes\":\\s*\\d+", "\"total_bytes\": 0");
+        check(!totalMutated.equals(totalText), "total_bytes mutation must change manifest");
+        Files.writeString(mismatchTotalManifest, totalMutated, StandardCharsets.UTF_8);
+        NreaManifestVerifier.Result badTotal = NreaManifestVerifier.verifyArtifact(mismatchTotalDir, null, false);
+        check(!badTotal.ok && !badTotal.manifestOk, "mismatched total_bytes must fail manifest");
+        check(badTotal.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")), "manifest_invalid issue");
+        pass("mismatched manifest counts and totals are rejected");
 
         Path algDir = copyFixture("bad-alg-sig");
         Path algSig = algDir.resolve("nrea-manifest.sig.json");

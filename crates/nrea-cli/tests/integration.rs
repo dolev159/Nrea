@@ -233,6 +233,7 @@ fn dry_run_writes_nothing() {
     let before = snapshot_tree(&rel);
     let out_dir = t.path.join("out");
     let dry_json = t.path.join("dry.json");
+    let dry_html = t.path.join("dry.html");
     let out = run(&[
         "protect",
         rel.to_str().unwrap(),
@@ -241,8 +242,17 @@ fn dry_run_writes_nothing() {
         "--dry-run",
         "--json",
         dry_json.to_str().unwrap(),
+        "--html",
+        dry_html.to_str().unwrap(),
     ]);
     assert_eq!(out.status.code(), Some(0));
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("zero output/archive writes")
+            && stdout.contains("optional external adapters may use OS temp files")
+            && !stdout.contains("zero filesystem writes"),
+        "unexpected dry-run wording: {stdout}"
+    );
     assert!(!out_dir.exists(), "dry-run created the output directory");
     assert!(
         !t.path.join("out-private").exists(),
@@ -255,7 +265,19 @@ fn dry_run_writes_nothing() {
     );
     let report = load_json(&dry_json);
     assert_eq!(report["dry_run"], true);
+    assert!(
+        report["rollback"]
+            .as_str()
+            .unwrap()
+            .contains("optional external scanner adapters"),
+        "dry-run rollback must include temp-file caveat: {}",
+        report["rollback"]
+    );
     assert!(report["actions"].as_array().unwrap().len() >= 5);
+    let html = fs::read_to_string(&dry_html).unwrap();
+    assert!(html.contains("yes (zero output/archive writes)"));
+    assert!(html.contains("optional external scanner adapters"));
+    assert!(!html.contains("yes (zero writes)"));
 }
 
 #[test]
@@ -950,4 +972,102 @@ fn compare_benchmark_ai_sbom_doctor_init_report() {
     assert!(html.contains("Before / after comparison"));
     assert!(html.contains("AI Shield"));
     assert!(html.contains("NOT MEASURED"));
+}
+#[test]
+fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
+    let t = TempDir::new("mapdup");
+    let rel = t.path.join("release");
+    write_file(
+        &rel.join("top.js.map"),
+        r#"{"version":3,"version":3,"sources":["app.js"],"sourcesContent":["const x = 1;"],"mappings":""}"#,
+    );
+    write_file(
+        &rel.join("nested.js.map"),
+        r#"{"version":3,"sources":["app.js"],"mappings":"","x":{"a":1,"a":2}}"#,
+    );
+    write_file(
+        &rel.join("malformed.js.map"),
+        r#"{"version":3,"sources":["app.js"]"#,
+    );
+    fs::write(
+        rel.join("bom.js.map"),
+        b"\xef\xbb\xbf{\"version\":3,\"sources\":[\"app.js\"],\"sourcesContent\":[\"const x = 1;\"],\"mappings\":\"\"}",
+    )
+    .unwrap();
+    fs::write(
+        rel.join("bomdup.js.map"),
+        b"\xef\xbb\xbf{\"version\":3,\"version\":3,\"sources\":[\"app.js\"],\"sourcesContent\":[\"const x = 1;\"],\"mappings\":\"\"}",
+    )
+    .unwrap();
+    fs::write(
+        rel.join("bommalformed.js.map"),
+        b"\xef\xbb\xbf{\"version\":3,",
+    )
+    .unwrap();
+    write_file(
+        &rel.join("MonoBleedingEdge/etc/mono/2.0/settings.map"),
+        "<?xml version=\"1.0\"?><settingsMap><map sectionType=\"x\"/></settingsMap>",
+    );
+    let json_out = t.path.join("scan.json");
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let report = load_json(&json_out);
+    let map_findings: Vec<&Value> = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["rule_id"] == "NREA-MAP-001")
+        .collect();
+    let paths: Vec<&str> = map_findings
+        .iter()
+        .map(|f| f["path"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        paths,
+        vec![
+            "bom.js.map",
+            "bomdup.js.map",
+            "top.js.map",
+            "bommalformed.js.map",
+            "malformed.js.map",
+            "nested.js.map"
+        ]
+    );
+    let top = map_findings
+        .iter()
+        .find(|f| f["path"] == "top.js.map")
+        .unwrap();
+    assert_eq!(top["severity"], "high");
+    assert!(top["evidence"]
+        .as_str()
+        .unwrap()
+        .contains("Duplicate JSON object keys"));
+    let bom = map_findings
+        .iter()
+        .find(|f| f["path"] == "bom.js.map")
+        .unwrap();
+    assert_eq!(bom["severity"], "high");
+    let bomdup = map_findings
+        .iter()
+        .find(|f| f["path"] == "bomdup.js.map")
+        .unwrap();
+    assert_eq!(bomdup["severity"], "high");
+    assert!(bomdup["evidence"]
+        .as_str()
+        .unwrap()
+        .contains("Duplicate JSON object keys"));
+    let bommalformed = map_findings
+        .iter()
+        .find(|f| f["path"] == "bommalformed.js.map")
+        .unwrap();
+    assert_eq!(bommalformed["severity"], "medium");
+    assert!(bommalformed["evidence"]
+        .as_str()
+        .unwrap()
+        .contains("malformed, truncated or invalid encoding"));
 }

@@ -1,0 +1,64 @@
+{
+  "label": "MEASURED: first-party Mach-O objects, not execution or signing",
+  "zig": "0.17.1",
+  "source_sha256": "8fe0201abe6b2f94d56be8470eae3c620c60330ab2f763f141bd1d9d89f5bcbc",
+  "cli_checked": false,
+  "objects": {
+    "aarch64-macos": [
+      {
+        "flags": [
+          "-target",
+          "aarch64-macos",
+          "-O2",
+          "-g",
+          "-fdebug-compilation-dir=."
+        ],
+        "bytes": 3456,
+        "sha256": "aa1d3ebff637acc06b292af206658ff55760ee8ba33c02b7d8064413f4af5ea8",
+        "debug_sections": 9,
+        "symbols": 10
+      },
+      {
+        "flags": [
+          "-target",
+          "aarch64-macos",
+          "-O2",
+          "-g0",
+          "-fdebug-compilation-dir=."
+        ],
+        "bytes": 1168,
+        "sha256": "dcda527cdd5366e1a44d18ae0b04c3ab88b938f395edae272b88493a8b06cc80",
+        "debug_sections": 0,
+        "symbols": 10
+      }
+    ],
+    "x86_64-macos": [
+      {
+        "flags": [
+          "-target",
+          "x86_64-macos",
+          "-O2",
+          "-g",
+          "-fdebug-compilation-dir=."
+        ],
+        "bytes": 3272,
+        "sha256": "393937ee6514600282afbe9bfe87bb7cc5161d98897b2c2d94eeb75e45b9685d",
+        "debug_sections": 9,
+        "symbols": 3
+      },
+      {
+        "flags": [
+          "-target",
+          "x86_64-macos",
+          "-O2",
+          "-g0",
+          "-fdebug-compilation-dir=."
+        ],
+        "bytes": 912,
+        "sha256": "d78a88b7dd59db6d7210fb8d76db54125568b4874ed8e4c1c508e9a38ae5f1aa",
+        "debug_sections": 0,
+        "symbols": 3
+      }
+    ]
+  }
+}

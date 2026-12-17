@@ -59,6 +59,27 @@
   provenance and key files, and adds security review round 31 fixes.
   Cycle 34 (also untagged) extends strict UTF-8/duplicate-key JSON loading to asset/scanner JSON
   surfaces and adds security review round 32 fixes.
+  Cycle 35 (also untagged) hardens Godot PCK/source-map duplicate-key detection, asset ancestor
+  link checks and adds security review round 33 fixes.
+  Cycle 36 (also untagged) rejects duplicate manifest file paths, documents provenance CLI options
+  and adds security review round 34 fixes.
+  Cycle 37 (also untagged) validates manifest metadata/duplicate paths before `nrea attest` and
+  adds security review round 35 fixes.
+  Cycle 38 (also untagged) shares manifest semantic validation between verify and attest with
+  file_count/total_bytes checks and adds security review round 36 fixes.
+  Cycle 39 (also untagged) detects normalized-path alias duplicates in manifests, uses checked
+  manifest/asset totals, aligns SDK verifiers with count/total rejection, and adds security review
+  round 37 fixes. Cycle 40 (also untagged) rejects unsafe/non-canonical manifest paths consistently
+  in verify and attest, closes test-precision residuals, and adds security review round 38 fixes.
+  Cycle 41 (untagged) adds macOS arm64 CI smoke; cycle 42 adds full macOS cargo tests + x86_64
+  release cross-build assertion and SDK C1 path parity; cycle 43 adds strict Syft CycloneDX
+  validation and round-40 fixes; cycle 44 adds canonical asset paths and round-41 fixes; cycle 45
+  adds optional `external_sbom` report summary and round-42 fixes; cycle 46 hardens reserved-name
+  schema paths with spaces before extensions, expands the validate-schemas self-check, aligns
+  `external_sbom` summary docs and adds round-43 fixes; cycle 47 adds a Syft output-to-summary unit
+  test and round-44 fixes; cycle 48 records security review round 45 (no new findings); cycle 49
+  corrects protect dry-run CLI wording to zero output/archive writes with the optional external
+  temp-file caveat and adds round-46 fixes.
 
 ## Build and local verification
 
@@ -132,8 +153,11 @@ Status labels match `docs/support-matrix.md`:
   rewriting).
 - **Linux x86_64 (WSL2 Ubuntu 24.04) — Supported** (full Rust test suite in CI/WSL, standalone
   clean-PATH pipeline `scripts/linux-e2e.sh`, `docs/release-candidate-linux.md`).
-- **macOS x86_64 — Experimental**: binary is built and published by the release workflow, but has
-  not been runtime-verified on a macOS machine.
+- **macOS x86_64 - Supported build path (Intel runtime NOT MEASURED)**: the release workflow now
+  cross-builds x86_64 on `macos-latest` and asserts `lipo -archs == x86_64` before packaging; arm64
+  source builds pass full `cargo test --workspace` and CLI smoke on `macos-26-arm64`
+  (`docs/macos-verification.md`). The published v0.8.0 x86_64 artifact has not been executed on an
+  Intel Mac and was not re-inspected offline.
 - **arm64/aarch64 — not published**: install scripts reject unsupported architectures; build from
   source instead.
 - **Auditing coverage** (details and evidence in `docs/support-matrix.md`): generic release
@@ -155,12 +179,15 @@ Status labels match `docs/support-matrix.md`:
 - **Human software-understanding benchmark: NOT MEASURED.** Harness, protocol and task pack exist
   (`scripts/human-benchmark.py`, `docs/human-benchmark.md`, `benchmarks/tasks/human-tasks.md`);
   no participant sessions recorded.
-- **macOS runtime:** binary published but not runtime-verified on macOS.
+- **macOS runtime:** arm64 source build + full test suite + CLI smoke verified in CI; x86_64
+  cross-build architecture asserted; published x86_64 binary runtime on Intel not measured.
 - **Clean environment scope:** verified via standalone empty-PATH runs on Windows 11 and WSL2
   Ubuntu 24.04 (`docs/release-candidate-linux.md`); this is not a freshly provisioned physical
   machine or cloud VM.
-- **External tools:** only gitleaks was live-tested; syft/osv-scanner/trivy/cosign are detection
-  only or UNKNOWN/SKIPPED when absent.
+- **External tools:** only gitleaks was live-tested. Syft runs CycloneDX JSON generation with
+  strict validation and bounded component-count/spec summary in capability detail and optional
+  `external_sbom` report field (SBOM not embedded; invalid => UNKNOWN); osv-scanner/trivy/cosign
+  are availability/version detection only; absent tools are UNKNOWN/SKIPPED.
 - **LLM benchmarks:** measured with Nexus Auto only, on first-party synthetic fixtures, 4096
   max-tokens exposure runs (3 runs; baseline 22/22, protected 19/22, 0/17 removed sensitive items
   recovered, 5/5 residual runtime items recovered, reported cost $0.14214) and 32768-token budget

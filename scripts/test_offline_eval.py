@@ -590,6 +590,140 @@ class OfflineEvaluationTests(unittest.TestCase):
             self.assertTrue(meta["truncated"])
             self.assertEqual([row["path"] for row in meta["files"]], ["ok.txt"])
 
+    def verdict_run(self, root, tasks=None):
+        tasks = tasks or [{"id": "R", "type": "marker", "marker": "ABCDEF", "description": "literal"}]
+        suite = self.make_suite(root, tasks=tasks)
+        answers = write_json(root / "answers.json", {"answers": {"R": "VERDICT: ABSENT"}})
+        return EVALUATOR.evaluate(suite, answers_path=answers, release_dir=root / "release")
+
+    def test_exact_byte_controls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            release = root / "release"
+            for name, data, present in [
+                ("large", b"." * 200000 + b"ABCDEF", True),
+                ("gap", b"ABC\xffDEF", False),
+                ("nrea-app", b"ABCDEF", True),
+            ]:
+                with self.subTest(name=name):
+                    write_fixture(release, {name: data})
+                    row = self.verdict_run(root)["results"][0]
+                    (release / name).unlink()
+                    self.assertEqual(row["ground_truth_present"], present)
+                    self.assertEqual(row["success"], not present)
+            with self.assertRaisesRegex(ValueError, "empty release"):
+                self.verdict_run(root)
+
+    def test_inventory_hash_and_chunk_boundaries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            release = write_fixture(root / "release", {"a": b"ABC", "b": b"DEF"})
+            before = self.verdict_run(root)
+            self.assertFalse(before["results"][0]["ground_truth_present"])
+            (release / "a").write_bytes(b"ABCDEF")
+            with mock.patch.object(EVALUATOR, "HASH_CHUNK_BYTES", 2):
+                after = self.verdict_run(root)
+            self.assertTrue(after["results"][0]["ground_truth_present"])
+            meta = after["release_inventory"]
+            self.assertTrue(meta["complete"])
+            self.assertEqual(meta["file_count"], 2)
+            self.assertEqual(meta["total_bytes"], 9)
+            self.assertNotEqual(before["release_inventory"]["aggregate_sha256"], meta["aggregate_sha256"])
+            lines = "".join(f"{name}\0{len(data)}\0{hashlib.sha256(data).hexdigest()}\n"
+                            for name, data in [("a", b"ABCDEF"), ("b", b"DEF")])
+            self.assertEqual(meta["aggregate_sha256"], hashlib.sha256(lines.encode()).hexdigest())
+
+    def test_path_and_marker_tasks_share_one_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            release = write_fixture(root / "release", {"app/notes.TXT": "aé日b"})
+            tasks = [
+                {"id": "C", "description": "constant", "type": "constant", "marker": "é日"},
+                {"id": "S", "description": "extension", "type": "source_extension", "extensions": [".txt"]},
+                {"id": "G", "description": "glob", "type": "file_glob", "globs": ["**/*.txt"]},
+                {"id": "N", "description": "missing", "type": "file_glob", "globs": ["**/*.map"]},
+                QUOTE_TASK,
+            ]
+            suite = self.make_suite(root, tasks=tasks)
+            answers = write_json(root / "answers.json", {"answers": {"F1": QUOTE_ANSWER}})
+            with mock.patch.object(EVALUATOR, "HASH_CHUNK_BYTES", 3), mock.patch.object(
+                EVALUATOR, "_hash_and_match", wraps=EVALUATOR._hash_and_match
+            ) as reader:
+                run = EVALUATOR.evaluate(suite, answers_path=answers, release_dir=release, artifacts_dir=release)
+            self.assertEqual(reader.call_count, 1)
+            observed = [row["ground_truth_present"] for row in run["results"]]
+            self.assertEqual(observed, [True, True, True, False, True])
+            digest = run["release_inventory"]["aggregate_sha256"]
+            self.assertEqual(digest, run["precomputed_artifacts"]["aggregate_sha256"])
+
+    def test_incomplete_release_never_scores_absence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            release = write_fixture(root / "release", {"a": b"a", "b": b"b"})
+            original = EVALUATOR.collect_artifacts_metadata
+            for limit in ["max_files", "max_entries", "max_file_bytes", "max_total_bytes"]:
+                with self.subTest(limit=limit), mock.patch.object(
+                    EVALUATOR, "collect_artifacts_metadata",
+                    side_effect=lambda *args, **opts: original(*args, **opts, **{limit: 0}),
+                ), self.assertRaisesRegex(ValueError, "incomplete release"):
+                    self.verdict_run(root)
+            for target in ["_hash_and_match", "os.scandir"]:
+                module = EVALUATOR.os if target.startswith("os.") else EVALUATOR
+                with mock.patch.object(module, target.split(".")[-1], side_effect=OSError), self.assertRaisesRegex(
+                    ValueError, "incomplete release"
+                ):
+                    self.verdict_run(root)
+            for size in [0, 2]:
+                with self.assertRaises(OSError):
+                    EVALUATOR._hash_and_match(release / "a", size, set())
+
+    def test_linked_release_inputs_are_not_scored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            release = write_fixture(root / "release", {"a": "a"})
+            outside = write_fixture(root / "other", {"b": "ABCDEF"})
+            try:
+                (release / "b").symlink_to(outside / "b")
+                (root / "alias").symlink_to(root, target_is_directory=True)
+            except OSError:
+                self.skipTest("symlink creation unavailable")
+            with self.assertRaisesRegex(ValueError, "link"):
+                self.verdict_run(root)
+            (release / "b").unlink()
+            with self.assertRaisesRegex(ValueError, "linked parent"):
+                self.verdict_run(root / "alias")
+
+    def test_invalid_selectors_and_duplicate_json_fail_before_scoring(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            release = write_fixture(root / "release", {"app": b"x"})
+            for spec in [{"type": "other"}, {"type": "marker", "marker": ""},
+                         {"type": "constant", "marker": "a" * 4097}, {"type": "file_glob", "globs": []},
+                         {"type": "source_extension", "extensions": ".js"}]:
+                with self.subTest(kind=spec["type"]), self.assertRaises(ValueError):
+                    self.verdict_run(root, [{"id": "R", "description": "invalid", **spec}])
+            with mock.patch.object(EVALUATOR, "MAX_RELEASE_MARKERS", 0), self.assertRaises(ValueError):
+                self.verdict_run(root)
+            answers = root / "answers.json"
+            answers.write_text('{"answers":{"R":"ok","R":"wrong"}}')
+            with self.assertRaisesRegex(ValueError, "duplicate JSON"):
+                EVALUATOR.evaluate(root / "tasks.json", answers_path=answers, release_dir=release)
+
+    def test_cli_refuses_empty_release_without_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            release = write_fixture(root / "release", {"empty": b""})
+            suite = self.make_suite(root, tasks=[{"id": "R", "description": "marker", "type": "marker", "marker": "M"}])
+            answers = write_json(root / "answers.json", {"answers": {"R": "VERDICT: ABSENT"}})
+            report = root / "out.json"
+            with redirect_stderr(io.StringIO()):
+                status = EVALUATOR.main([
+                    "--tasks", str(suite), "--answers", str(answers),
+                    "--release", str(release), "--out", str(report),
+                ])
+            self.assertEqual(status, 2)
+            self.assertFalse(report.exists())
+
     def test_verdict_task_oracle_with_release(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

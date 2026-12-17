@@ -1,17 +1,17 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-16 23:46 UTC by `python tools/evidence.py`.
+Generated 2026-12-17 10:05 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
-- Sessions: **135**, of which **135** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- Tokens: 37,481,551 in, 8,886,515 out.
+- Sessions: **155**, of which **155** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- Tokens: 43,226,127 in, 10,149,083 out.
 - Full session records are kept private and can be shared with the judges on request.
 
 | Started (UTC) | Session | Title | Model(s) | Replies | Tokens in | Tokens out | Files changed |
 |---|---|---|---|---|---|---|---|
 | 2026-12-16 13:13 | `ses_d810310a5ffepi30qxGb8c07uy` | Model identity question and confirmation | nexus-fireworks/auto | 1 | 37,892 | 272 | 0 |
 | 2026-12-16 13:14 | `ses_d8102e21fffeLTI33Wva7SfjgJ` | Simple instruction response test | nexus-fireworks/auto | 1 | 33,989 | 3 | 0 |
-| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 1876 | 11,798,777 | 1,753,024 | 0 |
+| 2026-12-16 13:32 | `ses_d80f1b258ffe6eqNVjDmopBAWQ` | רישום OpenCode והגנת סודות ב-NEXUS-LOG | nexus-fireworks/auto | 2415 | 14,273,843 | 2,122,492 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f7ffeJCrBckzn2GtDPb` | Research docs for Nrea | nexus-fireworks/auto | 9 | 129,529 | 14,569 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f5ffe9e5dUgZHka1jGs` | Build JS fixtures and Unity package | nexus-fireworks/auto | 47 | 203,662 | 81,338 | 0 |
 | 2026-12-16 13:38 | `ses_d80ecb1f6ffeIWGOZGXs2xmAyq` | Build .NET demo fixture | nexus-fireworks/auto | 16 | 85,068 | 14,416 | 0 |
@@ -144,3 +144,23 @@ Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, rea
 | 2026-12-16 22:53 | `ses_d7ef0bdcaffegTtCrM05EM94HZ` | Security review round 30 | nexus-fireworks/auto | 28 | 143,825 | 38,626 | 0 |
 | 2026-12-16 23:04 | `ses_d7ee63eceffeUdsaiZDkntn4ob` | Security review round 31 | nexus-fireworks/auto | 32 | 188,702 | 57,139 | 0 |
 | 2026-12-16 23:32 | `ses_d7ecd291bffeLm86an0fCaMTD1` | Security review round 32 | nexus-fireworks/auto | 34 | 381,419 | 28,098 | 0 |
+| 2026-12-17 04:32 | `ses_d7dba27cfffeGn86fvyTzTnXNr` | Security review round 33 | nexus-fireworks/auto | 36 | 238,962 | 62,581 | 0 |
+| 2026-12-17 04:48 | `ses_d7dab25d2ffeXLe1uGTNpDYLR9` | Security review round 34 | nexus-fireworks/auto | 26 | 177,116 | 49,953 | 0 |
+| 2026-12-17 05:03 | `ses_d7d9df53dffeWWR4Ljqov0ZV6F` | Security review round 35 | nexus-fireworks/auto | 31 | 171,145 | 49,481 | 0 |
+| 2026-12-17 05:15 | `ses_d7d932816ffeqBou5SfY14HATd` | Security review round 36 | nexus-fireworks/auto | 29 | 113,553 | 35,665 | 0 |
+| 2026-12-17 05:25 | `ses_d7d89d8b7ffeVzHgpZpWnwyNmD` | Security review round 37 | nexus-fireworks/auto | 27 | 180,867 | 46,254 | 0 |
+| 2026-12-17 05:40 | `ses_d7d7c2929ffeVuqvuRjtdySlGl` | Security review round 38 | nexus-fireworks/auto | 41 | 270,664 | 68,045 | 0 |
+| 2026-12-17 06:00 | `ses_d7d697266ffe5WNpAtDjvZtL7e` | Security review round 39 | nexus-fireworks/auto | 23 | 192,189 | 52,655 | 0 |
+| 2026-12-17 06:16 | `ses_d7d5b49e8ffeolUKFZGujg8u6a` | Security review round 40 | nexus-fireworks/auto | 20 | 167,239 | 43,931 | 0 |
+| 2026-12-17 06:29 | `ses_d7d4e9eefffehpc35fhkGLkyY2` | Security review round 41 | nexus-fireworks/auto | 26 | 140,113 | 41,768 | 0 |
+| 2026-12-17 06:43 | `ses_d7d427eccffe3ftx3UmUhkioYK` | Security review round 42 | nexus-fireworks/auto | 27 | 144,244 | 43,648 | 0 |
+| 2026-12-17 06:54 | `ses_d7d387d20ffeHPBr9q2aGywmw4` | Security review round 43 | nexus-fireworks/auto | 36 | 186,307 | 59,194 | 0 |
+| 2026-12-17 07:04 | `ses_d7d2e8e60ffeP7vu8sG6s68BWO` | Security review round 44 | nexus-fireworks/auto | 18 | 154,211 | 42,305 | 0 |
+| 2026-12-17 07:14 | `ses_d7d261101fferR3jG5s8I00KF5` | Security review round 45 | nexus-fireworks/auto | 16 | 126,325 | 20,257 | 0 |
+| 2026-12-17 07:20 | `ses_d7d20b0acffefUPQ9a1jNUMbLK` | Security review round 46 | nexus-fireworks/auto | 15 | 111,653 | 24,718 | 0 |
+| 2026-12-17 07:47 | `ses_d7d074f39ffeLbcDpczP5PnLeu` | Security review round 47 | nexus-fireworks/auto | 21 | 170,996 | 33,513 | 0 |
+| 2026-12-17 08:10 | `ses_d7cf2bcb1ffe3A2ABIA4GxfGz3` | Security review round 48 | nexus-fireworks/auto | 25 | 154,952 | 47,270 | 0 |
+| 2026-12-17 08:35 | `ses_d7cdb2f2cffe41CL3H117vQPRm` | Security review round 49 | nexus-fireworks/auto | 23 | 143,182 | 37,791 | 0 |
+| 2026-12-17 09:10 | `ses_d7cbb8be1ffe7Nxt3WsjBL9e5t` | Security review round 50 | nexus-fireworks/auto | 31 | 130,739 | 43,532 | 0 |
+| 2026-12-17 09:38 | `ses_d7ca20a20ffefB62ofkENHm2Pb` | Security review round 51 | nexus-fireworks/auto | 28 | 152,551 | 47,042 | 0 |
+| 2026-12-17 09:54 | `ses_d7c930f80ffeLcNiTSJSGZjB7c` | Security review round 52 | nexus-fireworks/auto | 28 | 142,502 | 43,497 | 0 |

@@ -93,6 +93,9 @@ The manifest is deterministic:
   runs instead of changing with the wall clock.
 - Canonical bytes are pretty-printed JSON with sorted assets and a trailing
   newline. The same bytes are written to disk and hashed/signed.
+- Verification requires canonical relative asset paths (forward slashes, no
+  interior `.`/empty segments, trailing slash or backslash aliases) and rejects
+  non-canonical or normalized-duplicate asset paths as `manifest_invalid`.
 
 Signature envelope (`nrea-assets.sig.json`, `schema_version` `1.0`):
 

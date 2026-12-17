@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 1876,
-    "tokens_in": 11798777,
-    "tokens_out": 1753024,
+    "assistant_messages": 2415,
+    "tokens_in": 14273843,
+    "tokens_out": 2122492,
     "files_changed": 0
   },
   {
@@ -1752,6 +1752,266 @@
     "assistant_messages": 34,
     "tokens_in": 381419,
     "tokens_out": 28098,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7dba27cfffeGn86fvyTzTnXNr",
+    "created_utc": "2026-12-17 04:32",
+    "title": "Security review round 33",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 36,
+    "tokens_in": 238962,
+    "tokens_out": 62581,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7dab25d2ffeXLe1uGTNpDYLR9",
+    "created_utc": "2026-12-17 04:48",
+    "title": "Security review round 34",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 177116,
+    "tokens_out": 49953,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d9df53dffeWWR4Ljqov0ZV6F",
+    "created_utc": "2026-12-17 05:03",
+    "title": "Security review round 35",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 31,
+    "tokens_in": 171145,
+    "tokens_out": 49481,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d932816ffeqBou5SfY14HATd",
+    "created_utc": "2026-12-17 05:15",
+    "title": "Security review round 36",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 29,
+    "tokens_in": 113553,
+    "tokens_out": 35665,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d89d8b7ffeVzHgpZpWnwyNmD",
+    "created_utc": "2026-12-17 05:25",
+    "title": "Security review round 37",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 27,
+    "tokens_in": 180867,
+    "tokens_out": 46254,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d7c2929ffeVuqvuRjtdySlGl",
+    "created_utc": "2026-12-17 05:40",
+    "title": "Security review round 38",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 41,
+    "tokens_in": 270664,
+    "tokens_out": 68045,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d697266ffe5WNpAtDjvZtL7e",
+    "created_utc": "2026-12-17 06:00",
+    "title": "Security review round 39",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 192189,
+    "tokens_out": 52655,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d5b49e8ffeolUKFZGujg8u6a",
+    "created_utc": "2026-12-17 06:16",
+    "title": "Security review round 40",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 20,
+    "tokens_in": 167239,
+    "tokens_out": 43931,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d4e9eefffehpc35fhkGLkyY2",
+    "created_utc": "2026-12-17 06:29",
+    "title": "Security review round 41",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 140113,
+    "tokens_out": 41768,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d427eccffe3ftx3UmUhkioYK",
+    "created_utc": "2026-12-17 06:43",
+    "title": "Security review round 42",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 27,
+    "tokens_in": 144244,
+    "tokens_out": 43648,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d387d20ffeHPBr9q2aGywmw4",
+    "created_utc": "2026-12-17 06:54",
+    "title": "Security review round 43",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 36,
+    "tokens_in": 186307,
+    "tokens_out": 59194,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d2e8e60ffeP7vu8sG6s68BWO",
+    "created_utc": "2026-12-17 07:04",
+    "title": "Security review round 44",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 18,
+    "tokens_in": 154211,
+    "tokens_out": 42305,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d261101fferR3jG5s8I00KF5",
+    "created_utc": "2026-12-17 07:14",
+    "title": "Security review round 45",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 16,
+    "tokens_in": 126325,
+    "tokens_out": 20257,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d20b0acffefUPQ9a1jNUMbLK",
+    "created_utc": "2026-12-17 07:20",
+    "title": "Security review round 46",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 15,
+    "tokens_in": 111653,
+    "tokens_out": 24718,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7d074f39ffeLbcDpczP5PnLeu",
+    "created_utc": "2026-12-17 07:47",
+    "title": "Security review round 47",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 21,
+    "tokens_in": 170996,
+    "tokens_out": 33513,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7cf2bcb1ffe3A2ABIA4GxfGz3",
+    "created_utc": "2026-12-17 08:10",
+    "title": "Security review round 48",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 25,
+    "tokens_in": 154952,
+    "tokens_out": 47270,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7cdb2f2cffe41CL3H117vQPRm",
+    "created_utc": "2026-12-17 08:35",
+    "title": "Security review round 49",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 23,
+    "tokens_in": 143182,
+    "tokens_out": 37791,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7cbb8be1ffe7Nxt3WsjBL9e5t",
+    "created_utc": "2026-12-17 09:10",
+    "title": "Security review round 50",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 31,
+    "tokens_in": 130739,
+    "tokens_out": 43532,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7ca20a20ffefB62ofkENHm2Pb",
+    "created_utc": "2026-12-17 09:38",
+    "title": "Security review round 51",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 28,
+    "tokens_in": 152551,
+    "tokens_out": 47042,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7c930f80ffeLcNiTSJSGZjB7c",
+    "created_utc": "2026-12-17 09:54",
+    "title": "Security review round 52",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 28,
+    "tokens_in": 142502,
+    "tokens_out": 43497,
     "files_changed": 0
   }
 ]

@@ -337,12 +337,12 @@ try {
     }
     $crossText = ($crossLines -join "`n") + "`n"
     Write-EvidenceFile -Name "cross-check.log" -Text $crossText | Out-Null
-    $crossPass = -not ($crossCheck | Where-Object { $_.status -ne "PASS" })
+    $crossPass = @($crossCheck | Where-Object { $_.status -ne "PASS" }).Count -eq 0
 
     # 9. Summary + evidence hygiene.
     $optionalDotnet = @("dotnet-existing", "dotnet-selftest")
-    $requiredFail = ($suiteResults | Where-Object { $optionalDotnet -notcontains $_.name -and $_.status -ne "PASS" }).Count -gt 0
-    $dotnetFail = ($suiteResults | Where-Object { $optionalDotnet -contains $_.name -and $_.status -eq "FAIL" }).Count -gt 0
+    $requiredFail = @($suiteResults | Where-Object { ($optionalDotnet -notcontains $_.name) -and ($_.status -ne "PASS") }).Count -gt 0
+    $dotnetFail = @($suiteResults | Where-Object { ($optionalDotnet -contains $_.name) -and ($_.status -eq "FAIL") }).Count -gt 0
     $overallOk = (-not $requiredFail) -and (-not $dotnetFail) -and $crossPass
     $generatedUtc = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
     $summary = [PSCustomObject]@{

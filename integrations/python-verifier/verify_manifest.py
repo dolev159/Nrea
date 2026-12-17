@@ -175,7 +175,7 @@ def is_safe_manifest_path(p) -> bool:
         return False
     if p.startswith("/"):
         return False
-    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in p):
+    if any(ord(ch) < 0x20 or 0x7F <= ord(ch) <= 0x9F for ch in p):
         return False
     for seg in p.split("/"):
         if not seg or seg in (".", ".."):
@@ -275,8 +275,8 @@ def _parse_manifest(data: bytes, issues: list):
             }
         )
     try:
-        _require_non_negative_int(parsed, "file_count")
-        _require_non_negative_int(parsed, "total_bytes")
+        file_count = _require_non_negative_int(parsed, "file_count")
+        total_bytes = _require_non_negative_int(parsed, "total_bytes")
     except ManifestFormatError as exc:
         issues.append({"kind": "manifest_invalid", "path": MANIFEST_FILE, "detail": str(exc)})
         return None
@@ -334,6 +334,32 @@ def _parse_manifest(data: bytes, issues: list):
             continue
         seen.add(path)
         records.append({"path": path, "size": size, "sha256": sha})
+    if len(issues) == before:
+        if file_count != len(records):
+            issues.append(
+                {
+                    "kind": "manifest_invalid",
+                    "path": MANIFEST_FILE,
+                    "detail": f"manifest file_count {file_count} does not match files length {len(records)}",
+                }
+            )
+        computed_total = sum(rec["size"] for rec in records)
+        if computed_total > 0xFFFFFFFFFFFFFFFF:
+            issues.append(
+                {
+                    "kind": "manifest_invalid",
+                    "path": MANIFEST_FILE,
+                    "detail": "manifest total_bytes overflow",
+                }
+            )
+        elif total_bytes != computed_total:
+            issues.append(
+                {
+                    "kind": "manifest_invalid",
+                    "path": MANIFEST_FILE,
+                    "detail": f"manifest total_bytes {total_bytes} does not match sum of file sizes {computed_total}",
+                }
+            )
     if len(issues) != before:
         return None
     return records

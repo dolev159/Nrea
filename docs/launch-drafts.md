@@ -53,7 +53,8 @@ repo. Human reconstruction sessions are NOT MEASURED yet.
 
 Not implemented by design: anti-debug, anti-VM, packers, prompt injection, DRM bypass. We verified the
 Unity package on a real Unity 6000.7.0f1 batchmode build and tested clean-PATH standalone runs on
-Windows and WSL Ubuntu 24.04; the macOS binary is published but not runtime-verified. Feedback on
+Windows and WSL Ubuntu 24.04; macOS arm64 CI tests/smoke and x86_64 cross-build architecture are
+measured, while the published macOS x86_64 binary has not been executed on an Intel Mac. Feedback on
 other Unity versions and macOS welcome.
 
 ## X / LinkedIn (short)

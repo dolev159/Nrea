@@ -11,9 +11,9 @@ It is local-only and defensive-only:
 - Precomputed answers and artifacts are treated as inert data: nothing is executed, imported,
   shelled out to, or sent to a model. No prompt injection, analyzer disruption, or hidden
   instructions are involved.
-- It reuses the deterministic parser, normalizer, scorer, oracle, and failure classifier from
-  `scripts/run-ai-benchmark.py`, so offline results are directly comparable to harness results
-  for the same suite and fixture.
+- It reuses the answer parser, normalizer, scorer, glob matcher and failure classifier from
+  `scripts/run-ai-benchmark.py`. The **development** offline verdict oracle uses a stricter
+  input scope. Do not pool verdict results across different scopes.
 
 **What `MEASURED` means here:** the provided precomputed text was scored by a local run. It does
 **not** prove real-world protection, resistance to any human, tool, or model, or that an artifact
@@ -58,6 +58,46 @@ Summarize the raw JSON with the existing summarizer (directory, file, or glob in
 python scripts/summarize-ai-runs.py --input benchmarks/raw/<fixture>/offline-baseline.json \
   --json summary.json --markdown summary.md
 ```
+
+## Release inventory (development)
+
+For verdict tasks, point `--release` at an isolated, immutable copy of exactly what the observer
+receives. Keep answers, reports and server files outside it. Every regular file counts, even
+root `nrea-*` files (including generated metadata). A marker is a case-sensitive contiguous UTF-8
+byte sequence within one file. There is no decoding, newline conversion or joining across files.
+Extensions and glob matching remain case insensitive. The same read supplies the content hash and
+literal decisions. A hit is not evidence that an analyst inferred a rule.
+
+The `release_inventory` field labels this scope `all-regular-files-utf8-literals-v1` and gives
+`complete`, file and byte counts, limits and the aggregate SHA-256 using the sorted record format
+below. It does not include file contents or paths. `--artifacts` is a separate optional record
+of tool inputs, not proof of release coverage; passing the same directory reuses the inventory.
+Pure `function_io` suites do not inspect release bytes. The paid harness and Rust oracle have
+not changed. Older offline results lack this field and cannot establish equivalent coverage.
+
+Use at most 128 distinct markers of 1–4,096 bytes. The file, byte and entry caps below apply to
+release inventory too, but **any** skipped file, link, non-regular entry, read/listing error,
+limit overrun or zero-byte inventory stops verdict scoring (exit 2). There is no new report;
+use a fresh output path and check the exit code. This is not an atomic filesystem snapshot.
+Keep the tree stable during measurement and use trusted, reviewed task definitions.
+
+### Exact-byte regression
+
+**MEASURED**, local synthetic controls: `python3 scripts/test_offline_eval.py OfflineEvaluationTests.test_exact_byte_controls`.
+Each case starts with a separate input and marker `ABCDEF`. To compare the earlier behavior,
+copy the current test file, `run-ai-benchmark.py` and `summarize-ai-runs.py` into a temporary
+`scripts/` directory; put `git show 13a1c62:scripts/evaluate-offline.py` there as `evaluate-offline.py`
+and run that test there. The historical script is expected to fail the controls.
+
+| Input | Earlier verdict | Development result |
+|---|---|---|
+| 200,000 periods followed by marker | absent | present |
+| `ABC`, byte `0xff`, `DEF` | present | absent |
+| `nrea-app` containing marker | absent | present |
+| Empty release directory | absent | rejected, no score |
+
+These are regression cases, not a statistical sample. Functional reconstruction, time to recover
+information and model resistance are **NOT MEASURED** by these controls.
 
 ## Answer manifest format
 
@@ -104,7 +144,7 @@ run:
 
 Other malformed-input rules:
 
-- Invalid JSON, a manifest without an `answers` object, missing task ids, duplicate task ids, or a
+- Invalid JSON, duplicate object keys, a manifest without `answers`, invalid selectors, missing or duplicate task ids, or a
   verdict suite without `--release` fail cleanly (exit code 2, stderr message, no output file).
 - A missing answer, a non-string answer value, an unreadable answer file, or an unsafe task id in
   `--answers-dir` mode is recorded per task as `error` (`missing_answer`,
