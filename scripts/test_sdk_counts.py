@@ -60,6 +60,28 @@ class SignedCounts(unittest.TestCase):
                     options = ["--public-key", pin, "--require-signature"]
                 else:
                     signature.unlink()
+                (root / "nrea-manifest.json").write_bytes(canonical)
+                for name, command in VERIFIERS.items():
+                    for required in (False, True):
+                        with self.subTest(verifier=name, signed=signed, required=required, pin=False):
+                            flags = ["--require-signature"] if required else []
+                            result = subprocess.run(
+                                [*command, root, *flags, "--json"], capture_output=True, timeout=20
+                            )
+                            self.assertEqual(result.returncode, int(required), result.stderr)
+                            report = json.loads(result.stdout)
+                            self.assertIs(report["ok"], not required)
+                            self.assertIs(report["signature_ok"], True if signed else None)
+                            self.assertIsNone(report["signature_trusted"])
+                            self.assertEqual(report["files_verified"], len(records))
+                            if required:
+                                kind = "signature_untrusted" if signed else "unsigned"
+                                self.assertEqual([issue["kind"] for issue in report["issues"]], [kind])
+                                if signed:
+                                    self.assertIn("--public-key", report["issues"][0]["detail"])
+                            else:
+                                self.assertEqual(report["issues"], [])
+
                 for field in (None, "file_count", "total_bytes"):
                     candidate = {**manifest, "files": records[::-1], "unknown": True}
                     if field:

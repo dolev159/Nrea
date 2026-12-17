@@ -147,6 +147,15 @@ raw manifest file bytes; see `docs/provenance.md`.)
 
 ## Trust model
 
+**Migration for Node and Python (development checkout):** `--require-signature`,
+`requireSignature: true` and `require_signature=True` now require an independently
+supplied trusted key, matching Rust. Previously the SDKs accepted a valid embedded
+signature alone in required mode. That case now returns `ok: false`,
+`signature_ok: true`, `signature_trusted: null` and `signature_untrusted` (CLI exit
+`1`). Supply `--public-key` from a trusted channel; do not copy the embedded key.
+For an integrity-only check omit the requirement. This change does not modify
+Java or .NET. Replay the signed and unsigned cases with `python scripts/test_sdk_counts.py`.
+
 - **Integrity only without a trusted key.** A present signature is verified
   against the key embedded in `nrea-manifest.sig.json`. A valid result gives
   `signature_ok: true` and `signature_trusted: null` with a note. Anyone can run

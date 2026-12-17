@@ -67,7 +67,7 @@ python integrations/python-verifier/verify_manifest.py <artifact-dir> \
 | `--signature <path>` | Detached signature envelope (default: `<artifact-dir>/nrea-manifest.sig.json`) |
 | `--public-key <spec>` | Trusted Ed25519 public key: 64-char hex, or path to a hex or JSON (`public_key`) key file |
 | `--public-key-hex <hex>` | Trusted Ed25519 public key as 64-char hex |
-| `--require-signature` | Fail when the signature envelope is missing |
+| `--require-signature` | Require a valid signature and a trusted public key (development checkout) |
 | `--json` | Print the verification report as JSON |
 | `-h`, `--help` | Show help |
 

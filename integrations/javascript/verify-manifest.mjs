@@ -49,7 +49,7 @@ const USAGE = `Usage: node verify-manifest.mjs <artifact-dir> [options]
 
 Options:
   --public-key <hex-or-json-file>   Trusted Ed25519 public key (64-char hex or JSON file with "public_key")
-  --require-signature               Fail when nrea-manifest.sig.json is missing
+  --require-signature               Require a valid signature and trusted --public-key
   --json                            Print the verification report as JSON
   -h, --help                        Show this help
 
@@ -645,7 +645,7 @@ function makeIssue(kind, filePath, detail) {
  * @param {string} artifactDir Directory containing nrea-manifest.json (and optionally nrea-manifest.sig.json)
  * @param {object} [opts]
  * @param {string|Buffer|Uint8Array} [opts.publicKey] Trusted Ed25519 public key: hex, file path, or 32 bytes
- * @param {boolean} [opts.requireSignature] Fail if the signature file is missing
+ * @param {boolean} [opts.requireSignature] Require a valid signature from a supplied trusted key
  * @returns {object} Verification report
  */
 export function verifyArtifact(artifactDir, opts = {}) {
@@ -864,6 +864,11 @@ export function verifyArtifact(artifactDir, opts = {}) {
               signatureOk = true;
               if (trustedKeyHex) {
                 signatureTrusted = true;
+              } else if (requireSignature) {
+                issues.push(makeIssue(
+                  "signature_untrusted", SIGNATURE_FILE,
+                  "Signature is valid only against the embedded key. Pass --public-key to establish trust."
+                ));
               } else {
                 signatureTrusted = null;
                 notes.push(
@@ -910,7 +915,7 @@ export function verifyArtifact(artifactDir, opts = {}) {
   const sigFailure =
     signatureOk === false ||
     signatureTrusted === false ||
-    (requireSignature && !signaturePresent);
+    (requireSignature && signatureTrusted !== true);
   const ok =
     manifestPresent &&
     manifestOk &&

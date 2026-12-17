@@ -55,7 +55,7 @@ Options:
   --signature <path>         Detached signature envelope (default: <artifact-dir>/nrea-manifest.sig.json)
   --public-key <spec>        Trusted Ed25519 public key: 64-char hex or path to hex/JSON key file
   --public-key-hex <hex>     Trusted Ed25519 public key as 64-char hex
-  --require-signature        Fail when the signature envelope is missing
+  --require-signature        Require a valid signature and trusted public key
   --json                     Print the verification report as JSON
   -h, --help                 Show this help
 
@@ -559,6 +559,11 @@ def _verify_signature(
     result["signature_ok"] = True
     if trusted_hex is not None:
         result["signature_trusted"] = True
+    elif trusted_key_error is None and require_signature:
+        _add_issue(
+            issues, "signature_untrusted", SIGNATURE_FILE,
+            "Signature is valid only against the embedded key. Pass --public-key to establish trust.",
+        )
     elif trusted_key_error is None:
         result["signature_trusted"] = None
         notes.append(
@@ -701,7 +706,7 @@ def verify_artifact(
     sig_failure = (
         result["signature_ok"] is False
         or result["signature_trusted"] is False
-        or (require_signature and not result["signature_present"])
+        or (require_signature and result["signature_trusted"] is not True)
         or trusted_key_error is not None
     )
     result["ok"] = bool(

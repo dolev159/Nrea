@@ -102,7 +102,7 @@ node integrations/javascript/verify-manifest.mjs <artifact-dir> \
 | Option | Description |
 |---|---|
 | `--public-key <spec>` | Trusted Ed25519 public key: 64-char hex, or path to a JSON public key file with a `public_key` field (e.g. from `nrea keygen --public-out`) |
-| `--require-signature` | Fail when `nrea-manifest.sig.json` is missing |
+| `--require-signature` | Require a valid signature and a trusted `--public-key` (development checkout) |
 | `--json` | Print the report as JSON |
 | `-h`, `--help` | Show help |
 
@@ -130,7 +130,7 @@ Example JSON report fields (mirrors `nrea verify`):
 ```
 
 `issues` entries are `{ "kind", "path", "detail" }` with kinds `manifest_invalid`,
-`missing`, `modified`, `unexpected`, `signature_invalid`, `unsigned`.
+`missing`, `modified`, `unexpected`, `signature_invalid`, `signature_untrusted`, `unsigned`.
 
 ## Programmatic use
 
