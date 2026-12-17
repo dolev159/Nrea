@@ -746,6 +746,62 @@ fn depth_limits_and_output_traversal() {
 }
 
 #[test]
+fn sarif_conversion_preserves_findings_without_repeating_evidence() {
+    let temp = TempDir::new("sarif-uri");
+    let release = temp.path.join("release");
+    make_fixture(&release);
+    let input = temp.path.join("scan.json");
+    let output = temp.path.join("report.sarif");
+    let scan = run(&[
+        "scan",
+        release.to_str().unwrap(),
+        "--json",
+        input.to_str().unwrap(),
+    ]);
+    assert_eq!(scan.status.code(), Some(1));
+    let mut report = load_json(&input);
+    let findings = report["findings"].as_array_mut().unwrap();
+    assert!(findings.len() >= 2);
+    findings[0]["path"] = json!("src/δ #1%20.c");
+    findings[0]["evidence"] = json!("unique-marker");
+    findings[1]["path"] = json!("../outside.c");
+    write_json(&input, &report);
+    let conversion = run(&[
+        "report",
+        "--input",
+        input.to_str().unwrap(),
+        "--format",
+        "sarif",
+        "--output",
+        output.to_str().unwrap(),
+    ]);
+    assert!(conversion.status.success());
+    let sarif = load_json(&output);
+    let results = sarif["runs"][0]["results"].as_array().unwrap();
+    let findings = report["findings"].as_array().unwrap();
+    assert_eq!(results.len(), findings.len());
+    for (result, finding) in results.iter().zip(findings) {
+        assert_eq!(result["properties"]["findingId"], finding["id"]);
+        assert_eq!(result["ruleId"], finding["rule_id"]);
+        assert_eq!(
+            result["message"]["text"],
+            format!(
+                "{} | Evidence: {} | Remediation: {}",
+                finding["title"].as_str().unwrap(),
+                finding["evidence"].as_str().unwrap(),
+                finding["remediation"].as_str().unwrap()
+            )
+        );
+    }
+    assert_eq!(
+        results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+        "src/%CE%B4%20%231%2520.c"
+    );
+    assert!(results[1].get("locations").is_none());
+    assert_eq!(results[1]["properties"]["locationOmitted"], true);
+}
+
+#[test]
 fn report_conversions_and_escaping() {
     let t = TempDir::new("report-convert");
     let rel = t.path.join("release");
