@@ -484,3 +484,16 @@
   9,042,369 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
   (final submission artifacts).
+
+## 2026-12-17 05:07 UTC ? cycle 37 (branch feat/protection-cycle37)
+- Baseline: main `81a0a2c` (cycle 36 merge; CI green).
+- `nrea attest` validates manifest schema_version/algorithm/duplicate file paths before signing;
+  integration test covers duplicate path, schema 9.9, algorithm md5 and no provenance file written.
+- Security review round 35 (`docs/security-review-round35.md`): no High/Medium; R35-1..R35-2 Low
+  fixed: attest manifest validation; asset manifest/signature/stream-header strict JSON tests;
+  BOM map severity/evidence + BOM malformed assertions; docs index round 35; link check 437/23/0.
+- Full verify-all PASS (43 steps: 42 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 37 committed at `1b89749`; evidence refreshed at 05:12 UTC (138 sessions, 39,020,082 in /
+  9,110,560 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog
+  (final submission artifacts).
