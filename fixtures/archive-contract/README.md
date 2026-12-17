@@ -33,3 +33,17 @@ bytes, file hashes, JAR class counts and Godot PCK inspection counts. This is fi
 coverage, not a crash search, a claim about all possible archives, or execution evidence from an
 engine, device or app store. Review intended fixture changes and their producers before updating any
 reference hash. Never use this test manifest as a publisher trust anchor.
+
+## Mobile packaging replay
+
+Run `python3 scripts/test_mobile_archive_contract.py -v` with Python 3.10+ and Node on PATH.
+The test checks the original APK and IPA against the reference digests, then rewrites each
+in reverse member order using stored and deflated entries, with and without streaming data
+descriptors. It checks the member bytes before comparing scanner results. No extraction,
+installation, mobile signing tool or device is involved.
+
+MEASURED with that command on Linux: all four rewrites per fixture changed the outer digest.
+The Android adapter still scanned all 14 entries and reported 19 findings; the iOS adapter
+scanned all 12 and reported 18. The comparison preserves repeated findings by rule, path,
+severity and category, not presentation order or generated IDs. An unchanged scan does not
+make the original release inventory valid for the repackaged file.
