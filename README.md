@@ -215,9 +215,10 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **Signed asset distribution metadata** | `nrea assets manifest/verify`: per-asset sensitivity/distribution (`public`/`authenticated`/`private`), SHA-256 inventory and Ed25519 signature. |
 | **Asset encryption at rest (chunked)** | `nrea assets keygen/encrypt/decrypt`: bounded-memory chunked AES-256-GCM streaming (1 MiB chunks, per-chunk nonce, authenticated header/index/final binding, legacy envelope still decrypts), AAD, `0600` key files created exclusively; tamper/truncate/reorder/wrong-key fail closed. Protects at rest only, not client extraction. |
 | **AI Shield** | Deterministic exposure oracle, opt-in LLM exposure harness, `function_io` functional-reconstruction benchmark, human task pack and local session runner. |
-| **Developer-ready reports** | JSON, SARIF 2.1.0 and standalone HTML dashboard with severity charts, finding filters and benchmark sections. |
+| **Developer-ready reports** | JSON, SARIF 2.1.0 and standalone HTML dashboard with severity charts, finding filters and benchmark sections. Development: [SARIF filename encoding and location limits](docs/ci-integration.md#sarif-artifact-locations-development). |
 | **CI integrations** | GitHub composite action, .NET MSBuild targets, Unity Editor package/build hook, JavaScript verification helper, app-side manifest verifiers. |
 | **Supply chain** | CycloneDX file inventory; optional Gitleaks adapter; Syft CycloneDX JSON strict validation with bounded component-count/spec summary in capability detail and optional `external_sbom` report field (SBOM not embedded; invalid => UNKNOWN); availability detection for OSV-Scanner, Trivy and Cosign (missing tools reported UNKNOWN/SKIPPED). |
+| **npm tarball gate (experimental, development)** | [Check the actual package](integrations/npm/README.md) against an exact inventory, install-hook policy and optional independent SHA-512 pin before promotion. |
 
 **Unreleased:** `verify` and `attest` reject malformed file digests before accepting a [manifest](schemas/manifest.schema.json). Attestation binds the manifest bytes; verify the files separately.
 
@@ -237,7 +238,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | JavaScript / TypeScript | **Supported** — audit fixture, Terser/javascript-obfuscator hardening adapters, Node Ed25519 manifest verifier |
 | Go builds | **Experimental (unreleased)** - [metadata gate](integrations/go-build/README.md) checks for missing `-trimpath`, dirty VCS stamps and local replacements without printing build arguments. Linux runtime replay; Windows and macOS cross-builds only. |
 | Java / JAR | **Supported** - bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting. **Experimental (unreleased):** [pinned JAR signer gate](docs/java-auditing.md#pinned-jar-signer-gate) |
-| Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
+| Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested Development: [run the fixture with external Node dependencies](fixtures/electron-demo/README.md#run-node-tests-outside-the-checkout-development). |
 | Unreal Engine | **Experimental** - directory + synthetic pak v8 and IoStore `.utoc`/`.ucas` metadata fixtures verified; no decryption or rewriting; not tested with real Unreal editor/runtime output |
 | Godot PCK | **Supported (auditing)** - bounded PCK format v1/v2 parsing verified on synthetic fixture; no PCK encryption/rewriting; not tested with real Godot editor/export output |
 | Android APK | **Experimental** - bounded ZIP + binary AXML manifest and `classes*.dex` metadata audit verified on synthetic fixture (debug/source/path metadata, multi-dex, Kotlin metadata marker advisory); no bytecode decompilation, signing-block analysis or rewriting; not tested on real Gradle/aapt2 output |
