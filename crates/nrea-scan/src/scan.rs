@@ -194,6 +194,45 @@ struct FileInspection {
     native_truncated: bool,
     native_incomplete: bool,
     native_findings: usize,
+    wasm_scanned: usize,
+    wasm_failures: usize,
+}
+
+fn inspect_wasm(file: &WalkedFile, out: &mut FileInspection) {
+    let metadata = match crate::wasm::scan(&file.abs) {
+        Ok(metadata) => metadata,
+        Err(reason) => {
+            out.wasm_failures += 1;
+            out.notes.push(format!(
+                "WebAssembly metadata incomplete for '{}': {reason}.",
+                file.rel
+            ));
+            return;
+        }
+    };
+    out.wasm_scanned += 1;
+    for (count, rule, title, severity, remediation) in [
+        (metadata.names, "NREA-WASM-001", "WebAssembly name metadata present", Severity::Low,
+            "Check whether diagnostic names are needed in production; keep a private symbolized build for debugging."),
+        (metadata.debug, "NREA-WASM-002", "WebAssembly debug metadata present", Severity::Medium,
+            "Build without embedded DWARF for distribution and retain debug artifacts privately."),
+        (metadata.references, "NREA-WASM-003", "WebAssembly debug or source map reference present", Severity::Medium,
+            "Review production source map and debug link settings. Keep sidecars private; a reference alone does not prove availability."),
+    ] {
+        if count > 0 {
+            out.findings.push(Finding {
+                id: format!("{rule}:{}", file.rel),
+                rule_id: rule.into(),
+                title: title.into(),
+                severity,
+                category: "wasm-metadata".into(),
+                path: file.rel.clone(),
+                origin: "builtin-scanner".into(),
+                evidence: format!("{count} matching WebAssembly custom section(s); payloads not inspected."),
+                remediation: remediation.into(),
+            });
+        }
+    }
 }
 
 fn resolve_worker_count(files_len: usize, worker_limit: Option<usize>) -> usize {
@@ -561,6 +600,9 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
 
     // Native binary (PE/ELF/Mach-O) metadata auditing (read-only, bounded).
     // Binaries are reported, never executed or rewritten.
+    if lower.ends_with(".wasm") {
+        inspect_wasm(file, &mut out);
+    }
     if crate::native::is_native_candidate(rel) {
         match crate::native::scan_native_file(rel, &file.abs) {
             Ok(audit) => {
@@ -697,6 +739,8 @@ fn scan_directory_with_worker_limit(
     let mut native_truncated = false;
     let mut native_incomplete = false;
     let mut native_findings = 0usize;
+    let mut wasm_scanned = 0usize;
+    let mut wasm_failures = 0usize;
 
     let inspections = inspect_files(&walked.files, &shared, worker_limit)?;
     for inspection in inspections {
@@ -724,6 +768,8 @@ fn scan_directory_with_worker_limit(
         native_truncated |= inspection.native_truncated;
         native_incomplete |= inspection.native_incomplete;
         native_findings += inspection.native_findings;
+        wasm_scanned += inspection.wasm_scanned;
+        wasm_failures += inspection.wasm_failures;
     }
 
     if policy.scan.check_manifest && !manifest_present {
@@ -843,6 +889,14 @@ fn scan_directory_with_worker_limit(
             detail: "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings.".into(),
         },
     ];
+    if wasm_scanned + wasm_failures > 0 {
+        capabilities.push(CapabilityStatus {
+            id: "wasm-metadata".into(),
+            name: "WebAssembly custom section metadata".into(),
+            status: "experimental".into(),
+            detail: format!("Inspected {wasm_scanned} core module(s); {wasm_failures} incomplete. Section headers and custom section names only; no payload validation or execution."),
+        });
+    }
     capabilities.extend(external.capabilities);
 
     let mut limitations = vec![
@@ -886,6 +940,9 @@ fn scan_directory_with_worker_limit(
             crate::native::MAX_MACHO_FAT_ARCHS
         ),
     ];
+    if wasm_scanned + wasm_failures > 0 {
+        limitations.push("WebAssembly inspection is limited to .wasm core module framing and recognized custom section names. No module validation, source map lookup, execution or rewriting. Incomplete modules contribute no WebAssembly findings.".into());
+    }
     if walked.truncated {
         limitations.push("Scan was truncated by policy limits; results are incomplete.".into());
         notes.push(
@@ -993,7 +1050,8 @@ fn scan_directory_with_worker_limit(
         && pck_failures == 0
         && !native_truncated
         && !native_incomplete
-        && native_failures == 0;
+        && native_failures == 0
+        && wasm_failures == 0;
     let report = ScanReport {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: ToolInfo {
@@ -1085,6 +1143,57 @@ mod tests {
         let left_json = serde_json::to_string(left).unwrap();
         let right_json = serde_json::to_string(right).unwrap();
         assert_eq!(left_json, right_json);
+    }
+
+    #[test]
+    fn wasm_metadata_is_redacted_aggregated_and_incomplete_on_framing_errors() {
+        let tmp = TempDir::new("wasm");
+        let mut policy = Policy::for_profile(Profile::Standard);
+        policy.scan.secret_scan = false;
+        let mut module = b"\0asm\x01\0\0\0".to_vec();
+        for label in ["name", "name", ".debug_private", "sourceMappingURL"] {
+            let payload = b"private-payload";
+            module.extend([
+                0,
+                (1 + label.len() + payload.len()) as u8,
+                label.len() as u8,
+            ]);
+            module.extend(label.as_bytes());
+            module.extend(payload);
+        }
+        fs::write(tmp.path.join("demo.WASM"), &module).unwrap();
+        let report = scan_normalized(&tmp.path, &policy, Some(1));
+        assert!(report.completeness.complete);
+        let findings: Vec<_> = report
+            .findings
+            .iter()
+            .filter(|item| item.category == "wasm-metadata")
+            .collect();
+        assert_eq!(findings.len(), 3);
+        for (rule, severity, count) in [
+            ("NREA-WASM-001", Severity::Low, 2),
+            ("NREA-WASM-002", Severity::Medium, 1),
+            ("NREA-WASM-003", Severity::Medium, 1),
+        ] {
+            let item = findings.iter().find(|item| item.rule_id == rule).unwrap();
+            assert_eq!(item.id, format!("{rule}:demo.WASM"));
+            assert_eq!(item.severity, severity);
+            assert!(item.evidence.starts_with(&format!("{count} matching")));
+        }
+        module.extend([0, 128]);
+        fs::write(tmp.path.join("broken.wasm"), module).unwrap();
+        let mixed = scan_normalized(&tmp.path, &policy, Some(2));
+        assert!(!mixed.completeness.complete);
+        assert_eq!(mixed.findings, report.findings);
+        assert!(mixed
+            .capabilities
+            .iter()
+            .any(|item| item.id == "wasm-metadata" && item.detail.contains("1 incomplete")));
+        let json = serde_json::to_string(&mixed).unwrap();
+        assert!(json.contains("broken.wasm"));
+        assert!(!json.contains(".debug_private"));
+        assert!(!json.contains("private-payload"));
+        assert_reports_identical(&mixed, &scan_normalized(&tmp.path, &policy, Some(1)));
     }
 
     #[test]

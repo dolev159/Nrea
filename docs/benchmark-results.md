@@ -282,6 +282,10 @@ generalization is NOT MEASURED**; raw `benchmarks/raw/multi-model-research/`, do
 records 2026 papers showing frontier LLM + decompiler MCP reconstruction up to 91.7% of obfuscated
 native programs (78.8% with virtualization), reinforcing that obfuscation is cost-raising only.
 
+### WebAssembly metadata replay (development, MEASURED)
+
+[Reproduction](wasm-protection.md#built-in-metadata-check) · [Raw JSON](../benchmarks/raw/js-protect-demo-wasm/metadata-replay.json). Same AssemblyScript source and optimization: adding `--debug --sourceMap` produced a 519-byte module with one name section and one source map reference. The 393-byte release matched the checked-in module and had neither. Both passed 19/19 Node checks. This measures metadata, not resistance to reconstruction.
+
 ### WebAssembly (WAT-disassembly) functional reconstruction (MEASURED, Nexus Auto)
 
 `fixtures/js-protect-demo-wasm` compiles the same synthetic pricing/entitlement logic to a 393-byte
