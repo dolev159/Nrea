@@ -96,7 +96,7 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Regression benchmarks](regression-benchmarks.md) — functional, timing, memory, and adapter
   regression suite.
 - [Large JavaScript benchmark](js-large-benchmark.md) — larger synthetic JS fixture evidence.
-- [Large-build benchmarks](large-build-256mb.md) ? MEASURED single-machine synthetic 256 MiB through 8 GiB results (10 GiB NOT MEASURED); see also [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md), [2 GiB](large-build-2048mb.md), [4 GiB](large-build-4096mb.md) and [8 GiB](large-build-8192mb.md).
+- [Large-build benchmarks](large-build-256mb.md) ? MEASURED single-machine synthetic 256 MiB through 10 GiB results (real applications/file mixes NOT MEASURED); see also [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md), [2 GiB](large-build-2048mb.md), [4 GiB](large-build-4096mb.md), [8 GiB](large-build-8192mb.md) and [10 GiB](large-build-10240mb.md).
 - [Competitive validation](competitive-validation.md) ? public-source BLA comparison, measured NREA evidence, and fair-comparison protocol.
 - [Preliminary local BLA comparison](bla-local-comparison.md) ? measured artifact/functional/scan comparison on two synthetic JS fixtures (no LLM runs).
 - [BLA LLM comparison protocol (prepared, NOT MEASURED)](bla-llm-comparison-protocol.md) ? zero-cost plan and spend-gated orchestrator for an equivalent-condition LLM comparison.
