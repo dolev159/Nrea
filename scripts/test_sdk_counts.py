@@ -1,0 +1,91 @@
+"""Independent signed fixture for the Node, Python and optional Java manifest verifier CLIs."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+
+INTEGRATIONS = Path(__file__).resolve().parents[1] / "integrations"
+VERIFIERS = {
+    "node": ["node", INTEGRATIONS / "javascript" / "verify-manifest.mjs"],
+    "python": [sys.executable, INTEGRATIONS / "python-verifier" / "verify_manifest.py"],
+}
+
+
+class SignedCounts(unittest.TestCase):
+    def test_inventory(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / "artifact"
+            root.mkdir()
+            verifiers = VERIFIERS.copy()
+            if os.environ.get("NREA_TEST_JAVA") == "1":
+                source = INTEGRATIONS / "java" / "NreaManifestVerifier.java"
+                subprocess.run(["javac", "-d", work, source], check=True, timeout=60)
+                verifiers["java"] = ["java", "-cp", work, "NreaManifestVerifier"]
+            records = []
+            for name, data in [("\ue000.bin", b"\x00\xff"), ("\U0001f680.txt", b"")]:
+                (root / name).write_bytes(data)
+                records.append({"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+            manifest = {
+                "schema_version": "1.0",
+                "algorithm": "sha256",
+                "file_count": len(records),
+                "total_bytes": sum(entry["size"] for entry in records),
+                "files": records,
+            }
+            canonical = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
+            private = Ed25519PrivateKey.generate()
+            public = private.public_key().public_bytes_raw().hex()
+            pin = Path(work) / "public.txt"
+            pin.write_text(public, encoding="ascii")
+            signature = root / "nrea-manifest.sig.json"
+            envelope = {
+                "schema_version": "1.0",
+                "algorithm": "ed25519",
+                "public_key": public,
+                "manifest_sha256": hashlib.sha256(canonical).hexdigest(),
+                "signature": private.sign(canonical).hex(),
+            }
+            for signed in (True, False):
+                options = []
+                if signed:
+                    signature.write_text(json.dumps(envelope), encoding="utf-8")
+                    options = ["--public-key", pin, "--require-signature"]
+                else:
+                    signature.unlink()
+                for field in (None, "file_count", "total_bytes"):
+                    candidate = {**manifest, "files": records[::-1], "unknown": True}
+                    if field:
+                        candidate[field] += 1
+                    (root / "nrea-manifest.json").write_text(json.dumps(candidate), encoding="utf-8")
+                    for name, command in verifiers.items():
+                        with self.subTest(verifier=name, signed=signed, field=field):
+                            result = subprocess.run(
+                                [*command, root, *options, "--json"], capture_output=True, timeout=20
+                            )
+                            self.assertEqual(result.returncode, 1 if field else 0)
+                            report = json.loads(result.stdout)
+                            self.assertIs(report["ok"], field is None)
+                            self.assertIs(report["manifest_ok"], field is None)
+                            if field:
+                                self.assertTrue(any(
+                                    issue["kind"] == "manifest_invalid" and field in issue["detail"]
+                                    for issue in report["issues"]
+                                ))
+                                self.assertEqual(report["files_verified"], 0)
+                                self.assertIsNot(report["signature_trusted"], True)
+                            else:
+                                self.assertEqual(report["files_verified"], len(records))
+                                if signed:
+                                    self.assertIs(report["signature_trusted"], True)
+
+
+if __name__ == "__main__":
+    unittest.main()

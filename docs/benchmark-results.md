@@ -307,6 +307,10 @@ readable enough for a strong model to reconstruct function outputs in most runs;
 obfuscation boundary. Text-only WAT benchmarking is a proxy (a model with code execution could run
 the module). Raw: `benchmarks/raw/js-protect-demo-wasm/`, docs `docs/wasm-protection.md`.
 
+### Portable SDK regression
+
+MEASURED on Linux with Node 24.22.3, Python 3.12.16 and cryptography 51.0.1: `python3 scripts/test_sdk_counts.py` against the SDK files at `74a53e7` accepted 8/8 mismatches; `53fbf18` rejected 8/8. All 4 valid controls passed in each revision. Denominator: 2 verifiers × 2 trust modes × 2 changed fields, plus one valid control per verifier and mode. The runtime correction came from main; the [new harness](sdk-verifiers.md#portable-interoperability-check) tests it independently. To replay on another revision, copy this test unchanged into its `scripts/` directory. Java and .NET are not included in those counts.
+
 ### Java/JAR, Electron/ASAR, signed asset metadata, Unity IL2CPP (MEASURED)
 
 - **Java/JAR auditing:** `fixtures/java-demo` real `javac -g` JAR; scan 9 findings (4 high, 3 medium,
