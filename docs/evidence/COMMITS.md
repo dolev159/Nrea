@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-389 of 397 commits carry a `Coding-Agent:` trailer.
+392 of 400 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `7ba3617` | 2026-12-17 | bench: rerun 128 MiB benchmark on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f59661a` | 2026-12-17 | docs: refresh README evidence card from committed logs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8c3917e` | 2026-12-17 | docs: refresh evidence and cycle 57 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `c246eee` | 2026-12-17 | feat(unity): validate Addressables 4.2 real build and integrate evidence docs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `4321cc6` | 2026-12-17 | feat(godot): support PCK format 4 and validate real Godot 4.7.2 export | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `a24ef9c` | 2026-12-17 | fix(il2cpp): broaden v108 literal redaction and align docs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
