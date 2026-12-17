@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "label": "MEASURED",
+  "scope": "preliminary-artifact-comparison-no-llm",
+  "generated_utc": "2026-12-17T18:02:35Z",
+  "tools": {
+    "nrea": "nrea 0.9.0",
+    "bla_agents": "3.10.13",
+    "bla_cli_label": "external-bla-agents-cli",
+    "seed": "20261217"
+  },
+  "fixtures": [
+    {
+      "fixture": "js-protect-demo",
+      "baseline": {
+        "app_bytes": 2166,
+        "test_exit_code": 0,
+        "nrea_scan_exit_code": 0,
+        "nrea_scan": {
+          "findings_total": 2,
+          "complete": true,
+          "rules": {
+            "NREA-ARCH-001": 1,
+            "NREA-INT-001": 1
+          }
+        }
+      },
+      "variants": [
+        {
+          "intensity": "balanced",
+          "bla_exit_code": 0,
+          "app_bytes": 99252,
+          "test_exit_code": 0,
+          "test_summary": "SELF-TEST PASS checks=11 target=app.js",
+          "nrea_scan_exit_code": 1,
+          "nrea_scan": {
+            "findings_total": 17,
+            "complete": true,
+            "rules": {
+              "NREA-ARCH-001": 2,
+              "NREA-EXT-GITLEAKS": 14,
+              "NREA-INT-001": 1
+            }
+          },
+          "bla_reported_self_reported": {
+            "rea_exposure_score": "93/100 (UNPROTECTED)  -->  2/100 (BLA_PROTECTED)",
+            "attacker_token_burn": "7,850 tokens                -->  23,125,000 tokens (2945.9x amplification)",
+            "attacker_api_bill": "$0.29                      -->  $358.86 (1237.4x bankruptcy multiplier)"
+          }
+        },
+        {
+          "intensity": "bankrupt",
+          "bla_exit_code": 0,
+          "app_bytes": 193198,
+          "test_exit_code": 0,
+          "test_summary": "SELF-TEST PASS checks=11 target=app.js",
+          "nrea_scan_exit_code": 1,
+          "nrea_scan": {
+            "findings_total": 41,
+            "complete": true,
+            "rules": {
+              "NREA-ARCH-001": 2,
+              "NREA-EXT-GITLEAKS": 38,
+              "NREA-INT-001": 1
+            }
+          },
+          "bla_reported_self_reported": {
+            "rea_exposure_score": "93/100 (UNPROTECTED)  -->  2/100 (BLA_PROTECTED)",
+            "attacker_token_burn": "7,850 tokens                -->  23,125,000 tokens (2945.9x amplification)",
+            "attacker_api_bill": "$0.29                      -->  $362.03 (1248.4x bankruptcy multiplier)"
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "js-protect-demo-large",
+      "baseline": {
+        "app_bytes": 8070,
+        "test_exit_code": 0,
+        "nrea_scan_exit_code": 0,
+        "nrea_scan": {
+          "findings_total": 3,
+          "complete": true,
+          "rules": {
+            "NREA-ARCH-001": 2,
+            "NREA-INT-001": 1
+          }
+        }
+      },
+      "variants": [
+        {
+          "intensity": "balanced",
+          "bla_exit_code": 0,
+          "app_bytes": 118548,
+          "test_exit_code": 0,
+          "test_summary": "SELF-TEST PASS checks=23",
+          "nrea_scan_exit_code": 1,
+          "nrea_scan": {
+            "findings_total": 17,
+            "complete": true,
+            "rules": {
+              "NREA-ARCH-001": 2,
+              "NREA-EXT-GITLEAKS": 14,
+              "NREA-INT-001": 1
+            }
+          },
+          "bla_reported_self_reported": {
+            "rea_exposure_score": "98/100 (UNPROTECTED)  -->  2/100 (BLA_PROTECTED)",
+            "attacker_token_burn": "12,614 tokens                -->  23,125,000 tokens (1833.3x amplification)",
+            "attacker_api_bill": "$0.40                      -->  $358.86 (897.1x bankruptcy multiplier)"
+          }
+        },
+        {
+          "intensity": "bankrupt",
+          "bla_exit_code": 0,
+          "app_bytes": 269686,
+          "test_exit_code": 0,
+          "test_summary": "SELF-TEST PASS checks=23",
+          "nrea_scan_exit_code": 1,
+          "nrea_scan": {
+            "findings_total": 41,
+            "complete": true,
+            "rules": {
+              "NREA-ARCH-001": 2,
+              "NREA-EXT-GITLEAKS": 38,
+              "NREA-INT-001": 1
+            }
+          },
+          "bla_reported_self_reported": {
+            "rea_exposure_score": "98/100 (UNPROTECTED)  -->  2/100 (BLA_PROTECTED)",
+            "attacker_token_burn": "12,614 tokens                -->  23,125,000 tokens (1833.3x amplification)",
+            "attacker_api_bill": "$0.40                      -->  $362.03 (905.1x bankruptcy multiplier)"
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "No LLM reconstruction runs: model success is NOT MEASURED; BLA's modeled token/budget numbers are self-reported, not independently reproduced.",
+    "Only two first-party synthetic JS fixtures and balanced/bankrupt presets were tested; not BLA's 16-target suite and not arbitrary software.",
+    "NREA scan does not emulate BLA's analyzer-budget traps; external gitleaks findings on BLA output are reported by NREA's optional adapter and may reflect decoy/secret-shaped content.",
+    "BLA output artifacts are temporary and are not committed; only path-hygienic summary numbers are recorded."
+  ],
+  "results": []
+}
