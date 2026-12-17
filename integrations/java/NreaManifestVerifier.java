@@ -1125,9 +1125,8 @@ public final class NreaManifestVerifier {
         }
         @SuppressWarnings("unchecked")
         Map<String, Object> env = (Map<String, Object>) rawEnv;
-        Object sv = env.get("schema_version");
-        if (!(sv instanceof String)) {
-            failSignature(result, trustedHex, "signature envelope has no schema_version");
+        if (!"1.0".equals(env.get("schema_version"))) {
+            failSignature(result, trustedHex, "missing or unsupported signature schema_version");
             return;
         }
         Object alg = env.get("algorithm");

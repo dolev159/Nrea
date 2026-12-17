@@ -18,7 +18,8 @@ SHA-256, `java.nio.file`). It verifies a prepared artifact directory containing
   unexpected files are present. Root-level `nrea-*` metadata files are ignored
   and a root `.git` directory is skipped. Symlinks/reparse points are never
   followed; the walk is bounded (depth 32, 20,000 files, 4 GiB total).
-- When `nrea-manifest.sig.json` is present: `algorithm` is `ed25519`, all hex
+- When `nrea-manifest.sig.json` is present: the development verifier requires the exact
+  `schema_version` string `"1.0"`. `algorithm` is `ed25519`, all hex
   fields have the right length, `manifest_sha256` matches the SHA-256 of the
   **canonical manifest bytes**, and the Ed25519 signature over those bytes
   verifies with the embedded public key (and matches the trusted key when one

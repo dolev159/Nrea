@@ -112,7 +112,8 @@ build time without shelling out to the `nrea` CLI. It uses only
   replaced by a link is reported missing). Link checks run before opening/reading
   (there is no OS-level no-follow open), so a concurrent path swap between check
   and open remains a TOCTOU limitation.
-- When `nrea-manifest.sig.json` is present: the envelope is parsed strictly
+- When `nrea-manifest.sig.json` is present: the development verifier requires the exact
+  `schema_version` string `"1.0"`, even in integrity-only mode. The envelope is parsed strictly
   (duplicate keys/malformed JSON rejected, unknown fields ignored) and its
   `manifest_sha256` must match the **canonical manifest bytes** — the same
   bytes `nrea verify` checks and signs: `serde_json::to_string_pretty` of the

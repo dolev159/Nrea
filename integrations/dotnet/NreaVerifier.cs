@@ -866,9 +866,9 @@ namespace Nrea.Verifier
                     FailSignature(result, trustedHex, "signature envelope must be a JSON object");
                     return;
                 }
-                if (!env.TryGetProperty("schema_version", out var svEl) || svEl.ValueKind != JsonValueKind.String)
+                if (GetString(env, "schema_version") != "1.0")
                 {
-                    FailSignature(result, trustedHex, "signature envelope has no schema_version");
+                    FailSignature(result, trustedHex, "missing or unsupported signature schema_version");
                     return;
                 }
                 string? algorithm = GetString(env, "algorithm");
