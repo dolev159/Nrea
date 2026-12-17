@@ -12,6 +12,9 @@ SemVer once 1.0 ships.
 - Integrate AgentRun desktop path-replay evidence (#36) and extend signed offline installation to
   Windows x64 and Intel macOS (#38); run desktop signed-install tests in CI and skip duplicate
   macOS smoke pushes for `nexus/*` branches.
+- Add built-in `nrea scan` auditing of bounded Unreal `.pak` index path/metadata entries
+  (`NREA-PAK-001..007,009`; layouts 8A/8B/9/10/11) with SHA-1 index/FDI checks and fixture tests;
+  content extraction and IoStore metadata remain in the standalone Node adapter.
 - Add `nrea benchmark --timeout-secs` (default 30, range 1-3600) for long-running smoke commands;
   fix the large-build benchmark generator to emit valid bounded WASM custom-section modules so
   scans remain complete with the built-in WASM metadata audit, and refresh 64 MiB raw evidence.
