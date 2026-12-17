@@ -109,4 +109,5 @@ jobs:
           python scripts/test_signed_desktop.py
           python scripts/test_release_metadata.py
           python scripts/test_release_workflow.py
+          python scripts/test_release_ledger.py
           python scripts/test_verify_release.py

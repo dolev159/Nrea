@@ -304,7 +304,7 @@ def collect_evidence() -> dict:
     if not matches:
         fail("no verify-all step record found in docs/NEXUS-LOG.md")
     steps, passed, skipped = (int(v) for v in matches[-1])
-    if (steps, passed, skipped) != (59, 58, 1):
+    if (steps, passed, skipped) != (60, 59, 1):
         fail(f"unexpected verify-all record: {steps}/{passed}/{skipped}")
     verify_all = {"steps": steps, "passed": passed, "skipped": skipped}
 
@@ -509,7 +509,7 @@ def render(ev: dict) -> str:
                 f"{verify_all['skipped']} skip (opt-in E2E suites)"
             ),
             line2="Rust fmt/clippy/tests/build · schemas · docs links · secret scan · adapters",
-            source="docs/NEXUS-LOG.md (cycle 71) · docs/testing.md",
+            source="docs/NEXUS-LOG.md (cycle 73) · docs/testing.md",
         ),
         card(
             608,

@@ -367,6 +367,7 @@ try {
         @{ Name = 'python test: scripts/test_offline_eval.py'; Script = 'scripts/test_offline_eval.py'; Args = @('scripts/test_offline_eval.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_detection_metrics.py'; Script = 'scripts/test_detection_metrics.py'; Args = @('scripts/test_detection_metrics.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_release_metadata.py'; Script = 'scripts/test_release_metadata.py'; Args = @('scripts/test_release_metadata.py'); Optional = $true },
+@{ Name = 'python test: scripts/test_release_ledger.py'; Script = 'scripts/test_release_ledger.py'; Args = @('scripts/test_release_ledger.py'); Optional = $true },
 @{ Name = 'python test: scripts/test_release_workflow.py'; Script = 'scripts/test_release_workflow.py'; Args = @('scripts/test_release_workflow.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_signed_desktop.py'; Script = 'scripts/test_signed_desktop.py'; Args = @('scripts/test_signed_desktop.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_install_signed.py'; Script = 'scripts/test_install_signed.py'; Args = @('scripts/test_install_signed.py'); Optional = $true },
