@@ -642,3 +642,10 @@
   CLI/tests/docs dry-run wording completed; docs index round 47; link check 451/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 126/0; secret scan clean.
 - Evidence refreshed 07:55 UTC (150 sessions, 42,366,330 in / 9,867,443 out).
+
+## 2026-12-17 08:25 UTC ? cycle 51 (harden schema self-check, wording tests, round 48)
+- validate-schemas.py path self-check extended to harden.schema.json; HTML/protect/harden dry-run
+  wording assertions added; historical pre-cycle-49 raw dry-run snapshots annotated in
+  benchmarks/raw/README.md and RELEASE-GATES G07; R48-1..R48-3 fixed; docs index round 48.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 126/0; link check 452/23/0.
+- Evidence refreshed 08:25 UTC (151 sessions, 42,558,391 in / 9,928,377 out).
