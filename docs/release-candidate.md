@@ -77,7 +77,9 @@
   adds optional `external_sbom` report summary and round-42 fixes; cycle 46 hardens reserved-name
   schema paths with spaces before extensions, expands the validate-schemas self-check, aligns
   `external_sbom` summary docs and adds round-43 fixes; cycle 47 adds a Syft output-to-summary unit
-  test and round-44 fixes.
+  test and round-44 fixes; cycle 48 records security review round 45 (no new findings); cycle 49
+  corrects protect dry-run CLI wording to zero output/archive writes with the optional external
+  temp-file caveat and adds round-46 fixes.
 
 ## Build and local verification
 

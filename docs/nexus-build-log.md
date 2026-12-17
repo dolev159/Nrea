@@ -311,6 +311,12 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 49 (branch feat/protection-cycle49)
+- Protect dry-run CLI wording aligned with report: zero output/archive writes + optional external
+  adapters may use OS temp files; integration test and docs updated.
+- Security review round 46 (`docs/security-review-round46.md`): no High/Medium; R46-1
+  release-candidate cycle history includes cycles 48-49; docs index round 46.
+
 ### 2026-12-17 - Protection R&D cycle 48 (branch feat/protection-cycle48)
 - Security review round 45 (`docs/security-review-round45.md`): no High/Medium/Low new findings;
   R44-1 verified fixed; docs index round 45.

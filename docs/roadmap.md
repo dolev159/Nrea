@@ -15,7 +15,7 @@ is marked Supported. Last updated 2026-12-17 UTC.
       findings. `nrea scan --baseline` is wired through the GitHub Action, pre-commit scripts, and
       CI smoke test; `nrea ai scan --baseline` is available via the CLI and covered by the cycle-26
       CI smoke test.
-- [x] Staged protection (`nrea protect`): dry-run zero writes, copy, remove, private archive,
+- [x] Staged protection (`nrea protect`): dry-run zero output/archive writes (optional external adapters may use OS temp files), copy, remove, private archive,
       action log, deterministic SHA-256 manifest, Ed25519 signing, trusted-key verification,
       tamper detection; original artifacts unchanged.
 - [x] Provenance attestation (`nrea attest`, `verify --provenance`): local signed
@@ -66,7 +66,7 @@ is marked Supported. Last updated 2026-12-17 UTC.
       binary runtime on Intel remains NOT MEASURED (`docs/macos-verification.md`).
 - [x] Regression benchmark suite: 16 scenarios / 44 variants / 405 measured functional runs
       (43 measured variants + 1 NOT MEASURED), with raw evidence and dashboard.
-- [x] Forty-five internal security review rounds with regression tests and documented residual
+- [x] Forty-six internal security review rounds with regression tests and documented residual
       risks; honest competitor comparison (`docs/competitor-comparison.md`, 42 external sources
       accessed 2026-12-16).
 

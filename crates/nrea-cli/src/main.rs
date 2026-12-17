@@ -716,7 +716,7 @@ fn cmd_protect(
     let r = &outcome.report;
     if dry_run {
         println!(
-            "dry-run: planned {} action(s) for '{}' -> '{}' (zero filesystem writes)",
+            "dry-run: planned {} action(s) for '{}' -> '{}' (zero output/archive writes; optional external adapters may use OS temp files)",
             r.actions.len(),
             r.source_label,
             r.output_label

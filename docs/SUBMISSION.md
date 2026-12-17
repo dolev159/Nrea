@@ -57,7 +57,7 @@ NREA is an open-source, local-first Rust CLI and workspace built around a four-s
 - **Discover:** bounded, deterministic traversal of the actual release directory with policy
   profiles (`audit`, `standard`, `hardened`, `custom`), severity findings, remediation guidance and
   sensitive-asset classification.
-- **Protect:** a separate staged copy (the original is never edited) with `--dry-run` zero-write
+- **Protect:** a separate staged copy (the original is never edited) with `--dry-run` no output/archive writes
   planning, removal/private archiving of non-runtime exposure, an explicit action log, deterministic
   SHA-256 manifest, optional Ed25519 signing, plus an explicit `nrea harden` command for verified
   executable-code transformation adapters.
@@ -268,7 +268,7 @@ powershell -ExecutionPolicy Bypass -File scripts/demo.ps1
 ```
 
 The script builds `nrea`, builds the first-party .NET 10 demo, runs the baseline self-test, scans
-the release, shows a zero-write `--dry-run`, generates a throwaway Ed25519 key and protects into a
+the release, shows a no-output-write `--dry-run`, generates a throwaway Ed25519 key and protects into a
 staged copy, runs the protected self-test, verifies integrity + provenance, simulates tampering
 (verify exits 1), compares baseline vs protected, benchmarks 5 functional runs, runs the AI Shield
 deterministic oracle and writes HTML/JSON reports to a temp workspace. Record real terminal output
