@@ -63,6 +63,9 @@ cargo build --locked --release -p nrea-cli
 # Linux/macOS: target/release/nrea
 ```
 
+**Development checkout:** [Desktop installer prerequisites](docs/installation.md#desktop-signed-install-development-checkout)
+explain what can be tested on Windows x64 and why Intel macOS needs a separate dependency set.
+
 **Try it against your own built release directory:**
 
 ```bash

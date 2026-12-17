@@ -15,6 +15,9 @@ results as a billing receipt or Nexus usage proof.
 
 The [desktop replay](EVIDENCE-INDEX.md#desktop-path-replay) cross-compiles locally without model calls. Infrastructure cost is **NOT MEASURED**.
 
+The [development replays](EVIDENCE-INDEX.md#development-replays) ran locally without paid model benchmarks.
+They do not measure AgentRun charges. Record runner costs separately from local fixture work.
+
 Before paid work, reconcile actual charges privately, confirm the reserve and approve the next
 bounded run. Do not enable new services, publish billing records or infer spend from token counts.
 

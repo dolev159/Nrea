@@ -46,7 +46,12 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Submission checkpoint](https://github.com/dolev159/Nrea/pull/35) | Cutoff, published-release wording and disclosure alignment |
 | [Desktop path replay](https://github.com/dolev159/Nrea/pull/36) | Cross-linked Mach-O, Windows PE and PDB source-path replay and CI proposal |
 | [Signed desktop install](https://github.com/dolev159/Nrea/pull/38) | Windows x64 and Intel macOS signed offline installation extension |
-| [Native checkout proposal](proposals/native-checkout.md) | Checkout installation, runtime identity and signed inventory controls; not a Nexus run |
+| [Native checkout proposal](https://github.com/dolev159/Nrea/pull/40) | [Checkout installation](proposals/native-checkout.md), runtime identity and signed inventory controls; not a Nexus run |
+| [Rust Wasm replay](https://github.com/dolev159/Nrea/pull/41) | Rust fixture checks in V8 and Wasmtime alongside ELF |
+| [First run](https://github.com/dolev159/Nrea/pull/42) | Signed staging walkthrough and CLI integration test |
+| [Unity receipts](https://github.com/dolev159/Nrea/pull/43) | Cross-checks on previously recorded AssetBundle reports; no new editor run |
+| [Config guidance](https://github.com/dolev159/Nrea/pull/44) | Field diagnostics, schema choices and executable config example |
+| [Archive inventory](https://github.com/dolev159/Nrea/pull/45) | Fixed first-party package fixtures, canonical manifest and SDK checks |
 
 AgentRun also checked the submission cutoff, release availability and disclosure wording.
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs
