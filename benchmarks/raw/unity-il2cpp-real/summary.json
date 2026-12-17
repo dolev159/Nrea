@@ -5,8 +5,8 @@
     "status":  "real-build-validated-metadata-partial-v108",
     "metadata_audited":  false,
     "metadata_audit_result":  "partial-v108-header-strings-literals-images-type-method-field-records",
-    "generated_utc":  "2026-12-17T20:36:33Z",
-    "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108; the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample, image definitions and bounded type/method/field definition records. Attribute, generic-parameter, parameter, default-value and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
+    "generated_utc":  "2026-12-17T20:50:05Z",
+    "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108; the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample, image definitions and bounded type/method/field/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker records. Attribute, generic-constraint, method-spec/rgctx, inline-array, marshaled-size and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
     "feasibility":  {
                         "unityVersion":  "6000.6.11f1",
                         "moduleComplete":  true,
@@ -22,14 +22,14 @@
                   "schema":  "nrea.unity.il2cpp.real.buildlog.v1",
                   "evidenceName":  "unity-il2cpp-real",
                   "measurement":  "MEASURED",
-                  "generatedUtc":  "2026-12-17T20:35:07Z",
+                  "generatedUtc":  "2026-12-17T20:49:03Z",
                   "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
                   "unityVersion":  "6000.6.11f1",
                   "unityExitCode":  0,
-                  "wallClockSeconds":  84.283,
+                  "wallClockSeconds":  61.165,
                   "buildResultOk":  true,
                   "buildResultLines":  [
-                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:01:04.9083029 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:00:47.3140200 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
                                        ],
                   "compileErrorCount":  0,
                   "compileErrors":  [
@@ -220,7 +220,79 @@
                                                 "nFileSizeLow",
                                                 "dwReserved0",
                                                 "dwReserved1"
-                                            ]
+                                            ],
+                     "parameter_records_parsed":  16318,
+                     "parameter_record_size":  10,
+                     "parameter_names_sample":  [
+                                                    "buffer",
+                                                    "length",
+                                                    "hModule",
+                                                    "libFilename",
+                                                    "reserved",
+                                                    "flags",
+                                                    "filePath",
+                                                    "language"
+                                                ],
+                     "event_records_parsed":  26,
+                     "event_record_size":  16,
+                     "event_names_sample":  [
+                                                "UnhandledException",
+                                                "quitting",
+                                                "reflectionProbeChanged",
+                                                "OnError",
+                                                "OnStatusChanged",
+                                                "Delegate",
+                                                "endContextRendering",
+                                                "atlasRegistered"
+                                            ],
+                     "property_records_parsed":  2130,
+                     "property_record_size":  16,
+                     "property_names_sample":  [
+                                                   "Constraints",
+                                                   "Attributes",
+                                                   "Length",
+                                                   "Item",
+                                                   "Value",
+                                                   "IsInvalid",
+                                                   "Enabled",
+                                                   "IsBackground"
+                                               ],
+                     "generic_container_records_parsed":  487,
+                     "generic_container_record_size":  9,
+                     "generic_parameter_records_parsed":  648,
+                     "generic_parameter_record_size":  14,
+                     "generic_parameter_names_sample":  [
+                                                            "T1",
+                                                            "T2",
+                                                            "T3",
+                                                            "T4",
+                                                            "T5",
+                                                            "T",
+                                                            "T6",
+                                                            "T7"
+                                                        ],
+                     "nested_type_records_parsed":  823,
+                     "interface_records_parsed":  725,
+                     "interface_offset_records_parsed":  2313,
+                     "vtable_method_records_parsed":  19431,
+                     "assembly_records_parsed":  49,
+                     "assembly_record_size":  68,
+                     "assembly_names_sample":  [
+                                                   "mscorlib",
+                                                   "UnityEngine.CoreModule",
+                                                   "UnityEngine.TextCoreTextEngineModule",
+                                                   "System",
+                                                   "UnityEngine.AdaptivePerformanceModule",
+                                                   "UnityEngine.PhysicsCore2DModule",
+                                                   "UnityEngine.IMGUIModule",
+                                                   "UnityEngine.AndroidJNIModule"
+                                               ],
+                     "referenced_assembly_records_parsed":  245,
+                     "field_default_value_records_parsed":  4159,
+                     "parameter_default_value_records_parsed":  165,
+                     "field_ref_records_parsed":  184,
+                     "static_constructor_type_indices_parsed":  21,
+                     "invoker_indices_parsed":  13454
                  },
     "adapter_real_build_scan":  {
                                     "tool":  "nrea-unity-il2cpp-adapter",
@@ -277,7 +349,7 @@
                                                  "exit_code":  1
                                              },
                                     "notes":  [
-                                                  "metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field records; other tables not decoded; complete=false)"
+                                                  "metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker records; remaining tables not decoded; complete=false)"
                                               ]
                                 },
     "adapter_real_metadata_scan":  {
@@ -306,7 +378,7 @@
                                                     "exit_code":  0
                                                 },
                                        "notes":  [
-                                                     "metadata global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field records; other tables not decoded; complete=false)",
+                                                     "metadata global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker records; remaining tables not decoded; complete=false)",
                                                      "single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected"
                                                  ]
                                    },

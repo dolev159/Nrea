@@ -228,6 +228,9 @@ def collect_evidence() -> dict:
         "types": meta["type_definition_records_parsed"],
         "methods": meta["method_records_parsed"],
         "fields": meta["field_records_parsed"],
+        "parameters": meta["parameter_records_parsed"],
+        "properties": meta["property_records_parsed"],
+        "assemblies": meta["assembly_records_parsed"],
     }
     if unity["version"] != 108 or not unity["partial"] or unity["complete"]:
         fail("Unity IL2CPP metadata is not the documented partial v108 observation")
@@ -240,7 +243,10 @@ def collect_evidence() -> dict:
         unity["types"],
         unity["methods"],
         unity["fields"],
-    ) != (500, 41, 21515, 3538, 49, 2929, 13454, 11444):
+        unity["parameters"],
+        unity["properties"],
+        unity["assemblies"],
+    ) != (500, 41, 21515, 3538, 49, 2929, 13454, 11444, 16318, 2130, 49):
         fail(f"unexpected Unity IL2CPP metadata counts: {unity}")
 
     # Unity AssetBundle real build validation.

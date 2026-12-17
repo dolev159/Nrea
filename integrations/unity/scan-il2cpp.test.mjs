@@ -186,23 +186,99 @@ function buildV108Metadata(options = {}) {
     interfaceOffsetsTable.writeUInt16LE(0, i * 6);
     interfaceOffsetsTable.writeInt32LE(0, i * 6 + 2);
   }
+  const parameterTable = Buffer.alloc(10 * 2);
+  for (let i = 0; i < 2; i += 1) {
+    const base = i * 10;
+    parameterTable.writeInt32LE(methodNameIndex, base + 0);
+    parameterTable.writeUInt32LE(0, base + 4);
+    parameterTable.writeUInt16LE(0, base + 8);
+  }
+  const eventTable = Buffer.alloc(16);
+  eventTable.writeInt32LE(typeNameIndex, 0);
+  eventTable.writeUInt16LE(0, 4);
+  eventTable.writeUInt16LE(0xffff, 6);
+  eventTable.writeUInt16LE(0xffff, 8);
+  eventTable.writeUInt16LE(0xffff, 10);
+  eventTable.writeUInt32LE(0, 12);
+  const propertyTable = Buffer.alloc(16 * 2);
+  for (let i = 0; i < 2; i += 1) {
+    const base = i * 16;
+    propertyTable.writeInt32LE(methodNameIndex, base + 0);
+    propertyTable.writeUInt16LE(0xffff, base + 4);
+    propertyTable.writeUInt16LE(0xffff, base + 6);
+    propertyTable.writeUInt32LE(0, base + 8);
+    propertyTable.writeUInt32LE(0, base + 12);
+  }
+  const genericContainerTable = Buffer.alloc(8 * 2);
+  for (let i = 0; i < 2; i += 1) {
+    const base = i * 8;
+    genericContainerTable.writeInt32LE(0, base + 0);
+    genericContainerTable.writeUInt16LE(1, base + 4);
+    genericContainerTable.writeUInt8(0, base + 6);
+    genericContainerTable.writeUInt8(i, base + 7);
+  }
+  const genericParameterTable = Buffer.alloc(13 * 2);
+  for (let i = 0; i < 2; i += 1) {
+    const base = i * 13;
+    genericParameterTable.writeUInt8(0, base + 0);
+    genericParameterTable.writeInt32LE(typeNameIndex, base + 1);
+    genericParameterTable.writeInt16LE(0, base + 5);
+    genericParameterTable.writeInt16LE(0, base + 7);
+    genericParameterTable.writeUInt16LE(i, base + 9);
+    genericParameterTable.writeUInt16LE(0, base + 11);
+  }
+  const nestedTypeTable = Buffer.alloc(4);
+  nestedTypeTable.writeInt32LE(0, 0);
+  const assemblyTable = Buffer.alloc(68 * imageNames.length);
+  imageNames.forEach((name, index) => {
+    const base = index * 68;
+    assemblyTable.writeInt32LE(index, base + 0);
+    assemblyTable.writeUInt32LE(0, base + 4);
+    assemblyTable.writeUInt32LE(0, base + 8);
+    assemblyTable.writeInt32LE(0, base + 12);
+    assemblyTable.writeInt32LE(0, base + 16);
+    const nameIndex = stringOffsets.get(name);
+    if (nameIndex === undefined) throw new Error(`test assembly name missing from strings: ${name}`);
+    assemblyTable.writeInt32LE(nameIndex, base + 20);
+    assemblyTable.writeInt32LE(namespaceIndex, base + 24);
+  });
+  const fieldDefaultTable = Buffer.alloc(5);
+  fieldDefaultTable.writeUInt16LE(0, 0);
+  fieldDefaultTable.writeUInt16LE(0, 2);
+  fieldDefaultTable.writeUInt8(0xff, 4);
+  const parameterDefaultTable = Buffer.alloc(4);
+  parameterDefaultTable.writeUInt8(0, 0);
+  parameterDefaultTable.writeUInt16LE(0, 1);
+  parameterDefaultTable.writeUInt8(0xff, 3);
+  const fieldRefTable = Buffer.alloc(4);
+  fieldRefTable.writeUInt16LE(0, 0);
+  fieldRefTable.writeUInt16LE(0, 2);
+  const staticConstructorTable = Buffer.alloc(2);
+  staticConstructorTable.writeUInt16LE(0, 0);
+  const invokerTable = Buffer.alloc(2);
+  invokerTable.writeUInt16LE(0, 0);
 
   const layout = [
     ["string_literal_table", literalTable, literalOffsets.length],
     ["string_literal_data", literalData, literals.length],
     ["string_table", stringTable, strings.length],
-    ["generic_containers", Buffer.alloc(1), 1],
-    ["parameters", Buffer.alloc(1), 1],
-    ["events", Buffer.alloc(1), 1],
-    ["properties", Buffer.alloc(1), 1],
-    ["nested_types", Buffer.alloc(1), 1],
-    ["generic_parameters", Buffer.alloc(1), 1],
+    ["generic_containers", genericContainerTable, 2],
+    ["parameters", parameterTable, 2],
+    ["events", eventTable, 1],
+    ["properties", propertyTable, 2],
+    ["nested_types", nestedTypeTable, 1],
+    ["generic_parameters", genericParameterTable, 2],
+    ["field_default_values", fieldDefaultTable, 1],
+    ["parameter_default_values", parameterDefaultTable, 1],
     ["interface_offsets", interfaceOffsetsTable, 300],
     ["type_definitions", typeTable, 300],
     ["methods", methodTable, 300],
     ["fields", fieldTable, 300],
     ["images", imageTable, imageNames.length],
-    ["assemblies", Buffer.alloc(4 * imageNames.length), imageNames.length]
+    ["assemblies", assemblyTable, imageNames.length],
+    ["field_refs", fieldRefTable, 1],
+    ["static_constructor_type_indices", staticConstructorTable, 1],
+    ["invoker_indices", invokerTable, 1]
   ];
   let offset = V108_HEADER_SIZE;
   const sections = new Map();
@@ -544,6 +620,33 @@ test("version 108 partial observation parses header, strings, literals, images a
   assert.ok(meta.type_names_sample.includes("DemoPricingEngine"));
   assert.ok(meta.method_names_sample.includes("DemoPricingEngine.ComputeQuote"));
   assert.ok(meta.field_names_sample.includes("DemoPricingEngine"));
+  assert.equal(meta.parameter_records_parsed, 2);
+  assert.equal(meta.parameter_record_size, 10);
+  assert.ok(meta.parameter_names_sample.includes("DemoPricingEngine.ComputeQuote"));
+  assert.equal(meta.event_records_parsed, 1);
+  assert.equal(meta.event_record_size, 16);
+  assert.ok(meta.event_names_sample.includes("DemoPricingEngine"));
+  assert.equal(meta.property_records_parsed, 2);
+  assert.equal(meta.property_record_size, 16);
+  assert.ok(meta.property_names_sample.includes("DemoPricingEngine.ComputeQuote"));
+  assert.equal(meta.generic_container_records_parsed, 2);
+  assert.equal(meta.generic_container_record_size, 8);
+  assert.equal(meta.generic_parameter_records_parsed, 2);
+  assert.equal(meta.generic_parameter_record_size, 13);
+  assert.ok(meta.generic_parameter_names_sample.includes("DemoPricingEngine"));
+  assert.equal(meta.nested_type_records_parsed, 1);
+  assert.equal(meta.interface_offset_records_parsed, 300);
+  assert.equal(meta.vtable_method_records_parsed, 0);
+  assert.equal(meta.assembly_records_parsed, 2);
+  assert.equal(meta.assembly_record_size, 68);
+  assert.ok(meta.assembly_names_sample.includes("mscorlib.dll"));
+  assert.ok(meta.assembly_names_sample.includes("Assembly-CSharp.dll"));
+  assert.equal(meta.referenced_assembly_records_parsed, 0);
+  assert.equal(meta.field_default_value_records_parsed, 1);
+  assert.equal(meta.parameter_default_value_records_parsed, 1);
+  assert.equal(meta.field_ref_records_parsed, 1);
+  assert.equal(meta.static_constructor_type_indices_parsed, 1);
+  assert.equal(meta.invoker_indices_parsed, 1);
   assert.equal(meta.error, null);
   assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
   assert.equal(report.summary.high, 0);
@@ -592,8 +695,8 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
     }, /type 0 name string index/],
     ["type-generic-out-of-range", (b) => {
       const off = v108SectionOffset(b, "type_definitions");
-      b.writeUInt8(1, off + 14);
-    }, /generic container index 1 exceeds/],
+      b.writeUInt8(2, off + 14);
+    }, /generic container index 2 exceeds/],
     ["type-field-range", (b) => {
       const off = v108SectionOffset(b, "type_definitions");
       b.writeUInt16LE(299, off + 19);
@@ -605,9 +708,9 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
     }, /method 0 declaring type index 300/],
     ["method-parameter-range", (b) => {
       const off = v108SectionOffset(b, "methods");
-      b.writeUInt8(1, off + 12);
+      b.writeUInt8(2, off + 12);
       b.writeUInt16LE(1, off + 24);
-    }, /method 0 parameters range 1\+1 exceeds/],
+    }, /method 0 parameters range 2\+1 exceeds/],
     ["field-type-null", (b) => {
       const off = v108SectionOffset(b, "fields");
       b.writeUInt16LE(0xffff, off + 4);
@@ -619,7 +722,25 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
     ["vtable-count-mismatch", (b) => {
       const idx = V108_SECTION_NAMES.indexOf("vtable_methods");
       b.writeInt32LE(1, 8 + idx * 12 + 8);
-    }, /vtable_methods section count/]
+    }, /vtable_methods section count/],
+    ["parameter-record-size", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("parameters");
+      b.writeInt32LE(2 * 9, 8 + idx * 12 + 4);
+    }, /parameters record size 9 does not match version-108 layout 10/],
+    ["nested-type-index", (b) => {
+      b.writeInt32LE(999999, v108SectionOffset(b, "nested_types"));
+    }, /nested type 0 value 999999/],
+    ["assembly-image-index", (b) => {
+      b.writeInt32LE(999, v108SectionOffset(b, "assemblies"));
+    }, /assembly 0 image index 999/],
+    ["field-default-data", (b) => {
+      const off = v108SectionOffset(b, "field_default_values");
+      b.writeUInt8(0, off + 4);
+    }, /field default 0 data index 0 is outside/],
+    ["generic-owner-index", (b) => {
+      const off = v108SectionOffset(b, "generic_containers");
+      b.writeInt32LE(999999, off);
+    }, /generic container 0 type owner 999999/]
   ];
   for (const [name, mutate, pattern] of cases) {
     const dir = makeTemp(t);
