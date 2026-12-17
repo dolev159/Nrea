@@ -18,6 +18,7 @@ use std::io::Read;
 use std::path::Path;
 
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
+const SIGNATURE_SCHEMA_VERSION: &str = "1.0";
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
 
 /// Validate manifest metadata independent of file hashes: schema version,
@@ -281,7 +282,7 @@ pub fn sign_manifest(manifest: &Manifest, key: &SigningKey) -> Result<SignatureE
     let manifest_sha256 = sha256_bytes(&bytes);
     let sig = key.sign(&bytes);
     Ok(SignatureEnvelope {
-        schema_version: "1.0".into(),
+        schema_version: SIGNATURE_SCHEMA_VERSION.into(),
         algorithm: "ed25519".into(),
         public_key: hex::encode(key.verifying_key().to_bytes()),
         manifest_sha256,
@@ -299,6 +300,9 @@ pub fn verify_manifest_bytes(
     envelope: &SignatureEnvelope,
     trusted: Option<&VerifyingKey>,
 ) -> Result<(), String> {
+    if envelope.schema_version != SIGNATURE_SCHEMA_VERSION {
+        return Err("unsupported signature schema_version".into());
+    }
     if envelope.algorithm != "ed25519" {
         return Err(format!(
             "unsupported signature algorithm: {}",

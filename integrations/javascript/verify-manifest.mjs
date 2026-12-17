@@ -807,6 +807,7 @@ export function verifyArtifact(artifactDir, opts = {}) {
     signaturePresent = true;
     const fail = (detail) => {
       signatureOk = false;
+      if (trustedKeyHex) signatureTrusted = false;
       issues.push(makeIssue("signature_invalid", SIGNATURE_FILE, detail));
     };
     if (!manifest || !canonicalBytes) {
@@ -832,6 +833,8 @@ export function verifyArtifact(artifactDir, opts = {}) {
         fail("signature envelope must be a JSON object");
       } else if (typeof env.schema_version !== "string") {
         fail("signature envelope has no schema_version");
+      } else if (env.schema_version !== "1.0") {
+        fail("unsupported signature schema_version");
       } else if (env.algorithm !== "ed25519") {
         fail(`unsupported signature algorithm: ${JSON.stringify(env.algorithm)}`);
       } else if (typeof env.public_key !== "string" || !HEX64.test(env.public_key)) {

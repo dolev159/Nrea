@@ -511,6 +511,9 @@ def _verify_signature(
     if not isinstance(env.get("schema_version"), str):
         fail("signature envelope has no schema_version")
         return
+    if env["schema_version"] != "1.0":
+        fail("unsupported signature schema_version")
+        return
     if env.get("algorithm") != "ed25519":
         fail("unsupported signature algorithm")
         return

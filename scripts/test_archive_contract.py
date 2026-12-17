@@ -84,6 +84,28 @@ class ArchiveContract(unittest.TestCase):
         ''', self.root / ARCHIVES[-1]])
         self.assertEqual(pak, [8, 8, False])
 
+    def test_fixed_signature_envelope(self):
+        envelope = json.loads((FIXTURES / 'archive-contract/nrea-manifest.sig.json').read_bytes())
+        pin = self.work / 'pin.txt'
+        pin.write_text(envelope['public_key'], encoding='ascii')
+        self.manifest['files'].reverse()
+        (self.root / 'nrea-manifest.json').write_text(json.dumps(self.manifest), encoding='utf-8')
+        signature = self.root / 'nrea-manifest.sig.json'
+        for version in ('1.0', '', '1.1', '2.0', None, 1):
+            valid = version == '1.0'
+            signature.write_text(json.dumps(dict(envelope, schema_version=version)), encoding='utf-8')
+            for runtime, verifier in [('node', 'javascript/verify-manifest.mjs'),
+                                      (sys.executable, 'python-verifier/verify_manifest.py')]:
+                with self.subTest(version=version, verifier=verifier):
+                    report = run_json([runtime, INTEGRATIONS / verifier, self.root, '--require-signature',
+                                       '--public-key', pin, '--json'], int(not valid))
+                    self.assertIs(report['ok'], valid)
+                    self.assertIs(report['signature_ok'], valid)
+                    self.assertIs(report['signature_trusted'], valid)
+                    if not valid:
+                        self.assertTrue(any(issue['kind'] == 'signature_invalid' and
+                                            'schema_version' in issue['detail'] for issue in report['issues']))
+
     def test_signed_packaging(self):
         private = Ed25519PrivateKey.generate()
         public = private.public_key().public_bytes_raw().hex()

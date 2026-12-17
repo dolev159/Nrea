@@ -137,7 +137,12 @@ raw manifest file bytes; see `docs/provenance.md`.)
 ```
 
 - The envelope itself is not signed; its fields are checked against the
-  manifest bytes and the signature.
+  manifest bytes and the signature. On the development branch, Rust, JavaScript and
+  Python require signature `schema_version` to be exactly `"1.0"`. A valid signature
+  does not authorize interpreting an unknown envelope format.
+- Replay the fixed public test vector with `cargo test -p nrea-integrity --test signature_contract`
+  and `python scripts/test_archive_contract.py` (requires Node and Python `cryptography`).
+  The fixture key identifies test data only; never trust it for releases.
 - `nrea keygen --out <private.json> --public-out <public.json>` writes a public
   key JSON `{ "schema_version": "1.0", "algorithm": "ed25519", "public_key": "<64 hex>" }`
   and a private key JSON (never ship or commit it). All verifiers accept either
