@@ -1,0 +1,914 @@
+#!/usr/bin/env python3
+"""Deterministic, honest precision/recall benchmark for built-in NREA scan rules.
+
+This script materializes a small, fixed, synthetic labeled corpus in a temporary
+directory, runs the built repository CLI (`nrea scan --no-config --profile
+standard`), and compares emitted (rule_id, path) findings against the labels.
+
+What the result means:
+- MEASURED on this synthetic controlled corpus only.
+- It is not a real-world precision/recall estimate and does not prove protection.
+- Only built-in scanner findings whose rule_id is in SCORED_RULES are scored.
+  NREA-INT-001 (missing repository integrity manifest) is out of scope and
+  recorded separately. Optional external adapter findings are ignored.
+- Malformed/incomplete scan output, missing corpus files, or unexpected
+  built-in rules fail the benchmark instead of being silently dropped.
+
+Stdlib only. No network access. No repository writes except an optional
+--json-out file chosen by the caller.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_THRESHOLD = 0.90
+BENCHMARK_SCHEMA_VERSION = "1.0"
+MEASUREMENT = "MEASURED"
+SCOPE = "synthetic-controlled-corpus"
+
+# File-level built-in rules exercised by this corpus. Archive/native/wasm rules
+# need binary fixtures and are intentionally outside this small text corpus.
+SCORED_RULES: tuple[str, ...] = (
+    "NREA-ARCH-001",
+    "NREA-ASSET-001",
+    "NREA-CFG-001",
+    "NREA-DBG-001",
+    "NREA-DOC-001",
+    "NREA-MAP-001",
+    "NREA-META-001",
+    "NREA-SEC-001",
+    "NREA-SEC-002",
+    "NREA-SEC-003",
+    "NREA-SEC-004",
+    "NREA-SEC-005",
+    "NREA-SRC-001",
+)
+
+# Repository-level integrity check: every corpus without nrea-manifest.json gets
+# NREA-INT-001 at path ".". It is not a file-exposure label, so it is excluded.
+OUT_OF_SCOPE_BUILTIN_RULES: tuple[str, ...] = ("NREA-INT-001",)
+
+LIMITATIONS: tuple[str, ...] = (
+    "MEASURED only on a small first-party synthetic controlled corpus; not a real-world precision or recall estimate.",
+    "Corpus files are tiny text placeholders, not real release artifacts, binaries, archives, or vendor SDKs.",
+    "Labels encode the intended behavior of the stock standard profile on these fixtures; they are not independent ground truth from a third party.",
+    "Only built-in scanner findings for SCORED_RULES are scored; NREA-INT-001 and optional external adapter findings are excluded.",
+    "Passing thresholds is a regression signal for this corpus, not evidence of protection or absence of false positives on other inputs.",
+)
+
+
+def _synth(*parts: str) -> str:
+    """Assemble synthetic secret-like strings at runtime so source text stays clean."""
+    return "".join(parts)
+
+
+@dataclass(frozen=True)
+class CorpusFile:
+    path: str
+    content: str
+    expected: tuple[str, ...] = ()
+    kind: str = "negative"
+    note: str = ""
+
+
+CORPUS: tuple[CorpusFile, ...] = (
+    # --- Real positives for file-level built-in rules ---
+    CorpusFile(
+        "assets/proprietary-model.dat",
+        "Synthetic proprietary asset placeholder.\n",
+        ("NREA-ASSET-001",),
+        "positive",
+        "Sensitive asset glob matches *proprietary* in the path.",
+    ),
+    CorpusFile(
+        "src/engine.ts",
+        "export const add = (a: number, b: number) => a + b;\n",
+        ("NREA-SRC-001",),
+        "positive",
+        "Denied source extension .ts shipped in the tree.",
+    ),
+    CorpusFile(
+        "web/src/app.js",
+        'console.log("synthetic source bundle");\n',
+        ("NREA-SRC-001",),
+        "positive",
+        "JavaScript under a src/ path matches **/src/**/*.js.",
+    ),
+    CorpusFile(
+        "debug/game.pdb",
+        "synthetic pdb placeholder\n",
+        ("NREA-DBG-001",),
+        "positive",
+        "Debug symbol extension .pdb.",
+    ),
+    CorpusFile(
+        "symbols/app.debug",
+        "synthetic debug placeholder\n",
+        ("NREA-DBG-001",),
+        "positive",
+        "Debug symbol extension .debug.",
+    ),
+    CorpusFile(
+        "dist/app.js.map",
+        '{"version":3,"sources":["src/app.ts"],"sourcesContent":["const rate = 1;"],"mappings":"AAAA"}\n',
+        ("NREA-MAP-001",),
+        "positive",
+        "JSON source map with embedded sourcesContent.",
+    ),
+    CorpusFile(
+        "dist/vendor.js.map",
+        '{"version":3,"sources":["vendor.js"],"names":[],"mappings":"AAAA"}\n',
+        ("NREA-MAP-001",),
+        "positive",
+        "JSON source map without embedded sourcesContent.",
+    ),
+    CorpusFile(
+        "dist/broken.js.map",
+        '{"version":3,\n',
+        ("NREA-MAP-001",),
+        "positive",
+        "Truncated JSON-like .map; built-in rule fails closed.",
+    ),
+    CorpusFile(
+        "config/dev.json",
+        '{"environment":"development","endpoint":"https://example.invalid"}\n',
+        ("NREA-CFG-001",),
+        "positive",
+        "Development configuration glob config/dev.json.",
+    ),
+    CorpusFile(
+        "config/application-dev.properties",
+        "feature.flag=true\n",
+        ("NREA-CFG-001",),
+        "positive",
+        "Java/Spring-style development config name.",
+    ),
+    CorpusFile(
+        "config/.env",
+        "APP_MODE=development\nAPI_KEY=<set-at-runtime>\n",
+        ("NREA-CFG-001",),
+        "positive",
+        "Dotenv file; placeholder value is not a secret match.",
+    ),
+    CorpusFile(
+        "config/.env.example",
+        "# Synthetic placeholder environment example; not a credential.\n"
+        "APP_MODE=development\n"
+        "API_KEY=<set-at-runtime>\n"
+        "PASSWORD=${PASSWORD}\n",
+        ("NREA-CFG-001",),
+        "positive",
+        "Hard negative for secret rules, but stock standard policy globs **/.env.* as NREA-CFG-001.",
+    ),
+    CorpusFile(
+        "docs/design-notes.md",
+        "# Synthetic design notes\nInternal business rule placeholder.\n",
+        ("NREA-DOC-001",),
+        "positive",
+        "Internal documentation glob docs/design-notes.md.",
+    ),
+    CorpusFile(
+        "web/.DS_Store",
+        "synthetic metadata placeholder\n",
+        ("NREA-META-001",),
+        "positive",
+        "Sensitive metadata filename .DS_Store.",
+    ),
+    CorpusFile(
+        "src/app.csproj.user",
+        "<Project />\n",
+        ("NREA-META-001",),
+        "positive",
+        "Developer artifact extension .user.",
+    ),
+    CorpusFile(
+        "docs/key-example.txt",
+        _synth(
+            "-----BEGIN ",
+            "PRIVATE KEY-----\n",
+            "SYNTHETIC_PLACEHOLDER_NOT_A_KEY\n",
+            "-----END ",
+            "PRIVATE KEY-----\n",
+        ),
+        ("NREA-SEC-001",),
+        "positive",
+        "Synthetic private-key header only; not key material.",
+    ),
+    CorpusFile(
+        "config/cloud-example.txt",
+        _synth("aws_access_key_id = ", "AKIA", "EXAMPLE000000000", "\n"),
+        ("NREA-SEC-002",),
+        "positive",
+        "Synthetic cloud access key identifier; clearly fake.",
+    ),
+    CorpusFile(
+        "config/token-example.txt",
+        _synth("gh_token = ", "ghp_", "EXAMPLE", "0" * 30, "\n"),
+        ("NREA-SEC-003",),
+        "positive",
+        "Synthetic source-control token shape; clearly fake.",
+    ),
+    CorpusFile(
+        "config/app-config.txt",
+        _synth(
+            "api_key",
+            " = ",
+            '"',
+            "SYNTHETIC_",
+            "PLACEHOLDER_VALUE_0001",
+            '"',
+            "\n",
+        ),
+        ("NREA-SEC-004",),
+        "positive",
+        "Synthetic secret-like assignment; not a credential.",
+    ),
+    CorpusFile(
+        "config/session-example.txt",
+        _synth(
+            "jwt = ",
+            "eyJ",
+            "c3ludGhldGlj",
+            ".",
+            "eyJ",
+            "c3ludGhldGlj",
+            ".",
+            "c3ludGhldGlj",
+            "\n",
+        ),
+        ("NREA-SEC-005",),
+        "positive",
+        "Synthetic JWT shape; clearly fake.",
+    ),
+    CorpusFile(
+        "dist/entitlement-check.js",
+        "export function checkAccess(user) { return user.isPremium === true; }\n",
+        ("NREA-ARCH-001",),
+        "positive",
+        "Architecture keyword isPremium in a bundled JS file.",
+    ),
+    # --- Hard negatives / benign controls ---
+    CorpusFile(
+        "vendor/MonoBleedingEdge/EmbedRuntime/settings.map",
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<Settings>\n"
+        '  <setting name="runtime" value="synthetic" />\n'
+        "</Settings>\n",
+        (),
+        "hard-negative",
+        "Legitimate XML runtime settings.map under a vendor/MonoBleedingEdge path.",
+    ),
+    CorpusFile(
+        "assets/lookup.map",
+        '{"name":"lookup","values":{"a":1}}\n',
+        (),
+        "hard-negative",
+        "Valid JSON .map that is not a source map (no sources/mappings/sections).",
+    ),
+    CorpusFile(
+        "assets/plain.map",
+        "synthetic linker map placeholder\n",
+        (),
+        "hard-negative",
+        "Non-JSON .map text; not a JSON source-map candidate.",
+    ),
+    CorpusFile(
+        "docs/env-placeholder.txt",
+        "# Synthetic placeholder environment example; not a credential.\n"
+        "API_KEY=<set-at-runtime>\n"
+        "PASSWORD=${PASSWORD}\n"
+        "ACCESS_TOKEN=replace-me\n",
+        (),
+        "hard-negative",
+        "Placeholder env example with no secret-like quoted assignment and no .env glob match.",
+    ),
+    CorpusFile(
+        "config/settings.example.json",
+        '{"apiKey": "<set-at-runtime>", "mode": "production"}\n',
+        (),
+        "hard-negative",
+        "Benign example config, not a development config name.",
+    ),
+    CorpusFile(
+        "config/prod.json",
+        '{"mode":"production"}\n',
+        (),
+        "negative",
+        "Production config name.",
+    ),
+    CorpusFile(
+        "config/application-prod.properties",
+        "feature.flag=true\n",
+        (),
+        "negative",
+        "Production Java properties name.",
+    ),
+    CorpusFile(
+        ".envrc",
+        "export APP_MODE=production\nAPI_KEY=<set-at-runtime>\n",
+        (),
+        "hard-negative",
+        "Env-like shell file that does not match .env or .env.* policy globs.",
+    ),
+    CorpusFile(
+        "README.md",
+        "# Synthetic release\nCompiled assets only.\n",
+        (),
+        "negative",
+        "Benign root documentation.",
+    ),
+    CorpusFile(
+        "docs/user-guide.md",
+        "# User guide\nRun the application.\n",
+        (),
+        "negative",
+        "Benign documentation with a non-internal filename.",
+    ),
+    CorpusFile(
+        "docs/security-notes.txt",
+        "Never commit credentials. Inject values at runtime.\n",
+        (),
+        "hard-negative",
+        "Security guidance prose with no secret assignment pattern.",
+    ),
+    CorpusFile(
+        "assets/model.dat",
+        "synthetic asset placeholder\n",
+        (),
+        "negative",
+        "Non-sensitive .dat asset (internal classification only).",
+    ),
+    CorpusFile(
+        "LICENSE",
+        "Synthetic license text.\n",
+        (),
+        "negative",
+        "Benign root text file with no matched extension.",
+    ),
+    CorpusFile(
+        "dist/app.js",
+        'console.log("synthetic bundle");\n',
+        (),
+        "hard-negative",
+        "Bundled .js outside src/ is not denied source code by the standard profile.",
+    ),
+    CorpusFile(
+        "public/theme.css",
+        "body { color: #111; }\n",
+        (),
+        "negative",
+        "Benign stylesheet.",
+    ),
+    CorpusFile(
+        "docs/symbols.txt",
+        "synthetic symbol notes\n",
+        (),
+        "hard-negative",
+        "Text note about symbols; not a debug symbol file.",
+    ),
+)
+
+
+def _validate_corpus(corpus: Iterable[CorpusFile] = CORPUS) -> None:
+    scored = set(SCORED_RULES)
+    seen_paths: set[str] = set()
+    for item in corpus:
+        rel = item.path
+        if not rel or rel.startswith("/") or "\\" in rel or ":" in rel:
+            raise ValueError(f"unsafe corpus path: {rel!r}")
+        parts = rel.split("/")
+        if any(part in ("", ".", "..") for part in parts):
+            raise ValueError(f"unsafe corpus path: {rel!r}")
+        if rel in seen_paths:
+            raise ValueError(f"duplicate corpus path: {rel}")
+        seen_paths.add(rel)
+        if not isinstance(item.content, str):
+            raise ValueError(f"corpus content must be text: {rel}")
+        for rule in item.expected:
+            if rule not in scored:
+                raise ValueError(f"corpus label {rule} on {rel} is not in SCORED_RULES")
+
+
+def materialize_corpus(root: Path, corpus: Iterable[CorpusFile] = CORPUS) -> dict[str, bytes]:
+    """Write the fixed corpus under root with LF line endings and return path->bytes."""
+    corpus = tuple(corpus)
+    _validate_corpus(corpus)
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    written: dict[str, bytes] = {}
+    for item in corpus:
+        data = item.content.encode("utf-8")
+        dest = root / item.path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        written[item.path] = data
+    return written
+
+
+def expected_findings(corpus: Iterable[CorpusFile] = CORPUS) -> set[tuple[str, str]]:
+    return {(rule, item.path) for item in corpus for rule in item.expected}
+
+
+def corpus_fingerprint(files: dict[str, bytes]) -> str:
+    digest = hashlib.sha256()
+    for rel in sorted(files):
+        data = files[rel]
+        digest.update(rel.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(str(len(data)).encode("ascii"))
+        digest.update(b"\0")
+        digest.update(hashlib.sha256(data).hexdigest().encode("ascii"))
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def _ratio(numerator: int, denominator: int) -> float | None:
+    if denominator == 0:
+        return None
+    return numerator / denominator
+
+
+def _f1(tp: int, fp: int, fn: int) -> float | None:
+    denominator = 2 * tp + fp + fn
+    if denominator == 0:
+        return None
+    return (2 * tp) / denominator
+
+
+def score_findings(
+    expected: Iterable[tuple[str, str]],
+    emitted: Iterable[tuple[str, str]],
+    scored_rules: Iterable[str] = SCORED_RULES,
+) -> dict[str, Any]:
+    """Compute per-rule and micro/macro metrics for (rule_id, path) pairs."""
+    rules = tuple(scored_rules)
+    rule_set = set(rules)
+    expected_set = set(expected)
+    emitted_set = set(emitted)
+    for rule, path in expected_set:
+        if rule not in rule_set:
+            raise ValueError(f"expected finding uses unscored rule {rule}: {path}")
+    for rule, path in emitted_set:
+        if rule not in rule_set:
+            raise ValueError(f"emitted finding uses unscored rule {rule}: {path}")
+
+    per_rule: dict[str, dict[str, Any]] = {}
+    for rule in sorted(rules):
+        exp = {path for r, path in expected_set if r == rule}
+        got = {path for r, path in emitted_set if r == rule}
+        tp = len(exp & got)
+        fp = len(got - exp)
+        fn = len(exp - got)
+        per_rule[rule] = {
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "support": tp + fn,
+            "predicted": tp + fp,
+            "precision": _ratio(tp, tp + fp),
+            "recall": _ratio(tp, tp + fn),
+            "f1": _f1(tp, fp, fn),
+        }
+
+    total_tp = sum(row["tp"] for row in per_rule.values())
+    total_fp = sum(row["fp"] for row in per_rule.values())
+    total_fn = sum(row["fn"] for row in per_rule.values())
+    micro = {
+        "tp": total_tp,
+        "fp": total_fp,
+        "fn": total_fn,
+        "precision": _ratio(total_tp, total_tp + total_fp),
+        "recall": _ratio(total_tp, total_tp + total_fn),
+        "f1": _f1(total_tp, total_fp, total_fn),
+    }
+
+    def macro_average(metric: str) -> tuple[float | None, int]:
+        values = [row[metric] for row in per_rule.values() if row[metric] is not None]
+        if not values:
+            return None, 0
+        return sum(values) / len(values), len(values)
+
+    macro_precision, macro_precision_rules = macro_average("precision")
+    macro_recall, macro_recall_rules = macro_average("recall")
+    macro_f1, macro_f1_rules = macro_average("f1")
+    macro = {
+        "precision": macro_precision,
+        "recall": macro_recall,
+        "f1": macro_f1,
+        "rules_with_precision": macro_precision_rules,
+        "rules_with_recall": macro_recall_rules,
+        "rules_with_f1": macro_f1_rules,
+    }
+
+    false_positives = sorted(
+        [{"rule_id": rule, "path": path} for rule, path in (emitted_set - expected_set)],
+        key=lambda item: (item["rule_id"], item["path"]),
+    )
+    false_negatives = sorted(
+        [{"rule_id": rule, "path": path} for rule, path in (expected_set - emitted_set)],
+        key=lambda item: (item["rule_id"], item["path"]),
+    )
+    return {
+        "rules": per_rule,
+        "micro": micro,
+        "macro": macro,
+        "false_positives": false_positives,
+        "false_negatives": false_negatives,
+    }
+
+
+class BenchmarkError(RuntimeError):
+    """The CLI could not be run or did not produce a usable scan report."""
+
+
+def default_nrea_path() -> Path | None:
+    candidates = (
+        ROOT / "target" / "release" / "nrea.exe",
+        ROOT / "target" / "debug" / "nrea.exe",
+        ROOT / "target" / "release" / "nrea",
+        ROOT / "target" / "debug" / "nrea",
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def build_scan_command(nrea: Path, corpus_dir: Path, report_path: Path) -> list[str]:
+    """Build the scan command. A .py --nrea helper is run with this interpreter (tests)."""
+    nrea = Path(nrea)
+    if nrea.suffix.lower() == ".py":
+        prefix = [sys.executable, str(nrea)]
+    else:
+        prefix = [str(nrea)]
+    return [
+        *prefix,
+        "scan",
+        str(corpus_dir),
+        "--no-config",
+        "--profile",
+        "standard",
+        "--json",
+        str(report_path),
+    ]
+
+
+def _run_scan(
+    nrea: Path,
+    corpus_dir: Path,
+    report_path: Path,
+    timeout_seconds: float,
+) -> tuple[int, dict[str, Any]]:
+    if not nrea.is_file():
+        raise BenchmarkError(f"nrea CLI not found: {nrea}")
+    cmd = build_scan_command(nrea, corpus_dir, report_path)
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise BenchmarkError(f"nrea CLI not found: {nrea}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise BenchmarkError(f"nrea scan timed out after {timeout_seconds} seconds") from exc
+    except OSError as exc:
+        raise BenchmarkError(f"could not run nrea CLI: {exc}") from exc
+    # NREA uses exit 0 for clean and 1 for policy-gate findings. Both can carry a
+    # complete JSON report; anything else is a usage/IO failure.
+    if proc.returncode not in (0, 1):
+        detail = (proc.stderr or proc.stdout or "").strip()
+        if len(detail) > 400:
+            detail = detail[:400] + "..."
+        suffix = f": {detail}" if detail else ""
+        raise BenchmarkError(f"nrea scan exited with code {proc.returncode}{suffix}")
+    if not report_path.is_file():
+        raise BenchmarkError("nrea scan did not write the requested JSON report")
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise BenchmarkError(f"could not read nrea scan JSON report: {exc}") from exc
+    if not isinstance(report, dict):
+        raise BenchmarkError("nrea scan JSON report must be an object")
+    if not isinstance(report.get("findings"), list):
+        raise BenchmarkError("nrea scan JSON report has no findings list")
+    if not isinstance(report.get("completeness"), dict):
+        raise BenchmarkError("nrea scan JSON report has no completeness object")
+    return proc.returncode, report
+
+
+def _select_findings(
+    report: dict[str, Any],
+) -> tuple[set[tuple[str, str]], list[dict[str, str]], list[dict[str, str]], list[dict[str, str]]]:
+    scored = set(SCORED_RULES)
+    ignored_rules = set(OUT_OF_SCOPE_BUILTIN_RULES)
+    emitted: set[tuple[str, str]] = set()
+    duplicates: set[tuple[str, str]] = set()
+    ignored: set[tuple[str, str]] = set()
+    unexpected: set[tuple[str, str]] = set()
+    for raw in report.get("findings", []):
+        if not isinstance(raw, dict):
+            raise BenchmarkError("nrea scan JSON report contains a non-object finding")
+        if raw.get("origin") != "builtin-scanner":
+            continue
+        rule = raw.get("rule_id")
+        path = raw.get("path")
+        if not isinstance(rule, str) or not isinstance(path, str):
+            raise BenchmarkError("nrea scan finding is missing rule_id or path")
+        key = (rule, path)
+        if rule in scored:
+            if key in emitted:
+                duplicates.add(key)
+            else:
+                emitted.add(key)
+        elif rule in ignored_rules:
+            ignored.add(key)
+        else:
+            unexpected.add(key)
+
+    def as_rows(items: Iterable[tuple[str, str]]) -> list[dict[str, str]]:
+        return [
+            {"rule_id": rule, "path": path}
+            for rule, path in sorted(items, key=lambda pair: (pair[0], pair[1]))
+        ]
+
+    return emitted, as_rows(duplicates), as_rows(ignored), as_rows(unexpected)
+
+
+def _threshold_failures(
+    *,
+    rules: dict[str, dict[str, Any]],
+    micro: dict[str, Any],
+    macro: dict[str, Any],
+    thresholds: dict[str, float],
+    complete: bool,
+    files_scanned_ok: bool,
+    unexpected: list[dict[str, str]],
+) -> list[str]:
+    failures: list[str] = []
+    checks = (
+        ("micro_precision", micro["precision"], thresholds["micro_precision"]),
+        ("micro_recall", micro["recall"], thresholds["micro_recall"]),
+        ("macro_precision", macro["precision"], thresholds["macro_precision"]),
+        ("macro_recall", macro["recall"], thresholds["macro_recall"]),
+    )
+    eps = 1e-12
+    for name, value, minimum in checks:
+        if value is None:
+            if minimum > 0.0:
+                failures.append(f"{name} is undefined (required >= {minimum:.4f})")
+        elif value + eps < minimum:
+            failures.append(f"{name} {value:.6f} < {minimum:.4f}")
+    for rule, row in rules.items():
+        precision = row["precision"]
+        recall = row["recall"]
+        min_precision = thresholds["rule_precision"]
+        min_recall = thresholds["rule_recall"]
+        if precision is None:
+            if min_precision > 0.0:
+                failures.append(
+                    f"{rule} precision is undefined (required >= {min_precision:.4f})"
+                )
+        elif precision + eps < min_precision:
+            failures.append(f"{rule} precision {precision:.6f} < {min_precision:.4f}")
+        if recall is None:
+            if min_recall > 0.0:
+                failures.append(f"{rule} recall is undefined (required >= {min_recall:.4f})")
+        elif recall + eps < min_recall:
+            failures.append(f"{rule} recall {recall:.6f} < {min_recall:.4f}")
+    if not complete:
+        failures.append("scan completeness.complete is false")
+    if not files_scanned_ok:
+        failures.append("files_scanned does not equal the corpus file count")
+    for item in unexpected:
+        failures.append(
+            f"unexpected built-in finding {item['rule_id']}:{item['path']} is outside SCORED_RULES"
+        )
+    return failures
+
+
+def run_benchmark(
+    nrea: Path,
+    *,
+    min_micro_precision: float = DEFAULT_THRESHOLD,
+    min_micro_recall: float = DEFAULT_THRESHOLD,
+    min_macro_precision: float = DEFAULT_THRESHOLD,
+    min_macro_recall: float = DEFAULT_THRESHOLD,
+    min_rule_precision: float = DEFAULT_THRESHOLD,
+    min_rule_recall: float = DEFAULT_THRESHOLD,
+    timeout_seconds: float = 120.0,
+) -> dict[str, Any]:
+    nrea = Path(nrea)
+    _validate_corpus(CORPUS)
+    expected = expected_findings(CORPUS)
+    thresholds = {
+        "micro_precision": float(min_micro_precision),
+        "micro_recall": float(min_micro_recall),
+        "macro_precision": float(min_macro_precision),
+        "macro_recall": float(min_macro_recall),
+        "rule_precision": float(min_rule_precision),
+        "rule_recall": float(min_rule_recall),
+    }
+    for name, value in thresholds.items():
+        if not 0.0 <= value <= 1.0:
+            raise ValueError(f"threshold {name} must be between 0 and 1")
+
+    with tempfile.TemporaryDirectory(prefix="nrea-detection-corpus-") as tmp:
+        tmp_path = Path(tmp)
+        # Deterministic scan root basename; temp parent stays random and is never reported.
+        corpus_dir = tmp_path / "detection-corpus"
+        files = materialize_corpus(corpus_dir, CORPUS)
+        report_path = tmp_path / "scan-report.json"
+        exit_code, report = _run_scan(nrea, corpus_dir, report_path, timeout_seconds)
+
+    emitted, duplicates, ignored, unexpected = _select_findings(report)
+    metrics = score_findings(expected, emitted, SCORED_RULES)
+    completeness = report.get("completeness", {})
+    complete = completeness.get("complete") is True
+    files_scanned = report.get("files_scanned")
+    files_scanned_ok = files_scanned == len(CORPUS)
+    failures = _threshold_failures(
+        rules=metrics["rules"],
+        micro=metrics["micro"],
+        macro=metrics["macro"],
+        thresholds=thresholds,
+        complete=complete,
+        files_scanned_ok=files_scanned_ok,
+        unexpected=unexpected,
+    )
+
+    corpus_bytes = sum(len(data) for data in files.values())
+    positive_files = sum(1 for item in CORPUS if item.kind == "positive")
+    hard_negative_files = sum(1 for item in CORPUS if item.kind == "hard-negative")
+    negative_files = len(CORPUS) - positive_files
+    tool = report.get("tool") if isinstance(report.get("tool"), dict) else {}
+    result: dict[str, Any] = {
+        "schema_version": BENCHMARK_SCHEMA_VERSION,
+        "benchmark": "nrea-builtin-detection-metrics",
+        "measurement": MEASUREMENT,
+        "scope": SCOPE,
+        "claim": (
+            "MEASURED on a deterministic synthetic controlled corpus only; "
+            "not evidence of real-world precision, recall, or protection."
+        ),
+        "corpus": {
+            "name": "detection-corpus",
+            "files": len(CORPUS),
+            "bytes": corpus_bytes,
+            "sha256": corpus_fingerprint(files),
+            "expected_findings": len(expected),
+            "positive_files": positive_files,
+            "negative_files": negative_files,
+            "hard_negative_files": hard_negative_files,
+        },
+        "scanner": {
+            "name": tool.get("name", "unknown"),
+            "version": tool.get("version", "unknown"),
+            "profile": report.get("profile", "unknown"),
+            "binary": nrea.name,
+            "exit_code": exit_code,
+            "complete": complete,
+            "files_scanned": files_scanned,
+        },
+        "rules": metrics["rules"],
+        "micro": metrics["micro"],
+        "macro": metrics["macro"],
+        "false_positives": metrics["false_positives"],
+        "false_negatives": metrics["false_negatives"],
+        "ignored_builtin_findings": ignored,
+        "unexpected_builtin_findings": unexpected,
+        "duplicate_builtin_findings": duplicates,
+        "thresholds": thresholds,
+        "threshold_failures": failures,
+        "passed": len(failures) == 0,
+        "limitations": list(LIMITATIONS),
+    }
+    return result
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Run the built NREA CLI on a deterministic synthetic controlled corpus "
+            "and report MEASURED per-rule precision/recall (not real-world validity)."
+        )
+    )
+    parser.add_argument(
+        "--nrea",
+        type=Path,
+        default=None,
+        help="Path to nrea executable (default: target/release/nrea.exe, then target/debug/nrea.exe).",
+    )
+    parser.add_argument(
+        "--json-out",
+        type=Path,
+        default=None,
+        help="Also write the JSON result to this file (parent directories are created).",
+    )
+    parser.add_argument("--min-precision", type=float, default=None, help="Set both micro and macro precision thresholds.")
+    parser.add_argument("--min-recall", type=float, default=None, help="Set both micro and macro recall thresholds.")
+    parser.add_argument("--min-micro-precision", type=float, default=None, help=f"Default {DEFAULT_THRESHOLD}.")
+    parser.add_argument("--min-micro-recall", type=float, default=None, help=f"Default {DEFAULT_THRESHOLD}.")
+    parser.add_argument("--min-macro-precision", type=float, default=None, help=f"Default {DEFAULT_THRESHOLD}.")
+    parser.add_argument("--min-macro-recall", type=float, default=None, help=f"Default {DEFAULT_THRESHOLD}.")
+    parser.add_argument("--min-rule-precision", type=float, default=DEFAULT_THRESHOLD, help=f"Per-rule precision floor; default {DEFAULT_THRESHOLD}.")
+    parser.add_argument("--min-rule-recall", type=float, default=DEFAULT_THRESHOLD, help=f"Per-rule recall floor; default {DEFAULT_THRESHOLD}.")
+    parser.add_argument("--timeout", type=float, default=120.0, help="Scan timeout in seconds; default 120.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    if args.timeout <= 0:
+        parser.error("--timeout must be positive")
+    nrea = args.nrea if args.nrea is not None else default_nrea_path()
+    if nrea is None:
+        print(
+            "error: no built NREA CLI found at target/release/nrea.exe or target/debug/nrea.exe; "
+            "build it or pass --nrea PATH",
+            file=sys.stderr,
+        )
+        return 2
+    nrea = Path(nrea)
+    if not nrea.is_file():
+        print(f"error: nrea CLI not found: {nrea}", file=sys.stderr)
+        return 2
+
+    precision_override = args.min_precision
+    recall_override = args.min_recall
+    min_micro_precision = (
+        args.min_micro_precision
+        if args.min_micro_precision is not None
+        else (precision_override if precision_override is not None else DEFAULT_THRESHOLD)
+    )
+    min_macro_precision = (
+        args.min_macro_precision
+        if args.min_macro_precision is not None
+        else (precision_override if precision_override is not None else DEFAULT_THRESHOLD)
+    )
+    min_micro_recall = (
+        args.min_micro_recall
+        if args.min_micro_recall is not None
+        else (recall_override if recall_override is not None else DEFAULT_THRESHOLD)
+    )
+    min_macro_recall = (
+        args.min_macro_recall
+        if args.min_macro_recall is not None
+        else (recall_override if recall_override is not None else DEFAULT_THRESHOLD)
+    )
+    threshold_values = {
+        "--min-micro-precision": min_micro_precision,
+        "--min-micro-recall": min_micro_recall,
+        "--min-macro-precision": min_macro_precision,
+        "--min-macro-recall": min_macro_recall,
+        "--min-rule-precision": args.min_rule_precision,
+        "--min-rule-recall": args.min_rule_recall,
+    }
+    for flag, value in threshold_values.items():
+        if not 0.0 <= value <= 1.0:
+            parser.error(f"{flag} must be between 0 and 1")
+
+    try:
+        result = run_benchmark(
+            nrea,
+            min_micro_precision=min_micro_precision,
+            min_micro_recall=min_micro_recall,
+            min_macro_precision=min_macro_precision,
+            min_macro_recall=min_macro_recall,
+            min_rule_precision=args.min_rule_precision,
+            min_rule_recall=args.min_rule_recall,
+            timeout_seconds=args.timeout,
+        )
+    except (BenchmarkError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    text = json.dumps(result, indent=2, sort_keys=True)
+    if args.json_out is not None:
+        out_path = Path(args.json_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    print(text)
+    if not result["passed"]:
+        for failure in result["threshold_failures"]:
+            print(f"threshold failure: {failure}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
