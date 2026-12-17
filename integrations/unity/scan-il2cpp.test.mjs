@@ -29,6 +29,7 @@ import {
   headerPairsForVersion,
   normalizeEntry,
   readIl2CppMetadata,
+  sanitizeDefinitionName,
   sanitizeLiteral,
   scanRelease,
   summarizeFindings
@@ -120,12 +121,86 @@ function buildV108Metadata(options = {}) {
     imageTable.writeUInt32LE(1, base + 10);
   });
 
+  const typeNameIndex = stringOffsets.get("DemoPricingEngine");
+  const methodNameIndex = stringOffsets.get("DemoPricingEngine.ComputeQuote");
+  const namespaceIndex = stringOffsets.get("mscorlib");
+  if (typeNameIndex === undefined || methodNameIndex === undefined || namespaceIndex === undefined) {
+    throw new Error("test v108 strings missing required names");
+  }
+  const typeRecordSize = 58;
+  const typeTable = Buffer.alloc(typeRecordSize * 300);
+  for (let i = 0; i < 300; i += 1) {
+    const base = i * typeRecordSize;
+    typeTable.writeInt32LE(typeNameIndex, base + 0);
+    typeTable.writeInt32LE(namespaceIndex, base + 4);
+    typeTable.writeUInt16LE(0, base + 8);
+    typeTable.writeUInt16LE(0xffff, base + 10);
+    typeTable.writeUInt16LE(0xffff, base + 12);
+    typeTable.writeUInt8(0xff, base + 14);
+    typeTable.writeUInt32LE(0, base + 15);
+    typeTable.writeUInt16LE(i, base + 19);
+    typeTable.writeUInt16LE(i, base + 21);
+    typeTable.writeUInt8(0xff, base + 23);
+    typeTable.writeUInt8(0xff, base + 24);
+    typeTable.writeUInt8(0xff, base + 25);
+    typeTable.writeUInt16LE(0xffff, base + 26);
+    typeTable.writeInt32LE(-1, base + 28);
+    typeTable.writeUInt16LE(0xffff, base + 32);
+    typeTable.writeUInt16LE(1, base + 34);
+    typeTable.writeUInt16LE(0, base + 36);
+    typeTable.writeUInt16LE(1, base + 38);
+    typeTable.writeUInt16LE(0, base + 40);
+    typeTable.writeUInt16LE(0, base + 42);
+    typeTable.writeUInt16LE(0, base + 44);
+    typeTable.writeUInt16LE(0, base + 46);
+    typeTable.writeUInt16LE(0, base + 48);
+    typeTable.writeUInt32LE(0, base + 50);
+    typeTable.writeUInt32LE(0, base + 54);
+  }
+  const methodRecordSize = 26;
+  const methodTable = Buffer.alloc(methodRecordSize * 300);
+  for (let i = 0; i < 300; i += 1) {
+    const base = i * methodRecordSize;
+    methodTable.writeInt32LE(methodNameIndex, base + 0);
+    methodTable.writeUInt16LE(i, base + 4);
+    methodTable.writeUInt16LE(0xffff, base + 6);
+    methodTable.writeUInt32LE(0, base + 8);
+    methodTable.writeUInt8(0xff, base + 12);
+    methodTable.writeUInt8(0xff, base + 13);
+    methodTable.writeUInt32LE(0, base + 14);
+    methodTable.writeUInt16LE(0, base + 18);
+    methodTable.writeUInt16LE(0, base + 20);
+    methodTable.writeUInt16LE(0, base + 22);
+    methodTable.writeUInt16LE(0, base + 24);
+  }
+  const fieldRecordSize = 10;
+  const fieldTable = Buffer.alloc(fieldRecordSize * 300);
+  for (let i = 0; i < 300; i += 1) {
+    const base = i * fieldRecordSize;
+    fieldTable.writeInt32LE(typeNameIndex, base + 0);
+    fieldTable.writeUInt16LE(0, base + 4);
+    fieldTable.writeUInt32LE(0, base + 6);
+  }
+  const interfaceOffsetsTable = Buffer.alloc(6 * 300);
+  for (let i = 0; i < 300; i += 1) {
+    interfaceOffsetsTable.writeUInt16LE(0, i * 6);
+    interfaceOffsetsTable.writeInt32LE(0, i * 6 + 2);
+  }
+
   const layout = [
     ["string_literal_table", literalTable, literalOffsets.length],
     ["string_literal_data", literalData, literals.length],
     ["string_table", stringTable, strings.length],
-    ["type_definitions", Buffer.alloc(4 * 300), 300],
-    ["methods", Buffer.alloc(4 * 300), 300],
+    ["generic_containers", Buffer.alloc(1), 1],
+    ["parameters", Buffer.alloc(1), 1],
+    ["events", Buffer.alloc(1), 1],
+    ["properties", Buffer.alloc(1), 1],
+    ["nested_types", Buffer.alloc(1), 1],
+    ["generic_parameters", Buffer.alloc(1), 1],
+    ["interface_offsets", interfaceOffsetsTable, 300],
+    ["type_definitions", typeTable, 300],
+    ["methods", methodTable, 300],
+    ["fields", fieldTable, 300],
     ["images", imageTable, imageNames.length],
     ["assemblies", Buffer.alloc(4 * imageNames.length), imageNames.length]
   ];
@@ -152,6 +227,12 @@ function buildV108Metadata(options = {}) {
     cursor += buffer.length;
   }
   return file;
+}
+
+function v108SectionOffset(buffer, name) {
+  const index = V108_SECTION_NAMES.indexOf(name);
+  if (index < 0) throw new Error(`unknown v108 section ${name}`);
+  return buffer.readInt32LE(8 + index * 12);
 }
 
 function runCli(args) {
@@ -199,6 +280,11 @@ test("classifiers sanitize paths/literals and header pairs cover the 256-byte he
 
   const emailResult = sanitizeLiteral("demo-user@example.invalid");
   assert.equal(emailResult.value, "[redacted-email]");
+
+  assert.equal(sanitizeDefinitionName("<Module>"), "<Module>");
+  assert.equal(sanitizeDefinitionName("/home/ci/build/TypeName"), "[redacted-identifier]");
+  assert.equal(sanitizeDefinitionName(["C:", "Users", "demo", "Type"].join("\\")), "[redacted-identifier]");
+  assert.equal(sanitizeDefinitionName("Type\nName"), "[unprintable-identifier]");
 
   const controlResult = sanitizeLiteral("line1\nline2\t\x1b[31mred\x1b[0m");
   assert.equal(controlResult.value, "line1 line2 [31mred [0m");
@@ -414,7 +500,7 @@ test("short version-108 metadata fails closed as truncated", async (t) => {
   assertNoAbsolutePaths(report);
 });
 
-test("version 108 partial observation parses header, strings, literals and image names", async (t) => {
+test("version 108 partial observation parses header, strings, literals, images and bounded definitions", async (t) => {
   assert.deepEqual([...PARTIAL_METADATA_VERSIONS], [108]);
   assert.equal(V108_SECTION_NAMES.length, 41);
   const dir = makeTemp(t);
@@ -445,10 +531,24 @@ test("version 108 partial observation parses header, strings, literals and image
   assert.equal(meta.type_definition_count, 300);
   assert.equal(meta.method_count, 300);
   assert.equal(meta.image_count, 2);
+  assert.equal(meta.type_definition_records_parsed, 300);
+  assert.equal(meta.method_records_parsed, 300);
+  assert.equal(meta.field_records_parsed, 300);
+  assert.equal(meta.type_definition_record_size, 58);
+  assert.equal(meta.method_record_size, 26);
+  assert.equal(meta.field_record_size, 10);
+  assert.equal(meta.variable_index_widths.type, 2);
+  assert.equal(meta.variable_index_widths.type_definition, 2);
+  assert.equal(meta.variable_index_widths.method_definition, 2);
+  assert.equal(meta.variable_index_widths.field, 2);
+  assert.ok(meta.type_names_sample.includes("DemoPricingEngine"));
+  assert.ok(meta.method_names_sample.includes("DemoPricingEngine.ComputeQuote"));
+  assert.ok(meta.field_names_sample.includes("DemoPricingEngine"));
   assert.equal(meta.error, null);
   assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
   assert.equal(report.summary.high, 0);
   assert.equal(findingByRule(report, "NREA-IL2CPP-002").evidence.includes("partial observation"), true);
+  assert.ok(findingByRule(report, "NREA-IL2CPP-002").evidence.includes("Version-108 bounded records parsed: 300 type definition(s)"));
   assert.ok(report.notes.some((note) => note.includes("partial version 108 observation")));
   assertNoAbsolutePaths(report);
 });
@@ -474,7 +574,52 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
       const idx = V108_SECTION_NAMES.indexOf("images");
       const off = b.readInt32LE(8 + idx * 12);
       b.writeUInt32LE(999999, off);
-    }, /name index/]
+    }, /name index/],
+    ["type-record-size-mismatch", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("type_definitions");
+      b.writeInt32LE(300 * 57, 8 + idx * 12 + 4);
+    }, /type_definitions record size 57 does not match version-108 layout 58/],
+    ["method-record-size-mismatch", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("methods");
+      b.writeInt32LE(300 * 25, 8 + idx * 12 + 4);
+    }, /methods record size 25 does not match version-108 layout 26/],
+    ["field-record-size-mismatch", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("fields");
+      b.writeInt32LE(300 * 9, 8 + idx * 12 + 4);
+    }, /fields record size 9 does not match version-108 layout 10/],
+    ["type-name-invalid", (b) => {
+      b.writeInt32LE(999999, v108SectionOffset(b, "type_definitions"));
+    }, /type 0 name string index/],
+    ["type-generic-out-of-range", (b) => {
+      const off = v108SectionOffset(b, "type_definitions");
+      b.writeUInt8(1, off + 14);
+    }, /generic container index 1 exceeds/],
+    ["type-field-range", (b) => {
+      const off = v108SectionOffset(b, "type_definitions");
+      b.writeUInt16LE(299, off + 19);
+      b.writeUInt16LE(2, off + 38);
+    }, /type 0 fields range 299\+2 exceeds/],
+    ["method-declaring-type", (b) => {
+      const off = v108SectionOffset(b, "methods");
+      b.writeUInt16LE(300, off + 4);
+    }, /method 0 declaring type index 300/],
+    ["method-parameter-range", (b) => {
+      const off = v108SectionOffset(b, "methods");
+      b.writeUInt8(1, off + 12);
+      b.writeUInt16LE(1, off + 24);
+    }, /method 0 parameters range 1\+1 exceeds/],
+    ["field-type-null", (b) => {
+      const off = v108SectionOffset(b, "fields");
+      b.writeUInt16LE(0xffff, off + 4);
+    }, /field 0 type index is null/],
+    ["interface-offsets-width", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("interface_offsets");
+      b.writeInt32LE(200, 8 + idx * 12 + 8);
+    }, /interface_offsets record size 9/],
+    ["vtable-count-mismatch", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("vtable_methods");
+      b.writeInt32LE(1, 8 + idx * 12 + 8);
+    }, /vtable_methods section count/]
   ];
   for (const [name, mutate, pattern] of cases) {
     const dir = makeTemp(t);
@@ -501,6 +646,22 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
   assert.throws(
     () => readIl2CppMetadata(bounded, { limits: { maxImages: 1 } }),
     (error) => error instanceof Il2CppMetadataError && /exceeds maxImages/.test(error.message)
+  );
+  assert.throws(
+    () => readIl2CppMetadata(bounded, { limits: { maxTypeDefinitions: 1 } }),
+    (error) => error instanceof Il2CppMetadataError && /exceeds maxTypeDefinitions/.test(error.message)
+  );
+  assert.throws(
+    () => readIl2CppMetadata(bounded, { limits: { maxMethods: 1 } }),
+    (error) => error instanceof Il2CppMetadataError && /exceeds maxMethods/.test(error.message)
+  );
+  assert.throws(
+    () => readIl2CppMetadata(bounded, { limits: { maxFields: 1 } }),
+    (error) => error instanceof Il2CppMetadataError && /exceeds maxFields/.test(error.message)
+  );
+  assert.throws(
+    () => readIl2CppMetadata(bounded, { limits: { maxDefinitionSectionBytes: 16 } }),
+    (error) => error instanceof Il2CppMetadataError && /exceeds maxDefinitionSectionBytes/.test(error.message)
   );
 });
 
