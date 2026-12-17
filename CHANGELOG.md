@@ -6,6 +6,14 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 53 (development branch)
+- `scripts/validate-schemas.py` now validates committed provenance envelope reports
+  (`provenance.json` / `provenance-file.json` / `nrea-provenance.json`) against
+  `schemas/provenance.schema.json` (6 additional reports; `checked=171 failed=0`); docs updated.
+- Security review round 50 (`docs/security-review-round50.md`) remediation: R50-1 protection-audit
+  field list split; R50-2 protect destination/private_archive_dir canonical path patterns +
+  independent self-check cases; docs index round 50.
+
 ### Added — protection cycle 52 (development branch)
 - Added `schemas/protect.schema.json` and wired committed `protect*.json` reports (including
   dry-run and historical snapshots) into `scripts/validate-schemas.py` (39 additional reports;

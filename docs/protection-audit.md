@@ -220,9 +220,14 @@ How it differs from `protect`:
   boundary rejection, mock-tool rewriting, manifest/verify, and signing; real-tool working-tree
   evidence exists under `benchmarks/raw/js-protect-demo/` and
   `benchmarks/raw/dotnet-demo-obfuscated/` (uncommitted at audit time, generated 2026-12-16).
-- Outputs: `nrea-harden.json` report validated by `schemas/harden.schema.json`; `nrea protect --json` reports validate by `schemas/protect.schema.json` (adapter, version, tool command, dry-run flag, targets, per-file
-  before/after SHA-256 and sizes, artifact byte totals, before/after scan summaries, manifest/signing
-  flags, mapping archive label, rollback note, notes) plus `nrea-manifest.json` and optional
+- Outputs: `nrea-harden.json` is validated by `schemas/harden.schema.json` (adapter, adapter
+  version, tool command, dry-run flag, targets, per-file before/after SHA-256 and sizes, artifact
+  byte totals/files, before/after scan summaries, manifest/signing flags, mapping archive label,
+  rollback note, notes). `nrea protect --json` reports are validated by `schemas/protect.schema.json`
+  (source/output labels, profile, dry-run flag, actions with id/kind/path/status/purpose/reversible/
+  destination/detail, copied/removed/archived counts, bytes copied, before/after scan summaries,
+  manifest/signing flags, private archive dir, rollback note, notes). Both reports are accompanied
+  by `nrea-manifest.json` and optional
   `nrea-manifest.sig.json`. `nrea-harden.json` is root `nrea-*` metadata, so it is excluded from the
   manifest and ignored by verification.
 - Rollback: source artifact is never modified; discard the staged output and re-run from the source.

@@ -32,6 +32,7 @@ def main():
     assets_schema = load(SCHEMAS / "assets.schema.json")
     harden_schema = load(SCHEMAS / "harden.schema.json")
     protect_schema = load(SCHEMAS / "protect.schema.json")
+    provenance_schema = load(SCHEMAS / "provenance.schema.json")
 
     targets = []
     if len(sys.argv) > 1:
@@ -67,6 +68,8 @@ def main():
             schema = config_schema
         elif name == "nrea-harden.json" or name.startswith("harden-"):
             schema = harden_schema
+        elif name in ("provenance.json", "provenance-file.json", "nrea-provenance.json"):
+            schema = provenance_schema
         if schema is None:
             continue
         try:
@@ -148,10 +151,8 @@ def main():
         "info": 0,
         "total": 0,
     }
-    failed += path_schema_check(
-        "protect.schema.json",
-        protect_schema,
-        lambda p: {
+    def protect_report(action_path="src/main.c", destination=None, private_dir=None):
+        return {
             "schema_version": "1.0",
             "tool": {"name": "nrea", "version": "0.8.0"},
             "generated_utc": "2026-01-01T00:00:00Z",
@@ -163,11 +164,11 @@ def main():
                 {
                     "id": "remove:src/main.c",
                     "kind": "remove",
-                    "path": p,
+                    "path": action_path,
                     "status": "planned",
                     "purpose": "test",
                     "reversible": True,
-                    "destination": None,
+                    "destination": destination,
                     "detail": "test",
                 }
             ],
@@ -179,10 +180,36 @@ def main():
             "after_findings": severity_counts,
             "manifest_written": False,
             "manifest_signed": False,
-            "private_archive_dir": None,
+            "private_archive_dir": private_dir,
             "rollback": "test",
             "notes": [],
-        },
+        }
+
+    protect_validator = jsonschema.Draft202012Validator(protect_schema)
+    if not protect_validator.is_valid(protect_report()):
+        print("FAIL schema path self-check protect.schema.json null fields rejected")
+        failed += 1
+    for label, kwargs in (
+        ("destination", {"destination": ""}),
+        ("private_archive_dir", {"private_dir": ""}),
+    ):
+        if protect_validator.is_valid(protect_report(**kwargs)):
+            print(f"FAIL schema path self-check protect.schema.json empty {label} accepted")
+            failed += 1
+    failed += path_schema_check(
+        "protect.schema.json actions.path",
+        protect_schema,
+        lambda p: protect_report(action_path=p),
+    )
+    failed += path_schema_check(
+        "protect.schema.json actions.destination",
+        protect_schema,
+        lambda p: protect_report(destination=p),
+    )
+    failed += path_schema_check(
+        "protect.schema.json private_archive_dir",
+        protect_schema,
+        lambda p: protect_report(private_dir=p),
     )
     def harden_report(target="app.js", change="app.js", mapping=None):
         return {
