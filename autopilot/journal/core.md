@@ -602,3 +602,13 @@
   schemas + validate-schemas path self-check fixed; docs index round 42; link check 446/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
 - Evidence refreshed 06:50 UTC (145 sessions, 40,820,368 in / 9,634,184 out).
+
+## 2026-12-17 07:01 UTC ? cycle 46 (schema reserved names, external_sbom docs, round 43)
+- Asset/manifest schema path patterns reject reserved device names with spaces before extension
+  (`con .txt`, `COM1 .txt`); validate-schemas self-check adds these invalid forms and console.txt
+  control; docs mention optional `external_sbom` report field; disabled adapter test asserts no
+  sbom.
+- Security review round 43 (`docs/security-review-round43.md`): no High/Medium; R43-1..R43-2 Low
+  fixed; docs index round 43; link check 447/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 07:01 UTC (146 sessions, 41,031,822 in / 9,705,107 out).
