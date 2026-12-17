@@ -24,6 +24,7 @@
 #   -NreaPath <path>   explicit nrea binary (default target/release/nrea.exe)
 #   -OutDir <relative> evidence directory relative to repo root
 #                      (default benchmarks/raw/large-build-benchmark)
+#   -PolicyPath <path> optional policy JSON for very large trees (e.g. raised max_files)
 #   -KeepTemp          keep the temporary workspace for inspection (default off)
 param(
     [ValidateRange(4, 2048)]
@@ -35,6 +36,7 @@ param(
     [int]$ProbeTimeoutSecs = 600,
     [string]$NreaPath = '',
     [string]$OutDir = 'benchmarks\raw\large-build-benchmark',
+    [string]$PolicyPath = '',
     [switch]$KeepTemp
 )
 
@@ -44,6 +46,13 @@ Set-Location $root
 
 if ([System.IO.Path]::IsPathRooted($OutDir)) { throw 'OutDir must be relative to the repository root.' }
 $raw = Join-Path $root $OutDir
+$policyArgs = @()
+$policyCommand = ''
+if ($PolicyPath) {
+    if (-not (Test-Path -LiteralPath $PolicyPath)) { throw 'PolicyPath does not exist.' }
+    $policyAbs = (Resolve-Path -LiteralPath $PolicyPath).Path
+    $policyArgs = @('--policy', $policyAbs)
+}
 New-Item -ItemType Directory -Force -Path $raw | Out-Null
 
 if ($NreaPath) {
@@ -529,7 +538,7 @@ try {
 
     for ($r = 1; $r -le $Runs; $r++) {
         $scanJson = Join-Path $raw 'scan-baseline.json'
-        $res = Invoke-Timed -Arguments @('scan', $release, '--json', $scanJson) -Label 'scan'
+        $res = Invoke-Timed -Arguments (@('scan', $release) + $policyArgs + @('--json', $scanJson)) -Label 'scan'
         $scanExitCodes += $res.ExitCode
         if ($res.ExitCode -ne 0 -and $res.ExitCode -ne 1) {
             throw "nrea scan failed with exit code $($res.ExitCode): $($res.Output)"
@@ -542,7 +551,7 @@ try {
 
         $protectedDir = Join-Path $work ("protected-run{0}" -f $r)
         $protectJson = Join-Path $raw 'protect.json'
-        $res = Invoke-Timed -Arguments @('protect', $release, '--output', $protectedDir, '--json', $protectJson) -Label 'protect'
+        $res = Invoke-Timed -Arguments (@('protect', $release, '--output', $protectedDir) + $policyArgs + @('--json', $protectJson)) -Label 'protect'
         $protectExitCodes += $res.ExitCode
         if ($res.ExitCode -ne 0) {
             throw "nrea protect failed with exit code $($res.ExitCode): $($res.Output)"
@@ -552,7 +561,7 @@ try {
         $lastProtectedDir = $protectedDir
 
         $verifyJson = Join-Path $raw 'verify.json'
-        $res = Invoke-Timed -Arguments @('verify', $protectedDir, '--json', $verifyJson) -Label 'verify'
+        $res = Invoke-Timed -Arguments (@('verify', $protectedDir) + $policyArgs + @('--json', $verifyJson)) -Label 'verify'
         $verifyExitCodes += $res.ExitCode
         if ($res.ExitCode -ne 0) {
             throw "nrea verify failed with exit code $($res.ExitCode): $($res.Output)"
@@ -571,8 +580,10 @@ try {
     # The synthetic fixture intentionally has high-severity findings, so the
     # memory-probe scan uses --fail-on critical (exit 0) to let nrea benchmark
     # report a successful child run; the timed scan above uses the default gate.
-    $cmdScan = "$qNrea scan $qRelease --fail-on critical --json " + (Quote-CommandArg $memScanJson)
-    $res = Invoke-Timed -Arguments @('benchmark', $release, '--command', $cmdScan, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memScanBenchJson) -Label 'benchmark-scan'
+    $policyCmd = ''
+    if ($PolicyPath) { $policyCmd = ' --policy ' + (Quote-CommandArg $policyAbs) }
+    $cmdScan = "$qNrea scan $qRelease$policyCmd --fail-on critical --json " + (Quote-CommandArg $memScanJson)
+    $res = Invoke-Timed -Arguments (@('benchmark', $release, '--command', $cmdScan, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memScanBenchJson) + $policyArgs) -Label 'benchmark-scan'
     if ($res.ExitCode -ne 0) {
         throw "nrea benchmark (scan probe) failed with exit code $($res.ExitCode): $($res.Output)"
     }
@@ -581,8 +592,8 @@ try {
     $memProtectedDir = Join-Path $work 'mem-protected'
     $memProtectJson = Join-Path $work 'mem-protect.json'
     $memProtectBenchJson = Join-Path $raw 'benchmark-protect.json'
-    $cmdProtect = "$qNrea protect $qRelease --output " + (Quote-CommandArg $memProtectedDir) + ' --json ' + (Quote-CommandArg $memProtectJson)
-    $res = Invoke-Timed -Arguments @('benchmark', $release, '--command', $cmdProtect, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memProtectBenchJson) -Label 'benchmark-protect'
+    $cmdProtect = "$qNrea protect $qRelease --output " + (Quote-CommandArg $memProtectedDir) + $policyCmd + ' --json ' + (Quote-CommandArg $memProtectJson)
+    $res = Invoke-Timed -Arguments (@('benchmark', $release, '--command', $cmdProtect, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memProtectBenchJson) + $policyArgs) -Label 'benchmark-protect'
     if ($res.ExitCode -ne 0) {
         throw "nrea benchmark (protect probe) failed with exit code $($res.ExitCode): $($res.Output)"
     }
@@ -591,8 +602,8 @@ try {
     $qProtected = Quote-CommandArg $lastProtectedDir
     $memVerifyJson = Join-Path $work 'mem-verify.json'
     $memVerifyBenchJson = Join-Path $raw 'benchmark-verify.json'
-    $cmdVerify = "$qNrea verify $qProtected --json " + (Quote-CommandArg $memVerifyJson)
-    $res = Invoke-Timed -Arguments @('benchmark', $lastProtectedDir, '--command', $cmdVerify, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memVerifyBenchJson) -Label 'benchmark-verify'
+    $cmdVerify = "$qNrea verify $qProtected$policyCmd --json " + (Quote-CommandArg $memVerifyJson)
+    $res = Invoke-Timed -Arguments (@('benchmark', $lastProtectedDir, '--command', $cmdVerify, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memVerifyBenchJson) + $policyArgs) -Label 'benchmark-verify'
     if ($res.ExitCode -ne 0) {
         throw "nrea benchmark (verify probe) failed with exit code $($res.ExitCode): $($res.Output)"
     }
@@ -632,6 +643,7 @@ try {
             runs = $Runs
             profile = 'standard'
             probe_timeout_secs = $ProbeTimeoutSecs
+            policy = if ($PolicyPath) { 'custom' } else { 'standard' }
         }
         environment = [ordered]@{
             os = [System.Environment]::OSVersion.VersionString
