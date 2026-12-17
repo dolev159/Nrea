@@ -286,7 +286,7 @@ part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
 | `.github/workflows/ci.yml` | `schemas-and-secrets`: Docs link check + checker unit tests, Secret scan, Install jsonschema, Validate committed raw reports | `verify-all.ps1` steps 5-7 (`python tools/secret_scan.py --all`, `python scripts/validate-schemas.py`, `python scripts/check-docs-links.py`) plus the optional Python test suite step (`python scripts/test_check_docs_links.py`, step 11 in the default run; also `verify-all.sh` Python tests) |
 | `.github/workflows/secret-scan.yml` | `scan`: `python3 tools/secret_scan.py --all` on push/PR | secret scan step |
 | `.github/workflows/dogfood.yml` | Builds release binary and runs scan/protect/verify/compare/benchmark/report on `fixtures/generic-release` and `fixtures/javascript-demo` (Node 20) | not in the harness; related Python/Node/fixture tests are in steps 8-43 |
-| `.github/workflows/release.yml` | `preflight`: requires a completed green `ci.yml` run for the tagged commit before `build`/`publish` | release qualification checklist below |
+| `.github/workflows/release.yml` | `preflight`: requires a completed green `ci.yml` run for the tagged commit before `build`/`publish`; `build` uses `--locked`; `publish` (in `environment: release-signing`) verifies the explicit allowlist via `scripts/prepare_release_assets.py`, optionally signs metadata via `scripts/release_workflow_sign.py` (skips unsigned when owner key absent), and uploads without `--clobber` | release qualification checklist below; `python scripts/test_release_workflow.py` |
 
 The Python and Node suites in `verify-all` are local additions beyond `ci.yml`; they cover the
 benchmark tooling, human harness, adapters, and synthetic fixtures without network access or paid
@@ -298,7 +298,9 @@ calls.
       when its path filters trigger).
 - [ ] `scripts/verify-all.ps1` (or `scripts/verify-all.sh`) exits `0` on the candidate tree; every
       `SKIP` is reviewed and either resolved (install tool / check out full tree) or explicitly
-      justified for the release line.
+      justified for the release line. Signed-release workflow tests (`scripts/test_release_workflow.py`,
+      `scripts/test_release_metadata.py`) are run; a release with signing secrets configured is
+      verified against the pinned public key before publication.
 - [ ] `scripts/verify-all.ps1 -RunE2E` passes when release evidence or adapters changed; updated
       `benchmarks/raw/` and `benchmarks/results/` are reviewed and committed, `python tools/evidence.py`
       is run after code changes, and `docs/NEXUS-LOG.md` records the task.

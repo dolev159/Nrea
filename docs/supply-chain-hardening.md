@@ -72,9 +72,13 @@ third-party action) and asserts `lipo -archs == x86_64`.
 ## Permissions and triggers review
 
 All workflows declare top-level `permissions: contents: read`; jobs only widen permissions
-where required. No workflow uses `pull_request_target`, `workflow_run`, repository secrets,
-PATs, or third-party non-GitHub actions. The only credential used is the automatic
-`github.token` (`GH_TOKEN` env) in `release.yml`.
+where required. No workflow uses `pull_request_target`, `workflow_run`, PATs, or third-party
+non-GitHub actions. The only automatic credential is `github.token` (`GH_TOKEN` env) in
+`release.yml`. The `publish` job also references two optional environment secrets in
+`environment: release-signing` for owner-key-gated release metadata signing
+(`NREA_RELEASE_METADATA_KEY_PEM` and `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM`); both are absent
+in the repository, and when the signing key is absent the signing step skips and the release
+remains unsigned.
 
 | Workflow | Triggers | Top-level permissions | Job | Job permissions | Token use |
 | --- | --- | --- | --- | --- | --- |
@@ -84,12 +88,15 @@ PATs, or third-party non-GitHub actions. The only credential used is the automat
 | `secret-scan.yml` | `push`, `pull_request` | `contents: read` | `scan` | inherits `contents: read` | checkout only (`fetch-depth: 0`, not persisted) |
 | `release.yml` | `push` tags `v*` | `contents: read` | `preflight` | `contents: read`, `actions: read` | `GH_TOKEN=${{ github.token }}` to list completed `ci.yml` runs for `GITHUB_SHA` (read-only) |
 | `release.yml` | same | `contents: read` | `build` | `contents: read` | checkout only (not persisted) |
-| `release.yml` | same | `contents: read` | `publish` | `contents: write` | `GH_TOKEN=${{ github.token }}` to create/upload GitHub release assets (write, required) |
+| `release.yml` | same | `contents: read` | `publish` (`environment: release-signing`) | `contents: write` | `GH_TOKEN=${{ github.token }}` to create/upload explicit allowlisted release assets (write, required); optional environment secrets `NREA_RELEASE_METADATA_KEY_PEM`/`NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` for metadata signing (signing skipped if key absent) |
 | `dogfood.yml` | `push`/`pull_request` on `crates/**`, `fixtures/**`, `benchmarks/**`, `.github/workflows/dogfood.yml`; `workflow_dispatch` | `contents: read` | `dogfood` | inherits `contents: read` (timeout 10 min) | checkout only (not persisted) |
 
 Triggers were not changed. `release.yml` keeps its `preflight` green-CI gate; `publish`
-remains the only job with `contents: write`. `release.yml` and `dogfood.yml` do not
-interpolate untrusted event fields into `run:` scripts (values come from fixed matrix
+remains the only job with `contents: write` and now runs in the protected `release-signing`
+environment. It verifies the explicit six-asset allowlist (`scripts/prepare_release_assets.py`),
+optionally signs metadata through `scripts/release_workflow_sign.py`, uploads only allowlisted
+assets plus metadata when produced, and uses no `--clobber`. `release.yml` and `dogfood.yml` do
+not interpolate untrusted event fields into `run:` scripts (values come from fixed matrix
 constants, `GITHUB_*` environment variables, or step `env:`).
 
 ## Verification procedure
@@ -198,14 +205,17 @@ diff before staging. Never commit keys, tokens, `.env` files or personal paths.
   latest matching patch release at run time; Cargo crates, PyPI `jsonschema`, npm packages
   used by fixtures, and GitHub-hosted runner images (`ubuntu-latest`, `windows-latest`,
   `macos-latest`) are also moving inputs outside the action-pin boundary. `cargo build` in
-  `dogfood.yml` uses `--locked`; `ci.yml` and `release.yml` do not pass `--locked`.
+  `dogfood.yml` and `release.yml` uses `--locked`; `ci.yml` still does not pass `--locked`.
 - **Moving branch pin:** `dtolnay/rust-toolchain@stable` is pinned to the 2026-12-16 branch
   snapshot; until manually updated it will not receive upstream action-code fixes.
 - **Release asset integrity:** release `.sha256` files are generated and uploaded by the same
-  release workflow. Checksums verify integrity and transport but do not prove publisher
-  identity; trust still relies on GitHub release access control and workflow run history.
-  There is no GPG/minisign publisher signing of release assets (see
-  `docs/release-verification.md`).
+  release workflow; `scripts/prepare_release_assets.py` verifies each binary against its sidecar
+  before upload and only the explicit allowlist is uploaded. Checksums verify integrity and
+  transport but do not prove publisher identity; trust still relies on GitHub release access
+  control and workflow run history. The workflow has an optional owner-key-gated Ed25519
+  metadata signing step (`scripts/release_workflow_sign.py`), but no owner key is provisioned
+  and no signed metadata has been published; there is no GPG/minisign publisher signing of
+  release assets (see `docs/release-verification.md`, `docs/release-metadata.md`).
 - **Token scope in `publish`:** the `publish` job necessarily has `contents: write` and runs
   `actions/checkout` even though its steps do not use the checked-out repository files
   (`persist-credentials: false` prevents the token from being written to `.git/config`).
@@ -222,7 +232,8 @@ diff before staging. Never commit keys, tokens, `.env` files or personal paths.
   (`ci.yml` jobs `rust`, `macos-smoke`, `schemas-and-secrets`; `dogfood.yml` job `dogfood`;
   `release.yml` jobs `preflight`, `build`, `publish`; `secret-scan.yml` job `scan`).
 - Earlier 2026-12-16 `actionlint -no-color`: exit 0, no findings (re-run after workflow edits is
-  recommended in CI/local tooling when available).
+  recommended in CI/local tooling when available). Cycle 66 workflow edits were YAML-parsed and
+  checked by `scripts/test_release_workflow.py` (19 tests).
 - Pin check: all 16 `uses:` entries across the four workflows matched
   `owner/repo@<40-hex-sha> # <tag>`; zero unpinned entries.
 - Secret scan: `python tools/secret_scan.py --all` passed and a working-tree scan of the

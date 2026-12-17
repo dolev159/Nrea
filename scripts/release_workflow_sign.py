@@ -1,0 +1,102 @@
+"""Optional release-workflow signing helper for nrea-release-metadata-v1.
+
+Reads the signing key and pinned verification key from environment variables
+(never from the repository), signs the exact release asset directory and
+verifies the resulting metadata before writing it outside the assets directory.
+When no signing key is configured it prints a skip notice and exits 0 so the
+release remains explicitly unsigned; a configured signing key without a public
+verification key fails closed.
+"""
+import argparse
+import os
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_metadata as rm
+import release_checks as release
+
+
+PRIVATE_ENV = 'NREA_RELEASE_METADATA_KEY_PEM'
+PUBLIC_ENV = 'NREA_RELEASE_METADATA_PUBLIC_KEY_PEM'
+
+
+def write_private_file(directory, name, data):
+    path = Path(directory) / name
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, 'O_BINARY'):
+        flags |= os.O_BINARY
+    fd = os.open(path, flags, 0o600)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(data)
+    finally:
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+    return path
+
+
+def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=None):
+    private_pem = env.get(PRIVATE_ENV, '')
+    public_pem = env.get(PUBLIC_ENV, '')
+    if not private_pem:
+        print('No release metadata signing key configured; skipping signed metadata '
+              '(release remains unsigned).')
+        return False
+    if not public_pem:
+        raise ValueError(f'{PUBLIC_ENV} is required when {PRIVATE_ENV} is configured')
+    try:
+        release.stable_version(tag)
+    except ValueError as exc:
+        raise ValueError('invalid release tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
+    rm.ensure_outside_assets(out_path, assets_dir)
+    if Path(out_path).exists() or Path(out_path).is_symlink():
+        raise ValueError('metadata output path already exists')
+    assets = rm.scan_assets(assets_dir)
+    issued = issued_utc or rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0))
+    with tempfile.TemporaryDirectory(prefix='nrea-release-sign-') as temp:
+        key_path = write_private_file(temp, 'private.pem', private_pem.encode('utf-8'))
+        public_path = write_private_file(temp, 'public.pem', public_pem.encode('utf-8'))
+        private_key = rm.load_private_key(key_path)
+        metadata = rm.build_metadata(assets, tag, private_key, issued, expires_utc)
+        rm.write_exclusive(out_path, rm.serialize_metadata(metadata))
+        try:
+            verified = rm.verify_metadata_file(out_path, assets_dir, public_path, now=None)
+        except BaseException:
+            try:
+                Path(out_path).unlink()
+            except OSError:
+                pass
+            raise
+    print(f'Signed and verified release metadata for {verified["tag"]} '
+          f'({len(verified["assets"])} assets, key_id {verified["key_id"]})')
+    return True
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--assets-dir', required=True, type=Path)
+    parser.add_argument('--tag', required=True)
+    parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--issued-utc')
+    parser.add_argument('--expires-utc')
+    return parser
+
+
+def main(argv=None, env=None):
+    args = build_parser().parse_args(argv)
+    try:
+        sign_release(args.assets_dir, args.tag, args.out, os.environ if env is None else env,
+                     args.issued_utc, args.expires_utc)
+    except (ValueError, OSError, RecursionError) as exc:
+        print(f'Release metadata signing failed: {exc}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

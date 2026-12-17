@@ -3,7 +3,8 @@
 Signs and verifies a small JSON document binding repository, stable release
 tag, signer key ID, validity window and per-asset size/SHA-256. The Ed25519
 signature is embedded as lowercase hex. This script never uses the network,
-never executes assets and is not wired into the published release workflow.
+never executes assets. The release workflow has an optional owner-key-gated signing step
+(scripts/release_workflow_sign.py); without owner secrets releases remain unsigned.
 """
 import argparse
 import codecs
