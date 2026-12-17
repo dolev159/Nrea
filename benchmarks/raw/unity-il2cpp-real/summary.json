@@ -4,9 +4,9 @@
     "evidenceName":  "unity-il2cpp-real",
     "status":  "real-build-validated-metadata-partial-v108",
     "metadata_audited":  false,
-    "metadata_audit_result":  "partial-v108-header-strings-literals-image-names",
-    "generated_utc":  "2026-12-17T20:11:58Z",
-    "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108; the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample and image names only. Type, method, field, attribute and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
+    "metadata_audit_result":  "partial-v108-header-strings-literals-images-type-method-field-records",
+    "generated_utc":  "2026-12-17T20:36:33Z",
+    "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108; the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample, image definitions and bounded type/method/field definition records. Attribute, generic-parameter, parameter, default-value and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
     "feasibility":  {
                         "unityVersion":  "6000.6.11f1",
                         "moduleComplete":  true,
@@ -22,14 +22,14 @@
                   "schema":  "nrea.unity.il2cpp.real.buildlog.v1",
                   "evidenceName":  "unity-il2cpp-real",
                   "measurement":  "MEASURED",
-                  "generatedUtc":  "2026-12-17T20:10:38Z",
+                  "generatedUtc":  "2026-12-17T20:35:07Z",
                   "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
                   "unityVersion":  "6000.6.11f1",
                   "unityExitCode":  0,
-                  "wallClockSeconds":  79.048,
+                  "wallClockSeconds":  84.283,
                   "buildResultOk":  true,
                   "buildResultLines":  [
-                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:01:04.0245459 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:01:04.9083029 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
                                        ],
                   "compileErrorCount":  0,
                   "compileErrors":  [
@@ -170,7 +170,57 @@
                      "property_count":  2130,
                      "event_count":  26,
                      "assembly_count":  49,
-                     "generic_parameter_count":  648
+                     "generic_parameter_count":  648,
+                     "type_definition_records_parsed":  2929,
+                     "method_records_parsed":  13454,
+                     "field_records_parsed":  11444,
+                     "type_definition_record_size":  61,
+                     "method_record_size":  28,
+                     "field_record_size":  10,
+                     "variable_index_widths":  {
+                                                   "type":  2,
+                                                   "type_definition":  2,
+                                                   "generic_container":  2,
+                                                   "parameter_definition":  2,
+                                                   "interface_offset":  2,
+                                                   "event":  1,
+                                                   "property":  2,
+                                                   "nested_type":  2,
+                                                   "method_definition":  2,
+                                                   "generic_parameter":  2,
+                                                   "field":  2,
+                                                   "default_value_data":  2
+                                               },
+                     "type_names_sample":  [
+                                               "\u003cModule\u003e",
+                                               "\u003c_cFileName\u003ee__FixedBuffer",
+                                               "\u003c_cAlternateFileName\u003ee__FixedBuffer",
+                                               "WIN32_FIND_DATA",
+                                               "REG_TZI_FORMAT",
+                                               "SYSTEMTIME",
+                                               "\u003cStandardName\u003ee__FixedBuffer",
+                                               "\u003cDaylightName\u003ee__FixedBuffer"
+                                           ],
+                     "method_names_sample":  [
+                                                 "GetRandomBytes",
+                                                 "FreeLibrary",
+                                                 "LoadLibraryEx",
+                                                 "GetFileMUIPath",
+                                                 "GetDynamicTimeZoneInformation",
+                                                 "GetTimeZoneInformation",
+                                                 "FindFirstFileExPrivate",
+                                                 "FindFirstFile"
+                                             ],
+                     "field_names_sample":  [
+                                                "dwFileAttributes",
+                                                "ftCreationTime",
+                                                "ftLastAccessTime",
+                                                "ftLastWriteTime",
+                                                "nFileSizeHigh",
+                                                "nFileSizeLow",
+                                                "dwReserved0",
+                                                "dwReserved1"
+                                            ]
                  },
     "adapter_real_build_scan":  {
                                     "tool":  "nrea-unity-il2cpp-adapter",
@@ -227,7 +277,7 @@
                                                  "exit_code":  1
                                              },
                                     "notes":  [
-                                                  "metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample and image names only; other tables not decoded; complete=false)"
+                                                  "metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field records; other tables not decoded; complete=false)"
                                               ]
                                 },
     "adapter_real_metadata_scan":  {
@@ -256,7 +306,7 @@
                                                     "exit_code":  0
                                                 },
                                        "notes":  [
-                                                     "metadata global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample and image names only; other tables not decoded; complete=false)",
+                                                     "metadata global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field records; other tables not decoded; complete=false)",
                                                      "single metadata file target: release layout (native binaries, symbols, managed assemblies) was not inspected"
                                                  ]
                                    },
