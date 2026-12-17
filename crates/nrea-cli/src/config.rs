@@ -53,10 +53,22 @@ impl Config {
         let value: serde_json::Value = nrea_core::json::parse_unique_json(text)
             .map_err(|e| format!("parse config {}: {e}", path.display()))?;
         if let Some(object) = value.as_object() {
-            for key in ["profile", "policy", "fail_on"] {
-                if object.get(key).is_some_and(serde_json::Value::is_null) {
+            if object.contains_key("fail-on") {
+                return Err(format!(
+                    "config {}: use 'fail_on' in JSON; --fail-on is a CLI flag (see docs/config-examples.md)",
+                    path.display()
+                ));
+            }
+            if !object.contains_key("schema_version") {
+                return Err(format!(
+                    "config {}: missing schema_version; add \"schema_version\": \"{CONFIG_SCHEMA_VERSION}\"",
+                    path.display()
+                ));
+            }
+            for key in ["schema_version", "profile", "policy", "fail_on"] {
+                if object.get(key).is_some_and(|value| !value.is_string()) {
                     return Err(format!(
-                        "config {}: field '{key}' must not be null",
+                        "config {}: field '{key}' must be a JSON string, not null or another type",
                         path.display()
                     ));
                 }
@@ -76,22 +88,21 @@ impl Config {
     fn validate(&self, path: &Path) -> Result<(), String> {
         if self.schema_version != CONFIG_SCHEMA_VERSION {
             return Err(format!(
-                "config {}: unsupported schema_version '{}' (expected {})",
-                path.display(),
-                self.schema_version,
-                CONFIG_SCHEMA_VERSION
+                "config {}: unsupported schema_version (expected \"{CONFIG_SCHEMA_VERSION}\")",
+                path.display()
             ));
         }
         if let Some(profile) = &self.profile {
-            if *profile != profile.trim().to_ascii_lowercase() {
-                return Err(format!(
-                    "config {}: profile must be lowercase without surrounding whitespace",
+            let invalid_profile = || {
+                format!(
+                    "config {}: profile must be one of: audit, standard, hardened; for presets see 'nrea init --list-presets'",
                     path.display()
-                ));
+                )
+            };
+            let parsed: Profile = profile.parse().map_err(|_| invalid_profile())?;
+            if profile != parsed.as_str() {
+                return Err(invalid_profile());
             }
-            let parsed: Profile = profile
-                .parse()
-                .map_err(|e| format!("config {}: {e}", path.display()))?;
             if parsed == Profile::Custom {
                 return Err(format!(
                     "config {}: profile 'custom' requires a policy file; use 'policy' instead",
@@ -108,15 +119,15 @@ impl Config {
             }
         }
         if let Some(fail_on) = &self.fail_on {
-            if *fail_on != fail_on.trim().to_ascii_lowercase() {
+            if !Severity::all()
+                .iter()
+                .any(|level| level.as_str() == fail_on)
+            {
                 return Err(format!(
-                    "config {}: fail_on must be lowercase without surrounding whitespace",
+                    "config {}: fail_on must be one of: info, low, medium, high, critical",
                     path.display()
                 ));
             }
-            fail_on
-                .parse::<Severity>()
-                .map_err(|e| format!("config {}: {e}", path.display()))?;
         }
         Ok(())
     }
@@ -237,6 +248,76 @@ mod tests {
                 Config::parse(text, Path::new("nrea.config.json")).is_err(),
                 "expected config rejection for {text}"
             );
+        }
+    }
+
+    #[test]
+    fn documented_config_parses_as_written() {
+        let example = include_str!("../../../docs/config-examples.md")
+            .split_once("```json")
+            .unwrap()
+            .1
+            .split_once("```")
+            .unwrap()
+            .0;
+        let config = Config::parse(example, Path::new(CONFIG_FILE)).unwrap();
+        assert_eq!(config.profile_name(), Some("standard"));
+        assert_eq!(config.fail_on_name(), Some("high"));
+        assert_eq!(config.policy_path(), None);
+    }
+
+    #[test]
+    fn guidance_lists_only_schema_choices_and_omits_rejected_values() {
+        let schema: serde_json::Value =
+            serde_json::from_str(include_str!("../../../schemas/config.schema.json")).unwrap();
+        for key in ["profile", "fail_on"] {
+            let choices = schema["properties"][key]["enum"].as_array().unwrap();
+            let mut config = serde_json::json!({"schema_version": CONFIG_SCHEMA_VERSION});
+            let path = Path::new(CONFIG_FILE);
+            for choice in choices {
+                config[key] = choice.clone();
+                Config::parse(&config.to_string(), path).unwrap();
+            }
+            config[key] = "invalid-example".into();
+            let error = Config::parse(&config.to_string(), path).unwrap_err();
+            let options = choices
+                .iter()
+                .map(|item| item.as_str().unwrap())
+                .collect::<Vec<_>>()
+                .join(", ");
+            assert!(error.contains(&format!("{key} must be one of: {options}")));
+            assert!(!error.contains("invalid-example"));
+        }
+    }
+
+    #[test]
+    fn config_hints_distinguish_json_from_flags_and_presets() {
+        for (text, hint) in [
+            (r#"{}"#, r#""schema_version": "1.0""#),
+            (
+                r#"{"schema_version":"invalid-example"}"#,
+                "unsupported schema_version",
+            ),
+            (
+                r#"{"schema_version":"1.0","fail-on":"medium"}"#,
+                "use 'fail_on' in JSON",
+            ),
+            (
+                r#"{"schema_version":"1.0","profile":"strict"}"#,
+                "nrea init --list-presets",
+            ),
+            (
+                r#"{"schema_version":"1.0","profile":"custom"}"#,
+                "use 'policy' instead",
+            ),
+            (
+                r#"{"schema_version":"1.0","policy":false}"#,
+                "'policy' must be a JSON string",
+            ),
+        ] {
+            let error = Config::parse(text, Path::new(CONFIG_FILE)).unwrap_err();
+            assert!(error.contains(hint), "missing hint: {hint}");
+            assert!(!error.contains("invalid-example"));
         }
     }
 
