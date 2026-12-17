@@ -22,13 +22,15 @@
 // little-endian header sanity/magic value 0xFAB11BAF (bytes AF 1B B1 FA) for
 // global-metadata.dat, not 0xAF1B88CA. This adapter verifies 0xFAB11BAF.
 //
-// Supported global-metadata.dat versions: 27, 29 and 31 only. Those versions
-// share a 64-word (256-byte) header layout; field offsets/sizes differ in
-// meaning around the attribute and runtime tables, but the header word count is
-// identical. Older/newer versions (for example 24, 30, 32+) are unsupported and
-// fail closed (NREA-IL2CPP-004), never silently clean. Metadata with a missing
-// magic (which may be corrupt, truncated or modified/encrypted by third-party
-// tooling) also fails closed; no decryption is attempted.
+// Full global-metadata.dat parsing supports versions 27, 29 and 31 (shared
+// 64-word/256-byte header layout). Version 108 (Unity 6000.6.11f1) is observed
+// partially: 500-byte header with 41 offset/size/count sections, bounded string
+// table, string-literal offset/data sample and image-name observation, with
+// partial_version:true/complete:false. Older/newer versions (for example 24,
+// 30, 32+ or 112) are unsupported and fail closed (NREA-IL2CPP-004), never
+// silently clean. Metadata with a missing magic (which may be corrupt, truncated
+// or modified/encrypted by third-party tooling) also fails closed; no decryption
+// is attempted.
 //
 // Bounds: metadata files larger than --max-metadata-bytes (default 512 MiB) are
 // not hashed or opened. Only the 256-byte header, a bounded string table
@@ -208,9 +210,12 @@ function isSecretLike(text) {
   if (/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/.test(text)) return true;
   if (/\b(?:sk|pk|rk|ghp|gho|ghu|ghs|ghr|xox[abprs])[_-][A-Za-z0-9_-]{8,}\b/i.test(text)) return true;
   if (/\bBearer\s+[A-Za-z0-9._~+/-]{16,}\b/i.test(text)) return true;
-  if (/(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token|private[_-]?key|credential|connection[_-]?string)/i.test(text)) {
+  if (/(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token|refresh[_-]?token|private[_-]?key|credential|connection[_-]?string)/i.test(text)) {
     return true;
   }
+  if (/\b(?:token|key|secret|password|passwd|credential|credentials|sig|signature|auth)\s*[:=]\s*\S+/i.test(text)) return true;
+  if (/[?&](?:token|key|secret|password|passwd|sig|signature|auth|access_token|api_key)=[^&\s]+/i.test(text)) return true;
+  if (/:\/\/[^/\s@]+@/.test(text)) return true;
   if (/[A-Za-z0-9+/=_-]{32,}/.test(text)) return true;
   return false;
 }
@@ -218,8 +223,10 @@ function isSecretLike(text) {
 function isPathLike(text) {
   if (/^[A-Za-z]:[\\/]/.test(text)) return true;
   if (/^\\\\/.test(text)) return true;
-  if (/^(?:\/home\/|\/Users\/|\/root\/|\/tmp\/|\/var\/|\/etc\/|\/opt\/|~[\\/]|file:\/\/)/.test(text)) return true;
-  if (/(?:^|[\s"'=])(?:\/home\/|\/Users\/|\/root\/|[A-Za-z]:[\\/])/.test(text)) return true;
+  if (/^\/\/[^/\s]+\//.test(text)) return true;
+  if (/^\/[^\s]+/.test(text)) return true;
+  if (/^(?:~[\\/]|file:\/\/)/.test(text)) return true;
+  if (/(?:^|[\s"'=])(?:\/[A-Za-z0-9._-]+\/|[A-Za-z]:[\\/]|\\\\[A-Za-z0-9._-]+\\|\/\/[A-Za-z0-9._-]+\/|file:\/\/)/.test(text)) return true;
   return false;
 }
 

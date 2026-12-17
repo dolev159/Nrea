@@ -921,3 +921,30 @@ test("temporary test directories were removed", () => {
     assert.equal(existsSync(dir), false, `temp dir left behind: ${dir}`);
   }
 });
+
+test("literal redaction covers common absolute paths and short secret query forms", async (t) => {
+  const literals = [
+    "/mnt/c/Users/bob",
+    "/workspace/bob/x",
+    "/Volumes/Data/bob",
+    "//srv/share/bob",
+    "see https://user:pass@example.invalid/path",
+    "https://example.invalid/x?token=abc123",
+    "token=abc123",
+    "api_key: short"
+  ];
+  for (const literal of literals) {
+    const result = sanitizeLiteral(literal);
+    assert.equal(result.redacted, true, literal);
+    assert.ok(!result.value.includes("bob") && !result.value.includes("abc123") && !result.value.includes("short"), literal);
+  }
+  const dir = makeTemp(t);
+  const file = writeFixtureFile(dir, "global-metadata.dat", buildV108Metadata({ literals }));
+  const report = await scanRelease(file);
+  const meta = report.metadata[0];
+  assert.ok(meta.string_literal_sample.every((value) => value.startsWith("[redacted-")));
+  const serialized = JSON.stringify(report);
+  for (const forbidden of ["bob", "abc123", "user:pass", "short"]) {
+    assert.ok(!serialized.includes(forbidden), `report leaked ${forbidden}`);
+  }
+});
