@@ -17,6 +17,9 @@ SemVer once 1.0 ships.
   test for `--sign-key`/`--public-key`); R32-2 committed duplicate-key/invalid-UTF-8 regression
   tests for manifest, signature, provenance and signing key; docs index round 32.
 
+### Fixed — Bash release verification (unreleased)
+- Validate the entire release against structured metadata, exact checksums and optional API digests before smoke checks. Support an independent Linux digest pin. Requires Python 3 alongside curl. [Offline evidence](docs/release-verification.md#offline-regression).
+
 ### Added — protection cycle 33 (development branch)
 - Hardened manifest, signature, provenance, and Ed25519 key JSON loaders: strict UTF-8 and
   duplicate JSON object key rejection via `nrea_core::json::parse_unique_json` (previously

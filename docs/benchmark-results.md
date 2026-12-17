@@ -78,6 +78,8 @@ fixtures (`verify-provenance.json`, `provenance.json`, `provenance-file.json`). 
 of one runtime file in a copy was detected in all five (`verify-tampered.json`, exit code 1, issue kind
 `modified`).
 
+Separate development check: [offline release metadata regression](release-verification.md#offline-regression). This measures verifier decisions, not application tamper resistance.
+
 ## Functional compatibility, timing, and peak memory (MEASURED)
 
 Peak memory is sampled every 5 ms via `sysinfo` 0.40.5 during each functional run (max across 5 runs);

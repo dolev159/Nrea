@@ -3,10 +3,10 @@
 Reproducible checks for the binaries published on the public GitHub releases page:
 <https://github.com/dolev159/Nrea/releases>.
 
-Two scripts implement the same contract:
+The scripts share core checks. The Bash changes below are for the **development checkout**, not the published tag:
 
 - `scripts/verify-release.ps1` - Windows PowerShell 5+ (uses `gh` when available, falls back to the GitHub REST API and HTTPS downloads).
-- `scripts/verify-release.sh` - bash with `curl`, `sha256sum`, `awk`, `sed` and `grep` (Linux/macOS and WSL).
+- `scripts/verify-release.sh` - Bash with curl and Python 3 (standard library, including the adjacent `release_checks.py`). `--work-dir` selects an empty parent; only a fresh private subdirectory is cleaned up.
 
 Neither script modifies the repository. All downloads and JSON reports go to a temporary work directory that is removed on exit unless `-KeepDownloads` / `--keep-downloads` is passed.
 
@@ -25,7 +25,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
    ```
 
    Example (Windows asset): `4f92...a7b7  nrea-windows-x86_64.exe`. Hash comparison is case-insensitive; the listed filename must exactly match the asset name. CRLF and LF line endings are both accepted.
-5. **SHA-256 integrity** - computes the SHA-256 of each downloaded binary and compares it to the `.sha256` file. When the GitHub API exposes an asset `digest` (`sha256:...`), the PowerShell script also compares that digest with the computed hash.
+5. **SHA-256 integrity** - computes the SHA-256 of each downloaded binary and compares it to the `.sha256` file. When the GitHub API exposes an asset `digest` (`sha256:...`), both scripts compare it to the computed binary hash. The development Bash verifier also checks digests on sidecars and refuses malformed digests. Missing or null digests are allowed.
 6. **Smoke checks** (when the matching host is available):
    - **Windows** (PowerShell script on Windows): runs the downloaded `nrea-windows-x86_64.exe`:
      - `--version` must exit 0 and print `nrea <version>` (for example `nrea 0.2.0`).
@@ -37,10 +37,10 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 ### Pass/fail rules
 
 - **Fail** (exit 1): release not found, draft release, tag mismatch, missing expected asset, zero-size asset, download failure, size mismatch, malformed `.sha256` format, filename mismatch in `.sha256`, SHA-256 mismatch, API digest mismatch, or any smoke check failure.
-- **Warning only** (still exit 0): unexpected extra assets in the release. They are reported by name and not downloaded.
+- **Warning only** (still exit 0): unexpected extra assets in the release. Bash reports a count; these assets are not downloaded.
 - **Skip** (still exit 0 if checksums pass): smoke checks when `-SkipSmoke` / `--skip-smoke` is used or the host cannot execute the target binary.
 
-The script prints a summary table (asset, bytes, SHA-256 status, smoke status), the computed SHA-256 values, and a final `RESULT: PASS` or `RESULT: FAIL` line.
+On success the scripts show the verified assets, sizes, hashes and smoke status. Treat any nonzero exit as failure.
 
 ## Usage
 
@@ -66,9 +66,33 @@ bash scripts/verify-release.sh --keep-downloads
 bash scripts/verify-release.sh --work-dir /tmp/nrea-release-check
 ```
 
-Options mirror the PowerShell script: `--version`, `--work-dir`, `--keep-downloads`, `--skip-smoke`, `--repo`.
+Use a trusted checkout. Without `--skip-smoke`, a Linux x86_64 host runs the downloaded CLI **after** checking all artifacts. Use `--skip-smoke` unless you trust the release. To require exact Linux bytes, get the expected digest independently from a trusted source for the selected version and platform, then run:
+
+```bash
+bash scripts/verify-release.sh --version v0.8.0 --linux-sha256 "${TRUSTED_LINUX_SHA256:?supply an independent digest}"
+```
+
+The pin must be exactly 64 hex characters and cannot accompany `latest`. It applies even with `--skip-smoke`. It does not authenticate other platforms, prevent rollback to an old pin, or change the installer. Do not take the pin from the download being checked. The default tag is fixed, not an automatic update channel.
+
+Bash accepts version tags of the form `vMAJOR.MINOR.PATCH` with optional suffix, validates the top-level non-draft release and unique expected names in `assets`, and requires positive integer sizes. Limits: 4 MiB JSON, 128 MiB per binary, 256 bytes per checksum. Both LF and CRLF are accepted, as is a single record without a final newline. Use `--keep-downloads` to inspect the private directory after the run.
 
 Syntax check without running: `bash -n scripts/verify-release.sh`.
+
+## Offline regression
+
+**MEASURED**, Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests pass. A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
+
+To replay the negative baseline, copy the test next to the old verifier in a disposable tree with an empty fixture directory. The final command is **expected to fail**:
+
+```bash
+old=$(mktemp -d)
+mkdir -p "$old/scripts" "$old/fixtures/generic-release"
+git show 13a1c62:scripts/verify-release.sh > "$old/scripts/verify-release.sh"
+cp scripts/test_verify_release.py "$old/scripts/"
+python3 "$old/scripts/test_verify_release.py" ReleaseChecks.test_metadata_sizes_and_hashes_gate_the_whole_set
+```
+
+Live downloads with the new script, macOS, Windows, signing and freshness are **NOT MEASURED** here. The following historical results predate this change.
 
 ## Current verified release
 
@@ -88,7 +112,7 @@ Verified release: **v0.8.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.
 Smoke details measured for v0.8.0:
 
 - Windows binary: `--version` printed `nrea 0.8.0`; `doctor --json` reported `tool nrea 0.8.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
-- Both scripts refuse to execute a downloaded binary unless its SHA-256/size verification succeeded (security review round 7 fix).
+- The historical Bash run checked sidecar hashes but did not enforce API asset sizes. See the development regression above.
 - Previous verified releases: v0.7.0 (run 49883501720; Windows 5,852,672 `b30e50ff...b0b0`, Linux 7,447,456 `4313ed44...93f8`, macOS 5,990,960 `f692bc03...a229`), v0.6.0 (run 49877182599; Windows 5,847,040 `1a2e1635...67a7`, Linux 7,443,680 `63e5bd07...360d`, macOS 5,990,128 `bc0af17d...e7b9a`), v0.5.0 (run 49873825180; Windows 5,805,568 `f9f31cbc...5911`, Linux 7,400,000 `77a8fc5b...ed68`, macOS 5,954,496 `ed0c946b...5c14`), v0.4.0 (run 49871298506; Windows 5,703,680 `8d25371b...0a48`, Linux 7,297,960 `2fc6e18e...2852`, macOS 5,862,736 `6bd000b7...0443`), v0.3.0 (run 49841739667).
 
 ## Limitations
@@ -97,7 +121,7 @@ Smoke details measured for v0.8.0:
 - Smoke tests run on a minimal synthetic fixture (`fixtures/generic-release`) and check CLI startup, doctor JSON and scan JSON; they are not a full functional test suite.
 - SHA-256 checksums verify integrity and transport of the downloaded bytes; they do **not** prove publisher identity. The `.sha256` files are uploaded to the same GitHub release by the release workflow, so trust relies on GitHub release access control and the workflow run history. There is no GPG or minisign signing of assets yet.
 - `gh`-based metadata requires an authenticated or working `gh` CLI; the PowerShell script falls back to the unauthenticated GitHub REST API, which is rate-limited.
-- `scripts/verify-release.sh` downloads assets directly from the GitHub release download URLs after validating tag, draft status and asset names from the REST API; it does not cross-check the API `digest` field (the PowerShell script does when present).
+- The API and release downloads share a trust boundary. The optional local digest pin is separate; the pinned hash is not an independent verification of how those bytes were built.
 
 ## Related files
 

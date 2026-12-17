@@ -278,6 +278,10 @@ HackerSquad submission.
 - CI and release workflows green on GitHub Actions: `ci`/`secret-scan`/`dogfood` pass on `main`
   `0ea158e`; `release` built and uploaded Windows/Linux/macOS assets for tags `v0.1.0` and `v0.2.0`.
 
+## Development checkpoint — Bash release gate
+
+[Offline regression](docs/release-verification.md#offline-regression) passes with Python and a synthetic Linux CLI; no new release, publisher signature or native platform validation. Next: test the development script against an owner-approved release with an independently trusted pin.
+
 ## Next critical path
 1. Record human-narrated demo video and complete `docs/SUBMISSION-CHECKLIST.md`.
 2. Submit on HackerSquad (deadline Mon Dec 21, 2026, 07:59 UTC) with private Nexus dashboard screenshot.
