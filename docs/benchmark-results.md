@@ -546,6 +546,10 @@ feature entitlements and per-license quota, quote/entitlement endpoints, 400/401
 logic. NREA scan: thin client 0 architecture findings; insecure embedded-logic example 1
 architecture finding. Details: `docs/server-isolation.md`.
 
+### Offline verdict coverage (development, MEASURED)
+
+[Exact-byte regression](tool-assisted-evaluation.md#exact-byte-regression): both missed markers are now detected, the invalid-byte gap no longer produces a false match, and an empty release no longer scores. The synthetic function-only replay above remains 1/3 tasks and 7/12 cases. No historical raw results were replaced.
+
 ## Not measured (honest gaps)
 
 - **Human software-understanding success** — runnable harness (`scripts/human-benchmark.py`), tests

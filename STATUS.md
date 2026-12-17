@@ -268,6 +268,10 @@ HackerSquad submission.
 - dotnet-demo: findings 7→0, oracle 7/7→2/7, LLM 7/7→6/7 (1 reasoning-budget exhaustion), self-test 5/5 both (75→87 ms, noise).
 - unity-demo (real Unity player): findings 1→0, 165 files verified, tamper detected, self-test 5/5 both (~2700→2709 ms).
 
+## Development checkpoint — offline coverage
+
+[Exact-byte controls](docs/tool-assisted-evaluation.md#exact-byte-regression) pass. Historical verdicts and the separate Rust and paid harness oracles do not automatically inherit this scope. Next: align evidence scopes before pooling trials.
+
 ## Honest gaps / not measured
 - Human software-understanding sessions: NOT MEASURED (task pack + protocol ready).
 - Peak memory: MEASURED via `nrea benchmark` sysinfo 5 ms sampling when a command is provided;
