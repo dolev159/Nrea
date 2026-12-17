@@ -169,7 +169,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | [Rust shared library (development)](docs/native-auditing.md#rust-shared-library-replay) | Strip symbols, then export only the public C ABI | Stripping alone retained **3/3** named exports; restricting the ABI left **1/3** | **13/13** quote cases passed in each build on Linux x86_64 |
 | Native C (gcc 13.3) | `-s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now` | **30,288 → 14,552 B** (−52%), symbols **37 → 0**, debug sections **8 → 0**, 7/7 → 1/7 tracked identifiers | Identical outputs on all vectors |
 
-**Development checkout:** [Replay the native path checks](EVIDENCE-INDEX.md#automated-elf-replay) on Linux. A remapped object alone did not keep the source directory out of the linked executable.
+**Development checkout:** [Replay the native path checks](EVIDENCE-INDEX.md#automated-elf-replay) on Linux. A remapped object alone did not keep the source directory out of the linked ELF. [Compare Mach-O, Windows PE and PDB results](EVIDENCE-INDEX.md#desktop-path-replay): check the symbols you share separately from the executable.
 
 ### What AI models actually reconstruct (MEASURED, honest)
 

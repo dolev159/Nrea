@@ -1,5 +1,11 @@
 # Engineering checkpoint · 2026-12-17
 
+## Desktop path checks · development checkout
+
+[Cross-link replay](EVIDENCE-INDEX.md#desktop-path-replay): **MEASURED** on Linux with the
+first-party C fixture. Check debug companions independently: the Windows PDB retained a source
+root that the PE did not. macOS and Windows runtime behavior remains **NOT MEASURED**.
+
 ## Submission checkpoint
 
 [Source snapshot](https://github.com/dolev159/Nrea/pull/31) `bd62ff60ec9e2c2e2dd0ff9d992ecd85884a1fdb`.

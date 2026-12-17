@@ -1,0 +1,366 @@
+{
+  "measurement": "MEASURED",
+  "zig": "0.14.1",
+  "source_sha256": "21a05ba2f98996ffa823658e0453c2399cbf569443a400ae3e21db50cf5e1f12",
+  "execution": "NOT MEASURED",
+  "builds": [
+    {
+      "target": "x86_64-macos",
+      "source": "agent-alpha",
+      "variant": "original",
+      "object": {
+        "bytes": 20984,
+        "sha256": "b692751797186a9a5ed0074ea750d17856a92e45809d1524c2fc513d1970f3ee",
+        "roots": [
+          "agent-alpha"
+        ]
+      },
+      "binary": {
+        "bytes": 22511,
+        "sha256": "566cab594b6a5bd8c56ec75d8e33a68bb6f6911e7cecd75841a755e7cf0332bd",
+        "roots": [
+          "agent-alpha"
+        ]
+      },
+      "text_sha256": "b0c2c3b2757b9addf9ac8dea6f1cf045484a6992d873f3c1973df16c70e41a87"
+    },
+    {
+      "target": "x86_64-macos",
+      "source": "agent-alpha",
+      "variant": "remapped",
+      "object": {
+        "bytes": 20816,
+        "sha256": "516ed3ac0320a6f1fe3ab45b677641c03895feee6d236b722bf09b92518a83ce",
+        "roots": []
+      },
+      "binary": {
+        "bytes": 22484,
+        "sha256": "15df28b71ed1397a140e0222e97b9d24029d7b84853dd612694af5484b6e47a2",
+        "roots": []
+      },
+      "text_sha256": "b0c2c3b2757b9addf9ac8dea6f1cf045484a6992d873f3c1973df16c70e41a87"
+    },
+    {
+      "target": "x86_64-macos",
+      "source": "agent-alpha",
+      "variant": "staged",
+      "object": {
+        "bytes": 20816,
+        "sha256": "516ed3ac0320a6f1fe3ab45b677641c03895feee6d236b722bf09b92518a83ce",
+        "roots": []
+      },
+      "binary": {
+        "bytes": 22484,
+        "sha256": "15df28b71ed1397a140e0222e97b9d24029d7b84853dd612694af5484b6e47a2",
+        "roots": []
+      },
+      "text_sha256": "b0c2c3b2757b9addf9ac8dea6f1cf045484a6992d873f3c1973df16c70e41a87"
+    },
+    {
+      "target": "x86_64-macos",
+      "source": "agent-bravo",
+      "variant": "original",
+      "object": {
+        "bytes": 20984,
+        "sha256": "3ef3063f67daa3453620353762889bb8fa66abb887ddcde6cf73b79bf4e4085e",
+        "roots": [
+          "agent-bravo"
+        ]
+      },
+      "binary": {
+        "bytes": 22511,
+        "sha256": "cab4bf79a10c6c768cf512a4f5688e15a3351a52a061b24e1929c6de2365e7fe",
+        "roots": [
+          "agent-bravo"
+        ]
+      },
+      "text_sha256": "b0c2c3b2757b9addf9ac8dea6f1cf045484a6992d873f3c1973df16c70e41a87"
+    },
+    {
+      "target": "x86_64-macos",
+      "source": "agent-bravo",
+      "variant": "remapped",
+      "object": {
+        "bytes": 20816,
+        "sha256": "516ed3ac0320a6f1fe3ab45b677641c03895feee6d236b722bf09b92518a83ce",
+        "roots": []
+      },
+      "binary": {
+        "bytes": 22484,
+        "sha256": "166d56df6ba3f5a3193dcdef350bdec4738e1ba8bc043a6f78afea4152bb5034",
+        "roots": []
+      },
+      "text_sha256": "b0c2c3b2757b9addf9ac8dea6f1cf045484a6992d873f3c1973df16c70e41a87"
+    },
+    {
+      "target": "x86_64-macos",
+      "source": "agent-bravo",
+      "variant": "staged",
+      "object": {
+        "bytes": 20816,
+        "sha256": "516ed3ac0320a6f1fe3ab45b677641c03895feee6d236b722bf09b92518a83ce",
+        "roots": []
+      },
+      "binary": {
+        "bytes": 22484,
+        "sha256": "166d56df6ba3f5a3193dcdef350bdec4738e1ba8bc043a6f78afea4152bb5034",
+        "roots": []
+      },
+      "text_sha256": "b0c2c3b2757b9addf9ac8dea6f1cf045484a6992d873f3c1973df16c70e41a87"
+    },
+    {
+      "target": "aarch64-macos",
+      "source": "agent-alpha",
+      "variant": "original",
+      "object": {
+        "bytes": 20856,
+        "sha256": "fdceed22aefcc99816275fede8832bf98a8c6cb4b2bb18e1666d9711cf14f2f1",
+        "roots": [
+          "agent-alpha"
+        ]
+      },
+      "binary": {
+        "bytes": 51720,
+        "sha256": "08518c6f6af09fe7c679812d93f2ea03ef79e3d63f5183435aac24b9194cd5a9",
+        "roots": [
+          "agent-alpha"
+        ]
+      },
+      "text_sha256": "780991174c788b9ce173a882b873baf08ec51dcdc0e6f088675e08649239b5ed"
+    },
+    {
+      "target": "aarch64-macos",
+      "source": "agent-alpha",
+      "variant": "remapped",
+      "object": {
+        "bytes": 20680,
+        "sha256": "8805371f0c9cf5ccace532e1e0d8924a32d08caeb4f86e23014ed16cfe084c8d",
+        "roots": []
+      },
+      "binary": {
+        "bytes": 51688,
+        "sha256": "590507d3d34ed1edc84d4279afd5358ae429c57f40da4cb49df20ee4c42f3d26",
+        "roots": []
+      },
+      "text_sha256": "780991174c788b9ce173a882b873baf08ec51dcdc0e6f088675e08649239b5ed"
+    },
+    {
+      "target": "aarch64-macos",
+      "source": "agent-alpha",
+      "variant": "staged",
+      "object": {
+        "bytes": 20680,
+        "sha256": "8805371f0c9cf5ccace532e1e0d8924a32d08caeb4f86e23014ed16cfe084c8d",
+        "roots": []
+      },
+      "binary": {
+        "bytes": 51688,
+        "sha256": "590507d3d34ed1edc84d4279afd5358ae429c57f40da4cb49df20ee4c42f3d26",
+        "roots": []
+      },
+      "text_sha256": "780991174c788b9ce173a882b873baf08ec51dcdc0e6f088675e08649239b5ed"
+    },
+    {
+      "target": "aarch64-macos",
+      "source": "agent-bravo",
+      "variant": "original",
+      "object": {
+        "bytes": 20856,
+        "sha256": "3e1e1de9327f72052b091f1fccedd7be46a1ec5524cd4dc7a41dcff081be1470",
+        "roots": [
+          "agent-bravo"
+        ]
+      },
+      "binary": {
+        "bytes": 51720,
+        "sha256": "2c68dbfd35de31fcd9bb4e38e7a23df831bf15924683a182ed82e4291a2ca87f",
+        "roots": [
+          "agent-bravo"
+        ]
+      },
+      "text_sha256": "780991174c788b9ce173a882b873baf08ec51dcdc0e6f088675e08649239b5ed"
+    },
+    {
+      "target": "aarch64-macos",
+      "source": "agent-bravo",
+      "variant": "remapped",
+      "object": {
+        "bytes": 20680,
+        "sha256": "8805371f0c9cf5ccace532e1e0d8924a32d08caeb4f86e23014ed16cfe084c8d",
+        "roots": []
+      },
+      "binary": {
+        "bytes": 51688,
+        "sha256": "da0c439f0b3cb98473efc72ee5c9b93b7980077a50b4f07b901abaf2d7538ef6",
+        "roots": []
+      },
+      "text_sha256": "780991174c788b9ce173a882b873baf08ec51dcdc0e6f088675e08649239b5ed"
+    },
+    {
+      "target": "aarch64-macos",
+      "source": "agent-bravo",
+      "variant": "staged",
+      "object": {
+        "bytes": 20680,
+        "sha256": "8805371f0c9cf5ccace532e1e0d8924a32d08caeb4f86e23014ed16cfe084c8d",
+        "roots": []
+      },
+      "binary": {
+        "bytes": 51688,
+        "sha256": "da0c439f0b3cb98473efc72ee5c9b93b7980077a50b4f07b901abaf2d7538ef6",
+        "roots": []
+      },
+      "text_sha256": "780991174c788b9ce173a882b873baf08ec51dcdc0e6f088675e08649239b5ed"
+    },
+    {
+      "target": "x86_64-windows-gnu",
+      "source": "agent-alpha",
+      "variant": "original",
+      "object": {
+        "bytes": 26183,
+        "sha256": "e0dfd6b566be7d22a95595b5fe3b455c83bb9a6aa436027d695cd3538eca40a8",
+        "roots": [
+          "agent-alpha"
+        ]
+      },
+      "binary": {
+        "bytes": 180224,
+        "sha256": "8e7c33e9556e605ba4f4c964908c9761d5822a5fed204937059bb5f2bd2784bb",
+        "roots": []
+      },
+      "text_sha256": "2be614c33a9e0866778c503d40b1d363c2406b358833fe727ff72b04b35ad765",
+      "pdb": {
+        "bytes": 1114112,
+        "sha256": "ba21c11c8fbb4d19f4daeae9fc8ae3b8914d46673ec720bd6a7fe8d327856914",
+        "roots": [
+          "agent-alpha"
+        ]
+      }
+    },
+    {
+      "target": "x86_64-windows-gnu",
+      "source": "agent-alpha",
+      "variant": "remapped",
+      "object": {
+        "bytes": 26255,
+        "sha256": "4d1f1a806b4f037fd12dd499e8cbb03159b6a2a25e657200e9dd325010244b64",
+        "roots": [
+          "agent-alpha"
+        ]
+      },
+      "binary": {
+        "bytes": 180224,
+        "sha256": "158a0b7edd2afecb180567fc27fcc37b869070c6d0768bd119cd9734d6ba61a8",
+        "roots": []
+      },
+      "text_sha256": "2be614c33a9e0866778c503d40b1d363c2406b358833fe727ff72b04b35ad765",
+      "pdb": {
+        "bytes": 1118208,
+        "sha256": "b4647f7f56225673d294f84b645a9ba093bb866e182fbf8f10da8597a1833a4c",
+        "roots": [
+          "agent-alpha"
+        ]
+      }
+    },
+    {
+      "target": "x86_64-windows-gnu",
+      "source": "agent-alpha",
+      "variant": "staged",
+      "object": {
+        "bytes": 26211,
+        "sha256": "93e4007404289de006c57feceb0152fed6135c6c903dff9e384267af8fd6ace2",
+        "roots": [
+          "stage"
+        ]
+      },
+      "binary": {
+        "bytes": 180224,
+        "sha256": "0476780d2e05313ab47e0f81b02ec0946ff8cdc564448f3ffad18b374cbd0cfa",
+        "roots": []
+      },
+      "text_sha256": "2be614c33a9e0866778c503d40b1d363c2406b358833fe727ff72b04b35ad765",
+      "pdb": {
+        "bytes": 1114112,
+        "sha256": "2a44b5d467c992517a7fab1af960fe173ec83c9786145a677c8e479960499ce5",
+        "roots": [
+          "stage"
+        ]
+      }
+    },
+    {
+      "target": "x86_64-windows-gnu",
+      "source": "agent-bravo",
+      "variant": "original",
+      "object": {
+        "bytes": 26183,
+        "sha256": "8d52df99e92852030ce3663fa18671bc141492cc37d3b7648913d452f60cf321",
+        "roots": [
+          "agent-bravo"
+        ]
+      },
+      "binary": {
+        "bytes": 180224,
+        "sha256": "f33e5bf52618593b3c202481f5fbf8bc444eae9de0e7aaca938e0577704c8e5d",
+        "roots": []
+      },
+      "text_sha256": "2be614c33a9e0866778c503d40b1d363c2406b358833fe727ff72b04b35ad765",
+      "pdb": {
+        "bytes": 1114112,
+        "sha256": "261c40cbf112682fd7d4acf4517accec5e75c94ac1aa3d5e199fd053bec49267",
+        "roots": [
+          "agent-bravo"
+        ]
+      }
+    },
+    {
+      "target": "x86_64-windows-gnu",
+      "source": "agent-bravo",
+      "variant": "remapped",
+      "object": {
+        "bytes": 26255,
+        "sha256": "56c8e16980d922e8a96010127fecb513280e8c8d3486e20c7c0c46ef42b541ab",
+        "roots": [
+          "agent-bravo"
+        ]
+      },
+      "binary": {
+        "bytes": 180224,
+        "sha256": "b907a3b728baa0bcbeba297b25a8c43edf4c5ffe8afc3974819324801e324445",
+        "roots": []
+      },
+      "text_sha256": "2be614c33a9e0866778c503d40b1d363c2406b358833fe727ff72b04b35ad765",
+      "pdb": {
+        "bytes": 1118208,
+        "sha256": "bf58d60a3052af415375181b390882745a4da7c317e88738156f5b764e9a8f2c",
+        "roots": [
+          "agent-bravo"
+        ]
+      }
+    },
+    {
+      "target": "x86_64-windows-gnu",
+      "source": "agent-bravo",
+      "variant": "staged",
+      "object": {
+        "bytes": 26211,
+        "sha256": "93e4007404289de006c57feceb0152fed6135c6c903dff9e384267af8fd6ace2",
+        "roots": [
+          "stage"
+        ]
+      },
+      "binary": {
+        "bytes": 180224,
+        "sha256": "a06004f52da8190841973c56f9ef3c6a27c7607369ea1b3a540e69485fd5f67d",
+        "roots": []
+      },
+      "text_sha256": "2be614c33a9e0866778c503d40b1d363c2406b358833fe727ff72b04b35ad765",
+      "pdb": {
+        "bytes": 1114112,
+        "sha256": "2a44b5d467c992517a7fab1af960fe173ec83c9786145a677c8e479960499ce5",
+        "roots": [
+          "stage"
+        ]
+      }
+    }
+  ]
+}

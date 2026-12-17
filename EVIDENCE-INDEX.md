@@ -140,6 +140,31 @@ These are exact byte probes, not a search for every path or a reproducible-build
 A changed toolchain may remove a positive control; investigate before updating the test.
 The [CI patch](docs/proposals/native-path-replay.patch) is a proposal only.
 
+### Desktop path replay
+
+From the same Linux environment, run `python3 scripts/test_desktop_path_replay.py` and
+`python3 scripts/desktop_path_replay.py`. The [replay](scripts/desktop_path_replay.py) cross-links
+only the first-party quote fixture with Zig CC, keeping debug information. Each target uses two
+source directories, then repeats each build with `-ffile-prefix-map=<build-root>=.` and finally
+copies **source** to a neutral stage before compiling and linking with the map. Caches are
+separate by build root. No binaries or private symbols are uploaded.
+
+[MEASURED: 18 builds](benchmarks/raw/native-demo/path-remap/desktop.json). Counts are files
+containing the exact source root as contiguous bytes, not independent trials.
+
+| Output | Original | Remapped | Staged + remapped |
+|---|---:|---:|---:|
+| Mach-O executables (x86-64 and arm64) | 4/4 | 0/4 | 0/4 |
+| Windows x86-64 PE | 0/2 | 0/2 | 0/2 |
+| Windows x86-64 PDB | 2/2 | 2/2 | 0/2 |
+
+The objects followed the Mach-O and PDB patterns respectively. Both staged PDBs and their
+objects still contained the stage path. Keep symbols private and use non-sensitive stage names.
+The Windows executable still referenced `quote.pdb`. Within each target the linked code section
+hash stayed constant; whole-file reproducibility, other encodings, native execution, MSVC,
+Apple Clang and signing are **NOT MEASURED**. The [CI proposal](docs/proposals/native-path-replay.patch)
+is not an active job. AgentRun / OpenAI Codex assistance, not Nexus usage evidence.
+
 ## Can Python keep working without the build prefix?
 
 [Original](benchmarks/raw/python-demo/path-remap/original.json) · [Remapped](benchmarks/raw/python-demo/path-remap/remapped.json) · [Before tests](benchmarks/raw/python-demo/path-remap/original-test.txt) · [After tests](benchmarks/raw/python-demo/path-remap/remapped-test.txt)
