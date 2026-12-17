@@ -243,6 +243,11 @@ fn dry_run_writes_nothing() {
         dry_json.to_str().unwrap(),
     ]);
     assert_eq!(out.status.code(), Some(0));
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("zero output/archive writes") && !stdout.contains("zero filesystem writes"),
+        "unexpected dry-run wording: {stdout}"
+    );
     assert!(!out_dir.exists(), "dry-run created the output directory");
     assert!(
         !t.path.join("out-private").exists(),

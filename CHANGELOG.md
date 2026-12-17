@@ -6,6 +6,13 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Changed — protection cycle 49 (development branch)
+- Protect dry-run CLI wording now matches the report: "zero output/archive writes; optional external
+  adapters may use OS temp files" instead of "zero filesystem writes"; integration test asserts the
+  wording; docs updated.
+- Security review round 46 (`docs/security-review-round46.md`) remediation: R46-1 release-candidate
+  cycle history includes cycle 48 and 49; docs index round 46.
+
 ### Added — protection cycle 48 (development branch)
 - Security review round 45 (`docs/security-review-round45.md`) of cycle 47 found no High/Medium/Low
   findings; R44-1 verified fixed; docs index round 45.
