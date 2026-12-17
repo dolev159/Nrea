@@ -658,3 +658,11 @@
   R49-1..R49-2 fixed; docs index round 49; link check 453/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 165/0; secret scan clean.
 - Evidence refreshed 08:45 UTC (152 sessions, 42,724,861 in / 9,978,417 out).
+
+## 2026-12-17 09:17 UTC ? cycle 53 (provenance schema, protect path hardening, round 50)
+- validate-schemas now validates 6 committed provenance envelope reports (checked=171 failed=0);
+  protect schema destination/private_archive_dir canonical path patterns + independent self-check;
+  protection-audit harden/protect field lists split; R50-1..R50-2 fixed; docs index round 50;
+  link check 454/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 171/0; secret scan clean.
+- Evidence refreshed 09:17 UTC (153 sessions, 42,884,496 in / 10,033,370 out).
