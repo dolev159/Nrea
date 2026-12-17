@@ -124,7 +124,13 @@ not a transaction. A writer who can restore or delete local state can also roll 
 an external minimum and trusted backups. No protection against a compromised signer, malicious
 local administrator, writable parent directories or frozen update feeds is claimed.
 
-[Proposed CI checks](proposals/signed-install.patch) are not an active workflow.
+CI runs the Linux installer tests and simulated desktop cases.
+
+## Desktop signed install (development checkout)
+
+Windows x64 uses CPython 3.13 with `scripts/signed-desktop-requirements.txt`. The macOS hashes
+resolve on Apple Silicon, not the Intel host required by the installer. Do not bypass hash checks.
+See the [native checkout proposal](proposals/native-checkout.md) for wheel tests and execution limits.
 
 ## Linux and macOS
 

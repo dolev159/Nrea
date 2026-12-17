@@ -17,3 +17,5 @@ entry means unknown, not absent. See the [earlier research](docs/competitor-comp
 NREA's demonstrable use case is an inspectable, local before/after experiment with raw evidence
 and explicit residual exposure. [Reproduce it](EVIDENCE-INDEX.md). For a fair comparison, pin
 versions and inputs, publish the commands and failure counts, and disclose license restrictions.
+
+For desktop comparisons, record [which bytes ran](docs/proposals/native-checkout.md). A successful source-build test does not qualify a downloadable binary, and local checksums do not establish publisher identity.

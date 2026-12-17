@@ -1,5 +1,11 @@
 # Engineering checkpoint · 2026-12-17
 
+## Native installation · proposal only
+
+[Windows x64 and Intel macOS](docs/proposals/native-checkout.md): **NOT MEASURED** on native runners.
+The Windows dependencies resolve for x64 CPython 3.13; the macOS hashes resolve for ARM, not Intel.
+Do not promote modeled installer tests or a source build to published-asset evidence.
+
 ## Desktop path checks · development checkout
 
 [Cross-link replay](EVIDENCE-INDEX.md#desktop-path-replay): **MEASURED** on Linux with the
