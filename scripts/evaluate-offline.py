@@ -739,6 +739,11 @@ def main(argv=None):
         help="Optional release directory for verdict-task oracle ground truth (required for verdict tasks)",
     )
     ap.add_argument("--out", required=True, help="Output raw JSON path")
+    ap.add_argument(
+        "--require-match",
+        action="store_true",
+        help="Write the report but exit 1 for failed tasks, truncated answers or incomplete supplied artifacts",
+    )
     ap.add_argument("--variant", default=None, help="Variant label recorded for the summarizer")
     ap.add_argument("--tool", default=None, help="Tool label, e.g. 'ilspy 9.1' or 'javap'")
     ap.add_argument("--model", default=None, help="Optional label recorded as model/tool")
@@ -774,6 +779,18 @@ def main(argv=None):
         f"offline success_rate={out['passed']}/{out['total_tasks']} "
         f"written to {out_path}"
     )
+    if args.require_match:
+        artifacts = out["precomputed_artifacts"]
+        incomplete = artifacts["provided"] and (
+            not artifacts["total_bytes"] or artifacts["total_bytes"] != artifacts["total_bytes_hashed"]
+            or artifacts["truncated"] or artifacts["listing_errors"] or artifacts["entry_errors"]
+        )
+        if incomplete or any(row["answer_truncated"] for row in out["results"]):
+            print("offline gate failed: incomplete evidence", file=sys.stderr)
+            return 1
+        if out["passed"] != out["total_tasks"]:
+            print("offline gate failed: expectations did not match", file=sys.stderr)
+            return 1
     return 0
 
 

@@ -880,5 +880,95 @@ class OfflineEvaluationTests(unittest.TestCase):
             self.assertEqual(out["reported_cost_usd"], 0.0)
 
 
+class ClientExposureRegression(unittest.TestCase):
+    fixtures = ROOT / "fixtures/server-isolation-demo"
+    suite = ROOT / "benchmarks/tasks/server-isolation.json"
+    rules = {"R1", "R2", "R3", "R4", "R5", "R6"}
+    shared = {"P1", "P2"}
+
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.work = Path(work.name)
+        self.markers = {task["id"]: task["marker"].encode("utf-8")
+                        for task in json.loads(self.suite.read_bytes())["tasks"]}
+
+    def replay(self, root, expected_status, *, variant="client", gate=True, artifacts=None, answers=None, extra=()):
+        output = self.work / "report.json"
+        output.unlink(missing_ok=True)
+        args = ["--tasks", str(self.suite), "--answers", str(answers or self.suite.with_suffix("") / (variant + ".json")),
+                "--release", str(root), "--artifacts", str(artifacts or root), "--out", str(output), *extra]
+        if gate:
+            args.append("--require-match")
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
+            status = EVALUATOR.main(args)
+        self.assertEqual(status, expected_status, errors.getvalue())
+        if status == 2:
+            self.assertFalse(output.exists())
+            return None
+        return json.loads(output.read_bytes())
+
+    def test_real_clients_match_independent_byte_probes_and_recorded_inputs(self):
+        for variant, module, expected in [("client", "client.mjs", self.shared),
+                                          ("client-insecure-example", "app.mjs", self.shared | self.rules)]:
+            with self.subTest(variant=variant):
+                root = self.fixtures / variant
+                data = (root / module).read_bytes()
+                report = self.replay(root, 0, variant=variant)
+                previous = ROOT / "benchmarks/raw/server-isolation-demo/markers" / (variant + ".json")
+                recorded = json.loads(previous.read_bytes())
+                for field in ("tasks_file_sha256", "answers_manifest_sha256"):
+                    self.assertEqual(report[field], recorded[field])
+                inventory = report["release_inventory"]
+                self.assertIs(inventory["complete"], True)
+                self.assertEqual(inventory["scope"], "all-regular-files-utf8-literals-v1")
+                self.assertEqual(inventory["file_count"], 1)
+                self.assertEqual(inventory["total_bytes"], len(data))
+                self.assertEqual(inventory["aggregate_sha256"], recorded["precomputed_artifacts"]["aggregate_sha256"])
+                self.assertEqual(report["precomputed_artifacts"]["files"], [{
+                    "path": module, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                }])
+                self.assertEqual(report["passed"], 9)
+                self.assertEqual(report["total_tasks"], 9)
+                self.assertEqual(set(self.markers), self.rules | self.shared | {"N1"})
+                self.assertEqual({key for key, marker in self.markers.items() if marker in data}, expected)
+                self.assertEqual({row["id"]: row["ground_truth_present"] for row in report["results"]},
+                                 {key: key in expected for key in self.markers})
+
+    def test_thin_client_regressions_write_failed_reports(self):
+        root = self.work / "client"
+        root.mkdir()
+        data = (self.fixtures / "client/client.mjs").read_bytes()
+        for marker in sorted(self.rules | {"N1"}):
+            with self.subTest(marker=marker):
+                (root / "client.mjs").write_bytes(data + b"\n" + self.markers[marker])
+                report = self.replay(root, 1)
+                self.assertEqual([row["id"] for row in report["results"] if not row["success"]], [marker])
+                self.assertEqual(report["passed"], 8)
+        self.assertEqual(self.replay(root, 0, gate=False)["passed"], 8)
+
+    def test_empty_or_unrelated_input_is_not_improvement(self):
+        root = self.work / "client"
+        root.mkdir()
+        (root / "client.mjs").write_bytes(b"")
+        self.replay(root, 2)
+        (root / "client.mjs").write_bytes(b"unrelated")
+        report = self.replay(root, 1)
+        self.assertEqual({row["id"] for row in report["results"] if not row["success"]}, self.shared)
+
+    def test_complete_score_does_not_override_missing_evidence(self):
+        root = self.fixtures / "client"
+        empty = self.work / "empty"
+        empty.mkdir()
+        self.assertEqual(self.replay(root, 1, artifacts=empty)["passed"], 9)
+        manifest = json.loads((self.suite.with_suffix("") / "client.json").read_bytes())
+        manifest["answers"]["R1"] += " " * 128
+        answers = self.work / "answers.json"
+        answers.write_text(json.dumps(manifest), encoding="utf-8")
+        report = self.replay(root, 1, answers=answers, extra=("--max-answer-chars", "64"))
+        self.assertEqual(report["passed"], 9)
+        self.assertTrue(any(row["answer_truncated"] for row in report["results"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

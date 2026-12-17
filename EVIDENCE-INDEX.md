@@ -40,13 +40,20 @@ set -eu
 out=$(mktemp -d)
 for variant in client-insecure-example client; do
   root="fixtures/server-isolation-demo/$variant"
-  python3 scripts/evaluate-offline.py --tasks benchmarks/tasks/server-isolation.json \
+  python3 scripts/evaluate-offline.py --require-match --tasks benchmarks/tasks/server-isolation.json \
     --answers "benchmarks/tasks/server-isolation/$variant.json" --release "$root" \
     --artifacts "$root" --out "$out/$variant.json"
   python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); a=r["precomputed_artifacts"]; assert r["passed"]==r["total_tasks"]==9 and a["file_count"]==1 and not (a["truncated"] or a["entry_errors"] or a["listing_errors"]) and a["total_bytes"]==a["total_bytes_hashed"]; print([t["id"] for t in r["results"] if t["ground_truth_present"]])' "$out/$variant.json"
 done
 node --test fixtures/server-isolation-demo/test.mjs
 ```
+
+**Development regression:** `python3 scripts/test_offline_eval.py ClientExposureRegression`
+checks both clients against these recorded inputs, using the current evaluator's complete
+`release_inventory`. MEASURED: each of seven separate thin-client mutations with one added rule
+or server marker fails exactly that expectation (exit 1); unrelated text fails both shared
+controls. A zero-byte module now stops scoring (exit 2), superseding the earlier behavior below.
+The historical reports predate `release_inventory`; they are not rewritten by this test.
 
 Both reports repeated identically excluding `generated_utc` and `wall_clock_seconds`. Independent
 byte matching agreed with every oracle verdict. On temporary thin-client copies, appending the R1 or
