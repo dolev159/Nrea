@@ -9,5 +9,9 @@ Owner authorization is a ceiling, not a balance. Keep billing details and screen
 | AgentRun spend / remaining | NOT MEASURED: no account ledger available. Do not assume zero spend or use earlier Nexus totals. |
 | [Offline fixture scoring](EVIDENCE-INDEX.md) | MEASURED: both raw reports record $0 provider cost. No paid model run initiated. This excludes engineering and infrastructure costs. |
 
+The [release and regression work](docs/AI-DISCLOSURE.md) used local fixtures, not new paid model
+benchmarks. Its total engineering cost remains **NOT MEASURED**. Do not count offline test
+results as a billing receipt or Nexus usage proof.
+
 Before paid work, reconcile actual charges privately, confirm the reserve and approve the next
 bounded run. Do not enable new services, publish billing records or infer spend from token counts.

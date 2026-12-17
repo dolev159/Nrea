@@ -1,5 +1,17 @@
 # Engineering checkpoint · 2026-12-17
 
+## Submission checkpoint
+
+[Source snapshot](https://github.com/dolev159/Nrea/pull/31) `bd62ff60ec9e2c2e2dd0ff9d992ecd85884a1fdb`.
+The workspace version is not a release receipt. [Published example](https://github.com/dolev159/Nrea/releases/tag/v0.8.0)
+· [review records and attribution](docs/AI-DISCLOSURE.md) · [owner actions](docs/SUBMISSION-CHECKLIST.md).
+
+**MEASURED** on Linux x86-64: `bash scripts/verify-all.sh` with the [external locked ASAR dependency](fixtures/electron-demo/README.md#run-node-tests-outside-the-checkout-development)
+and Python `cryptography` and `jsonschema`: 44 steps passed, 4 failed, 1 skipped. Registry access
+blocked Clippy, workspace tests and release build; `javap` was unavailable; optional PowerShell
+end-to-end suites were not requested. The release double passed 14 tests (`python3 scripts/test_verify_release.py`).
+These results do not qualify a release. No production signature, independent review or submission is claimed.
+
 ## Historical fixture-permission run
 
 Base `13a1c62233789e1ec986cc31e065099216f154d3` · [base CI](https://github.com/dolev159/Nrea/actions/runs/49934924297) · [published v0.8.0](https://github.com/dolev159/Nrea/releases/tag/v0.8.0). That run covered fixture permissions, benchmark inputs, evidence and documentation, **not** a new binary release.
