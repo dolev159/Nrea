@@ -311,6 +311,13 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 46 (branch feat/protection-cycle46)
+- Schema canonical path patterns reject reserved device names with spaces before extension
+  (`con .txt`, `COM1 .txt`); validate-schemas self-check expanded; external_sbom docs aligned;
+  external adapter disabled test asserts no sbom.
+- Security review round 43 (`docs/security-review-round43.md`): no High/Medium; R43-1..R43-2 Low
+  fixed; docs index round 43.
+
 ### 2026-12-17 - Protection R&D cycle 45 (branch feat/protection-cycle45)
 - Scan reports include optional `external_sbom` summary (`tool`, `spec_version`, `component_count`)
   when Syft validates CycloneDX; omitted when absent/invalid; HTML renders escaped summary; schema

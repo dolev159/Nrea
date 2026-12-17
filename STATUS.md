@@ -139,6 +139,9 @@
   schema/HTML rendering with tests; security review round 42 fixes (R42-1 release-candidate Syft
   wording/cycle history, R42-2 canonical schema path patterns + validate-schemas self-check; docs
   index round 42).
+- Post-release cycle 46 development branch: schema reserved-name-space path hardening + expanded
+  self-check; external_sbom docs alignment; security review round 43 fixes (R43-1..R43-2; docs
+  index round 43).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

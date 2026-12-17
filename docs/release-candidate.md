@@ -180,9 +180,9 @@ Status labels match `docs/support-matrix.md`:
   Ubuntu 24.04 (`docs/release-candidate-linux.md`); this is not a freshly provisioned physical
   machine or cloud VM.
 - **External tools:** only gitleaks was live-tested. Syft runs CycloneDX JSON generation with
-  strict validation and bounded component-count/spec summary (SBOM not embedded; invalid =>
-  UNKNOWN); osv-scanner/trivy/cosign are availability/version detection only; absent tools are
-  UNKNOWN/SKIPPED.
+  strict validation and bounded component-count/spec summary in capability detail and optional
+  `external_sbom` report field (SBOM not embedded; invalid => UNKNOWN); osv-scanner/trivy/cosign
+  are availability/version detection only; absent tools are UNKNOWN/SKIPPED.
 - **LLM benchmarks:** measured with Nexus Auto only, on first-party synthetic fixtures, 4096
   max-tokens exposure runs (3 runs; baseline 22/22, protected 19/22, 0/17 removed sensitive items
   recovered, 5/5 residual runtime items recovered, reported cost $0.14214) and 32768-token budget

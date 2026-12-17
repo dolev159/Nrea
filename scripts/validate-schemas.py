@@ -71,7 +71,7 @@ def main():
             print(f"FAIL {path}: {exc.message}")
     def path_schema_check(label, schema, instance_for):
         validator = jsonschema.Draft202012Validator(schema)
-        valid_paths = ["README.txt", "assets/nested.dat", "unicode-?.txt"]
+        valid_paths = ["README.txt", "assets/nested.dat", "unicode-?.txt", "console.txt"]
         invalid_paths = [
             "./README.txt",
             "assets//nested.dat",
@@ -82,6 +82,9 @@ def main():
             "C:/win.txt",
             "assets\\nested.dat",
             "assets/con.txt",
+            "con .txt",
+            "CON .txt",
+            "assets/COM1 .txt",
             "assets/foo.",
             "assets/foo ",
             "a/\u0085b.txt",
