@@ -557,3 +557,15 @@
 - Updated support matrix (macOS row, stale Java/Python/provenance counts), roadmap,
   release-candidate and testing CI mapping; docs link check 441/23/0.
 - Evidence refreshed 05:53 UTC (141 sessions, 39,966,058 in / 9,357,729 out).
+
+## 2026-12-17 06:11 UTC ? cycle 42 (macOS full tests + x86_64 cross-build, SDK C1 parity, round 39)
+- `macos-smoke` now runs full `cargo test --workspace` with canonical `TMPDIR` and cross-compiles
+  x86_64 (`lipo -archs == x86_64`); CI run `49988798017` passed on macOS 26.7.3 arm64/Rust 1.100.1.
+- Release workflow cross-builds/asserts macOS x86_64 before/after packaging; no new release.
+- SDK path predicates reject C1 controls U+0080-U+009F matching Rust; tests added; SDK matrix
+  re-ran PASS (generated 06:04:07Z).
+- Security review round 39 (`docs/security-review-round39.md`): R39-1 Medium (macOS artifact
+  architecture) + R39-2..R39-3 Low fixed; stale macOS docs updated across docs; supply-chain
+  inventory and roadmap date aligned; docs index round 39; link check 443/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 06:11 UTC (142 sessions, 40,234,514 in / 9,442,589 out).
