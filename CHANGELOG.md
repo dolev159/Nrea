@@ -6,6 +6,10 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 48 (development branch)
+- Security review round 45 (`docs/security-review-round45.md`) of cycle 47 found no High/Medium/Low
+  findings; R44-1 verified fixed; docs index round 45.
+
 ### Added — protection cycle 47 (development branch)
 - Factored Syft stdout handling into `syft_output_result` and added a unit test asserting valid
   CycloneDX output produces `supported` + `ExternalSbomSummary` while malformed output yields
