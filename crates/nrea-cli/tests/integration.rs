@@ -1039,4 +1039,13 @@ fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
         .as_str()
         .unwrap()
         .contains("Duplicate JSON object keys"));
+    let bommalformed = map_findings
+        .iter()
+        .find(|f| f["path"] == "bommalformed.js.map")
+        .unwrap();
+    assert_eq!(bommalformed["severity"], "medium");
+    assert!(bommalformed["evidence"]
+        .as_str()
+        .unwrap()
+        .contains("malformed, truncated or invalid encoding"));
 }

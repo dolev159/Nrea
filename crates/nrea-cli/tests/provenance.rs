@@ -663,6 +663,108 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
     );
     assert!(!p.out_dir.join("nrea-provenance.json").exists());
 
+    let mut slash_alias: Value = serde_json::from_str(&original).unwrap();
+    let first_path = slash_alias["files"][0]["path"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let mut slash_copy = slash_alias["files"][0].clone();
+    slash_copy["path"] = Value::String(first_path.replacen('/', "//", 1));
+    slash_alias["files"]
+        .as_array_mut()
+        .unwrap()
+        .push(slash_copy);
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&slash_alias).unwrap(),
+    )
+    .unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate file path"),
+        "{}",
+        stderr(&out)
+    );
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate file path"),
+        "{}",
+        stderr(&out)
+    );
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
+
+    let mut unsafe_path: Value = serde_json::from_str(&original).unwrap();
+    unsafe_path["files"][0]["path"] = Value::String("../escape.txt".into());
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&unsafe_path).unwrap(),
+    )
+    .unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("manifest_invalid") && stderr(&out).contains("unsafe path"),
+        "{}",
+        stderr(&out)
+    );
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("unsafe path"), "{}", stderr(&out));
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
+
+    for alias in [
+        "bin/./app.dat",
+        "bin//app.dat",
+        "bin/app.dat/",
+        "bin\\app.dat",
+    ] {
+        let mut single_alias: Value = serde_json::from_str(&original).unwrap();
+        let first = single_alias["files"][0]["path"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let replaced = alias.replace("bin/app.dat", &first);
+        single_alias["files"][0]["path"] = Value::String(replaced.clone());
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&single_alias).unwrap(),
+        )
+        .unwrap();
+        let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+        assert_eq!(out.status.code(), Some(1), "{alias}: {}", stderr(&out));
+        let verify_err = stderr(&out);
+        assert!(
+            verify_err.contains("manifest_invalid")
+                && (verify_err.contains("canonical") || verify_err.contains("unsafe path")),
+            "{alias}: {verify_err}"
+        );
+        let out = run(&[
+            "attest",
+            p.out_dir.to_str().unwrap(),
+            "--sign-key",
+            p.key.to_str().unwrap(),
+        ]);
+        assert_eq!(out.status.code(), Some(2), "{alias}: {}", stderr(&out));
+        let attest_err = stderr(&out);
+        assert!(
+            attest_err.contains("not canonical") || attest_err.contains("unsafe path"),
+            "{alias}: {attest_err}"
+        );
+        assert!(!p.out_dir.join("nrea-provenance.json").exists());
+    }
+
     let mut bad: Value = serde_json::from_str(&original).unwrap();
     bad["schema_version"] = Value::String("9.9".into());
     fs::write(&manifest_path, serde_json::to_string_pretty(&bad).unwrap()).unwrap();
@@ -772,25 +874,16 @@ fn verify_and_attest_enforce_manifest_invariants() {
     let provenance = prepared.out_dir.join("nrea-provenance.json");
     let report = prepared.tmp.path.join("verification.json");
     let original = load_json(&manifest);
-    let mut cases = Vec::new();
-    for path in [
-        "bin//app.dat",
-        "bin/./app.dat",
-        "bin/app.dat/",
-        "bin\\app.dat",
-        "../app.dat",
-    ] {
-        let mut changed = original.clone();
-        changed["files"][0]["path"] = path.into();
-        cases.push((changed, "unsafe path"));
-    }
-    for digest in ["f".repeat(63), "A".repeat(64), "z".repeat(64)] {
-        let mut changed = original.clone();
-        changed["files"][0]["sha256"] = digest.into();
-        cases.push((changed, "invalid sha256"));
-    }
+    let reason = "invalid sha256";
     let attest = ["attest", root, "--sign-key", prepared.key.to_str().unwrap()];
-    for (value, reason) in cases {
+    for digest in [
+        "f".repeat(63),
+        "A".repeat(64),
+        "z".repeat(64),
+        "0".repeat(65),
+    ] {
+        let mut value = original.clone();
+        value["files"][0]["sha256"] = digest.into();
         fs::write(&manifest, serde_json::to_vec(&value).unwrap()).unwrap();
         let out = run(&["verify", root, "--json", report.to_str().unwrap()]);
         assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));

@@ -6,6 +6,17 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 40 (development branch)
+- Manifest semantic validation now rejects unsafe and non-canonical paths (interior `./`, repeated
+  separators, trailing slash, Windows backslash aliases) consistently in `verify` (`manifest_invalid`)
+  and `attest` (pre-sign error, no provenance); single-alias integration tests added.
+- Closed remaining test-precision residuals: BOM+malformed source-map severity/evidence assertion,
+  gitleaks duplicate-key error detail assertions (parser now preserves strict JSON error detail),
+  PCK map finding severity/evidence assertions, `//` alias and unsafe-path attest integration cases.
+- Security review round 38 (`docs/security-review-round38.md`) remediation: R38-1 docs
+  classification precision (verify `manifest_invalid`, attest error message) and R38-2 canonical
+  manifest path validation; docs index round 38.
+
 ### Added — protection cycle 39 (development branch)
 - Shared manifest semantic validator now detects duplicate file paths after path normalization
   (`bin/app.dat` vs `bin//app.dat` / `./bin/app.dat`), closing the alias-duplicate residual in both
@@ -13,7 +24,7 @@ SemVer once 1.0 ships.
 - Manifest/asset byte totals use checked `u64` arithmetic; overflow is reported as
   `manifest_invalid` / `total_bytes overflow` by verify, attest and asset verification instead of
   wrapping in release or panicking in debug; integration and asset tests cover overflow.
-- Unreleased CLI: reject noncanonical manifest paths even without a duplicate, and reject digests that do not match the SHA-256 schema before attesting or accepting a manifest.
+- Unreleased CLI: reject file digests that do not match the SHA-256 schema before attesting or accepting a manifest.
 - CLI/SDK parity: JavaScript, .NET, Java and Python manifest verifiers now reject mismatched
   `file_count` / `total_bytes` as `manifest_invalid` like `nrea verify`; SDK tests/demo updated,
   `docs/sdk-verifiers.md` and READMEs refreshed, and the JS verifier test is now in the default

@@ -247,15 +247,14 @@ in-toto Statement v1 / SLSA-style provenance envelope bound to the manifest byte
 status when present; `--provenance` makes a missing or invalid provenance envelope fail the exit
 code, and `--provenance-json` writes the verification result. Without `--provenance`, a missing or
 invalid provenance envelope is reported in output but does not by itself fail `verify`. Both
-`attest` and `verify` require manifest schema_version `1.0`, algorithm `sha256`, safe relative
-paths, no duplicate `manifest.files` paths (including normalized-path aliases), and consistent
-`file_count`/`total_bytes` totals without `u64` overflow (violations fail `verify` as
-`manifest_invalid` and fail `attest` before signing). See
+`attest` and `verify` require manifest schema_version `1.0`, algorithm `sha256`, safe canonical
+relative paths (no interior `.`/empty segments, trailing slash or backslash aliases), no duplicate
+`manifest.files` paths, and consistent `file_count`/`total_bytes` totals without `u64` overflow.
+`verify` reports violations as `manifest_invalid` issues; `attest` exits `2` with an error before
+signing and writes no provenance file. In development, each entry must also have a 64-character
+lowercase hexadecimal SHA-256 digest. `attest` binds manifest bytes; it does not rehash the release
+files. Run `verify` with a trusted key for that check. See
 [`docs/provenance.md`](provenance.md) for the envelope format and trust model.
-
-### Manifest input checks (development)
-
-Use forward slashes between path components, without empty, `.` or `..` segments. The CLI rejects backslashes on every host, requires lowercase SHA-256 hex exactly as in the schema, and checks both the entry count and the sum of sizes (which must fit in `u64`). It does not case-fold paths or normalize Unicode. Regenerate invalid manifests from a trusted build rather than editing signed material. `attest` binds manifest bytes; it does not rehash the release files. Use `verify` with a trusted key for that check.
 
 ## Examples
 

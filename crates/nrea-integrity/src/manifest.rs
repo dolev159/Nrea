@@ -59,18 +59,6 @@ pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
         None => issues.push("manifest total_bytes overflow".into()),
     }
     if let Some(index) = manifest.files.iter().position(|entry| {
-        entry.path.contains('\\')
-            || entry
-                .path
-                .split('/')
-                .any(|part| part.is_empty() || part == ".")
-            || validate_rel(&entry.path).is_err()
-    }) {
-        issues.push(format!(
-            "manifest contains unsafe path or non-canonical spelling at files[{index}]"
-        ));
-    }
-    if let Some(index) = manifest.files.iter().position(|entry| {
         entry.sha256.len() != 64
             || !entry
                 .sha256
@@ -84,7 +72,16 @@ pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
     let mut seen = BTreeSet::new();
     let mut duplicates = BTreeSet::new();
     for rec in &manifest.files {
+        if let Err(e) = validate_rel(&rec.path) {
+            issues.push(format!("manifest contains unsafe path '{}': {e}", rec.path));
+        }
         let normalized = normalize_rel(std::path::Path::new(&rec.path));
+        if rec.path != normalized {
+            issues.push(format!(
+                "manifest path '{}' is not canonical (expected '{}')",
+                rec.path, normalized
+            ));
+        }
         if !seen.insert(normalized.clone()) {
             duplicates.insert(normalized);
         }

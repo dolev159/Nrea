@@ -212,7 +212,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **CI integrations** | GitHub composite action, .NET MSBuild targets, Unity Editor package/build hook, JavaScript verification helper, app-side manifest verifiers. |
 | **Supply chain** | CycloneDX file inventory; optional Gitleaks adapter and capability detection for Syft, OSV-Scanner, Trivy and Cosign (missing tools reported UNKNOWN/SKIPPED). |
 
-**Unreleased:** `verify` and `attest` reject ambiguous manifest paths, malformed SHA-256 digests and inconsistent or overflowing file totals. [Manifest requirements](docs/cli-reference.md#manifest-input-checks-development) apply before attestation; verify the files separately.
+**Unreleased:** `verify` and `attest` reject malformed file digests before accepting a [manifest](schemas/manifest.schema.json). Attestation binds the manifest bytes; verify the files separately.
 
 For signed workflows and additional CLI commands, see [the release candidate workflow](docs/release-candidate.md), [provenance documentation](docs/provenance.md), and [`nrea --help`](crates/nrea-cli/src/main.rs).
 

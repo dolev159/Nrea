@@ -311,6 +311,15 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 40 (branch feat/protection-cycle40)
+- Shared manifest semantic validation rejects unsafe and non-canonical paths (interior `./`,
+  repeated separators, trailing slash, Windows backslash) in verify (`manifest_invalid`) and
+  attest (pre-sign error); single-alias integration tests.
+- Closed test-precision residuals: BOM+malformed source-map severity/evidence, gitleaks
+  duplicate-key error detail, PCK map severity/evidence, `//` alias and unsafe-path attest tests.
+- Security review round 38 (`docs/security-review-round38.md`): no High/Medium; R38-1 docs
+  classification precision and R38-2 canonical paths fixed; docs index round 38.
+
 ### 2026-12-17 - Protection R&D cycle 39 (branch feat/protection-cycle39)
 - Shared manifest semantic validator detects normalized-path duplicate entries (`./`/`//`
   aliases) for verify and attest; integration test covers alias duplicate.

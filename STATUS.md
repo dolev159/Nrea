@@ -117,6 +117,10 @@
   SDK verifiers aligned to reject mismatched counts/totals with refreshed SDK evidence and
   `verifier-sdk-tests.ps1` precedence fix; JS verifier test in default verify-all; security review
   round 37 fixes (R37-1..R37-3; docs index round 37).
+- Post-release cycle 40 development branch: canonical/unsafe manifest path validation shared by
+  verify and attest with single-alias tests; test-precision closures (BOM malformed severity/
+  evidence, gitleaks duplicate detail, PCK map severity/evidence); security review round 38 fixes
+  (R38-1 docs precision, R38-2 canonical paths; docs index round 38).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
@@ -131,7 +135,7 @@
 
 ## Development checkpoint — manifest input
 
-The CLI rejects individual noncanonical paths and malformed digests. [Regression](docs/benchmark-results.md#manifest-validation-regression). No case folding or Unicode normalization.
+The CLI rejects malformed file digests before attestation. [Regression](docs/benchmark-results.md#manifest-validation-regression). This checks syntax, not the corresponding file bytes.
 
 ## v0.5.0 released + cycle 9 (branch feat/protection-cycle9)
 - **v0.5.0 published & verified live**: tag commit `da58ca3` (cycle 8 merge `8e6d882`), CI run
