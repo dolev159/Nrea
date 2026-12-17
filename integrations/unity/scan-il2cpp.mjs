@@ -401,6 +401,12 @@ function decodeUtf8Strict(buf, message) {
 // bounded samples, and image name indexes. It does not decode type/method/
 // field/attribute tables or native code, and is marked partial/unverified for
 // full metadata layouts.
+function indexWidthForCount(count) {
+  if (count <= 255) return 1;
+  if (count <= 65535) return 2;
+  return 4;
+}
+
 function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   const fail = (message, reason = "corrupt", extra = {}) => {
     throw new Il2CppMetadataError(message, {
@@ -547,15 +553,45 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   }
   let imageRecordSize = null;
   const imageNamesSample = [];
+  let imageTypeCountTotal = 0;
+  const declaredTypeCount = sections.type_definitions.count;
+  const declaredMethodCount = sections.methods.count;
+  const typeIndexWidth = indexWidthForCount(declaredTypeCount);
+  const methodIndexWidth = indexWidthForCount(declaredMethodCount);
+  const expectedImageRecordSize = 44 + 3 * typeIndexWidth + methodIndexWidth;
   if (imgSec.count > 0) {
     if (imgSec.size % imgSec.count !== 0) {
       fail(`images section size ${imgSec.size} is not a multiple of declared count ${imgSec.count}`);
     }
     imageRecordSize = imgSec.size / imgSec.count;
-    if (imageRecordSize < 4) fail(`images record size ${imageRecordSize} is smaller than a name index`);
+    if (imageRecordSize !== expectedImageRecordSize) {
+      fail(
+        `images record size ${imageRecordSize} does not match version-108 layout ${expectedImageRecordSize} for declared type/method index widths ${typeIndexWidth}/${methodIndexWidth}`
+      );
+    }
     for (let i = 0; i < imgSec.count; i += 1) {
-      const rec = readExact(fd, imgSec.offset + i * imageRecordSize, 4);
+      const rec = readExact(fd, imgSec.offset + i * imageRecordSize, imageRecordSize);
       const nameIndex = rec.readUInt32LE(0);
+      const assemblyIndex = rec.readInt32LE(4);
+      if (assemblyIndex < 0 || assemblyIndex >= sections.assemblies.count) {
+        fail(`image ${i} assembly index ${assemblyIndex} is outside the declared assembly table (${sections.assemblies.count})`);
+      }
+      const firstTypeIndex =
+        typeIndexWidth === 1
+          ? rec.readUInt8(8)
+          : typeIndexWidth === 2
+            ? rec.readUInt16LE(8)
+            : rec.readUInt32LE(8);
+      const typeCount = rec.readUInt32LE(8 + typeIndexWidth);
+      if (!Number.isSafeInteger(firstTypeIndex + typeCount) || firstTypeIndex + typeCount > declaredTypeCount) {
+        fail(
+          `image ${i} type range ${firstTypeIndex}+${typeCount} exceeds declared type definition count ${declaredTypeCount}`
+        );
+      }
+      imageTypeCountTotal += typeCount;
+      if (!Number.isSafeInteger(imageTypeCountTotal)) {
+        fail("image type count total exceeds safe integer range");
+      }
       if (!strings.has(nameIndex) || strings.get(nameIndex) === null) {
         fail(`image ${i} name index ${nameIndex} does not point to a valid string-table entry start`);
       }
@@ -622,7 +658,7 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
     string_literal_total_bytes: literalTotalBytes,
     string_literal_data_bytes: slDataSec.size,
     image_count: imgSec.count,
-    image_type_count_total: null,
+    image_type_count_total: imageTypeCountTotal,
     image_record_size: imageRecordSize,
     image_names_sample: imageNamesSample,
     identifier_sample: identifierSample,
@@ -1213,10 +1249,10 @@ async function scanMetadata(candidate, limits) {
         `${record.string_count} string(s) (${record.string_table_bytes} bytes), ` +
         `${record.string_literal_count} string literal(s) (${record.string_literal_total_bytes} bytes, ` +
         `${record.string_literal_data_bytes} data bytes), ${record.image_count} image(s) ` +
-        `(${record.image_type_count_total === null ? "type counts not decoded" : `${record.image_type_count_total} declared type(s)`}). ` +
+        `(${record.image_type_count_total} declared type(s)). ` +
         `Image name sample (sanitized): ${imageSample}. Identifier sample (sanitized): ${identifierSample}. ` +
         (record.partial_version
-          ? `Declared section counts (header metadata, not decoded records): ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Only the version-108 header/section table, bounded string table, string-literal offset table/data sample and image names were parsed; other tables were bounds-checked only.`
+          ? `Declared section counts (header metadata, not decoded records): ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Version-108 observation parsed the header/section table, bounded string table, string-literal offset table/data sample and image definition names/type ranges; other tables were bounds-checked only.`
           : `Only header, string, string-literal and image tables were parsed; other definition tables were bounds-checked only.`),
       "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
     )

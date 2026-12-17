@@ -5,7 +5,7 @@
     "status":  "real-build-validated-metadata-partial-v108",
     "metadata_audited":  false,
     "metadata_audit_result":  "partial-v108-header-strings-literals-image-names",
-    "generated_utc":  "2026-12-17T20:03:12Z",
+    "generated_utc":  "2026-12-17T20:11:58Z",
     "note":  "Real Unity IL2CPP Release build of fixtures/unity-demo built in a temporary copy. The produced global-metadata.dat reports metadata version 108; the adapter performed a partial bounded observation of the header/section table, string table, string-literal offset/data sample and image names only. Type, method, field, attribute and native-code layouts were not decoded, and metadata is still readable by design. No disassembly, decompilation, decryption, rewriting or runtime execution of the player was performed.",
     "feasibility":  {
                         "unityVersion":  "6000.6.11f1",
@@ -22,14 +22,14 @@
                   "schema":  "nrea.unity.il2cpp.real.buildlog.v1",
                   "evidenceName":  "unity-il2cpp-real",
                   "measurement":  "MEASURED",
-                  "generatedUtc":  "2026-12-17T20:01:52Z",
+                  "generatedUtc":  "2026-12-17T20:10:38Z",
                   "buildMethod":  "Nrea.DemoEditor.NreaDemoBuild.BuildWindows64Il2Cpp",
                   "unityVersion":  "6000.6.11f1",
                   "unityExitCode":  0,
-                  "wallClockSeconds":  79.92,
+                  "wallClockSeconds":  79.048,
                   "buildResultOk":  true,
                   "buildResultLines":  [
-                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:01:03.7543489 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
+                                           "[NreaDemo] Build result: Succeeded errors=0 warnings=0 size=237554295 time=00:01:04.0245459 output=\u003cproject\u003e\\Builds\\Windows64-Il2Cpp\\NreaUnityDemo.exe"
                                        ],
                   "compileErrorCount":  0,
                   "compileErrors":  [
@@ -91,7 +91,7 @@
                      "string_literal_total_bytes":  92201,
                      "string_literal_data_bytes":  92201,
                      "image_count":  49,
-                     "image_type_count_total":  null,
+                     "image_type_count_total":  2929,
                      "image_names_sample":  [
                                                 "mscorlib.dll",
                                                 "UnityEngine.CoreModule.dll",

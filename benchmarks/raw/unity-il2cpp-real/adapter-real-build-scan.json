@@ -4,7 +4,7 @@
     "name": "nrea-unity-il2cpp-adapter",
     "version": "0.1.0"
   },
-  "generated_utc": "2026-12-17T20:03:12Z",
+  "generated_utc": "2026-12-17T20:11:58Z",
   "experimental": true,
   "root_label": "Windows64-Il2Cpp",
   "target_kind": "release-directory",
@@ -108,7 +108,7 @@
       "string_literal_total_bytes": 92201,
       "string_literal_data_bytes": 92201,
       "image_count": 49,
-      "image_type_count_total": null,
+      "image_type_count_total": 2929,
       "image_record_size": 52,
       "image_names_sample": [
         "mscorlib.dll",
@@ -419,7 +419,7 @@
       "category": "metadata-summary",
       "path": "NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat",
       "origin": "nrea-unity-il2cpp-adapter",
-      "evidence": "Metadata version 108 (partial observation; full versions 27/29/31): 21515 string(s) (363885 bytes), 3538 string literal(s) (92201 bytes, 92201 data bytes), 49 image(s) (type counts not decoded). Image name sample (sanitized): mscorlib.dll, UnityEngine.CoreModule.dll, UnityEngine.TextCoreTextEngineModule.dll, System.dll, UnityEngine.AdaptivePerformanceModule.dll, UnityEngine.PhysicsCore2DModule.dll, UnityEngine.IMGUIModule.dll, UnityEngine.AndroidJNIModule.dll. Identifier sample (sanitized): mscorlib, mscorlib.dll, Interop, buffer, length, GetRandomBytes, Kernel32, hModule. Declared section counts (header metadata, not decoded records): 2929 type definition(s), 13454 method(s), 11444 field(s), 2130 property(ies), 26 event(s), 49 assembly(ies), 648 generic parameter(s). Only the version-108 header/section table, bounded string table, string-literal offset table/data sample and image names were parsed; other tables were bounds-checked only.",
+      "evidence": "Metadata version 108 (partial observation; full versions 27/29/31): 21515 string(s) (363885 bytes), 3538 string literal(s) (92201 bytes, 92201 data bytes), 49 image(s) (2929 declared type(s)). Image name sample (sanitized): mscorlib.dll, UnityEngine.CoreModule.dll, UnityEngine.TextCoreTextEngineModule.dll, System.dll, UnityEngine.AdaptivePerformanceModule.dll, UnityEngine.PhysicsCore2DModule.dll, UnityEngine.IMGUIModule.dll, UnityEngine.AndroidJNIModule.dll. Identifier sample (sanitized): mscorlib, mscorlib.dll, Interop, buffer, length, GetRandomBytes, Kernel32, hModule. Declared section counts (header metadata, not decoded records): 2929 type definition(s), 13454 method(s), 11444 field(s), 2130 property(ies), 26 event(s), 49 assembly(ies), 648 generic parameter(s). Version-108 observation parsed the header/section table, bounded string table, string-literal offset table/data sample and image definition names/type ranges; other tables were bounds-checked only.",
       "remediation": "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
     },
     {

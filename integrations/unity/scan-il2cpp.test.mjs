@@ -113,14 +113,21 @@ function buildV108Metadata(options = {}) {
   imageNames.forEach((name, index) => {
     const nameIndex = stringOffsets.get(name);
     if (nameIndex === undefined) throw new Error(`test image name missing from strings: ${name}`);
-    imageTable.writeUInt32LE(nameIndex, index * imageRecordSize);
+    const base = index * imageRecordSize;
+    imageTable.writeUInt32LE(nameIndex, base);
+    imageTable.writeInt32LE(index, base + 4);
+    imageTable.writeUInt16LE(index, base + 8);
+    imageTable.writeUInt32LE(1, base + 10);
   });
 
   const layout = [
     ["string_literal_table", literalTable, literalOffsets.length],
     ["string_literal_data", literalData, literals.length],
     ["string_table", stringTable, strings.length],
-    ["images", imageTable, imageNames.length]
+    ["type_definitions", Buffer.alloc(4 * 300), 300],
+    ["methods", Buffer.alloc(4 * 300), 300],
+    ["images", imageTable, imageNames.length],
+    ["assemblies", Buffer.alloc(4 * imageNames.length), imageNames.length]
   ];
   let offset = V108_HEADER_SIZE;
   const sections = new Map();
@@ -427,7 +434,7 @@ test("version 108 partial observation parses header, strings, literals and image
   assert.equal(meta.string_literal_total_bytes, 77);
   assert.equal(meta.image_count, 2);
   assert.equal(meta.image_record_size, 52);
-  assert.equal(meta.image_type_count_total, null);
+  assert.equal(meta.image_type_count_total, 2);
   assert.deepEqual(meta.image_names_sample, ["mscorlib.dll", "Assembly-CSharp.dll"]);
   assert.ok(meta.identifier_sample.includes("DemoPricingEngine"));
   assert.ok(meta.string_literal_sample.includes("[redacted-path]"));
@@ -435,8 +442,8 @@ test("version 108 partial observation parses header, strings, literals and image
   assert.equal(Object.keys(meta.sections).length, 41);
   assert.deepEqual(meta.sections.string_table.count, 6);
   assert.equal(meta.declared_section_counts.string_table, 6);
-  assert.equal(meta.type_definition_count, 0);
-  assert.equal(meta.method_count, 0);
+  assert.equal(meta.type_definition_count, 300);
+  assert.equal(meta.method_count, 300);
   assert.equal(meta.image_count, 2);
   assert.equal(meta.error, null);
   assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
