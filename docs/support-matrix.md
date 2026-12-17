@@ -15,7 +15,7 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | Asset inventory & sensitivity classification | Supported | Scanner test checks `NREA-ASSET-001`; `assets` array in scan reports |
 | Sensitive asset private archiving | Supported | `protect_verify_roundtrip...` (private-design.dat archived outside output); generic fixture raw |
 | Secure architecture advisory | Experimental | Keyword-based policy heuristic (`NREA-ARCH-001`); not semantic analysis |
-| JSON/SARIF/HTML reports + escaping | Supported | `scan_detects_exposures_and_report_contract`, `html_output_escapes_dynamic_content`, nrea-report tests; `scripts/validate-schemas.py` (checked=126 failed=0 at cycle 50, including harden reports) |
+| JSON/SARIF/HTML reports + escaping | Supported | `scan_detects_exposures_and_report_contract`, `html_output_escapes_dynamic_content`, nrea-report tests; `scripts/validate-schemas.py` (checked=165 failed=0 at cycle 52, including harden/protect reports) |
 | Policy ignore globs with suppression notes | Supported | `policy_ignore_globs_suppresses_findings_with_note`; Unity policy suppresses vendored Mono false positives |
 | Bounded traversal, symlink/junction safety | Supported | `bounded_walk_truncates_and_symlinks_are_not_followed`, `security_extra` nested junction test; `fsutil::walk` refuses roots |
 | Process timeout / bounded external run | Supported | `nrea-scan::tools::tests::timeout_kills_long_process`, `short_process_succeeds` |

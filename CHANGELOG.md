@@ -6,6 +6,14 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 52 (development branch)
+- Added `schemas/protect.schema.json` and wired committed `protect*.json` reports (including
+  dry-run and historical snapshots) into `scripts/validate-schemas.py` (39 additional reports;
+  `checked=165 failed=0`); path self-check for protect schema; docs updated.
+- Security review round 49 (`docs/security-review-round49.md`) remediation: R49-1 independent
+  harden path-field self-checks; R49-2 exact assertion attribution in `benchmarks/raw/README.md` +
+  protect stdout/HTML caveat assertions; docs index round 49.
+
 ### Added — protection cycle 51 (development branch)
 - `validate-schemas.py` now runs the canonical-path self-check against `harden.schema.json`
   as well (targets/changes paths); expected `checked=126 failed=0`.

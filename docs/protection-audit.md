@@ -220,7 +220,7 @@ How it differs from `protect`:
   boundary rejection, mock-tool rewriting, manifest/verify, and signing; real-tool working-tree
   evidence exists under `benchmarks/raw/js-protect-demo/` and
   `benchmarks/raw/dotnet-demo-obfuscated/` (uncommitted at audit time, generated 2026-12-16).
-- Outputs: `nrea-harden.json` report validated by `schemas/harden.schema.json` (adapter, version, tool command, dry-run flag, targets, per-file
+- Outputs: `nrea-harden.json` report validated by `schemas/harden.schema.json`; `nrea protect --json` reports validate by `schemas/protect.schema.json` (adapter, version, tool command, dry-run flag, targets, per-file
   before/after SHA-256 and sizes, artifact byte totals, before/after scan summaries, manifest/signing
   flags, mapping archive label, rollback note, notes) plus `nrea-manifest.json` and optional
   `nrea-manifest.sig.json`. `nrea-harden.json` is root `nrea-*` metadata, so it is excluded from the

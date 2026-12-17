@@ -31,6 +31,7 @@ def main():
     config_schema = load(SCHEMAS / "config.schema.json")
     assets_schema = load(SCHEMAS / "assets.schema.json")
     harden_schema = load(SCHEMAS / "harden.schema.json")
+    protect_schema = load(SCHEMAS / "protect.schema.json")
 
     targets = []
     if len(sys.argv) > 1:
@@ -50,8 +51,10 @@ def main():
             continue
         name = path.name
         schema = None
-        if name.startswith("scan-") or name == "protect-dryrun.json":
-            schema = report_schema if name.startswith("scan-") else None
+        if name.startswith("scan-"):
+            schema = report_schema
+        elif name.startswith("protect") and name.endswith(".json"):
+            schema = protect_schema
         elif name == "ai-benchmark.json":
             schema = ai_schema
         elif name == "nrea-manifest.json":
@@ -146,9 +149,43 @@ def main():
         "total": 0,
     }
     failed += path_schema_check(
-        "harden.schema.json",
-        harden_schema,
+        "protect.schema.json",
+        protect_schema,
         lambda p: {
+            "schema_version": "1.0",
+            "tool": {"name": "nrea", "version": "0.8.0"},
+            "generated_utc": "2026-01-01T00:00:00Z",
+            "source_label": "release",
+            "output_label": "protected",
+            "profile": "standard",
+            "dry_run": True,
+            "actions": [
+                {
+                    "id": "remove:src/main.c",
+                    "kind": "remove",
+                    "path": p,
+                    "status": "planned",
+                    "purpose": "test",
+                    "reversible": True,
+                    "destination": None,
+                    "detail": "test",
+                }
+            ],
+            "files_copied": 0,
+            "files_removed": 0,
+            "files_archived": 0,
+            "bytes_copied": 0,
+            "before_findings": severity_counts,
+            "after_findings": severity_counts,
+            "manifest_written": False,
+            "manifest_signed": False,
+            "private_archive_dir": None,
+            "rollback": "test",
+            "notes": [],
+        },
+    )
+    def harden_report(target="app.js", change="app.js", mapping=None):
+        return {
             "schema_version": "1.0",
             "tool": {"name": "nrea", "version": "0.8.0"},
             "generated_utc": "2026-01-01T00:00:00Z",
@@ -158,10 +195,10 @@ def main():
             "adapter_version": "5.51.4",
             "tool_command": "node nrea-js-terser.mjs",
             "dry_run": True,
-            "targets": [p],
+            "targets": [target],
             "changes": [
                 {
-                    "path": p,
+                    "path": change,
                     "status": "rewritten",
                     "before_sha256": "0" * 64,
                     "after_sha256": "1" * 64,
@@ -177,10 +214,29 @@ def main():
             "after_findings": severity_counts,
             "manifest_written": False,
             "manifest_signed": False,
-            "mapping_archive": None,
+            "mapping_archive": mapping,
             "rollback": "test",
             "notes": [],
-        },
+        }
+
+    harden_validator = jsonschema.Draft202012Validator(harden_schema)
+    if not harden_validator.is_valid(harden_report()):
+        print("FAIL schema path self-check harden.schema.json null mapping_archive rejected")
+        failed += 1
+    failed += path_schema_check(
+        "harden.schema.json targets",
+        harden_schema,
+        lambda p: harden_report(target=p),
+    )
+    failed += path_schema_check(
+        "harden.schema.json changes",
+        harden_schema,
+        lambda p: harden_report(change=p),
+    )
+    failed += path_schema_check(
+        "harden.schema.json mapping_archive",
+        harden_schema,
+        lambda p: harden_report(mapping=p),
     )
     print(f"schema validation: checked={checked} failed={failed}")
     return 1 if failed else 0
