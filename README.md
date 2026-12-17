@@ -192,6 +192,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | Capability | What you get |
 |:--|:--|
 | **Release exposure scanner** | Source, source maps, debug symbols, dev configs, internal files, metadata, secrets patterns and sensitive asset inventory. Optional Gitleaks adapter. |
+| **WebAssembly metadata (development, experimental)** | `nrea scan` checks `.wasm` custom section names for diagnostic names, debug data and map references [without executing modules](docs/wasm-protection.md#built-in-metadata-check). |
 | **Java / JAR auditing** | Bounded JAR/WAR inspection: shipped `.java` sources inside archives, class debug attributes (`SourceFile`/`LineNumberTable`), dev configs and docs. No JAR rewriting; recommends `-g:none` / R8. |
 | **Electron / ASAR auditing (experimental)** | Optional adapter for real ASAR archives (source maps, shipped source, dev configs, docs, marker/secret patterns) plus bounded Electron fuse-state auditing (runAsNode/nodeOptions/nodeCliInspect/cookieEncryption/ASAR integrity/onlyLoadAppFromAsar defaults and insecure states). |
 | **Unreal Engine auditing (experimental)** | Directory + bounded `.pak` auditing (layouts 8A/8B/9/10/11) plus IoStore `.utoc`/`.ucas` metadata auditing (container/chunk/compression/encryption state); fail-closed corrupt/encrypted/frozen/unknown containers; no decryption or rewriting. |

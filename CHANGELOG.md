@@ -126,6 +126,9 @@ SemVer once 1.0 ships.
 - Support matrix/roadmap/release-candidate macOS status updated; stale SDK/provenance test counts
   corrected.
 
+### Added — WebAssembly metadata checks (unreleased)
+- Inspect core module headers and custom section names during `nrea scan`. Report debug metadata and map references without opening sidecars. Incomplete framing is not a clean result.
+
 ### Added — protection cycle 40 (development branch)
 - Manifest semantic validation now rejects unsafe and non-canonical paths (interior `./`, repeated
   separators, trailing slash, Windows backslash aliases) consistently in `verify` (`manifest_invalid`)

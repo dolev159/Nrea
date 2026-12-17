@@ -285,6 +285,10 @@ The CLI rejects malformed file digests before attestation. [Regression](docs/ben
   evidence scrubbing, benchmark sanitizer; fmt/clippy/tests/schemas/Node/Python tests green.
 - Next: README branding upgrade PR on dedicated branch; continue R&D.
 
+## Development checkpoint — WebAssembly
+
+[AssemblyScript replay](docs/wasm-protection.md#built-in-metadata-check) distinguishes diagnostic custom sections from the release build. Metadata only: no body validation, rewriting or inference about logic recovery.
+
 ## Latest cycle (branch feat/executable-protection, unmerged/unpushed)
 - .NET deployment hardening verified: single-file FDD 4 files/178KB; trimmed self-contained 12.8MB;
   Native AOT 1.04MB, 35ms median, 5.4MB peak RAM (baseline 190KB, 65ms, 16.4MB); all self-test 24/24.
