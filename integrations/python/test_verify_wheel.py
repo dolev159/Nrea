@@ -42,12 +42,21 @@ class WheelTests(unittest.TestCase):
     def write(self, extra=None, raw=None, method=zipfile.ZIP_DEFLATED):
         text = io.StringIO(newline="")
         csv.writer(text).writerows(self.rows)
+        replace = None
+        if isinstance(extra, str) and "\\" in extra:
+            # zipfile.writestr normalizes backslashes on Windows; patch the raw
+            # archive name so the verifier sees the same bytes on every host.
+            replace = (extra.replace("\\", "/").encode(), extra.encode())
+            extra = replace[0].decode()
         with zipfile.ZipFile(self.path, "w", compression=method) as archive:
             for name, data in self.members.items():
                 archive.writestr(name, data)
             archive.writestr(RECORD, text.getvalue() if raw is None else raw)
             if extra is not None:
                 archive.writestr(extra, b"x")
+        if replace is not None:
+            data = self.path.read_bytes()
+            self.path.write_bytes(data.replace(*replace))
 
     def rejected(self, reason):
         result = verifier.verify_wheel(self.path)

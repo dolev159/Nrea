@@ -146,6 +146,20 @@ the SARIF upload step (`if: always() && inputs.sarif == 'true'`) still runs when
 policy gate fails with exit `1`. If the scan exits `2` before writing
 the file, the upload step will fail on the missing SARIF file.
 
+### SARIF artifact locations (development)
+
+`scan --sarif`, `protect --sarif` and `report --format sarif` emit release-relative URI paths,
+not paths relative to the checkout. For example, `src/a #1%.c` becomes `src/a%20%231%25.c`.
+Input is a filename, never a pre-encoded URI. Backslashes are treated as separators. Empty
+segments, absolute paths, colons, controls and segments ending in a dot or space cause the
+location to be omitted. The result still carries `properties.findingId` and is marked
+`properties.locationOmitted: true`; the original scan JSON retains the path. This does not
+map archive entries to checkout files. Check viewer behavior before relying on clickable links.
+
+Regression checks: `cargo test -p nrea-report sarif` and
+`cargo test -p nrea-cli --test security_extra sarif_conversion`. The historical generic release
+SARIF remains unchanged; regenerate reports from scan JSON to get single-copy evidence messages.
+
 ### Permissions and least privilege
 
 - Default JSON-only usage needs only `contents: read`.

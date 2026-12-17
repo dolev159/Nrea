@@ -2,6 +2,8 @@ use nrea_core::model::{ScanReport, Severity};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+mod uri;
+
 pub fn to_sarif(report: &ScanReport) -> Value {
     let mut rules: BTreeMap<String, Value> = BTreeMap::new();
     for f in &report.findings {
@@ -27,22 +29,25 @@ pub fn to_sarif(report: &ScanReport) -> Value {
                 Severity::Medium => "warning",
                 Severity::Low | Severity::Info => "note",
             };
-            json!({
+            let mut result = json!({
                 "ruleId": f.rule_id,
                 "level": level,
-                "message": { "text": format!("{} — {} | Evidence: {} | Remediation: {}", f.title, f.evidence, f.evidence, f.remediation) },
-                "locations": [{
-                    "physicalLocation": {
-                        "artifactLocation": { "uri": f.path.replace('\\', "/") }
-                    }
-                }],
+                "message": { "text": format!("{} | Evidence: {} | Remediation: {}", f.title, f.evidence, f.remediation) },
                 "properties": {
                     "severity": f.severity.as_str(),
                     "category": f.category,
                     "origin": f.origin,
                     "findingId": f.id
                 }
-            })
+            });
+            if let Some(uri) = uri::artifact_uri(&f.path) {
+                result["locations"] = json!([{
+                    "physicalLocation": { "artifactLocation": { "uri": uri } }
+                }]);
+            } else {
+                result["properties"]["locationOmitted"] = json!(true);
+            }
+            result
         })
         .collect();
     json!({

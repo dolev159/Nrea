@@ -23,7 +23,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { resolveAsarModule } from "../../integrations/electron/scan-asar.mjs";
 import {
   FUSE_FIXTURE_SENTINEL,
   FUSE_FIXTURE_SPECS,
@@ -33,16 +34,7 @@ import {
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..", "..");
 const ASAR_PATH = path.join(HERE, "resources", "app.asar");
-const ASAR_MODULE = path.join(
-  REPO_ROOT,
-  "tools",
-  "electron-asar",
-  "node_modules",
-  "@electron",
-  "asar",
-  "lib",
-  "asar.js"
-);
+const { mod: asar } = await resolveAsarModule();
 
 const EXPECTED_ENTRIES = [
   "app.js.map",
@@ -55,13 +47,6 @@ const EXPECTED_ENTRIES = [
   "src/legacy/LicenseValidator.java",
   "src/pricing.js"
 ];
-
-if (!existsSync(ASAR_MODULE)) {
-  throw new Error(
-    "@electron/asar is not installed; run: npm ci --prefix tools/electron-asar"
-  );
-}
-const asar = await import(pathToFileURL(ASAR_MODULE).href);
 
 function normalizeEntry(entry) {
   return String(entry).replace(/\\/g, "/").replace(/^\/+/, "");
@@ -244,4 +229,36 @@ test("synthetic fuse binaries embed the official sentinel and expected fuse wire
   assert.equal(check.status, 0, check.stderr);
   assert.match(check.stdout, /ok resources\/electron\.exe/);
   assert.match(check.stdout, /ok resources\/electron-hardened\.exe/);
+});
+
+test("fixture CLI resolves the same trusted package directory and module file as the adapter", async (context) => {
+  const root = mkdtempSync(path.join(tmpdir(), "nrea-asar-override-"));
+  context.after(() => rmSync(root, { recursive: true, force: true }));
+  const packageDir = path.join(root, "external package");
+  const entry = path.join(packageDir, "lib", "asar.js");
+  mkdirSync(path.dirname(entry), { recursive: true });
+  writeFileSync(path.join(packageDir, "package.json"), JSON.stringify({
+    name: "@electron/asar", version: "0.0.0-test", license: "test-only", type: "module"
+  }));
+  writeFileSync(entry, "export const fixture = true;\n");
+  const cli = path.join(REPO_ROOT, "tools", "electron-asar", "asar-cli.mjs");
+  const version = (override) => spawnSync(process.execPath, [cli, "version"], {
+    env: { ...process.env, NREA_ASAR_MODULE: override }, encoding: "utf8", timeout: 10000
+  });
+  for (const override of [packageDir, entry]) {
+    const resolved = await resolveAsarModule(override);
+    assert.equal(resolved.mod.fixture, true);
+    assert.equal(resolved.resolution, "override");
+    const result = version(override);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), "@electron/asar 0.0.0-test (test-only)");
+  }
+  const missing = version(path.join(root, "missing"));
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /NREA_ASAR_MODULE/);
+  const standalone = path.join(root, "standalone.mjs");
+  writeFileSync(standalone, "export const fixture = true;\n");
+  const unversioned = version(standalone);
+  assert.equal(unversioned.status, 0, unversioned.stderr);
+  assert.equal(unversioned.stdout.trim(), "@electron/asar unknown (unknown)");
 });

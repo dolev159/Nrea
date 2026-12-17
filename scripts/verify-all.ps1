@@ -361,14 +361,17 @@ try {
     # ------------------------------------------------------------------
     Add-Section 'Python test suites'
     $pythonSteps = @(
+        @{ Name = 'python test: integrations/electron/test_verify_asar.py'; Script = 'integrations/electron/test_verify_asar.py'; Args = @('integrations/electron/test_verify_asar.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_run_ai_benchmark.py'; Script = 'scripts/test_run_ai_benchmark.py'; Args = @('scripts/test_run_ai_benchmark.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_summarize_ai_runs.py'; Script = 'scripts/test_summarize_ai_runs.py'; Args = @('scripts/test_summarize_ai_runs.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_offline_eval.py'; Script = 'scripts/test_offline_eval.py'; Args = @('scripts/test_offline_eval.py'); Optional = $true },
+        @{ Name = 'python test: integrations/react-native/test_check_hermes.py'; Script = 'integrations/react-native/test_check_hermes.py'; Args = @('integrations/react-native/test_check_hermes.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_check_docs_links.py'; Script = 'scripts/test_check_docs_links.py'; Args = @('scripts/test_check_docs_links.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_dotnet_reconstruct_prep.py'; Script = 'scripts/test_dotnet_reconstruct_prep.py'; Args = @('scripts/test_dotnet_reconstruct_prep.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_java_reconstruct_prep.py'; Script = 'scripts/test_java_reconstruct_prep.py'; Args = @('scripts/test_java_reconstruct_prep.py'); Optional = $true },
         @{ Name = 'python test: integrations/python/test_verify_wheel.py'; Script = 'integrations/python/test_verify_wheel.py'; Args = @('integrations/python/test_verify_wheel.py'); Optional = $false },
         @{ Name = 'python test: benchmarks/human/test_human_harness.py'; Script = 'benchmarks/human/test_human_harness.py'; Args = @('benchmarks/human/test_human_harness.py'); Optional = $false },
+        @{ Name = 'python test: integrations/npm/test_check_pack.py'; Script = 'integrations/npm/test_check_pack.py'; Args = @('integrations/npm/test_check_pack.py'); Optional = $false },
         @{ Name = 'python test: scripts/human-benchmark.py --self-test'; Script = 'scripts/human-benchmark.py'; Args = @('scripts/human-benchmark.py', '--self-test'); Optional = $false }
     )
     foreach ($pt in $pythonSteps) {
