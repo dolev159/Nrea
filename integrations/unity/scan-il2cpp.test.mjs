@@ -732,6 +732,11 @@ test("version 108 partial observation parses header, strings, literals, images a
   assert.equal(meta.method_spec_index_widths.invoker, 2);
   assert.equal(meta.method_spec_index_widths.generic_method_pointer, 2);
   assert.equal(meta.method_spec_index_widths.adjustor_thunk, 2);
+  assert.equal(meta.attribute_data_bytes, 4);
+  assert.match(meta.attribute_data_sha256, /^[0-9a-f]{64}$/);
+  assert.equal(meta.default_value_data_bytes, 1);
+  assert.match(meta.default_value_data_sha256, /^[0-9a-f]{64}$/);
+  assert.equal(meta.windows_runtime_tables_empty, true);
   assert.equal(meta.error, null);
   assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
   assert.equal(report.summary.high, 0);
@@ -845,7 +850,11 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
     ["marshaled-field-index", (b) => {
       const off = v108SectionOffset(b, "field_marshaled_sizes");
       b.writeUInt16LE(999, off);
-    }, /field marshaled size 0 field index 999/]
+    }, /field marshaled size 0 field index 999/],
+    ["windows-runtime-nonempty", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("windows_runtime_type_names");
+      b.writeInt32LE(1, 8 + idx * 12 + 8);
+    }, /windows-runtime metadata tables are non-empty/]
   ];
   for (const [name, mutate, pattern] of cases) {
     const dir = makeTemp(t);

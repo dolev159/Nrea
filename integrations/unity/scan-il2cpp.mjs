@@ -783,6 +783,10 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   let marshaledLayout = null;
   let inlineArrayLayout = null;
   let attributeRangeLayout = null;
+  let rawAttributeDataBytes = 0;
+  let rawAttributeDataSha256 = null;
+  let rawDefaultValueDataBytes = 0;
+  let rawDefaultValueDataSha256 = null;
   const typeNamesSample = [];
   const methodNamesSample = [];
   const fieldNamesSample = [];
@@ -1285,7 +1289,7 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
     const rgctxRangeSec = sections.rgctx_ranges;
     const rgctxValueSec = sections.rgctx_values;
 
-    // Validate raw default-value data bytes are readable within bounds.
+    // Validate raw default-value data bytes are readable within bounds and hash them.
     const defaultDataSec = sections.field_and_parameter_default_value_data;
     if (defaultDataSec.size > limits.maxDefinitionSectionBytes) {
       fail(`field_and_parameter_default_value_data size ${defaultDataSec.size} exceeds maxDefinitionSectionBytes ${limits.maxDefinitionSectionBytes}`, "bounds-exceeded");
@@ -1293,7 +1297,10 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
     if (defaultDataSec.count > limits.maxDefinitionRecords) {
       fail(`field_and_parameter_default_value_data count ${defaultDataSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
     }
-    if (defaultDataSec.size > 0) readExact(fd, defaultDataSec.offset, defaultDataSec.size);
+    const defaultDataBuf = defaultDataSec.size > 0 ? readExact(fd, defaultDataSec.offset, defaultDataSec.size) : Buffer.alloc(0);
+    const defaultDataSha256 = createHash("sha256").update(defaultDataBuf).digest("hex");
+    rawDefaultValueDataBytes = defaultDataSec.size;
+    rawDefaultValueDataSha256 = defaultDataSha256;
 
     marshaledLayout = layoutFields([
       ["field", widths.field], ["type", widths.type], ["size", 4]
@@ -1349,7 +1356,10 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
     if (attributeDataSec.count > limits.maxDefinitionRecords) {
       fail(`attribute_data count ${attributeDataSec.count} exceeds maxDefinitionRecords ${limits.maxDefinitionRecords}`, "bounds-exceeded");
     }
-    if (attributeDataSec.size > 0) readExact(fd, attributeDataSec.offset, attributeDataSec.size);
+    const attributeDataBuf = attributeDataSec.size > 0 ? readExact(fd, attributeDataSec.offset, attributeDataSec.size) : Buffer.alloc(0);
+    const attributeDataSha256 = createHash("sha256").update(attributeDataBuf).digest("hex");
+    rawAttributeDataBytes = attributeDataSec.size;
+    rawAttributeDataSha256 = attributeDataSha256;
 
     attributeRangeLayout = layoutFields([["token", 4], ["startOffset", 4]]);
     checkDefinitionSection("attribute_data_ranges", attributeRangeSec, attributeRangeLayout);
@@ -1600,6 +1610,12 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
         rgctxValueRecordsParsed += 1;
       }
     }
+    const windowsTypeNameSec = sections.windows_runtime_type_names;
+    const windowsStringSec = sections.windows_runtime_strings;
+    if (windowsTypeNameSec.size !== 0 || windowsTypeNameSec.count !== 0 ||
+        windowsStringSec.size !== 0 || windowsStringSec.count !== 0) {
+      fail("version-108 windows-runtime metadata tables are non-empty but not decoded by this adapter (fail-closed)");
+    }
   }
 
   const identifierSample = [];
@@ -1740,6 +1756,11 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
       generic_method_pointer: genericMethodPointerWidth,
       adjustor_thunk: adjustorThunkWidth
     } : null,
+    attribute_data_bytes: anyDefinition ? rawAttributeDataBytes : null,
+    attribute_data_sha256: anyDefinition ? rawAttributeDataSha256 : null,
+    default_value_data_bytes: anyDefinition ? rawDefaultValueDataBytes : null,
+    default_value_data_sha256: anyDefinition ? rawDefaultValueDataSha256 : null,
+    windows_runtime_tables_empty: anyDefinition ? true : null,
     sections: sectionSummary,
     declared_section_counts: declaredSectionCounts,
     type_definition_count: declaredSectionCounts.type_definitions,
@@ -2227,6 +2248,11 @@ function emptyMetadataRecord(label) {
     rgctx_range_records_parsed: null,
     rgctx_value_records_parsed: null,
     method_spec_index_widths: null,
+    attribute_data_bytes: null,
+    attribute_data_sha256: null,
+    default_value_data_bytes: null,
+    default_value_data_sha256: null,
+    windows_runtime_tables_empty: null,
     sections: null,
     declared_section_counts: null,
     type_definition_count: null,
@@ -2343,11 +2369,11 @@ async function scanMetadata(candidate, limits) {
     record.string_literal_sample.length > 0 ? record.string_literal_sample.join(" | ") : "(none)";
 
   const partialNote = record.partial_version
-    ? ` Version 108 is observed partially: ${V108_SECTION_NAMES.length} header sections, bounded string table, string-literal offset/data sample, image definitions and bounded definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx records were checked; windows-runtime tables, raw attribute-data payload interpretation and native code were not decoded.`
+    ? ` Version 108 is observed partially: ${V108_SECTION_NAMES.length} header sections, bounded string table, string-literal offset/data sample, image definitions and bounded definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx records were checked; windows-runtime tables (non-empty tables fail closed), raw attribute-data/default-value payload interpretation and native code were not decoded.`
     : "";
   if (record.partial_version) {
     notes.push(
-      `metadata ${candidate.label}: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded structural metadata records; windows-runtime tables, raw attribute-data payload interpretation and native code not decoded; complete=false)`
+      `metadata ${candidate.label}: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded structural metadata records; raw attribute/default-value bytes read and hashed, windows-runtime tables must be empty or fail closed; payload interpretation and native code not decoded; complete=false)`
     );
   }
 
@@ -2382,7 +2408,7 @@ async function scanMetadata(candidate, limits) {
         `(${record.image_type_count_total} declared type(s)). ` +
         `Image name sample (sanitized): ${imageSample}. Identifier sample (sanitized): ${identifierSample}. ` +
         (record.partial_version
-          ? `Version-108 bounded records parsed: ${record.type_definition_records_parsed} type definition(s) (record size ${record.type_definition_record_size}), ${record.method_records_parsed} method(s) (record size ${record.method_record_size}), ${record.field_records_parsed} field(s) (record size ${record.field_record_size}), ${record.parameter_records_parsed} parameter(s), ${record.event_records_parsed} event(s), ${record.property_records_parsed} property(ies), ${record.generic_container_records_parsed} generic container(s), ${record.generic_parameter_records_parsed} generic parameter(s), ${record.nested_type_records_parsed} nested type(s), ${record.interface_records_parsed} interface(s), ${record.interface_offset_records_parsed} interface offset(s), ${record.vtable_method_records_parsed} vtable method(s), ${record.assembly_records_parsed} assembly(ies), ${record.referenced_assembly_records_parsed} referenced assembly(ies), ${record.field_default_value_records_parsed} field default(s), ${record.parameter_default_value_records_parsed} parameter default(s), ${record.field_ref_records_parsed} field ref(s), ${record.static_constructor_type_indices_parsed} static-constructor type index(es), ${record.invoker_indices_parsed} invoker index(es), ${record.field_marshaled_size_records_parsed} field marshaled size(s), ${record.generic_parameter_constraint_records_parsed} generic parameter constraint(s), ${record.type_inline_array_records_parsed} type inline array(s), ${record.attribute_data_range_records_parsed} attribute data range(s), ${record.unresolved_virtual_call_type_records_parsed} unresolved virtual-call type(s), ${record.unresolved_virtual_call_range_records_parsed} unresolved virtual-call range(s), ${record.exported_type_records_parsed} exported type(s), ${record.method_specs_on_generic_type_records_parsed} method spec(s) on generic type, ${record.generic_method_specs_on_type_records_parsed} generic method spec(s) on type, ${record.method_spec_records_parsed} method spec(s), ${record.generic_method_function_records_parsed} generic method function(s), ${record.generic_method_function_with_adjustor_records_parsed} generic method function(s) with adjustor, ${record.rgctx_range_records_parsed} rgctx range(s), ${record.rgctx_value_records_parsed} rgctx value(s); type name sample (sanitized): ${record.type_names_sample.length > 0 ? record.type_names_sample.join(", ") : "(none)"}; method name sample (sanitized): ${record.method_names_sample.length > 0 ? record.method_names_sample.join(", ") : "(none)"}; field name sample (sanitized): ${record.field_names_sample.length > 0 ? record.field_names_sample.join(", ") : "(none)"}; assembly name sample (sanitized): ${record.assembly_names_sample.length > 0 ? record.assembly_names_sample.join(", ") : "(none)"}. Header-declared counts: ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Windows-runtime tables, raw attribute-data payload interpretation and native code were not decoded; other remaining tables were bounds-checked only.`
+          ? `Version-108 bounded records parsed: ${record.type_definition_records_parsed} type definition(s) (record size ${record.type_definition_record_size}), ${record.method_records_parsed} method(s) (record size ${record.method_record_size}), ${record.field_records_parsed} field(s) (record size ${record.field_record_size}), ${record.parameter_records_parsed} parameter(s), ${record.event_records_parsed} event(s), ${record.property_records_parsed} property(ies), ${record.generic_container_records_parsed} generic container(s), ${record.generic_parameter_records_parsed} generic parameter(s), ${record.nested_type_records_parsed} nested type(s), ${record.interface_records_parsed} interface(s), ${record.interface_offset_records_parsed} interface offset(s), ${record.vtable_method_records_parsed} vtable method(s), ${record.assembly_records_parsed} assembly(ies), ${record.referenced_assembly_records_parsed} referenced assembly(ies), ${record.field_default_value_records_parsed} field default(s), ${record.parameter_default_value_records_parsed} parameter default(s), ${record.field_ref_records_parsed} field ref(s), ${record.static_constructor_type_indices_parsed} static-constructor type index(es), ${record.invoker_indices_parsed} invoker index(es), ${record.field_marshaled_size_records_parsed} field marshaled size(s), ${record.generic_parameter_constraint_records_parsed} generic parameter constraint(s), ${record.type_inline_array_records_parsed} type inline array(s), ${record.attribute_data_range_records_parsed} attribute data range(s), ${record.unresolved_virtual_call_type_records_parsed} unresolved virtual-call type(s), ${record.unresolved_virtual_call_range_records_parsed} unresolved virtual-call range(s), ${record.exported_type_records_parsed} exported type(s), ${record.method_specs_on_generic_type_records_parsed} method spec(s) on generic type, ${record.generic_method_specs_on_type_records_parsed} generic method spec(s) on type, ${record.method_spec_records_parsed} method spec(s), ${record.generic_method_function_records_parsed} generic method function(s), ${record.generic_method_function_with_adjustor_records_parsed} generic method function(s) with adjustor, ${record.rgctx_range_records_parsed} rgctx range(s), ${record.rgctx_value_records_parsed} rgctx value(s); type name sample (sanitized): ${record.type_names_sample.length > 0 ? record.type_names_sample.join(", ") : "(none)"}; method name sample (sanitized): ${record.method_names_sample.length > 0 ? record.method_names_sample.join(", ") : "(none)"}; field name sample (sanitized): ${record.field_names_sample.length > 0 ? record.field_names_sample.join(", ") : "(none)"}; assembly name sample (sanitized): ${record.assembly_names_sample.length > 0 ? record.assembly_names_sample.join(", ") : "(none)"}. Header-declared counts: ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Windows-runtime tables (non-empty tables fail closed), raw attribute-data/default-value payload interpretation and native code were not decoded; other remaining tables were bounds-checked only.`
           : `Only header, string, string-literal and image tables were parsed; other definition tables were bounds-checked only.`),
       "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
     )

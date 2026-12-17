@@ -234,9 +234,15 @@ def collect_evidence() -> dict:
         "method_specs": meta["method_spec_records_parsed"],
         "rgctx_values": meta["rgctx_value_records_parsed"],
         "attribute_ranges": meta["attribute_data_range_records_parsed"],
+        "attribute_data_sha256": meta["attribute_data_sha256"],
+        "default_value_data_sha256": meta["default_value_data_sha256"],
+        "windows_runtime_tables_empty": meta["windows_runtime_tables_empty"],
     }
     if unity["version"] != 108 or not unity["partial"] or unity["complete"]:
         fail("Unity IL2CPP metadata is not the documented partial v108 observation")
+    if (len(unity["attribute_data_sha256"]), len(unity["default_value_data_sha256"]),
+            unity["windows_runtime_tables_empty"]) != (64, 64, True):
+        fail("unexpected Unity IL2CPP raw-data/windows-runtime checks")
     if (
         unity["header_size"],
         unity["sections"],
