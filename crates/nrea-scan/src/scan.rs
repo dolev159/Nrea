@@ -318,7 +318,20 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     if path_has_extension(rel, &policy.scan.source_map_extensions) {
         let mut source_map_finding: Option<Finding> = None;
         if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
-            if let Ok(v) = parse_unique_json(&text) {
+            let (value_opt, duplicate_keys, parse_failed) = match parse_unique_json(&text) {
+                Ok(v) => (Some(v), false, false),
+                Err(e) => {
+                    let duplicate = e.contains("duplicate JSON object key");
+                    let lenient = if duplicate {
+                        serde_json::from_str::<serde_json::Value>(&text).ok()
+                    } else {
+                        None
+                    };
+                    (lenient, duplicate, true)
+                }
+            };
+            let mut found = false;
+            if let Some(v) = value_opt {
                 let is_source_map = v.is_object()
                     && (v.get("sources").is_some()
                         || v.get("mappings").is_some()
@@ -335,7 +348,7 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
                         .map(|a| a.iter().filter(|x| x.is_string()).count())
                         .unwrap_or(0);
                     let has_content = has_sources && content_len > 0;
-                    let evidence = if has_content {
+                    let mut evidence = if has_content {
                         format!(
                             "Source map references original sources; sourcesContent entries: {content_len}."
                         )
@@ -345,6 +358,9 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
                     } else {
                         format!("Source map file present ({}-byte JSON).", file.size)
                     };
+                    if duplicate_keys {
+                        evidence.push_str(" Duplicate JSON object keys were present; strict parsing failed and the map is still treated as a shipped source map (fail-closed).");
+                    }
                     source_map_finding = Some(Finding {
                         id: format!("NREA-MAP-001:{rel}"),
                         rule_id: "NREA-MAP-001".into(),
@@ -358,6 +374,28 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
                         } else {
                             Severity::Medium
                         },
+                        category: "source-map-exposure".into(),
+                        path: rel.clone(),
+                        origin: "builtin-scanner".into(),
+                        evidence,
+                        remediation: "Do not ship source maps publicly. Archive them privately for crash symbolication or upload them to an access-controlled error-reporting service.".into(),
+                    });
+                    found = true;
+                }
+            }
+            if !found && parse_failed {
+                let json_like = text.trim_start().starts_with('{');
+                if duplicate_keys || json_like {
+                    let evidence = if duplicate_keys {
+                        "Source map JSON contains duplicate object keys; strict parsing failed but the .map JSON is treated as a shipped source map (fail-closed).".to_string()
+                    } else {
+                        "JSON-like .map file could not be parsed (malformed, truncated or invalid encoding); treated as a shipped source map candidate (fail-closed).".to_string()
+                    };
+                    source_map_finding = Some(Finding {
+                        id: format!("NREA-MAP-001:{rel}"),
+                        rule_id: "NREA-MAP-001".into(),
+                        title: "Ambiguous or unparseable JSON source map candidate".into(),
+                        severity: Severity::Medium,
                         category: "source-map-exposure".into(),
                         path: rel.clone(),
                         origin: "builtin-scanner".into(),

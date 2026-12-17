@@ -42,9 +42,9 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 - [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (includes the non-Nexus setup/scaffolding
       note for Claude Code).
 - [x] **Meaningful Nexus usage evidence** (current count read fresh from `docs/evidence/SESSIONS.md`,
-      generated 2026-12-16 23:46 UTC):
-      - `docs/evidence/SESSIONS.md`: **135 sessions**, all **135** ran only on `nexus-fireworks/*`;
-        **37,481,551** input tokens and **8,886,515** output tokens (135 session rows; mirrored in
+      generated 2026-12-17 04:40 UTC):
+      - `docs/evidence/SESSIONS.md`: **136 sessions**, all **136** ran only on `nexus-fireworks/*`;
+        **38,568,042** input tokens and **8,969,005** output tokens (136 session rows; mirrored in
         `docs/evidence/sessions.json` and summarized in `docs/SUBMISSION.md`). Private full session
         records are available to judges on request.
       - `docs/evidence/COMMITS.md`: commits carrying the `Coding-Agent: OpenCode (Fireworks Nexus,
@@ -160,13 +160,13 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
       before posting anywhere).
 - [ ] **Redacted Nexus dashboard screenshot** — NOT DONE. Capture the dashboard showing models,
       usage and estimated savings; hide email, API keys and billing details. Add the short note
-      from `docs/nexus-dashboard-note.md` (use the current 2026-12-16 23:46 UTC counts from
-      `docs/evidence/SESSIONS.md`: 135 sessions, 37,481,551 input / 8,886,515 output tokens; older
+      from `docs/nexus-dashboard-note.md` (use the current 2026-12-17 04:40 UTC counts from
+      `docs/evidence/SESSIONS.md`: 136 sessions, 38,568,042 input / 8,969,005 output tokens; older
       16:03 UTC notes show an earlier 49-session snapshot). Submitted privately with the entry, not
       committed; reminder in `docs/SUBMISSION.md` §7.
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
-      final submission commit (the checked-in evidence was generated 2026-12-16 23:46 UTC with 135
-      sessions and committed on `feat/protection-cycle34`/main).
+      final submission commit (the checked-in evidence was generated 2026-12-17 04:40 UTC with 136
+      sessions and committed on `feat/protection-cycle35`/main).
 - [x] **v0.8.0 tag / release verification** — DONE: version bumped to `0.8.0` (`31ec4b2`), CI
       green, tag pushed, release workflow 49888689753 green, live assets + SHA-256 verified by
       `scripts/verify-release.ps1` (Windows smoke `nrea 0.8.0`); v0.7.0 also verified live at
@@ -183,7 +183,7 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 - All claims above are either verified live (GitHub API/release/tag/CI queries on 2026-12-16 UTC)
   or point to committed evidence in this repository. The consolidated submission write-up is
   `docs/SUBMISSION.md`; current session counts come from `docs/evidence/SESSIONS.md` (generated
-  2026-12-16 23:46 UTC: 135 sessions, 37,481,551 input / 8,886,515 output tokens).
+  2026-12-17 04:40 UTC: 136 sessions, 38,568,042 input / 8,969,005 output tokens).
 - Honest gaps are listed in `docs/benchmark-results.md` and `docs/release-candidate.md`: human
   software-understanding benchmark NOT MEASURED; macOS binary published but not runtime-verified;
   external tools other than gitleaks not installed (UNKNOWN/SKIPPED); Unreal/Electron adapters

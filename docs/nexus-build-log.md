@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 35 (branch feat/protection-cycle35)
+- Godot PCK source-map JSON detection uses `parse_unique_json` with unit regression test.
+- Security review round 33 (`docs/security-review-round33.md`): R33-1 Medium fixed (duplicate-key
+  or unparseable JSON-like `.map` files flagged fail-closed; integration tests), R33-2 Low fixed
+  (asset manifest/signature/key/keyring/envelope readers reject ancestor symlink/reparse points),
+  R33-3 Low fixed (docs/test precision, invalid-UTF-8 manifest/signature/provenance/public-key
+  tests, nested duplicate manifest and asset key/envelope tests; docs index round 33).
+
 ### 2026-12-17 - Protection R&D cycle 34 (branch feat/protection-cycle34)
 - Extended strict UTF-8/duplicate-key JSON handling to asset manifest/signature/key/envelope/
   stream-header loaders, gitleaks reports and source-map JSON detection; added helper tests and

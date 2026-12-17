@@ -59,6 +59,8 @@
   provenance and key files, and adds security review round 31 fixes.
   Cycle 34 (also untagged) extends strict UTF-8/duplicate-key JSON loading to asset/scanner JSON
   surfaces and adds security review round 32 fixes.
+  Cycle 35 (also untagged) hardens Godot PCK/source-map duplicate-key detection, asset ancestor
+  link checks and adds security review round 33 fixes.
 
 ## Build and local verification
 

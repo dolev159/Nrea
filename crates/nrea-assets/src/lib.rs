@@ -10,8 +10,8 @@ use aes_gcm::aead::{Aead, Generate, Key, KeyInit, Nonce as AeadNonce, Payload};
 use aes_gcm::Aes256Gcm;
 use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
 use nrea_core::fsutil::{
-    format_utc, is_link_or_reparse, path_label, sha256_bytes, sha256_file, validate_rel, walk,
-    write_atomic, WalkOptions,
+    format_utc, is_link_or_reparse, path_label, reject_link_components, sha256_bytes, sha256_file,
+    validate_rel, walk, write_atomic, WalkOptions,
 };
 use nrea_core::glob::any_glob;
 use nrea_core::json::{parse_unique_json, parse_unique_json_bytes};
@@ -402,6 +402,7 @@ pub fn write_asset_signature_to(
 }
 
 fn read_regular_bounded(path: &Path, max: u64, label: &str) -> Result<Vec<u8>, String> {
+    reject_link_components(path).map_err(|e| format!("{label}: {e}"))?;
     let link_meta = fs::symlink_metadata(path).map_err(|e| format!("cannot stat {label}: {e}"))?;
     if is_link_or_reparse(&link_meta) || !link_meta.is_file() {
         return Err(format!("{label} is not a regular file"));
@@ -1006,6 +1007,7 @@ impl Keyring {
 /// two files with the same derived key ID. Error messages never include key
 /// material.
 pub fn load_keyring(dir: &Path) -> Result<Keyring, String> {
+    reject_link_components(dir).map_err(|e| format!("keyring directory {}: {e}", dir.display()))?;
     let dir_meta = fs::symlink_metadata(dir)
         .map_err(|e| format!("cannot stat keyring directory {}: {e}", dir.display()))?;
     if is_link_or_reparse(&dir_meta) || !dir_meta.is_dir() {
@@ -3671,5 +3673,27 @@ mod tests {
         let empty_dec = tmp.path.join("empty.dec");
         decrypt_file(&empty_rotated, &empty_dec, &new_key, b"").unwrap();
         assert_eq!(fs::read(&empty_dec).unwrap(), b"");
+    }
+    #[test]
+    fn asset_key_and_envelope_reject_duplicate_keys_and_invalid_utf8() {
+        let tmp = TempDir::new("strict-json");
+        let dup_key = tmp.path.join("dup.key");
+        write_file(
+            &dup_key,
+            r#"{"schema_version":"1.0","schema_version":"1.0","algorithm":"aes-256-gcm","key":"00"}"#,
+        );
+        let err = load_asset_key(&dup_key).unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
+        let bad_key = tmp.path.join("bad.key");
+        fs::write(&bad_key, b"{\"key\":\"\xff\"}").unwrap();
+        let err = load_asset_key(&bad_key).unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
+        let err = decrypt_bytes(
+            br#"{"algorithm":"aes-256-gcm","algorithm":"aes-256-gcm"}"#,
+            &[0u8; ASSET_KEY_BYTES],
+            b"",
+        )
+        .unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
     }
 }

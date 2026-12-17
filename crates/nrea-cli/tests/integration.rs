@@ -951,3 +951,56 @@ fn compare_benchmark_ai_sbom_doctor_init_report() {
     assert!(html.contains("AI Shield"));
     assert!(html.contains("NOT MEASURED"));
 }
+#[test]
+fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
+    let t = TempDir::new("mapdup");
+    let rel = t.path.join("release");
+    write_file(
+        &rel.join("top.js.map"),
+        r#"{"version":3,"version":3,"sources":["app.js"],"sourcesContent":["const x = 1;"],"mappings":""}"#,
+    );
+    write_file(
+        &rel.join("nested.js.map"),
+        r#"{"version":3,"sources":["app.js"],"mappings":"","x":{"a":1,"a":2}}"#,
+    );
+    write_file(
+        &rel.join("malformed.js.map"),
+        r#"{"version":3,"sources":["app.js"]"#,
+    );
+    write_file(
+        &rel.join("MonoBleedingEdge/etc/mono/2.0/settings.map"),
+        "<?xml version=\"1.0\"?><settingsMap><map sectionType=\"x\"/></settingsMap>",
+    );
+    let json_out = t.path.join("scan.json");
+    let out = run(&[
+        "scan",
+        rel.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let report = load_json(&json_out);
+    let map_findings: Vec<&Value> = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["rule_id"] == "NREA-MAP-001")
+        .collect();
+    let paths: Vec<&str> = map_findings
+        .iter()
+        .map(|f| f["path"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        paths,
+        vec!["top.js.map", "malformed.js.map", "nested.js.map"]
+    );
+    let top = map_findings
+        .iter()
+        .find(|f| f["path"] == "top.js.map")
+        .unwrap();
+    assert_eq!(top["severity"], "high");
+    assert!(top["evidence"]
+        .as_str()
+        .unwrap()
+        .contains("Duplicate JSON object keys"));
+}

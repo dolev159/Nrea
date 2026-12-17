@@ -253,7 +253,25 @@ fn strict_integrity_json_inputs_fail_closed() {
         "{}",
         stderr(&out)
     );
-    fs::write(&manifest_path, manifest_original).unwrap();
+    fs::write(&manifest_path, &manifest_original).unwrap();
+    let nested_dup = manifest_original.replacen("\"path\": \"", "\"path\": \"x\", \"path\": \"", 1);
+    fs::write(&manifest_path, nested_dup).unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate JSON object key"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&manifest_path, b"{\"schema_version\":\"\xff\"}").unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("manifest is not valid UTF-8"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&manifest_path, &manifest_original).unwrap();
 
     let sig_path = p.out_dir.join("nrea-manifest.sig.json");
     let sig_original = fs::read_to_string(&sig_path).unwrap();
@@ -270,7 +288,16 @@ fn strict_integrity_json_inputs_fail_closed() {
         "{}",
         stderr(&out)
     );
-    fs::write(&sig_path, sig_original).unwrap();
+    fs::write(&sig_path, &sig_original).unwrap();
+    fs::write(&sig_path, b"{\"schema_version\":\"\xff\"}").unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("signature is not valid UTF-8"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&sig_path, &sig_original).unwrap();
 
     let prov_path = p.out_dir.join("nrea-provenance.json");
     let out = run(&[
@@ -294,7 +321,27 @@ fn strict_integrity_json_inputs_fail_closed() {
         "{}",
         stderr(&out)
     );
-    fs::write(&prov_path, prov_original).unwrap();
+    fs::write(&prov_path, &prov_original).unwrap();
+    fs::write(&prov_path, b"{\"schema_version\":\"\xff\"}").unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap(), "--provenance"]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("provenance is not valid UTF-8"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&prov_path, &prov_original).unwrap();
+
+    let invalid_pub = p.tmp.path.join("invalid-pub.json");
+    fs::write(&invalid_pub, b"{\"public_key\":\"\xff\"}").unwrap();
+    let out = run(&[
+        "verify",
+        p.out_dir.to_str().unwrap(),
+        "--public-key",
+        invalid_pub.to_str().unwrap(),
+    ]);
+    assert_ne!(out.status.code(), Some(0), "{}", stderr(&out));
+    assert!(stderr(&out).contains("not valid UTF-8"), "{}", stderr(&out));
 
     let invalid_key = p.tmp.path.join("invalid-key.json");
     fs::create_dir_all(p.tmp.path.join("source2")).unwrap();

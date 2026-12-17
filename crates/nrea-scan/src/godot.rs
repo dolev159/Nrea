@@ -16,6 +16,7 @@
 
 use crate::scan::{redact, secret_rules};
 use nrea_core::glob::{any_glob, path_has_extension};
+use nrea_core::json::parse_unique_json;
 use nrea_core::model::{Finding, Severity};
 use nrea_core::policy::Policy;
 use std::collections::HashSet;
@@ -266,7 +267,7 @@ fn is_pck_text_like(entry_lower: &str) -> bool {
 }
 
 fn looks_like_source_map(text: &str) -> bool {
-    match serde_json::from_str::<serde_json::Value>(text) {
+    match parse_unique_json(text) {
         Ok(v) => {
             v.is_object()
                 && (v.get("sources").is_some()
@@ -626,6 +627,16 @@ mod tests {
 
     fn md5_placeholder() -> [u8; 16] {
         [0u8; 16]
+    }
+
+    #[test]
+    fn source_map_detection_rejects_duplicate_keys() {
+        assert!(looks_like_source_map(
+            r#"{"version":3,"sources":["a.js"],"mappings":""}"#
+        ));
+        assert!(!looks_like_source_map(
+            r#"{"sources":["a.js"],"sources":[],"mappings":""}"#
+        ));
     }
 
     /// Minimal deterministic PCK builder matching the Godot writer layout:
