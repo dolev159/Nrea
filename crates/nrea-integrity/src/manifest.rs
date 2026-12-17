@@ -12,13 +12,59 @@ use nrea_core::{
     TOOL_NAME, TOOL_VERSION,
 };
 use rand_core::OsRng;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
 use std::path::Path;
 
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
+
+/// Validate manifest metadata independent of file hashes: schema version,
+/// algorithm, file_count/total_bytes consistency, and duplicate paths.
+pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
+    let mut issues = Vec::new();
+    if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
+        issues.push(format!(
+            "unsupported manifest schema_version {}",
+            manifest.schema_version
+        ));
+    }
+    if manifest.algorithm != "sha256" {
+        issues.push(format!(
+            "unsupported manifest algorithm {}",
+            manifest.algorithm
+        ));
+    }
+    if manifest.file_count != manifest.files.len() {
+        issues.push(format!(
+            "manifest file_count {} does not match files length {}",
+            manifest.file_count,
+            manifest.files.len()
+        ));
+    }
+    let total_bytes: u64 = manifest.files.iter().map(|f| f.size).sum();
+    if manifest.total_bytes != total_bytes {
+        issues.push(format!(
+            "manifest total_bytes {} does not match sum of file sizes {}",
+            manifest.total_bytes, total_bytes
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    let mut duplicates = BTreeSet::new();
+    for rec in &manifest.files {
+        if !seen.insert(rec.path.as_str()) {
+            duplicates.insert(rec.path.as_str());
+        }
+    }
+    if !duplicates.is_empty() {
+        issues.push(format!(
+            "manifest lists duplicate file path(s): {}",
+            duplicates.into_iter().collect::<Vec<_>>().join(", ")
+        ));
+    }
+    issues
+}
 
 fn read_regular_bounded(path: &Path, max: u64, label: &str) -> Result<Vec<u8>, String> {
     reject_link_components(path).map_err(|e| format!("{label}: {e}"))?;
@@ -332,45 +378,16 @@ pub fn verify_directory(
                         detail: e,
                     }),
                     Ok(manifest) => {
-                        if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
+                        for detail in manifest_semantic_issues(&manifest) {
                             issues.push(VerificationIssue {
                                 kind: "manifest_invalid".into(),
                                 path: MANIFEST_FILE.into(),
-                                detail: format!(
-                                    "unsupported manifest schema_version {}",
-                                    manifest.schema_version
-                                ),
-                            });
-                        }
-                        if manifest.algorithm != "sha256" {
-                            issues.push(VerificationIssue {
-                                kind: "manifest_invalid".into(),
-                                path: MANIFEST_FILE.into(),
-                                detail: format!(
-                                    "unsupported manifest algorithm {}",
-                                    manifest.algorithm
-                                ),
+                                detail,
                             });
                         }
                         let mut expected: BTreeMap<String, FileRecord> = BTreeMap::new();
-                        let mut duplicate_paths: Vec<String> = Vec::new();
                         for rec in &manifest.files {
-                            if expected.contains_key(&rec.path) {
-                                duplicate_paths.push(rec.path.clone());
-                            }
                             expected.insert(rec.path.clone(), rec.clone());
-                        }
-                        if !duplicate_paths.is_empty() {
-                            duplicate_paths.sort();
-                            duplicate_paths.dedup();
-                            issues.push(VerificationIssue {
-                                kind: "manifest_invalid".into(),
-                                path: MANIFEST_FILE.into(),
-                                detail: format!(
-                                    "manifest lists duplicate file path(s): {}",
-                                    duplicate_paths.join(", ")
-                                ),
-                            });
                         }
                         files_expected = expected.len();
                         let mut present: BTreeMap<String, (u64, String)> = BTreeMap::new();

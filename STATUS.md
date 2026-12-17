@@ -108,6 +108,10 @@
   algorithm/duplicate paths before signing; security review round 35 fixes (R35-1 attest
   validation + test; R35-2 asset manifest/signature/stream-header strict-JSON tests and BOM map
   severity/evidence assertions; docs index round 35).
+- Post-release cycle 38 development branch: shared manifest semantic validator used by verify and
+  attest with file_count/total_bytes checks; security review round 36 fixes (R36-1 envelope
+  invalid-UTF-8/duplicate asset path/full parent-junction/no-provenance tests and docs precision;
+  docs index round 36).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

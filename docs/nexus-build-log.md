@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 38 (branch feat/protection-cycle38)
+- Shared manifest semantic validator used by verify and attest (schema_version, algorithm,
+  duplicate paths, file_count/total_bytes consistency); integration test covers tampered
+  file_count.
+- Security review round 36 (`docs/security-review-round36.md`): no High/Medium; R36-1 Low fixed
+  (envelope invalid-UTF-8, duplicate asset path, full asset parent-junction, repeated
+  no-provenance assertions and docs precision; docs index round 36).
+
 ### 2026-12-17 - Protection R&D cycle 37 (branch feat/protection-cycle37)
 - `nrea attest` validates manifest schema_version/algorithm/duplicate file paths before creating
   provenance; integration test covers duplicate paths, unsupported schema_version/algorithm and
