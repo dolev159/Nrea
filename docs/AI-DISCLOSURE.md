@@ -44,6 +44,8 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Offline gate](https://github.com/dolev159/Nrea/pull/33) | Client-only marker regression, incomplete evidence handling and CI proposal; CI step applied by integrator |
 | [Signed installation](https://github.com/dolev159/Nrea/pull/34) | Offline Linux installation with a local version record and CI proposal; CI step applied by integrator |
 | [Submission checkpoint](https://github.com/dolev159/Nrea/pull/35) | Cutoff, published-release wording and disclosure alignment |
+| [Desktop path replay](https://github.com/dolev159/Nrea/pull/36) | Cross-linked Mach-O, Windows PE and PDB source-path replay and CI proposal |
+| [Signed desktop install](https://github.com/dolev159/Nrea/pull/38) | Windows x64 and Intel macOS signed offline installation extension |
 
 AgentRun also checked the submission cutoff, release availability and disclosure wording.
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs

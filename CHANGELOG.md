@@ -3,6 +3,16 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [Unreleased] - post-v0.9.0 integration
+
+### Added
+- Record bounded header diagnostics (`bytes_read`, `prefix_sha256`, up to 64 `u32_le` words) for
+  unsupported Unity IL2CPP metadata versions, keeping fail-closed `NREA-IL2CPP-004` behavior and
+  adding version-108 fixture/tests.
+- Integrate AgentRun desktop path-replay evidence (#36) and extend signed offline installation to
+  Windows x64 and Intel macOS (#38); run desktop signed-install tests in CI and skip duplicate
+  macOS smoke pushes for `nexus/*` branches.
+
 ## [0.9.0] — 2026-12-17 (released)
 
 ### Added — integrated protection and verification batch

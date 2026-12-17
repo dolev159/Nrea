@@ -690,3 +690,6 @@
 
 ## 2026-12-17 13:05 UTC - v0.9.0 release
 - Tagged v0.9.0 at ffe178a after green CI 50053869816 and secret-scan 50053869847; release workflow 50057537514 green; live assets + SHA-256 verified with scripts/verify-release.ps1 (Windows smoke nrea 0.9.0); verify-all 49 steps 48 pass 1 skip; schema 174/0; docs links 563/65/0; evidence refreshed 13:01 UTC (155 sessions, 44,789,753 in / 10,311,064 out); security review round 53; all merged AgentRun branches deleted (only main remains).
+
+## 2026-12-17 13:35 UTC - post-release integration
+- Merged #36 desktop path replay and #38 signed desktop install; authored/merged #37 bounded header diagnostics for unsupported IL2CPP metadata versions (23 adapter tests); CI desktop signed-install test + nexus/* macOS push skip; all remote branches removed except main.

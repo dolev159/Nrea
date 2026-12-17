@@ -163,3 +163,11 @@ separately from Nexus in `docs/AI-DISCLOSURE.md`; none of it is counted as Nexus
   `50057537514` green; live release assets + SHA-256 verified with `scripts/verify-release.ps1`
   (Windows smoke `nrea 0.9.0`); evidence refreshed 13:01 UTC (155 sessions, 44,789,753 input /
   10,311,064 output tokens); security review round 53 recorded.
+
+## Post-v0.9.0 integration (2026-12-17)
+
+- Merged AgentRun PR #36 (desktop Mach-O/PE/PDB path replay) and integrated branch
+  `agentrun/signed-desktop` as PR #38 (signed offline install on Windows x64 and Intel macOS);
+  added `nexus/unity-il2cpp-diagnostics` PR #37 (bounded header diagnostics for unsupported
+  IL2CPP metadata versions, 23 adapter tests); applied CI desktop signed-install test and
+  skipped duplicate macOS smoke pushes for `nexus/*` branches; removed merged branches.
