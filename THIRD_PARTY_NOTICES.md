@@ -58,6 +58,8 @@ external-tool capabilities are reported as UNKNOWN/SKIPPED rather than downloade
 | @electron/asar | 4.3.4 | MIT | Optional ASAR archive listing/extraction for the Electron adapter (`tools/electron-asar`; transitive BlueOak-1.0.0/MIT packages per lockfile) |
 | AssemblyScript | 0.28.21 | Apache-2.0 | Optional WASM benchmark fixture compiler (`tools/wasm-hardening`, node_modules git-ignored) |
 | wabt | 1.0.39 | Apache-2.0 | Optional `wasm2wat` disassembly for the WASM reconstruction benchmark |
+| parse5 | 8.0.0 | MIT | HTML parser for optional offline SRI helper; transitive entities 6.0.1 (BSD-2-Clause) per `integrations/web/sri/package-lock.json` |
+| Vite | 7.3.8 | MIT | Optional build replay only; not required by the SRI helper |
 
 These tools are not bundled in NREA releases; adapters fail explicitly when a required tool is missing.
 `node_modules` and `.tools` directories are git-ignored.

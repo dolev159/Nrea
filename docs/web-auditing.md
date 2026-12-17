@@ -367,6 +367,45 @@ involved; the adapter never executes scanned files. Raw evidence is under
 - **No third-party dependency.** Adapter and fixture use Node stdlib only; no npm package was
   added and the Rust core is unchanged.
 
+### Offline SRI stamping and verification
+
+**Experimental, unreleased; separate from the advisory scanner.** Use the optional Node 22+
+helper on an immutable, trusted production build before signing its inventory. It reads the
+actual local bytes for script `src`, stylesheet and modulepreload links, and script/style
+preloads. It inserts a single SHA-384 integrity value where missing, without reserializing the
+HTML. Existing values must match exactly; a stale pin is never silently refreshed. This strict
+policy is narrower than browser SRI syntax. No server or external requests are involved.
+
+```sh
+work=$(mktemp -d)
+cp integrations/web/sri/* "$work/"
+npm ci --prefix "$work" --ignore-scripts --no-audit --no-fund
+node "$work/sri.mjs" stamp dist/index.html dist/stamped.html
+node "$work/sri.mjs" check dist/stamped.html
+```
+
+Use a complete UTF-8 document with a doctype, served as UTF-8 at the site root. The HTML's
+parent is the root for both relative and `/` references. Only simple local ASCII paths are
+supported. Remote URLs, queries, fragments, percent escapes, dot segments other than an initial
+`./`, symlinked asset components, `<base>`, parser errors and no eligible references fail the gate.
+Keep the build root and ancestors trusted; this is not race-safe against concurrent writers.
+Limits: 1 MiB HTML, 512 references, 32 MiB per file, 128 MiB total distinct asset bytes.
+
+`stamp` requires a new sibling HTML file; `check` writes nothing. Exit 0 means success with
+JSON counts; 1 means policy or I/O failure; 2 means usage error. Promote only a successful,
+checked file as your final entry point, not the original unpinned page. Keep the HTML trusted
+using separate signed release verification. The helper does not protect against changes to both
+HTML and assets, cover inline or dynamically imported code, or check HTTP behavior or browser
+enforcement. Recheck after any bundling or CDN transformations.
+
+**Replay:** run `npm test --prefix "$work"`, then with a trusted Vite installation run
+`python "$work/replay_vite.py" /path/to/vite/bin/vite.js`. The replay creates first-party input
+in temporary directories and checks both pins using Python's independent HTML parser and
+`hashlib`. [MEASURED on Linux](../benchmarks/raw/web-demo/sri-vite.json): Vite 7.3.8 and Node
+24.22.3 produced matching stamped HTML in two builds, 203 bytes before and 371 after. In each
+build, changing either JS or CSS by one byte independently failed verification; restoring both
+passed. Browser runtime and network behavior: NOT MEASURED.
+
 ## 6. Reproduction
 
 From the repository root (Windows PowerShell):
