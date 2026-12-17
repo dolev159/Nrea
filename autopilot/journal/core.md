@@ -592,3 +592,13 @@
   round 41; link check 445/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
 - Evidence refreshed 06:38 UTC (144 sessions, 40,618,012 in / 9,563,248 out).
+
+## 2026-12-17 06:50 UTC ? cycle 45 (external_sbom summary, schema paths, round 42)
+- Optional `external_sbom` scan-report field (`tool`, `spec_version`, `component_count`) set only
+  for validated Syft CycloneDX output; omitted otherwise; HTML renders escaped summary; report
+  schema updated; tests.
+- Security review round 42 (`docs/security-review-round42.md`): no High/Medium; R42-1
+  release-candidate Syft wording/cycle history, R42-2 canonical path patterns for assets/manifest
+  schemas + validate-schemas path self-check fixed; docs index round 42; link check 446/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 06:50 UTC (145 sessions, 40,820,368 in / 9,634,184 out).

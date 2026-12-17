@@ -1,9 +1,13 @@
 # Commits made with the coding agent
 
-168 of 173 commits carry a `Coding-Agent:` trailer.
+172 of 177 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `b8d89d9` | 2026-12-17 | merge: protection R&D cycle 45 (external_sbom report summary, schema path hardening, round 42 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6db4550` | 2026-12-17 | feat: protection cycle 45 (external_sbom report summary, schema path hardening, round 42 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `aff8c7b` | 2026-12-17 | merge: refresh cycle 44 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f9bd208` | 2026-12-17 | docs: refresh cycle 44 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `36b5625` | 2026-12-17 | merge: protection R&D cycle 44 (asset canonical paths, Syft specVersion hardening, round 41 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9784efa` | 2026-12-17 | feat: protection cycle 44 (asset canonical paths, Syft specVersion hardening, round 41 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6ef4f56` | 2026-12-17 | merge: refresh cycle 43 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
