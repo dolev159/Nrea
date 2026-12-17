@@ -18,7 +18,7 @@
 # Usage (from repo root):
 #   powershell -ExecutionPolicy Bypass -File scripts/large-build-benchmark.ps1
 # Optional:
-#   -TotalMB 64        approximate generated tree size in MiB (default 64; 4..512)
+#   -TotalMB 64        approximate generated tree size in MiB (default 64; 4..2048)
 #   -Seed 1337         deterministic layout/content seed (default 1337)
 #   -Runs 3            timed runs per operation (default 3)
 #   -NreaPath <path>   explicit nrea binary (default target/release/nrea.exe)
@@ -26,7 +26,7 @@
 #                      (default benchmarks/raw/large-build-benchmark)
 #   -KeepTemp          keep the temporary workspace for inspection (default off)
 param(
-    [ValidateRange(4, 512)]
+    [ValidateRange(4, 2048)]
     [int]$TotalMB = 64,
     [int]$Seed = 1337,
     [ValidateRange(1, 10)]
