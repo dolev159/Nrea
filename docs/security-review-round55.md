@@ -150,5 +150,4 @@ are reported.
 - R55-6 fixed: benchmark methodology wording now matches deduplication/listing behavior.
 - R55-7 fixed: added Rust tests for PHI invalid, non-IoStore `.utoc`, container limit, SHA-1/
   encrypted/frozen, v10/v11 and Node mismatch/PHI cases; v8A/v9 covered by Node tests and fixture.
-- R55-8 fixed: refreshed large-build benchmark evidence will be regenerated on the clean committed
-  tree and docs updated with Unreal audit environment wording.
+- R55-8 fixed: refreshed large-build benchmark evidence regenerated on clean commit `8a88006` and docs updated with Unreal audit environment wording.
