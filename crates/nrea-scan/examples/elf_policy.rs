@@ -39,12 +39,13 @@ fn extent(data: &[u8], offset: u64, size: u64) -> Option<&[u8]> {
 }
 
 fn binding(table: &[u8]) -> Option<bool> {
-    if table.len() > 65536 || !table.chunks_exact(16).remainder().is_empty() {
+    let (entries, remainder) = table.as_chunks::<16>();
+    if table.len() > 65536 || !remainder.is_empty() {
         return None;
     }
     let mut now = false;
     let mut seen = [false; 3];
-    for entry in table.chunks_exact(16) {
+    for entry in entries {
         let tag = u64::from_le_bytes(field(entry, 0)?);
         let value = u64::from_le_bytes(field(entry, 8)?);
         let (index, enabled) = match tag {
@@ -84,7 +85,7 @@ fn inspect(data: &[u8]) -> Option<Indicators> {
     let mut bind_now = None;
     let mut load = false;
     let mut writable_executable_load = false;
-    for header in headers.chunks_exact(56) {
+    for header in headers.as_chunks::<56>().0 {
         let kind = u32::from_le_bytes(field(header, 0)?);
         let flags = u32::from_le_bytes(field(header, 4)?);
         let start = u64::from_le_bytes(field(header, 8)?);
