@@ -53,6 +53,9 @@ Options:
   --json                            Print the verification report as JSON
   -h, --help                        Show this help
 
+For publisher verification, use --require-signature with an independently
+trusted --public-key. Prefix paths starting with a dash with ./ (e.g. ./-key.json).
+
 Exit codes: 0 ok, 1 verification failed, 2 usage or IO error.
 `;
 
@@ -949,9 +952,12 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const takeValue = () => {
-      if (i + 1 >= argv.length) throw new Error(`missing value for ${arg}`);
+      const value = argv[i + 1];
+      if (!value?.trim() || value.startsWith("-")) {
+        throw new Error(`missing value for ${arg}`);
+      }
       i += 1;
-      return argv[i];
+      return value;
     };
     switch (arg) {
       case "-h":

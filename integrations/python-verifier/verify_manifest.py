@@ -59,6 +59,9 @@ Options:
   --json                     Print the verification report as JSON
   -h, --help                 Show this help
 
+For publisher verification, use --require-signature with an independently
+trusted --public-key. Prefix paths starting with a dash with ./ (e.g. ./-key.json).
+
 Exit codes: 0 ok, 1 verification failed, 2 usage or IO error.
 """
 
@@ -743,10 +746,10 @@ def main(argv: list[str]) -> int:
             if arg in ("-h", "--help"):
                 help_requested = True
             elif arg in ("--manifest", "--signature", "--public-key", "--public-key-hex"):
-                if i + 1 >= len(argv):
+                value = argv[i + 1] if i + 1 < len(argv) else ""
+                if not value.strip() or value.startswith("-"):
                     raise ValueError(f"missing value for {arg}")
                 i += 1
-                value = argv[i]
                 if arg == "--manifest":
                     manifest_override = value
                 elif arg == "--signature":
