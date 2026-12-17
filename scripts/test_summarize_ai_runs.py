@@ -237,6 +237,116 @@ class SummarizeTests(unittest.TestCase):
         write_json(fixture / "scan-baseline.json", {"schema_version": "1.0", "findings": []})
         return fixture
 
+    def test_functional_outcomes_keep_case_and_task_denominators(self):
+        run = new_baseline_run()
+        run["results"].extend([
+            {"id": "partial", "task_type": "function_io", "success": False,
+             "parse_mode": "answer_lines", "function_io_cases": [
+                 {"answer_value": "1", "correct": True},
+                 {"answer_value": "wrong", "correct": False},
+             ]},
+            {"id": "incorrect", "task_type": "function_io", "success": False,
+             "failure_class": "wrong_answer", "function_io_cases": [
+                 {"answer_value": "wrong", "correct": False},
+             ]},
+            {"id": "marker", "task_type": "marker", "success": True},
+        ])
+        run.update(total_tasks=5, passed=2)
+        with tempfile.TemporaryDirectory() as tmp:
+            write_json(Path(tmp) / "baseline.json", run)
+            summary = SUMMARIZER.summarize(tmp)
+        overall = summary["overall"]
+        self.assertEqual((overall["passed"], overall["total_tasks"]), (2, 5))
+        self.assertEqual((overall["cases_passed"], overall["cases_total"]), (2, 4))
+        expected = {
+            "attempts": 4, "scorable": 3, "complete": 1, "partial": 1,
+            "incorrect": 1, "inconclusive": 1, "inconclusive_reasons": {"budget_exhausted": 1},
+        }
+        for item in [overall, *summary["runs"], *summary["variants"].values(), *summary["groups"].values()]:
+            self.assertEqual(item["functional_outcomes"], expected)
+        self.assertEqual(
+            [row["reconstruction_outcome"] for row in summary["runs"][0]["results"]],
+            ["complete", "budget_exhausted", "partial", "incorrect", None],
+        )
+        markdown = SUMMARIZER.render_markdown(summary)
+        self.assertIn("Scorable `function_io` attempts: 3/4", markdown)
+        self.assertIn("Complete: 1; partial: 1; incorrect: 1; inconclusive: 1", markdown)
+        self.assertIn("budget_exhausted=1", markdown)
+
+    def test_inconclusive_attempts_never_count_as_partial_or_incorrect(self):
+        reasons = ["budget_exhausted", "provider_error", "parse_error", "timeout", "other"]
+        rows = [
+            {"id": reason, "task_type": "function_io", "failure_class": reason,
+             "success": False, "function_io_cases": [
+                 {"correct": True, "answer_value": "x"},
+                 {"correct": False, "answer_value": "y"},
+             ]} for reason in reasons
+        ]
+        rows.extend([
+            {"id": "old", "task_type": "function_io", "success": True},
+            {"id": "missing", "task_type": "function_io", "success": False,
+             "failure_class": "wrong_answer", "function_io_cases": [{"correct": False}]},
+        ])
+        result = SUMMARIZER.summarize_run(None, {"results": rows}, "test", "control")
+        counts = result["functional_outcomes"]
+        self.assertEqual(counts["attempts"], 7)
+        self.assertEqual(counts["inconclusive"], 7)
+        self.assertEqual(counts["scorable"], 0)
+        self.assertEqual(counts["inconclusive_reasons"], {**dict.fromkeys(reasons, 1), "missing_evidence": 2})
+        self.assertEqual(result["passed"], 1)
+        self.assertEqual(result["cases_passed"], 5)
+
+    def test_malformed_scores_skip_whole_run_not_individual_cases(self):
+        invalid = [
+            {"success": value} for value in ["false", 1, 0, None, [], {}]
+        ] + [
+            {"function_io_cases": value} for value in [
+                None, {}, [None], [{}], [{"correct": "false"}], [{"correct": 1}],
+                [{"correct": False, "answer_value": "wrong"}],
+            ]
+        ] + [
+            {"success": False}, {"failure_class": "timeout"}, {"error": "failure"},
+            {"success": False, "failure_class": "wrong_answer", "parse_mode": "answer_lines"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            write_json(Path(tmp) / "baseline.json", new_baseline_run())
+            for index, fields in enumerate(invalid):
+                bad = new_baseline_run()
+                bad["results"][0].update(fields)
+                write_json(Path(tmp) / f"bad-{index}.json", bad)
+            with redirect_stderr(io.StringIO()):
+                overall = SUMMARIZER.summarize(tmp)["overall"]
+            self.assertEqual(len(overall["skipped_files"]), len(invalid))
+            self.assertEqual(overall["runs"], 1)
+            self.assertEqual(overall["total_tasks"], 2)
+            self.assertEqual(overall["passed"], 1)
+
+    def test_fail_on_skipped_preserves_previous_output_and_ignores_unrelated_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = self.make_fixture_dir(tmp)
+            output = Path(tmp) / "previous.json"
+            markdown = Path(tmp) / "summary.md"
+            output.write_text("previous", encoding="utf-8")
+            args = ["--input", str(fixture), "--fail-on-skipped", "--json", str(output),
+                    "--markdown", str(markdown)]
+            bad = new_baseline_run()
+            bad["results"][0]["success"] = "false"
+            invalid_score = write_json(fixture / "bad-score.json", bad)
+            for invalid in [fixture / "llm-broken.json", invalid_score]:
+                with redirect_stdout(io.StringIO()) as stdout, redirect_stderr(io.StringIO()) as stderr:
+                    self.assertEqual(SUMMARIZER.main(args), 1)
+                self.assertIn("refusing to write a partial summary", stderr.getvalue())
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertEqual(output.read_text(encoding="utf-8"), "previous")
+                self.assertFalse(markdown.exists())
+                invalid.unlink()
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(SUMMARIZER.main(args), 0)
+            overall = json.loads(output.read_text(encoding="utf-8"))["overall"]
+            self.assertEqual(overall["ignored_non_benchmark_files"], 1)
+            self.assertEqual(overall["skipped_files"], [])
+            self.assertTrue(markdown.exists())
+
     def test_directory_aggregation_and_old_file_compatibility(self):
         with tempfile.TemporaryDirectory() as tmp:
             fixture = self.make_fixture_dir(tmp)
