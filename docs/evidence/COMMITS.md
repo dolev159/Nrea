@@ -1,9 +1,23 @@
 # Commits made with the coding agent
 
-375 of 383 commits carry a `Coding-Agent:` trailer.
+389 of 397 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `c246eee` | 2026-12-17 | feat(unity): validate Addressables 4.2 real build and integrate evidence docs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4321cc6` | 2026-12-17 | feat(godot): support PCK format 4 and validate real Godot 4.7.2 export | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a24ef9c` | 2026-12-17 | fix(il2cpp): broaden v108 literal redaction and align docs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `55f546c` | 2026-12-17 | feat(release): add signed metadata, installer rollback and gap analyses | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d8cac71` | 2026-12-17 | bench: measure 256 MiB release tree on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e1f598d` | 2026-12-17 | test(detection): expand synthetic corpus to 135 files and 53 findings | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e451f45` | 2026-12-17 | fix(crypto): harden PQ tooling bounds, redaction and keygen rollback | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c22a6dd` | 2026-12-17 | fix(mcp): bound pre-delimiter input and harden strict JSON normalization | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `27d8e25` | 2026-12-17 | fix(verify): require trusted key for required signature and provenance | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8428137` | 2026-12-17 | test: make simulated macOS installer tests host-independent | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5789fcb` | 2026-12-17 | feat(unity): add partial IL2CPP metadata v108 observation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `977f254` | 2026-12-17 | test: avoid host xattr dependency in simulated macOS installer tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `10d69e6` | 2026-12-17 | docs: record cycle 56 log and fix submission session count | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `bc9473a` | 2026-12-17 | docs: refresh evidence after MCP, PQ and corpus additions | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `cce869d` | 2026-12-17 | docs: integrate MCP, post-quantum tools, 128 MiB benchmark and competitive update | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b4782d3` | 2026-12-17 | test(detection): expand synthetic controlled corpus to 80 files | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `0562550` | 2026-12-17 | feat(crypto): add experimental ML-DSA-65 signing and ML-KEM-768 envelope | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

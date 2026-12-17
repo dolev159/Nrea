@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 3449,
-    "tokens_in": 20028804,
-    "tokens_out": 2618112,
+    "assistant_messages": 3583,
+    "tokens_in": 20808871,
+    "tokens_out": 2743972,
     "files_changed": 0
   },
   {
@@ -2207,6 +2207,214 @@
     "assistant_messages": 17,
     "tokens_in": 187754,
     "tokens_out": 46148,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeedaafffeObhmh5pdDuZ9Gk",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Overhaul README with proof card",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 239564,
+    "tokens_out": 47965,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeedaaeffeztpiQ2AEowbeqA",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Security review round 56",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 46,
+    "tokens_in": 324444,
+    "tokens_out": 75863,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeedab0ffeDw7DSJHvjBKQgi",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Run 256 MiB benchmark",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 5,
+    "tokens_in": 51229,
+    "tokens_out": 4279,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeedaa6ffdyynkxnwiOC5MM2",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Add MCP/PQ regression tests",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 27,
+    "tokens_in": 112444,
+    "tokens_out": 36323,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeedaa3ffdH4Nrll5wMD5LaW",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Expand detection corpus further",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 31,
+    "tokens_in": 107678,
+    "tokens_out": 42811,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeeda94ffe02BNtEpZovp5Di",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Write competitive validation doc",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 11,
+    "tokens_in": 129125,
+    "tokens_out": 18531,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeeda94ffd094G2njbbCM84Q",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Validate real Godot export",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 31,
+    "tokens_in": 122665,
+    "tokens_out": 59330,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeeda94ffc3TU0PVL6QgH7HA",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Check real Addressables build feasibility",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 47,
+    "tokens_in": 241138,
+    "tokens_out": 73743,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeeda94ffbcu8D4aVS2dx7kN",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Check real Unreal validation feasibility",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 10,
+    "tokens_in": 53707,
+    "tokens_out": 17391,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeeda94ffalRLCxDuKQFBI7N",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Audit release security and recovery gaps",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 18,
+    "tokens_in": 242182,
+    "tokens_out": 29767,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeeda94ff923gmfZA52xoHrP",
+    "created_utc": "2026-12-17 17:33",
+    "title": "AI Shield multi-model gap plan",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 21,
+    "tokens_in": 199992,
+    "tokens_out": 45501,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aeeda94ff80O84DE4lgs15d5",
+    "created_utc": "2026-12-17 17:33",
+    "title": "Add MCP integration examples",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 26,
+    "tokens_in": 120974,
+    "tokens_out": 30901,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aed071effeWfStkZKg9CDq4o",
+    "created_utc": "2026-12-17 17:35",
+    "title": "Add signed release metadata tool",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 19,
+    "tokens_in": 95336,
+    "tokens_out": 53413,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7aed071cffewCcqic9M2DSGxw",
+    "created_utc": "2026-12-17 17:35",
+    "title": "Add signed installer recovery backup",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 18,
+    "tokens_in": 151508,
+    "tokens_out": 52254,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7ae8dc03ffeKQfuQXanOlpaJf",
+    "created_utc": "2026-12-17 17:40",
+    "title": "Implement Godot PCK format 4 support",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 42,
+    "tokens_in": 191657,
+    "tokens_out": 60388,
+    "files_changed": 0
+  },
+  {
+    "id": "ses_d7ae854e2ffedNvOJ4mfm93Q4D",
+    "created_utc": "2026-12-17 17:40",
+    "title": "Support real Addressables 4.2 settings",
+    "opencode_version": "2.5.1",
+    "models": [
+      "nexus-fireworks/auto"
+    ],
+    "assistant_messages": 28,
+    "tokens_in": 143449,
+    "tokens_out": 40843,
     "files_changed": 0
   }
 ]
