@@ -6,7 +6,7 @@ Use the [full model](docs/threat-model.md) for threat IDs. For a release, make t
 |---|---|---|
 | Build → staged copy | Read-only input, reviewed policy, complete walk, separate private archive; inspect final files after linking. | Config is untrusted, coverage is incomplete, or a real secret is found. Rotate exposed credentials. |
 | Staged copy → distribution | [Trusted public key and signed manifest](docs/provenance.md), verified provenance and negative tamper cases. | A key supplied only by the download is treated as trusted. A sibling checksum alone does not authenticate a publisher. |
-| Distribution → client | Validate platform and update policy separately. Exercise real installs and rollback policy. | File integrity is being interpreted as proof of version freshness, runtime integrity or server authorization. |
+| Distribution → client | Validate platform and update policy separately. Use the [signed binary set and trusted floor](docs/release-verification.md#publisher-signature-and-rollback-floor) when available. Persist the accepted floor separately; exercise real installs. | File integrity is being interpreted as proof of version freshness, runtime integrity or server authorization. |
 | Client → server | Keep signing keys, entitlement and pricing decisions server-side. [Check both client designs](EVIDENCE-INDEX.md). | An absent string, encrypted asset or model timeout is treated as proof of secrecy. |
 
 Work only on authorized fixtures. No interference with inspection or accessibility tools. A clean
