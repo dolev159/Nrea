@@ -71,6 +71,9 @@
   manifest/asset totals, aligns SDK verifiers with count/total rejection, and adds security review
   round 37 fixes. Cycle 40 (also untagged) rejects unsafe/non-canonical manifest paths consistently
   in verify and attest, closes test-precision residuals, and adds security review round 38 fixes.
+  Cycle 41 (untagged) adds macOS arm64 CI smoke; cycle 42 adds full macOS cargo tests + x86_64
+  release cross-build assertion and SDK C1 path parity; cycle 43 adds strict Syft CycloneDX
+  validation and round-40 fixes.
 
 ## Build and local verification
 

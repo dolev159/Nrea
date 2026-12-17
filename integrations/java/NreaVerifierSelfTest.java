@@ -320,6 +320,15 @@ public final class NreaVerifierSelfTest {
             Path travDir = copyFixture("traversal-" + Math.abs(badPath.hashCode()));
             Path travManifest = travDir.resolve("nrea-manifest.json");
             String text = Files.readString(travManifest, StandardCharsets.UTF_8);
+            java.util.regex.Matcher fc = java.util.regex.Pattern
+                    .compile("\"file_count\":\\s*(\\d+)").matcher(text);
+            java.util.regex.Matcher tb = java.util.regex.Pattern
+                    .compile("\"total_bytes\":\\s*(\\d+)").matcher(text);
+            check(fc.find() && tb.find(), "fixture counts present");
+            long newCount = Long.parseLong(fc.group(1)) + 1;
+            long newTotal = Long.parseLong(tb.group(1)) + 1;
+            text = text.replaceFirst("\"file_count\":\\s*\\d+", "\"file_count\": " + newCount);
+            text = text.replaceFirst("\"total_bytes\":\\s*\\d+", "\"total_bytes\": " + newTotal);
             int idx = text.indexOf("\"files\": [");
             String injected = "{\n      \"path\": \"" + badPath.replace("\\", "\\\\")
                     + "\",\n      \"size\": 1,\n      \"sha256\": \"" + "0".repeat(64) + "\"\n    },";
@@ -328,8 +337,10 @@ public final class NreaVerifierSelfTest {
             Files.writeString(travManifest, text, StandardCharsets.UTF_8);
             NreaManifestVerifier.Result trav = NreaManifestVerifier.verifyArtifact(travDir, null, false);
             check(!trav.ok && !trav.manifestOk, "unsafe path should fail manifest: " + badPath);
-            check(trav.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")), "manifest_invalid issue");
+            check(trav.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")
+                    && i.detail.contains("unsafe or invalid path")), "manifest_invalid path issue");
         }
+        check(!NreaManifestVerifier.isSafeManifestPath("a\u0085b.txt"), "C1 control path must be rejected");
         pass("path traversal and unsafe manifest paths are rejected");
 
         // 11. Malformed signature / manifest / wrong envelope fields.

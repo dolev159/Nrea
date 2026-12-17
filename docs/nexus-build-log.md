@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 43 (branch feat/protection-cycle43)
+- Syft adapter strictly validates CycloneDX JSON (duplicate keys rejected, bomFormat/specVersion
+  checked, components array of objects capped at 20,000) and reports component count/spec in the
+  capability detail; invalid output is UNKNOWN; unit tests.
+- Security review round 40 (`docs/security-review-round40.md`): no High/Medium; R40-1 Java/Python
+  C1 tests made discriminating, R40-2 residual macOS/supply-chain docs updated; docs index round
+  40.
+
 ### 2026-12-17 - Protection R&D cycle 42 (branch feat/protection-cycle42)
 - `macos-smoke` runs full `cargo test --workspace` with canonical `TMPDIR` and cross-compiles the
   x86_64 release binary with `lipo -archs == x86_64` assertion; CI run `49988798017` passed.

@@ -24,6 +24,7 @@ const SYFT_TIMEOUT: Duration = Duration::from_secs(EXTERNAL_TIMEOUT_SECS);
 const VERSION_TIMEOUT: Duration = Duration::from_secs(5);
 /// Upper bound on the gitleaks JSON report we are willing to read into memory.
 const MAX_GITLEAKS_REPORT_BYTES: u64 = 16 * 1024 * 1024;
+const MAX_SYFT_COMPONENTS: usize = 20_000;
 const MAX_DESCRIPTION_CHARS: usize = 160;
 const MAX_RULE_CHARS: usize = 80;
 const MAX_VERSION_CHARS: usize = 80;
@@ -350,6 +351,58 @@ fn run_gitleaks(root: &Path) -> (Vec<Finding>, CapabilityStatus) {
     }
 }
 
+#[derive(Debug)]
+struct SyftSbomSummary {
+    component_count: usize,
+    spec_version: String,
+}
+
+/// Strictly validate a Syft CycloneDX JSON SBOM and summarize it. The SBOM is not
+/// embedded in the scan report; only the bounded component count/spec version
+/// are used in the capability detail.
+fn parse_syft_sbom(json: &str) -> Result<SyftSbomSummary, String> {
+    let text = json.trim_start_matches('\u{feff}').trim_start();
+    let value = parse_unique_json(text).map_err(|e| format!("invalid CycloneDX JSON: {e}"))?;
+    let obj = value
+        .as_object()
+        .ok_or_else(|| "CycloneDX JSON root must be an object".to_string())?;
+    let bom_format = obj
+        .get("bomFormat")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| "missing string bomFormat".to_string())?;
+    if bom_format != "CycloneDX" {
+        return Err("unsupported bomFormat (expected CycloneDX)".to_string());
+    }
+    let spec_version = obj
+        .get("specVersion")
+        .and_then(|v| v.as_str())
+        .filter(|v| {
+            !v.is_empty()
+                && v.len() <= 16
+                && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '.')
+        })
+        .ok_or_else(|| "missing or invalid specVersion".to_string())?;
+    let components = match obj.get("components") {
+        None => &[][..],
+        Some(v) => v
+            .as_array()
+            .map(|a| a.as_slice())
+            .ok_or_else(|| "components must be an array".to_string())?,
+    };
+    if components.len() > MAX_SYFT_COMPONENTS {
+        return Err(format!(
+            "SBOM lists more than {MAX_SYFT_COMPONENTS} components"
+        ));
+    }
+    if components.iter().any(|c| !c.is_object()) {
+        return Err("components must contain JSON objects".to_string());
+    }
+    Ok(SyftSbomSummary {
+        component_count: components.len(),
+        spec_version: spec_version.to_string(),
+    })
+}
+
 fn run_syft(root: &Path) -> CapabilityStatus {
     let Some(exe) = find_tool("syft") else {
         return unknown_missing("syft");
@@ -362,23 +415,22 @@ fn run_syft(root: &Path) -> CapabilityStatus {
     match run_with_timeout(&exe, &args, SYFT_TIMEOUT, None) {
         Ok((0, stdout, _)) => {
             let bytes = stdout.len();
-            let trimmed = stdout.trim_start_matches('\u{feff}').trim_start();
-            if trimmed.starts_with('{') && stdout.contains("\"bomFormat\"") {
-                capability(
+            match parse_syft_sbom(&stdout) {
+                Ok(sbom) => capability(
                     "syft",
                     "supported",
                     format!(
-                        "Executed (syft{version}): CycloneDX JSON SBOM generated ({bytes} bytes); SBOM is not embedded in the scan report."
+                        "Executed (syft{version}): CycloneDX JSON SBOM validated ({bytes} bytes, {} component(s), spec {}); SBOM is not embedded in the scan report.",
+                        sbom.component_count, sbom.spec_version
                     ),
-                )
-            } else {
-                capability(
+                ),
+                Err(_) => capability(
                     "syft",
                     "unknown",
                     format!(
-                        "syft{version} ran but did not return CycloneDX JSON ({bytes} bytes); result is UNKNOWN, not clean."
+                        "syft{version} ran but did not return valid CycloneDX JSON ({bytes} bytes); result is UNKNOWN, not clean."
                     ),
-                )
+                ),
             }
         }
         Ok((code, _, _)) => capability(
@@ -773,6 +825,41 @@ mod tests {
         fs::write(&dup, br#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#).unwrap();
         let err = read_gitleaks_report(&dup, root).unwrap_err();
         assert!(err.contains("duplicate JSON object key"), "{err}");
+    }
+
+    #[test]
+    fn parse_syft_sbom_validates_cyclonedx_and_bounds_components() {
+        let ok = parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"name":"a"},{"name":"b"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(ok.component_count, 2);
+        assert_eq!(ok.spec_version, "1.5");
+        let zero = parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.6"}"#).unwrap();
+        assert_eq!(zero.component_count, 0);
+        assert!(parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","bomFormat":"CycloneDX"}"#
+        )
+        .unwrap_err()
+        .contains("duplicate JSON object key"));
+        assert!(parse_syft_sbom(r#"{"bomFormat":"SPDX","specVersion":"1.5"}"#).is_err());
+        assert!(parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","components":{}}"#
+        )
+        .is_err());
+        assert!(parse_syft_sbom(
+            r#"{"bomFormat":"CycloneDX","specVersion":"1.5","components":[1]}"#
+        )
+        .is_err());
+        assert!(parse_syft_sbom(r#"{"bomFormat":"CycloneDX","specVersion":"1.5/evil"}"#).is_err());
+        let many = format!(
+            "{{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.5\",\"components\":[{}]}}",
+            (0..=MAX_SYFT_COMPONENTS)
+                .map(|_| "{}")
+                .collect::<Vec<_>>()
+                .join(",")
+        );
+        assert!(parse_syft_sbom(&many).unwrap_err().contains("components"));
     }
 
     #[test]
