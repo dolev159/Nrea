@@ -569,3 +569,15 @@
   inventory and roadmap date aligned; docs index round 39; link check 443/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
 - Evidence refreshed 06:11 UTC (142 sessions, 40,234,514 in / 9,442,589 out).
+
+## 2026-12-17 06:21 UTC ? cycle 43 (strict Syft CycloneDX validation, round 40)
+- Syft adapter strictly validates CycloneDX JSON (duplicate keys, bomFormat/specVersion,
+  components array objects capped at 20,000) and reports component count/spec in capability
+  detail; unit test; docs/external-tools/support-matrix/roadmap updated.
+- Security review round 40 (`docs/security-review-round40.md`): no High/Medium; R40-1 Java/Python
+  C1 tests made discriminating (consistent counts/totals + path detail), R40-2 RELEASE-GATES G24,
+  supply-chain 16 pinned uses inventory, support-matrix and installation caveat fixed; docs index
+  round 40; link check 444/23/0.
+- SDK matrix re-ran PASS (generated 06:18:41Z); full verify-all PASS (44 steps: 43 pass, 1 skip);
+  schema 112/0; secret scan clean.
+- Evidence refreshed 06:21 UTC (143 sessions, 40,443,273 in / 9,506,803 out).
