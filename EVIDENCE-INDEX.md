@@ -5,6 +5,19 @@ Run from the repository root on Linux x86-64. Numbers are **MEASURED** unless ma
 No model calls, external samples or live customer inputs. These are regression comparisons,
 not independent statistical samples or protection percentages.
 
+## Toolchain evidence by release decision
+
+Source snapshot `3da35e1891bad87a96df9eb561641b35eea28d0f`. These are **prior measurements**
+from separate replays, not a fresh run on the snapshot. Use the [platform decisions](ENGINEERING-STATUS.md)
+for open work. A toolchain build is not an installation test.
+
+| Decision | Recorded fixture evidence | Do not infer |
+|---|---|---|
+| Does the native interface match policy? | [Windows DLL exports](benchmarks/raw/native-exports-demo/windows-contract.json), [Rust shared-library calls](benchmarks/raw/rust-abi-demo/replay.json) | Windows loader behavior or general ABI compatibility |
+| What survived compilation? | [ELF link indicators](benchmarks/raw/native-demo/elf-link-policy.json), [Mach-O objects](benchmarks/raw/macho-audit-demo/toolchain.json), [WASM metadata](benchmarks/raw/js-protect-demo-wasm/metadata-replay.json) | Effective process permissions, Apple signing or source secrecy |
+| Does the mobile package expose build markers? | [Compiled Android manifest flags](benchmarks/raw/android-demo/aapt2.json), [Hermes canaries and maps](benchmarks/raw/hermes-demo/replay.json) | Store delivery, Metro integration or device execution |
+| Is the package ready for review? | [Wheel RECORD and pin](benchmarks/raw/python-demo/wheel-replay.json), [npm inventory](benchmarks/raw/npm-demo/replay.json), [web asset integrity](benchmarks/raw/web-demo/sri-vite.json) | Publisher identity, install safety or browser enforcement |
+
 ## What disappears when decisions leave the client?
 
 [Task manifest](benchmarks/tasks/server-isolation.json) · [Embedded results](benchmarks/raw/server-isolation-demo/markers/client-insecure-example.json) · [Thin results](benchmarks/raw/server-isolation-demo/markers/client.json)
