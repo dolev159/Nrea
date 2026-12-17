@@ -152,6 +152,9 @@
 - Post-release cycle 50 development branch: harden report JSON schema + validation of 14 committed
   reports (`checked=126 failed=0`); security review round 47 fixes (R47-1 HTML/CLI/doc dry-run
   wording; docs index round 47).
+- Post-release cycle 51 development branch: validate-schemas harden-schema path self-check;
+  security review round 48 fixes (R48-1 self-check, R48-2 historical raw annotation, R48-3
+  HTML/JSON wording regression assertions; docs index round 48).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

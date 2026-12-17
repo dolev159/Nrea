@@ -1403,6 +1403,7 @@ mod tests {
             "Severity distribution",
             "Exposure findings",
             "Protection actions",
+            "yes (zero output/archive writes)",
             "Before / after comparison",
             "Integrity verification",
             "SBOM &amp; provenance",
@@ -1417,6 +1418,11 @@ mod tests {
         ] {
             assert!(html.contains(needle), "missing section/phrase: {needle}");
         }
+
+        assert!(
+            !html.contains("yes (zero writes)"),
+            "legacy unqualified dry-run wording must not render"
+        );
 
         // Self-contained: no external resources or imports.
         assert!(!html.contains("src=\"http"));

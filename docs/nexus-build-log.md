@@ -311,6 +311,13 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 51 (branch feat/protection-cycle51)
+- `validate-schemas.py` path self-check extended to `harden.schema.json` (targets/changes paths);
+  expected `checked=126 failed=0`.
+- Security review round 48 (`docs/security-review-round48.md`): no High/Medium; R48-1 self-check,
+  R48-2 historical raw dry-run snapshot annotation, R48-3 HTML/JSON wording regression assertions;
+  docs index round 48.
+
 ### 2026-12-17 - Protection R&D cycle 50 (branch feat/protection-cycle50)
 - Added `schemas/harden.schema.json` with canonical path patterns; validate-schemas validates
   committed `harden-*.json`/`nrea-harden.json` reports (checked=126 failed=0); F13/docs updated.

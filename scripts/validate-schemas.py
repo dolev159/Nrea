@@ -137,6 +137,51 @@ def main():
             ],
         },
     )
+    severity_counts = {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0,
+        "total": 0,
+    }
+    failed += path_schema_check(
+        "harden.schema.json",
+        harden_schema,
+        lambda p: {
+            "schema_version": "1.0",
+            "tool": {"name": "nrea", "version": "0.8.0"},
+            "generated_utc": "2026-01-01T00:00:00Z",
+            "source_label": "release",
+            "output_label": "out",
+            "adapter": "js-terser",
+            "adapter_version": "5.51.4",
+            "tool_command": "node nrea-js-terser.mjs",
+            "dry_run": True,
+            "targets": [p],
+            "changes": [
+                {
+                    "path": p,
+                    "status": "rewritten",
+                    "before_sha256": "0" * 64,
+                    "after_sha256": "1" * 64,
+                    "before_size": 1,
+                    "after_size": 1,
+                    "detail": "test",
+                }
+            ],
+            "artifact_bytes_before": 1,
+            "artifact_bytes_after": 1,
+            "artifact_files": 1,
+            "before_findings": severity_counts,
+            "after_findings": severity_counts,
+            "manifest_written": False,
+            "manifest_signed": False,
+            "mapping_archive": None,
+            "rollback": "test",
+            "notes": [],
+        },
+    )
     print(f"schema validation: checked={checked} failed={failed}")
     return 1 if failed else 0
 
