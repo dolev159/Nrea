@@ -16,7 +16,7 @@ video, private Nexus dashboard screenshot, final HackerSquad form submission) ar
 - **Coding agent / model option:** OpenCode 1.19.6 + Fireworks Nexus Auto
   (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
 - **Build window:** Dec 14–20, 2026. **Submission deadline:** Mon Dec 21, 2026, 07:59 UTC.
-- **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 05:53 UTC by
+- **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 06:11 UTC by
   `python tools/evidence.py`.
 
 ---
@@ -225,12 +225,12 @@ isolation remains the real boundary.
 
 ### Current measured session, token and commit evidence
 
-From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 05:53 UTC by
+From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 06:11 UTC by
 `python tools/evidence.py`, reading OpenCode's own session store read-only):
 
-- **Sessions:** **141**, of which **141** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- **Tokens:** **39,966,058** input tokens and **9,357,729** output tokens.
-- **Per-session table:** 141 session rows with start time, session ID, task title, model(s),
+- **Sessions:** **142**, of which **142** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- **Tokens:** **40,234,514** input tokens and **9,442,589** output tokens.
+- **Per-session table:** 142 session rows with start time, session ID, task title, model(s),
   replies, token counts and files changed; machine-readable copy in
   [`docs/evidence/sessions.json`](evidence/sessions.json). Full session records stay private and
   can be shared with judges on request.
@@ -251,7 +251,7 @@ From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 0
 
 > Note: some older notes (for example `docs/nexus-dashboard-note.md`) contain an earlier
 > 2026-12-16 16:03 UTC snapshot (49 sessions / 8,367,967 input / 2,720,003 output). The current
-> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 05:53 UTC.
+> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 06:11 UTC.
 
 ---
 
@@ -359,9 +359,12 @@ software or other models.
   parsed completely (2 nodes each; data blocks never read/decompressed/decrypted; LZMA/LZHAM,
   malformed LZ4 and encrypted/unknown bundles remain partial). No decryption, decompilation,
   disassembly, signing verification or rewriting in those adapters.
-- **macOS runtime not verified:** a macOS x86_64 binary is built and published by CI, but has not
-  been runtime-verified on a macOS machine. arm64/aarch64 is not published. Windows and Linux
-  (WSL2 Ubuntu 24.04) are the verified platforms.
+- **macOS runtime partially verified:** macOS arm64 source builds pass the full
+  `cargo test --workspace` suite and CLI smoke in CI (`docs/macos-verification.md`), and the release
+  workflow cross-builds the x86_64 artifact with a `lipo -archs` architecture assertion. The
+  published v0.8.0 macOS x86_64 binary has not been executed on an Intel Mac and its historical
+  Mach-O architecture was not re-inspected offline; arm64 prebuilt assets are not published.
+  Windows and Linux (WSL2 Ubuntu 24.04) remain the fully verified platforms.
 - **Human software-understanding benchmark: NOT MEASURED.** Harness, protocol, 11 tests and task
   pack are ready (`scripts/human-benchmark.py`, `docs/human-benchmark.md`,
   `benchmarks/tasks/human-tasks.md`), but no participant sessions have been recorded and no human
@@ -422,8 +425,8 @@ public repository**:
   account identifiers. Check the image at full resolution before submitting.
 - Add the short note connecting Nexus activity to this project (draft/checklist in
   [`docs/nexus-dashboard-note.md`](nexus-dashboard-note.md); use the current session counts from
-  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 141 sessions, 39,966,058 input / 9,357,729
-  output tokens, generated 2026-12-17 05:53 UTC).
+  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 142 sessions, 40,234,514 input / 9,442,589
+  output tokens, generated 2026-12-17 06:11 UTC).
 - Attach privately with the HackerSquad submission; never commit the screenshot or account details.
 - Supporting public evidence that contains no secrets: `docs/evidence/SESSIONS.md`,
   `docs/evidence/sessions.json`, `docs/evidence/COMMITS.md`, `docs/NEXUS-LOG.md`,
@@ -453,9 +456,10 @@ Official requirements:
       with a concrete example from this build (for example, Nexus Auto routing parallel OpenCode
       subagent workstreams and powering the reproducible reconstruction benchmarks with raw
       answers/costs).
-- [ ] Mention honest limitations: synthetic fixtures, experimental adapters, macOS runtime not
-      verified, human benchmark NOT MEASURED, cross-model NOT MEASURED, obfuscation did not stop
-      functional reconstruction, server-side isolation remains the real boundary.
+- [ ] Mention honest limitations: synthetic fixtures, experimental adapters, macOS arm64 CI
+      tests/smoke measured but published macOS x86_64 binary not runtime-verified, human benchmark
+      NOT MEASURED, cross-model NOT MEASURED, obfuscation did not stop functional reconstruction,
+      server-side isolation remains the real boundary.
 
 Recording checklist (from `docs/demo-video-script.md`):
 
@@ -479,7 +483,7 @@ project awards, earn no judging points and are NOT DONE; launch drafts in
 - **Release verification record:** [`docs/release-verification.md`](release-verification.md),
   [`docs/release-candidate.md`](release-candidate.md)
 - **Submission checklist:** [`docs/SUBMISSION-CHECKLIST.md`](SUBMISSION-CHECKLIST.md)
-- **Nexus session evidence (current, generated 2026-12-17 05:53 UTC):**
+- **Nexus session evidence (current, generated 2026-12-17 06:11 UTC):**
   [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md), [`docs/evidence/sessions.json`](evidence/sessions.json)
 - **Coding-agent commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md)
 - **Nexus task log and timeline:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md),

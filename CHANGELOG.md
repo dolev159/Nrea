@@ -6,6 +6,19 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 42 (development branch)
+- CI `macos-smoke` now runs the full `cargo test --workspace` suite with canonical `TMPDIR` and
+  cross-compiles the x86_64 macOS release binary with a `lipo -archs == x86_64` assertion; run
+  `49988798017` passed (Tests, Build release, cross-build, CLI smoke).
+- Release workflow builds the macOS `nrea-macos-x86_64` asset by cross-compiling
+  `x86_64-apple-darwin` on `macos-latest`, asserts `lipo -archs == x86_64` before and after
+  packaging, and uses `shasum -a 256`; no new release was published.
+- SDK path parity: JS/.NET/Java/Python verifiers reject Unicode C1 control characters
+  (U+0080-U+009F) in manifest paths like Rust `validate_rel`; tests added, SDK evidence refreshed.
+- Security review round 39 (`docs/security-review-round39.md`) remediation: R39-1 macOS artifact
+  architecture/labeling, R39-2 SDK C1 path parity, R39-3 stale macOS status docs and supply-chain
+  job inventory; docs index round 39.
+
 ### Added — protection cycle 41 (development branch)
 - CI `macos-smoke` job added to `.github/workflows/ci.yml`: builds the release binary and runs
   `doctor`, `scan fixtures/generic-release`, `keygen`, `protect` and signed `verify` on

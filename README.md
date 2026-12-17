@@ -238,7 +238,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | Unity IL2CPP metadata | **Experimental** - bounded `global-metadata.dat` auditing verified on synthetic versions 27/29/31 and fail-closed on a real Unity 6000.6.11f1 IL2CPP Release build (metadata version 108 unsupported; no real metadata parsed; layout backup/PDB findings); no disassembly or decryption |
 | Tauri v2 | **Experimental** - config/capabilities/frontend audit verified on synthetic insecure/hardened fixtures; no real Tauri build or updater-signature verification |
 | Asset protection | **Supported** — asset inventory/classification, private archiving, signed asset distribution metadata |
-| macOS | **Build published; runtime validation experimental** |
+| macOS | **Supported (arm64 source build: full cargo tests + CLI smoke; x86_64 cross-build architecture asserted)**; published v0.8.0 x86_64 binary not runtime-verified on Intel |
 | Kotlin, Swift and other platforms | **Planned / not yet verified** |
 
 [Read the full, test-linked support matrix](docs/support-matrix.md).

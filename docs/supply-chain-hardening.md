@@ -1,6 +1,6 @@
 # GitHub Actions supply-chain hardening
 
-Date: 2026-12-16 (UTC)
+Date: 2026-12-17 (UTC)
 
 Scope: all files under `.github/workflows/` (`ci.yml`, `secret-scan.yml`, `release.yml`,
 `dogfood.yml`). There are no composite actions or other workflow files in `.github/`.
@@ -54,6 +54,7 @@ using the update policy below.
 | --- | --- | --- |
 | `ci.yml` | `rust` | `actions/checkout@11d5960...` (`persist-credentials: false`), `dtolnay/rust-toolchain@e3de266...` |
 | `ci.yml` | `schemas-and-secrets` | `actions/checkout@11d5960...` (`persist-credentials: false`), `actions/setup-python@a26af69...` |
+| `ci.yml` | `macos-smoke` | `actions/checkout@11d5960...` (`persist-credentials: false`), `dtolnay/rust-toolchain@e3de266...` |
 | `secret-scan.yml` | `scan` | `actions/checkout@11d5960...` (`fetch-depth: 0`, `persist-credentials: false`) |
 | `release.yml` | `build` | `actions/checkout@11d5960...` (`persist-credentials: false`), `dtolnay/rust-toolchain@e3de266...`, `actions/upload-artifact@ea165f8...` |
 | `release.yml` | `publish` | `actions/checkout@11d5960...` (`persist-credentials: false`), `actions/download-artifact@d3f86a1...` |
@@ -63,6 +64,10 @@ using the update policy below.
 performs a `git push` or needs the checkout token in `.git/config`; disabling credential
 persistence reduces token exposure, especially in the `publish` job (`contents: write`).
 Behavior is otherwise unchanged (same triggers, inputs, commands, matrix and artifact names).
+The `macos-smoke` job uses the same pinned checkout/toolchain actions with non-persisted
+credentials, canonical temporary paths and no secrets; the release workflow cross-builds the macOS
+`x86_64` target with `rustup target add x86_64-apple-darwin` (Rust toolchain distribution, no new
+third-party action) and asserts `lipo -archs == x86_64`.
 
 ## Permissions and triggers review
 
@@ -75,6 +80,7 @@ PATs, or third-party non-GitHub actions. The only credential used is the automat
 | --- | --- | --- | --- | --- | --- |
 | `ci.yml` | `push` (all refs), `pull_request` | `contents: read` | `rust` | inherits `contents: read` | checkout only (not persisted) |
 | `ci.yml` | same | `contents: read` | `schemas-and-secrets` | inherits `contents: read` | checkout only (not persisted) |
+| `ci.yml` | same | `contents: read` | `macos-smoke` | inherits `contents: read` | checkout only (not persisted) |
 | `secret-scan.yml` | `push`, `pull_request` | `contents: read` | `scan` | inherits `contents: read` | checkout only (`fetch-depth: 0`, not persisted) |
 | `release.yml` | `push` tags `v*` | `contents: read` | `preflight` | `contents: read`, `actions: read` | `GH_TOKEN=${{ github.token }}` to list completed `ci.yml` runs for `GITHUB_SHA` (read-only) |
 | `release.yml` | same | `contents: read` | `build` | `contents: read` | checkout only (not persisted) |

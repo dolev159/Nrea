@@ -555,7 +555,7 @@ architecture finding. Details: `docs/server-isolation.md`.
 - **Human software-understanding success** — runnable harness (`scripts/human-benchmark.py`), tests
   (11), protocol (`docs/human-benchmark.md`) and task pack (`benchmarks/tasks/human-tasks.md`) are
   ready; no participant sessions recorded yet (**NOT MEASURED**; no fabricated results).
-- **macOS runtime** — release binary built by CI workflow, but not runtime-verified on a macOS machine.
+- **macOS runtime** - macOS arm64 source builds pass full `cargo test --workspace` and CLI smoke in CI; x86_64 cross-build architecture is asserted; the published macOS x86_64 binary has not been executed on an Intel Mac (`docs/macos-verification.md`).
 - **Unity GUI window** — compiled in the Editor assembly but not clicked interactively in batchmode;
   other Unity versions (including declared minimum 2022.3) not independently verified.
 - **External tools other than gitleaks** — syft/osv-scanner/trivy/cosign are not installed on the
