@@ -33,16 +33,16 @@ Environment (from `summary.json`):
 
 | Field | Value |
 | --- | --- |
-| Generated UTC | 2026-12-16T20:25:01Z |
+| Generated UTC | 2026-12-17T14:01:53Z |
 | OS | Microsoft Windows NT 10.0.19045.0 |
 | PowerShell | 5.1.19041.6456 |
 | CPU | Intel64 Family 6 Model 186 Stepping 2, GenuineIntel; 12 logical processors |
 | RAM | 32,472 MB |
-| NREA | `nrea 0.8.0` (release binary, working tree includes bounded parallel per-file scanning) |
-| Git | `feat/protection-cycle15` @ `88300f5` |
+| NREA | `nrea 0.9.0` (release binary with bounded parallel per-file scanning and built-in WASM metadata audit) |
+| Git | `nexus/large-build-benchmark` @ `379073e` (working tree) |
 | Optional external adapters | gitleaks, syft, osv-scanner, trivy, cosign not found on PATH in this environment (skipped by NREA) |
 
-Parameters: `-TotalMB 64 -Seed 1337 -Runs 3` (defaults). Profile: `standard`.
+Parameters: `-TotalMB 64 -Seed 1337 -Runs 3 -ProbeTimeoutSecs 600` (defaults; timeout raised for larger runs). Profile: `standard`.
 
 ### Synthetic tree
 
@@ -115,7 +115,8 @@ script defaults (`-TotalMB 64 -Seed 1337 -Runs 3`, profile `standard`).
 | --- | --- | ---: | ---: | ---: | --- |
 | Previously committed raw evidence (`benchmarks/raw/large-build-benchmark/` at `2ca6099`) | 0.7.0 / `feat/protection-cycle12` | 2714.582 (2735.295, 2714.582, 2319.118) | 4859.616 (4859.616, 4343.183, 5265.103) | 83.987 (77.683, 83.987, 88.430) | 10,712 / 11,872 / 7,088 |
 | Fresh pre-change local run at `88300f5` (sequential per-file inspection; overwritten by the post-change run, not retained in raw evidence) | 0.8.0 / `feat/protection-cycle15` | 2249.202 (3847.236, 2249.202, 2075.180) | 4072.125 (5850.471, 3873.386, 4072.125) | 82.286 (94.893, 82.286, 72.782) | 9,908 / 10,712 / 7,112 |
-| Current recorded run (parallel per-file inspection; raw evidence checked in) | 0.8.0 / `feat/protection-cycle15` working tree | **1778.275** (1970.723, 1778.275, 1735.113) | **3520.289** (3765.070, 3459.858, 3520.289) | **69.287** (69.287, 71.069, 69.111) | 11,212 / 12,436 / 8,716 |
+| Prior recorded run (parallel per-file inspection, v0.8.0-era evidence) | 0.8.0 / `feat/protection-cycle15` working tree | **1778.275** (1970.723, 1778.275, 1735.113) | **3520.289** (3765.070, 3459.858, 3520.289) | **69.287** (69.287, 71.069, 69.111) | 11,212 / 12,436 / 8,716 |
+| Current recorded run (v0.9.0, valid WASM placeholders, noisy local load; raw evidence checked in) | 0.9.0 / `nexus/large-build-benchmark` @ `379073e` working tree | **10723.839** (7051.363, 26463.918, 10723.839) | **19087.780** (19087.780, 24695.086, 16023.185) | **267.590** (550.355, 267.590, 237.362) | 10,704 / 13,880 / 7,224 |
 
 Indicative changes versus the fresh pre-change run (same machine and tree; do not over-read
 three noisy runs):

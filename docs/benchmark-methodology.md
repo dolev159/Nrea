@@ -162,7 +162,8 @@ have been recorded yet (**NOT MEASURED**).
 
 ## Functional compatibility and performance
 
-`nrea benchmark <artifact> --command "<cmd>" --runs N --json out.json`:
+`nrea benchmark <artifact> --command "<cmd>" --runs N --timeout-secs 30 --json out.json`
+(`--timeout-secs` is optional, default 30, range 1..3600; use a larger value for large-release smoke commands):
 
 - Runs the functional smoke test command N times (timeout 30 s, no shell), records exit codes and
   per-run wall-clock milliseconds (`functional.raw_run_ms`), min/median/max. Absolute path tokens in

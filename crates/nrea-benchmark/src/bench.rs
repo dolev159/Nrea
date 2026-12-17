@@ -367,8 +367,20 @@ pub fn benchmark_artifact(
     runs: usize,
     policy: &nrea_core::policy::Policy,
 ) -> Result<BenchmarkResult, String> {
+    benchmark_artifact_with_timeout(root, command, runs, policy, Duration::from_secs(30))
+}
+
+/// Measure an artifact with an explicit per-run command timeout (clamped to 1..=3600 seconds).
+pub fn benchmark_artifact_with_timeout(
+    root: &Path,
+    command: Option<&[String]>,
+    runs: usize,
+    policy: &nrea_core::policy::Policy,
+    command_timeout: Duration,
+) -> Result<BenchmarkResult, String> {
     let (files, bytes, sha) = aggregate_sha256(root, policy)?;
     let runs = runs.clamp(1, 50);
+    let timeout = command_timeout.clamp(Duration::from_secs(1), Duration::from_secs(3600));
     let mut functional: Option<FunctionalTestResult> = None;
     let mut startup_ms: Option<f64> = None;
     let mut startup_measurement = "NOT MEASURED".to_string();
@@ -377,7 +389,6 @@ pub fn benchmark_artifact(
     let mut notes = Vec::new();
     if let Some(cmd) = command {
         if !cmd.is_empty() {
-            let timeout = Duration::from_secs(30);
             let mut exit_codes = Vec::new();
             let mut times = Vec::new();
             let mut memory_peaks = Vec::new();

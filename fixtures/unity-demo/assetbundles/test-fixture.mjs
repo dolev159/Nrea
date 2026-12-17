@@ -7,6 +7,7 @@
 //
 // Usage (from repo root): node --test fixtures/unity-demo/assetbundles/test-fixture.mjs
 
+import "./real-build-receipts.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
