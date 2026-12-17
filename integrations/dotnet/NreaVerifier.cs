@@ -1232,7 +1232,7 @@ namespace Nrea.Verifier
             if (p.StartsWith("/", StringComparison.Ordinal)) return false;
             foreach (char c in p)
             {
-                if (c < 0x20 || c == 0x7f) return false;
+                if (c < 0x20 || (c >= 0x7f && c <= 0x9f)) return false;
             }
             var parts = p.Split('/');
             foreach (var seg in parts)

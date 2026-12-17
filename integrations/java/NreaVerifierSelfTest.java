@@ -316,7 +316,7 @@ public final class NreaVerifierSelfTest {
         pass("unsigned artifact fails with require-signature and passes without");
 
         // 10. Path traversal and other unsafe manifest entries.
-        for (String badPath : new String[] {"../outside.txt", "/abs.txt", "C:/win.txt", "a\\\\b.txt", "a/../b.txt"}) {
+        for (String badPath : new String[] {"../outside.txt", "/abs.txt", "C:/win.txt", "a\\\\b.txt", "a/../b.txt", "a\u0085b.txt"}) {
             Path travDir = copyFixture("traversal-" + Math.abs(badPath.hashCode()));
             Path travManifest = travDir.resolve("nrea-manifest.json");
             String text = Files.readString(travManifest, StandardCharsets.UTF_8);

@@ -498,7 +498,7 @@ public final class NreaManifestVerifier {
         }
         for (int i = 0; i < p.length(); i++) {
             char c = p.charAt(i);
-            if (c < 0x20 || c == 0x7f) {
+            if (c < 0x20 || (c >= 0x7f && c <= 0x9f)) {
                 return false;
             }
         }

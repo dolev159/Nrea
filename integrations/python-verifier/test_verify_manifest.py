@@ -249,7 +249,7 @@ class VerifierTests(unittest.TestCase):
 
     def test_unsafe_manifest_paths_rejected(self):
         for index, bad in enumerate(
-            ["../outside.txt", "/abs.txt", "C:/win.txt", "a\\b.txt", "a/../b.txt", "con.txt"]
+            ["../outside.txt", "/abs.txt", "C:/win.txt", "a\\b.txt", "a/../b.txt", "con.txt", "a\u0085b.txt"]
         ):
             d = self.copy_fixture(f"traversal-{index}")
             manifest_path = d / "nrea-manifest.json"
