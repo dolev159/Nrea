@@ -180,6 +180,10 @@
   fix (19/16/15 tests), planner cycle-8 rule/platform integration (17+7 tests), regression suite
   11 scenarios/31 variants/275 runs, security review round 8 remediation (R8-1..R8-8).
 
+## Development checkpoint — manifest input
+
+The CLI rejects malformed file digests before attestation. [Regression](docs/benchmark-results.md#manifest-validation-regression). This checks syntax, not the corresponding file bytes.
+
 ## v0.5.0 released + cycle 9 (branch feat/protection-cycle9)
 - **v0.5.0 published & verified live**: tag commit `da58ca3` (cycle 8 merge `8e6d882`), CI run
   49873379916 green, release workflow 49873825180 green (preflight, Windows/Linux/macOS builds,

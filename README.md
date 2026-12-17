@@ -214,6 +214,8 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **CI integrations** | GitHub composite action, .NET MSBuild targets, Unity Editor package/build hook, JavaScript verification helper, app-side manifest verifiers. |
 | **Supply chain** | CycloneDX file inventory; optional Gitleaks adapter; Syft CycloneDX JSON strict validation with bounded component-count/spec summary in capability detail and optional `external_sbom` report field (SBOM not embedded; invalid => UNKNOWN); availability detection for OSV-Scanner, Trivy and Cosign (missing tools reported UNKNOWN/SKIPPED). |
 
+**Unreleased:** `verify` and `attest` reject malformed file digests before accepting a [manifest](schemas/manifest.schema.json). Attestation binds the manifest bytes; verify the files separately.
+
 For signed workflows and additional CLI commands, see [the release candidate workflow](docs/release-candidate.md), [provenance documentation](docs/provenance.md), and [`nrea --help`](crates/nrea-cli/src/main.rs).
 
 ## 🎮 Built with developers and game studios in mind

@@ -144,6 +144,7 @@ SemVer once 1.0 ships.
 - Manifest/asset byte totals use checked `u64` arithmetic; overflow is reported as
   `manifest_invalid` / `total_bytes overflow` by verify, attest and asset verification instead of
   wrapping in release or panicking in debug; integration and asset tests cover overflow.
+- Unreleased CLI: reject file digests that do not match the SHA-256 schema before attesting or accepting a manifest.
 - CLI/SDK parity: JavaScript, .NET, Java and Python manifest verifiers now reject mismatched
   `file_count` / `total_bytes` as `manifest_invalid` like `nrea verify`; SDK tests/demo updated,
   `docs/sdk-verifiers.md` and READMEs refreshed, and the JS verifier test is now in the default

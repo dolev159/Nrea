@@ -70,6 +70,10 @@ Interpretation (honest):
   Auto), small synthetic fixtures, binary files shown only as bounded hex previews. Not a guarantee
   about arbitrary software or other models.
 
+## Manifest validation regression
+
+Development only, separate from the historical measurements. Replay `cargo test -p nrea-cli --test provenance verify_and_attest_enforce_manifest_invariants` and repeat with `--release`. Both commands exercise digest syntax and a signed reordering control. `cargo test -p nrea-integrity canonical_byte_total_accepts_limit_and_rejects_overflow` checks the exact byte limit and overflow. Require a structured `manifest_invalid` report and no new provenance on rejection. The reordered signed control must still verify. Performance impact: NOT MEASURED.
+
 ## Integrity, provenance, and tamper detection (MEASURED)
 
 All five protected outputs verified OK (expected = verified, 0 missing/modified/unexpected). Provenance

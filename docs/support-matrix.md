@@ -10,6 +10,7 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | Staged protection (dry-run, copy, remove, archive, action log) | Supported | `dry_run_writes_nothing`, `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic`, `protect_refuses_unsafe_outputs` |
 | Bash release checks (development) | PARTIAL | [Offline regression](release-verification.md#offline-regression): asset sizes, checksums, API digests and optional Linux pin. Not a signature or a new live release test. |
 | Deterministic SHA-256 manifest | Supported | `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic` (two runs produce identical manifest bytes) |
+| Manifest input checks (unreleased CLI) | Implemented | `verify_and_attest_enforce_manifest_invariants` — digest syntax and signed manifest reordering; not filesystem identity checks |
 | Ed25519 signing + trusted public key verification | Supported | `signatures_and_trusted_keys`; `scripts/demo.ps1`; malformed trusted key fails closed (`security_extra::manifest_and_signature_edge_cases`) |
 | Provenance attestation (in-toto Statement v1 / SLSA-style, Ed25519) | Supported | `crates/nrea-cli/tests/provenance.rs` (7 tests); `benchmarks/raw/*/provenance*.json`, `verify-provenance.json`; `docs/provenance.md` |
 | Tamper detection (modified/missing/unexpected/signature) | Supported | `tampering_is_detected`, `signatures_and_trusted_keys`; `benchmarks/raw/*/verify-tampered.json` |
