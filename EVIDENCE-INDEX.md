@@ -109,6 +109,30 @@ The two staged links intentionally share a cache; the direct links use separate 
 compares complete recipes, not the isolated causal effect of one flag. Debugger UX and runtime
 overhead **NOT MEASURED**.
 
+### Automated ELF replay
+
+From a trusted Linux x86-64 checkout, use an isolated Python environment. The requirements
+pin the measured Linux wheels by hash. The script compiles and executes only the first-party
+`quote.c` fixture in temporary directories, checks its ELF and DWARF data, and invokes the
+existing [functional and equivalence tests](fixtures/native-demo/tests/test-quote.sh).
+
+```bash
+python3 -m pip install --only-binary=:all: --require-hashes -r scripts/native-path-requirements.txt
+python3 scripts/test_native_path_replay.py
+python3 scripts/native_path_replay.py
+```
+
+[MEASURED replay](benchmarks/raw/native-demo/path-remap/stage-replay.json), Zig 0.14.1 and
+pyelftools 0.33. The original and compile-only remapped links exposed the source path in
+2/2 files each. Linking the same remapped objects from two different staging directories
+exposed the source path in 0/4 files, **but the staging path in 4/4**. Each stage produced
+identical binaries across the two source roots; changing stage and its cache changed the hash.
+All 8 binaries exposed the SDK path, passed the functional suite and shared a `.text` hash
+and 376 line-table rows for `quote.c`. SDK visibility is recorded, not required to pass.
+These are exact byte probes, not a search for every path or a reproducible-build guarantee.
+A changed toolchain may remove a positive control; investigate before updating the test.
+The [CI patch](docs/proposals/native-path-replay.patch) is a proposal only.
+
 ## Can Python keep working without the build prefix?
 
 [Original](benchmarks/raw/python-demo/path-remap/original.json) · [Remapped](benchmarks/raw/python-demo/path-remap/remapped.json) · [Before tests](benchmarks/raw/python-demo/path-remap/original-test.txt) · [After tests](benchmarks/raw/python-demo/path-remap/remapped-test.txt)
