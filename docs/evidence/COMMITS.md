@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-422 of 430 commits carry a `Coding-Agent:` trailer.
+425 of 433 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `83cee51` | 2026-12-17 | feat(unity): parse v108 image definitions and add revocation lists | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `be6274e` | 2026-12-17 | docs: refresh README card for cycle 64 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `32dfb9b` | 2026-12-17 | docs: refresh evidence and cycle 64 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6432767` | 2026-12-17 | feat(release): support local revocation lists in metadata verification | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ca25f21` | 2026-12-17 | feat(unity): report v108 header-declared table counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `079ce3c` | 2026-12-17 | docs: refresh README card for cycle 63 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
