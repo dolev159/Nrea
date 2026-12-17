@@ -220,6 +220,9 @@ SemVer once 1.0 ships.
   `parse_unique_json` (duplicate-key test); R31-3 config checks metadata/regular-file before open
   and propagates explicit-path metadata errors; docs index round 31.
 
+### Fixed — offline verdict coverage (unreleased)
+- Bind literal and path verdicts to one bounded release inventory. Reject incomplete inputs instead of scoring absence. [Scope and regression cases](docs/tool-assisted-evaluation.md#exact-byte-regression).
+
 ### Added — protection cycle 32 (development branch)
 - Config and policy loaders now reject symlink/reparse-point files fail-closed (auto-discovered
   `nrea.config.json`, explicit `--config`, and policy files; policy also requires a regular file);
