@@ -1,0 +1,201 @@
+"""Exercise desktop installation with signed, inert files. Linux models desktop host selection."""
+import os
+from pathlib import Path
+import platform
+import stat
+import struct
+import sys
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+
+import install_signed as installer
+import release_checks as release
+from test_install_signed import SignedFixture
+
+
+MACHO = struct.pack('<8I', 0xfeedfacf, 0x01000007, 3, 2, 1, 8, 0, 0) + bytes(8)
+PE = (b'MZ' + bytes(58) + struct.pack('<I', 64)
+      + struct.pack('<4sHH12xHHH', b'PE\0\0', 0x8664, 1, 240, 2, 0x20b) + bytes(278))
+
+
+class DesktopCases:
+    def setUp(self):
+        super().setUp()
+        self.source = self.assets / self.asset
+        self.binary = self.output / self.filename
+        self.source.write_bytes(self.header + b'first')
+        self.sign()
+        if platform.system() != self.system:
+            self.enterContext(mock.patch.object(platform, 'system', return_value=self.system))
+            if self.system == 'Windows':
+                self.enterContext(mock.patch.object(installer, 'check_windows_acl'))
+        self.enterContext(mock.patch.object(platform, 'machine', return_value=self.machine))
+
+    def test_install_repair_upgrade_and_rollback(self):
+        self.install()
+        self.assertEqual(self.binary.read_bytes(), self.header + b'first')
+        self.assertEqual(set(self.output.iterdir()), {self.binary, self.record})
+        self.binary.write_bytes(b'corrupt')
+        self.install()
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        before = self.record.read_bytes()
+        self.source.write_bytes(self.header + b'first')
+        self.sign()
+        with self.assertRaisesRegex(ValueError, 'rollback'):
+            self.install()
+        self.sign('v0.10.0')
+        with self.assertRaisesRegex(ValueError, 'different release'):
+            self.install('v0.10.0')
+        self.assertEqual(before, self.record.read_bytes())
+        self.assertEqual(self.binary.read_bytes(), self.header + b'second')
+
+    def test_wrong_signed_header_or_truncation(self):
+        for bad in [self.header[:length] for length in range(1, len(self.header))] + self.invalid:
+            self.source.write_bytes(bad)
+            self.sign()
+            with self.assertRaisesRegex(ValueError, 'executable header'):
+                self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_signature_covers_other_assets_and_minimum(self):
+        with self.assertRaisesRegex(ValueError, 'minimum'):
+            self.install(minimum='v1.0.0')
+        for name in release.BINARIES:
+            path = self.assets / name
+            original = path.read_bytes()
+            path.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'signature mismatch'):
+                self.install()
+            path.write_bytes(original)
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_source_changes_after_authentication(self):
+        authenticate = release.authenticate
+
+        def replace_source(*args):
+            authenticate(*args)
+            self.source.write_bytes(b'changed')
+
+        with mock.patch.object(release, 'authenticate', replace_source):
+            self.install()
+        self.assertEqual(self.binary.read_bytes(), self.header + b'first')
+
+    def test_activation_failure_advances_floor(self):
+        self.install()
+        self.sign('v0.10.0')
+        replace = os.replace
+
+        def interrupt(source, dest):
+            if dest == self.binary:
+                raise PermissionError('in use')
+            replace(source, dest)
+
+        with mock.patch.object(os, 'replace', interrupt), self.assertRaises(PermissionError):
+            self.install('v0.10.0')
+        self.sign()
+        with self.assertRaisesRegex(ValueError, 'rollback'):
+            self.install()
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
+    def test_invalid_state_and_linked_binary(self):
+        self.binary.hardlink_to(self.source)
+        with self.assertRaisesRegex(ValueError, 'unsafe'):
+            self.install()
+        self.binary.unlink()
+        self.record.write_bytes(b'corrupt')
+        with self.assertRaisesRegex(ValueError, 'version record'):
+            self.install()
+        self.assertFalse(self.binary.exists())
+
+    def test_unsupported_architecture(self):
+        with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
+            self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
+
+@unittest.skipUnless(os.name == 'posix', 'requires POSIX file locks')
+class MacInstall(DesktopCases, SignedFixture):
+    system, machine = 'Darwin', 'x86_64'
+    asset, filename, header = release.MACOS, 'nrea', MACHO
+    invalid = [PE, MACHO[:4] + b'\x0c' + MACHO[5:], MACHO[:12] + b'\x06' + MACHO[13:],
+               MACHO[:16] + bytes(4) + MACHO[20:], MACHO[:20] + b'\xff' * 4 + MACHO[24:]]
+
+    def test_quarantine_or_inspection_failure(self):
+        for code, names in [(0, b'com.apple.quarantine\n'), (1, b'')]:
+            with mock.patch.object(sys, 'platform', 'darwin'), mock.patch.object(
+                    installer.subprocess, 'run', return_value=SimpleNamespace(returncode=code, stdout=names)):
+                with self.assertRaisesRegex(ValueError, 'quarantined'):
+                    self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
+
+class WindowsInstall(DesktopCases, SignedFixture):
+    system, machine = 'Windows', 'AMD64'
+    asset, filename, header = release.WINDOWS, 'nrea.exe', PE
+    invalid = [MACHO, PE[:60] + b'\xff' * 4 + PE[64:], PE[:68] + b'\x64\xaa' + PE[70:],
+               PE[:86] + b'\x02\x20' + PE[88:], PE[:88] + b'\x0b\x01' + PE[90:]]
+
+    def test_untracked_destination(self):
+        self.binary.write_bytes(b'keep')
+        with self.assertRaisesRegex(ValueError, 'untracked'):
+            self.install()
+        self.assertEqual(self.binary.read_bytes(), b'keep')
+
+    def test_busy_lock(self):
+        lock = self.output / '.nrea-installing'
+        lock.mkdir()
+        with self.assertRaises(FileExistsError):
+            self.install()
+        self.assertEqual(list(self.output.iterdir()), [lock])
+
+    def test_reject_marked_file(self):
+        with mock.patch.object(sys, 'platform', 'win32'), mock.patch('builtins.open', mock.mock_open()):
+            with self.assertRaisesRegex(ValueError, 'zone-marked'):
+                installer.check_download_mark(self.source)
+
+    def test_refuse_broad_permissions_before_activation(self):
+        for index in range(4):
+            with mock.patch.object(installer, 'check_windows_acl', side_effect=[None] * index + [ValueError('acl')]):
+                with self.assertRaisesRegex(ValueError, 'acl'):
+                    self.install()
+            self.assertEqual(list(self.output.iterdir()), [])
+
+
+class WindowsControls(unittest.TestCase):
+    def test_reparse_points(self):
+        info = SimpleNamespace(st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT, st_mode=stat.S_IFREG)
+        with mock.patch.object(Path, 'lstat', return_value=info), self.assertRaisesRegex(ValueError, 'unsafe'):
+            installer.installed_file(Path('nrea.exe'), 'destination')
+
+    def test_windows_acl_policy(self):
+        descriptor = mock.Mock()
+        security = SimpleNamespace(OpenProcessToken=lambda *_: None, TokenUser=1,
+                                   GetTokenInformation=lambda *_: ('owner',), CreateWellKnownSid=lambda sid: sid,
+                                   WinLocalSystemSid='system', WinBuiltinAdministratorsSid='admins',
+                                   OWNER_SECURITY_INFORMATION=1, DACL_SECURITY_INFORMATION=4,
+                                   GetFileSecurity=lambda *_: descriptor, ACCESS_ALLOWED_ACE_TYPE=0)
+        api = SimpleNamespace(GetCurrentProcess=lambda: None, error=OSError)
+        with mock.patch.dict(sys.modules, win32security=security, win32api=api, win32con=SimpleNamespace(TOKEN_QUERY=8)):
+            descriptor.GetSecurityDescriptorOwner.return_value = 'owner'
+            acl = descriptor.GetSecurityDescriptorDacl.return_value
+            acl.GetAceCount.return_value = 1
+            for principal in ('owner', 'system', 'admins'):
+                acl.GetAce.return_value = ((0, 0), 1, principal)
+                installer.check_windows_acl(Path('synthetic'))
+            for entry in (((0, 0), 1, 'everyone'), ((5, 0), 1, 'owner')):
+                acl.GetAce.return_value = entry
+                with self.assertRaisesRegex(ValueError, 'private'):
+                    installer.check_windows_acl(Path('synthetic'))
+            descriptor.GetSecurityDescriptorDacl.return_value = None
+            with self.assertRaisesRegex(ValueError, 'private'):
+                installer.check_windows_acl(Path('synthetic'))
+
+
+if __name__ == '__main__':
+    unittest.main()
