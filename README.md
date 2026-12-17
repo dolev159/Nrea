@@ -347,6 +347,8 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 ## Testing and reproduction
 
+**Development · Linux SDK replay:** `cargo test -p nrea-cli --test sdk_rust_replay -- --nocapture` runs the [Node and Python verifiers](docs/sdk-verifiers.md) against Cargo's own CLI, without a separate release build. Install Node and Python with `cryptography` first. Missing prerequisites are reported as unmeasured locally and fail the Linux GitHub Actions gate. A skipped SDK suite is not a successful replay.
+
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
 ```powershell
