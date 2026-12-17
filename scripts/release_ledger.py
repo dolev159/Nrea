@@ -1,0 +1,368 @@
+"""Local signed append-only transparency ledger for release metadata and revocations.
+
+Each JSONL entry binds the previous entry hash, a monotonic sequence number,
+recorded UTC time, artifact SHA-256, subject key/tag/freshness fields and an
+Ed25519 signature from a trusted ledger key. This is a local auditable ledger,
+not a public transparency log or network service.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+from datetime import datetime, timezone
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_metadata as rm
+import release_checks as release
+
+
+SCHEMA = 'nrea-transparency-ledger-entry-v1'
+DOMAIN = b'nrea-transparency-ledger-entry-v1\n'
+MAX_LEDGER = 16 * 1024 * 1024
+MAX_ENTRY = 8192
+MAX_ENTRIES = 100000
+ZERO_HASH = '0' * 64
+KINDS = ('release-metadata',)
+REQUIRED = frozenset([
+    'schema', 'sequence', 'prev_hash', 'recorded_utc', 'kind', 'signer_key_id',
+    'subject_key_id', 'artifact_sha256', 'signature', 'entry_hash',
+])
+OPTIONAL = frozenset(['tag', 'issued_utc', 'expires_utc', 'revocation_list_sha256'])
+ALLOWED = REQUIRED | OPTIONAL
+
+
+def canonical_payload(entry):
+    payload = {key: value for key, value in entry.items() if key not in ('signature', 'entry_hash')}
+    return DOMAIN + json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('ascii')
+
+
+def entry_hash_for(entry):
+    full = {key: value for key, value in entry.items() if key != 'entry_hash'}
+    body = json.dumps(full, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('ascii')
+    return hashlib.sha256(body).hexdigest()
+
+
+def sha256_file(path, max_bytes, label):
+    path = Path(path)
+    rm.regular_file_info(path, label)
+    hasher = hashlib.sha256()
+    total = 0
+    with path.open('rb') as stream:
+        while True:
+            chunk = stream.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
+            hasher.update(chunk)
+    return hasher.hexdigest()
+
+
+def validate_entry(entry, *, expected_sequence=None, prev_hash=None):
+    if not isinstance(entry, dict):
+        raise ValueError('ledger entry must be a JSON object')
+    unknown = set(entry) - ALLOWED
+    if unknown:
+        raise ValueError('ledger entry has unknown field(s): ' + ', '.join(sorted(unknown)))
+    missing = sorted(REQUIRED - set(entry))
+    if missing:
+        raise ValueError('ledger entry is missing field(s): ' + ', '.join(missing))
+    if entry['schema'] != SCHEMA:
+        raise ValueError('unsupported ledger entry schema')
+    seq = entry['sequence']
+    if type(seq) is not int or seq < 1 or seq > MAX_ENTRIES:
+        raise ValueError('invalid ledger sequence')
+    if expected_sequence is not None and seq != expected_sequence:
+        raise ValueError('ledger sequence is not contiguous')
+    if not isinstance(entry['prev_hash'], str) or not rm.SHA256_RE.fullmatch(entry['prev_hash']):
+        raise ValueError('invalid ledger prev_hash')
+    if prev_hash is not None and entry['prev_hash'] != prev_hash:
+        raise ValueError('ledger prev_hash does not match previous entry')
+    recorded = rm.parse_utc(entry['recorded_utc'], 'ledger recorded_utc')
+    kind = entry['kind']
+    if kind not in KINDS:
+        raise ValueError('unsupported ledger entry kind')
+    if not isinstance(entry['signer_key_id'], str) or not rm.KEY_ID_RE.fullmatch(entry['signer_key_id']):
+        raise ValueError('invalid ledger signer_key_id')
+    if entry['subject_key_id'] is not None:
+        if not isinstance(entry['subject_key_id'], str) or not rm.KEY_ID_RE.fullmatch(entry['subject_key_id']):
+            raise ValueError('invalid ledger subject_key_id')
+    if not isinstance(entry['artifact_sha256'], str) or not rm.SHA256_RE.fullmatch(entry['artifact_sha256']):
+        raise ValueError('invalid ledger artifact_sha256')
+    if kind == 'release-metadata':
+        if entry['subject_key_id'] is None:
+            raise ValueError('release-metadata ledger entry requires subject_key_id')
+        if not isinstance(entry.get('tag'), str):
+            raise ValueError('release-metadata ledger entry requires tag')
+        try:
+            release.stable_version(entry['tag'])
+        except ValueError as exc:
+            raise ValueError('invalid ledger tag') from exc
+        issued = rm.parse_utc(entry.get('issued_utc'), 'ledger issued_utc')
+        if 'expires_utc' in entry:
+            expires = rm.parse_utc(entry['expires_utc'], 'ledger expires_utc')
+            if expires <= issued:
+                raise ValueError('ledger expires_utc must be later than issued_utc')
+        if 'revocation_list_sha256' in entry:
+            if not isinstance(entry['revocation_list_sha256'], str) or not rm.SHA256_RE.fullmatch(entry['revocation_list_sha256']):
+                raise ValueError('invalid ledger revocation_list_sha256')
+    if not isinstance(entry['signature'], str) or not rm.SIGNATURE_RE.fullmatch(entry['signature']):
+        raise ValueError('invalid ledger signature encoding')
+    if not isinstance(entry['entry_hash'], str) or not rm.SHA256_RE.fullmatch(entry['entry_hash']):
+        raise ValueError('invalid ledger entry_hash')
+    if entry_hash_for(entry) != entry['entry_hash']:
+        raise ValueError('ledger entry_hash mismatch')
+    return recorded
+
+
+def verify_ledger_bytes(raw, public_key, key_id, *, max_entries=MAX_ENTRIES):
+    if len(raw) > MAX_LEDGER:
+        raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
+    for bom in (b'\xef\xbb\xbf', b'\xff\xfe', b'\xfe\xff'):
+        if raw.startswith(bom):
+            raise ValueError('ledger UTF BOM is not allowed')
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError as exc:
+        raise ValueError('ledger is not valid UTF-8') from exc
+    if not text:
+        raise ValueError('ledger is empty')
+    if not text.endswith('\n'):
+        raise ValueError('ledger must end with a newline')
+    lines = text[:-1].split('\n')
+    if len(lines) > max_entries:
+        raise ValueError('ledger exceeds entry limit')
+    from cryptography.exceptions import InvalidSignature
+    previous_hash = ZERO_HASH
+    previous_recorded = None
+    entries = []
+    for index, line in enumerate(lines, 1):
+        if not line or line.strip() != line:
+            raise ValueError('ledger contains an empty or padded line')
+        entry = rm.decode_json_object(line.encode('utf-8'), MAX_ENTRY, 'ledger entry')
+        recorded = validate_entry(entry, expected_sequence=index, prev_hash=previous_hash)
+        if previous_recorded is not None and recorded < previous_recorded:
+            raise ValueError('ledger recorded_utc went backwards')
+        if entry['signer_key_id'] != key_id:
+            raise ValueError('ledger signer_key_id does not match the trusted public key')
+        try:
+            public_key.verify(bytes.fromhex(entry['signature']), canonical_payload(entry))
+        except InvalidSignature as exc:
+            raise ValueError('ledger signature mismatch') from exc
+        previous_recorded = recorded
+        previous_hash = entry['entry_hash']
+        entries.append(entry)
+    return entries, previous_hash
+
+
+def verify_ledger_file(ledger_path, public_key_path, *, metadata=None, revocations=None,
+                       require_latest=False):
+    ledger_path = Path(ledger_path)
+    rm.regular_file_info(ledger_path, 'ledger file')
+    with ledger_path.open('rb') as stream:
+        raw = stream.read(MAX_LEDGER + 1)
+    if len(raw) > MAX_LEDGER:
+        raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
+    public_key, key_id = rm.load_public_key(public_key_path)
+    entries, head_hash = verify_ledger_bytes(raw, public_key, key_id)
+    report = {
+        'valid': True,
+        'schema': 'nrea-transparency-ledger-report-v1',
+        'entries': len(entries),
+        'head_sequence': entries[-1]['sequence'],
+        'head_hash': head_hash,
+        'ledger_signer_key_id': key_id,
+        'metadata_recorded': False,
+        'revocations_recorded': False,
+        'latest_match': False,
+    }
+    if metadata is not None:
+        metadata_path = Path(metadata)
+        metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
+        data = rm.validate_metadata(rm.load_json_object(metadata_path, rm.MAX_METADATA, 'metadata JSON'))
+        matches = [entry for entry in entries
+                   if entry['kind'] == 'release-metadata'
+                   and entry['artifact_sha256'] == metadata_hash
+                   and entry['subject_key_id'] == data['key_id']
+                   and entry.get('tag') == data['tag']
+                   and entry.get('issued_utc') == data['issued_utc']
+                   and entry.get('expires_utc') == data.get('expires_utc')]
+        if not matches:
+            raise ValueError('metadata artifact is not recorded in the ledger')
+        report['metadata_recorded'] = True
+        if require_latest:
+            if matches[-1] is not entries[-1]:
+                raise ValueError('metadata artifact is not the latest ledger entry')
+            report['latest_match'] = True
+        if revocations is not None:
+            revocations_path = Path(revocations)
+            revocation_hash = sha256_file(revocations_path, rm.MAX_REVOCATION, 'revocation list')
+            if not any(entry.get('revocation_list_sha256') == revocation_hash for entry in matches):
+                raise ValueError('revocation list is not recorded with this metadata in the ledger')
+            report['revocations_recorded'] = True
+    elif revocations is not None:
+        raise ValueError('revocation membership verification requires metadata')
+    return report
+
+
+def build_entry(*, sequence, prev_hash, recorded_utc, kind, signer_key_id,
+                subject_key_id, artifact_sha256, private_key, tag=None, issued_utc=None,
+                expires_utc=None, revocation_list_sha256=None):
+    entry = {
+        'schema': SCHEMA,
+        'sequence': sequence,
+        'prev_hash': prev_hash,
+        'recorded_utc': recorded_utc,
+        'kind': kind,
+        'signer_key_id': signer_key_id,
+        'subject_key_id': subject_key_id,
+        'artifact_sha256': artifact_sha256,
+    }
+    if tag is not None:
+        entry['tag'] = tag
+    if issued_utc is not None:
+        entry['issued_utc'] = issued_utc
+    if expires_utc is not None:
+        entry['expires_utc'] = expires_utc
+    if revocation_list_sha256 is not None:
+        entry['revocation_list_sha256'] = revocation_list_sha256
+    entry['signature'] = private_key.sign(canonical_payload(entry)).hex()
+    entry['entry_hash'] = entry_hash_for(entry)
+    validate_entry(entry, expected_sequence=sequence, prev_hash=prev_hash)
+    return entry
+
+
+def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
+                 revocations_public_key=None, recorded_utc=None, create=False):
+    ledger_path = Path(ledger_path)
+    parent = ledger_path.parent if str(ledger_path.parent) else Path('.')
+    rm.real_directory(parent, 'ledger directory')
+    key_id = rm.key_id_for(private_key.public_key())
+    public_key = private_key.public_key()
+    recorded = rm.format_utc(datetime.now(timezone.utc)) if recorded_utc is None else recorded_utc
+    recorded_dt = rm.parse_utc(recorded, 'recorded_utc')
+    try:
+        info = ledger_path.lstat()
+    except FileNotFoundError:
+        info = None
+    if info is not None:
+        if create:
+            raise ValueError('ledger already exists; omit --create to append')
+        if rm.is_reparse(info) or not stat.S_ISREG(info.st_mode):
+            raise ValueError('ledger must be a regular file')
+        with ledger_path.open('rb') as stream:
+            old_raw = stream.read(MAX_LEDGER + 1)
+        if len(old_raw) > MAX_LEDGER:
+            raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
+        entries, prev_hash = verify_ledger_bytes(old_raw, public_key, key_id)
+        previous_recorded = rm.parse_utc(entries[-1]['recorded_utc'], 'ledger recorded_utc')
+        if recorded_dt < previous_recorded:
+            raise ValueError('recorded_utc is older than the last ledger entry')
+        sequence = len(entries) + 1
+    else:
+        if not create:
+            raise ValueError('ledger does not exist; pass --create to create it')
+        old_raw = b''
+        prev_hash = ZERO_HASH
+        sequence = 1
+    if sequence > MAX_ENTRIES:
+        raise ValueError('ledger exceeds entry limit')
+
+    metadata_path = Path(metadata_path)
+    metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
+    data = rm.validate_metadata(rm.load_json_object(metadata_path, rm.MAX_METADATA, 'metadata JSON'))
+    revocation_hash = None
+    if revocations is not None:
+        revocations_path = Path(revocations)
+        revocation_hash = sha256_file(revocations_path, rm.MAX_REVOCATION, 'revocation list')
+        rm.load_revocation_list(revocations_path, revocations_public_key, recorded)
+    entry = build_entry(
+        sequence=sequence, prev_hash=prev_hash, recorded_utc=recorded,
+        kind='release-metadata', signer_key_id=key_id, subject_key_id=data['key_id'],
+        artifact_sha256=metadata_hash, private_key=private_key, tag=data['tag'],
+        issued_utc=data['issued_utc'], expires_utc=data.get('expires_utc'),
+        revocation_list_sha256=revocation_hash,
+    )
+    line = (json.dumps(entry, sort_keys=True, separators=(',', ':'), ensure_ascii=True) + '\n').encode('ascii')
+    new_raw = old_raw + line
+    if len(new_raw) > MAX_LEDGER:
+        raise ValueError('ledger would exceed size limit')
+    temp = parent / f'.{ledger_path.name}.tmp-{os.getpid()}-{os.urandom(8).hex()}'
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
+    fd = os.open(temp, flags, 0o600)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(new_raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp, ledger_path)
+    except BaseException:
+        try:
+            temp.unlink()
+        except OSError:
+            pass
+        raise
+    return entry
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog='release_ledger.py', description=__doc__, allow_abbrev=False)
+    commands = parser.add_subparsers(dest='command', required=True)
+    append = commands.add_parser('append', help='append a signed metadata/revocation entry to a local ledger', allow_abbrev=False)
+    append.add_argument('--ledger', required=True, type=Path)
+    append.add_argument('--metadata', required=True, type=Path)
+    append.add_argument('--revocations', type=Path)
+    append.add_argument('--revocations-public-key', type=Path)
+    append.add_argument('--key', required=True, type=Path)
+    append.add_argument('--recorded-utc')
+    append.add_argument('--create', action='store_true')
+
+    verify = commands.add_parser('verify', help='verify ledger hash chain, signatures and artifact membership', allow_abbrev=False)
+    verify.add_argument('--ledger', required=True, type=Path)
+    verify.add_argument('--public-key', required=True, type=Path)
+    verify.add_argument('--metadata', type=Path)
+    verify.add_argument('--revocations', type=Path)
+    verify.add_argument('--require-latest', action='store_true')
+    verify.add_argument('--json', action='store_true')
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == 'append':
+            private_key = rm.load_private_key(args.key)
+            entry = append_entry(
+                args.ledger, args.metadata, private_key, revocations=args.revocations,
+                revocations_public_key=args.revocations_public_key,
+                recorded_utc=args.recorded_utc, create=args.create,
+            )
+            print(f'Appended ledger entry {entry["sequence"]} ({entry["kind"]}, '
+                  f'hash {entry["entry_hash"][:16]}...)')
+            return 0
+        if args.command == 'verify':
+            report = verify_ledger_file(
+                args.ledger, args.public_key, metadata=args.metadata,
+                revocations=args.revocations, require_latest=args.require_latest,
+            )
+            if args.json:
+                print(json.dumps(report, sort_keys=True))
+            else:
+                print(f'Verified ledger: {report["entries"]} entries, head {report["head_sequence"]} '
+                      f'{report["head_hash"]}, signer {report["ledger_signer_key_id"]}')
+            return 0
+        raise ValueError('unknown command')
+    except (ValueError, OSError, RecursionError) as exc:
+        if getattr(args, 'json', False):
+            print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
+            return 1
+        print(f'Release ledger check failed: {exc}', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

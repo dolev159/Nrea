@@ -237,6 +237,7 @@ This is an offline metadata primitive, not a complete release-security system:
   release is signed with it yet. `verify-release.sh` optionally consumes signed metadata/revocation/floor
   files when explicitly passed; `verify-release.ps1` and default installers still do not consume
   metadata. No transparency log, append-only ledger or external timestamping is included.
+- **Local ledger only, no public transparency log.** `scripts/release_ledger.py` provides a local signed append-only hash-chained ledger for metadata/revocation digests (see `docs/release-ledger.md`); there is no gossip, witness cosigning, public append-only service or inclusion proof.
 - **Local revocation only, no key rotation service.** Signed `nrea-revocation-list-v2` and unsigned
   v1 lists are caller-supplied local files; there is no network revocation service, transparency
   log, automatic key rotation or trust store. Key custody (passphrase/KMS/HSM, OS permissions)

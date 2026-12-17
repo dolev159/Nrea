@@ -1,0 +1,205 @@
+"""Tests for the local signed append-only release transparency ledger."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_ledger as ledger
+import release_metadata as rm
+
+
+SCRIPT = Path(__file__).with_name('release_ledger.py').resolve()
+ISSUED = '2026-12-01T00:00:00Z'
+EXPIRES = '2027-01-01T00:00:00Z'
+NOW = '2026-12-01T00:00:00Z'
+LATER = '2026-12-10T00:00:00Z'
+
+
+def run_cli(*args, timeout=30):
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *map(str, args)],
+        capture_output=True, text=True, encoding='utf-8', timeout=timeout,
+    )
+
+
+def key_files(directory):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    private = Ed25519PrivateKey.generate()
+    public = private.public_key()
+    private_path = directory / 'private.pem'
+    public_path = directory / 'public.pem'
+    private_path.write_bytes(private.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    ))
+    public_path.write_bytes(public.public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    ))
+    return private, private_path, public_path, rm.key_id_for(public)
+
+
+class ReleaseLedgerTests(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        self.assets = self.root / 'assets'
+        self.assets.mkdir()
+        (self.assets / 'alpha.bin').write_bytes(b'AAAA')
+        (self.assets / 'beta.bin').write_bytes(b'BBBB')
+        self.private, self.private_path, self.public_path, self.key_id = key_files(self.root / 'keys')
+        self.metadata_path = self.root / 'metadata.json'
+        self.metadata = rm.build_metadata(
+            rm.scan_assets(self.assets), 'v0.9.0', self.private, ISSUED, EXPIRES)
+        self.metadata_path.write_bytes(rm.serialize_metadata(self.metadata))
+        self.revocations_path = self.root / 'revocations-v2.json'
+        revocations = rm.build_signed_revocation_list([], ['v1.0.0'], self.private, ISSUED, EXPIRES)
+        self.revocations_path.write_text(json.dumps(revocations, sort_keys=True), encoding='utf-8')
+        self.ledger_path = self.root / 'ledger.jsonl'
+
+    def append(self, *, metadata=None, revocations=None, recorded=NOW, create=False,
+               key=None, extra=(), expected=0):
+        args = ['append', '--ledger', self.ledger_path, '--metadata', metadata or self.metadata_path,
+                '--key', key or self.private_path, '--recorded-utc', recorded]
+        if revocations is not None:
+            args += ['--revocations', revocations, '--revocations-public-key', self.public_path]
+        if create:
+            args.append('--create')
+        args += list(extra)
+        result = run_cli(*args)
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        return result
+
+    def verify(self, *, ledger_path=None, public_key=None, metadata=None, revocations=None,
+               latest=False, json_out=False, expected=0):
+        args = ['verify', '--ledger', ledger_path or self.ledger_path,
+                '--public-key', public_key or self.public_path]
+        if metadata is not None:
+            args += ['--metadata', metadata]
+        if revocations is not None:
+            args += ['--revocations', revocations]
+        if latest:
+            args.append('--require-latest')
+        if json_out:
+            args.append('--json')
+        result = run_cli(*args)
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        return result
+
+    def test_append_verify_chain_membership_and_latest(self):
+        result = self.append(revocations=self.revocations_path, create=True)
+        self.assertIn('Appended ledger entry 1', result.stdout)
+        report = json.loads(self.verify(metadata=self.metadata_path, revocations=self.revocations_path,
+                                        latest=True, json_out=True).stdout)
+        self.assertIs(report['valid'], True)
+        self.assertEqual(report['entries'], 1)
+        self.assertEqual(report['head_sequence'], 1)
+        self.assertEqual(report['ledger_signer_key_id'], self.key_id)
+        self.assertIs(report['metadata_recorded'], True)
+        self.assertIs(report['revocations_recorded'], True)
+        self.assertIs(report['latest_match'], True)
+        self.assertEqual(len(report['head_hash']), 64)
+
+        newer = rm.build_metadata(rm.scan_assets(self.assets), 'v1.0.0', self.private, LATER, EXPIRES)
+        newer_path = self.root / 'metadata-newer.json'
+        newer_path.write_bytes(rm.serialize_metadata(newer))
+        self.append(metadata=newer_path, recorded=LATER)
+        report = json.loads(self.verify(metadata=newer_path, latest=True, json_out=True).stdout)
+        self.assertEqual(report['entries'], 2)
+        self.assertEqual(report['head_sequence'], 2)
+        # Old metadata is still in the append-only ledger, but not at the head.
+        self.verify(metadata=self.metadata_path)
+        result = self.verify(metadata=self.metadata_path, latest=True, expected=1)
+        self.assertIn('not the latest ledger entry', result.stdout + result.stderr)
+        # Tampered revocation bytes no longer match the recorded digest.
+        self.revocations_path.write_text('{}', encoding='utf-8')
+        result = self.verify(metadata=self.metadata_path, revocations=self.revocations_path, expected=1)
+        self.assertIn('revocation list is not recorded', result.stdout + result.stderr)
+
+    def test_append_validation_errors(self):
+        result = self.append(expected=1)
+        self.assertIn('--create', result.stderr)
+        self.append(create=True)
+        result = self.append(create=True, expected=1)
+        self.assertIn('already exists', result.stderr)
+        result = self.append(recorded='2026-11-01T00:00:00Z', expected=1)
+        self.assertIn('older than the last ledger entry', result.stderr)
+        other_private, other_private_path, _, _ = key_files(self.root / 'other-keys')
+        result = self.append(key=other_private_path, expected=1)
+        self.assertIn('signer_key_id', result.stderr)
+        # v2 revocation list needs a trusted key even when appending.
+        result = run_cli('append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                         '--revocations', self.revocations_path, '--key', self.private_path,
+                         '--recorded-utc', LATER)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('requires a trusted revocation public key', result.stderr)
+
+    def test_tamper_malformed_and_wrong_key_fail_closed(self):
+        self.append(create=True)
+        original_bytes = self.ledger_path.read_bytes()
+        original = original_bytes.decode('utf-8')
+        entry = json.loads(original.strip())
+        cases = []
+        for label, change in [
+            ('signature', lambda d: d.__setitem__('signature', ('0' if d['signature'][0] != '0' else '1') + d['signature'][1:])),
+            ('hash', lambda d: d.__setitem__('entry_hash', '0' * 64)),
+            ('sequence', lambda d: d.__setitem__('sequence', 2)),
+            ('prev', lambda d: d.__setitem__('prev_hash', '1' * 64)),
+            ('extra', lambda d: d.__setitem__('extra', True)),
+            ('time', lambda d: d.__setitem__('recorded_utc', 'not-a-time')),
+        ]:
+            changed = json.loads(json.dumps(entry))
+            change(changed)
+            cases.append((label, json.dumps(changed, sort_keys=True, separators=(',', ':')) + '\n'))
+        cases += [
+            ('empty-line', '\n'),
+            ('no-newline', original.rstrip('\n')),
+            ('bom', '\ufeff' + original),
+            ('padded', original.rstrip('\n') + ' \n'),
+            ('not-json', 'not json\n'),
+        ]
+        for label, text in cases:
+            with self.subTest(case=label):
+                self.ledger_path.write_bytes(text.encode('utf-8'))
+                self.verify(expected=1)
+        self.ledger_path.write_bytes(original_bytes)
+        self.verify()
+        _, _, other_public, _ = key_files(self.root / 'wrong-key')
+        self.verify(public_key=other_public, expected=1)
+        # JSON mode reports failure as a machine-readable object.
+        self.ledger_path.write_bytes(b'not json\n')
+        result = self.verify(json_out=True, expected=1)
+        self.assertIs(json.loads(result.stdout)['valid'], False)
+        self.ledger_path.write_bytes(original_bytes)
+        if hasattr(Path, 'symlink_to'):
+            link = self.root / 'ledger-link.jsonl'
+            try:
+                link.symlink_to(self.ledger_path)
+            except OSError:
+                pass
+            else:
+                try:
+                    result = self.verify(ledger_path=link, expected=1)
+                    self.assertIn('regular', result.stdout + result.stderr)
+                finally:
+                    link.unlink()
+
+    def test_metadata_membership_mismatch_and_revocation_requires_metadata(self):
+        self.append(create=True)
+        other = rm.build_metadata(rm.scan_assets(self.assets), 'v0.9.0', self.private, LATER, EXPIRES)
+        other_path = self.root / 'other-metadata.json'
+        other_path.write_bytes(rm.serialize_metadata(other))
+        result = self.verify(metadata=other_path, expected=1)
+        self.assertIn('not recorded in the ledger', result.stdout + result.stderr)
+        result = self.verify(revocations=self.revocations_path, expected=1)
+        self.assertIn('requires metadata', result.stdout + result.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()
