@@ -53,6 +53,32 @@ class SignedCounts(unittest.TestCase):
                 "manifest_sha256": hashlib.sha256(canonical).hexdigest(),
                 "signature": private.sign(canonical).hex(),
             }
+            def encodings(value):
+                compact = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                escaped = json.dumps(value, sort_keys=True).replace("/", "\\/")
+                pretty = json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2)
+                return [text.encode("utf-8") for text in (compact, escaped, pretty.replace("\n", "\r\n") + "\r\n")]
+
+            signatures = encodings({**envelope, "extension": "optional/🚀"})
+            for reverse in (False, True):
+                ordered = records[::-1] if reverse else records
+                variants = encodings({**manifest, "files": ordered, "extension": "optional/🚀"})
+                for layout, wire in enumerate(variants):
+                    (root / "nrea-manifest.json").write_bytes(wire)
+                    for encoding, encoded in enumerate(signatures):
+                        signature.write_bytes(encoded)
+                        for name, command in verifiers.items():
+                            with self.subTest(verifier=name, reverse=reverse, layout=layout, envelope=encoding):
+                                result = subprocess.run(
+                                    [*command, root, "--public-key", pin, "--require-signature", "--json"],
+                                    capture_output=True, timeout=20,
+                                )
+                                self.assertEqual(result.returncode, 0, result.stderr)
+                                report = json.loads(result.stdout)
+                                self.assertIs(report["ok"], True)
+                                self.assertIs(report["signature_trusted"], True)
+                                self.assertEqual(report["files_verified"], len(records))
+
             for signed in (True, False):
                 options = []
                 if signed:
