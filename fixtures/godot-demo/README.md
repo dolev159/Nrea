@@ -10,6 +10,10 @@ synthetic. No real secrets, credentials, or personal paths exist here.
 - `release/game.pck` is committed and generated deterministically by
   `build-pck.mjs` in Godot pack format version 2 (Godot 4.x layout, magic
   `GDPC`).
+- `format4/game.pck` is committed and generated deterministically by
+  `build-pck-v4.mjs` in Godot pack format version 4 (Godot 4.7+ layout with
+  directory offset and 16-byte aligned data; same synthetic entries). It is a
+  synthetic fixture, not a real Godot export.
 - Runtime entries inside `release/game.pck`: `res://project.binary`,
   `res://data/catalog.json`, `res://data/level_01.scn`, `res://assets/icon.svg`.
 - Intentional synthetic exposures inside `release/game.pck`:
@@ -31,6 +35,7 @@ synthetic. No real secrets, credentials, or personal paths exist here.
 
 ```powershell
 node fixtures/godot-demo/build-pck.mjs
+node fixtures/godot-demo/build-pck-v4.mjs
 node fixtures/godot-demo/self-test.mjs
 ```
 

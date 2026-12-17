@@ -1,7 +1,7 @@
 //! Built-in Godot PCK (`.pck`) archive auditing.
 //!
 //! NREA parses the bounded PCK directory of standalone Godot pack files
-//! (pack format versions 1 and 2) read-only and reports:
+//! (pack format versions 1, 2, and 4) read-only and reports:
 //! - shipped source scripts inside the pack (`NREA-PCK-001`),
 //! - debug symbols, source maps, and development configuration entries
 //!   inside the pack (`NREA-PCK-002`),
@@ -9,10 +9,12 @@
 //! - secret-like values in inspected text entries (`NREA-PCK-004`),
 //!   always redacted in evidence.
 //!
-//! Format reference: Godot engine `core/io/file_access_pack.cpp` and
-//! `core/io/file_access_pack.h` (Godot 3.5 pack format version 1, Godot
-//! 4.0-4.4 pack format version 2). PCK files are read only. NREA never
-//! decrypts, extracts, or rewrites PCK contents.
+//! Format reference: Godot engine `core/io/file_access_pack.cpp`,
+//! `core/io/file_access_pack.h`, and `core/io/pck_packer.cpp` (Godot 3.5
+//! pack format version 1, Godot 4.0-4.4 pack format version 2, Godot 4.7+
+//! pack format version 4). PCK files are read only. NREA never decrypts,
+//! extracts, or rewrites PCK contents; it reads header/directory metadata and
+//! bounded byte ranges for text-entry inspection only.
 
 use crate::scan::{redact, secret_rules};
 use nrea_core::glob::{any_glob, path_has_extension};
@@ -38,12 +40,21 @@ pub const MAX_TOTAL_INSPECTED_BYTES: u64 = 32 * 1024 * 1024;
 const PCK_MAGIC: &[u8; 4] = b"GDPC";
 const PACK_FORMAT_V1: u32 = 1;
 const PACK_FORMAT_V2: u32 = 2;
+const PACK_FORMAT_V4: u32 = 4;
 const PACK_DIR_ENCRYPTED: u32 = 1 << 0;
 const PACK_REL_FILEBASE: u32 = 1 << 1;
+const PACK_SPARSE_BUNDLE: u32 = 1 << 2;
 const PACK_FLAGS_KNOWN: u32 = PACK_DIR_ENCRYPTED | PACK_REL_FILEBASE;
+const PACK_FLAGS_KNOWN_V4: u32 = PACK_DIR_ENCRYPTED | PACK_REL_FILEBASE | PACK_SPARSE_BUNDLE;
 const PACK_FILE_ENCRYPTED: u32 = 1 << 0;
 const PACK_FILE_REMOVAL: u32 = 1 << 1;
+const PACK_FILE_DELTA: u32 = 1 << 2;
 const PACK_FILE_FLAGS_KNOWN: u32 = PACK_FILE_ENCRYPTED | PACK_FILE_REMOVAL;
+const PACK_FILE_FLAGS_KNOWN_V4: u32 = PACK_FILE_ENCRYPTED | PACK_FILE_REMOVAL | PACK_FILE_DELTA;
+/// Format version 4 fixed header: magic (4) + version (4) + engine version
+/// (12) + pack flags (4) + file base (8) + directory offset (8) + 16 reserved
+/// u32 values (64).
+const PACK_V4_HEADER_LEN: u64 = 104;
 
 #[derive(Debug, Default)]
 pub struct PckAudit {
@@ -306,6 +317,7 @@ fn audit_pck(
         return Err("not a readable Godot PCK archive: missing GDPC magic".into());
     }
     let format_version = read_u32_le(dir_file, &mut pos, file_len)?;
+    let mut v4_dir_offset: Option<u64> = None;
     let (file_base, has_entry_flags) = match format_version {
         PACK_FORMAT_V1 => {
             // Godot 3.x header: magic, version, major, minor, patch,
@@ -343,11 +355,73 @@ fn audit_pck(
             skip_bounded(dir_file, &mut pos, file_len, 16 * 4)?;
             (file_base, true)
         }
+        PACK_FORMAT_V4 => {
+            // Godot 4.7+ header: magic, version, major, minor, patch,
+            // pack_flags, file_base (u64), dir_offset (u64), 16 reserved u32
+            // values. The directory starts at dir_offset (relative to PCK
+            // start; 0 for standalone files), and entry offsets are relative
+            // to file_base. A standalone PCK starts at offset 0.
+            let _major = read_u32_le(dir_file, &mut pos, file_len)?;
+            let _minor = read_u32_le(dir_file, &mut pos, file_len)?;
+            let _patch = read_u32_le(dir_file, &mut pos, file_len)?;
+            let pack_flags = read_u32_le(dir_file, &mut pos, file_len)?;
+            if pack_flags & PACK_DIR_ENCRYPTED != 0 {
+                return Err(
+                    "PCK directory is encrypted; NREA does not decrypt PCK directories".into(),
+                );
+            }
+            if pack_flags & PACK_SPARSE_BUNDLE != 0 {
+                return Err(
+                    "PCK uses unsupported sparse bundle flag (PACK_SPARSE_BUNDLE); NREA does not read external sparse bundle files".into(),
+                );
+            }
+            if pack_flags & !PACK_FLAGS_KNOWN_V4 != 0 {
+                return Err(format!("PCK uses unsupported pack flags 0x{pack_flags:x}"));
+            }
+            let file_base = read_u64_le(dir_file, &mut pos, file_len)?;
+            let dir_offset = read_u64_le(dir_file, &mut pos, file_len)?;
+            skip_bounded(dir_file, &mut pos, file_len, 16 * 4)?;
+            if file_base > file_len {
+                return Err(format!(
+                    "PCK data base {file_base} lies beyond archive length {file_len}"
+                ));
+            }
+            if file_base < PACK_V4_HEADER_LEN {
+                return Err(format!(
+                    "PCK data base {file_base} overlaps the format 4 header"
+                ));
+            }
+            if dir_offset < PACK_V4_HEADER_LEN {
+                return Err(format!(
+                    "PCK directory offset {dir_offset} overlaps the format 4 header"
+                ));
+            }
+            if dir_offset > file_len {
+                return Err(format!(
+                    "PCK directory offset {dir_offset} lies beyond archive length {file_len}"
+                ));
+            }
+            if dir_offset < pos {
+                return Err(format!(
+                    "PCK directory offset {dir_offset} overlaps the format 4 header"
+                ));
+            }
+            let gap = dir_offset - pos;
+            skip_bounded(dir_file, &mut pos, file_len, gap)?;
+            v4_dir_offset = Some(dir_offset);
+            (file_base, true)
+        }
         other => {
             return Err(format!(
-                "unsupported PCK format version {other}; supported versions are 1 (Godot 3.x) and 2 (Godot 4.x)"
+                "unsupported PCK format version {other}; supported versions are 1 (Godot 3.x), 2 (Godot 4.x), and 4 (Godot 4.7+)"
             ));
         }
+    };
+    let is_v4 = format_version == PACK_FORMAT_V4;
+    let known_file_flags = if is_v4 {
+        PACK_FILE_FLAGS_KNOWN_V4
+    } else {
+        PACK_FILE_FLAGS_KNOWN
     };
 
     let file_count = read_u32_le(dir_file, &mut pos, file_len)?;
@@ -363,6 +437,7 @@ fn audit_pck(
 
     let mut budget: u64 = MAX_TOTAL_INSPECTED_BYTES;
     let mut seen_names: HashSet<String> = HashSet::new();
+    let mut v4_ranges: Vec<(u64, u64, String)> = Vec::new();
     let mut entry_findings: Vec<Finding> = Vec::new();
     let secrets = if policy.scan.secret_scan {
         secret_rules()
@@ -396,7 +471,8 @@ fn audit_pck(
             continue;
         }
         let encrypted = flags & PACK_FILE_ENCRYPTED != 0;
-        let unknown_flags = flags & !PACK_FILE_FLAGS_KNOWN;
+        let delta = is_v4 && flags & PACK_FILE_DELTA != 0;
+        let unknown_flags = flags & !known_file_flags;
 
         let raw_path = match String::from_utf8(path_bytes) {
             Ok(s) => s,
@@ -435,6 +511,12 @@ fn audit_pck(
                 "entry '{entry_name}' is encrypted; content inspection skipped"
             ));
         }
+        if delta {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "entry '{entry_name}' is a delta patch (PACK_FILE_DELTA); content inspection skipped"
+            ));
+        }
         if unknown_flags != 0 {
             audit.incomplete = true;
             audit.notes.push(format!(
@@ -455,9 +537,33 @@ fn audit_pck(
                 "entry '{entry_name}' data range (offset {ofs}, size {size}) lies outside the archive; content inspection skipped"
             ));
         }
+        let mut overlaps_layout = false;
+        if is_v4 && data_in_bounds {
+            if let (Some(start), Some(dir_offset)) = (data_start, v4_dir_offset) {
+                if size > 0 {
+                    if start < PACK_V4_HEADER_LEN {
+                        overlaps_layout = true;
+                        audit.incomplete = true;
+                        audit.notes.push(format!(
+                            "entry '{entry_name}' data range overlaps the PCK header; content inspection skipped"
+                        ));
+                    } else if start.saturating_add(size) > dir_offset {
+                        overlaps_layout = true;
+                        audit.incomplete = true;
+                        audit.notes.push(format!(
+                            "entry '{entry_name}' data range overlaps the PCK directory region; content inspection skipped"
+                        ));
+                    }
+                    if start >= PACK_V4_HEADER_LEN && start.saturating_add(size) <= dir_offset {
+                        v4_ranges.push((start, start + size, entry_name.clone()));
+                    }
+                }
+            }
+        }
 
         let mut map_known_non_source_map = false;
-        let content_readable = !encrypted && unknown_flags == 0 && data_in_bounds;
+        let content_readable =
+            !encrypted && !delta && unknown_flags == 0 && data_in_bounds && !overlaps_layout;
         if content_readable && is_pck_text_like(&entry_lower) {
             if size > MAX_ENTRY_INSPECTED_BYTES {
                 audit.truncated = true;
@@ -571,6 +677,30 @@ fn audit_pck(
         }
     }
 
+    if is_v4 {
+        v4_ranges.sort_by(|a, b| {
+            a.0.cmp(&b.0)
+                .then_with(|| a.1.cmp(&b.1))
+                .then_with(|| a.2.cmp(&b.2))
+        });
+        let mut max_end = 0u64;
+        let mut max_name: Option<&str> = None;
+        for (start, end, name) in &v4_ranges {
+            if let Some(prev_name) = max_name {
+                if *start < max_end {
+                    audit.incomplete = true;
+                    audit.notes.push(format!(
+                        "PCK entries '{prev_name}' and '{name}' have overlapping data ranges"
+                    ));
+                }
+            }
+            if *end > max_end {
+                max_end = *end;
+                max_name = Some(name.as_str());
+            }
+        }
+    }
+
     entry_findings.sort_by(|a, b| {
         a.path
             .cmp(&b.path)
@@ -590,8 +720,10 @@ fn audit_pck(
 
 /// Audit a Godot `.pck` file on disk. Returns an error when the archive is
 /// empty, over the archive size limit, has an unsupported format version or
-/// flags, has an encrypted directory, or is corrupt/truncated at the archive
-/// or directory level; entry-level problems are recorded in `PckAudit.notes`.
+/// flags (including encrypted directories and sparse bundles), has an
+/// out-of-bounds format 4 header offset, or is corrupt/truncated at the archive
+/// or directory level; entry-level problems (including format 4 overlapping or
+/// out-of-bounds entry data ranges) are recorded in `PckAudit.notes`.
 pub fn scan_pck_file(pck_rel: &str, pck_abs: &Path, policy: &Policy) -> Result<PckAudit, String> {
     let mut dir_file = File::open(pck_abs).map_err(|e| format!("open archive: {e}"))?;
     let metadata = dir_file
@@ -781,6 +913,94 @@ mod tests {
         out
     }
 
+    /// Deterministic format 4 builder matching the Godot 4.7 export layout:
+    /// 104-byte header (magic, version, engine version, pack flags, file base,
+    /// directory offset, 16 reserved u32 values), 16-byte aligned data area,
+    /// directory after the data at dir_offset, and v2-style entry records with
+    /// per-entry flags. Entry offsets are relative to file_base.
+    fn build_pck_v4(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        build_pck_v4_with(entries, PACK_REL_FILEBASE, &[])
+    }
+
+    fn build_pck_v4_with(
+        entries: &[(&str, &[u8])],
+        pack_flags: u32,
+        extra_flags: &[u32],
+    ) -> Vec<u8> {
+        const ALIGN: usize = 16;
+        let mut header = Vec::new();
+        header.extend_from_slice(PCK_MAGIC);
+        header.extend_from_slice(&PACK_FORMAT_V4.to_le_bytes());
+        header.extend_from_slice(&4u32.to_le_bytes());
+        header.extend_from_slice(&7u32.to_le_bytes());
+        header.extend_from_slice(&2u32.to_le_bytes());
+        header.extend_from_slice(&pack_flags.to_le_bytes());
+        header.extend_from_slice(&0u64.to_le_bytes()); // file_base placeholder
+        header.extend_from_slice(&0u64.to_le_bytes()); // dir_offset placeholder
+        header.extend_from_slice(&[0u8; 64]);
+        assert_eq!(header.len() as u64, PACK_V4_HEADER_LEN);
+        while header.len() % ALIGN != 0 {
+            header.push(0);
+        }
+        let file_base = header.len() as u64;
+
+        let mut data = Vec::new();
+        let mut stored_offsets = Vec::new();
+        for (_, content) in entries {
+            stored_offsets.push(data.len() as u64);
+            data.extend_from_slice(content);
+            while (header.len() + data.len()) % ALIGN != 0 {
+                data.push(0);
+            }
+        }
+        let dir_offset = (header.len() + data.len()) as u64;
+        header[24..32].copy_from_slice(&file_base.to_le_bytes());
+        header[32..40].copy_from_slice(&dir_offset.to_le_bytes());
+
+        let mut out = header;
+        out.extend_from_slice(&data);
+        assert_eq!(out.len() as u64, dir_offset);
+        out.extend_from_slice(&(entries.len() as u32).to_le_bytes());
+        for (idx, (path, content)) in entries.iter().enumerate() {
+            let mut path_bytes = path.as_bytes().to_vec();
+            while path_bytes.len() % 4 != 0 {
+                path_bytes.push(0);
+            }
+            out.extend_from_slice(&(path_bytes.len() as u32).to_le_bytes());
+            out.extend_from_slice(&path_bytes);
+            out.extend_from_slice(&stored_offsets[idx].to_le_bytes());
+            out.extend_from_slice(&(content.len() as u64).to_le_bytes());
+            out.extend_from_slice(&md5_placeholder());
+            let flags = extra_flags.get(idx).copied().unwrap_or(0);
+            out.extend_from_slice(&flags.to_le_bytes());
+        }
+        out
+    }
+
+    fn v4_header_fields(bytes: &[u8]) -> (u64, u64) {
+        let file_base = u64::from_le_bytes(bytes[24..32].try_into().unwrap());
+        let dir_offset = u64::from_le_bytes(bytes[32..40].try_into().unwrap());
+        (file_base, dir_offset)
+    }
+
+    /// Returns `(offset_field_pos, size_field_pos)` for each format 4 entry.
+    fn v4_entry_field_positions(bytes: &[u8]) -> Vec<(usize, usize)> {
+        let (_, dir_offset) = v4_header_fields(bytes);
+        let mut p = dir_offset as usize;
+        let count = u32::from_le_bytes(bytes[p..p + 4].try_into().unwrap()) as usize;
+        p += 4;
+        let mut out = Vec::new();
+        for _ in 0..count {
+            let path_len = u32::from_le_bytes(bytes[p..p + 4].try_into().unwrap()) as usize;
+            p += 4 + path_len;
+            let ofs_pos = p;
+            let size_pos = p + 8;
+            out.push((ofs_pos, size_pos));
+            p += 8 + 8 + 16 + 4;
+        }
+        out
+    }
+
     fn write_temp_pck(tag: &str, bytes: &[u8]) -> (PathBuf, PathBuf) {
         let dir = temp_dir(tag);
         let path = dir.join("test.pck");
@@ -863,6 +1083,354 @@ mod tests {
             .findings
             .iter()
             .any(|f| f.rule_id == "NREA-PCK-001" && f.path == "test.pck!scripts/Main.gd"));
+    }
+
+    #[test]
+    fn version_4_pck_is_supported_and_reports_exposures() {
+        let marker = "DEMO_ONLY_NOT_A_REAL_SECRET_0000";
+        let dev_cfg = format!("api_key = \"{marker}\"\n");
+        let bytes = build_pck_v4(&[
+            ("res://project.binary", b"runtime"),
+            ("res://data/catalog.json", br#"{"items":[]}"#),
+            ("res://scripts/Main.gd", b"extends Node\n"),
+            ("res://project.godot", b"config_version=5\n"),
+            (
+                "res://debug/source.map",
+                br#"{"version":3,"sources":["Main.gd"],"mappings":"AAAA"}"#,
+            ),
+            ("res://docs/design-notes.md", b"# notes\n"),
+            ("res://config/application-dev.cfg", dev_cfg.as_bytes()),
+        ]);
+        let audit = audit_bytes("v4", &bytes).unwrap();
+        assert_eq!(audit.entries, 7);
+        assert_eq!(audit.inspected_entries, 6);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete);
+
+        let mut rules: Vec<(&str, &str)> = audit
+            .findings
+            .iter()
+            .map(|f| (f.rule_id.as_str(), f.path.as_str()))
+            .collect();
+        rules.sort();
+        assert_eq!(
+            rules,
+            vec![
+                ("NREA-PCK-001", "test.pck!scripts/Main.gd"),
+                ("NREA-PCK-002", "test.pck!config/application-dev.cfg"),
+                ("NREA-PCK-002", "test.pck!debug/source.map"),
+                ("NREA-PCK-002", "test.pck!project.godot"),
+                ("NREA-PCK-003", "test.pck!docs/design-notes.md"),
+                ("NREA-PCK-004", "test.pck!config/application-dev.cfg"),
+            ]
+        );
+        let secret = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-PCK-004")
+            .unwrap();
+        assert!(secret.evidence.contains("[redacted"), "{}", secret.evidence);
+        assert!(!secret.evidence.contains(marker));
+        assert!(!format!("{:?}", audit).contains(marker));
+    }
+
+    #[test]
+    fn format_4_synthetic_fixture_parses_with_expected_entries_and_findings() {
+        let policy = Policy::default();
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("fixtures")
+            .join("godot-demo")
+            .join("format4")
+            .join("game.pck");
+        let audit =
+            scan_pck_file("game.pck", &fixture, &policy).expect("format 4 fixture pck parses");
+        assert_eq!(audit.entries, 10);
+        assert_eq!(audit.inspected_entries, 6);
+        assert!(!audit.truncated);
+        assert!(!audit.incomplete);
+
+        let mut rules: Vec<(&str, &str)> = audit
+            .findings
+            .iter()
+            .map(|f| (f.rule_id.as_str(), f.path.as_str()))
+            .collect();
+        rules.sort();
+        assert_eq!(
+            rules,
+            vec![
+                ("NREA-PCK-001", "game.pck!scripts/PricingEngine.gd"),
+                ("NREA-PCK-002", "game.pck!config/application-dev.cfg"),
+                ("NREA-PCK-002", "game.pck!debug/game.pdb"),
+                ("NREA-PCK-002", "game.pck!debug/source.map"),
+                ("NREA-PCK-002", "game.pck!project.godot"),
+                ("NREA-PCK-003", "game.pck!docs/design-notes.md"),
+                ("NREA-PCK-004", "game.pck!config/application-dev.cfg"),
+            ]
+        );
+        let secret = audit
+            .findings
+            .iter()
+            .find(|f| f.rule_id == "NREA-PCK-004")
+            .unwrap();
+        assert!(secret.evidence.contains("[redacted"));
+        assert!(!secret.evidence.contains("DEMO_ONLY_NOT_A_REAL_SECRET_0000"));
+    }
+
+    #[test]
+    fn format_4_malformed_truncated_and_unsupported_headers_fail_closed() {
+        let valid = build_pck_v4(&[("res://scripts/Main.gd", b"extends Node\n")]);
+
+        let err = audit_bytes("v4-magic", b"not a godot pck").unwrap_err();
+        assert!(err.contains("missing GDPC magic"), "{err}");
+
+        let mut unsupported = valid.clone();
+        unsupported[4..8].copy_from_slice(&3u32.to_le_bytes());
+        let err = audit_bytes("v4-version3", &unsupported).unwrap_err();
+        assert!(err.contains("unsupported PCK format version 3"), "{err}");
+
+        for end in [8usize, 32, 40, 103] {
+            let err = audit_bytes(&format!("v4-trunc-h{end}"), &valid[..end]).unwrap_err();
+            assert!(err.contains("truncated PCK archive"), "{end}: {err}");
+        }
+
+        let mut enc_dir = valid.clone();
+        enc_dir[20..24].copy_from_slice(&PACK_DIR_ENCRYPTED.to_le_bytes());
+        let err = audit_bytes("v4-enc-dir", &enc_dir).unwrap_err();
+        assert!(err.contains("directory is encrypted"), "{err}");
+
+        let mut sparse = valid.clone();
+        sparse[20..24].copy_from_slice(&(PACK_REL_FILEBASE | PACK_SPARSE_BUNDLE).to_le_bytes());
+        let err = audit_bytes("v4-sparse", &sparse).unwrap_err();
+        assert!(err.contains("sparse bundle"), "{err}");
+
+        let mut bad_flags = valid.clone();
+        bad_flags[20..24].copy_from_slice(&(1u32 << 5).to_le_bytes());
+        let err = audit_bytes("v4-bad-flags", &bad_flags).unwrap_err();
+        assert!(err.contains("unsupported pack flags"), "{err}");
+
+        let mut base_beyond = valid.clone();
+        base_beyond[24..32].copy_from_slice(&(valid.len() as u64 + 1).to_le_bytes());
+        let err = audit_bytes("v4-base-beyond", &base_beyond).unwrap_err();
+        assert!(err.contains("lies beyond archive length"), "{err}");
+
+        let mut base_overlap = valid.clone();
+        base_overlap[24..32].copy_from_slice(&0u64.to_le_bytes());
+        let err = audit_bytes("v4-base-overlap", &base_overlap).unwrap_err();
+        assert!(err.contains("overlaps the format 4 header"), "{err}");
+
+        let mut dir_beyond = valid.clone();
+        dir_beyond[32..40].copy_from_slice(&(valid.len() as u64 + 1).to_le_bytes());
+        let err = audit_bytes("v4-dir-beyond", &dir_beyond).unwrap_err();
+        assert!(err.contains("lies beyond archive length"), "{err}");
+
+        let mut dir_overlap = valid.clone();
+        dir_overlap[32..40].copy_from_slice(&40u64.to_le_bytes());
+        let err = audit_bytes("v4-dir-overlap", &dir_overlap).unwrap_err();
+        assert!(err.contains("overlaps the format 4 header"), "{err}");
+
+        let err = audit_bytes("v4-trunc-dir", &valid[..valid.len() - 4]).unwrap_err();
+        assert!(err.contains("truncated PCK archive"), "{err}");
+
+        let (_, dir_offset) = v4_header_fields(&valid);
+        let mut long_path = valid.clone();
+        let p = dir_offset as usize + 4; // skip file count
+        long_path[p..p + 4].copy_from_slice(&(MAX_PATH_LENGTH + 1).to_le_bytes());
+        let err = audit_bytes("v4-long-path", &long_path).unwrap_err();
+        assert!(err.contains("path length"), "{err}");
+    }
+
+    #[test]
+    fn format_4_entry_flags_encryption_delta_removal_and_unknown_mark_incomplete() {
+        let bytes = build_pck_v4_with(
+            &[
+                ("res://scripts/Encrypted.gd", b"extends Node\n"),
+                ("res://scripts/Delta.gd", b"extends Node\n"),
+                ("res://scripts/Unknown.gd", b"extends Node\n"),
+                ("res://scripts/Removed.gd", b"extends Node\n"),
+            ],
+            PACK_REL_FILEBASE,
+            &[
+                PACK_FILE_ENCRYPTED,
+                PACK_FILE_DELTA,
+                1 << 7,
+                PACK_FILE_REMOVAL,
+            ],
+        );
+        let audit = audit_bytes("v4-flags", &bytes).unwrap();
+        assert!(audit.incomplete);
+        assert_eq!(audit.entries, 4);
+        assert_eq!(audit.inspected_entries, 0);
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("is encrypted; content inspection skipped")));
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("is a delta patch (PACK_FILE_DELTA)")));
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("uses unsupported flags")));
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("file-removal marker and was skipped")));
+        // Path findings survive for encrypted/delta/unknown entries; removal is skipped.
+        assert_eq!(
+            audit
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == "NREA-PCK-001")
+                .count(),
+            3
+        );
+    }
+
+    #[test]
+    fn format_4_overlap_duplicate_unsafe_and_out_of_bounds_entries_mark_incomplete() {
+        // Entry-entry overlap.
+        let base = build_pck_v4(&[
+            ("res://scripts/A.gd", b"extends Node\nAAAA"),
+            ("res://scripts/B.gd", b"extends Node\nBBBB"),
+        ]);
+        let positions = v4_entry_field_positions(&base);
+        assert_eq!(positions.len(), 2);
+        let first_ofs =
+            u64::from_le_bytes(base[positions[0].0..positions[0].0 + 8].try_into().unwrap());
+        let mut overlap = base.clone();
+        overlap[positions[1].0..positions[1].0 + 8].copy_from_slice(&first_ofs.to_le_bytes());
+        let audit = audit_bytes("v4-overlap", &overlap).unwrap();
+        assert!(audit.incomplete);
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("overlapping data ranges")));
+        assert_eq!(
+            audit
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == "NREA-PCK-001")
+                .count(),
+            2
+        );
+
+        // Entry data overlapping the directory region skips content inspection.
+        let (file_base, dir_offset) = v4_header_fields(&base);
+        let mut dir_overlap = base.clone();
+        let into_dir = dir_offset - file_base;
+        dir_overlap[positions[0].0..positions[0].0 + 8].copy_from_slice(&into_dir.to_le_bytes());
+        let audit = audit_bytes("v4-dir-region", &dir_overlap).unwrap();
+        assert!(audit.incomplete);
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("overlaps the PCK directory region")));
+        assert_eq!(audit.inspected_entries, 1);
+        assert_eq!(
+            audit
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == "NREA-PCK-001")
+                .count(),
+            2
+        );
+
+        // Entry range outside the archive.
+        let mut outside = base.clone();
+        outside[positions[0].0..positions[0].0 + 8]
+            .copy_from_slice(&(base.len() as u64).to_le_bytes());
+        let audit = audit_bytes("v4-outside", &outside).unwrap();
+        assert!(audit.incomplete);
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("lies outside the archive")));
+
+        // Duplicate sanitized names and unsafe paths.
+        let bytes = build_pck_v4(&[
+            ("res://scripts\\Evil.gd", b"extends Node\n"),
+            ("res://scripts/Evil.gd", b"extends Node\n"),
+            ("res://../../source/Traversal.gd", b"extends Node\n"),
+        ]);
+        let audit = audit_bytes("v4-dup", &bytes).unwrap();
+        assert!(audit.incomplete);
+        assert_eq!(audit.entries, 3);
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("duplicates sanitized entry name")));
+        assert!(audit.notes.iter().any(|n| n.contains("unsafe path")));
+        assert_eq!(
+            audit
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == "NREA-PCK-001")
+                .count(),
+            2
+        );
+        for f in &audit.findings {
+            assert!(!f.path.contains(".."), "{}", f.path);
+            assert!(!f.path.contains('\\'), "{}", f.path);
+        }
+    }
+
+    #[test]
+    fn format_4_bounds_are_enforced() {
+        let oversized = vec![0u8; (MAX_ENTRY_INSPECTED_BYTES + 1) as usize];
+        let bytes = build_pck_v4(&[("res://scripts/Huge.gd", &oversized)]);
+        let audit = audit_bytes("v4-entry-size", &bytes).unwrap();
+        assert!(audit.truncated);
+        assert_eq!(audit.entries, 1);
+        assert_eq!(audit.inspected_entries, 0);
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("exceeds per-entry limit")));
+        assert!(audit.findings.iter().any(|f| f.rule_id == "NREA-PCK-001"));
+
+        let entries_owned: Vec<(String, Vec<u8>)> = (0..=MAX_PCK_ENTRIES)
+            .map(|i| (format!("res://f{i}.txt"), b"x".to_vec()))
+            .collect();
+        let entries: Vec<(&str, &[u8])> = entries_owned
+            .iter()
+            .map(|(p, c)| (p.as_str(), c.as_slice()))
+            .collect();
+        let bytes = build_pck_v4(&entries);
+        let audit = audit_bytes("v4-many", &bytes).unwrap();
+        assert!(audit.truncated);
+        assert!(audit.incomplete);
+        assert_eq!(audit.entries, MAX_PCK_ENTRIES);
+        assert!(audit.notes.iter().any(|n| n.contains("inspection capped")));
+    }
+
+    #[test]
+    fn mutated_format_4_pck_inputs_never_panic() {
+        let valid = build_pck_v4(&[
+            ("res://scripts/Main.gd", b"extends Node\n"),
+            ("res://project.binary", b"runtime"),
+        ]);
+        for end in (0..=valid.len()).step_by(3) {
+            let _ = audit_bytes("mut-v4-trunc", &valid[..end]);
+        }
+        let mut state: u64 = 0xD1B5_4A47_A9E1_2F3B;
+        for round in 0..120usize {
+            let mut next = || {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                (state >> 33) as u8
+            };
+            let len = (round * 37) % 512;
+            let mut data: Vec<u8> = (0..len).map(|_| next()).collect();
+            if round % 2 == 0 && data.len() >= 8 {
+                data[..4].copy_from_slice(PCK_MAGIC);
+                data[4..8].copy_from_slice(&PACK_FORMAT_V4.to_le_bytes());
+            }
+            let _ = audit_bytes("mut-v4-fuzz", &data);
+        }
     }
 
     #[test]

@@ -1,0 +1,2 @@
+scanned 1 files (3152 bytes) in 'export': 8 findings (critical 0, high 4, medium 3, low 1, info 0)
+policy gate: 4 finding(s) at or above 'high'

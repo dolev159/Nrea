@@ -1,12 +1,15 @@
 # Godot release auditing (PCK)
 
 Status: **Supported** for read-only standalone Godot PCK release auditing
-(pack format versions 1 and 2, verified with the first-party synthetic fixture
-in `fixtures/godot-demo/`; no Godot runtime is required for the fixture or
-tests). **Unsupported** for PCK decryption, extraction, repacking or rewriting,
-embedded PCK sections inside exported executables, and newer PCK format
-versions 3/4. NREA reports exposures and adds integrity evidence; it never
-rewrites PCK contents.
+(pack format versions 1, 2, and 4, verified with the first-party synthetic
+fixtures in `fixtures/godot-demo/` and a measured real Godot 4.7.2 format 4
+export; no Godot runtime is required for the synthetic fixtures or tests).
+**Unsupported** for PCK decryption, extraction, disassembly, repacking or
+rewriting, embedded PCK sections inside exported executables, sparse bundles,
+delta patch reconstruction, and PCK format version 3 or unknown future
+versions. NREA reads header/directory metadata and bounded text-entry byte
+ranges only; it reports exposures and adds integrity evidence and never
+extracts, decrypts, or rewrites PCK contents.
 
 This document describes what `nrea scan` audits in Godot releases, the exact
 parser bounds and fail-closed behavior, the findings, the measured fixture
@@ -20,15 +23,17 @@ opening/parsing the directory, up to 10,000 entries, entry path length up to
 4,096 bytes, 4 MiB inspected per entry, 32 MiB total inspected per archive,
 and sanitized/duplicate-safe entry names. A corrupt, empty, truncated or
 oversized archive, unsupported format version or flags, encrypted directory,
-encrypted entries, duplicate/unsafe-path entries, or a directory entry data
-range outside the file marks the scan **incomplete**
-(`completeness.complete=false` plus a limitation/note and capability detail) —
-never silently clean.
+sparse bundle, encrypted/delta entries, duplicate/unsafe-path entries, a
+directory entry data range outside the file, or (format 4) entry ranges
+overlapping each other, the header, or the directory region marks the scan
+**incomplete** (`completeness.complete=false` plus a limitation/note and
+capability detail) — never silently clean.
 
 ## PCK format reference and supported versions
 
-NREA's parser follows the Godot engine source (`core/io/file_access_pack.cpp`
-and `core/io/file_access_pack.h`):
+NREA's parser follows the Godot engine source (`core/io/file_access_pack.cpp`,
+`core/io/file_access_pack.h`, `core/io/pck_packer.cpp`, and
+`editor/export/editor_export_platform.cpp`):
 
 - **Magic**: `GDPC` (`0x43504447` little-endian bytes `47 44 50 43`).
 - **Format version 1** (Godot 3.x): header `magic`, `version=1`, `ver_major`,
@@ -47,15 +52,32 @@ and `core/io/file_access_pack.h`):
   PCK start (identical to absolute for a standalone PCK starting at offset 0).
   Entry flags bit 0 is `PACK_FILE_ENCRYPTED` and bit 1 is `PACK_FILE_REMOVAL`
   (Godot 4.4).
+- **Format version 4** (Godot 4.7+; measured with a real Godot 4.7.2 export):
+  fixed 104-byte header `magic`, `version=4`, `ver_major`, `ver_minor`,
+  `ver_patch`, `pack_flags (u32)`, `file_base (u64)`, `dir_offset (u64)`,
+  16 reserved `u32` values (64 bytes). For a standalone PCK starting at offset
+  0, `file_base` and `dir_offset` are offsets from the start of the file (Godot
+  adds the PCK start position when loading). The directory is at `dir_offset`
+  (not directly after the header): `file_count (u32)` followed by the same
+  per-entry record layout as version 2 (`path_len`, padded path, `offset`
+  relative to `file_base`, `size`, `md5`, `flags`). `pack_flags` adds bit 2
+  `PACK_SPARSE_BUNDLE` (entries stored in external sparse files; unsupported
+  and rejected fail-closed); entry flags add bit 2 `PACK_FILE_DELTA` (delta
+  patch; noted as incomplete and content inspection skipped). If a format 4
+  directory is encrypted and sparse, a 32-byte salt occupies the first part of
+  the reserved header area; NREA rejects encrypted directories and sparse
+  bundles without reading/decrypting them. Godot's editor exporter writes file
+  data at 16-byte alignment after the header (default `PCKPacker` alignment is
+  32) and writes the directory after the data area, padded to the same
+  alignment.
 - Godot's writer pads entry path strings to 4-byte alignment with trailing NUL
   bytes; NREA trims trailing NUL padding before matching/sanitizing.
-- Godot's current development branch defines format versions 3 and 4
-  (directory offset, sparse bundle, delta flags). NREA rejects versions 3/4
-  and any unknown version fail-closed as unsupported.
+- Format version 3 (directory offset without the full format 4 layout) and any
+  unknown version are rejected fail-closed as unsupported.
 
-Supported versions: **1** (Godot 3.x) and **2** (Godot 4.x). PCK format
-details can change between Godot releases; verify the format version of your
-export and re-test after upgrading Godot.
+Supported versions: **1** (Godot 3.x), **2** (Godot 4.x), and **4** (Godot
+4.7+). PCK format details can change between Godot releases; verify the format
+version of your export and re-test after upgrading Godot.
 
 ## What is audited
 
@@ -125,7 +147,7 @@ dependencies).
 | Entry path length | 4,096 bytes | Archive rejected fail-closed (unsupported/corrupt directory). |
 | Content inspected per entry | 4 MiB | Entry content is not read; scan marked truncated; path-level findings still apply. |
 | Total inspected bytes per archive | 32 MiB | Further content reads stop; scan marked truncated; path-level findings still apply. |
-| Supported format versions | 1 and 2 | Any other version is rejected fail-closed; scan incomplete. |
+| Supported format versions | 1, 2, and 4 | Any other version is rejected fail-closed; scan incomplete. |
 
 Additional safety properties:
 
@@ -133,12 +155,19 @@ Additional safety properties:
   check `offset + length <= file_len` with overflow checks. Directory-level
   truncation/corruption fails closed as an archive error; entry data ranges
   outside the archive mark the audit incomplete and skip content reads.
-- `PACK_DIR_ENCRYPTED` (encrypted directory), unknown `pack_flags`, and
-  unknown entry flags are rejected/noted fail-closed. Encrypted entries
-  (`PACK_FILE_ENCRYPTED`) still receive path-based findings (names are visible
-  in the directory) but their content is not read/decrypted and the audit is
-  marked incomplete. File-removal entries (`PACK_FILE_REMOVAL`) are noted and
-  skipped (patch semantics are not audited).
+- Format 4 header offsets are validated: `file_base` and `dir_offset` must lie
+  within the archive and cannot overlap the 104-byte format 4 header; the
+  directory read is bounded by the same entry/path/byte caps. Format 4 entry
+  data ranges that overlap each other, the header, or the directory region mark
+  the audit incomplete and overlapping/out-of-bounds content is not read.
+- `PACK_DIR_ENCRYPTED` (encrypted directory), `PACK_SPARSE_BUNDLE` (format 4
+  external sparse bundle), unknown `pack_flags`, and unknown entry flags are
+  rejected/noted fail-closed. Encrypted entries (`PACK_FILE_ENCRYPTED`) still
+  receive path-based findings (names are visible in the directory) but their
+  content is not read/decrypted and the audit is marked incomplete. File-removal
+  entries (`PACK_FILE_REMOVAL`) are noted and skipped (patch semantics are not
+  audited). Format 4 delta entries (`PACK_FILE_DELTA`) are noted and skipped
+  (delta reconstruction is not audited).
 - Duplicate sanitized entry names and unsafe paths mark the audit incomplete
   with notes; colliding findings are deduplicated deterministically.
 - Only text-like entries (including `.gd`, `.cs`, `.cfg`, `.godot`, `.json`,
@@ -146,8 +175,9 @@ Additional safety properties:
   for secret scanning and source-map detection; binary entries are not read.
   Secret evidence is redacted and the raw matched value is never stored in the
   report.
-- No script is executed, no entry is written to disk, and the PCK file is
-  never modified.
+- No script is executed, no entry is written to disk, no PCK content is
+  extracted, decrypted, disassembled, or rewritten, and the PCK file is never
+  modified.
 
 ## Protect, verify, and compare behavior
 
@@ -192,13 +222,30 @@ Raw evidence lives under `benchmarks/raw/godot-demo/`; the dashboard is
 asserted to contain no personal, repository, absolute drive, or temp paths
 and no unredacted synthetic secret marker.
 
+### Synthetic format 4 fixture and real Godot 4.7.2 validation
+
+All numbers below are **MEASURED**:
+
+| Measurement | Result | Source |
+| --- | --- | --- |
+| Synthetic format 4 fixture | `fixtures/godot-demo/format4/game.pck`, 1,948 bytes, 10 entries, SHA-256 `e6e1fb4b52e64c4a855da96f725e420c292f1d0af4d2c64c7f11a57645e6711a`, deterministic rebuild | `fixtures/godot-demo/build-pck-v4.mjs` |
+| Synthetic format 4 scan | `complete=true`; 10 entries parsed, 6 text entries inspected; 7 PCK findings (4 high, 3 medium) | `cargo test -p nrea-scan --lib godot::` (`format_4_synthetic_fixture_parses_with_expected_entries_and_findings`) |
+| Real Godot 4.7.2 export | 3,152-byte format 4 PCK, engine `4.7.2`, pack flags `2`, file base `112`, directory offset `2368`, 12 entries; Godot `--main-pack` ran it | `benchmarks/raw/godot-real/` |
+| Real format 4 scan | `complete=true`; 7 PCK findings (4 high, 3 medium) plus 1 low missing-manifest advisory; `NREA-PCK-004` redacted | `benchmarks/raw/godot-real/scan-baseline.json`, `summary.json` |
+
+The real export details, measured paths, protect/protected-scan/verify results,
+and limitations are documented in `docs/godot-real-validation.md`.
+
 ## Fixture and reproduction
 
 `fixtures/godot-demo/` is a first-party synthetic fixture:
 
 - `build-pck.mjs` deterministically builds `release/game.pck` in Godot pack
   format version 2 (committed bytes; no Godot runtime required).
-- `self-test.mjs` parses the PCK independently and verifies the synthetic
+- `build-pck-v4.mjs` deterministically builds `format4/game.pck` in Godot pack
+  format version 4 with the same synthetic entries (committed bytes; no Godot
+  runtime required).
+- `self-test.mjs` parses the format 2 PCK independently and verifies the synthetic
   runtime resource `res://data/catalog.json` exists and reads correctly,
   `res://project.binary` and `res://data/level_01.scn` exist, stored MD5
   hashes match, and the intentional exposures exist; prints
@@ -223,10 +270,12 @@ Reproduction (from the repository root):
 
 ```powershell
 node fixtures/godot-demo/build-pck.mjs
+node fixtures/godot-demo/build-pck-v4.mjs
 node fixtures/godot-demo/self-test.mjs
 cargo test -p nrea-scan --lib godot::
 cargo test -p nrea-cli --test godot_audit
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/godot-e2e.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/godot-real-e2e.ps1
 ```
 
 `scripts/godot-e2e.ps1` runs the fixture build-idempotence check and
@@ -258,22 +307,29 @@ writes raw evidence under `benchmarks/raw/godot-demo/` and the dashboard at
    client integrity as tamper evidence, not proof of trust.
 5. Verify the result with your exact Godot version: export, run
    `nrea scan <release>`, confirm `completeness.complete=true`, and check the
-   `NREA-PCK-*` findings. If your Godot version emits a newer PCK format
-   version (3/4), NREA will fail closed as unsupported until support is added.
+   `NREA-PCK-*` findings. If your Godot version emits PCK format version 3 or an
+   unknown newer format, NREA will fail closed as unsupported until support is
+   added. Format 4 (Godot 4.7+) is supported metadata-only; encrypted
+   directories, sparse bundles, delta patches, and encrypted entries still fail
+   closed or mark the scan incomplete.
 
 ## Limitations
 
 - NREA does not decrypt, decompress, extract, disassemble, or rewrite PCK
-  files. Encrypted directories cause the archive to be reported as
-  uninspectable; encrypted entries are not decrypted (path-based findings
-  still apply, and the scan is marked incomplete). PCK encryption/DRM is not
-  implemented in NREA.
+  files; it reads header/directory metadata, entry names/byte ranges, and
+  bounded text-like entry bytes for pattern matching only. Encrypted
+  directories cause the archive to be reported as uninspectable; encrypted
+  entries are not decrypted (path-based findings still apply, and the scan is
+  marked incomplete). PCK encryption/DRM is not implemented in NREA.
 - Only standalone `.pck` files are discovered. Embedded PCK sections appended
   to Godot executables (self-contained exports) are not searched or parsed.
-- Only PCK format versions 1 (Godot 3.x) and 2 (Godot 4.x) are supported.
-  Versions 3/4 (directory offset/sparse bundle/delta formats) and any unknown
-  version or pack/entry flags are rejected/noted fail-closed and mark the scan
-  incomplete.
+- Only PCK format versions 1 (Godot 3.x), 2 (Godot 4.x), and 4 (Godot 4.7+)
+  are supported. Format 3 and any unknown version are rejected fail-closed.
+  Format 4 sparse bundles (`PACK_SPARSE_BUNDLE`) and encrypted directories are
+  rejected fail-closed; delta patches (`PACK_FILE_DELTA`), encrypted entries,
+  and unknown pack/entry flags are noted fail-closed and mark the scan
+  incomplete. Format 4 entry ranges overlapping each other, the header, or the
+  directory region are noted as incomplete.
 - Entry MD5 hashes are parsed but not verified; content integrity is covered
   by the NREA manifest for the outer PCK file, not per-entry.
 - Content-based secret detection is pattern-based and only runs on text-like

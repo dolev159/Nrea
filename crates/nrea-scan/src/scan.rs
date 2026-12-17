@@ -1027,7 +1027,7 @@ fn scan_directory_with_worker_limit(
             crate::jar::MAX_ENTRY_COMPRESSION_RATIO
         ),
         format!(
-            "Godot PCK (.pck) auditing is read-only and bounded (max {} MiB archive file, {} entries, {} byte entry paths, {} MiB per entry, {} MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files.",
+            "Godot PCK (.pck) auditing is read-only and bounded (max {} MiB archive file, {} entries, {} byte entry paths, {} MiB per entry, {} MiB total inspected). Supported pack format versions are 1 (Godot 3.x), 2 (Godot 4.x), and 4 (Godot 4.7+); encrypted directories, encrypted entries, sparse bundles, delta patches, unsupported versions/flags, overlapping or out-of-bounds format 4 entry ranges, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA reads header/directory metadata and bounded text-entry byte ranges only; it does not extract, repack, or rewrite PCK files.",
             crate::godot::MAX_ARCHIVE_BYTES / (1024 * 1024),
             crate::godot::MAX_PCK_ENTRIES,
             crate::godot::MAX_PATH_LENGTH,
@@ -1103,7 +1103,7 @@ fn scan_directory_with_worker_limit(
     }
     if pck_failures > 0 {
         limitations.push(format!(
-            "{pck_failures} Godot PCK archive(s) could not be inspected (unreadable, corrupt, empty, encrypted directory, unsupported format version/flags, or larger than the {} MiB archive size limit); findings for those archives are not claimed and results are incomplete.",
+            "{pck_failures} Godot PCK archive(s) could not be inspected (unreadable, corrupt, empty, encrypted directory, sparse bundle, unsupported format version/flags, or larger than the {} MiB archive size limit); findings for those archives are not claimed and results are incomplete.",
             crate::godot::MAX_ARCHIVE_BYTES / (1024 * 1024)
         ));
         notes.push(format!(
@@ -1112,7 +1112,7 @@ fn scan_directory_with_worker_limit(
     }
     if pck_incomplete {
         limitations.push(
-            "Godot PCK inspection skipped unreadable, duplicate, encrypted, unsupported, removal, empty, or unsafe-path entries; PCK findings may be incomplete."
+            "Godot PCK inspection skipped unreadable, duplicate, encrypted, delta, unsupported, removal, overlapping, out-of-bounds, empty, or unsafe-path entries; PCK findings may be incomplete."
                 .into(),
         );
         notes.push(
