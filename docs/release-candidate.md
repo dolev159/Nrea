@@ -63,6 +63,8 @@
   link checks and adds security review round 33 fixes.
   Cycle 36 (also untagged) rejects duplicate manifest file paths, documents provenance CLI options
   and adds security review round 34 fixes.
+  Cycle 37 (also untagged) validates manifest metadata/duplicate paths before `nrea attest` and
+  adds security review round 35 fixes.
 
 ## Build and local verification
 

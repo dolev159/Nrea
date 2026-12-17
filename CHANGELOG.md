@@ -6,6 +6,15 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 37 (development branch)
+- `nrea attest` now validates the manifest before attesting: schema_version `1.0`, algorithm
+  `sha256`, safe relative paths, and no duplicate file paths (integration test covers duplicate
+  paths and unsupported schema_version).
+- Security review round 35 (`docs/security-review-round35.md`) remediation: R35-1 fixed by the
+  attest validation above (test also covers unsupported algorithm and asserts no provenance file
+  written); R35-2 fixed with asset manifest/signature/stream-header duplicate/invalid-UTF-8 tests,
+  BOM map severity/evidence and BOM+malformed integration assertions; docs/index round 35.
+
 ### Added — protection cycle 36 (development branch)
 - Manifest verification rejects duplicate file paths in `manifest.files` fail-closed
   (`manifest_invalid` issue) instead of last-wins map insertion; integration test covers duplicate

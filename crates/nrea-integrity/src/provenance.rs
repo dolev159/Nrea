@@ -10,9 +10,9 @@ use nrea_core::fsutil::{
 use nrea_core::json::parse_unique_json;
 use nrea_core::model::Manifest;
 use nrea_core::policy::Policy;
-use nrea_core::{MANIFEST_FILE, TOOL_NAME, TOOL_VERSION};
+use nrea_core::{MANIFEST_FILE, MANIFEST_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
 use std::path::Path;
@@ -172,11 +172,27 @@ pub fn create_statement(
                 parse_unique_json(text).map_err(|e| format!("parse {MANIFEST_FILE}: {e}"))?;
             serde_json::from_value(value).map_err(|e| format!("parse {MANIFEST_FILE}: {e}"))
         })?;
+    if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
+        return Err(format!(
+            "unsupported manifest schema_version '{}' (expected {MANIFEST_SCHEMA_VERSION})",
+            manifest.schema_version
+        ));
+    }
+    if manifest.algorithm != "sha256" {
+        return Err(format!(
+            "unsupported manifest algorithm '{}' (expected sha256)",
+            manifest.algorithm
+        ));
+    }
     let manifest_sha256 = sha256_bytes(&manifest_bytes);
     let mut file_count = 0usize;
+    let mut seen_paths = BTreeSet::new();
     for f in &manifest.files {
         validate_rel(&f.path)
             .map_err(|e| format!("manifest contains unsafe path '{}': {e}", f.path))?;
+        if !seen_paths.insert(f.path.as_str()) {
+            return Err(format!("manifest lists duplicate file path '{}'", f.path));
+        }
         if !is_metadata_file(&f.path, metadata_prefix) {
             file_count += 1;
         }

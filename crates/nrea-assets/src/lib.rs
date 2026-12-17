@@ -3729,4 +3729,97 @@ mod tests {
             let _ = fs::remove_dir(&link);
         }
     }
+    #[test]
+    fn asset_manifest_signature_and_stream_header_reject_strict_json_errors() {
+        let tmp = TempDir::new("asset-strict-surface");
+        let rel = tmp.path.join("release");
+        write_file(&rel.join("README.txt"), "public readme\n");
+        let policy = Policy::for_profile(Profile::Standard);
+        let manifest = build_asset_manifest(&rel, &policy, METADATA_PREFIX).unwrap();
+        write_asset_manifest(&rel, &manifest).unwrap();
+        let manifest_path = rel.join(ASSET_MANIFEST_FILE);
+        let original = fs::read_to_string(&manifest_path).unwrap();
+        let dup = original.replacen(
+            "\"schema_version\": \"1.0\"",
+            "\"schema_version\": \"1.0\", \"schema_version\": \"1.0\"",
+            1,
+        );
+        fs::write(&manifest_path, dup).unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("duplicate JSON object key")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&manifest_path, b"{\"schema_version\":\"\xff\"}").unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result.issues.iter().any(|i| i.contains("not valid UTF-8")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&manifest_path, &original).unwrap();
+
+        let sig_path = rel.join(ASSET_SIGNATURE_FILE);
+        fs::write(
+            &sig_path,
+            br#"{"schema_version":"1.0","schema_version":"1.0"}"#,
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("duplicate JSON object key")),
+            "{:?}",
+            result.issues
+        );
+        fs::write(&sig_path, b"{\"schema_version\":\"\xff\"}").unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(
+            result.issues.iter().any(|i| i.contains("not valid UTF-8")),
+            "{:?}",
+            result.issues
+        );
+        let _ = fs::remove_file(&sig_path);
+
+        let key = [9u8; ASSET_KEY_BYTES];
+        let plain = tmp.path.join("plain.txt");
+        write_file(&plain, "hello");
+        let enc = tmp.path.join("stream.enc");
+        encrypt_file(&plain, &enc, &key, b"").unwrap();
+        let bytes = fs::read(&enc).unwrap();
+        let magic = STREAM_MAGIC_LINE.as_bytes();
+        assert!(bytes.starts_with(magic));
+        let nl = bytes[magic.len()..]
+            .iter()
+            .position(|b| *b == b'\n')
+            .unwrap()
+            + magic.len();
+        let header = std::str::from_utf8(&bytes[magic.len()..nl]).unwrap();
+        let dup_header = format!("{{\"schema_version\":\"1.0\",{}", &header[1..]);
+        let mut dup_file = magic.to_vec();
+        dup_file.extend_from_slice(dup_header.as_bytes());
+        dup_file.push(b'\n');
+        dup_file.extend_from_slice(&bytes[nl + 1..]);
+        let dup_path = tmp.path.join("stream-dup.enc");
+        fs::write(&dup_path, dup_file).unwrap();
+        let out = tmp.path.join("dup.out");
+        let err = decrypt_file(&dup_path, &out, &key, b"").unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
+        let mut bad_file = magic.to_vec();
+        bad_file.extend_from_slice(b"{\"schema_version\":\"\xff\"}\n");
+        bad_file.extend_from_slice(&bytes[nl + 1..]);
+        let bad_path = tmp.path.join("stream-bad.enc");
+        fs::write(&bad_path, bad_file).unwrap();
+        let out2 = tmp.path.join("bad.out");
+        let err = decrypt_file(&bad_path, &out2, &key, b"").unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
+    }
 }

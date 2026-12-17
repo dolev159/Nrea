@@ -605,3 +605,66 @@ fn key_paths_through_parent_junction_are_rejected_when_supported() {
         let _ = fs::remove_dir(&link);
     }
 }
+#[test]
+fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
+    let p = prepare("attest-manifest");
+    let manifest_path = p.out_dir.join("nrea-manifest.json");
+    let original = fs::read_to_string(&manifest_path).unwrap();
+    let mut value: Value = serde_json::from_str(&original).unwrap();
+    let first = value["files"][0].clone();
+    value["files"].as_array_mut().unwrap().push(first);
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&value).unwrap(),
+    )
+    .unwrap();
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate file path"),
+        "{}",
+        stderr(&out)
+    );
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
+
+    let mut bad: Value = serde_json::from_str(&original).unwrap();
+    bad["schema_version"] = Value::String("9.9".into());
+    fs::write(&manifest_path, serde_json::to_string_pretty(&bad).unwrap()).unwrap();
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("unsupported manifest schema_version"),
+        "{}",
+        stderr(&out)
+    );
+    let mut bad_alg: Value = serde_json::from_str(&original).unwrap();
+    bad_alg["algorithm"] = Value::String("md5".into());
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&bad_alg).unwrap(),
+    )
+    .unwrap();
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("unsupported manifest algorithm"),
+        "{}",
+        stderr(&out)
+    );
+    fs::write(&manifest_path, original).unwrap();
+}

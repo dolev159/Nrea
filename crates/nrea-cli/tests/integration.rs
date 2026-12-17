@@ -977,6 +977,11 @@ fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
         b"\xef\xbb\xbf{\"version\":3,\"version\":3,\"sources\":[\"app.js\"],\"sourcesContent\":[\"const x = 1;\"],\"mappings\":\"\"}",
     )
     .unwrap();
+    fs::write(
+        rel.join("bommalformed.js.map"),
+        b"\xef\xbb\xbf{\"version\":3,",
+    )
+    .unwrap();
     write_file(
         &rel.join("MonoBleedingEdge/etc/mono/2.0/settings.map"),
         "<?xml version=\"1.0\"?><settingsMap><map sectionType=\"x\"/></settingsMap>",
@@ -1006,6 +1011,7 @@ fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
             "bom.js.map",
             "bomdup.js.map",
             "top.js.map",
+            "bommalformed.js.map",
             "malformed.js.map",
             "nested.js.map"
         ]
@@ -1016,6 +1022,20 @@ fn duplicate_key_and_unparseable_json_maps_are_flagged_as_source_maps() {
         .unwrap();
     assert_eq!(top["severity"], "high");
     assert!(top["evidence"]
+        .as_str()
+        .unwrap()
+        .contains("Duplicate JSON object keys"));
+    let bom = map_findings
+        .iter()
+        .find(|f| f["path"] == "bom.js.map")
+        .unwrap();
+    assert_eq!(bom["severity"], "high");
+    let bomdup = map_findings
+        .iter()
+        .find(|f| f["path"] == "bomdup.js.map")
+        .unwrap();
+    assert_eq!(bomdup["severity"], "high");
+    assert!(bomdup["evidence"]
         .as_str()
         .unwrap()
         .contains("Duplicate JSON object keys"));

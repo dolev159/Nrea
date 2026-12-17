@@ -335,3 +335,6 @@ source edit was performed by this reviewer; the only file written is
   invalid-UTF-8/duplicate report test and asset parent-junction test; `docs/testing.md` names
   this round latest and `docs/index.md` links it. Cycle 36 also rejects duplicate manifest file
   paths and documents provenance CLI options.
+
+Cycle 37 follow-up: R34-4 remaining test gaps were closed by asset manifest/signature/
+stream-header tests and BOM map severity/evidence assertions (see round 35 R35-2).
