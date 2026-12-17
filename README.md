@@ -224,7 +224,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | .NET | **Supported** — .NET 10 publish demo, MSBuild targets, manifest verifier, Obfuscar and single-file/trimmed/Native AOT hardening evidence |
 | Unity | **Verified** on Unity 6000.7.0f1 Mono hardened build and Unity 6000.6.11f1 Mono + IL2CPP builds; IL2CPP module absent on 6000.7.0f1; other versions/settings not established |
 | JavaScript / TypeScript | **Supported** — audit fixture, Terser/javascript-obfuscator hardening adapters, Node Ed25519 manifest verifier |
-| Java / JAR | **Supported** — bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting |
+| Java / JAR | **Supported** — bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting. **Experimental (unreleased):** [pinned JAR signer gate](docs/java-auditing.md#pinned-jar-signer-gate) |
 | Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
 | Unreal Engine | **Experimental** - directory + synthetic pak v8 and IoStore `.utoc`/`.ucas` metadata fixtures verified; no decryption or rewriting; not tested with real Unreal editor/runtime output |
 | Godot PCK | **Supported (auditing)** - bounded PCK format v1/v2 parsing verified on synthetic fixture; no PCK encryption/rewriting; not tested with real Godot editor/export output |
