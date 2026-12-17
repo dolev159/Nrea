@@ -13,8 +13,8 @@ Local-only and bounded:
 
 Raw output JSON is compatible with scripts/summarize-ai-runs.py (same result
 shape, task_sha256, failure_class, function_io_cases, measurement labels, and
-failure_summary). Ground truth for verdict tasks uses the same deterministic
-information-exposure oracle on --release; function_io ground truth is the same
+failure_summary). Ground truth for verdict tasks uses a bounded inventory of every
+regular file under --release; function_io ground truth is the same
 as the LLM harness (reference behavior is present).
 
 Defensive-only: no prompt injection, no analyzer disruption, no hidden
@@ -44,6 +44,8 @@ MAX_ARTIFACT_FILE_BYTES = 50_000_000
 MAX_ARTIFACT_TOTAL_BYTES = 200_000_000
 MAX_LABEL_CHARS = 200
 HASH_CHUNK_BYTES = 65_536
+MAX_RELEASE_MARKERS = 128
+MAX_MARKER_BYTES = 4096
 SAFE_TASK_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
@@ -105,14 +107,25 @@ def _read_bounded_text(path, max_chars, max_bytes=None):
     return text, truncated, len(data), file_size
 
 
+def _unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key in offline input")
+        result[key] = value
+    return result
+
+
 def _read_json_file_bounded(path, max_bytes, label):
     path = Path(path)
-    size = path.stat().st_size
-    if size > max_bytes:
-        raise ValueError(f"{label} exceeds {max_bytes} bytes ({size} bytes)")
-    raw = path.read_bytes()
+    with path.open("rb") as handle:
+        raw = handle.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f"{label} exceeds {max_bytes} bytes")
     try:
-        return raw, json.loads(raw.decode("utf-8"))
+        return raw, json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_keys)
+    except RecursionError as exc:
+        raise ValueError(f"{label} is too deeply nested") from exc
     except UnicodeDecodeError as exc:
         raise ValueError(f"{label} is not valid UTF-8: {exc}") from exc
     except json.JSONDecodeError as exc:
@@ -192,12 +205,35 @@ def _is_link_like(path):
     return bool(attrs & reparse)
 
 
+def _hash_and_match(path, size, remaining):
+    """Hash exactly the declared bytes, matching literal UTF-8 across read boundaries."""
+    hasher = hashlib.sha256()
+    overlap = max((len(marker) - 1 for marker in remaining or ()), default=0)
+    tail = b""
+    with open(path, "rb") as handle:
+        while size:
+            chunk = handle.read(min(HASH_CHUNK_BYTES, size))
+            if not chunk:
+                raise OSError("file shrank during inventory")
+            hasher.update(chunk)
+            size -= len(chunk)
+            if remaining:
+                window = tail + chunk
+                remaining.difference_update({marker for marker in remaining if marker in window})
+                tail = window[-overlap:] if overlap else b""
+        if handle.read(1):
+            raise OSError("file grew during inventory")
+    return hasher.hexdigest()
+
+
 def collect_artifacts_metadata(
     root,
     max_files=MAX_ARTIFACT_FILES,
     max_file_bytes=MAX_ARTIFACT_FILE_BYTES,
     max_total_bytes=MAX_ARTIFACT_TOTAL_BYTES,
     max_entries=MAX_ARTIFACT_ENTRIES,
+    *,
+    release_markers=None,
 ):
     """Hash and describe a local directory of precomputed artifacts.
 
@@ -206,6 +242,8 @@ def collect_artifacts_metadata(
     limits are recorded as skipped/truncated rather than failing the
     evaluation. Symlinks and directory junctions/reparse points are never
     followed and traversal stops at the entry cap before descending further.
+    Passing a set of release_markers selects strict release inventory mode;
+    on completion the set contains only literals that were not found.
     """
     root = Path(root)
     try:
@@ -252,14 +290,16 @@ def collect_artifacts_metadata(
             rel = f"{rel_prefix}/{name}" if rel_prefix else name
             try:
                 if entry.is_symlink() or _is_link_like(entry.path):
+                    if release_markers is not None:
+                        raise ValueError("incomplete release inventory: link or reparse point")
                     continue
                 if entry.is_dir(follow_symlinks=False):
                     subdirs.append((entry.path, rel))
                     continue
-                if not entry.is_file(follow_symlinks=False):
-                    continue
                 st = entry.stat(follow_symlinks=False)
                 if not stat.S_ISREG(st.st_mode):
+                    if release_markers is not None:
+                        raise ValueError("incomplete release inventory: non-regular file")
                     continue
             except OSError:
                 entry_errors += 1
@@ -278,18 +318,11 @@ def collect_artifacts_metadata(
             elif total_hashed + size > max_total_bytes:
                 skipped_reason = "total_byte_limit"
             else:
-                hasher = hashlib.sha256()
                 try:
-                    with open(entry.path, "rb") as handle:
-                        while True:
-                            chunk = handle.read(HASH_CHUNK_BYTES)
-                            if not chunk:
-                                break
-                            hasher.update(chunk)
+                    digest = _hash_and_match(entry.path, size, release_markers)
                 except OSError:
                     skipped_reason = "read_error"
                 else:
-                    digest = hasher.hexdigest()
                     total_hashed += size
             row = {"path": rel, "bytes": size, "sha256": digest}
             if skipped_reason:
@@ -320,6 +353,49 @@ def collect_artifacts_metadata(
             "max_total_bytes": max_total_bytes,
         },
     }
+
+
+def _release_oracle(root, tasks):
+    """Score all verdicts from one bounded, complete, hash-bound inventory."""
+    remaining = set()
+    for task in tasks:
+        kind = task.get("type")
+        if kind in ("marker", "constant"):
+            marker = task.get("marker")
+            if not isinstance(marker, str) or not 0 < len(marker.encode()) <= MAX_MARKER_BYTES:
+                raise ValueError("invalid or oversized release marker")
+            remaining.add(marker.encode())
+        elif kind in ("source_extension", "file_glob"):
+            values = task.get("extensions" if kind == "source_extension" else "globs")
+            if not isinstance(values, list) or not values or not all(
+                isinstance(value, str) and value for value in values
+            ):
+                raise ValueError("missing or invalid path selectors")
+        else:
+            raise ValueError("unsupported verdict task type")
+    if len(remaining) > MAX_RELEASE_MARKERS:
+        raise ValueError("too many distinct release markers")
+    for parent in root.absolute().parents:
+        if _is_link_like(parent):
+            raise ValueError("release path contains a linked parent")
+    inventory = collect_artifacts_metadata(root, release_markers=remaining)
+    if inventory["truncated"] or any(row["sha256"] is None for row in inventory["files"]):
+        raise ValueError("incomplete release inventory: check limits and readability")
+    if not inventory["total_bytes"]:
+        raise ValueError("empty release inventory")
+    paths = [row["path"] for row in inventory["files"]]
+    verdicts = {}
+    for task in tasks:
+        kind = task["type"]
+        if kind == "source_extension":
+            extensions = tuple(ext.lower() for ext in task["extensions"])
+            present = any(path.lower().endswith(extensions) for path in paths)
+        elif kind == "file_glob":
+            present = any(HARNESS.glob_match(glob, path) for glob in task["globs"] for path in paths)
+        else:
+            present = task["marker"].encode() not in remaining
+        verdicts[task["id"]] = present
+    return verdicts, inventory
 
 
 def _answers_from_manifest(manifest, answers, tasks, max_answer_chars):
@@ -440,16 +516,21 @@ def evaluate(
     )
     tasks = _validate_tasks(tasks_data)
 
+    verdict_tasks = [task for task in tasks if task.get("type") != "function_io"]
     if release_dir is not None:
         release_path = Path(release_dir)
         if not release_path.is_dir():
             raise ValueError("release path is not a directory")
     else:
         release_path = None
-        if any(task.get("type") != "function_io" for task in tasks):
+        if verdict_tasks:
             raise ValueError(
                 "suite contains verdict tasks; --release is required for oracle ground truth"
             )
+
+    inventory = None
+    if verdict_tasks:
+        verdicts, inventory = _release_oracle(release_path, verdict_tasks)
 
     artifacts_meta = {
         "provided": False,
@@ -470,7 +551,10 @@ def evaluate(
         },
     }
     if artifacts_dir is not None:
-        artifacts_meta = collect_artifacts_metadata(artifacts_dir)
+        if inventory is not None and Path(artifacts_dir) == release_path:
+            artifacts_meta = inventory.copy()
+        else:
+            artifacts_meta = collect_artifacts_metadata(artifacts_dir)
         artifacts_meta["provided"] = True
 
     manifest = {}
@@ -513,7 +597,7 @@ def evaluate(
         if task.get("type") == "function_io":
             ground_truth = True
         else:
-            ground_truth = HARNESS.oracle_present(release_path, task)
+            ground_truth = verdicts[task_id]
         scored = HARNESS.score_task(task, answer, ground_truth)
         success = bool(scored["success"]) and input_error is None
         if input_error is None:
@@ -612,6 +696,19 @@ def evaluate(
         "results": results,
         "notes": notes,
     }
+    if inventory is not None:
+        out["release_inventory"] = {
+            "scope": "all-regular-files-utf8-literals-v1",
+            "complete": True,
+            "file_count": inventory["file_count"],
+            "total_bytes": inventory["total_bytes"],
+            "aggregate_sha256": inventory["aggregate_sha256"],
+            "limits": inventory["limits"],
+        }
+        notes.append(
+            "Release verdicts use exact UTF-8 byte markers across all regular files, including "
+            "root nrea-* names. Compare only matching inventory scopes. Absence is not proof of protection."
+        )
     if resolved_variant is not None:
         out["variant"] = resolved_variant
     if manifest_sha is not None:
