@@ -485,7 +485,7 @@ def render(ev: dict) -> str:
                 f"{verify_all['skipped']} skip (opt-in E2E suites)"
             ),
             line2="Rust fmt/clippy/tests/build · schemas · docs links · secret scan · adapters",
-            source="docs/NEXUS-LOG.md (cycle 59) · docs/testing.md",
+            source="docs/NEXUS-LOG.md (cycle 60) · docs/testing.md",
         ),
         card(
             608,

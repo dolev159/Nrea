@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-403 of 411 commits carry a `Coding-Agent:` trailer.
+406 of 414 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `e085a41` | 2026-12-17 | docs(competitive): prepare spend-gated BLA LLM comparison protocol | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f4ab253` | 2026-12-17 | docs: refresh README card for cycle 59 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `39f0bc0` | 2026-12-17 | docs: refresh evidence and cycle 59 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `430359d` | 2026-12-17 | bench: measure 2 GiB release tree with explicit large-tree policy | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ec0677b` | 2026-12-17 | bench: support optional policy for multi-GiB benchmark trees | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b301e1f` | 2026-12-17 | test: skip POSIX backup-mode assertion in simulated Windows installer tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

@@ -177,7 +177,7 @@ def main() -> int:
     out_dir = ROOT / args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     if not args.execute:
-        plan_path = out_dir / "plan.json"
+        plan_path = out_dir / "llm-plan.json"
         plan_path.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {rel(plan_path)} (plan only; no LLM calls)")
         return 0

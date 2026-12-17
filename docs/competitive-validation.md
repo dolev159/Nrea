@@ -503,7 +503,7 @@ extra shield content. **This is not an LLM reconstruction comparison and does no
 An equivalent-condition LLM comparison plan and zero-cost orchestrator are prepared in
 [bla-llm-comparison-protocol.md](bla-llm-comparison-protocol.md) and
 [`scripts/bla_llm_comparison.py`](../scripts/bla_llm_comparison.py) with plan
-[`benchmarks/raw/bla-llm-comparison/plan.json`](../benchmarks/raw/bla-llm-comparison/plan.json).
+[`benchmarks/raw/bla-llm-comparison/llm-plan.json`](../benchmarks/raw/bla-llm-comparison/llm-plan.json).
 It uses the same task suites, model, budget and run count for baseline and BLA variants; execution
 requires `--execute --confirm-spend` and explicit owner spend approval. **No LLM comparison results
 exist yet; this remains NOT MEASURED.**
