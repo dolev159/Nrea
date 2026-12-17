@@ -494,7 +494,7 @@ def render(ev: dict) -> str:
             label_color=red,
             label_bg=red_bg,
             title="Explicitly NOT MEASURED",
-            line1="real-world precision/recall · 2 GiB-10 GiB · cross-model generalization",
+            line1="real-world precision/recall · 4 GiB-10 GiB · cross-model generalization",
             line2="human benchmark · full v108 tables · independent crypto/security audit",
             source="docs/leaderboard.md · docs/benchmark-results.md · docs/testing.md",
         ),

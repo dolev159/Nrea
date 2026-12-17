@@ -201,14 +201,18 @@ verify 132.915 ms, sampled peak memory 12,116 / 13,576 / 7,912 KiB; **128 MiB / 
 `1eaf7c8`) scan 10,862.296 ms (646 findings), protect 21,353.343 ms (646 -> 0, 6,276 files), verify
 609.802 ms, peak 19,960 / 25,908 / 14,628 KiB; **1 GiB / 13,833 files** (clean `f581059`) scan
 22,345.987 ms (1,286 findings), protect 42,673.346 ms (1,286 -> 0, 12,548 files), verify 1,334.353 ms,
-peak 28,036 / 38,592 / 27,452 KiB. Synthetic placeholders only, noisy single-machine wall-clock,
-memory sampled every 5 ms; 2 GiB through 10 GiB **NOT MEASURED**. Evidence:
+peak 28,036 / 38,592 / 27,452 KiB; **2 GiB / 27,657 files** (clean `ec0677b`, explicit large-tree
+policy raising max_files) scan 43,232.108 ms (2,566 findings), protect 93,136.272 ms (2,566 -> 0,
+25,092 files), verify 2,607.222 ms, peak 49,172 / 67,932 / 48,872 KiB. Synthetic placeholders only,
+noisy single-machine wall-clock, memory sampled every 5 ms; 4 GiB through 10 GiB **NOT MEASURED**.
+Evidence:
 [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/),
 [`benchmarks/raw/large-build-128mb/`](../benchmarks/raw/large-build-128mb/),
 [`benchmarks/raw/large-build-256mb/`](../benchmarks/raw/large-build-256mb/),
 [`benchmarks/raw/large-build-512mb/`](../benchmarks/raw/large-build-512mb/),
-[`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/large-build-1024mb/), [large-build benchmark](large-build-benchmark.md),
-[256 MiB](large-build-256mb.md), [512 MiB](large-build-512mb.md) and [1 GiB](large-build-1024mb.md).
+[`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/large-build-1024mb/),
+[`benchmarks/raw/large-build-2048mb/`](../benchmarks/raw/large-build-2048mb/), [large-build benchmark](large-build-benchmark.md),
+[256 MiB](large-build-256mb.md), [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md) and [2 GiB](large-build-2048mb.md).
 `python/protected` is functionally **NOT MEASURED** because `nrea protect` removed 7 files including
 `app.py`, leaving no runnable entry point; scan findings dropped 9 → 0 and verify was OK. See
 [regression benchmarks](regression-benchmarks.md#measured-results--2026-12-16-utc).
