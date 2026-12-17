@@ -634,3 +634,11 @@
   release-candidate cycle history includes cycles 48-49; docs index round 46; link check 450/23/0.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
 - Evidence refreshed 07:27 UTC (149 sessions, 41,509,177 in / 9,816,524 out).
+
+## 2026-12-17 07:55 UTC ? cycle 50 (harden schema, dry-run wording, round 47)
+- Added `schemas/harden.schema.json`; validate-schemas now validates 14 committed harden reports
+  (checked=126 failed=0); canonical path patterns for targets/changes/mapping archive.
+- Security review round 47 (`docs/security-review-round47.md`): no High/Medium; R47-1 HTML/harden
+  CLI/tests/docs dry-run wording completed; docs index round 47; link check 451/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 126/0; secret scan clean.
+- Evidence refreshed 07:55 UTC (150 sessions, 42,366,330 in / 9,867,443 out).
