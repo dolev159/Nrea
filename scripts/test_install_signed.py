@@ -20,8 +20,7 @@ import release_checks as release
 HEADER = b'\x7fELF\x02\x01\x01' + bytes(9) + b'\x03\0\x3e\0' + bytes(44)
 
 
-@unittest.skipUnless((platform.system(), platform.machine()) == ('Linux', 'x86_64'), 'Linux x86-64 only')
-class SignedInstall(unittest.TestCase):
+class SignedFixture(unittest.TestCase):
     def setUp(self):
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
@@ -49,6 +48,9 @@ class SignedInstall(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             installer.install(self.assets, self.output, tag, minimum, self.public, self.signature)
 
+
+@unittest.skipUnless((platform.system(), platform.machine()) == ('Linux', 'x86_64'), 'Linux x86-64 only')
+class SignedInstall(SignedFixture):
     def test_cli_installs_without_execution(self):
         result = subprocess.run([
             sys.executable, '-I', installer.__file__, self.assets, '--install-dir', self.output,
