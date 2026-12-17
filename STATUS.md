@@ -401,3 +401,7 @@ HackerSquad submission.
 ## Next critical path
 1. Record human-narrated demo video and complete `docs/SUBMISSION-CHECKLIST.md`.
 2. Submit on HackerSquad (deadline Mon Dec 21, 2026, 07:59 UTC) with private Nexus dashboard screenshot.
+
+## Development — Go compiler metadata
+
+[Build gate and replay](integrations/go-build/README.md) checked on Linux. Other target runtimes and performance unmeasured. AgentRun / OpenAI Codex, not Nexus.

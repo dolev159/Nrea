@@ -94,6 +94,9 @@ SemVer once 1.0 ships.
   Syft wording/cycle history; R42-2 canonical path patterns in assets/manifest schemas with
   validate-schemas self-check for non-canonical paths; docs index round 42.
 
+### Added — Go build hygiene (unreleased)
+- Standalone redacted Go build-info gate and cross-directory replay for Linux, Windows and macOS targets. Stripping alone retained the fixture source-path marker.
+
 ### Added — protection cycle 44 (development branch)
 - Asset manifest verification now requires canonical relative asset paths
   (forward slashes, no interior `.`/empty segments/trailing slash/backslash aliases) and rejects

@@ -177,6 +177,10 @@ Managed stripping is not obfuscation; logic in remaining assemblies is still ins
 Note: Ubuntu 24.04 gcc already defaults to stack protector, FORTIFY, PIE, RELRO/NOW, so the measured
 delta comes mainly from stripping, symbol visibility, and LTO. Documented in `docs/native-hardening.md`.
 
+### Go compile-path replay (development, MEASURED)
+
+`python scripts/go-build-check.py` with Go 1.26.6 on Linux amd64: 24 builds across Linux amd64, Windows amd64 and macOS arm64, four flag combinations, two checkout roots. With `-trimpath`, 6/6 pairs had identical SHA-256 and 0/12 binaries contained the absolute fixture source marker. Without it, 0/6 pairs matched and 12/12 contained the marker, including stripped binaries. The module marker remained in 24/24. Linux passed 72/72 functional checks. Other runtimes, performance and AI outcomes NOT MEASURED. [Raw evidence](../benchmarks/raw/go-build-demo/replay.json) · [Method and limits](../integrations/go-build/README.md).
+
 ### Functional reconstruction benchmark (`function_io`, MEASURED, Nexus Auto)
 
 `benchmarks/tasks/js-protect-demo.json` defines 3 function I/O tasks (12 cases: exact
