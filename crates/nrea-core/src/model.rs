@@ -151,6 +151,13 @@ pub struct ToolInfo {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ExternalSbomSummary {
+    pub tool: String,
+    pub spec_version: String,
+    pub component_count: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScanReport {
     pub schema_version: String,
     pub tool: ToolInfo,
@@ -167,6 +174,8 @@ pub struct ScanReport {
     pub summary: SeverityCounts,
     pub assets: Vec<AssetRecord>,
     pub capabilities: Vec<CapabilityStatus>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_sbom: Option<ExternalSbomSummary>,
     pub completeness: Completeness,
     /// Human-readable limitation notes. NREA never promises absolute protection.
     pub limitations: Vec<String>,

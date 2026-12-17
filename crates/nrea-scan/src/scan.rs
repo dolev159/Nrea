@@ -1012,6 +1012,7 @@ fn scan_directory_with_worker_limit(
         summary,
         assets,
         capabilities,
+        external_sbom: external.sbom,
         completeness: Completeness {
             complete,
             skipped,

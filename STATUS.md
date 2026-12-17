@@ -135,6 +135,10 @@
   duplicate detection in asset manifest verification with tests; security review round 41 fixes
   (R41-1 Syft dotted numeric specVersion + malformed tests, R41-2 Syft summary wording; docs index
   round 41).
+- Post-release cycle 45 development branch: optional `external_sbom` scan-report summary field +
+  schema/HTML rendering with tests; security review round 42 fixes (R42-1 release-candidate Syft
+  wording/cycle history, R42-2 canonical schema path patterns + validate-schemas self-check; docs
+  index round 42).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

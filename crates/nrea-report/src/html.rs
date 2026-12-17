@@ -643,6 +643,14 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
             .provenance_status
             .unwrap_or("not checked (no attestation verifier configured)"))
     ));
+    if let Some(sbom) = &scan.external_sbom {
+        h.push_str(&format!(
+            "<div class=\"note\">External SBOM: {} CycloneDX spec {} ({} component(s)); SBOM not embedded.</div>",
+            esc(&sbom.tool),
+            esc(&sbom.spec_version),
+            sbom.component_count
+        ));
+    }
     h.push_str("</section>");
 
     // Functional + performance.
@@ -1134,6 +1142,7 @@ mod tests {
             summary: SeverityCounts::default(),
             assets: Vec::new(),
             capabilities: Vec::new(),
+            external_sbom: None,
             completeness: Completeness {
                 complete: true,
                 skipped: Vec::new(),
@@ -1141,6 +1150,21 @@ mod tests {
             },
             limitations: vec!["No protection is absolute.".into()],
         }
+    }
+
+    #[test]
+    fn renders_external_sbom_summary_with_escaping() {
+        let mut scan = minimal_scan();
+        scan.external_sbom = Some(nrea_core::model::ExternalSbomSummary {
+            tool: "syft<script>".into(),
+            spec_version: "1.5".into(),
+            component_count: 3,
+        });
+        let html = render_dashboard("t", &scan, &DashboardExtras::default());
+        assert!(
+            html.contains("External SBOM: syft&lt;script&gt; CycloneDX spec 1.5 (3 component(s))")
+        );
+        assert!(!html.contains("syft<script>"));
     }
 
     #[test]

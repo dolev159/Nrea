@@ -73,7 +73,8 @@
   in verify and attest, closes test-precision residuals, and adds security review round 38 fixes.
   Cycle 41 (untagged) adds macOS arm64 CI smoke; cycle 42 adds full macOS cargo tests + x86_64
   release cross-build assertion and SDK C1 path parity; cycle 43 adds strict Syft CycloneDX
-  validation and round-40 fixes.
+  validation and round-40 fixes; cycle 44 adds canonical asset paths and round-41 fixes; cycle 45
+  adds optional `external_sbom` report summary and round-42 fixes.
 
 ## Build and local verification
 
@@ -178,8 +179,10 @@ Status labels match `docs/support-matrix.md`:
 - **Clean environment scope:** verified via standalone empty-PATH runs on Windows 11 and WSL2
   Ubuntu 24.04 (`docs/release-candidate-linux.md`); this is not a freshly provisioned physical
   machine or cloud VM.
-- **External tools:** only gitleaks was live-tested; syft/osv-scanner/trivy/cosign are detection
-  only or UNKNOWN/SKIPPED when absent.
+- **External tools:** only gitleaks was live-tested. Syft runs CycloneDX JSON generation with
+  strict validation and bounded component-count/spec summary (SBOM not embedded; invalid =>
+  UNKNOWN); osv-scanner/trivy/cosign are availability/version detection only; absent tools are
+  UNKNOWN/SKIPPED.
 - **LLM benchmarks:** measured with Nexus Auto only, on first-party synthetic fixtures, 4096
   max-tokens exposure runs (3 runs; baseline 22/22, protected 19/22, 0/17 removed sensitive items
   recovered, 5/5 residual runtime items recovered, reported cost $0.14214) and 32768-token budget
