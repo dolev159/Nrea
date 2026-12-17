@@ -120,11 +120,13 @@ Development used OpenCode with Fireworks Nexus Auto and separately disclosed non
   config/capabilities/frontend auditing, Android APK + DEX metadata, iOS IPA, Python `.py`/`.pyc`,
   Web Shield bundles, Secure Architecture analyzer, native PE exports/ELF `.dynsym` fixture checks.
   The Unity IL2CPP metadata and Unity AssetBundle adapters were additionally exercised on real
-  Unity 6000.6.11f1 build output: real IL2CPP metadata version 108 is unsupported and fails closed
-  (`NREA-IL2CPP-004` high, no real metadata parsed; layout backup-folder/PDB findings only), while
+  Unity 6000.6.11f1 build output: real IL2CPP metadata version 108 is partially observed
+  (500-byte header/41 sections, 21,515 strings, 3,538 literals/92,201 bytes, 49 images, image names;
+  `partial_version=true`, `complete=false`; type/method/field/attribute tables and image type counts
+  not decoded; corrupt/truncated v108 and unsupported v112 fail closed), while
   the AssetBundle adapter decompresses the bounded LZ4HC blocks-info in memory and parses all
   three real bundles completely (block counts 1/1/5, 2 nodes each; `NREA-UNITYFS-001` medium x3,
-  exit 0; data blocks never decompressed/decrypted). Positive IL2CPP metadata parsing remains
+  exit 0; data blocks never decompressed/decrypted). Full-table IL2CPP metadata parsing remains
   synthetic-fixture-based; AssetBundle LZMA/LZHAM, malformed LZ4 and encrypted/unknown bundles
   remain partial/uninspected.
 - **Executable-code hardening (`nrea harden`):** JavaScript Terser 5.51.4 / javascript-obfuscator
@@ -196,7 +198,7 @@ temperature 0, `max_tokens=4096`, reported cost $0.14214 across 3 runs):**
 | Multi-model / route research | `/v1/models` listed 62 IDs but explicit model calls returned HTTP 403 (key restricted to `auto`); 12 `auto` runs cost $0.48150577; **cross-model generalization NOT MEASURED** |
 | Server-isolation reference demo | 28/28 tests including Ed25519 license tokens with `jti`/revocation, clock-skew/expiry, server-computed entitlements/quota, rate limiting, static check that thin client has no pricing/entitlement logic |
 | Statistical AI Shield reporting | Exact Clopper-Pearson CIs; e.g. `0/12` one-sided 95% upper `0.220922`, `0/299` upper `0.009969`; required independent trials for 10%/5%/1% targets = 29/59/299 |
-| Unity IL2CPP adapter real-build validation | Unity 6000.6.11f1 IL2CPP Release build: real 2,168,570-byte `global-metadata.dat` reports metadata version 108 (unsupported) -> fail-closed `NREA-IL2CPP-004` high, no real metadata counts/samples parsed; layout 244 entries, backup folder/PDB/159 generated sources -> `NREA-IL2CPP-005` high (2 high findings, exit 1); metadata-only, no disassembly/decryption/execution |
+| Unity IL2CPP adapter real-build validation | Unity 6000.6.11f1 IL2CPP Release build: real 2,168,570-byte `global-metadata.dat` reports metadata version 108 -> partial observation (`partial_version=true`, `complete=false`, `limited_reasons=["partial-version-108"]`, `header_size=500`): 21,515 strings (14 invalid UTF-8 skipped for samples), 3,538 literals/92,201 data bytes, 49 images, 41 sections, 8 image-name samples; single-metadata scan 3 info findings exit 0 at high; build-dir scan 4 findings (1 high `NREA-IL2CPP-005` layout backup folder/PDB/159 generated sources + 3 info) exit 1; type/method/field/attribute tables and image type counts not decoded; metadata-only, no disassembly/decryption/execution |
 | Unity AssetBundle adapter real-build validation | Unity 6000.6.11f1 `BuildPipeline.BuildAssetBundles` 3 real bundles (643,024 / 67,477 / 156,524 B, uncompressed/default/lz4hc): format 8, flags `0x243`, blocks-info `lz4hc` decompressed in memory; adapter parsed all 3 completely (block counts 1/1/5, 2 nodes each: `BuildPlayer-Demo.sharedAssets`, `BuildPlayer-Demo`), 3 `NREA-UNITYFS-001` medium findings, exit 0; no data-block decompression/decryption/extraction or serialized asset parsing |
 | Offline/tool-assisted evaluation demo (synthetic) | Precomputed synthetic answers (`js-protect-demo`, 3 tasks/12 cases): 1/3 tasks, 7/12 cases; failure classes `none=1`, `wrong_answer=1`, `parse_error=1`; provider `offline`, cost `$0.0`, deterministic; not real LLM/provider calls or proof of protection |
 
@@ -359,7 +361,9 @@ software or other models.
   on synthetic fixtures only — not on real Electron runtime, real Unreal editor/runtime, real Tauri
   build, real Gradle/aapt2, real Xcode/codesign or real Godot editor/export. Unity IL2CPP metadata
   and Unity AssetBundle adapters were run on real Unity 6000.6.11f1 build output: the real IL2CPP
-  metadata version 108 is unsupported (fail-closed, no metadata parsed; layout findings only) and
+  metadata version 108 is partially observed (header/sections, strings, literal sample, image names;
+  type/method/field/attribute tables and image type counts not decoded; corrupt/truncated v108 and
+  v112 fail closed) and
   the real AssetBundle bundles had their bounded LZ4HC blocks-info decompressed in memory and
   parsed completely (2 nodes each; data blocks never read/decompressed/decrypted; LZMA/LZHAM,
   malformed LZ4 and encrypted/unknown bundles remain partial). No decryption, decompilation,

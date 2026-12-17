@@ -72,7 +72,53 @@ const DEFAULT_FAIL_ON = "high";
 
 export const IL2CPP_METADATA_MAGIC = 0xfab11baf;
 export const SUPPORTED_METADATA_VERSIONS = Object.freeze([27, 29, 31]);
+export const PARTIAL_METADATA_VERSIONS = Object.freeze([108]);
 export const METADATA_HEADER_SIZE = 256;
+export const V108_HEADER_SIZE = 500;
+export const V108_SECTION_ENTRY_SIZE = 12;
+export const V108_SECTION_NAMES = Object.freeze([
+  "string_literal_table",
+  "string_literal_data",
+  "string_table",
+  "events",
+  "properties",
+  "methods",
+  "parameter_default_values",
+  "field_default_values",
+  "field_and_parameter_default_value_data",
+  "field_marshaled_sizes",
+  "parameters",
+  "fields",
+  "generic_parameters",
+  "generic_parameter_constraints",
+  "generic_containers",
+  "nested_types",
+  "interfaces",
+  "vtable_methods",
+  "interface_offsets",
+  "type_definitions",
+  "type_inline_arrays",
+  "images",
+  "assemblies",
+  "field_refs",
+  "referenced_assemblies",
+  "attribute_data",
+  "attribute_data_ranges",
+  "unresolved_virtual_call_parameter_types",
+  "unresolved_virtual_call_parameter_ranges",
+  "windows_runtime_type_names",
+  "windows_runtime_strings",
+  "exported_type_definitions",
+  "method_specs_on_generic_type",
+  "generic_method_specs_on_type",
+  "method_specs",
+  "generic_method_functions_definitions",
+  "generic_method_functions_definitions_with_adjustor",
+  "invoker_indices",
+  "rgctx_ranges",
+  "rgctx_values",
+  "static_constructor_type_indices"
+]);
 export const UNSUPPORTED_HEADER_DIAGNOSTIC_BYTES = 256;
 export const UNSUPPORTED_HEADER_DIAGNOSTIC_WORDS = 64;
 export const IMAGE_DEFINITION_SIZE = 40;
@@ -339,6 +385,246 @@ function decodeUtf8Strict(buf, message) {
 // Exported for tests and fixture self-tests: parse the bounded header, string
 // table, string-literal table/data (bounded) and image definitions (bounded).
 // Throws Il2CppMetadataError on any structural problem (fail closed).
+
+// Partial version-108 observation. Header layout facts follow the public
+// Cpp2IL Il2CppGlobalMetadataHeader/Il2CppGlobalMetadataSectionHeader
+// descriptions for metadata version 108 (magic+version prefix, 41 sections of
+// 12-byte offset/size/count entries, 500-byte header). This decodes only the
+// bounded header/section table, string table, string-literal offset table and
+// bounded samples, and image name indexes. It does not decode type/method/
+// field/attribute tables or native code, and is marked partial/unverified for
+// full metadata layouts.
+function readIl2CppMetadataV108(fd, st, magicHex, limits) {
+  const fail = (message, reason = "corrupt", extra = {}) => {
+    throw new Il2CppMetadataError(message, {
+      reason,
+      magic_hex: magicHex,
+      metadata_version: 108,
+      supported_version: true,
+      partial_version: true,
+      bytes: st.size,
+      ...extra
+    });
+  };
+  if (st.size < V108_HEADER_SIZE) {
+    fail(
+      `metadata file is truncated: ${st.size} bytes is smaller than the ${V108_HEADER_SIZE}-byte version-108 header`,
+      "truncated"
+    );
+  }
+  const header = readExact(fd, 0, V108_HEADER_SIZE);
+  const sections = {};
+  const sectionList = [];
+  for (let i = 0; i < V108_SECTION_NAMES.length; i += 1) {
+    const base = 8 + i * V108_SECTION_ENTRY_SIZE;
+    const name = V108_SECTION_NAMES[i];
+    const offset = header.readInt32LE(base);
+    const size = header.readInt32LE(base + 4);
+    const count = header.readInt32LE(base + 8);
+    if (offset < 0 || size < 0 || count < 0) {
+      fail(`metadata section ${name} declares a negative offset/size/count (${offset}/${size}/${count})`);
+    }
+    if (size > 0) {
+      if (offset < V108_HEADER_SIZE) {
+        fail(`metadata section ${name} offset ${offset} overlaps the ${V108_HEADER_SIZE}-byte header`);
+      }
+      if (!Number.isSafeInteger(offset + size) || offset + size > st.size) {
+        fail(
+          `metadata section ${name} range ${offset}+${size} extends beyond file size ${st.size} (truncated or corrupt)`,
+          "truncated"
+        );
+      }
+    } else if (offset > st.size) {
+      fail(`metadata section ${name} offset ${offset} is beyond file size ${st.size}`);
+    }
+    sections[name] = { offset, size, count };
+    sectionList.push({ name, offset, size, count });
+  }
+  if (sections.string_literal_table.offset !== V108_HEADER_SIZE) {
+    fail(
+      `string literal table offset ${sections.string_literal_table.offset} does not match the ${V108_HEADER_SIZE}-byte header size (corrupt, reordered or modified metadata)`
+    );
+  }
+  const nonEmpty = sectionList.filter((section) => section.size > 0).sort((a, b) => a.offset - b.offset);
+  for (let i = 1; i < nonEmpty.length; i += 1) {
+    const prev = nonEmpty[i - 1];
+    const cur = nonEmpty[i];
+    if (cur.offset < prev.offset + prev.size) {
+      fail(`metadata sections ${prev.name} and ${cur.name} overlap (corrupt or reordered metadata)`);
+    }
+  }
+
+  const strSec = sections.string_table;
+  if (strSec.size > limits.maxStringTableBytes) {
+    fail(`string table size ${strSec.size} exceeds maxStringTableBytes ${limits.maxStringTableBytes}`, "bounds-exceeded");
+  }
+  if (strSec.count > limits.maxStrings) {
+    fail(`declared string count ${strSec.count} exceeds maxStrings ${limits.maxStrings}`, "bounds-exceeded");
+  }
+  const strings = new Map();
+  let stringCount = 0;
+  let invalidUtf8Strings = 0;
+  if (strSec.size > 0) {
+    const strBuf = readExact(fd, strSec.offset, strSec.size);
+    if (strBuf[strBuf.length - 1] !== 0) fail("string table is not NUL-terminated");
+    let pos = 0;
+    while (pos < strBuf.length) {
+      if (stringCount >= limits.maxStrings) {
+        fail(
+          `string table entry count exceeds maxStrings ${limits.maxStrings}; parsing stopped after ${stringCount} entries`,
+          "bounds-exceeded"
+        );
+      }
+      const nul = strBuf.indexOf(0, pos);
+      if (nul < 0) fail("string table contains an unterminated string");
+      let text = null;
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(strBuf.subarray(pos, nul));
+      } catch {
+        invalidUtf8Strings += 1;
+      }
+      strings.set(pos, text);
+      stringCount += 1;
+      pos = nul + 1;
+    }
+  }
+
+  const slTableSec = sections.string_literal_table;
+  const slDataSec = sections.string_literal_data;
+  if (slTableSec.size > limits.maxStringLiteralTableBytes) {
+    fail(`string literal table size ${slTableSec.size} exceeds maxStringLiteralTableBytes ${limits.maxStringLiteralTableBytes}`, "bounds-exceeded");
+  }
+  if (slDataSec.size > limits.maxStringLiteralDataBytes) {
+    fail(`string literal data size ${slDataSec.size} exceeds maxStringLiteralDataBytes ${limits.maxStringLiteralDataBytes}`, "bounds-exceeded");
+  }
+  if (slTableSec.size % 4 !== 0) {
+    fail(`string literal offset table size ${slTableSec.size} is not a multiple of 4 bytes`);
+  }
+  const offsetCount = slTableSec.size / 4;
+  if (slTableSec.count !== offsetCount) {
+    fail(`string literal offset count ${slTableSec.count} does not match table size ${slTableSec.size}`);
+  }
+  if (offsetCount > limits.maxStringLiterals + 1) {
+    fail(`string literal offset count ${offsetCount} exceeds maxStringLiterals ${limits.maxStringLiterals}`, "bounds-exceeded");
+  }
+  const literalCount = offsetCount > 0 ? offsetCount - 1 : 0;
+  if (slDataSec.count !== literalCount) {
+    fail(`string literal data count ${slDataSec.count} does not match offset table (${literalCount})`);
+  }
+  let literalOffsets = [];
+  let literalTotalBytes = 0;
+  if (offsetCount > 0) {
+    const tableBuf = readExact(fd, slTableSec.offset, slTableSec.size);
+    literalOffsets = new Array(offsetCount);
+    for (let i = 0; i < offsetCount; i += 1) {
+      literalOffsets[i] = tableBuf.readUInt32LE(i * 4);
+    }
+    if (literalOffsets[0] !== 0 || literalOffsets[offsetCount - 1] !== slDataSec.size) {
+      fail("string literal offset table does not span the string literal data section");
+    }
+    for (let i = 1; i < offsetCount; i += 1) {
+      if (literalOffsets[i] < literalOffsets[i - 1]) {
+        fail("string literal offset table is not monotonic");
+      }
+    }
+    for (let i = 0; i < literalCount; i += 1) {
+      literalTotalBytes += literalOffsets[i + 1] - literalOffsets[i];
+    }
+  }
+
+  const imgSec = sections.images;
+  if (imgSec.size > 0 && imgSec.count === 0) fail("images section has bytes but zero declared count");
+  if (imgSec.size === 0 && imgSec.count > 0) fail("images section declares entries but zero bytes");
+  if (imgSec.count > limits.maxImages) {
+    fail(`image count ${imgSec.count} exceeds maxImages ${limits.maxImages}`, "bounds-exceeded");
+  }
+  let imageRecordSize = null;
+  const imageNamesSample = [];
+  if (imgSec.count > 0) {
+    if (imgSec.size % imgSec.count !== 0) {
+      fail(`images section size ${imgSec.size} is not a multiple of declared count ${imgSec.count}`);
+    }
+    imageRecordSize = imgSec.size / imgSec.count;
+    if (imageRecordSize < 4) fail(`images record size ${imageRecordSize} is smaller than a name index`);
+    for (let i = 0; i < imgSec.count; i += 1) {
+      const rec = readExact(fd, imgSec.offset + i * imageRecordSize, 4);
+      const nameIndex = rec.readUInt32LE(0);
+      if (!strings.has(nameIndex) || strings.get(nameIndex) === null) {
+        fail(`image ${i} name index ${nameIndex} does not point to a valid string-table entry start`);
+      }
+      if (imageNamesSample.length < limits.maxIdentifierSamples) {
+        imageNamesSample.push(sanitizeImageName(strings.get(nameIndex)));
+      }
+    }
+  }
+
+  const identifierSample = [];
+  const seenIdentifiers = new Set();
+  for (const text of strings.values()) {
+    if (identifierSample.length >= limits.maxIdentifierSamples) break;
+    if (text === null || !isSafeIdentifier(text) || seenIdentifiers.has(text)) continue;
+    seenIdentifiers.add(text);
+    identifierSample.push(text);
+  }
+
+  const literalSample = [];
+  let literalSampleRedacted = 0;
+  let literalSampleTruncated = 0;
+  if (literalCount > 0 && limits.maxLiteralSamples > 0) {
+    const scanLimit = Math.min(literalCount, 4096);
+    for (let i = 0; i < scanLimit && literalSample.length < limits.maxLiteralSamples; i += 1) {
+      const length = literalOffsets[i + 1] - literalOffsets[i];
+      if (length < 3) continue;
+      const readLength = Math.min(length, limits.maxLiteralReadBytes);
+      const rawBytes = readExact(fd, slDataSec.offset + literalOffsets[i], readLength);
+      const rawText = rawBytes.toString("utf8");
+      if (!/^[\x20-\x7e\u00a0-\uffff]+$/.test(rawText) || rawText.includes("\ufffd")) continue;
+      const sanitized = sanitizeLiteral(rawText, limits.maxSampleLength);
+      const wasTruncated = sanitized.truncated || length > readLength;
+      if (sanitized.redacted) literalSampleRedacted += 1;
+      if (wasTruncated) literalSampleTruncated += 1;
+      literalSample.push(
+        wasTruncated && !sanitized.redacted && !sanitized.value.endsWith("...")
+          ? `${sanitized.value}...`
+          : sanitized.value
+      );
+    }
+  }
+
+  const sectionSummary = {};
+  for (const section of sectionList) {
+    sectionSummary[section.name] = { offset: section.offset, size: section.size, count: section.count };
+  }
+
+  return {
+    bytes: st.size,
+    magic_hex: magicHex,
+    metadata_version: 108,
+    supported_version: true,
+    partial_version: true,
+    header_size: V108_HEADER_SIZE,
+    header_valid: true,
+    complete: false,
+    limited_reasons: ["partial-version-108"],
+    string_count: stringCount,
+    string_table_bytes: strSec.size,
+    invalid_utf8_strings: invalidUtf8Strings,
+    string_literal_count: literalCount,
+    string_literal_total_bytes: literalTotalBytes,
+    string_literal_data_bytes: slDataSec.size,
+    image_count: imgSec.count,
+    image_type_count_total: null,
+    image_record_size: imageRecordSize,
+    image_names_sample: imageNamesSample,
+    identifier_sample: identifierSample,
+    string_literal_sample: literalSample,
+    string_literal_sample_redacted: literalSampleRedacted,
+    string_literal_sample_truncated: literalSampleTruncated,
+    sections: sectionSummary,
+    error: null
+  };
+}
+
 export function readIl2CppMetadata(filePath, options = {}) {
   const limits = { ...DEFAULT_LIMITS, ...(options.limits || {}) };
   validateLimits(limits);
@@ -382,6 +668,9 @@ export function readIl2CppMetadata(filePath, options = {}) {
         `metadata magic 0xFAB11BAF not found (observed ${magicHex}); file is corrupt, truncated, or modified/encrypted by non-standard tooling`,
         { reason: "bad-magic", magic_hex: magicHex, metadata_version: version, bytes: st.size }
       );
+    }
+    if (version === 108) {
+      return readIl2CppMetadataV108(fd, st, magicHex, limits);
     }
     if (!SUPPORTED_METADATA_VERSIONS.includes(version)) {
       let headerDiagnostics = null;
@@ -736,17 +1025,20 @@ function emptyMetadataRecord(label) {
     magic_hex: null,
     metadata_version: null,
     supported_version: null,
+    partial_version: false,
     header_size: null,
     header_valid: false,
     complete: false,
     limited_reasons: [],
     string_count: null,
     string_table_bytes: null,
+    invalid_utf8_strings: 0,
     string_literal_count: null,
     string_literal_total_bytes: null,
     string_literal_data_bytes: null,
     image_count: null,
     image_type_count_total: null,
+    image_record_size: null,
     image_names_sample: [],
     identifier_sample: [],
     string_literal_sample: [],
@@ -797,7 +1089,7 @@ async function scanMetadata(candidate, limits) {
         "audit-coverage",
         candidate.label,
         `Metadata was not audited (fail-closed): ${message}. No metadata or exposure claim is made for this file.`,
-        "Audit an intact, unmodified Unity IL2CPP global-metadata.dat for a supported metadata version (27, 29 or 31) within the configured --max-* bounds. Unsupported, corrupt, truncated, oversized or third-party modified/encrypted metadata is reported as uninspected, not clean; no decryption is attempted."
+        "Audit an intact, unmodified Unity IL2CPP global-metadata.dat for a supported metadata version (27, 29, 31 or partial version 108) within the configured --max-* bounds. Unsupported, corrupt, truncated, oversized or third-party modified/encrypted metadata is reported as uninspected, not clean; no decryption is attempted."
       )
     );
     return { metadata: record, findings, notes };
@@ -838,6 +1130,7 @@ async function scanMetadata(candidate, limits) {
       if (typeof details.magic_hex === "string") record.magic_hex = details.magic_hex;
       if (typeof details.metadata_version === "number") record.metadata_version = details.metadata_version;
       if (typeof details.supported_version === "boolean") record.supported_version = details.supported_version;
+      if (typeof details.partial_version === "boolean") record.partial_version = details.partial_version;
       if (details.header_diagnostics && typeof details.header_diagnostics === "object") {
         record.header_diagnostics = details.header_diagnostics;
       }
@@ -858,6 +1151,15 @@ async function scanMetadata(candidate, limits) {
   const literalSample =
     record.string_literal_sample.length > 0 ? record.string_literal_sample.join(" | ") : "(none)";
 
+  const partialNote = record.partial_version
+    ? ` Version 108 is observed partially: ${V108_SECTION_NAMES.length} header sections, bounded string table, string-literal offset/data sample and image names were checked; type/method/field/attribute tables and native code were not decoded.`
+    : "";
+  if (record.partial_version) {
+    notes.push(
+      `metadata ${candidate.label}: partial version 108 observation (header/section table, bounded string table, string-literal sample and image names only; other tables not decoded; complete=false)`
+    );
+  }
+
   findings.push(
     makeFinding(
       "NREA-IL2CPP-001",
@@ -867,7 +1169,7 @@ async function scanMetadata(candidate, limits) {
       candidate.label,
       `Unity IL2CPP global-metadata.dat is present and readable: metadata version ${record.metadata_version}, ` +
         `${record.bytes} bytes, SHA-256 ${record.sha256}. The header magic and section bounds are valid and the ` +
-        `metadata is not encrypted or obfuscated by a non-standard scheme that this adapter can detect. ` +
+        `metadata is not encrypted or obfuscated by a non-standard scheme that this adapter can detect.${partialNote} ` +
         `IL2CPP metadata is readable by design; this is not by itself a vulnerability or a protection claim.`,
       "Treat global-metadata.dat as client-visible: keep authoritative game logic, pricing/business rules and secrets on a server you control. Metadata encryption/obfuscation tools exist but their client-side keys and decryption routines are extractable; do not rely on metadata secrecy as DRM."
     )
@@ -880,13 +1182,17 @@ async function scanMetadata(candidate, limits) {
       "IL2CPP metadata summary",
       "metadata-summary",
       candidate.label,
-      `Metadata version ${record.metadata_version} (supported subset 27/29/31): ` +
+      (record.partial_version
+        ? `Metadata version ${record.metadata_version} (partial observation; full versions 27/29/31): `
+        : `Metadata version ${record.metadata_version} (supported subset 27/29/31): `) +
         `${record.string_count} string(s) (${record.string_table_bytes} bytes), ` +
         `${record.string_literal_count} string literal(s) (${record.string_literal_total_bytes} bytes, ` +
         `${record.string_literal_data_bytes} data bytes), ${record.image_count} image(s) ` +
-        `(${record.image_type_count_total} declared type(s)). ` +
+        `(${record.image_type_count_total === null ? "type counts not decoded" : `${record.image_type_count_total} declared type(s)`}). ` +
         `Image name sample (sanitized): ${imageSample}. Identifier sample (sanitized): ${identifierSample}. ` +
-        `Only header, string, string-literal and image tables were parsed; other definition tables were bounds-checked only.`,
+        (record.partial_version
+          ? `Only the version-108 header/section table, bounded string table, string-literal offset table/data sample and image names were parsed; other tables were bounds-checked only.`
+          : `Only header, string, string-literal and image tables were parsed; other definition tables were bounds-checked only.`),
       "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
     )
   );
@@ -1496,7 +1802,7 @@ export async function runCli(argv) {
     for (const meta of report.metadata) {
       const state = meta.error
         ? `error: ${meta.error}`
-        : `version=${meta.metadata_version} strings=${meta.string_count} literals=${meta.string_literal_count} images=${meta.image_count} complete`;
+        : `version=${meta.metadata_version} strings=${meta.string_count} literals=${meta.string_literal_count} images=${meta.image_count} ${meta.complete ? "complete" : `partial (${meta.limited_reasons.join(", ")})`}`;
       process.stdout.write(`  metadata ${meta.path}: ${state}\n`);
     }
     for (const layout of report.layouts) {

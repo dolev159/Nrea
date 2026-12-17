@@ -26,6 +26,8 @@ SemVer once 1.0 ships.
   fix the large-build benchmark generator to emit valid bounded WASM custom-section modules so
   scans remain complete with the built-in WASM metadata audit, and refresh 64 MiB raw evidence.
 
+### Added
+- Partial Unity IL2CPP metadata version 108 observation in `integrations/unity/scan-il2cpp.mjs`: validates the 500-byte header/41-section table, bounded NUL-terminated string table, string-literal offset table/data sample and 52-byte image-record name indexes; real Unity 6000.6.11f1 build parsed 21,515 strings (14 invalid UTF-8 counted/skipped), 3,538 literals/92,201 data bytes, 49 images and 8 image-name samples with `partial_version: true`/`complete: false`; corrupt/truncated v108 fails closed; 25 adapter tests and refreshed real-build evidence (`benchmarks/raw/unity-il2cpp-real/`); type/method/field/attribute/generic tables and image type counts remain undecoded.
 ### Fixed
 - Security review round 55 remediation: Addressables mixed URL/path/secret redaction, IoStore
   magic-gated core dispatch, Node Unreal v10/v11 declared-count/PHI validation, core PHI

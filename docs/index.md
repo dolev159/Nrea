@@ -58,7 +58,7 @@ evidence. For status definitions, see the [capability and platform support matri
 | Web Shield bundles | Experimental; synthetic fixture only | [Web release-bundle auditing](web-auditing.md) |
 | Unreal Engine `.pak` / IoStore | Experimental; synthetic fixtures only | [Unreal Engine release auditing](unreal-auditing.md) |
 | Godot PCK | Supported for auditing (synthetic PCK v2 fixture); no PCK rewriting/decryption | [Godot release auditing](godot-auditing.md) |
-| Unity IL2CPP metadata | Experimental; synthetic fixtures parse; real Unity 6000.6.11f1 build metadata version 108 fails closed (no real metadata parsed; layout findings only) | [Unity IL2CPP metadata auditing](unity-il2cpp-auditing.md) |
+| Unity IL2CPP metadata | Experimental; full parsing on synthetic v27/29/31 fixtures; real Unity 6000.6.11f1 metadata version 108 partially observed (500-byte header/41 sections, 21,515 strings, 3,538 literals, 49 images, image names; type/method/field/attribute tables and image type counts not decoded; `complete=false`) | [Unity IL2CPP metadata auditing](unity-il2cpp-auditing.md) |
 | Unity AssetBundle (UnityFS) | Experimental; synthetic fixtures parse; real Unity 6000.6.11f1 bundles parsed completely via bounded LZ4HC blocks-info decompression (data blocks never read/decompressed; LZMA/LZHAM/encrypted remain partial) | [Unity AssetBundle metadata auditing](unity-assetbundle-auditing.md) |
 | Native PE / ELF / Mach-O metadata | Supported for metadata auditing; no disassembly or rewriting | [Native binary auditing](native-auditing.md) |
 | Secure Architecture analyzer | Experimental; synthetic multi-language fixture | [Secure Architecture assessment](architecture-assessment.md) |

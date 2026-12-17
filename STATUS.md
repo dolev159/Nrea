@@ -32,8 +32,7 @@ Later development snapshot: [engineering status and platform limits](ENGINEERING
   round 11 fixes.
 - Post-release cycle 14 development branch: security review round 12 fixes (R12-1..R12-4 +
   R11-4 residual; .NET self-test 21 passed/1 skipped, offline eval 9 tests), real Unity IL2CPP
-  adapter validation evidence (metadata version 108 unsupported -> fail-closed; layout 2 high
-  findings), synthetic offline-eval demo evidence (1/3 tasks, 7/12 cases).
+  adapter validation evidence (metadata version 108 initially fail-closed; later cycle 56 added partial v108 observation; layout findings), synthetic offline-eval demo evidence (1/3 tasks, 7/12 cases).
 - Post-release cycle 15 development branch: bounded deterministic parallel per-file scanning
   (max 8 workers; 64 MiB benchmark scan median 1,778.275 ms, protect 3,520.289 ms; noisy
   single-machine), real Unity 6000.6.11f1 AssetBundle validation (3 bundles format 8 LZ4HC ->

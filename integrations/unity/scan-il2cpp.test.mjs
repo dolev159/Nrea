@@ -22,6 +22,9 @@ import {
   IL2CPP_METADATA_MAGIC,
   Il2CppMetadataError,
   METADATA_HEADER_SIZE,
+  PARTIAL_METADATA_VERSIONS,
+  V108_HEADER_SIZE,
+  V108_SECTION_NAMES,
   countAtOrAbove,
   headerPairsForVersion,
   normalizeEntry,
@@ -71,6 +74,77 @@ function buildNulStringTableMetadata(version, entries) {
   buffer.writeUInt32LE(METADATA_HEADER_SIZE, 6 * 4); // string_table offset
   buffer.writeInt32LE(entries, 7 * 4); // string_table size
   return buffer;
+}
+
+
+function buildV108Metadata(options = {}) {
+  const strings = options.strings ?? [
+    "mscorlib",
+    "mscorlib.dll",
+    "<Module>",
+    "DemoPricingEngine",
+    "DemoPricingEngine.ComputeQuote",
+    "Assembly-CSharp.dll"
+  ];
+  const literals = options.literals ?? [
+    "synthetic literal",
+    "/home/ci/build/DemoPricingEngine.cs",
+    "demo-user@example.invalid"
+  ];
+  const imageNames = options.images ?? ["mscorlib.dll", "Assembly-CSharp.dll"];
+  const stringOffsets = new Map();
+  const parts = [];
+  let stringBytes = 0;
+  for (const text of strings) {
+    stringOffsets.set(text, stringBytes);
+    const raw = Buffer.from(text, "utf8");
+    parts.push(raw, Buffer.from([0]));
+    stringBytes += raw.length + 1;
+  }
+  const stringTable = Buffer.concat(parts);
+  const literalBuffers = literals.map((text) => Buffer.from(text, "utf8"));
+  const literalOffsets = [0];
+  for (const raw of literalBuffers) literalOffsets.push(literalOffsets[literalOffsets.length - 1] + raw.length);
+  const literalData = Buffer.concat(literalBuffers);
+  const literalTable = Buffer.alloc(literalOffsets.length * 4);
+  literalOffsets.forEach((offset, index) => literalTable.writeUInt32LE(offset, index * 4));
+  const imageRecordSize = 52;
+  const imageTable = Buffer.alloc(imageRecordSize * imageNames.length);
+  imageNames.forEach((name, index) => {
+    const nameIndex = stringOffsets.get(name);
+    if (nameIndex === undefined) throw new Error(`test image name missing from strings: ${name}`);
+    imageTable.writeUInt32LE(nameIndex, index * imageRecordSize);
+  });
+
+  const layout = [
+    ["string_literal_table", literalTable, literalOffsets.length],
+    ["string_literal_data", literalData, literals.length],
+    ["string_table", stringTable, strings.length],
+    ["images", imageTable, imageNames.length]
+  ];
+  let offset = V108_HEADER_SIZE;
+  const sections = new Map();
+  for (const [name, buffer, count] of layout) {
+    sections.set(name, { offset, size: buffer.length, count });
+    offset += buffer.length;
+  }
+  const file = Buffer.alloc(offset, 0);
+  file.writeUInt32LE(IL2CPP_METADATA_MAGIC, 0);
+  file.writeInt32LE(108, 4);
+  for (let i = 0; i < V108_SECTION_NAMES.length; i += 1) {
+    const name = V108_SECTION_NAMES[i];
+    const section = sections.get(name) ?? { offset, size: 0, count: 0 };
+    const base = 8 + i * 12;
+    file.writeInt32LE(section.offset, base);
+    file.writeInt32LE(section.size, base + 4);
+    file.writeInt32LE(section.count, base + 8);
+  }
+  let cursor = V108_HEADER_SIZE;
+  for (const [, buffer] of layout) {
+    buffer.copy(file, cursor);
+    cursor += buffer.length;
+  }
+  return file;
 }
 
 function runCli(args) {
@@ -289,19 +363,20 @@ test("unsupported metadata version fails closed with a high finding", async (t) 
   assertNoAbsolutePaths(report);
 });
 
-test("unsupported metadata version 108 records bounded header diagnostics", async (t) => {
+test("unsupported metadata version 999 records bounded header diagnostics", async (t) => {
   const dir = makeTemp(t);
-  const base = buildEmitCase("unsupported-version-108");
+  const base = Buffer.from(buildMetadata({ version: 29, strings: [], literals: [], images: [] }));
+  base.writeInt32LE(999, 4);
   const tail = Buffer.from("PRIVATE-TAIL-MARKER-SHOULD-NOT-APPEAR", "utf8");
   const file = writeFixtureFile(dir, "global-metadata.dat", Buffer.concat([base, tail]));
   const report = await scanRelease(file);
   const meta = report.metadata[0];
   assert.equal(meta.complete, false);
   assert.equal(meta.supported_version, false);
-  assert.equal(meta.metadata_version, 108);
+  assert.equal(meta.metadata_version, 999);
   assert.equal(meta.magic_hex, "0xfab11baf");
   assert.deepEqual(meta.limited_reasons, ["unsupported-version"]);
-  assert.match(meta.error, /unsupported metadata version 108/);
+  assert.match(meta.error, /unsupported metadata version 999/);
   assert.equal(meta.header_diagnostics.bytes_read, 256);
   assert.equal(
     meta.header_diagnostics.prefix_sha256,
@@ -309,7 +384,7 @@ test("unsupported metadata version 108 records bounded header diagnostics", asyn
   );
   assert.equal(meta.header_diagnostics.u32_le.length, 64);
   assert.equal(meta.header_diagnostics.u32_le[0], IL2CPP_METADATA_MAGIC);
-  assert.equal(meta.header_diagnostics.u32_le[1], 108);
+  assert.equal(meta.header_diagnostics.u32_le[1], 999);
   assert.doesNotMatch(JSON.stringify(report), /PRIVATE-TAIL-MARKER/);
   assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"]);
   assert.equal(report.summary.high, 1);
@@ -317,7 +392,7 @@ test("unsupported metadata version 108 records bounded header diagnostics", asyn
   assertNoAbsolutePaths(report);
 });
 
-test("short unsupported metadata still records available diagnostics and fails closed", async (t) => {
+test("short version-108 metadata fails closed as truncated", async (t) => {
   const dir = makeTemp(t);
   const base = buildEmitCase("unsupported-version-108");
   const short = base.subarray(0, 120);
@@ -326,15 +401,96 @@ test("short unsupported metadata still records available diagnostics and fails c
   const meta = report.metadata[0];
   assert.equal(meta.complete, false);
   assert.equal(meta.metadata_version, 108);
-  assert.deepEqual(meta.limited_reasons, ["unsupported-version"]);
-  assert.equal(meta.header_diagnostics.bytes_read, 120);
-  assert.equal(
-    meta.header_diagnostics.prefix_sha256,
-    createHash("sha256").update(short).digest("hex")
-  );
-  assert.equal(meta.header_diagnostics.u32_le.length, 30);
+  assert.deepEqual(meta.limited_reasons, ["truncated"]);
+  assert.match(meta.error, /truncated/);
   assert.deepEqual(ruleIds(report), ["NREA-IL2CPP-004"]);
   assertNoAbsolutePaths(report);
+});
+
+test("version 108 partial observation parses header, strings, literals and image names", async (t) => {
+  assert.deepEqual([...PARTIAL_METADATA_VERSIONS], [108]);
+  assert.equal(V108_SECTION_NAMES.length, 41);
+  const dir = makeTemp(t);
+  const file = writeFixtureFile(dir, "global-metadata.dat", buildV108Metadata());
+  const report = await scanRelease(file);
+  const meta = report.metadata[0];
+  assert.equal(meta.metadata_version, 108);
+  assert.equal(meta.supported_version, true);
+  assert.equal(meta.partial_version, true);
+  assert.equal(meta.complete, false);
+  assert.deepEqual(meta.limited_reasons, ["partial-version-108"]);
+  assert.equal(meta.header_size, V108_HEADER_SIZE);
+  assert.equal(meta.header_valid, true);
+  assert.equal(meta.string_count, 6);
+  assert.equal(meta.invalid_utf8_strings, 0);
+  assert.equal(meta.string_literal_count, 3);
+  assert.equal(meta.string_literal_total_bytes, 77);
+  assert.equal(meta.image_count, 2);
+  assert.equal(meta.image_record_size, 52);
+  assert.equal(meta.image_type_count_total, null);
+  assert.deepEqual(meta.image_names_sample, ["mscorlib.dll", "Assembly-CSharp.dll"]);
+  assert.ok(meta.identifier_sample.includes("DemoPricingEngine"));
+  assert.ok(meta.string_literal_sample.includes("[redacted-path]"));
+  assert.ok(meta.string_literal_sample.includes("[redacted-email]"));
+  assert.equal(Object.keys(meta.sections).length, 41);
+  assert.deepEqual(meta.sections.string_table.count, 6);
+  assert.equal(meta.error, null);
+  assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
+  assert.equal(report.summary.high, 0);
+  assert.equal(findingByRule(report, "NREA-IL2CPP-002").evidence.includes("partial observation"), true);
+  assert.ok(report.notes.some((note) => note.includes("partial version 108 observation")));
+  assertNoAbsolutePaths(report);
+});
+
+test("version 108 malformed headers, sections and bounds fail closed", async (t) => {
+  const cases = [
+    ["negative-size", (b) => b.writeInt32LE(-1, 8 + 4), /negative/],
+    ["header-overlap", (b) => b.writeInt32LE(V108_HEADER_SIZE - 4, 8), /overlaps/],
+    ["section-beyond-file", (b) => b.writeInt32LE(b.length, 8 + 4), /extends beyond/],
+    ["section-overlap", (b) => {
+      const second = 8 + 1 * 12;
+      b.writeInt32LE(b.readInt32LE(8), second);
+      b.writeInt32LE(4, second + 4);
+    }, /overlap/],
+    ["literal-count-mismatch", (b) => b.writeInt32LE(99, 8 + 8), /offset count/],
+    ["literal-offset-span", (b) => b.writeUInt32LE(1, V108_HEADER_SIZE), /span/],
+    ["image-size-mismatch", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("images");
+      const base = 8 + idx * 12;
+      b.writeInt32LE(3, base + 8);
+    }, /multiple of declared count/],
+    ["image-name-invalid", (b) => {
+      const idx = V108_SECTION_NAMES.indexOf("images");
+      const off = b.readInt32LE(8 + idx * 12);
+      b.writeUInt32LE(999999, off);
+    }, /name index/]
+  ];
+  for (const [name, mutate, pattern] of cases) {
+    const dir = makeTemp(t);
+    const buffer = buildV108Metadata();
+    mutate(buffer);
+    const file = writeFixtureFile(dir, "global-metadata.dat", buffer);
+    const report = await scanRelease(file);
+    const meta = report.metadata[0];
+    assert.equal(meta.complete, false, name);
+    assert.equal(meta.supported_version, true, name);
+    assert.equal(meta.partial_version, true, name);
+    assert.equal(ruleIds(report).includes("NREA-IL2CPP-004"), true, name);
+    assert.match(meta.error, pattern, name);
+    assert.equal(report.summary.high, 1, name);
+    assertNoAbsolutePaths(report);
+  }
+
+  const dir = makeTemp(t);
+  const bounded = writeFixtureFile(dir, "global-metadata.dat", buildV108Metadata());
+  assert.throws(
+    () => readIl2CppMetadata(bounded, { limits: { maxStringTableBytes: 4 } }),
+    (error) => error instanceof Il2CppMetadataError && /bounds|exceeds/.test(error.message)
+  );
+  assert.throws(
+    () => readIl2CppMetadata(bounded, { limits: { maxImages: 1 } }),
+    (error) => error instanceof Il2CppMetadataError && /exceeds maxImages/.test(error.message)
+  );
 });
 
 test("corrupt magic fails closed with a high finding", async (t) => {
