@@ -280,7 +280,7 @@ def collect_evidence() -> dict:
     if not matches:
         fail("no verify-all step record found in docs/NEXUS-LOG.md")
     steps, passed, skipped = (int(v) for v in matches[-1])
-    if (steps, passed, skipped) != (58, 57, 1):
+    if (steps, passed, skipped) != (59, 58, 1):
         fail(f"unexpected verify-all record: {steps}/{passed}/{skipped}")
     verify_all = {"steps": steps, "passed": passed, "skipped": skipped}
 
