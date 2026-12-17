@@ -22,7 +22,81 @@ PE = (b'MZ' + bytes(58) + struct.pack('<I', 64)
       + struct.pack('<4sHH12xHHH', b'PE\0\0', 0x8664, 1, 240, 2, 0x20b) + bytes(278))
 
 
-class DesktopCases:
+class PublisherRollover:
+    def test_publisher_rollover_with_independent_revocation_authority(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        def pin(key, path):
+            path.write_bytes(key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+
+        metadata = self.root / 'metadata.json'
+        floor = self.root / 'accepted.json'
+        revocations = self.root / 'revocations.json'
+        authority = Ed25519PrivateKey.generate()
+        trusted_authority = self.root / 'authority.pem'
+        pin(authority, trusted_authority)
+        policy = dict(metadata=metadata, metadata_floor=floor, metadata_now='2026-12-15T00:00:00Z',
+                      revocation_list=revocations, revocation_public_key=trusted_authority)
+
+        def publish(tag, issued):
+            self.sign(tag)
+            document = release_metadata.build_metadata(
+                release_metadata.scan_assets(self.assets), tag, self.key, issued)
+            metadata.write_bytes(release_metadata.serialize_metadata(document))
+            return document
+
+        def revoke(key_ids):
+            policy_list = release_metadata.build_signed_revocation_list(
+                key_ids, [], authority, issued_utc='2026-12-10T00:00:00Z', expires_utc='2026-12-20T00:00:00Z')
+            revocations.write_text(json.dumps(policy_list), encoding='ascii')
+
+        def snapshot():
+            return floor.read_bytes(), {path.name: path.read_bytes() for path in self.output.iterdir()}
+
+        old = publish('v0.9.0', '2026-12-01T00:00:00Z')
+        release_metadata.record_metadata_floor(floor, old)
+        revoke([])
+        self.install(**policy)
+        before = snapshot()
+        revoke([old['key_id']])
+        self.source.write_bytes(self.source.read_bytes() + b'upgrade')
+        tag = 'v0.10.0'
+        issued = '2026-12-12T00:00:00Z'
+        retired = publish(tag, issued)
+        with self.assertRaisesRegex(ValueError, 'signing key_id is revoked'):
+            self.install(tag, **policy)
+        self.assertEqual(snapshot(), before)
+
+        self.key = Ed25519PrivateKey.generate()
+        current = publish(tag, issued)
+        with self.assertRaisesRegex(ValueError, 'release signature mismatch'):
+            self.install(tag, **policy)
+        self.assertEqual(snapshot(), before)
+        pin(self.key, self.public)
+        metadata.write_bytes(release_metadata.serialize_metadata(retired))
+        with self.assertRaisesRegex(ValueError, 'metadata key_id does not match'):
+            self.install(tag, **policy)
+        self.assertEqual(snapshot(), before)
+        metadata.write_bytes(release_metadata.serialize_metadata(current))
+        with self.assertRaisesRegex(ValueError, 'revocation list key_id does not match'):
+            self.install(tag, **{**policy, 'revocation_public_key': self.public})
+        self.assertEqual(snapshot(), before)
+
+        self.install(tag, **policy)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        self.assertEqual(installer.load_state(self.output)[0], tag)
+        accepted = json.loads(floor.read_bytes())
+        for field in ('key_id', 'issued_utc', 'tag'):
+            self.assertEqual(accepted[field], current[field])
+
+
+@unittest.skipUnless((platform.system(), platform.machine()) == ('Linux', 'x86_64'), 'Linux x86-64 only')
+class LinuxRollover(PublisherRollover, SignedFixture):
+    pass
+
+
+class DesktopCases(PublisherRollover):
     def setUp(self):
         super().setUp()
         self.source = self.assets / self.asset

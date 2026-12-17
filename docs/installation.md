@@ -158,6 +158,13 @@ place with the advanced floor and the retained backup, and recovery is either ex
 These controls do not protect against a compromised signer, a malicious local administrator, a
 writer who can restore or delete local state (including both the record and backup), writable
 parent directories, or frozen update feeds. A local backup digest is not a publisher signature.
+**Development replay:** `python scripts/test_signed_desktop.py -k rollover -v` exercises an
+explicit publisher pin change under an independent signed revocation policy. It checks that a
+retired publisher, stale pin, mismatched metadata and wrong revocation authority leave the
+installation and freshness floor unchanged. Only the correctly pinned upgrade advances both.
+This is manual trust replacement, not automatic key discovery. Windows and macOS cases on
+Linux use inert fixtures with modeled host checks; no downloaded program runs.
+
 Retain an external minimum and trusted backups. CI runs the Linux installer tests and simulated
 desktop cases; see [release verification](release-verification.md#signed-installer-backup-and-rollback)
 for platform limits.
