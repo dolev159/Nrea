@@ -38,6 +38,7 @@ evidence. For status definitions, see the [capability and platform support matri
 - [MCP server (local stdio)](mcp-server.md) ? experimental read-only MCP tools (`nrea_scan`, `nrea_verify`, `nrea_plan`, `nrea_doctor`) with root-confined paths, no shell and bounded output.
 - [MCP integration examples](mcp-integration-examples.md) ? client configs and smoke tests for the read-only MCP server.
 - [Signed release metadata](release-metadata.md) ? offline `nrea-release-metadata-v1` primitive (experimental, not wired into the release workflow yet).
+- [Release workflow signing plan](release-workflow-signing.md) ? owner key/environment steps and integration sketch (not wired into the release workflow yet).
   private archiving, signed manifests, and AES-256-GCM encryption at rest.
 - [Application-side manifest verifier SDK](sdk-verifiers.md) — JavaScript, .NET, Java, and Python
   verifiers sharing the canonical manifest format.
@@ -95,9 +96,10 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Regression benchmarks](regression-benchmarks.md) — functional, timing, memory, and adapter
   regression suite.
 - [Large JavaScript benchmark](js-large-benchmark.md) — larger synthetic JS fixture evidence.
-- [Large-build benchmarks](large-build-256mb.md) ? MEASURED single-machine synthetic 256 MiB, 512 MiB and 1 GiB results (2 GiB-10 GiB NOT MEASURED); see also [512 MiB](large-build-512mb.md) and [1 GiB](large-build-1024mb.md).
+- [Large-build benchmarks](large-build-256mb.md) ? MEASURED single-machine synthetic 256 MiB, 512 MiB, 1 GiB, 2 GiB and 4 GiB results (8 GiB-10 GiB NOT MEASURED); see also [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md), [2 GiB](large-build-2048mb.md) and [4 GiB](large-build-4096mb.md).
 - [Competitive validation](competitive-validation.md) ? public-source BLA comparison, measured NREA evidence, and fair-comparison protocol.
 - [Preliminary local BLA comparison](bla-local-comparison.md) ? measured artifact/functional/scan comparison on two synthetic JS fixtures (no LLM runs).
+- [BLA LLM comparison protocol (prepared, NOT MEASURED)](bla-llm-comparison-protocol.md) ? zero-cost plan and spend-gated orchestrator for an equivalent-condition LLM comparison.
 - [AI Shield gap analysis](ai-shield-gap-analysis.md) ? measured inventory, failure classes and multi-model/human plan.
 - [LLM reasoning-budget research](llm-budget-research.md) — 16k vs 32k token budget results and
   caveats.

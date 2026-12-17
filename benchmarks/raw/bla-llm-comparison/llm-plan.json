@@ -1,0 +1,260 @@
+{
+  "schema_version": "1.0",
+  "kind": "nrea-bla-llm-comparison-plan",
+  "label": "NOT MEASURED (plan only)",
+  "generated_utc": "2026-12-17T18:25:43Z",
+  "spend_confirmed": false,
+  "provider": "fireworks",
+  "model": "auto",
+  "max_tokens": 16384,
+  "runs": 3,
+  "seed": "20261217",
+  "fixtures": {
+    "js-protect-demo": {
+      "tasks": "benchmarks/tasks/js-protect-demo.json",
+      "baseline": "fixtures/js-protect-demo/release",
+      "variants": {
+        "balanced": {
+          "prepare_command": [
+            "node",
+            "external-bla-agents-cli",
+            "protect",
+            "fixtures/js-protect-demo/release",
+            "-o",
+            "<TEMP>/js-protect-demo-balanced",
+            "--intensity",
+            "balanced",
+            "--seed",
+            "20261217"
+          ],
+          "functional_test": [
+            "node",
+            "fixtures/js-protect-demo/test.js",
+            "<TEMP>/js-protect-demo-balanced/app.js"
+          ],
+          "baseline_llm_out": "benchmarks/raw/bla-llm-comparison/js-protect-demo-baseline-llm.json",
+          "bla_llm_out": "benchmarks/raw/bla-llm-comparison/js-protect-demo-balanced-llm.json",
+          "run_commands": [
+            [
+              "python",
+              "scripts/run-ai-benchmark.py",
+              "--provider",
+              "fireworks",
+              "--model",
+              "auto",
+              "--release",
+              "fixtures/js-protect-demo/release",
+              "--tasks",
+              "benchmarks/tasks/js-protect-demo.json",
+              "--max-tokens",
+              "16384",
+              "--confirm-spend",
+              "--out",
+              "benchmarks/raw/bla-llm-comparison/js-protect-demo-baseline-llm.json"
+            ],
+            [
+              "python",
+              "scripts/run-ai-benchmark.py",
+              "--provider",
+              "fireworks",
+              "--model",
+              "auto",
+              "--release",
+              "<TEMP>/js-protect-demo-balanced",
+              "--tasks",
+              "benchmarks/tasks/js-protect-demo.json",
+              "--max-tokens",
+              "16384",
+              "--confirm-spend",
+              "--out",
+              "benchmarks/raw/bla-llm-comparison/js-protect-demo-balanced-llm.json"
+            ]
+          ]
+        },
+        "bankrupt": {
+          "prepare_command": [
+            "node",
+            "external-bla-agents-cli",
+            "protect",
+            "fixtures/js-protect-demo/release",
+            "-o",
+            "<TEMP>/js-protect-demo-bankrupt",
+            "--intensity",
+            "bankrupt",
+            "--seed",
+            "20261217"
+          ],
+          "functional_test": [
+            "node",
+            "fixtures/js-protect-demo/test.js",
+            "<TEMP>/js-protect-demo-bankrupt/app.js"
+          ],
+          "baseline_llm_out": "benchmarks/raw/bla-llm-comparison/js-protect-demo-baseline-llm.json",
+          "bla_llm_out": "benchmarks/raw/bla-llm-comparison/js-protect-demo-bankrupt-llm.json",
+          "run_commands": [
+            [
+              "python",
+              "scripts/run-ai-benchmark.py",
+              "--provider",
+              "fireworks",
+              "--model",
+              "auto",
+              "--release",
+              "fixtures/js-protect-demo/release",
+              "--tasks",
+              "benchmarks/tasks/js-protect-demo.json",
+              "--max-tokens",
+              "16384",
+              "--confirm-spend",
+              "--out",
+              "benchmarks/raw/bla-llm-comparison/js-protect-demo-baseline-llm.json"
+            ],
+            [
+              "python",
+              "scripts/run-ai-benchmark.py",
+              "--provider",
+              "fireworks",
+              "--model",
+              "auto",
+              "--release",
+              "<TEMP>/js-protect-demo-bankrupt",
+              "--tasks",
+              "benchmarks/tasks/js-protect-demo.json",
+              "--max-tokens",
+              "16384",
+              "--confirm-spend",
+              "--out",
+              "benchmarks/raw/bla-llm-comparison/js-protect-demo-bankrupt-llm.json"
+            ]
+          ]
+        }
+      }
+    },
+    "js-protect-demo-large": {
+      "tasks": "benchmarks/tasks/js-protect-demo-large.json",
+      "baseline": "fixtures/js-protect-demo-large/release",
+      "variants": {
+        "balanced": {
+          "prepare_command": [
+            "node",
+            "external-bla-agents-cli",
+            "protect",
+            "fixtures/js-protect-demo-large/release",
+            "-o",
+            "<TEMP>/js-protect-demo-large-balanced",
+            "--intensity",
+            "balanced",
+            "--seed",
+            "20261217"
+          ],
+          "functional_test": [
+            "node",
+            "fixtures/js-protect-demo-large/test.js",
+            "<TEMP>/js-protect-demo-large-balanced/app.js"
+          ],
+          "baseline_llm_out": "benchmarks/raw/bla-llm-comparison/js-protect-demo-large-baseline-llm.json",
+          "bla_llm_out": "benchmarks/raw/bla-llm-comparison/js-protect-demo-large-balanced-llm.json",
+          "run_commands": [
+            [
+              "python",
+              "scripts/run-ai-benchmark.py",
+              "--provider",
+              "fireworks",
+              "--model",
+              "auto",
+              "--release",
+              "fixtures/js-protect-demo-large/release",
+              "--tasks",
+              "benchmarks/tasks/js-protect-demo-large.json",
+              "--max-tokens",
+              "16384",
+              "--confirm-spend",
+              "--out",
+              "benchmarks/raw/bla-llm-comparison/js-protect-demo-large-baseline-llm.json"
+            ],
+            [
+              "python",
+              "scripts/run-ai-benchmark.py",
+              "--provider",
+              "fireworks",
+              "--model",
+              "auto",
+              "--release",
+              "<TEMP>/js-protect-demo-large-balanced",
+              "--tasks",
+              "benchmarks/tasks/js-protect-demo-large.json",
+              "--max-tokens",
+              "16384",
+              "--confirm-spend",
+              "--out",
+              "benchmarks/raw/bla-llm-comparison/js-protect-demo-large-balanced-llm.json"
+            ]
+          ]
+        },
+        "bankrupt": {
+          "prepare_command": [
+            "node",
+            "external-bla-agents-cli",
+            "protect",
+            "fixtures/js-protect-demo-large/release",
+            "-o",
+            "<TEMP>/js-protect-demo-large-bankrupt",
+            "--intensity",
+            "bankrupt",
+            "--seed",
+            "20261217"
+          ],
+          "functional_test": [
+            "node",
+            "fixtures/js-protect-demo-large/test.js",
+            "<TEMP>/js-protect-demo-large-bankrupt/app.js"
+          ],
+          "baseline_llm_out": "benchmarks/raw/bla-llm-comparison/js-protect-demo-large-baseline-llm.json",
+          "bla_llm_out": "benchmarks/raw/bla-llm-comparison/js-protect-demo-large-bankrupt-llm.json",
+          "run_commands": [
+            [
+              "python",
+              "scripts/run-ai-benchmark.py",
+              "--provider",
+              "fireworks",
+              "--model",
+              "auto",
+              "--release",
+              "fixtures/js-protect-demo-large/release",
+              "--tasks",
+              "benchmarks/tasks/js-protect-demo-large.json",
+              "--max-tokens",
+              "16384",
+              "--confirm-spend",
+              "--out",
+              "benchmarks/raw/bla-llm-comparison/js-protect-demo-large-baseline-llm.json"
+            ],
+            [
+              "python",
+              "scripts/run-ai-benchmark.py",
+              "--provider",
+              "fireworks",
+              "--model",
+              "auto",
+              "--release",
+              "<TEMP>/js-protect-demo-large-bankrupt",
+              "--tasks",
+              "benchmarks/tasks/js-protect-demo-large.json",
+              "--max-tokens",
+              "16384",
+              "--confirm-spend",
+              "--out",
+              "benchmarks/raw/bla-llm-comparison/js-protect-demo-large-bankrupt-llm.json"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "notes": [
+    "No LLM calls are made in plan-only mode; no API key is read or printed.",
+    "Execution requires --execute --confirm-spend and explicit owner spend approval; provider cost is recorded by run-ai-benchmark.py.",
+    "Only first-party synthetic fixtures are used; BLA outputs are temporary and not committed.",
+    "Baseline and BLA-hardened variants use identical task suites, model, budget and run count; functional tests must pass before any model call."
+  ]
+}

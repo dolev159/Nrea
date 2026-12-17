@@ -1,9 +1,21 @@
 # Commits made with the coding agent
 
-398 of 406 commits carry a `Coding-Agent:` trailer.
+410 of 418 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `06f5bca` | 2026-12-17 | bench: measure 4 GiB release tree and document workflow signing plan | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f5627bc` | 2026-12-17 | bench: allow benchmark tree sizes up to 10 GiB | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e4d7b71` | 2026-12-17 | docs: refresh README card for cycle 60 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `65efc1d` | 2026-12-17 | docs: fix BLA LLM plan schema name and refresh cycle 60 evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e085a41` | 2026-12-17 | docs(competitive): prepare spend-gated BLA LLM comparison protocol | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f4ab253` | 2026-12-17 | docs: refresh README card for cycle 59 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `39f0bc0` | 2026-12-17 | docs: refresh evidence and cycle 59 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `430359d` | 2026-12-17 | bench: measure 2 GiB release tree with explicit large-tree policy | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ec0677b` | 2026-12-17 | bench: support optional policy for multi-GiB benchmark trees | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b301e1f` | 2026-12-17 | test: skip POSIX backup-mode assertion in simulated Windows installer tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4f74c45` | 2026-12-17 | docs: refresh README card for cycle 58 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2b792a9` | 2026-12-17 | docs: refresh evidence and cycle 58 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `39b7fa4` | 2026-12-17 | docs: refresh README evidence card scale labels | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7eb8282` | 2026-12-17 | feat(release): verify optional signed metadata in installer | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `34204c3` | 2026-12-17 | test(competitive): add preliminary local BLA artifact comparison | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

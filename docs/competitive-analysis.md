@@ -330,7 +330,7 @@ page. No private source or non-public data was inspected.
 | Hybrid PQ file envelope | Experimental ML-KEM-768 + HKDF-SHA256 + AES-256-GCM binary `.nreapq` envelope (bounded 64 MiB) for small files/messages; keygen/seal/open/inspect/capabilities | Experimental, tested (7 Node tests); see [post-quantum envelope](post-quantum-envelope.md); separate from Rust `nrea assets` streaming format |
 | Hardening | `nrea harden` for JavaScript (Terser/javascript-obfuscator, opt-in stronger profiles) and .NET (Obfuscar), plus verified Unity/.NET/native/Java build hardening | Implemented with measured limits; obfuscation raises analysis cost, does not prove impossibility |
 | Detection quality | Expanded synthetic controlled detection corpus and threshold-gated precision/recall harness | MEASURED on synthetic corpus only; not real-world 99% evidence |
-| Scale | 64 MiB, 128 MiB, 256 MiB, 512 MiB and 1 GiB deterministic release-tree benchmarks with bounded memory | MEASURED single-machine synthetic; 2 GiB-10 GiB NOT MEASURED |
+| Scale | 64 MiB through 4 GiB deterministic release-tree benchmarks with bounded memory | MEASURED single-machine synthetic; 8 GiB-10 GiB NOT MEASURED |
 
 The comparison table in section 4 predates the `nrea harden` adapters and the MCP/PQ additions;
 read its "No code obfuscation" and "AI-agent-specific benchmark" rows together with this update.

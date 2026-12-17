@@ -1,0 +1,34 @@
+NREA large-build performance benchmark (MEASURED)
+Generated UTC: 2026-12-17T18:22:29Z
+Environment: Microsoft Windows NT 10.0.19045.0; PowerShell 5.1.19041.6456; 12 logical CPUs; 32472 MB RAM; nrea 0.9.0; branch main @ ec0677b
+Parameters: TotalMB=2048, Seed=1337, Runs=3, Profile=standard
+Synthetic tree: 27657 files, 2147483648 bytes (2048 MiB), generated in 82119.396 ms
+  category binary_runtime: 2048 files, 1159641169 bytes; examples: bin/runtime/native-0000.bin, dist/wasm/module-0001.wasm, assets/packs/pack-0002.pak, assets/levels/level-0003.asset, bin/runtime/native-0004.bin
+  category text_runtime: 23040 files, 579820584 bytes; examples: dist/assets/chunks/g00/chunk-0000.js, dist/assets/chunks/g00/chunk-0001.js, dist/assets/chunks/g00/chunk-0002.js, dist/assets/chunks/g00/chunk-0003.js, dist/assets/chunks/g00/chunk-0004.js
+  category source_maps: 2048 files, 171798691 bytes; examples: dist/assets/chunks/g00/chunk-0000.js.map, dist/assets/chunks/g00/chunk-0001.js.map, dist/assets/chunks/g00/chunk-0002.js.map, dist/assets/chunks/g00/chunk-0003.js.map, dist/assets/chunks/g00/chunk-0004.js.map
+  category pdb_placeholders: 512 files, 171798691 bytes; examples: debug/symbols/symbols-0000.pdb, debug/symbols/symbols-0001.pdb, debug/symbols/symbols-0002.pdb, debug/symbols/symbols-0003.pdb, debug/symbols/symbols-0004.pdb
+  category misc: 9 files, 64424513 bytes; examples: README.txt, public/index.html, src/main.ts, config/settings.Development.json, docs/design-notes.md
+
+Timed operations (wall clock, MEASURED):
+  scan: runs=3, min=43159.13 ms, median=43232.108 ms, max=48806.319 ms, mean=45065.852 ms, raw=[48806.319, 43232.108, 43159.13] ms, exit_codes=[1, 1, 1]
+  protect: runs=3, min=88034.214 ms, median=93136.272 ms, max=98725.771 ms, mean=93298.752 ms, raw=[98725.771, 93136.272, 88034.214] ms, exit_codes=[0, 0, 0]
+  verify: runs=3, min=2484.335 ms, median=2607.222 ms, max=2999.31 ms, mean=2696.956 ms, raw=[2999.31, 2607.222, 2484.335] ms, exit_codes=[0, 0, 0]
+  scan findings: total=2566 (critical=0, high=2050, medium=514, low=2, info=0); files=27657, bytes=2147483648, complete=True
+  protect: copied=25092 files/1787779772 bytes, removed=4, archived=2561, findings 2566 -> 0, manifest_written=True
+  verify: ok=True, expected=25092, verified=25092, missing=0, modified=0, unexpected=0
+
+Memory probes (nrea benchmark --command, sysinfo 5 ms sampling, one child run):
+  scan: memory_peak_kb=49172 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=36898, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe scan release --policy large-build.policy.json --fail-on critical --json mem-scan.json
+  protect: memory_peak_kb=67932 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=74701, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe protect release --output mem-protected --policy large-build.policy.json --json mem-protect.json
+  verify: memory_peak_kb=48872 [MEASURED (peak working set sampled during functional runs)], child_wall_ms=2209, benchmark_exit=0, functional passed=1 failed=0, command=nrea.exe verify protected-run3 --policy large-build.policy.json --json mem-verify.json
+
+Path hygiene: passed=True; checked files: scan-baseline.json, protect.json, verify.json, benchmark-scan.json, benchmark-protect.json, benchmark-verify.json, summary.json, summary.txt
+Cleanup: temp_workspace_removed=True, keep_temp_requested=False
+
+Caveats:
+  - Single machine, single local filesystem; wall-clock numbers are noisy and include process startup and PowerShell invocation overhead.
+  - Synthetic data only: generated placeholders, not a real application; no functional execution of the artifact is measured.
+  - Peak memory is sampled by nrea benchmark/sysinfo at a 5 ms interval on a separate child run; short spikes may be missed and it is a sampled peak, not an exact high-water mark.
+  - Runs per operation are small (default 3); treat medians as indicative, not statistically rigorous.
+  - The scan/protect timings include NREA policy scanning, hashing, copying, manifest writing, and after-protect scanning; results depend on filesystem cache and disk speed.
+
