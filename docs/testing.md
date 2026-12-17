@@ -237,7 +237,7 @@ part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
 | `integrations/*/*.test.mjs` | Node adapter tests and the JS manifest verifier test. |
 | `fixtures/*/test*`, `fixtures/*/self-test.mjs`, `fixtures/js-protect-demo-wasm/test.js` | Deterministic first-party synthetic fixture self-tests (no real Electron/Unreal/Godot/Android runtime required). |
 | `scripts/*-e2e.ps1`, `scripts/linux-e2e.sh` | End-to-end fixture pipelines that produce raw evidence and dashboards. |
-| `schemas/*.json` | Versioned JSON schemas checked by `scripts/validate-schemas.py` (report, policy, manifest, provenance, AI benchmark, plan, config, assets, harden, protect). |
+| `schemas/*.json` | Versioned JSON schemas checked by `scripts/validate-schemas.py` (report, policy, manifest, provenance, provenance-verify, AI benchmark, plan, config, assets, harden, protect). |
 | `benchmarks/raw/`, `benchmarks/results/`, `docs/evidence/` | Committed evidence and generated dashboards/session records. |
 
 ## Troubleshooting
@@ -295,7 +295,7 @@ calls.
       is run after code changes, and `docs/NEXUS-LOG.md` records the task.
 - [ ] Schema validation reports `failed=0` with no unexpected `SKIP` lines; secret scan reports
       `secret scan ok (--all)`; no secrets or private paths are staged or committed.
-- [ ] Security review is current: `docs/security-review-round50.md` is the latest round, findings
+- [ ] Security review is current: `docs/security-review-round51.md` is the latest round, findings
       are fixed with regression tests where applicable, and the work stays defensive-only
       (`docs/threat-model.md`).
 - [ ] No gate in `RELEASE-GATES.md` is marked PASS without evidence; `docs/release-candidate.md`,

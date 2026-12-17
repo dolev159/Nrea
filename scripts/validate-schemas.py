@@ -33,6 +33,7 @@ def main():
     harden_schema = load(SCHEMAS / "harden.schema.json")
     protect_schema = load(SCHEMAS / "protect.schema.json")
     provenance_schema = load(SCHEMAS / "provenance.schema.json")
+    provenance_verify_schema = load(SCHEMAS / "provenance-verify.schema.json")
 
     targets = []
     if len(sys.argv) > 1:
@@ -68,7 +69,11 @@ def main():
             schema = config_schema
         elif name == "nrea-harden.json" or name.startswith("harden-"):
             schema = harden_schema
-        elif name in ("provenance.json", "provenance-file.json", "nrea-provenance.json"):
+        elif name in ("verify-provenance.json", "provenance-verify.json"):
+            schema = provenance_verify_schema
+        elif name in ("provenance.json", "provenance-file.json", "nrea-provenance.json") or (
+            name.startswith("provenance-") and name.endswith(".json")
+        ):
             schema = provenance_schema
         if schema is None:
             continue
@@ -265,6 +270,88 @@ def main():
         harden_schema,
         lambda p: harden_report(mapping=p),
     )
+    def schema_name_kind(name):
+        if name in ("verify-provenance.json", "provenance-verify.json"):
+            return "provenance-verify"
+        if name in ("provenance.json", "provenance-file.json", "nrea-provenance.json") or (
+            name.startswith("provenance-") and name.endswith(".json")
+        ):
+            return "provenance"
+        return None
+
+    for name, expected in (
+        ("provenance.json", "provenance"),
+        ("provenance-file.json", "provenance"),
+        ("nrea-provenance.json", "provenance"),
+        ("provenance-copy.json", "provenance"),
+        ("verify-provenance.json", "provenance-verify"),
+        ("provenance-verify.json", "provenance-verify"),
+    ):
+        if schema_name_kind(name) != expected:
+            print(f"FAIL schema name matcher self-check: {name} expected {expected}")
+            failed += 1
+
+    provenance_base = {
+        "schema_version": "1.0",
+        "payload_type": "application/vnd.in-toto+json",
+        "public_key": "a" * 64,
+        "statement_sha256": "b" * 64,
+        "signature": "c" * 128,
+        "statement": {
+            "_type": "https://in-toto.io/Statement/v1",
+            "subject": [
+                {
+                    "name": "protected",
+                    "digest": {"sha256": "d" * 64},
+                }
+            ],
+            "predicate_type": "https://slsa.dev/provenance/v1",
+            "predicate": {
+                "build_definition": {
+                    "build_type": "https://github.com/dolev159/Nrea/attest/v1",
+                    "external_parameters": {
+                        "profile": "standard",
+                        "policy_name": "nrea-standard",
+                        "tool": {"name": "nrea", "version": "0.8.0"},
+                        "manifest_sha256": "e" * 64,
+                        "file_count": 1,
+                    },
+                },
+                "run_details": {
+                    "builder": {"id": "nrea"},
+                    "metadata": {
+                        "invocation_id": "nrea-" + "0" * 32,
+                        "generated_utc": "2026-01-01T00:00:00Z",
+                    },
+                },
+            },
+        },
+    }
+    pv = jsonschema.Draft202012Validator(provenance_schema)
+    if not pv.is_valid(provenance_base):
+        print("FAIL schema provenance self-check base envelope rejected")
+        failed += 1
+    import copy
+
+    def mutated(fn):
+        value = copy.deepcopy(provenance_base)
+        fn(value)
+        return value
+
+    provenance_bad = [
+        ("uppercase signature", lambda v: v.__setitem__("signature", "C" * 128)),
+        ("missing manifest_sha256", lambda v: v["statement"]["predicate"]["build_definition"]["external_parameters"].pop("manifest_sha256")),
+        ("empty profile", lambda v: v["statement"]["predicate"]["build_definition"]["external_parameters"].__setitem__("profile", "")),
+        ("bad invocation_id", lambda v: v["statement"]["predicate"]["run_details"]["metadata"].__setitem__("invocation_id", "x")),
+        ("bad generated_utc", lambda v: v["statement"]["predicate"]["run_details"]["metadata"].__setitem__("generated_utc", "not-a-date")),
+        ("absolute subject name", lambda v: v["statement"]["subject"][0].__setitem__("name", "/abs/path")),
+        ("extra top-level field", lambda v: v.__setitem__("extra", True)),
+    ]
+    for label, fn in provenance_bad:
+        if pv.is_valid(mutated(fn)):
+            print(f"FAIL schema provenance negative self-check accepted {label}")
+            failed += 1
+
     print(f"schema validation: checked={checked} failed={failed}")
     return 1 if failed else 0
 

@@ -161,6 +161,10 @@
 - Post-release cycle 53 development branch: provenance envelope schema validation wired (6 reports;
   `checked=171 failed=0`); security review round 50 fixes (R50-1 protection-audit field list,
   R50-2 protect destination/private_archive_dir patterns + self-check; docs index round 50).
+- Post-release cycle 54 development branch: provenance verification result schema + validation of
+  3 committed reports (`checked=174 failed=0`); security review round 51 fixes (R51-1 matcher
+  self-check, R51-2 provenance schema hardening/negative checks, R51-3 protection-audit wording;
+  docs index round 51).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
