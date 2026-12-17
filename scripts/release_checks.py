@@ -65,18 +65,84 @@ def release_metadata(path, requested):
     return tag, assets, len(data['assets']) - len(assets)
 
 
+def stable_version(tag):
+    component = r'(?:0|[1-9][0-9]{0,8})'
+    if not re.fullmatch(rf'v{component}\.{component}\.{component}', tag):
+        raise ValueError('signed releases require canonical stable vMAJOR.MINOR.PATCH tags')
+    return tuple(map(int, tag[1:].split('.')))
+
+
+def binary_digest(path, size):
+    if not path.is_file() or path.is_symlink() or path.stat().st_size != size:
+        raise ValueError(f'invalid file or size mismatch: {path.name}')
+    hasher = hashlib.sha256()
+    with path.open('rb') as stream:
+        remaining = size
+        while remaining:
+            chunk = stream.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError(f'short read: {path.name}')
+            hasher.update(chunk)
+            remaining -= len(chunk)
+        if stream.read(1):
+            raise ValueError(f'file grew: {path.name}')
+    return hasher.hexdigest()
+
+
+def statement(tag, hashes):
+    stable_version(tag)
+    lines = ['nrea-release-v1', 'dolev159/Nrea', tag]
+    lines.extend(f'{hashes[name]}  {name}' for name in sorted(BINARIES))
+    return ('\n'.join(lines) + '\n').encode('ascii')
+
+
+def publisher_statement(directory, tag):
+    hashes = {}
+    for name in BINARIES:
+        path = directory / name
+        size = path.stat().st_size
+        if not 0 < size <= MAX_BINARY:
+            raise ValueError(f'invalid binary size: {name}')
+        hashes[name] = binary_digest(path, size)
+    return statement(tag, hashes)
+
+
+def authenticate(tag, hashes, public_key, signature, minimum):
+    if stable_version(tag) < stable_version(minimum):
+        raise ValueError('release below trusted minimum version')
+    try:
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+    except ImportError as exc:
+        raise ValueError('signed verification requires Python cryptography') from exc
+    with Path(public_key).open('rb') as stream:
+        pem = stream.read(4097)
+    if len(pem) > 4096:
+        raise ValueError('oversized public key')
+    key = load_pem_public_key(pem)
+    if not isinstance(key, Ed25519PublicKey):
+        raise ValueError('expected an Ed25519 public key')
+    signature_path = Path(signature)
+    if not signature_path.is_file() or signature_path.is_symlink():
+        raise ValueError('expected a regular signature file')
+    with signature_path.open('rb') as stream:
+        raw = stream.read(65)
+    if len(raw) != 64:
+        raise ValueError('invalid signature length')
+    try:
+        key.verify(raw, statement(tag, hashes))
+    except InvalidSignature as exc:
+        raise ValueError('release signature mismatch') from exc
+    print(f'Authenticated {tag} with the pinned Ed25519 key (minimum {minimum})')
+
+
 def verify_assets(directory, assets, pin):
     hashes = {}
     for name in ASSETS:
         path = directory / name
         size = assets[name]['size']
-        if path.stat().st_size != size:
-            raise ValueError(f'size mismatch: {name}')
-        hasher = hashlib.sha256()
-        with path.open('rb') as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
-                hasher.update(chunk)
-        hashes[name] = hasher.hexdigest()
+        hashes[name] = binary_digest(path, size)
         digest = assets[name].get('digest')
         if digest is not None and digest.lower() != 'sha256:' + hashes[name]:
             raise ValueError(f'API digest mismatch: {name}')
@@ -87,6 +153,10 @@ def verify_assets(directory, assets, pin):
             raise ValueError(f'invalid or mismatched checksum: {name}')
     if pin and pin.lower() != hashes[LINUX]:
         raise ValueError('trusted Linux SHA-256 pin mismatch')
+    return hashes
+
+
+def display(assets, hashes):
     print('Asset                          Bytes  SHA-256')
     for name in ASSETS:
         print(f"{name:30} {assets[name]['size']:8}  MATCH  {hashes[name]}")
@@ -110,6 +180,9 @@ def verify_report(path, version, excluded_paths):
 
 
 def main(mode, filename, version, *options):
+    if mode == 'statement':
+        sys.stdout.buffer.write(publisher_statement(Path(filename), version))
+        return
     if mode == 'smoke':
         verify_report(Path(filename), version, options)
         return
@@ -121,8 +194,13 @@ def main(mode, filename, version, *options):
         for name in ASSETS:
             print(name, assets[name]['size'])
     elif mode == 'verify':
-        directory, pin = options
-        verify_assets(Path(directory), assets, pin)
+        directory, pin, *policy = options
+        hashes = verify_assets(Path(directory), assets, pin)
+        if policy:
+            if len(policy) != 3:
+                raise ValueError('incomplete signed release policy')
+            authenticate(tag, hashes, *policy)
+        display(assets, hashes)
     else:
         raise ValueError('unknown release check')
 

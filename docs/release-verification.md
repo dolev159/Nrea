@@ -12,7 +12,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 
 ## What the scripts verify
 
-1. **Release metadata** - fetches the release for the requested tag (default `v0.8.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
+1. **Release metadata** - fetches the release for the requested tag (default `v0.9.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
 2. **Asset set** - requires all six expected assets to be present with nonzero metadata size:
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`
@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloa
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -WorkDir "$env:TEMP\nrea-release-check"
 ```
 
-Parameters: `-Version` (default `v0.8.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
+Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
 
 ### Linux / macOS / WSL (bash)
 
@@ -78,9 +78,55 @@ Bash accepts version tags of the form `vMAJOR.MINOR.PATCH` with optional suffix,
 
 Syntax check without running: `bash -n scripts/verify-release.sh`.
 
+## Publisher signature and rollback floor
+
+**Development Bash verifier only.** This is an opt-in verification path, not a claim that
+published releases include signatures. It does not change the installers or PowerShell.
+Use a trusted checkout, private workspace and Python environment with `cryptography`
+available to `python3 -I`. Provision an Ed25519 public key in PEM format and the minimum
+acceptable stable tag through an independent trusted channel. A key from the same download
+is not a trust anchor. The detached signature can travel with the binaries.
+
+```bash
+bash scripts/verify-release.sh --version latest --skip-smoke --keep-downloads \
+  --publisher-key "${TRUSTED_PEM:?}" --signature release.sig --minimum-tag "${TRUSTED_FLOOR:?}"
+```
+
+All three options are required together. They cover `dolev159/Nrea` only. A missing signature,
+wrong signer, renamed or substituted binary, tag mismatch, or version below the floor stops
+verification **before** smoke, even if the same channel supplies new checksums and metadata.
+The Linux pin, when given with an explicit version, is an additional requirement. Without the
+signed options, the old checksum policy still applies; do not fall back on verification failure.
+
+Compare numeric `(major, minor, patch)` tuples inclusively. Each part is one to nine ASCII
+digits without leading zeros except `0`; prerelease and build suffixes are not accepted.
+Persist the highest successfully installed version outside the download and raise the floor
+on the next run. The script does **not** store it, detect freezes or prevent replay at the
+floor. Prefer an explicit trusted version where possible. Key rotation, revocation, build
+provenance, the truth of platform labels and local concurrent modification are separate concerns.
+
+**Publisher:** on a controlled machine, validate the actual platform, build provenance and
+release approval first. Use the final trusted binaries, not files fetched from the distribution
+channel. Keep signing material outside the repository and asset directory. Example with OpenSSL:
+
+```bash
+set -eu
+python3 -I scripts/release_checks.py statement "${APPROVED_DIR:?}" "${APPROVED_TAG:?}" > statement.txt
+openssl pkeyutl -sign -rawin -inkey "${SIGNING_KEY_FILE:?}" -in statement.txt -out release.sig
+```
+
+The signed bytes are ASCII lines: `nrea-release-v1`, `dolev159/Nrea`, exact tag, then one
+lowercase SHA-256, two spaces and exact filename per binary in ascending filename order.
+Every line ends in LF. The consumer reconstructs these bytes from the verified downloads;
+only the raw 64-byte signature is needed, not `statement.txt`. Sidecars are checked separately.
+
+**MEASURED** on synthetic inputs, `python3 scripts/test_verify_release.py` with `cryptography`:
+14 tests passed, including signing, substitution, relabeling, wrong-key and floor controls.
+No production key, live signed download or installer update was tested.
+
 ## Offline regression
 
-**MEASURED**, Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests pass. A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
+**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests pass. A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
 
 To replay the negative baseline, copy the test next to the old verifier in a disposable tree with an empty fixture directory. The final command is **expected to fail**:
 

@@ -304,7 +304,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 
 Everything runs **locally by default**. NREA does not need a cloud account for its core scan/protect/verify workflow. LLM calls are **optional** and may incur provider charges. The project is **MIT licensed** and developed in Rust.
 
-**Verify downloads before execution (development checkout):** `bash scripts/verify-release.sh --skip-smoke` checks all expected release files without running them. For Linux, [pin an independently trusted digest](docs/release-verification.md#linux--macos--wsl-bash) before allowing smoke checks. Same-release checksums alone do not establish publisher identity.
+**Verify downloads before execution (development checkout):** `bash scripts/verify-release.sh --skip-smoke` checks all expected release files without running them. For Linux, [pin an independently trusted digest](docs/release-verification.md#linux--macos--wsl-bash) before allowing smoke checks. Same-release checksums alone do not establish publisher identity. With an independently provisioned key, signature and minimum version, [verify the complete binary set](docs/release-verification.md#publisher-signature-and-rollback-floor) before smoke tests. This opt-in check does not mean published releases are signed.
 
 ### Protection profiles and commands
 

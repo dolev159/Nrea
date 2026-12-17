@@ -1,6 +1,7 @@
 """Exercise the Bash verifier against an offline first-party release double."""
 import hashlib
 import json
+import importlib.util
 import os
 from pathlib import Path
 import subprocess
@@ -133,6 +134,74 @@ class ReleaseChecks(unittest.TestCase):
                        {'tool': {}, 'other': valid['tool']}]:
             self.scan = {**valid, **change}
             self.verify(calls=['--version', 'doctor', 'scan'])
+
+    def test_incomplete_policy_rejected_before_network(self):
+        for option in ('--publisher-key', '--signature', '--minimum-tag'):
+            for args in [(option,), (option, ''), (option, 'value'), ('--repo', option, 'value')]:
+                self.verify(*args)
+                self.assertEqual(self.downloads.read_text(), '')
+
+    def signing_policy(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        private = Ed25519PrivateKey.generate()
+        public = self.root / 'trust anchor'
+        public.write_bytes(private.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+        signature = self.root / 'release.sig'
+        message = subprocess.check_output([
+            'python3', '-I', SCRIPT.with_name('release_checks.py'), 'statement', self.root, 'v0.9.0',
+        ], timeout=10)
+        expected = 'nrea-release-v1\ndolev159/Nrea\nv0.9.0\n' + ''.join(
+            f'{digest((self.root / name).read_bytes())}  {name}\n' for name in (LINUX, MACOS, WINDOWS))
+        self.assertEqual(message, expected.encode('ascii'))
+        signature.write_bytes(private.sign(message))
+        return ['--publisher-key', str(public), '--signature', str(signature), '--minimum-tag', 'v0.9.0']
+
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed mode requires cryptography')
+    def test_signature_precedes_smoke_and_requires_stable_floor(self):
+        policy = self.signing_policy()
+        out = self.verify(*policy, success=True, calls=['--version', 'doctor', 'scan'])
+        self.assertIn('Authenticated v0.9.0', out)
+        self.verify(*policy[:-1], 'v0.8.99', '--version', 'latest', '--skip-smoke', success=True)
+        for floor in ['v0.10.0', 'v1.0.0', 'v0.9.1', 'v0.09.0', 'v0.9.0-rc', 'v0.9.0+build']:
+            self.verify(*policy[:-1], floor)
+        self.verify(*policy, '--linux-sha256', digest(b'different'))
+        self.verify(*policy, '--repo', 'other/repo')
+        self.assertEqual(self.downloads.read_text(), '')
+
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed mode requires cryptography')
+    def test_wrong_signer_and_malformed_signatures(self):
+        policy = self.signing_policy()
+        path = Path(policy[3])
+        original = path.read_bytes()
+        self.signing_policy()
+        for data in [original, original[:-1], original + b'x', b'']:
+            path.write_bytes(data)
+            self.verify(*policy)
+        path.unlink()
+        self.verify(*policy)
+
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed mode requires cryptography')
+    def test_rewritten_metadata_checksums_and_platform_swap_do_not_authenticate(self):
+        policy = self.signing_policy()
+        for replacement in [(WINDOWS, b'mac', MACOS, b'win'), (LINUX, FAKE_CLI + b'\n', MACOS, b'mac')]:
+            for name, data in [replacement[:2], replacement[2:]]:
+                self.metadata['assets'] = [item for item in self.metadata['assets']
+                                           if item['name'] not in (name, name + '.sha256')]
+                self.add_asset(name, data)
+                self.add_asset(name + '.sha256', f'{digest(data)}  {name}\n'.encode())
+            self.assertIn('signature mismatch', self.verify(*policy))
+            self.assertIn('signature mismatch', self.verify(*policy, '--skip-smoke'))
+
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed mode requires cryptography')
+    def test_relabelled_release_rejected(self):
+        policy = self.signing_policy()
+        curl = self.root / 'curl'
+        for tag in ['v0.10.0', 'v0.9.0-beta', 'v0.09.0', 'v0.9.0+local']:
+            curl.write_text(FAKE_CURL.replace('/v0.9.0/', '/' + tag + '/'))
+            self.metadata['tag_name'] = tag
+            self.verify(*policy, '--version', 'latest')
 
     def test_work_dir_is_preserved(self):
         directory = self.root / 'empty work dir'
