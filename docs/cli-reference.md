@@ -252,6 +252,10 @@ paths, and no duplicate `manifest.files` paths (duplicate paths fail `verify` as
 and fail `attest` before signing). See
 [`docs/provenance.md`](provenance.md) for the envelope format and trust model.
 
+### Manifest input checks (development)
+
+Use forward slashes between path components, without empty, `.` or `..` segments. The CLI rejects backslashes on every host, requires lowercase SHA-256 hex exactly as in the schema, and checks both the entry count and the sum of sizes (which must fit in `u64`). It does not case-fold paths or normalize Unicode. Regenerate invalid manifests from a trusted build rather than editing signed material. `attest` binds manifest bytes; it does not rehash the release files. Use `verify` with a trusted key for that check.
+
 ## Examples
 
 ```text

@@ -9,6 +9,7 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | Generic release directory auditing | Supported | `crates/nrea-cli/tests/integration.rs::scan_detects_exposures_and_report_contract`; `benchmarks/raw/generic-release/` |
 | Staged protection (dry-run, copy, remove, archive, action log) | Supported | `dry_run_writes_nothing`, `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic`, `protect_refuses_unsafe_outputs` |
 | Deterministic SHA-256 manifest | Supported | `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic` (two runs produce identical manifest bytes) |
+| Manifest input checks (unreleased CLI) | Implemented | `verify_and_attest_enforce_manifest_invariants` — forward-slash paths, lowercase digests and checked totals; not filesystem identity checks |
 | Ed25519 signing + trusted public key verification | Supported | `signatures_and_trusted_keys`; `scripts/demo.ps1`; malformed trusted key fails closed (`security_extra::manifest_and_signature_edge_cases`) |
 | Provenance attestation (in-toto Statement v1 / SLSA-style, Ed25519) | Supported | `crates/nrea-cli/tests/provenance.rs` (4 tests); `benchmarks/raw/*/provenance*.json`, `verify-provenance.json`; `docs/provenance.md` |
 | Tamper detection (modified/missing/unexpected/signature) | Supported | `tampering_is_detected`, `signatures_and_trusted_keys`; `benchmarks/raw/*/verify-tampered.json` |

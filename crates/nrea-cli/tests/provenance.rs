@@ -688,3 +688,72 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
     assert!(stderr(&out).contains("file_count"), "{}", stderr(&out));
     fs::write(&manifest_path, original).unwrap();
 }
+
+#[test]
+fn verify_and_attest_enforce_manifest_invariants() {
+    let prepared = prepare("invariants");
+    let root = prepared.out_dir.to_str().unwrap();
+    let manifest = prepared.out_dir.join("nrea-manifest.json");
+    let provenance = prepared.out_dir.join("nrea-provenance.json");
+    let report = prepared.tmp.path.join("verification.json");
+    let original = load_json(&manifest);
+    let mut cases = Vec::new();
+    for path in [
+        "bin//app.dat",
+        "bin/./app.dat",
+        "bin/app.dat/",
+        "bin\\app.dat",
+        "../app.dat",
+    ] {
+        let mut changed = original.clone();
+        changed["files"][0]["path"] = path.into();
+        cases.push((changed, "unsafe path"));
+    }
+    for digest in ["f".repeat(63), "A".repeat(64), "z".repeat(64)] {
+        let mut changed = original.clone();
+        changed["files"][0]["sha256"] = digest.into();
+        cases.push((changed, "invalid sha256"));
+    }
+    let mut mismatch = original.clone();
+    mismatch["total_bytes"] = 0.into();
+    cases.push((mismatch, "total_bytes"));
+    let mut overflow = original.clone();
+    overflow["files"][0]["size"] = u64::MAX.into();
+    overflow["files"][1]["size"] = 1.into();
+    overflow["total_bytes"] = 0.into();
+    cases.push((overflow, "total_bytes exceeds"));
+
+    let attest = ["attest", root, "--sign-key", prepared.key.to_str().unwrap()];
+    for (value, reason) in cases {
+        fs::write(&manifest, serde_json::to_vec(&value).unwrap()).unwrap();
+        let out = run(&["verify", root, "--json", report.to_str().unwrap()]);
+        assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+        let result = load_json(&report);
+        assert_eq!(result["manifest_ok"], false);
+        assert!(
+            result["issues"].as_array().unwrap().iter().any(|issue| {
+                issue["kind"] == "manifest_invalid"
+                    && issue["detail"].as_str().unwrap().contains(reason)
+            }),
+            "expected {reason}: {result}"
+        );
+        fs::remove_file(&report).unwrap();
+        let out = run(&attest);
+        assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+        assert!(stderr(&out).contains(reason), "{}", stderr(&out));
+        assert!(!provenance.exists());
+    }
+    let mut reordered = original;
+    reordered["files"].as_array_mut().unwrap().reverse();
+    fs::write(&manifest, serde_json::to_vec(&reordered).unwrap()).unwrap();
+    assert!(run(&attest).status.success());
+    assert!(run(&[
+        "verify",
+        root,
+        "--provenance",
+        "--public-key",
+        prepared.pubkey.to_str().unwrap()
+    ])
+    .status
+    .success());
+}

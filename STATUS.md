@@ -112,6 +112,7 @@
   attest with file_count/total_bytes checks; security review round 36 fixes (R36-1 envelope
   invalid-UTF-8/duplicate asset path/full parent-junction/no-provenance tests and docs precision;
   docs index round 36).
+- Development: CLI manifest checks cover the round 36 path spelling residual, digest format and checked byte totals. [Regression](docs/benchmark-results.md#manifest-validation-regression). No case folding or Unicode normalization.
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

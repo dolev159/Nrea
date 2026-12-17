@@ -1,7 +1,7 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
     is_link_or_reparse, path_label, reject_link_components, sha256_bytes, sha256_file, utc_now,
-    walk, write_atomic, WalkOptions,
+    validate_rel, walk, write_atomic, WalkOptions,
 };
 use nrea_core::json::parse_unique_json;
 use nrea_core::model::{
@@ -19,6 +19,13 @@ use std::path::Path;
 
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
+
+fn manifest_total(files: &[FileRecord]) -> Result<u64, String> {
+    files
+        .iter()
+        .try_fold(0_u64, |total, entry| total.checked_add(entry.size))
+        .ok_or_else(|| "manifest total_bytes exceeds u64".to_string())
+}
 
 /// Validate manifest metadata independent of file hashes: schema version,
 /// algorithm, file_count/total_bytes consistency, and duplicate paths.
@@ -43,11 +50,35 @@ pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
             manifest.files.len()
         ));
     }
-    let total_bytes: u64 = manifest.files.iter().map(|f| f.size).sum();
-    if manifest.total_bytes != total_bytes {
-        issues.push(format!(
+    match manifest_total(&manifest.files) {
+        Err(detail) => issues.push(detail),
+        Ok(total) if manifest.total_bytes != total => issues.push(format!(
             "manifest total_bytes {} does not match sum of file sizes {}",
-            manifest.total_bytes, total_bytes
+            manifest.total_bytes, total
+        )),
+        Ok(_) => {}
+    }
+    if let Some(index) = manifest.files.iter().position(|entry| {
+        entry.path.contains('\\')
+            || entry
+                .path
+                .split('/')
+                .any(|part| part.is_empty() || part == ".")
+            || validate_rel(&entry.path).is_err()
+    }) {
+        issues.push(format!(
+            "manifest contains unsafe path or non-canonical spelling at files[{index}]"
+        ));
+    }
+    if let Some(index) = manifest.files.iter().position(|entry| {
+        entry.sha256.len() != 64
+            || !entry
+                .sha256
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || matches!(byte, b'a'..=b'f'))
+    }) {
+        issues.push(format!(
+            "manifest contains invalid sha256 at files[{index}]"
         ));
     }
     let mut seen = BTreeSet::new();
@@ -215,7 +246,7 @@ pub fn build_manifest(
         });
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
-    let total_bytes = files.iter().map(|f| f.size).sum();
+    let total_bytes = manifest_total(&files)?;
     Ok(Manifest {
         schema_version: MANIFEST_SCHEMA_VERSION.into(),
         algorithm: "sha256".into(),
@@ -230,7 +261,7 @@ pub fn canonical_manifest_bytes(manifest: &Manifest) -> Result<Vec<u8>, String> 
     let mut sorted = manifest.clone();
     sorted.files.sort_by(|a, b| a.path.cmp(&b.path));
     sorted.file_count = sorted.files.len();
-    sorted.total_bytes = sorted.files.iter().map(|f| f.size).sum();
+    sorted.total_bytes = manifest_total(&sorted.files)?;
     let text = serde_json::to_string_pretty(&sorted).map_err(|e| e.to_string())?;
     Ok(format!("{text}\n").into_bytes())
 }

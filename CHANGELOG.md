@@ -16,6 +16,9 @@ SemVer once 1.0 ships.
   (manifest/signature/keyring/decrypt/rotate), repeated no-provenance assertions for schema/
   algorithm failures, and aligned round-35/34 test-coverage wording; docs index round 36.
 
+### Fixed — manifest validation (unreleased)
+- Reject noncanonical paths, malformed SHA-256 fields and byte-count overflow before attesting or accepting a release manifest. Valid signatures still tolerate file reordering.
+
 ### Added — protection cycle 37 (development branch)
 - `nrea attest` now validates the manifest before attesting: schema_version `1.0`, algorithm
   `sha256`, safe relative paths, and no duplicate file paths (integration test covers duplicate

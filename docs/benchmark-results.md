@@ -78,6 +78,10 @@ fixtures (`verify-provenance.json`, `provenance.json`, `provenance-file.json`). 
 of one runtime file in a copy was detected in all five (`verify-tampered.json`, exit code 1, issue kind
 `modified`).
 
+### Manifest validation regression
+
+Development only, separate from the historical measurements. Replay `cargo test -p nrea-cli --test provenance verify_and_attest_enforce_manifest_invariants` and repeat with `--release`. Both commands exercise invalid paths, digest syntax, a wrong total and overflow. Require a structured `manifest_invalid` report and no new provenance on rejection. The reordered signed control must still verify. Performance impact: NOT MEASURED.
+
 ## Functional compatibility, timing, and peak memory (MEASURED)
 
 Peak memory is sampled every 5 ms via `sysinfo` 0.40.5 during each functional run (max across 5 runs);
