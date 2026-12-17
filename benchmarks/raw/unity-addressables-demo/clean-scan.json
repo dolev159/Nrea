@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea-unity-addressables-adapter",
+    "version": "0.1.0"
+  },
+  "generated_utc": "2026-12-17T16:40:27Z",
+  "experimental": true,
+  "validation_scope": "experimental-synthetic-fixture-only; not validated against real Unity Addressables builds",
+  "root_label": "clean",
+  "target_kind": "release-directory",
+  "limits": {
+    "maxAddressablesFiles": 16,
+    "maxSearchDepth": 8,
+    "maxEntriesVisited": 5000,
+    "maxFiles": 500,
+    "maxFileBytes": 4194304,
+    "maxTotalBytes": 8388608,
+    "maxTextBytes": 524288,
+    "maxTotalTextBytes": 2097152,
+    "maxJsonBytes": 2097152,
+    "maxJsonDepth": 64,
+    "maxJsonNodes": 100000,
+    "maxJsonStringLength": 262144,
+    "maxSamples": 32,
+    "maxDisplayLength": 200
+  },
+  "entries_visited": 5,
+  "scan_complete": true,
+  "scan_truncated_reasons": [],
+  "files_found": 4,
+  "files_scanned": 4,
+  "files_truncated": false,
+  "non_text_files_observed": 0,
+  "artifacts_found": 4,
+  "artifacts_scanned": 4,
+  "artifacts_truncated": false,
+  "artifacts": [
+    {
+      "path": "aa/catalog.hash",
+      "kind": "catalog_hash",
+      "bytes": 65,
+      "sha256": "694ff60b8fa08c3df3bc8acf79dd84ea9da54b66cf1597d9ecc4bd6d02d446c8",
+      "complete": true,
+      "limited_reasons": [],
+      "error": null,
+      "json": null,
+      "hash": {
+        "hash_like": true,
+        "value_preview": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "chars": 64
+      },
+      "xml": null
+    },
+    {
+      "path": "aa/catalog.json",
+      "kind": "catalog",
+      "bytes": 959,
+      "sha256": "2f99bfbfc31ce0d2353768cfd9a1d93eb9e7d6d06ae21a49ebf8c93d0def8789",
+      "complete": true,
+      "limited_reasons": [],
+      "error": null,
+      "json": {
+        "root_type": "object",
+        "strings_inspected": 12,
+        "objects_inspected": 2,
+        "arrays_inspected": 5,
+        "max_depth": 4
+      },
+      "hash": null,
+      "xml": null
+    },
+    {
+      "path": "aa/link.xml",
+      "kind": "link_xml",
+      "bytes": 173,
+      "sha256": "06ff9fe11031c7d09d6d11cd11bb62c838a980fee3be1bc9498a955a041b1e8a",
+      "complete": true,
+      "limited_reasons": [],
+      "error": null,
+      "json": null,
+      "hash": null,
+      "xml": {
+        "root": "linker",
+        "doctype_present": false,
+        "entity_declaration_present": false,
+        "preserve_assembly_count": 1,
+        "preserve_type_count": 1
+      }
+    },
+    {
+      "path": "aa/settings.json",
+      "kind": "settings",
+      "bytes": 787,
+      "sha256": "cfa97848767723cc75a9f898b023ea0bf315ab6c5732cbe0f143129efc260d7b",
+      "complete": true,
+      "limited_reasons": [],
+      "error": null,
+      "json": {
+        "root_type": "object",
+        "strings_inspected": 9,
+        "objects_inspected": 6,
+        "arrays_inspected": 2,
+        "max_depth": 6
+      },
+      "hash": null,
+      "xml": null
+    }
+  ],
+  "local_paths": [],
+  "local_paths_total": 0,
+  "remote_urls": [],
+  "remote_urls_total": 0,
+  "load_path_config": [
+    {
+      "source": "aa/settings.json",
+      "location": "$.m_ProfileSettings.m_Profiles[0].m_Values[0].m_Value",
+      "key": "Local.BuildPath",
+      "remote": false,
+      "is_url": false,
+      "value": "[UnityEngine.AddressableAssets.Addressables.BuildPath]/aa"
+    },
+    {
+      "source": "aa/settings.json",
+      "location": "$.m_ProfileSettings.m_Profiles[0].m_Values[1].m_Value",
+      "key": "Local.LoadPath",
+      "remote": false,
+      "is_url": false,
+      "value": "{UnityEngine.AddressableAssets.Addressables.RuntimeDataPath}/aa"
+    },
+    {
+      "source": "aa/settings.json",
+      "location": "$.m_BuildSettings.m_LocalBuildPath",
+      "key": "m_LocalBuildPath",
+      "remote": false,
+      "is_url": false,
+      "value": "[UnityEngine.AddressableAssets.Addressables.BuildPath]/aa"
+    },
+    {
+      "source": "aa/settings.json",
+      "location": "$.m_BuildSettings.m_LocalLoadPath",
+      "key": "m_LocalLoadPath",
+      "remote": false,
+      "is_url": false,
+      "value": "{UnityEngine.AddressableAssets.Addressables.RuntimeDataPath}/aa"
+    },
+    {
+      "source": "aa/settings.json",
+      "location": "$.m_BuildSettings.m_RemoteLoadPath",
+      "key": "m_RemoteLoadPath",
+      "remote": true,
+      "is_url": false,
+      "value": "{SyntheticCleanRemoteLoadPath}/aa"
+    }
+  ],
+  "load_path_config_total": 5,
+  "secret_like": [],
+  "secret_like_total": 0,
+  "findings": [
+    {
+      "id": "NREA-ADDR-001:aa/catalog.hash",
+      "rule_id": "NREA-ADDR-001",
+      "title": "Unity Addressables catalog.hash inspected (experimental)",
+      "severity": "info",
+      "category": "addressables-summary",
+      "path": "aa/catalog.hash",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "catalog.hash inspected (65 bytes, SHA-256 694ff60b8fa08c3df3bc8acf79dd84ea9da54b66cf1597d9ecc4bd6d02d446c8); contains 64 hexadecimal character(s) and looks hash-like. No hash comparison against a real Addressables build is performed by this experimental adapter.",
+      "remediation": "Informational only: keep catalog.hash aligned with the shipped catalog and verify it in your release pipeline."
+    },
+    {
+      "id": "NREA-ADDR-001:aa/catalog.json",
+      "rule_id": "NREA-ADDR-001",
+      "title": "Unity Addressables artifact parsed (experimental)",
+      "severity": "info",
+      "category": "addressables-summary",
+      "path": "aa/catalog.json",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "Strict JSON accepted for catalog artifact (959 bytes, SHA-256 2f99bfbfc31ce0d2353768cfd9a1d93eb9e7d6d06ae21a49ebf8c93d0def8789); root object; inspected 12 string value(s), 2 object(s) and 5 array(s) (max depth 4). This is a synthetic-fixture-validated experimental check, not validation of a real Unity Addressables build.",
+      "remediation": "Informational only: use the reported local paths, remote configuration, shipped files and redacted markers to review release hygiene. Do not treat this experimental adapter as proof of a real Addressables build layout."
+    },
+    {
+      "id": "NREA-ADDR-001:aa/link.xml",
+      "rule_id": "NREA-ADDR-001",
+      "title": "Unity Addressables link.xml inspected (experimental)",
+      "severity": "info",
+      "category": "addressables-summary",
+      "path": "aa/link.xml",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "link.xml inspected (173 bytes, SHA-256 06ff9fe11031c7d09d6d11cd11bb62c838a980fee3be1bc9498a955a041b1e8a); linker root present, 1 assembly element(s), 1 type element(s), doctype_present=false, entity_declaration_present=false. XML is not executed and entities are not expanded.",
+      "remediation": "Informational only: link.xml is a Unity linker preservation file; review it as release metadata and do not rely on it for secrecy."
+    },
+    {
+      "id": "NREA-ADDR-001:aa/settings.json",
+      "rule_id": "NREA-ADDR-001",
+      "title": "Unity Addressables artifact parsed (experimental)",
+      "severity": "info",
+      "category": "addressables-summary",
+      "path": "aa/settings.json",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "Strict JSON accepted for settings artifact (787 bytes, SHA-256 cfa97848767723cc75a9f898b023ea0bf315ab6c5732cbe0f143129efc260d7b); root object; inspected 9 string value(s), 6 object(s) and 2 array(s) (max depth 6). This is a synthetic-fixture-validated experimental check, not validation of a real Unity Addressables build.",
+      "remediation": "Informational only: use the reported local paths, remote configuration, shipped files and redacted markers to review release hygiene. Do not treat this experimental adapter as proof of a real Addressables build layout."
+    },
+    {
+      "id": "NREA-ADDR-003:aa/settings.json",
+      "rule_id": "NREA-ADDR-003",
+      "title": "Remote Addressables URL or load-path configuration embedded in release artifact",
+      "severity": "low",
+      "category": "remote-configuration",
+      "path": "aa/settings.json",
+      "origin": "nrea-unity-addressables-adapter",
+      "evidence": "Remote Addressables configuration observed: 1 remote load/build-path config entry: $.m_BuildSettings.m_RemoteLoadPath (m_RemoteLoadPath)={SyntheticCleanRemoteLoadPath}/aa. URL credentials, secret-like query/path components and fragments are redacted and never logged.",
+      "remediation": "Review whether the release should expose this remote endpoint/load-path configuration; prefer HTTPS, avoid embedded credentials or secret-like query parameters, and keep authoritative content and secrets server-side."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "info": 4,
+    "total": 5
+  },
+  "notes": []
+}

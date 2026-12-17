@@ -1,0 +1,21 @@
+unity-addressables-adapter (experimental): 4/4 artifact(s), 7/7 file(s), 14 finding(s) [critical=0 high=4 medium=6 low=0 info=4]
+  artifact aa/catalog.hash: kind=catalog_hash inspected
+  artifact aa/catalog.json: kind=catalog inspected
+  artifact aa/link.xml: kind=link_xml inspected
+  artifact aa/settings.json: kind=settings inspected
+  - [info] NREA-ADDR-001 aa/catalog.hash: Unity Addressables catalog.hash inspected (experimental)
+  - [info] NREA-ADDR-001 aa/catalog.json: Unity Addressables artifact parsed (experimental)
+  - [medium] NREA-ADDR-002 aa/catalog.json: Local build or source path embedded in Addressables release artifact
+  - [high] NREA-ADDR-003 aa/catalog.json: Remote Addressables URL or load-path configuration embedded in release artifact
+  - [high] NREA-ADDR-007 aa/catalog.json: Secret-like marker embedded in shipped Addressables artifact or text (redacted)
+  - [info] NREA-ADDR-001 aa/link.xml: Unity Addressables link.xml inspected (experimental)
+  - [info] NREA-ADDR-001 aa/settings.json: Unity Addressables artifact parsed (experimental)
+  - [medium] NREA-ADDR-002 aa/settings.json: Local build or source path embedded in Addressables release artifact
+  - [high] NREA-ADDR-003 aa/settings.json: Remote Addressables URL or load-path configuration embedded in release artifact
+  - [medium] NREA-ADDR-002 aa/WebGL/Demo.js.map: Local build or source path embedded in Addressables release artifact
+  - [medium] NREA-ADDR-004 aa/WebGL/Demo.js.map: Source map shipped in Addressables release tree
+  - [medium] NREA-ADDR-005 config/dev.json: Development configuration shipped in Addressables release tree
+  - [high] NREA-ADDR-007 config/dev.json: Secret-like marker embedded in shipped Addressables artifact or text (redacted)
+  - [medium] NREA-ADDR-006 docs/dev-notes.md: Internal developer documentation shipped in Addressables release tree
+report: benchmarks/raw/unity-addressables-demo/leaky-scan.json
+unity-addressables-adapter: 4 finding(s) at or above severity "high"
