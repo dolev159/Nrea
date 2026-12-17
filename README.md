@@ -238,7 +238,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | JavaScript / TypeScript | **Supported** — audit fixture, Terser/javascript-obfuscator hardening adapters, Node Ed25519 manifest verifier |
 | Go builds | **Experimental (unreleased)** — [metadata gate](integrations/go-build/README.md) checks for missing `-trimpath`, dirty VCS stamps and local replacements without printing build arguments. Linux runtime replay; Windows and macOS cross-builds only. |
 | Java / JAR | **Supported** — bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting |
-| Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
+| Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested Development: [run the fixture with external Node dependencies](fixtures/electron-demo/README.md#run-node-tests-outside-the-checkout-development). |
 | Unreal Engine | **Experimental** - directory + synthetic pak v8 and IoStore `.utoc`/`.ucas` metadata fixtures verified; no decryption or rewriting; not tested with real Unreal editor/runtime output |
 | Godot PCK | **Supported (auditing)** - bounded PCK format v1/v2 parsing verified on synthetic fixture; no PCK encryption/rewriting; not tested with real Godot editor/export output |
 | Android APK | **Experimental** - bounded ZIP + binary AXML manifest and `classes*.dex` metadata audit verified on synthetic fixture (debug/source/path metadata, multi-dex, Kotlin metadata marker advisory); no bytecode decompilation, signing-block analysis or rewriting; not tested on real Gradle/aapt2 output |
