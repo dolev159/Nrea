@@ -275,7 +275,7 @@ part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
 | `.github/workflows/ci.yml` | `rust`: CLI smoke test (`nrea --version`, `nrea doctor`, `nrea scan fixtures/generic-release`) and incremental baseline smoke test (`scan --baseline` and `ai scan --baseline` suppress known findings; marker exposure recommendation checked) | not in the harness; run the release binary directly |
 | `.github/workflows/ci.yml` | `schemas-and-secrets`: Docs link check + checker unit tests, Secret scan, Install jsonschema, Validate committed raw reports | `verify-all.ps1` steps 5-7 (`python tools/secret_scan.py --all`, `python scripts/validate-schemas.py`, `python scripts/check-docs-links.py`) plus the optional Python test suite step (`python scripts/test_check_docs_links.py`, step 11 in the default run; also `verify-all.sh` Python tests) |
 | `.github/workflows/secret-scan.yml` | `scan`: `python3 tools/secret_scan.py --all` on push/PR | secret scan step |
-| `.github/workflows/dogfood.yml` | Builds release binary and runs scan/protect/verify/compare/benchmark/report on `fixtures/generic-release` and `fixtures/javascript-demo` (Node 20) | not in the harness; related Python/Node/fixture tests are in steps 8-42 |
+| `.github/workflows/dogfood.yml` | Builds release binary and runs scan/protect/verify/compare/benchmark/report on `fixtures/generic-release` and `fixtures/javascript-demo` (Node 20) | not in the harness; related Python/Node/fixture tests are in steps 8-43 |
 | `.github/workflows/release.yml` | `preflight`: requires a completed green `ci.yml` run for the tagged commit before `build`/`publish` | release qualification checklist below |
 
 The Python and Node suites in `verify-all` are local additions beyond `ci.yml`; they cover the
@@ -294,7 +294,7 @@ calls.
       is run after code changes, and `docs/NEXUS-LOG.md` records the task.
 - [ ] Schema validation reports `failed=0` with no unexpected `SKIP` lines; secret scan reports
       `secret scan ok (--all)`; no secrets or private paths are staged or committed.
-- [ ] Security review is current: `docs/security-review-round36.md` is the latest round, findings
+- [ ] Security review is current: `docs/security-review-round37.md` is the latest round, findings
       are fixed with regression tests where applicable, and the work stays defensive-only
       (`docs/threat-model.md`).
 - [ ] No gate in `RELEASE-GATES.md` is marked PASS without evidence; `docs/release-candidate.md`,

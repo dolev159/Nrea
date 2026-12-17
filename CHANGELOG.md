@@ -6,14 +6,32 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 39 (development branch)
+- Shared manifest semantic validator now detects duplicate file paths after path normalization
+  (`bin/app.dat` vs `bin//app.dat` / `./bin/app.dat`), closing the alias-duplicate residual in both
+  verify and attest; integration test covers alias duplicate.
+- Manifest/asset byte totals use checked `u64` arithmetic; overflow is reported as
+  `manifest_invalid` / `total_bytes overflow` by verify, attest and asset verification instead of
+  wrapping in release or panicking in debug; integration and asset tests cover overflow.
+- Unreleased CLI: reject noncanonical manifest paths even without a duplicate, and reject digests that do not match the SHA-256 schema before attesting or accepting a manifest.
+- CLI/SDK parity: JavaScript, .NET, Java and Python manifest verifiers now reject mismatched
+  `file_count` / `total_bytes` as `manifest_invalid` like `nrea verify`; SDK tests/demo updated,
+  `docs/sdk-verifiers.md` and READMEs refreshed, and the JS verifier test is now in the default
+  `verify-all` Node suite (44 steps: 43 pass, 1 opt-in e2e skip).
+- Fixed `scripts/verifier-sdk-tests.ps1` PowerShell comparison precedence so optional .NET failures
+  cannot be reported as overall PASS; re-ran SDK matrix with `nrea 0.8.0` (all suites pass).
+- Security review round 37 (`docs/security-review-round37.md`) remediation: R37-1 (SDK parity and
+  stale docs/tests), R37-2 (checked totals) and R37-3 (total_bytes/overflow/no-provenance tests,
+  duplicate asset path `valid`/counts assertions, root/stream/keyring parent-junction cases,
+  accurate wording, CLI reference count/total rule); docs index round 37.
+
 ### Added — protection cycle 38 (development branch)
 - Shared manifest semantic validator (`manifest_semantic_issues`) used by both `verify` and
   `nrea attest`: checks schema_version, algorithm, duplicate paths, and adds `file_count` /
   `total_bytes` consistency checks; integration test covers tampered `file_count` for verify and
   attest.
-- Reject noncanonical paths, malformed SHA-256 fields and byte-count overflow before attesting or accepting a release manifest. Valid signatures still tolerate file reordering.
 - Security review round 36 (`docs/security-review-round36.md`) remediation: R36-1 Low fixed by
-  adding envelope invalid-UTF-8, duplicate asset path, full asset parent-junction cases
+  adding envelope invalid-UTF-8, duplicate asset path, extended asset parent-junction cases
   (manifest/signature/keyring/decrypt/rotate), repeated no-provenance assertions for schema/
   algorithm failures, and aligned round-35/34 test-coverage wording; docs index round 36.
 

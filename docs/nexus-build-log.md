@@ -311,12 +311,23 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 39 (branch feat/protection-cycle39)
+- Shared manifest semantic validator detects normalized-path duplicate entries (`./`/`//`
+  aliases) for verify and attest; integration test covers alias duplicate.
+- Checked u64 totals for manifest and asset manifests; overflow rejected as manifest_invalid;
+  integration and asset tests cover overflow.
+- JS/.NET/Java/Python SDK verifiers reject mismatched file_count/total_bytes like nrea verify;
+  SDK tests/demo/docs refreshed; verifier-sdk-tests.ps1 precedence fix; JS verifier test added to
+  default verify-all (44 steps: 43 pass, 1 opt-in e2e skip).
+- Security review round 37 (`docs/security-review-round37.md`): no High/Medium; R37-1..R37-3 Low
+  fixed (SDK parity/evidence, checked totals, test/docs precision; docs index round 37).
+
 ### 2026-12-17 - Protection R&D cycle 38 (branch feat/protection-cycle38)
 - Shared manifest semantic validator used by verify and attest (schema_version, algorithm,
   duplicate paths, file_count/total_bytes consistency); integration test covers tampered
   file_count.
 - Security review round 36 (`docs/security-review-round36.md`): no High/Medium; R36-1 Low fixed
-  (envelope invalid-UTF-8, duplicate asset path, full asset parent-junction, repeated
+  (envelope invalid-UTF-8, duplicate asset path, extended asset parent-junction cases, repeated
   no-provenance assertions and docs precision; docs index round 36).
 
 ### 2026-12-17 - Protection R&D cycle 37 (branch feat/protection-cycle37)

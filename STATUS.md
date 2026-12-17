@@ -110,9 +110,13 @@
   severity/evidence assertions; docs index round 35).
 - Post-release cycle 38 development branch: shared manifest semantic validator used by verify and
   attest with file_count/total_bytes checks; security review round 36 fixes (R36-1 envelope
-  invalid-UTF-8/duplicate asset path/full parent-junction/no-provenance tests and docs precision;
-  docs index round 36).
-- Development: CLI manifest checks cover the round 36 path spelling residual, digest format and checked byte totals. [Regression](docs/benchmark-results.md#manifest-validation-regression). No case folding or Unicode normalization.
+  invalid-UTF-8/duplicate asset path/extended parent-junction/no-provenance tests and docs
+  precision; docs index round 36).
+- Post-release cycle 39 development branch: normalized manifest path duplicate detection in shared
+  validator (verify + attest) with alias-duplicate test; checked u64 totals (overflow rejected);
+  SDK verifiers aligned to reject mismatched counts/totals with refreshed SDK evidence and
+  `verifier-sdk-tests.ps1` precedence fix; JS verifier test in default verify-all; security review
+  round 37 fixes (R37-1..R37-3; docs index round 37).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
@@ -124,6 +128,10 @@
   benchmark ($0.17060089, 2/3 tasks both), app-side Java/Python verifiers + JS canonicalization
   fix (19/16/15 tests), planner cycle-8 rule/platform integration (17+7 tests), regression suite
   11 scenarios/31 variants/275 runs, security review round 8 remediation (R8-1..R8-8).
+
+## Development checkpoint — manifest input
+
+The CLI rejects individual noncanonical paths and malformed digests. [Regression](docs/benchmark-results.md#manifest-validation-regression). No case folding or Unicode normalization.
 
 ## v0.5.0 released + cycle 9 (branch feat/protection-cycle9)
 - **v0.5.0 published & verified live**: tag commit `da58ca3` (cycle 8 merge `8e6d882`), CI run

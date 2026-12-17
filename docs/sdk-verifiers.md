@@ -85,22 +85,22 @@ Fields and fixed order (Rust struct `Manifest`):
 `nrea protect` writes exactly these bytes to `nrea-manifest.json`, so for an
 untouched NREA manifest, canonical bytes equal the raw manifest file bytes.
 
-`nrea verify` parses the manifest and re-canonicalizes it before checking the
-signature. The JavaScript (`verify-manifest.mjs`), .NET (`NreaVerifier.cs`), Java
-and Python verifiers implement the same canonicalizer and verify
-`manifest_sha256` and the Ed25519 signature over those canonical bytes. A
-manifest that was merely reformatted (whitespace/key order changed, compact
-JSON), has `files` reordered, or has `file_count`/`total_bytes` values that
-disagree with the entries still verifies as long as its canonical form matches
-what was signed — canonicalization recomputes `file_count`/`total_bytes` and
-sorts `files`. This was verified against the real `nrea verify` binary:
-`nrea verify` accepts mismatched `file_count`/`total_bytes` (they are parsed but
-not used for file checks or canonical bytes) and ignores unknown extra fields
-(serde_json default). The verifiers mirror that, while still requiring
-`file_count` and `total_bytes` to be present non-negative integers. Changing any
-canonical field (`path`, `size`, `sha256`, `schema_version`, `algorithm`, or the
-file set) changes the canonical bytes and fails signature verification.
-Missing/invalid fields, duplicate JSON keys and malformed JSON are rejected as
+`nrea verify` parses the manifest, validates its semantic fields, and
+re-canonicalizes it before checking the signature. The JavaScript
+(`verify-manifest.mjs`), .NET (`NreaVerifier.cs`), Java and Python verifiers
+implement the same validation and canonicalizer and verify `manifest_sha256`
+and the Ed25519 signature over those canonical bytes. A manifest that was
+merely reformatted (whitespace/key order changed, compact JSON) or has `files`
+reordered still verifies when its canonical form matches what was signed —
+canonicalization sorts `files` and recomputes counts for the signed bytes after
+validation. However, `file_count` and `total_bytes` must be present
+non-negative integers that agree with the entries (and must not overflow the
+u64/integer range); mismatches are rejected as `manifest_invalid` by
+`nrea verify`/`nrea attest` and by all four verifiers. Unknown extra fields are
+ignored (serde_json default). Changing any canonical field (`path`, `size`,
+`sha256`, `schema_version`, `algorithm`, or the file set) changes the canonical
+bytes and fails signature verification. Missing/invalid fields, duplicate JSON
+keys, duplicate manifest entries and malformed JSON are rejected as
 `manifest_invalid`; entry `sha256` values must be 64 hex characters per the
 manifest schema (JavaScript requires lowercase; .NET, Java and Python accept
 either case and canonicalize using the original string).
@@ -254,32 +254,32 @@ bounds: manifest read limit 16 MiB, signature read limit 1 MiB, walk depth 32,
 20,000 files, 4 GiB total, 10,000 recorded issues; .NET also enforces 2 GiB per
 file. JS bounds differ as listed above.
 
-## Measured test results (2026-12-16 UTC, MEASURED on Windows)
+## Measured test results (2026-12-17 UTC, MEASURED on Windows)
 
-Environment: Windows 10.0.19045 x64; `nrea 0.7.0` (`target/release/nrea.exe`);
+Environment: Windows 10.0.19045 x64; `nrea 0.8.0` (`target/release/nrea.exe`);
 OpenJDK/Temurin 21.0.10 (`javac 21.0.10`); Python 3.12.10; `cryptography`
 48.0.1; Node v24.14.1; .NET SDK 10.0.300. Every fixture and keypair was
 throwaway and created in a temporary directory, then removed. Raw sanitized
 evidence is in `benchmarks/raw/sdk-verifiers/` (`summary.json`, `summary.txt`,
 per-suite logs, including `dotnet-selftest.log`); `summary.json` records
-`generated_utc` recorded in `benchmarks/raw/sdk-verifiers/summary.json`, overall `PASS`
-(including the R10-2 .NET bounds/symlink self-test updates, R11-1 locked/unexpected-file
-regression, R12-1 unreadable-subdirectory fail-closed regression and R14-5 path-redaction test).
+`generated_utc` (`2026-12-17T05:34:06Z`), overall `PASS` (including the R10-2 .NET bounds/symlink
+self-test updates, R11-1 locked/unexpected-file regression, R12-1 unreadable-subdirectory
+fail-closed regression, R14-5 path-redaction test and cycle-39 count/total strictness).
 
 | Suite | Result | Count |
 | --- | --- | --- |
 | JavaScript (`node --test integrations/javascript/verify-manifest.test.mjs`) | PASS | 18 passed, 0 failed, 1 skipped (file symlink EPERM on Windows) |
 | .NET demo (`integrations/dotnet/NreaVerifierDemo/test-demo.ps1`) | PASS | 6 passed, 0 failed |
 | .NET self-test (`integrations/dotnet/NreaVerifierSelfTest`) | PASS | 22 passed, 0 failed, 1 skipped (file symlink privilege unavailable on Windows; directory-junction reparse, locked-unexpected-file, unreadable-subdirectory and issue-detail path-redaction tests passed) |
-| Java (`NreaVerifierSelfTest`) | PASS | 19 passed, 0 failed |
-| Python (`unittest`, 16 tests) | PASS | 16 passed, 0 failed |
+| Java (`NreaVerifierSelfTest`) | PASS | 20 passed, 0 failed |
+| Python (`unittest`, 17 tests) | PASS | 17 passed, 0 failed |
 | Cross-language CLI matrix (JS/Java/Python on shared signed fixture) | PASS | 3/3: valid exit 0 + trusted true; tampered exit 1 + ok false |
 
 Coverage: the original 11 JavaScript tests remain (one adapted from
 "trailing whitespace fails" to "tampered canonical field fails", since
 reformatting is now accepted), plus regressions for reformatted/reordered
 manifests verifying over canonical bytes (cross-checked against `nrea verify`),
-mismatched `file_count`/`total_bytes` recomputation, missing/non-integer/negative
+mismatched `file_count`/`total_bytes` rejection, missing/non-integer/negative
 counts, duplicate JSON keys, float integers, uppercase sha256, malformed
 signature envelope, canonical bytes matching real `nrea protect` output
 including non-ASCII paths and serde_json escaping, oversized manifest/signature
@@ -294,8 +294,9 @@ from real `nrea protect` output (including non-ASCII `é`, U+E000 and emoji path
 and UTF-8 byte sort order) with callback canonical bytes byte-identical to the
 written manifest and `CanonicalManifestBytes` matching it; untrusted-key note;
 trusted key without callback fails closed; reformatted/reordered manifest with
-zeroed counts and an unknown field still verifying (cross-checked against `nrea
-verify`); canonical field tampering failing; wrong trusted key; tampered
+matching counts and an unknown field still verifying (cross-checked against
+`nrea verify`), plus mismatched counts/totals rejected; canonical field tampering
+failing; wrong trusted key; tampered
 signature; malformed/missing-schema signature envelope; path
 traversal/absolute/backslash/colon/reserved-name/trailing-dot-space entries
 rejected; modified/missing/unexpected files with root `nrea-*` metadata ignored;
@@ -310,7 +311,8 @@ including non-ASCII paths, canonical bytes equal written manifest, trusted key
 as hex and JSON file, untrusted-key note, modified/missing/unexpected files,
 ignored root `nrea-*` metadata, wrong key, tampered signature, reformatted
 manifest still verifying over canonical bytes (cross-checked against `nrea
-verify`), altered manifest failing, unsigned artifact with/without
+verify`), mismatched counts/totals rejected, altered manifest failing, unsigned
+artifact with/without
 `--require-signature`, traversal/absolute/backslash/colon/reserved-name manifest
 entries rejected, malformed manifest/signature JSON, unsupported algorithm,
 invalid trusted key, detached manifest/signature overrides, CLI exit codes
@@ -351,8 +353,9 @@ key material, no long hex strings).
   rejection paths on those hosts.
 - **Unknown JSON fields** in the manifest or signature envelope are ignored by
   all four verifiers (matching serde_json's default for unknown fields);
-  duplicate JSON keys are rejected by the strict parsers in JavaScript, .NET,
-  Java and Python. .NET also rejects UTF-8 BOM, invalid UTF-8 and unpaired
+  duplicate JSON keys and duplicate manifest entries are rejected by the strict
+  parsers in JavaScript, .NET, Java and Python, and mismatched `file_count` /
+  `total_bytes` are rejected as `manifest_invalid` (matching `nrea verify`). .NET also rejects UTF-8 BOM, invalid UTF-8 and unpaired
   surrogates.
 - **No provenance verification** in these app-side verifiers (only manifest
   files + signature); use `nrea verify --provenance` for `nrea-provenance.json`.

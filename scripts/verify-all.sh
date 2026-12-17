@@ -269,6 +269,7 @@ else
     fi
   done
   run_node_test "node test: integrations/architecture/scan-architecture.test.mjs" "integrations/architecture/scan-architecture.test.mjs"
+  run_node_test "node test: integrations/javascript/verify-manifest.test.mjs" "integrations/javascript/verify-manifest.test.mjs"
 
   for self_test in fixtures/web-demo/fixture-self-test.mjs fixtures/architecture-demo/fixture-self-test.mjs; do
     if [ -f "$self_test" ]; then

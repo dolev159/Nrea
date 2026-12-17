@@ -1,7 +1,7 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::{
-    is_link_or_reparse, path_label, reject_link_components, sha256_bytes, sha256_file, utc_now,
-    validate_rel, walk, write_atomic, WalkOptions,
+    is_link_or_reparse, normalize_rel, path_label, reject_link_components, sha256_bytes,
+    sha256_file, utc_now, validate_rel, walk, write_atomic, WalkOptions,
 };
 use nrea_core::json::parse_unique_json;
 use nrea_core::model::{
@@ -19,13 +19,6 @@ use std::path::Path;
 
 const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 1024 * 1024;
-
-fn manifest_total(files: &[FileRecord]) -> Result<u64, String> {
-    files
-        .iter()
-        .try_fold(0_u64, |total, entry| total.checked_add(entry.size))
-        .ok_or_else(|| "manifest total_bytes exceeds u64".to_string())
-}
 
 /// Validate manifest metadata independent of file hashes: schema version,
 /// algorithm, file_count/total_bytes consistency, and duplicate paths.
@@ -50,13 +43,20 @@ pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
             manifest.files.len()
         ));
     }
-    match manifest_total(&manifest.files) {
-        Err(detail) => issues.push(detail),
-        Ok(total) if manifest.total_bytes != total => issues.push(format!(
-            "manifest total_bytes {} does not match sum of file sizes {}",
-            manifest.total_bytes, total
-        )),
-        Ok(_) => {}
+    match manifest
+        .files
+        .iter()
+        .try_fold(0u64, |acc, f| acc.checked_add(f.size))
+    {
+        Some(total_bytes) => {
+            if manifest.total_bytes != total_bytes {
+                issues.push(format!(
+                    "manifest total_bytes {} does not match sum of file sizes {}",
+                    manifest.total_bytes, total_bytes
+                ));
+            }
+        }
+        None => issues.push("manifest total_bytes overflow".into()),
     }
     if let Some(index) = manifest.files.iter().position(|entry| {
         entry.path.contains('\\')
@@ -84,8 +84,9 @@ pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
     let mut seen = BTreeSet::new();
     let mut duplicates = BTreeSet::new();
     for rec in &manifest.files {
-        if !seen.insert(rec.path.as_str()) {
-            duplicates.insert(rec.path.as_str());
+        let normalized = normalize_rel(std::path::Path::new(&rec.path));
+        if !seen.insert(normalized.clone()) {
+            duplicates.insert(normalized);
         }
     }
     if !duplicates.is_empty() {
@@ -246,7 +247,10 @@ pub fn build_manifest(
         });
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
-    let total_bytes = manifest_total(&files)?;
+    let total_bytes = files
+        .iter()
+        .try_fold(0u64, |acc, f| acc.checked_add(f.size))
+        .ok_or_else(|| "manifest total_bytes overflow".to_string())?;
     Ok(Manifest {
         schema_version: MANIFEST_SCHEMA_VERSION.into(),
         algorithm: "sha256".into(),
@@ -261,7 +265,11 @@ pub fn canonical_manifest_bytes(manifest: &Manifest) -> Result<Vec<u8>, String> 
     let mut sorted = manifest.clone();
     sorted.files.sort_by(|a, b| a.path.cmp(&b.path));
     sorted.file_count = sorted.files.len();
-    sorted.total_bytes = manifest_total(&sorted.files)?;
+    sorted.total_bytes = sorted
+        .files
+        .iter()
+        .try_fold(0u64, |acc, f| acc.checked_add(f.size))
+        .ok_or_else(|| "manifest total_bytes overflow".to_string())?;
     let text = serde_json::to_string_pretty(&sorted).map_err(|e| e.to_string())?;
     Ok(format!("{text}\n").into_bytes())
 }
@@ -647,6 +655,6 @@ mod tests {
         manifest.files[1].size = 2;
         assert!(canonical_manifest_bytes(&manifest)
             .unwrap_err()
-            .contains("total_bytes exceeds"));
+            .contains("total_bytes overflow"));
     }
 }
