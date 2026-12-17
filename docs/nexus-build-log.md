@@ -311,6 +311,14 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 42 (branch feat/protection-cycle42)
+- `macos-smoke` runs full `cargo test --workspace` with canonical `TMPDIR` and cross-compiles the
+  x86_64 release binary with `lipo -archs == x86_64` assertion; CI run `49988798017` passed.
+- Release workflow cross-builds/asserts macOS x86_64 before and after packaging; SDK verifiers
+  reject C1 controls (U+0080-U+009F); docs aligned for macOS status and supply-chain inventory.
+- Security review round 39 (`docs/security-review-round39.md`): R39-1 Medium + R39-2..R39-3 Low
+  fixed; docs index round 39.
+
 ### 2026-12-17 - Protection R&D cycle 41 (branch feat/protection-cycle41)
 - Added CI `macos-smoke` job (macos-latest, arm64): release build, doctor, scan, keygen, protect
   and signed verify. GitHub Actions run `49986917131` passed on macOS 26.7.3 arm64 with Rust

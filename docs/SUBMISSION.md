@@ -359,9 +359,12 @@ software or other models.
   parsed completely (2 nodes each; data blocks never read/decompressed/decrypted; LZMA/LZHAM,
   malformed LZ4 and encrypted/unknown bundles remain partial). No decryption, decompilation,
   disassembly, signing verification or rewriting in those adapters.
-- **macOS runtime not verified:** a macOS x86_64 binary is built and published by CI, but has not
-  been runtime-verified on a macOS machine. arm64/aarch64 is not published. Windows and Linux
-  (WSL2 Ubuntu 24.04) are the verified platforms.
+- **macOS runtime partially verified:** macOS arm64 source builds pass the full
+  `cargo test --workspace` suite and CLI smoke in CI (`docs/macos-verification.md`), and the release
+  workflow cross-builds the x86_64 artifact with a `lipo -archs` architecture assertion. The
+  published v0.8.0 macOS x86_64 binary has not been executed on an Intel Mac and its historical
+  Mach-O architecture was not re-inspected offline; arm64 prebuilt assets are not published.
+  Windows and Linux (WSL2 Ubuntu 24.04) remain the fully verified platforms.
 - **Human software-understanding benchmark: NOT MEASURED.** Harness, protocol, 11 tests and task
   pack are ready (`scripts/human-benchmark.py`, `docs/human-benchmark.md`,
   `benchmarks/tasks/human-tasks.md`), but no participant sessions have been recorded and no human
@@ -453,9 +456,10 @@ Official requirements:
       with a concrete example from this build (for example, Nexus Auto routing parallel OpenCode
       subagent workstreams and powering the reproducible reconstruction benchmarks with raw
       answers/costs).
-- [ ] Mention honest limitations: synthetic fixtures, experimental adapters, macOS runtime not
-      verified, human benchmark NOT MEASURED, cross-model NOT MEASURED, obfuscation did not stop
-      functional reconstruction, server-side isolation remains the real boundary.
+- [ ] Mention honest limitations: synthetic fixtures, experimental adapters, macOS arm64 CI
+      tests/smoke measured but published macOS x86_64 binary not runtime-verified, human benchmark
+      NOT MEASURED, cross-model NOT MEASURED, obfuscation did not stop functional reconstruction,
+      server-side isolation remains the real boundary.
 
 Recording checklist (from `docs/demo-video-script.md`):
 

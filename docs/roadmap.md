@@ -2,7 +2,7 @@
 
 Status labels match `docs/support-matrix.md`: Supported / Experimental / Planned / Unsupported.
 Dates are targets, not promises; every item needs an acceptance test and honest evidence before it
-is marked Supported. Last updated 2026-12-16 UTC.
+is marked Supported. Last updated 2026-12-17 UTC.
 
 ## Completed and verified (evidence in `docs/support-matrix.md`)
 
@@ -58,12 +58,12 @@ is marked Supported. Last updated 2026-12-16 UTC.
 - [x] Peak-memory sampling in `nrea benchmark` (MEASURED via `sysinfo` when a command is provided;
       NOT MEASURED otherwise), plus bounded parallel scan/large-build benchmark evidence.
 - [x] Clean-PATH standalone verification on Windows 11 and WSL2 Ubuntu 24.04; Linux CI test suite.
-- [x] macOS arm64 release build + CLI smoke verified on GitHub `macos-26-arm64` runner (run
-      `49986917131`); published x86_64 binary and full macOS test suite remain NOT MEASURED
-      (`docs/macos-verification.md`).
+- [x] macOS arm64 full `cargo test --workspace` + CLI smoke and x86_64 cross-build architecture
+      assertion verified on GitHub `macos-26-arm64` runner (run `49988798017`); published x86_64
+      binary runtime on Intel remains NOT MEASURED (`docs/macos-verification.md`).
 - [x] Regression benchmark suite: 16 scenarios / 44 variants / 405 measured functional runs
       (43 measured variants + 1 NOT MEASURED), with raw evidence and dashboard.
-- [x] Thirty-eight internal security review rounds with regression tests and documented residual
+- [x] Thirty-nine internal security review rounds with regression tests and documented residual
       risks; honest competitor comparison (`docs/competitor-comparison.md`, 42 external sources
       accessed 2026-12-16).
 
@@ -88,9 +88,9 @@ is marked Supported. Last updated 2026-12-16 UTC.
 - **Multi-model and larger-budget AI benchmarks**: current LLM evidence uses Nexus Auto only on
   first-party synthetic fixtures; 65536-token runs, other model families, larger/more realistic
   artifacts, and tool-using settings are untested. Any paid runs require explicit owner approval.
-- **macOS runtime validation (partial):** arm64 CLI smoke is verified in CI
-  (`docs/macos-verification.md`); published x86_64 binary runtime and full macOS cargo test suite
-  remain NOT MEASURED.
+- **macOS runtime validation (partial):** arm64 full tests + CLI smoke and x86_64 cross-build
+  architecture assertion are verified in CI (`docs/macos-verification.md`); executing the published
+  x86_64 binary on an Intel Mac remains NOT MEASURED.
 - **Code signing / notarization and transparency-log integration**: no OS code signing
   (Authenticode/Developer ID) and no Sigstore/Cosign transparency-log interoperability yet; local
   Ed25519 provenance remains the zero-dependency default.

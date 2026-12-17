@@ -144,9 +144,11 @@ Status labels match `docs/support-matrix.md`:
   rewriting).
 - **Linux x86_64 (WSL2 Ubuntu 24.04) — Supported** (full Rust test suite in CI/WSL, standalone
   clean-PATH pipeline `scripts/linux-e2e.sh`, `docs/release-candidate-linux.md`).
-- **macOS x86_64 - Experimental**: binary is built and published by the release workflow, but the
-  x86_64 artifact has not been runtime-verified. Arm64 source builds pass the CI CLI smoke test on
-  `macos-26-arm64` (`docs/macos-verification.md`).
+- **macOS x86_64 - Supported build path (Intel runtime NOT MEASURED)**: the release workflow now
+  cross-builds x86_64 on `macos-latest` and asserts `lipo -archs == x86_64` before packaging; arm64
+  source builds pass full `cargo test --workspace` and CLI smoke on `macos-26-arm64`
+  (`docs/macos-verification.md`). The published v0.8.0 x86_64 artifact has not been executed on an
+  Intel Mac and was not re-inspected offline.
 - **arm64/aarch64 — not published**: install scripts reject unsupported architectures; build from
   source instead.
 - **Auditing coverage** (details and evidence in `docs/support-matrix.md`): generic release
@@ -168,8 +170,8 @@ Status labels match `docs/support-matrix.md`:
 - **Human software-understanding benchmark: NOT MEASURED.** Harness, protocol and task pack exist
   (`scripts/human-benchmark.py`, `docs/human-benchmark.md`, `benchmarks/tasks/human-tasks.md`);
   no participant sessions recorded.
-- **macOS runtime:** arm64 source build + CLI smoke verified in CI; published x86_64 binary and
-  full macOS test suite not runtime-verified.
+- **macOS runtime:** arm64 source build + full test suite + CLI smoke verified in CI; x86_64
+  cross-build architecture asserted; published x86_64 binary runtime on Intel not measured.
 - **Clean environment scope:** verified via standalone empty-PATH runs on Windows 11 and WSL2
   Ubuntu 24.04 (`docs/release-candidate-linux.md`); this is not a freshly provisioned physical
   machine or cloud VM.
