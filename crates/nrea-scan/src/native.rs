@@ -151,15 +151,20 @@ impl NativeAudit {
     }
 }
 
-/// Returns true for file extensions NREA audits as native binaries.
-///
-/// Classification is extension-based and the magic bytes are still validated
-/// by the parser, so arbitrary files that happen to start with `MZ` or ELF
-/// magic are not parsed unless they use a recognized native extension.
+fn macos_bundle_slot(normalized: &str) -> bool {
+    let Some((parent, name)) = normalized.rsplit_once('/') else {
+        return false;
+    };
+    !name.is_empty()
+        && !name.contains('.')
+        && (parent == "contents/macos" || parent.ends_with(".app/contents/macos"))
+}
+
 pub fn is_native_candidate(path: &str) -> bool {
     let normalized = path.replace('\\', "/").to_ascii_lowercase();
     let file = normalized.rsplit('/').next().unwrap_or(&normalized);
-    if file.ends_with(".exe")
+    if macos_bundle_slot(&normalized)
+        || file.ends_with(".exe")
         || file.ends_with(".dll")
         || file.ends_with(".sys")
         || file.ends_with(".elf")
@@ -2596,6 +2601,25 @@ fn parse_fat_macho(
 /// per-image inconsistencies and bounds are recorded in `NativeAudit.notes`
 /// and set `incomplete`/`truncated`.
 pub fn scan_native_file(native_rel: &str, native_abs: &Path) -> Result<NativeAudit, String> {
+    let (mut file, size, probe) = open_native(native_abs)?;
+    inspect_open_file(native_rel, &mut file, size, &probe)
+}
+
+pub(crate) fn scan_candidate(
+    native_rel: &str,
+    native_abs: &Path,
+) -> Result<Option<NativeAudit>, String> {
+    if !macos_bundle_slot(&native_rel.replace('\\', "/").to_ascii_lowercase()) {
+        return scan_native_file(native_rel, native_abs).map(Some);
+    }
+    let (mut file, size, probe) = open_native(native_abs)?;
+    if macho_magic(&probe).is_none() {
+        return Ok(None);
+    }
+    inspect_open_file(native_rel, &mut file, size, &probe).map(Some)
+}
+
+fn open_native(native_abs: &Path) -> Result<(File, u64, Vec<u8>), String> {
     let mut file = File::open(native_abs).map_err(|e| format!("open native binary: {e}"))?;
     let metadata = file
         .metadata()
@@ -2603,7 +2627,17 @@ pub fn scan_native_file(native_rel: &str, native_abs: &Path) -> Result<NativeAud
     if !metadata.is_file() {
         return Err("native binary path is not a regular file".into());
     }
-    let file_len = metadata.len();
+    let size = metadata.len();
+    let probe = read_at(&mut file, 0, size.min(4) as usize, size)?;
+    Ok((file, size, probe))
+}
+
+fn inspect_open_file(
+    native_rel: &str,
+    file: &mut File,
+    file_len: u64,
+    probe: &[u8],
+) -> Result<NativeAudit, String> {
     if file_len == 0 {
         return Err("native binary file is empty".into());
     }
@@ -2612,22 +2646,18 @@ pub fn scan_native_file(native_rel: &str, native_abs: &Path) -> Result<NativeAud
             "native binary file size {file_len} bytes exceeds limit {MAX_NATIVE_BYTES} bytes"
         ));
     }
-    let probe_len = file_len.min(4) as usize;
-    let probe = read_at(&mut file, 0, probe_len, file_len)?;
     if probe.starts_with(b"MZ") {
-        return parse_pe(native_rel, &mut file, file_len);
+        return parse_pe(native_rel, file, file_len);
     }
     if probe.starts_with(b"\x7fELF") {
-        return parse_elf(native_rel, &mut file, file_len);
+        return parse_elf(native_rel, file, file_len);
     }
-    if let Some(flavor) = macho_magic(&probe) {
+    if let Some(flavor) = macho_magic(probe) {
         return match flavor {
             MachoFlavor::Thin { is64, be } => {
-                parse_macho_thin(native_rel, &mut file, file_len, is64, be)
+                parse_macho_thin(native_rel, file, file_len, is64, be)
             }
-            MachoFlavor::Fat { is64, be } => {
-                parse_fat_macho(native_rel, &mut file, file_len, is64, be)
-            }
+            MachoFlavor::Fat { is64, be } => parse_fat_macho(native_rel, file, file_len, is64, be),
         };
     }
     Err(format!(
@@ -3412,6 +3442,9 @@ mod tests {
             "lib/libfoo.macho",
             "plugins/plugin.bundle",
             "obj/module.o",
+            "Contents/MacOS/App",
+            "bin/Foo.app/Contents/MacOS/Launcher",
+            r"Foo.APP\CONTENTS\MACOS\Launcher",
         ] {
             assert!(is_native_candidate(yes), "expected native candidate: {yes}");
         }
@@ -3423,6 +3456,11 @@ mod tests {
             "docs/readme.md",
             "bin/demo.txt",
             "bin/app.so.1x",
+            "bin/App",
+            "App.app/Contents/Resources/App",
+            "App.app/Contents/MacOS/subdir/App",
+            "App.app/Contents/MacOS/App.js",
+            "NotApp/Contents/MacOS/App",
         ] {
             assert!(
                 !is_native_candidate(no),

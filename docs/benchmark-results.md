@@ -410,6 +410,10 @@ preserves bytes and verify OK; compare 2,240→2,152 bytes, findings 3→1. Raw
 metadata (internal API naming exposure), not secrets; stripping/visibility flags reduce exposure;
 Mach-O export trie not parsed (documented).
 
+### Mach-O object comparison (development, MEASURED)
+
+[Cross-build replay](native-auditing.md#macos-app-bundles) using Zig 0.17.1: `-g` → `-g0` removed 9 debug sections on each target. The symbol count stayed at 10 on arm64 and 3 on x86_64. [Object sizes, hashes and flags](../benchmarks/raw/macho-audit-demo/toolchain.json). This replay did not run the cross-built objects or the CLI.
+
 ### Native PE/ELF metadata auditing (MEASURED)
 
 Built-in bounded parser (`crates/nrea-scan/src/native.rs`, 15 unit + 5 integration tests) on real

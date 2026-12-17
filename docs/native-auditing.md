@@ -4,10 +4,10 @@ Status: **Supported** for read-only, bounded PE/ELF/Mach-O metadata auditing
 (verified on Windows 11 with first-party synthetic/fixture binaries in
 `fixtures/native-audit-demo/`, `fixtures/macho-audit-demo/`, and
 `fixtures/native-exports-demo/`). **Unsupported**: disassembly, decompilation,
-unpacking, execution, signing verification, and binary rewriting. Real
-macOS/iOS Mach-O binaries were not executed or validated on macOS/Xcode;
-Mach-O coverage is measured on deterministic synthetic fixtures only, and the
-Mach-O exports trie is not inspected. NREA reports metadata-level debug and
+unpacking, execution by the scanner, signing verification, and binary rewriting.
+The historical Mach-O measurements use synthetic fixtures. Development builds
+also cover [macOS app bundles](#macos-app-bundles) and compiler-generated
+objects. The Mach-O exports trie is not inspected. NREA reports metadata-level debug and
 exported-symbol exposure and adds integrity evidence; it never executes or
 modifies native binaries.
 
@@ -36,20 +36,29 @@ detail) — never silently clean.
 
 ### Classification
 
-Native inspection runs for files whose relative path has a recognized native
-extension and whose magic bytes are then validated by the parser:
+Native inspection normally uses recognized extensions followed by magic checks:
 
 - PE: `.exe`, `.dll`, `.sys`
 - ELF: `.so` (including versioned names such as `libdemo.so.1`), `.elf`, `.out`
 - Mach-O: `.dylib`, `.macho`, `.bundle`, `.o` (thin 32/64-bit, little/big
   endian, and fat/universal binaries; parser magic is still validated)
 
-Extensionless native executables (for example a Linux binary named `quote`, or
-a framework binary inside `Foo.framework/Foo`) are not classified or parsed;
-this keeps arbitrary release files from being parsed by magic alone. Files
-with recognized extensions that do not start with `MZ`, ELF magic, or a
+Files with recognized extensions that do not start with `MZ`, ELF magic, or a
 recognized Mach-O/fat magic are reported as uninspectable native candidates
 (`completeness.complete=false`), not silently skipped.
+
+### macOS app bundles
+
+**Development only.** Run `nrea scan Demo.app --json app.json` or scan its parent directory. The scanner checks the first four bytes of dotless files directly in `Contents/MacOS` at the scan root or under a directory ending in `.app`. Matching is ASCII case-insensitive. Thin and universal Mach-O magic selects the existing bounded parser; a matching but truncated header marks the report incomplete. Shorter files, shell launchers and unrelated data without matching magic are ignored by this check. Dotted names still follow normal extension rules. This is a layout heuristic, not `Info.plist` parsing, signature validation or verification of which file the OS launches. Arbitrary extensionless files elsewhere, including framework binaries and Linux programs, are not classified.
+
+```bash
+cargo test -p nrea-cli --test native_audit extensionless
+python scripts/macho-toolchain-check.py
+```
+
+The portable layout test uses synthetic thin and universal modules plus negative controls. On macOS the same filter also runs a Clang test: compile the existing first-party C fixture with and without debug info, link the release object as a dotless app executable, scan, stage, verify and compare bytes. The test runs only its own compiled program before and after staging; the scanner never executes input. This is not a Finder launch or a signed app distribution test.
+
+The separate Python replay requires `zig` on PATH. It builds arm64 and x86_64 Mach-O objects from that C source and checks architecture, debug sections and symbol tables using the existing independent fixture reader. Pass `--nrea /path/to/nrea` to require matching CLI findings for both pairs. [Recorded cross-build](../benchmarks/raw/macho-audit-demo/toolchain.json) used the object reader only, without a CLI. `-g0` removes debug info, not the linker's symbols.
 
 ### Loose release-tree rules still apply
 
@@ -515,8 +524,8 @@ scan/protect/verify/compare evidence is under
 - Full workspace verification: `cargo test --workspace` passed 233 tests
   across 23 test suites with 0 failures; `cargo clippy --workspace
   --all-targets -- -D warnings` and `cargo fmt --all -- --check` passed.
-- Fixture binaries are committed; tests and the e2e scripts require no
-  compiler, WSL, or Xcode. Rebuilding PE/ELF fixtures requires MSVC Build
+- Historical fixture binaries are committed. The additional macOS-only
+  app staging test requires Clang. Rebuilding PE/ELF fixtures requires MSVC Build
   Tools and WSL `gcc`/`binutils` (documented in
   `fixtures/native-audit-demo/README.md`); rebuilding Mach-O fixtures requires
   only Python 3 (documented in `fixtures/macho-audit-demo/README.md`); and
@@ -575,10 +584,8 @@ scan/protect/verify/compare evidence is under
   are info-only (code signatures are not verified); `LC_DYSYMTAB` is not
   flagged; fat/universal binaries are inspected slice-by-slice up to the
   slice cap, while nested fat slices are reported incomplete. Mach-O
-  coverage is on deterministic synthetic fixtures; real macOS/iOS Mach-O
-  binaries were not executed or validated on macOS/Xcode. Extensionless
-  native executables (including framework binaries named without an
-  extension) are not classified. PE exports are inspected as bounded
+  fixture measurements do not validate App Store packages. Extensionless
+  files outside the [app executable layout](#macos-app-bundles) are not classified. PE exports are inspected as bounded
   export-directory names (`NREA-NATIVE-006`), ELF `.dynsym` defined
   global/weak non-`SHN_UNDEF` names are inspected (`NREA-NATIVE-007`), and
   local/undefined ELF symbols are skipped; Mach-O exports trie, Rich header,
@@ -620,7 +627,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File fixtures/native-audit-demo/s
 powershell -NoProfile -ExecutionPolicy Bypass -File fixtures/native-audit-demo/build.ps1 `
   -ReportPath benchmarks/raw/native-audit-demo/build-info.json
 
-# Unit and integration tests (no compiler/WSL/Xcode required; committed fixtures)
+# Unit and integration tests (macOS app staging requires Clang)
 cargo test -p nrea-scan native::
 cargo test -p nrea-cli --test native_audit
 
