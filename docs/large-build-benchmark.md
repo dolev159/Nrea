@@ -33,21 +33,24 @@ Environment (from `summary.json`):
 
 | Field | Value |
 | --- | --- |
-| Generated UTC | 2026-12-17T14:01:53Z |
+| Generated UTC | 2026-12-17T16:23:35Z |
 | OS | Microsoft Windows NT 10.0.19045.0 |
 | PowerShell | 5.1.19041.6456 |
 | CPU | Intel64 Family 6 Model 186 Stepping 2, GenuineIntel; 12 logical processors |
 | RAM | 32,472 MB |
 | NREA | `nrea 0.9.0` (release binary with bounded parallel per-file scanning and built-in WASM metadata audit) |
-| Git | `nexus/large-build-benchmark` @ `379073e` (working tree) |
+| Git | `main` @ `c9c653a` (working tree) |
 | Optional external adapters | gitleaks, syft, osv-scanner, trivy, cosign not found on PATH in this environment (skipped by NREA) |
 
 Parameters: `-TotalMB 64 -Seed 1337 -Runs 3 -ProbeTimeoutSecs 600` (defaults; timeout raised for larger runs). Profile: `standard`.
 
 ### Synthetic tree
 
-Generated in 1,950.553 ms (MEASURED, not part of NREA timings): **873 files, 67,108,864 bytes
-(64.000 MiB)** exactly.
+Generated in 2,308.75 ms (MEASURED, not part of NREA timings): **873 files, 67,108,864 bytes
+(64.000 MiB)** exactly. The `.wasm` placeholders are valid core WebAssembly v1 modules with a
+single bounded custom section, and `.pak` placeholders have no Unreal footer magic so the built-in
+Unreal audit treats them as opaque generic binaries (previously random WASM bytes made the built-in
+WASM audit mark the scan incomplete).
 
 | Category | Files | Bytes | Examples |
 | --- | ---: | ---: | --- |
@@ -59,9 +62,8 @@ Generated in 1,950.553 ms (MEASURED, not part of NREA timings): **873 files, 67,
 
 Counts and sizes scale with `-TotalMB` (4..512; counts keep average per-file sizes roughly
 constant, e.g. source maps stay below the 1 MiB policy read bound). File layout, size
-distribution, and content are derived from `-Seed`; `benchmark-scan.json` records the
-artifact aggregate SHA-256 (`dab9ec41252fd34482496896e58d9e4c923898459aca145970a5ccfe02119a1e`
-for this recorded run) as a reproducibility anchor.
+distribution, and content are derived from `-Seed`; the generated tree counts and scan report are
+recorded in the checked-in evidence.
 
 ### Parallel scanning in this run
 
@@ -90,9 +92,9 @@ synthetic tree intentionally contains high-severity findings (maps, dev config, 
 
 | Operation | Runs | Raw ms | Min ms | Median ms | Max ms | Mean ms | Exit codes |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | --- |
-| `nrea scan` (baseline tree) | 3 | 1970.723, 1778.275, 1735.113 | 1735.113 | **1778.275** | 1970.723 | 1828.037 | 1, 1, 1 |
-| `nrea protect` (staged copy) | 3 | 3765.070, 3459.858, 3520.289 | 3459.858 | **3520.289** | 3765.070 | 3581.739 | 0, 0, 0 |
-| `nrea verify` (staged copy) | 3 | 69.287, 71.069, 69.111 | 69.111 | **69.287** | 71.069 | 69.822 | 0, 0, 0 |
+| `nrea scan` (baseline tree) | 3 | 2603.894, 2920.942, 2796.650 | 2603.894 | **2796.650** | 2920.942 | 2773.829 | 1, 1, 1 |
+| `nrea protect` (staged copy) | 3 | 5794.508, 5451.527, 4804.064 | 4804.064 | **5451.527** | 5794.508 | 5350.033 | 0, 0, 0 |
+| `nrea verify` (staged copy) | 3 | 117.661, 108.254, 89.453 | 89.453 | **108.254** | 117.661 | 105.123 | 0, 0, 0 |
 
 Observed pipeline results for the same tree:
 
@@ -116,32 +118,13 @@ script defaults (`-TotalMB 64 -Seed 1337 -Runs 3`, profile `standard`).
 | Previously committed raw evidence (`benchmarks/raw/large-build-benchmark/` at `2ca6099`) | 0.7.0 / `feat/protection-cycle12` | 2714.582 (2735.295, 2714.582, 2319.118) | 4859.616 (4859.616, 4343.183, 5265.103) | 83.987 (77.683, 83.987, 88.430) | 10,712 / 11,872 / 7,088 |
 | Fresh pre-change local run at `88300f5` (sequential per-file inspection; overwritten by the post-change run, not retained in raw evidence) | 0.8.0 / `feat/protection-cycle15` | 2249.202 (3847.236, 2249.202, 2075.180) | 4072.125 (5850.471, 3873.386, 4072.125) | 82.286 (94.893, 82.286, 72.782) | 9,908 / 10,712 / 7,112 |
 | Prior recorded run (parallel per-file inspection, v0.8.0-era evidence) | 0.8.0 / `feat/protection-cycle15` working tree | **1778.275** (1970.723, 1778.275, 1735.113) | **3520.289** (3765.070, 3459.858, 3520.289) | **69.287** (69.287, 71.069, 69.111) | 11,212 / 12,436 / 8,716 |
-| Current recorded run (v0.9.0, valid WASM placeholders, noisy local load; raw evidence checked in) | 0.9.0 / `nexus/large-build-benchmark` @ `379073e` working tree | **10723.839** (7051.363, 26463.918, 10723.839) | **19087.780** (19087.780, 24695.086, 16023.185) | **267.590** (550.355, 267.590, 237.362) | 10,704 / 13,880 / 7,224 |
+| Current recorded run (v0.9.0 + built-in Unreal audits, raw evidence checked in) | 0.9.0 / `main` @ `c9c653a` working tree | **2796.650** (2603.894, 2920.942, 2796.650) | **5451.527** (5794.508, 5451.527, 4804.064) | **108.254** (117.661, 108.254, 89.453) | 11,128 / 13,756 / 7,480 |
 
-Indicative changes versus the fresh pre-change run (same machine and tree; do not over-read
-three noisy runs):
-
-- `scan` median: 2249.202 -> 1778.275 ms (-470.927 ms, -20.9%); minimum: 2075.180 ->
-  1735.113 ms (-340.067 ms, -16.4%).
-- `protect` median: 4072.125 -> 3520.289 ms (-551.836 ms, -13.6%); minimum: 3873.386 ->
-  3459.858 ms (-413.528 ms, -10.7%). Protect includes two scans plus copy/archive/manifest
-  work, so the scan speedup is diluted.
-- `verify` median: 82.286 -> 69.287 ms (-12.999 ms, -15.8%); verify does not use scan-file
-  parallelism, so this is noise/cache variation, not a claimed optimization.
-- Sampled peak memory increased by 1,304 KiB for `scan` (9,908 -> 11,212 KiB), 1,724 KiB for
-  `protect` (10,712 -> 12,436 KiB), and 1,604 KiB for `verify` (7,112 -> 8,716 KiB); the scan
-  and protect increases are consistent with concurrent per-file buffers/results on the worker
-  pool, while verify does not run the parallel scanner.
-- Against the older committed baseline at `2ca6099`, medians differ by -936.307 ms (-34.5%)
-  for scan, -1,339.327 ms (-27.6%) for protect, and -14.700 ms (-17.5%) for verify, but those
-  runs used a different NREA version and machine state; the fresh pre-change row is the
-  fairer local comparison. The first fresh pre-change runs (3847.236 ms scan, 5850.471 ms
-  protect) were clear high outliers, illustrating how noisy single-machine measurements are.
-- **Repeat-run variability is large.** Two earlier post-change local runs (not retained in raw
-  evidence) measured scan/protect/verify medians of 1905.509 / 3741.727 / 72.613 ms and
-  4422.653 / 5244.458 / 94.112 ms respectively (the latter during concurrent background
-  load, with a 15,459 ms memory-probe child wall for scan). The checked-in run above is the
-  final run on the final binary, but single-machine medians can move by seconds under load.
+The prior v0.8.0-era row was recorded with the same script defaults on the same host; the current
+row additionally exercises the built-in WASM metadata audit and built-in Unreal `.pak`/`.utoc`
+auditing, so differences are not a clean optimization comparison. Single-machine medians remain
+noisy under background load; use the raw per-run values in `summary.json` and the memory probes
+below as indicative measurements, not statistically rigorous benchmarks.
 
 ### Memory probes (MEASURED via `nrea benchmark --command`)
 
@@ -153,9 +136,9 @@ probe runs on the last timed staged copy (`protected-run3`).
 
 | Operation | Peak working set (`memory_peak_kb`, KiB) | Child wall (`raw_run_ms`, ms) | Measurement label | Benchmark exit / functional |
 | --- | ---: | ---: | --- | --- |
-| `nrea scan` | 11,212 | 1,913 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
-| `nrea protect` | 12,436 | 3,961 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
-| `nrea verify` | 8,716 | 110 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea scan` | 11,128 | 2,400 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea protect` | 13,756 | 5,728 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
+| `nrea verify` | 7,480 | 158 | MEASURED (peak working set sampled during functional runs) | 0 / 1 passed, 0 failed |
 
 ### Path hygiene and cleanup
 

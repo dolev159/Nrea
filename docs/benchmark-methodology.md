@@ -165,7 +165,7 @@ have been recorded yet (**NOT MEASURED**).
 `nrea benchmark <artifact> --command "<cmd>" --runs N --timeout-secs 30 --json out.json`
 (`--timeout-secs` is optional, default 30, range 1..3600; use a larger value for large-release smoke commands):
 
-- Runs the functional smoke test command N times (timeout 30 s, no shell), records exit codes and
+- Runs the functional smoke test command N times (configured timeout; default 30 s, CLI accepts 1-3600; no shell), records exit codes and
   per-run wall-clock milliseconds (`functional.raw_run_ms`), min/median/max. Absolute path tokens in
   the recorded command label are replaced with basenames so reports do not leak personal paths.
 - Records artifact file count, total bytes, aggregate SHA-256.
@@ -193,3 +193,15 @@ python scripts/run-ai-benchmark.py --provider fireworks --model auto `
 ```
 
 Raw evidence is written to `benchmarks/raw/<fixture>/`; dashboards to `benchmarks/results/`.
+
+## Detection precision/recall corpus (synthetic controlled)
+
+`scripts/detection_metrics.py` materializes a fixed synthetic labeled corpus in a temporary
+directory, runs the built CLI (`nrea scan --no-config --profile standard`), compares emitted
+built-in `(rule_id, path)` findings with labels, and reports per-rule plus micro/macro
+precision/recall/F1 with configurable thresholds. It fails closed on incomplete scans, missing
+corpus files, unexpected built-in rules or duplicate findings. The checked-in corpus is small and
+synthetic with hard negatives; results are **MEASURED on a synthetic controlled corpus only**, not
+a real-world precision/recall estimate or evidence of protection. See
+[`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md) and
+`scripts/test_detection_metrics.py`.

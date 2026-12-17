@@ -239,7 +239,7 @@ enum Commands {
         #[arg(long, default_value_t = 3)]
         runs: usize,
         /// Per-run timeout for --command in seconds (1-3600; default 30)
-        #[arg(long, default_value_t = 30)]
+        #[arg(long, default_value_t = 30, value_parser = parse_timeout_secs)]
         timeout_secs: u64,
         #[arg(long)]
         policy: Option<PathBuf>,
@@ -1301,6 +1301,16 @@ fn cmd_compare(
         report.findings_remaining
     );
     Ok(EXIT_OK)
+}
+
+fn parse_timeout_secs(value: &str) -> Result<u64, String> {
+    let parsed: u64 = value
+        .parse()
+        .map_err(|_| "timeout must be an integer between 1 and 3600 seconds".to_string())?;
+    if !(1..=3600).contains(&parsed) {
+        return Err("timeout must be between 1 and 3600 seconds".to_string());
+    }
+    Ok(parsed)
 }
 
 #[allow(clippy::too_many_arguments)]

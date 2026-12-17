@@ -4,7 +4,7 @@
     "name": "nrea",
     "version": "0.9.0"
   },
-  "generated_utc": "2026-12-17T14:01:06Z",
+  "generated_utc": "2026-12-17T16:23:21Z",
   "root_label": "release",
   "profile": "standard",
   "policy_name": "nrea-standard",
@@ -7105,6 +7105,18 @@
       "name": "Godot PCK archive auditing",
       "status": "supported",
       "detail": "No .pck archives present; Godot PCK entry-level inspection did not run for this release."
+    },
+    {
+      "id": "unreal-pak-auditing",
+      "name": "Unreal Engine pak path/metadata auditing",
+      "status": "experimental",
+      "detail": "No .pak archives present; Unreal pak index inspection did not run for this release."
+    },
+    {
+      "id": "unreal-iostore-auditing",
+      "name": "Unreal Engine IoStore (.utoc) metadata auditing",
+      "status": "experimental",
+      "detail": "No .utoc containers present; Unreal IoStore metadata inspection did not run for this release."
     },
     {
       "id": "native-binary-metadata",

@@ -184,7 +184,7 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
       final submission commit (the checked-in evidence was generated 2026-12-17 13:01 UTC with 155
       sessions and committed on `feat/protection-cycle55`/main).
-'- [x] **v0.9.0 tag / release verification** - DONE: version bumped to `0.9.0` (`ffe178a`), CI
+- [x] **v0.9.0 tag / release verification** - DONE: version bumped to `0.9.0` (`ffe178a`), CI
       green, tag pushed, release workflow 50057537514 green, live assets + SHA-256 verified by
       `scripts/verify-release.ps1` (Windows smoke `nrea 0.9.0`); documented in
       `docs/release-candidate.md` and `docs/release-verification.md`.
