@@ -342,6 +342,10 @@ HackerSquad submission.
 - Clean-environment standalone runs: Windows empty PATH and WSL Ubuntu empty PATH (`linux-e2e.sh`).
 - Security defect found by tests fixed: malformed trusted public key now fails closed (exit 1).
 
+## Development checkpoint — Web Shield
+
+[esbuild replay](docs/web-auditing.md#inline-map-replay) covers inline maps with and without original text and public versus private sidecars. Browser and multi-chunk builds remain untested.
+
 ## Measured headline
 - generic-release: findings 7→0, oracle 8/8→1/8, LLM 8/8→7/8 (1 false PRESENT).
 - javascript-demo: findings 5→0, oracle 7/7→2/7, LLM 7/7→6/7 (1 false PRESENT), `node app.js` 5/5 both (86→85 ms).

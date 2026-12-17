@@ -157,6 +157,9 @@ SemVer once 1.0 ships.
   duplicate asset path `valid`/counts assertions, root/stream/keyring parent-junction cases,
   accurate wording, CLI reference count/total rule); docs index round 37.
 
+### Added — Web Shield inline maps (unreleased)
+- Report bounded source counts and UTF-8 bytes for inline JS/CSS maps, distinguishing unreadable maps from zero embedded source. Add a real esbuild replay and controls.
+
 ### Added — protection cycle 38 (development branch)
 - Shared manifest semantic validator (`manifest_semantic_issues`) used by both `verify` and
   `nrea attest`: checks schema_version, algorithm, duplicate paths, and adds `file_count` /
