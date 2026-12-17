@@ -1,0 +1,302 @@
+{
+  "measurement": "MEASURED: first-party builds; null checks = runtime NOT MEASURED",
+  "go": "go version go1.26.6 linux/amd64",
+  "source_sha256": "203d3fd2c77176f80d6ac203108e597f0c0b51382cddeec07690bfdcc57cd087",
+  "common": [
+    "CGO_ENABLED=0",
+    "-buildvcs=false"
+  ],
+  "targets": {
+    "linux/amd64": {
+      "default": {
+        "flags": [],
+        "identical": false,
+        "builds": [
+          {
+            "bytes": 2404575,
+            "sha256": "50d512567c142ca078fdb019e4f42da8c71452b9e09fd82d8c2b897465e1a734",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": 9
+          },
+          {
+            "bytes": 2404591,
+            "sha256": "6161e2dc49dbe60ca74ae1a8cd4dd623cfa8b44396558bae056197ac6c02fe81",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": 9
+          }
+        ]
+      },
+      "stripped": {
+        "flags": [
+          "-ldflags=-s -w"
+        ],
+        "identical": false,
+        "builds": [
+          {
+            "bytes": 1593506,
+            "sha256": "7d1129144f9aede0324b91a93d01d03ee678ebe535328bfb37fcfce895087569",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": true,
+            "checks_passed": 9
+          },
+          {
+            "bytes": 1593506,
+            "sha256": "5f4c6461ca01e5512bc8cf5188ece715e13880fb6b8b265e836cc32123969e5d",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": true,
+            "checks_passed": 9
+          }
+        ]
+      },
+      "trimmed": {
+        "flags": [
+          "-trimpath"
+        ],
+        "identical": true,
+        "builds": [
+          {
+            "bytes": 2399951,
+            "sha256": "5bdb94767dd166217f273f21c83c6ac85ca70d9980d584586e271baa9ca2bf3d",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": 9
+          },
+          {
+            "bytes": 2399951,
+            "sha256": "5bdb94767dd166217f273f21c83c6ac85ca70d9980d584586e271baa9ca2bf3d",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": 9
+          }
+        ]
+      },
+      "trimmed-stripped": {
+        "flags": [
+          "-trimpath",
+          "-ldflags=-s -w"
+        ],
+        "identical": true,
+        "builds": [
+          {
+            "bytes": 1589410,
+            "sha256": "8194350425d8183806bacb2b33aaf9615b33f768fa9ae7c112ffec7068a321e5",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": 9
+          },
+          {
+            "bytes": 1589410,
+            "sha256": "8194350425d8183806bacb2b33aaf9615b33f768fa9ae7c112ffec7068a321e5",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": 9
+          }
+        ]
+      }
+    },
+    "windows/amd64": {
+      "default": {
+        "flags": [],
+        "identical": false,
+        "builds": [
+          {
+            "bytes": 2471936,
+            "sha256": "3b3afbbb8e60a73ae58d935a1b6766608a6177b99673995d399e81a5c0870349",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          },
+          {
+            "bytes": 2471936,
+            "sha256": "1398f1ee435e3026626f04659b818656591628c2ec3ec57ccf820268594c789b",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          }
+        ]
+      },
+      "stripped": {
+        "flags": [
+          "-ldflags=-s -w"
+        ],
+        "identical": false,
+        "builds": [
+          {
+            "bytes": 1679872,
+            "sha256": "e241839a0b70b00185f146fdbd8f12a56f22ee18f36995bd0f6bb1061c4de01d",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": true,
+            "checks_passed": null
+          },
+          {
+            "bytes": 1679872,
+            "sha256": "ad270796b11a2686f842c7280175f33c457f50b317b3ae765fd92baca4ef1e8a",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": true,
+            "checks_passed": null
+          }
+        ]
+      },
+      "trimmed": {
+        "flags": [
+          "-trimpath"
+        ],
+        "identical": true,
+        "builds": [
+          {
+            "bytes": 2467328,
+            "sha256": "7a0ace200dcd698fb47fb71a2454090ea8062508b6680b48854444e51b2ac14c",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          },
+          {
+            "bytes": 2467328,
+            "sha256": "7a0ace200dcd698fb47fb71a2454090ea8062508b6680b48854444e51b2ac14c",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          }
+        ]
+      },
+      "trimmed-stripped": {
+        "flags": [
+          "-trimpath",
+          "-ldflags=-s -w"
+        ],
+        "identical": true,
+        "builds": [
+          {
+            "bytes": 1675776,
+            "sha256": "5665cf6609b5aa45afc3fdfeedc04b742909c9186d555d54b9b892ab3202de42",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          },
+          {
+            "bytes": 1675776,
+            "sha256": "5665cf6609b5aa45afc3fdfeedc04b742909c9186d555d54b9b892ab3202de42",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          }
+        ]
+      }
+    },
+    "darwin/arm64": {
+      "default": {
+        "flags": [],
+        "identical": false,
+        "builds": [
+          {
+            "bytes": 2493266,
+            "sha256": "0fbfd73e25fe55aed2da686c2b9577805aef01507653e2ed030a10e31b5466c0",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          },
+          {
+            "bytes": 2493266,
+            "sha256": "9790b7943f888b1792538e3371f789ae1db6cba12b004511f10e5498bebe3f9f",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          }
+        ]
+      },
+      "stripped": {
+        "flags": [
+          "-ldflags=-s -w"
+        ],
+        "identical": false,
+        "builds": [
+          {
+            "bytes": 1657986,
+            "sha256": "82ea0b4c52964510461bc76280cd1c03e889984d1e8806cf924c4d9767e55c69",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": true,
+            "checks_passed": null
+          },
+          {
+            "bytes": 1657986,
+            "sha256": "254249544db5792e89062e2b6a091496f8c3c05b3e0b4c0b8f9691f5d894acf4",
+            "source_path_present": true,
+            "module_marker_present": true,
+            "build_arguments_recorded": true,
+            "checks_passed": null
+          }
+        ]
+      },
+      "trimmed": {
+        "flags": [
+          "-trimpath"
+        ],
+        "identical": true,
+        "builds": [
+          {
+            "bytes": 2493218,
+            "sha256": "2af6e2cc46e10714e12aaa261b5211170985bef1c4a53bd85d18c976607e1ec3",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          },
+          {
+            "bytes": 2493218,
+            "sha256": "2af6e2cc46e10714e12aaa261b5211170985bef1c4a53bd85d18c976607e1ec3",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          }
+        ]
+      },
+      "trimmed-stripped": {
+        "flags": [
+          "-trimpath",
+          "-ldflags=-s -w"
+        ],
+        "identical": true,
+        "builds": [
+          {
+            "bytes": 1657970,
+            "sha256": "8c3150b7c0fa53c4d2bb607fe1672437cda3d270efda50d0c6961c9ee1fe8a2e",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          },
+          {
+            "bytes": 1657970,
+            "sha256": "8c3150b7c0fa53c4d2bb607fe1672437cda3d270efda50d0c6961c9ee1fe8a2e",
+            "source_path_present": false,
+            "module_marker_present": true,
+            "build_arguments_recorded": false,
+            "checks_passed": null
+          }
+        ]
+      }
+    }
+  }
+}

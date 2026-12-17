@@ -311,6 +311,13 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 55 (branch feat/protection-cycle55)
+- Protect/harden report schemas reject unknown extra fields at root/tool/action-or-change/findings
+  levels with negative self-checks; all committed reports still validate (`checked=174 failed=0`).
+- Security review round 52 (`docs/security-review-round52.md`): no High/Medium; R52-1 shared
+  classifier, R52-2 harden manifest wording, R52-3 provenance-verify/provenance negative checks
+  fixed; docs index round 52.
+
 ### 2026-12-17 - Protection R&D cycle 54 (branch feat/protection-cycle54)
 - Added `schemas/provenance-verify.schema.json`; validate-schemas validates 3 committed
   `verify-provenance.json` reports (checked=174 failed=0); docs updated.

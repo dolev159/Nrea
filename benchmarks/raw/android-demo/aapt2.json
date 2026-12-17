@@ -1,0 +1,49 @@
+{
+  "measurement": "MEASURED: AAPT2 with first-party framework stub; synthetic bundle container, no device",
+  "aapt2": "Android Asset Packaging Tool (aapt) 2.20-15009934",
+  "node": "v24.22.3",
+  "results": [
+    {
+      "flags_enabled": true,
+      "format": "binary-axml",
+      "manifest_bytes": 832,
+      "manifest_sha256": "a06a2f7d7ca64f6eff6aeab0f07fa88f324af54bdd2df80f71711c6d0ed03dd8",
+      "rules": [
+        "NREA-APK-008",
+        "NREA-APK-013",
+        "NREA-APK-014",
+        "NREA-APK-015"
+      ],
+      "exit": 1
+    },
+    {
+      "flags_enabled": true,
+      "format": "protobuf-xml",
+      "manifest_bytes": 542,
+      "manifest_sha256": "255f3c5fe8321f83d4127dcb5063693da48d130a5eba2bf1ccee3dcd725642fc",
+      "rules": [
+        "NREA-APK-008",
+        "NREA-APK-013",
+        "NREA-APK-014",
+        "NREA-APK-015"
+      ],
+      "exit": 1
+    },
+    {
+      "flags_enabled": false,
+      "format": "binary-axml",
+      "manifest_bytes": 832,
+      "manifest_sha256": "4f43f940a109542ee6beff3abd521be3970987d2e3c4482053187c161f39a225",
+      "rules": [],
+      "exit": 0
+    },
+    {
+      "flags_enabled": false,
+      "format": "protobuf-xml",
+      "manifest_bytes": 546,
+      "manifest_sha256": "cb2cc9b8135cef9defe06eb4a325f763442ae050284c4f530a50e23e89effc33",
+      "rules": [],
+      "exit": 0
+    }
+  ]
+}

@@ -42,7 +42,8 @@
         "version": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "generated_utc": {
       "type": "string",
@@ -112,7 +113,8 @@
           "detail": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "files_copied": {
@@ -166,7 +168,8 @@
           "type": "integer",
           "minimum": 0
         }
-      }
+      },
+      "additionalProperties": false
     },
     "after_findings": {
       "type": "object",
@@ -203,7 +206,8 @@
           "type": "integer",
           "minimum": 0
         }
-      }
+      },
+      "additionalProperties": false
     },
     "manifest_written": {
       "type": "boolean"
@@ -228,5 +232,6 @@
         "type": "string"
       }
     }
-  }
+  },
+  "additionalProperties": false
 }

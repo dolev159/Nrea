@@ -47,20 +47,21 @@ public final class NreaVerifierSelfTest {
             System.exit(2);
             return;
         }
+        int exitCode = 0;
         try {
             tmpRoot = Files.createTempDirectory("nrea-java-verify-");
             setup();
             runAll();
             System.out.println("SUMMARY: " + passed + " passed, 0 failed");
-            System.exit(0);
         } catch (Throwable t) {
             System.err.println("FAIL: " + t.getClass().getSimpleName() + ": " + t.getMessage());
-            System.exit(1);
+            exitCode = 1;
         } finally {
             if (tmpRoot != null) {
                 deleteTree(tmpRoot);
             }
         }
+        System.exit(exitCode);
     }
 
     private static void setup() throws Exception {
@@ -295,11 +296,11 @@ public final class NreaVerifierSelfTest {
         Path alteredDir = copyFixture("altered-manifest");
         Path alteredManifest = alteredDir.resolve("nrea-manifest.json");
         String altered = Files.readString(alteredManifest, StandardCharsets.UTF_8)
-                .replace("\"size\": 11", "\"size\": 12");
+                .replace("\"path\": \"app.txt\"", "\"path\": \"other.txt\"");
         Files.writeString(alteredManifest, altered, StandardCharsets.UTF_8);
         NreaManifestVerifier.Result alteredRes = NreaManifestVerifier.verifyArtifact(
                 alteredDir, publicKeyHex, true);
-        check(!alteredRes.ok, "altered manifest should fail");
+        check(!alteredRes.ok && alteredRes.manifestOk, "altered manifest must pass syntax but fail verification");
         check(Boolean.FALSE.equals(alteredRes.signatureOk), "altered manifest signature_ok false");
         pass("semantically altered manifest fails signature verification");
 
