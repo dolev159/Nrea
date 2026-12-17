@@ -6,6 +6,14 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 55 (development branch)
+- `schemas/protect.schema.json` and `schemas/harden.schema.json` now reject unknown extra fields
+  at root/tool/action-or-change/findings levels (`additionalProperties: false`), with negative
+  self-checks; all 39 protect and 14 harden reports still validate (`checked=174 failed=0`).
+- Security review round 52 (`docs/security-review-round52.md`) remediation: R52-1 shared provenance
+  classifier + verification-result name coverage; R52-2 protection-audit harden manifest/signing
+  wording; R52-3 provenance-verify/provenance negative self-checks; docs index round 52.
+
 ### Added — protection cycle 54 (development branch)
 - Added `schemas/provenance-verify.schema.json` and wired committed `verify-provenance.json`
   reports into `scripts/validate-schemas.py` (3 additional reports; `checked=174 failed=0`); docs

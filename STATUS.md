@@ -165,6 +165,9 @@
   3 committed reports (`checked=174 failed=0`); security review round 51 fixes (R51-1 matcher
   self-check, R51-2 provenance schema hardening/negative checks, R51-3 protection-audit wording;
   docs index round 51).
+- Post-release cycle 55 development branch: protect/harden schemas reject unknown extra fields +
+  negative self-checks; security review round 52 fixes (R52-1 matcher classifier, R52-2
+  protection-audit wording, R52-3 provenance-verify self-checks; docs index round 52).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,
