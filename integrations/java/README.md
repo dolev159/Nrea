@@ -54,14 +54,16 @@ java integrations/java/NreaManifestVerifier.java <artifact-dir> \
 | `--signature <path>` | Detached signature envelope (default: `<artifact-dir>/nrea-manifest.sig.json`) |
 | `--public-key <spec>` | Trusted Ed25519 public key: 64-char hex, or path to a hex or JSON (`public_key`) key file |
 | `--public-key-hex <hex>` | Trusted Ed25519 public key as 64-char hex |
-| `--require-signature` | Fail when the signature envelope is missing |
+| `--require-signature` | Require a valid signature and a trusted public key (development checkout) |
 | `--json` | Print the verification report as JSON |
 | `-h`, `--help` | Show help |
 
 Exit codes: `0` verified, `1` verification failed, `2` usage or IO error.
 Without `--public-key`/`--public-key-hex`, a valid signature is reported as
 `signature_ok: true` but `signature_trusted: null` (integrity, not authenticity).
-Pass `--require-signature` together with a pinned trusted key for authenticity.
+On development builds, `--require-signature` or `requireSignature=true` now
+rejects this embedded-only case with `signature_untrusted`. Pin the expected
+public key from a trusted channel. Omit the requirement for integrity only.
 
 ## Programmatic use
 
@@ -91,6 +93,12 @@ Report fields mirror `nrea verify` / the JavaScript verifier: `ok`,
 `notes`.
 
 ## Tests
+
+On Linux, `cargo test -p nrea-cli --test java_audit java_verifies_rust_signed_release -- --nocapture`
+compiles the SDK and runs its self-test against Cargo's own CLI binary. Use a full
+JDK with matching `java` and `javac` on PATH. The test also exercises source launch.
+It reports no measurement locally without a compatible compiler (javac 17 or newer);
+Linux GitHub Actions requires the compiler. Use JDK 21+ for the supported profile.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File integrations/java/test-verifier.ps1
