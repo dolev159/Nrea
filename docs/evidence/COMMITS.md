@@ -1,9 +1,17 @@
 # Commits made with the coding agent
 
-152 of 157 commits carry a `Coding-Agent:` trailer.
+160 of 165 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `e230f50` | 2026-12-17 | merge: record macOS full tests, x86_64 cross-build and security round 39 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1ed3233` | 2026-12-17 | docs: record macOS full tests, x86_64 cross-build and security round 39 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `149b41c` | 2026-12-17 | merge: macOS x86_64 release cross-build, full macOS tests, SDK C1 path parity | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `29d2098` | 2026-12-17 | fix: macOS x86_64 release cross-build, full macOS tests, SDK C1 path parity | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `03e0150` | 2026-12-17 | merge: run full cargo test suite on macOS with canonical TMPDIR | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `22f8205` | 2026-12-17 | ci: run full cargo test suite on macOS with canonical TMPDIR | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `66c1137` | 2026-12-17 | merge: refresh cycle 41 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `491e1d6` | 2026-12-17 | docs: refresh cycle 41 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `816484b` | 2026-12-17 | merge: record macOS arm64 CI runtime smoke evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6a6c2a9` | 2026-12-17 | docs: record macOS arm64 CI runtime smoke evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `3307e4c` | 2026-12-17 | merge: add macOS release smoke job | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
