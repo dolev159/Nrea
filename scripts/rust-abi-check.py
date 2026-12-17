@@ -13,12 +13,7 @@ import tempfile
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 PARSE_ELF = runpy.run_path(str(FIXTURES / "native-exports-demo/self-test.py"))["parse_elf64"]
 HELPERS = {"seat_rate_cents", "seat_ceiling"}
-CASES = [
-    (0, 1, 2900), (0, 9, 26100), (0, 10, 27550), (0, 25, 68875),
-    (1, 49, 251370), (1, 50, 243000), (1, 100, 486000),
-    (0, 0, -1), (0, 26, -1), (1, 101, -1), (2, 1, -1),
-    (1, 0xFFFFFFFF, -1), (0xFFFFFFFF, 1, -1),
-]
+CASES = json.loads((FIXTURES / "rust-abi-demo/cases.json").read_text(encoding="utf-8"))
 
 
 def check_variant(work, name, wide, debug):
