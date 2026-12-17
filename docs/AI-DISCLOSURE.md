@@ -55,6 +55,18 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Java runtime replay](https://github.com/dolev159/Nrea/pull/47) | Committed fixture answers replayed with a runtime only |
 | [Android D8 replay](https://github.com/dolev159/Nrea/pull/48) | D8 metadata checks in APKs and validated bundletool AABs |
 
+The [publisher replay](../EVIDENCE-INDEX.md#publisher-and-release-replay) includes separate
+OpenAI-assisted development: [Java detached checks](https://github.com/dolev159/Nrea/pull/66),
+[Cargo SDK replay](https://github.com/dolev159/Nrea/pull/67),
+[.NET policy](https://github.com/dolev159/Nrea/pull/68),
+[rollover](https://github.com/dolev159/Nrea/pull/69),
+[release regression tests](https://github.com/dolev159/Nrea/pull/70),
+[Bash metadata](https://github.com/dolev159/Nrea/pull/71) and
+[installer options](https://github.com/dolev159/Nrea/pull/72). The release link fix itself
+also landed independently on main; the replay uses main's implementation. None of this is
+private Nexus usage proof. See the [rules](https://ultra-fast-buildathon.fireworks.ai/rules)
+and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit).
+
 AgentRun also checked the submission cutoff, release availability and disclosure wording.
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs
 and `git log --format='%h %(trailers:key=Coding-Agent,valueonly)'` on that revision. The trailer

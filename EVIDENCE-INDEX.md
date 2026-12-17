@@ -5,6 +5,44 @@ Run from the repository root on Linux x86-64. Numbers are **MEASURED** unless ma
 No model calls, external samples or live customer inputs. These are regression comparisons,
 not independent statistical samples or protection percentages.
 
+## Publisher and release replay
+
+**MEASURED · Linux x86-64 · development patches only.** Start in a clean disposable checkout
+with the listed review commits available. This combines patches, not PR merges. Use Bash,
+Node (observed v24.22.3) and an isolated Python environment (observed 3.12.16) with
+`scripts/signed-linux-requirements.txt` installed using `--require-hashes` plus `jsonschema`.
+Check that `python -I` can load `cryptography` (observed 51.0.1).
+
+```bash
+set -euo pipefail
+base=178c5e0260d52e3fe95985bc2f8005f127d680de
+test "$(git rev-parse HEAD)" = "$base"
+test -z "$(git status --porcelain)"
+for head in 3946a87 20d2fab 569a936 dabd90f 3832c3b b019835 8418bf0; do
+  git diff --binary "$base...$head" | git apply --3way --index
+done
+test "$(git write-tree)" = a800691cd0ec3ca2b93655881c3de810298463c5
+for suite in archive_contract release_workflow install_signed signed_desktop verify_release release_metadata; do
+  python "scripts/test_${suite}.py"
+done
+python scripts/check-docs-links.py
+python scripts/validate-schemas.py
+```
+
+| Offline suite | MEASURED tests passed | Scope |
+|---|---:|---|
+| `archive_contract` | 4 | Same inventory, different signer, embedded key and publisher pin |
+| `release_workflow` | 20 | Asset allowlist, link refusals, optional signing and workflow policy |
+| `install_signed` | 12 | Linux installer controls, no execution of installed files |
+| `signed_desktop` | 37 | Simulated desktop branches and filesystem controls on Linux |
+| `verify_release` | 16 | Local curl double, metadata and detached policies before smoke |
+| `release_metadata` | 21 | Offline signed metadata, time window, version and revocation |
+
+MEASURED: 110 test executions, zero skips; 193 schema checks, zero failures; no broken local
+links. These are regression counts, not independent samples or a protection score.
+**NOT MEASURED together:** Rust, Java, .NET, native desktop installation, signing a public release
+or downloading live release binaries. See [separate branch CI](ENGINEERING-STATUS.md#publisher-review).
+
 ## Development replays
 
 Use the linked PR head for each command. These are separate development results, **not** release gates passed on one build.

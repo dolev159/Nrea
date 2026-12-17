@@ -14,6 +14,17 @@ The [first-run](https://github.com/dolev159/Nrea/actions/runs/50074932353) and
 [Unity](https://github.com/dolev159/Nrea/actions/runs/50076011113) initial PR runs passed Rust but
 could not acquire hosted macOS runners. Rerun on the reviewed revision; a cancelled job is not a pass.
 
+## Publisher review
+
+[Combined Linux replay](EVIDENCE-INDEX.md#publisher-and-release-replay) on base `178c5e0`:
+MEASURED 110 offline test executions passed. Individual Linux Rust jobs also passed for
+[Java](https://github.com/dolev159/Nrea/actions/runs/50149626660),
+[Node and Python](https://github.com/dolev159/Nrea/actions/runs/50156366657),
+[.NET](https://github.com/dolev159/Nrea/actions/runs/50150473169) and
+[rollover](https://github.com/dolev159/Nrea/actions/runs/50156725513). The Java, Node, Python
+and .NET Cargo replays are Linux-only. A macOS smoke result is not a desktop installer test.
+Run Rust, SDK and native installer gates on the reviewed combined commit before shipping.
+
 ## Native installation · proposal only
 
 [Windows x64 and Intel macOS](docs/proposals/native-checkout.md): **NOT MEASURED** on native runners.

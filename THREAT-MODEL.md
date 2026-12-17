@@ -9,6 +9,11 @@ Use the [full model](docs/threat-model.md) for threat IDs. For a release, make t
 | Distribution → client | Validate platform and update policy separately. Use the [signed binary set and trusted floor](docs/release-verification.md#publisher-signature-and-rollback-floor) when available. The [offline Linux installer](docs/installation.md#offline-signed-install-on-linux) records a local floor. Keep an independent floor for recovery from lost or restored state. | File integrity is being interpreted as proof of version freshness, runtime integrity or server authorization. |
 | Client → server | Keep signing keys, entitlement and pricing decisions server-side. [Check both client designs](EVIDENCE-INDEX.md). | An absent string, encrypted asset or model timeout is treated as proof of secrecy. |
 
+**Publisher policy:** a successful file comparison does not authenticate a new signer. Pin keys
+out of band. Verify the resolved tag, minimum version, validity period and local revocations
+before replacing the installed binary. The [offline controls](EVIDENCE-INDEX.md#publisher-and-release-replay)
+do not establish the freshness of a local clock, key or revocation list.
+
 **Packaging control:** swapping two packaged files preserves the total size and file count.
 The signature on the unchanged manifest can still be trusted. Require successful verification
 of the actual files **and** a trusted signature, as demonstrated by the
