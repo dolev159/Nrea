@@ -26,11 +26,11 @@ class DesktopCases:
         self.binary = self.output / self.filename
         self.source.write_bytes(self.header + b'first')
         self.sign()
-        if platform.system() != self.system:
-            self.enterContext(mock.patch.object(platform, 'system', return_value=self.system))
-            if self.system == 'Windows':
-                self.enterContext(mock.patch.object(installer, 'check_windows_acl'))
+        self.enterContext(mock.patch.object(platform, 'system', return_value=self.system))
         self.enterContext(mock.patch.object(platform, 'machine', return_value=self.machine))
+        self.enterContext(mock.patch.object(sys, 'platform', self.sys_platform))
+        if self.system == 'Windows':
+            self.enterContext(mock.patch.object(installer, 'check_windows_acl'))
 
     def test_install_repair_upgrade_and_rollback(self):
         self.install()
@@ -121,7 +121,7 @@ class DesktopCases:
 
 @unittest.skipUnless(os.name == 'posix', 'requires POSIX file locks')
 class MacInstall(DesktopCases, SignedFixture):
-    system, machine = 'Darwin', 'x86_64'
+    system, sys_platform, machine = 'Darwin', 'darwin', 'x86_64'
     asset, filename, header = release.MACOS, 'nrea', MACHO
     invalid = [PE, MACHO[:4] + b'\x0c' + MACHO[5:], MACHO[:12] + b'\x06' + MACHO[13:],
                MACHO[:16] + bytes(4) + MACHO[20:], MACHO[:20] + b'\xff' * 4 + MACHO[24:]]
@@ -136,7 +136,7 @@ class MacInstall(DesktopCases, SignedFixture):
 
 
 class WindowsInstall(DesktopCases, SignedFixture):
-    system, machine = 'Windows', 'AMD64'
+    system, sys_platform, machine = 'Windows', 'win32', 'AMD64'
     asset, filename, header = release.WINDOWS, 'nrea.exe', PE
     invalid = [MACHO, PE[:60] + b'\xff' * 4 + PE[64:], PE[:68] + b'\x64\xaa' + PE[70:],
                PE[:86] + b'\x02\x20' + PE[88:], PE[:88] + b'\x0b\x01' + PE[90:]]
