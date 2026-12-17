@@ -16,6 +16,13 @@ SemVer once 1.0 ships.
   Windows DLL export contracts, checkout reproducibility/executable modes, and submission/private
   proof documentation updates.
 - Fixed Windows portability of the Python wheel backslash-path test.
+- Added CPython zipapp inventory verification and packaging replay (#28), reconciled platform
+  evidence boundaries (#30), publisher-signed release metadata with a version floor (#31),
+  native source/staging path-remapping replay (#32), offline client-exposure regression gating
+  with `--require-match` (#33), offline signed Linux installation with persistent rollback
+  protection (#34), and submission cutoff/published-asset clarifications (#35).
+- Added the AgentRun macOS CI concurrency proposal and applied the offline-eval and signed
+  download/installer test steps to CI; removed merged development branches.
 
 ### Release verification and exposure evidence
 - Restore executable modes on the existing Linux native-audit fixtures. Binary contents are unchanged.

@@ -127,3 +127,32 @@ DONE requires acceptance evidence linked below. See the [current release queue](
 | T120 | P2 | qa | T118 | Strict protect/harden report schemas (no extra fields) | Reject unknown extra fields at root/tool/action/change/findings; negative self-checks | VERIFIED (`additionalProperties: false` in protect/harden schemas; negative self-checks; checked=174 failed=0) | `schemas/protect.schema.json`, `schemas/harden.schema.json`, `scripts/validate-schemas.py` |
 | T121 | P1 | core | T119 | Security review round 52 of merged cycle-54 snapshot | Findings with file:line evidence, R51 verification, doc written | VERIFIED (no High/Medium; R52-1..R52-3 Low fixed in cycle 55) | `docs/security-review-round52.md` |
 | T115 | P1 | core | T113 | Security review round 49 of merged cycle-51 snapshot | Findings with file:line evidence, R48 verification, doc written | VERIFIED (no High/Medium; R49-1..R49-2 Low fixed in cycle 52) | `docs/security-review-round49.md` |
+
+## AgentRun integration batch (2026-12-17)
+
+Merged all open AgentRun PRs #2-#27 in order via GitHub merge commits (merge commits kept;
+branch names remain in history). AgentRun / OpenAI Codex / GPT-6.3 Astra work is disclosed
+separately from Nexus in `docs/AI-DISCLOSURE.md`; none of it is counted as Nexus sessions.
+
+- Merged scopes: release metadata verifier (#4), offline AI Shield release inventory (#5),
+  assistance disclosure (#6), manifest invariants (#7), SDK interoperability (#8), inline source
+  map audit (#9), wheel RECORD verification (#10), Rust ABI replay (#11), reconstruction outcomes
+  (#12), WASM metadata scan (#13), Mach-O toolchain (#14), Go manifest verifier (#15), AAB
+  manifest/AAPT2 (#16), Go build replay (#17), ASAR integrity (#18), Hermes release gate (#19),
+  npm pack gate (#20), SARIF artifact URIs (#21), ELF link policy (#22), external ASAR resolver
+  (#23), submission cutoff (#24), JAR signer policy (#25), Web SRI build helper (#26), Windows
+  DLL export contracts (#27), stable fixture bytes (#3), release evidence (#2).
+- Additional merged PRs: #28 Python zipapp verification, #29 macOS CI proposal, #30 platform
+  evidence reconciliation, #31 signed release metadata/version floor, #32 native path-remap
+  replay, #33 offline regression gate, #34 signed local Linux install, #35 submission checkpoint.
+- Applied CI proposals: macOS concurrency guard (#29), offline-eval step (#33), signed
+  download/installer test step (#34); #32 native-path-replay CI job remains documented as a
+  proposal because it requires the pinned Zig/pyelftools environment.
+- Repository cleanup: deleted all merged remote development branches; only `main` remains.
+- Nexus fix in the same batch: Windows portability of the wheel backslash-path test (`d6c1163`).
+- Local verification on final tree: `cargo fmt --check` clean, `cargo clippy --workspace
+  --all-targets -- -D warnings` clean, `cargo test --workspace` pass, `verify-all.ps1` 48 steps
+  (47 pass, 1 opt-in e2e skip), schema validation `checked=174 failed=0`, docs links
+  `files=131 local_links=550 anchors=59 broken=0`, secret scan clean.
+- Release prep: version `0.9.0`, CHANGELOG release section, installer/verifier defaults and
+  disclosure table updated at commit `3da35e1`.

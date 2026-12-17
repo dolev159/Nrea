@@ -41,8 +41,9 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Platform evidence](https://github.com/dolev159/Nrea/pull/30) | Updated toolchain and compatibility boundaries |
 | [Publisher authentication](https://github.com/dolev159/Nrea/pull/31) | Signed binary sets and minimum-version checks before smoke |
 | [ELF replay](https://github.com/dolev159/Nrea/pull/32) | Source and staging path regression, fixture evidence and CI proposal |
-| [Offline gate](https://github.com/dolev159/Nrea/pull/33) | Client-only marker regression, incomplete evidence handling and CI proposal |
-| [Signed installation](https://github.com/dolev159/Nrea/pull/34) | Offline Linux installation with a local version record and CI proposal |
+| [Offline gate](https://github.com/dolev159/Nrea/pull/33) | Client-only marker regression, incomplete evidence handling and CI proposal; CI step applied by integrator |
+| [Signed installation](https://github.com/dolev159/Nrea/pull/34) | Offline Linux installation with a local version record and CI proposal; CI step applied by integrator |
+| [Submission checkpoint](https://github.com/dolev159/Nrea/pull/35) | Cutoff, published-release wording and disclosure alignment |
 
 AgentRun also checked the submission cutoff, release availability and disclosure wording.
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs
