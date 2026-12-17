@@ -20,6 +20,8 @@ A tiny first-party JS web app release folder for exercising Nrea. Everything her
 - `src/app.js` and `dev-notes.md` are development artifacts that should not ship.
 - `config/dev.json` carries a development marker and a non-production config file.
 
+For a signed walkthrough that needs no checkout, see [First run](first-run.md).
+
 ## Pipeline usage
 
 Run from the repository root:
