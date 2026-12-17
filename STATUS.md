@@ -295,6 +295,10 @@ The CLI rejects malformed file digests before attestation. [Regression](docs/ben
 - Tests: 97+ tests (harden_security 8 new, descendant pipe test, version sanitize test) pass Windows;
   clippy/fmt clean; next: commit/push checkpoint on branch, continue R&D.
 
+## Development checkpoint — Python wheels
+
+[Wheel controls](docs/python-auditing.md#wheel-record-verification) cover a real first-party pure-Python build, exact RECORD checks and an optional out-of-band digest. Native wheels and Windows builds remain unmeasured.
+
 ## Branch checkpoint: feat/executable-protection (unmerged, not pushed per owner instruction)
 - Added `nrea harden` executable-code hardening: JS Terser/javascript-obfuscator, .NET Obfuscar
   (with private mapping archive); verified functional compatibility (JS 10/10+11/11, .NET self-test

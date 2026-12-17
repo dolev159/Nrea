@@ -226,6 +226,7 @@ run_python_file "python test: scripts/test_offline_eval.py" "scripts/test_offlin
 run_python_file "python test: scripts/test_check_docs_links.py" "scripts/test_check_docs_links.py" 1
 run_python_file "python test: scripts/test_dotnet_reconstruct_prep.py" "scripts/test_dotnet_reconstruct_prep.py" 0
 run_python_file "python test: scripts/test_java_reconstruct_prep.py" "scripts/test_java_reconstruct_prep.py" 1
+run_python_file "python test: integrations/python/test_verify_wheel.py" "integrations/python/test_verify_wheel.py" 0
 run_python_file "python test: benchmarks/human/test_human_harness.py" "benchmarks/human/test_human_harness.py" 0
 run_python_file "python test: scripts/human-benchmark.py --self-test" "scripts/human-benchmark.py" 0 --self-test
 

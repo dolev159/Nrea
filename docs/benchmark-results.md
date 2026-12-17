@@ -486,6 +486,10 @@ path (redacted, medium) while unsupported/corrupt pyc fail closed (high); core `
 on release tree. Raw `benchmarks/raw/python-demo/`, docs `docs/python-auditing.md`. Honest: no
 bytecode disassembly/decompilation; `.pyc` remains recoverable; no rewriting.
 
+### Wheel replay (development)
+
+MEASURED: [recipe](python-auditing.md#wheel-record-verification) and [JSON](../benchmarks/raw/python-demo/wheel-replay.json). Two clean builds of the same first-party module yielded identical 1,785-byte wheels, each with 4 verified RECORD payloads and 2 passing pricing checks. A third build with a changed source label was internally consistent but failed the original archive pin. This is one Linux packaging configuration, not evidence of publisher identity or ecosystem-wide reproducibility.
+
 ### Unreal Engine adapter (Experimental, MEASURED on synthetic fixture)
 
 `integrations/unreal/scan-unreal.mjs` + `scan-iostore.mjs` (Node stdlib, 19 adapter tests + 7

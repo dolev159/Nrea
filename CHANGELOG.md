@@ -170,6 +170,9 @@ SemVer once 1.0 ships.
   (manifest/signature/keyring/decrypt/rotate), repeated no-provenance assertions for schema/
   algorithm failures, and aligned round-35/34 test-coverage wording; docs index round 36.
 
+### Added — Python wheel integrity (unreleased)
+- Check a bounded wheel inventory offline, optionally pin the whole archive, and distinguish payload counts from publisher trust. Include a real build replay and negative controls.
+
 ### Added — protection cycle 37 (development branch)
 - `nrea attest` now validates the manifest before attesting: schema_version `1.0`, algorithm
   `sha256`, safe relative paths, and no duplicate file paths (integration test covers duplicate
