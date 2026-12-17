@@ -398,6 +398,10 @@ only LZ4/LZ4HC blocks-info decompression is implemented (LZMA/LZHAM, malformed L
 encrypted/unknown bundles remain partial); data blocks are never read, decompressed, decrypted or
 extracted; no SerializedFile parsing; no rewriting; UnityFS encryption is not DRM.
 
+### Rust shared library (development, MEASURED)
+
+`python3 scripts/rust-abi-check.py` on Linux x86_64: 7,184 → 1,864 → 1,672 bytes, 8 → 0 → 0 debug sections, 3 → 3 → 1 defined exports. All 13 quote cases passed in each variant. [Method and limitations](native-auditing.md#rust-shared-library-replay) · [Raw results](../benchmarks/raw/rust-abi-demo/replay.json).
+
 ### Native export metadata auditing (MEASURED)
 
 PE export directory (`NREA-NATIVE-006`, Low) and ELF `.dynsym` defined exports (`NREA-NATIVE-007`,

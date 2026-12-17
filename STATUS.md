@@ -296,6 +296,10 @@ HackerSquad submission.
 - dotnet-demo: findings 7→0, oracle 7/7→2/7, LLM 7/7→6/7 (1 reasoning-budget exhaustion), self-test 5/5 both (75→87 ms, noise).
 - unity-demo (real Unity player): findings 1→0, 165 files verified, tamper detected, self-test 5/5 both (~2700→2709 ms).
 
+## Development checkpoint — Rust shared libraries
+
+[Linux replay](docs/native-auditing.md#rust-shared-library-replay) separates stripping from export selection. Test downstream consumers before removing any existing symbols. No cross-platform ABI or reconstruction result.
+
 ## Honest gaps / not measured
 - Human software-understanding sessions: NOT MEASURED (task pack + protocol ready).
 - Peak memory: MEASURED via `nrea benchmark` sysinfo 5 ms sampling when a command is provided;

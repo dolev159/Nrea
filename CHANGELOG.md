@@ -62,6 +62,9 @@ SemVer once 1.0 ships.
   written); R35-2 fixed with asset manifest/signature/stream-header duplicate/invalid-UTF-8 tests,
   BOM map severity/evidence and BOM+malformed integration assertions; docs/index round 35.
 
+### Added — Rust shared-library replay (unreleased)
+- Test real versioned Linux libraries against the native scanner. Show what stripping alone leaves public, then verify a narrower ABI with a Python caller.
+
 ### Added — protection cycle 36 (development branch)
 - Manifest verification rejects duplicate file paths in `manifest.files` fail-closed
   (`manifest_invalid` issue) instead of last-wins map insertion; integration test covers duplicate
