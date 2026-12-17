@@ -61,7 +61,7 @@ Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.
 | G7 | Professional CLI, integrations, reports, installation | PASS | `nrea harden` CLI + reports; Unity/.NET/JS/native integrations; installers; dashboards |
 | G8 | Honest competitor comparison and support matrix | PASS | `docs/competitor-comparison.md`, `docs/competitive-analysis.md`, `docs/support-matrix.md`, `docs/protection-audit.md`, `docs/protection-research.md` |
 | G9 | Working demonstration and Nexus usage evidence | PASS | demo scripts, harden benchmark scripts, dashboards, evidence log |
-| G10 | Submission-ready candidate before deadline | PASS | v0.8.0 verified live at tag commit `31ec4b2` (release workflow 49888689753, assets + SHA-256 verified with `scripts/verify-release.ps1`, Windows smoke `nrea 0.8.0`; cycles 11-12: Web/Android/planner hardening, regression expansion, security round 10 fixes, CLI completions, CI packaging, docs/SUBMISSION, offline evaluation, large-build benchmark); v0.7.0 also verified live at `3c465f9` (workflow 49883501720). |
+| G10 | Submission-ready candidate before deadline | PASS | v0.9.0 verified live at tag commit `ffe178a` (CI 50053869816, secret-scan 50053869847, release workflow 50057537514, assets + SHA-256 verified with `scripts/verify-release.ps1`, Windows smoke `nrea 0.9.0`; cycles 13-55 plus AgentRun PRs #2-#35 integration batch); previous v0.8.0 verified live at `31ec4b2` (workflow 49888689753), v0.7.0 at `3c465f9` (workflow 49883501720). |
 
 ## Historical release decision
 

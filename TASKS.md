@@ -28,7 +28,7 @@ DONE requires acceptance evidence linked below. See the [current release queue](
 | T19 | P0 | release | T17 | Full benchmark run + raw evidence + dashboards + LLM | 4 fixtures, raw JSON, dashboards, summary | DONE | `benchmarks/raw/`, `benchmarks/results/`, `docs/benchmark-results.md` |
 | T20 | P0 | release | T19 | Clean-environment installation test | Windows + Linux clean PATH standalone pipeline; full Linux test suite | DONE | `docs/release-candidate.md`, `docs/release-candidate-linux.md`, `scripts/linux-e2e.sh` |
 | T21 | P1 | docs | T07,T19 | README, support matrix, release gates, launch drafts, video script | Docs match behavior; drafts not published | DONE | `README.md`, `docs/`, `RELEASE-GATES.md` |
-| T22 | P1 | release | T18,T20 | Release binaries + tag + submission package | Built artifacts, tag, GitHub release, submission checklist complete | IN_PROGRESS (v0.8.0 verified live; video/submission pending) | `docs/release-verification.md`, https://github.com/dolev159/Nrea/releases/tag/v0.8.0 |
+| T22 | P1 | release | T18,T20 | Release binaries + tag + submission package | Built artifacts, tag, GitHub release, submission checklist complete | IN_PROGRESS (v0.9.0 verified live at ffe178a; video/submission pending) | `docs/release-verification.md`, https://github.com/dolev159/Nrea/releases/tag/v0.9.0 |
 | T23 | P1 | core | T22 | Security review round 10 of merged v0.7.0 snapshot | Findings with file:line evidence, R9 remediation confirmed, doc written | VERIFIED | `docs/security-review-round10.md` (no High/Medium/Critical; R10-1..R10-6 fixed in cycle 11) |
 | T24 | P1 | platforms | T22 | Web Shield SRI/crossorigin/weak-CSP/large-bundle advisories | Bounded rules + positive/negative tests + docs + e2e raw refreshed | VERIFIED | `integrations/web/scan-web.mjs`, `benchmarks/raw/web-demo/`, `docs/web-auditing.md` (18 adapter tests) |
 | T25 | P1 | core | T22 | Planner Tauri v2 + Unity IL2CPP mappings/platform detection | `Platform::Tauri`, `NREA-TAURI-*`/`NREA-IL2CPP-*` advisory mappings, schema/tests/docs | VERIFIED | `crates/nrea-plan/`, `crates/nrea-cli/tests/plan.rs`, `docs/protection-planner.md` (22 unit + 9 CLI tests) |
@@ -151,8 +151,15 @@ separately from Nexus in `docs/AI-DISCLOSURE.md`; none of it is counted as Nexus
 - Repository cleanup: deleted all merged remote development branches; only `main` remains.
 - Nexus fix in the same batch: Windows portability of the wheel backslash-path test (`d6c1163`).
 - Local verification on final tree: `cargo fmt --check` clean, `cargo clippy --workspace
-  --all-targets -- -D warnings` clean, `cargo test --workspace` pass, `verify-all.ps1` 48 steps
-  (47 pass, 1 opt-in e2e skip), schema validation `checked=174 failed=0`, docs links
-  `files=131 local_links=550 anchors=59 broken=0`, secret scan clean.
+  --all-targets -- -D warnings` clean, `cargo test --workspace` pass, `verify-all.ps1` 49 steps
+  (48 pass, 1 opt-in e2e skip), schema validation `checked=174 failed=0`, docs links
+  `files=132 local_links=563 anchors=65 broken=0`, secret scan clean.
 - Release prep: version `0.9.0`, CHANGELOG release section, installer/verifier defaults and
   disclosure table updated at commit `3da35e1`.
+
+## Release v0.9.0 (2026-12-17)
+
+- Tag `v0.9.0` at `ffe178a`; CI `50053869816`, secret-scan `50053869847`, release workflow
+  `50057537514` green; live release assets + SHA-256 verified with `scripts/verify-release.ps1`
+  (Windows smoke `nrea 0.9.0`); evidence refreshed 13:01 UTC (155 sessions, 44,789,753 input /
+  10,311,064 output tokens); security review round 53 recorded.

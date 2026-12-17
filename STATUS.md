@@ -1,6 +1,19 @@
-# NREA status — 2026-12-16 (UTC)
+# NREA status — 2026-12-17 (UTC)
 
 Later development snapshot: [engineering status and platform limits](ENGINEERING-STATUS.md). The release history below is not a pass for a new candidate.
+
+## v0.9.0 released & verified (AgentRun integration batch)
+- **v0.9.0 published & verified live**: tag commit `ffe178a`, CI run `50053869816` and secret-scan
+  `50053869847` green; release workflow `50057537514` succeeded; Windows/Linux/macOS binaries +
+  SHA-256 verified with `scripts/verify-release.ps1` (Windows smoke `nrea 0.9.0`); hashes in
+  `docs/release-verification.md`; https://github.com/dolev159/Nrea/releases/tag/v0.9.0 .
+- Integrated AgentRun PRs #2-#35 (separate OpenAI Codex / GPT-6.3 Astra work disclosed in
+  `docs/AI-DISCLOSURE.md`), resolved conflicts, applied macOS CI concurrency/offline-eval/signed-install
+  CI steps, deleted merged remote branches (only `main` remains).
+- Local verification: `verify-all.ps1` 49 steps (48 pass, 1 opt-in e2e skip); schema validation
+  `checked=174 failed=0`; docs links `files=132 local_links=563 anchors=65 broken=0`; secret scan
+  clean; security review round 53 (no High/Medium/Critical); evidence refreshed 13:01 UTC (155
+  sessions, 44,789,753 input / 10,311,064 output tokens).
 
 ## v0.8.0 released & verified (cycles 11-12)
 - **v0.8.0 published & verified live**: tag commit `31ec4b2` (cycles 11-12 merge `918e40e`), CI

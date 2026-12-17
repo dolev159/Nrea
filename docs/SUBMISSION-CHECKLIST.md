@@ -43,9 +43,9 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
       (`nexus-fireworks/auto`), track Indie — `docs/AI-DISCLOSURE.md`.
 - [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (Claude Code scaffolding and separate AgentRun / OpenAI Codex work; neither counts as Nexus proof).
 - [x] **Meaningful Nexus usage evidence** (current count read fresh from `docs/evidence/SESSIONS.md`,
-      generated 2026-12-17 10:05 UTC):
+      generated 2026-12-17 13:01 UTC):
       - `docs/evidence/SESSIONS.md`: **155 sessions**, all **155** ran only on `nexus-fireworks/*`;
-        **43,226,127** input tokens and **10,149,083** output tokens (155 session rows; mirrored in
+        **44,789,753** input tokens and **10,311,064** output tokens (155 session rows; mirrored in
         `docs/evidence/sessions.json` and summarized in `docs/SUBMISSION.md`). Private full session
         records are available to judges on request.
       - `docs/evidence/COMMITS.md`: commits carrying the `Coding-Agent: OpenCode (Fireworks Nexus,
@@ -82,6 +82,11 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
         2026-12-16T15:53:39Z, annotated tag `9d77a1073ed098d30b212ba9949e3c975bc4c22d` → commit
         `0ea158ec71e8a2897fc2f492134d84897babd5b8`. Assets: the same three binaries + `.sha256`
         files. Release workflow run 49838076975: success.
+      - **v0.9.0** - https://github.com/dolev159/Nrea/releases/tag/v0.9.0, tag commit `ffe178a`
+        (cycles 13-55 plus AgentRun PRs #2-#35 integration batch), published 2026-12-17. Release
+        workflow run 50057537514 succeeded; `ci` 50053869816 and `secret-scan` 50053869847 green on
+        `ffe178a`. Assets: three binaries + `.sha256`, verified with `scripts/verify-release.ps1`
+        (Windows smoke `nrea 0.9.0`; hashes in `docs/release-verification.md`).
       - **v0.8.0** — https://github.com/dolev159/Nrea/releases/tag/v0.8.0, tag commit `31ec4b2`
         (cycles 11-12: Web/Android/planner hardening, regression expansion, security round 10
         fixes, CLI completions, Docker/pre-commit/SARIF packaging, docs/SUBMISSION, offline
@@ -144,6 +149,8 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
         49882148104 success.
       - `3c465f9` (v0.7.0 release) — `ci` 49883124285, `secret-scan` 49883124111 and release
         workflow 49883501720 success.
+      - `ffe178a` (v0.9.0 release) - `ci` 50053869816, `secret-scan` 50053869847 and release
+        workflow 50057537514 success.
       - `31ec4b2` (v0.8.0 release) — `ci` 49888217361, `secret-scan` 49888217179 and release
         workflow 49888689753 success.
 - [x] **Secret scan on the working tree**: `python tools/secret_scan.py --all` (run before
@@ -159,7 +166,7 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
       voiceover is prohibited. Script: `docs/demo-video-script.md`; requirements and recording
       checklist in `docs/SUBMISSION.md` §8 (updated to reflect measured Nexus Auto LLM runs, honest
-      limits, v0.8.0 release and server-side authority).
+      limits, v0.9.0 release and server-side authority).
 - [ ] **Final project overview / submission write-up** — draft complete in `docs/SUBMISSION.md`
       (grounded in repository evidence); NOT DONE in HackerSquad. Earlier launch material remains in
       `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval required
@@ -170,13 +177,17 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
       work separately from Nexus. Verified Nexus usage is required; spending does not earn points.
 - [ ] **Two private screenshots per builder** — NOT DONE. Capture both views showing models,
       usage and estimated savings; hide email, API keys and billing details. Add the short note
-      from `docs/nexus-dashboard-note.md` (use the current 2026-12-17 10:05 UTC counts from
-      `docs/evidence/SESSIONS.md`: 155 sessions, 43,226,127 input / 10,149,083 output tokens; older
+      from `docs/nexus-dashboard-note.md` (use the current 2026-12-17 13:01 UTC counts from
+      `docs/evidence/SESSIONS.md`: 155 sessions, 44,789,753 input / 10,311,064 output tokens; older
       16:03 UTC notes show an earlier 49-session snapshot). Submitted privately with the entry, not
       committed; reminder in `docs/SUBMISSION.md` §7.
 - [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
-      final submission commit (the checked-in evidence was generated 2026-12-17 10:05 UTC with 155
+      final submission commit (the checked-in evidence was generated 2026-12-17 13:01 UTC with 155
       sessions and committed on `feat/protection-cycle55`/main).
+'- [x] **v0.9.0 tag / release verification** - DONE: version bumped to `0.9.0` (`ffe178a`), CI
+      green, tag pushed, release workflow 50057537514 green, live assets + SHA-256 verified by
+      `scripts/verify-release.ps1` (Windows smoke `nrea 0.9.0`); documented in
+      `docs/release-candidate.md` and `docs/release-verification.md`.
 - [x] **v0.8.0 tag / release verification** — DONE: version bumped to `0.8.0` (`31ec4b2`), CI
       green, tag pushed, release workflow 49888689753 green, live assets + SHA-256 verified by
       `scripts/verify-release.ps1` (Windows smoke `nrea 0.8.0`); v0.7.0 also verified live at
@@ -194,7 +205,7 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 - All claims above are either verified live (GitHub API/release/tag/CI queries on 2026-12-16 UTC)
   or point to committed evidence in this repository. The consolidated submission write-up is
   `docs/SUBMISSION.md`; current session counts come from `docs/evidence/SESSIONS.md` (generated
-  2026-12-17 10:05 UTC: 155 sessions, 43,226,127 input / 10,149,083 output tokens).
+  2026-12-17 13:01 UTC: 155 sessions, 44,789,753 input / 10,311,064 output tokens).
 - Honest gaps are listed in `docs/benchmark-results.md` and `docs/release-candidate.md`: human
   software-understanding benchmark NOT MEASURED; macOS arm64 CI tests/smoke and x86_64 cross-build architecture measured, but published macOS x86_64 binary runtime not verified on Intel;
   external tools other than gitleaks not installed (UNKNOWN/SKIPPED); Unreal/Electron adapters

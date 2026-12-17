@@ -1,11 +1,77 @@
 # Commits made with the coding agent
 
-212 of 217 commits carry a `Coding-Agent:` trailer.
+314 of 321 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `ffe178a` | 2026-12-17 | chore(release): finalize v0.9.0 integration, README and CI guards | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `aa6dbd4` | 2026-12-17 | docs: correct submission cutoff and distinguish published assets from checkout defaults (#35) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d51d287` | 2026-12-17 | feat: install signed local Linux releases with persistent rollback protection (#34) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `febcd26` | 2026-12-17 | feat: fail offline regression gates on mismatches or incomplete evidence (#33) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7f8db6b` | 2026-12-17 | test: catch source paths returning at ELF link time (#32) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `669ef00` | 2026-12-17 | docs: correct the Jerusalem submission cutoff and separate published releases from checkout defaults | Codex (AgentRun, GPT-6.3 Astra) |
+| `c88f641` | 2026-12-17 | feat: verify exact Python zipapp inventories and replay CPython packaging (#28) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b683e20` | 2026-12-17 | feat: install authenticated Linux binaries with a persistent rollback floor | Codex (AgentRun, GPT-6.3 Astra) |
+| `86fb1cf` | 2026-12-17 | feat: gate offline expectations and replay the client exposure comparison | Codex (AgentRun, GPT-6.3 Astra) |
+| `bd62ff6` | 2026-12-17 | feat: authenticate complete release binary sets with signed metadata (#31) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b4e9748` | 2026-12-17 | docs: reconcile platform decisions with merged toolchain evidence (#30) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e834b30` | 2026-12-17 | merge: sync main into agentrun/path-remap-regression | Codex (AgentRun, GPT-6.3 Astra) |
+| `b503bc5` | 2026-12-17 | test: replay source and link directory exposure on fresh ELF builds | Codex (AgentRun, GPT-6.3 Astra) |
+| `1f0fe28` | 2026-12-17 | ci: avoid duplicate macOS smoke jobs on AgentRun pushes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c6fb3a9` | 2026-12-17 | docs: propose one macOS smoke job per AgentRun PR revision (#29) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `63ac6dd` | 2026-12-17 | fix: preserve the executable mode of the release verifier | Codex (AgentRun, GPT-6.3 Astra) |
+| `5c6d61e` | 2026-12-17 | feat: authenticate release binaries and enforce a trusted version floor before smoke | Codex (AgentRun, GPT-6.3 Astra) |
+| `83441a1` | 2026-12-17 | docs: reconcile platform decisions with merged toolchain evidence | Codex (AgentRun, GPT-6.3 Astra) |
+| `e640aac` | 2026-12-17 | docs: propose deduplicated macOS smoke jobs for AgentRun pull requests | Codex (AgentRun, GPT-6.3 Astra) |
+| `c6a145a` | 2026-12-17 | feat: verify exact Python zipapp inventories and replay CPython packaging | Codex (AgentRun, GPT-6.3 Astra) |
+| `3da35e1` | 2026-12-17 | chore: release v0.9.0 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2d73109` | 2026-12-17 | docs: restore Linux fixture modes and add path-leakage and client-isolation evidence (#2) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `27e19d8` | 2026-12-17 | fix: stabilize fixture bytes and restore Unix script and hook modes (#3) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ff67dce` | 2026-12-17 | feat: stamp and verify local script and stylesheet integrity after bundling (#26) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e7a61c3` | 2026-12-17 | merge: sync main into agentrun/web-sri-build | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1e82274` | 2026-12-17 | feat: verify each JAR payload entry against a pinned release certificate (#25) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ffe4416` | 2026-12-17 | docs: correct the earlier Buildathon cutoff and private proof checklist (#24) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ebec6bb` | 2026-12-17 | feat: verify Linux linker indicators on real x86-64 and Arm64 builds (#22) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2a0139c` | 2026-12-17 | merge: sync main into agentrun/hermes-release | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9aae6bf` | 2026-12-17 | feat: check Windows DLL contracts against real x86, x64 and ARM64 builds (#27) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d6c1163` | 2026-12-17 | fix: make wheel backslash-path test portable on Windows | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5a56ee5` | 2026-12-17 | feat: verify Electron ASAR content and block integrity against a build pin (#18) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `295d65f` | 2026-12-17 | merge: sync main into agentrun/jar-signer-policy | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f92e1fc` | 2026-12-17 | fix: use one ASAR resolver in the Electron fixture, wrapper and adapter (#23) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3160af1` | 2026-12-17 | fix: encode SARIF artifact URIs and remove duplicate evidence from messages (#21) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3ed774f` | 2026-12-17 | feat: verify npm tarball contents against an exact release policy before promotion (#20) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7f992aa` | 2026-12-17 | merge: bring main into agentrun/release-evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `fe145f7` | 2026-12-17 | merge: bring main into agentrun/stable-fixture-bytes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `afa1def` | 2026-12-17 | merge: bring main into agentrun/windows-export-contract | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f2a7c05` | 2026-12-17 | merge: bring main into agentrun/web-sri-build | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `960f068` | 2026-12-17 | merge: bring main into agentrun/jar-signer-policy | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `17009ff` | 2026-12-17 | merge: bring main into agentrun/submission-cutoff | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1743178` | 2026-12-17 | merge: bring main into agentrun/elf-link-policy | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `baeb707` | 2026-12-17 | merge: bring main into agentrun/hermes-release | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a117ab5` | 2026-12-17 | merge: bring main into agentrun/asar-integrity | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `cbe996a` | 2026-12-17 | feat: gate Go build metadata and measure path exposure across compiler targets (#17) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f5f505a` | 2026-12-17 | feat: audit AAB base manifests and compare AAPT2 protobuf with APK binary XML (#16) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a1e679f` | 2026-12-17 | feat: verify signed NREA staging directories from Go (#15) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c8f8aac` | 2026-12-17 | feat: detect extensionless Mach-O app executables and exercise Clang staging (#14) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8443d41` | 2026-12-17 | feat: flag WebAssembly diagnostic metadata in built-in scans (#13) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `84937fb` | 2026-12-17 | feat: distinguish partial and inconclusive AI Shield reconstructions (#12) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6a302d5` | 2026-12-17 | test: verify real Rust shared-library exports and Linux ABI compatibility (#11) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c6dde55` | 2026-12-17 | feat: verify Python wheel RECORD integrity and archive pins (#10) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `64b170f` | 2026-12-17 | feat: measure inline source map disclosure with esbuild replay (#9) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5ed0953` | 2026-12-17 | test: add SDK interoperability Unicode manifest inventory checks (#8) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `31c1038` | 2026-12-17 | fix: enforce manifest digest and path invariants in verify and attest (#7) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `db09814` | 2026-12-17 | docs: disclose AgentRun assistance separately from Nexus proof (#6) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `aaf2e9f` | 2026-12-17 | fix: bind offline AI Shield verdicts to complete release inventory (#5) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `042ad54` | 2026-12-17 | fix: verify complete release metadata before Linux smoke checks (#4) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `cd2e526` | 2026-12-17 | feat: gate Windows DLL exports and replay linked consumers across architectures | Codex (AgentRun, GPT-6.3 Astra) |
+| `705470e` | 2026-12-17 | docs: sync submission branch with refreshed main evidence without editing its counts | Codex (AgentRun, GPT-6.3 Astra) |
+| `322e481` | 2026-12-17 | merge: refresh cycle 55 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `bf3758a` | 2026-12-17 | docs: refresh cycle 55 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d8a8d34` | 2026-12-17 | merge: protection R&D cycle 55 (strict protect/harden schemas, provenance matcher, security round 52 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e3b707b` | 2026-12-17 | fix: protection cycle 55 (strict protect/harden schemas, provenance matcher, security round 52 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `fae8249` | 2026-12-17 | feat: stamp and verify local web integrity pins with a Vite replay | Codex (AgentRun, GPT-6.3 Astra) |
+| `9a050c5` | 2026-12-17 | feat: verify pinned signer coverage for every JAR payload entry | Codex (AgentRun, GPT-6.3 Astra) |
+| `5b58223` | 2026-12-17 | docs: correct the buildathon cutoff and per-builder submission steps | Codex (AgentRun, GPT-6.3 Astra) |
 | `5ce9b17` | 2026-12-17 | merge: refresh cycle 54 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `a3f7889` | 2026-12-17 | docs: refresh cycle 54 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `3586b8e` | 2026-12-17 | merge: protection R&D cycle 54 (provenance verify schema, provenance hardening, security round 51 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
@@ -14,18 +80,32 @@
 | `526a96b` | 2026-12-17 | docs: refresh cycle 53 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `1ed8ec9` | 2026-12-17 | merge: protection R&D cycle 53 (provenance schema validation, protect path hardening, security round 50 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e1651ef` | 2026-12-17 | feat: protection cycle 53 (provenance schema validation, protect path hardening, security round 50 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3b8a631` | 2026-12-17 | fix: resolve the same trusted ASAR package in fixture, wrapper and adapter | Codex (AgentRun, GPT-6.3 Astra) |
+| `d9b8667` | 2026-12-17 | test: include npm package policy checks in both verification harnesses | Codex (AgentRun, GPT-6.3 Astra) |
+| `ea7a7af` | 2026-12-17 | test: cover Hermes release controls in both verification harnesses | Codex (AgentRun, GPT-6.3 Astra) |
+| `4e6bb93` | 2026-12-17 | test: run packed ASAR integrity checks in both verification harnesses | Codex (AgentRun, GPT-6.3 Astra) |
+| `c6008a6` | 2026-12-17 | fix: use fixed-size ELF records for stable Clippy | Codex (AgentRun, GPT-6.3 Astra) |
+| `90374c4` | 2026-12-17 | feat: check Linux linker policy and cross-check native and Arm builds | Codex (AgentRun, GPT-6.3 Astra) |
+| `f55a36a` | 2026-12-17 | fix: encode SARIF artifact paths and emit each evidence field once | Codex (AgentRun, GPT-6.3 Astra) |
+| `9ccfb96` | 2026-12-17 | feat: gate npm tarballs on reviewed contents and optional SRI pins | Codex (AgentRun, GPT-6.3 Astra) |
+| `05707eb` | 2026-12-17 | feat: gate Hermes release canaries across bundles and sidecars | Codex (AgentRun, GPT-6.3 Astra) |
 | `a34f66d` | 2026-12-17 | merge: refresh cycle 52 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `481f256` | 2026-12-17 | docs: refresh cycle 52 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0bbaeca` | 2026-12-17 | feat: check packed ASAR files and blocks against an optional header pin | Codex (AgentRun, GPT-6.3 Astra) |
 | `2a000d1` | 2026-12-17 | merge: protection R&D cycle 52 (protect report schema, independent path checks, security round 49 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `66f3b57` | 2026-12-17 | feat: protection cycle 52 (protect report schema, independent path checks, security round 49 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7aec0d8` | 2026-12-17 | merge: refresh cycle 51 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d39fbd9` | 2026-12-17 | docs: refresh cycle 51 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `bed839d` | 2026-12-17 | merge: protection R&D cycle 51 (harden schema path self-check, wording regression tests, round 48 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d199bea` | 2026-12-17 | test: protection cycle 51 (harden schema path self-check, wording regression tests, round 48 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6f5eac8` | 2026-12-17 | docs: preserve concurrent harden schema and release evidence updates | Codex (AgentRun, GPT-6.3 Astra) |
+| `837adc5` | 2026-12-17 | feat: gate Go release metadata and compare cross-platform build paths | Codex (AgentRun, GPT-6.3 Astra) |
 | `41dce6a` | 2026-12-17 | merge: refresh cycle 50 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `1b9fe06` | 2026-12-17 | docs: refresh cycle 50 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `4c19e31` | 2026-12-17 | merge: protection R&D cycle 50 (harden report schema, dry-run wording, security round 47 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `87593e8` | 2026-12-17 | feat: protection cycle 50 (harden report schema, dry-run wording, security round 47 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f6dc72d` | 2026-12-17 | feat: audit Android bundle base manifests and replay AAPT2 output | Codex (AgentRun, GPT-6.3 Astra) |
+| `7a34650` | 2026-12-17 | feat: verify signed staging directories with pinned Ed25519 keys in Go | Codex (AgentRun, GPT-6.3 Astra) |
 | `ab93136` | 2026-12-17 | merge: refresh cycle 49 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `fe9be97` | 2026-12-17 | docs: refresh cycle 49 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b6ecbcc` | 2026-12-17 | merge: protection R&D cycle 49 (accurate protect dry-run wording, security round 46 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
@@ -46,26 +126,36 @@
 | `7ac14c5` | 2026-12-17 | docs: refresh cycle 45 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b8d89d9` | 2026-12-17 | merge: protection R&D cycle 45 (external_sbom report summary, schema path hardening, round 42 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6db4550` | 2026-12-17 | feat: protection cycle 45 (external_sbom report summary, schema path hardening, round 42 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ae4caef` | 2026-12-17 | feat: discover dotless Mach-O app executables and test real Clang staging | Codex (AgentRun, GPT-6.3 Astra) |
 | `aff8c7b` | 2026-12-17 | merge: refresh cycle 44 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f9bd208` | 2026-12-17 | docs: refresh cycle 44 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `36b5625` | 2026-12-17 | merge: protection R&D cycle 44 (asset canonical paths, Syft specVersion hardening, round 41 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9784efa` | 2026-12-17 | feat: protection cycle 44 (asset canonical paths, Syft specVersion hardening, round 41 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `439f9f4` | 2026-12-17 | feat: report bounded WebAssembly debug and source map metadata in built-in scans | Codex (AgentRun, GPT-6.3 Astra) |
+| `e72e4fe` | 2026-12-17 | feat: separate partial AI reconstructions from inconclusive attempts and validate scores | Codex (AgentRun, GPT-6.3 Astra) |
 | `6ef4f56` | 2026-12-17 | merge: refresh cycle 43 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `5ab5f02` | 2026-12-17 | docs: refresh cycle 43 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `a4ce7db` | 2026-12-17 | merge: protection R&D cycle 43 (strict Syft CycloneDX validation, security round 40 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `fd6de7d` | 2026-12-17 | feat: protection cycle 43 (strict Syft CycloneDX validation, security round 40 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3a2b414` | 2026-12-17 | chore: sync native replay with current platform verification docs | Codex (AgentRun, GPT-6.3 Astra) |
 | `f197da8` | 2026-12-17 | merge: refresh cycle 42 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `0fb32ee` | 2026-12-17 | docs: refresh cycle 42 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `23545e6` | 2026-12-17 | docs: separate native checkpoint from pending offline coverage notes | Codex (AgentRun, GPT-6.3 Astra) |
 | `e230f50` | 2026-12-17 | merge: record macOS full tests, x86_64 cross-build and security round 39 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `1ed3233` | 2026-12-17 | docs: record macOS full tests, x86_64 cross-build and security round 39 fixes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8cffadf` | 2026-12-17 | test: exercise real Linux Rust shared-library exports and C ABI compatibility | Codex (AgentRun, GPT-6.3 Astra) |
+| `cbb2978` | 2026-12-17 | docs: separate portable SDK coverage from evolving Java test counts | Codex (AgentRun, GPT-6.3 Astra) |
 | `149b41c` | 2026-12-17 | merge: macOS x86_64 release cross-build, full macOS tests, SDK C1 path parity | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `29d2098` | 2026-12-17 | fix: macOS x86_64 release cross-build, full macOS tests, SDK C1 path parity | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `03e0150` | 2026-12-17 | merge: run full cargo test suite on macOS with canonical TMPDIR | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `22f8205` | 2026-12-17 | ci: run full cargo test suite on macOS with canonical TMPDIR | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a825941` | 2026-12-17 | feat: verify Python wheel RECORD integrity and optional independent archive pins | Codex (AgentRun, GPT-6.3 Astra) |
+| `0caad47` | 2026-12-17 | merge: reuse canonical path checks from main and isolate digest validation | Codex (AgentRun, GPT-6.3 Astra) |
 | `66c1137` | 2026-12-17 | merge: refresh cycle 41 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `491e1d6` | 2026-12-17 | docs: refresh cycle 41 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `816484b` | 2026-12-17 | merge: record macOS arm64 CI runtime smoke evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6a6c2a9` | 2026-12-17 | docs: record macOS arm64 CI runtime smoke evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `cb2128f` | 2026-12-17 | feat: measure inline source disclosure in Web Shield and replay real esbuild output | Codex (AgentRun, GPT-6.3 Astra) |
 | `3307e4c` | 2026-12-17 | merge: add macOS release smoke job | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `18fba21` | 2026-12-17 | ci: add macOS release smoke job | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `96d3c5c` | 2026-12-17 | docs: refresh evidence after cycle 40 CI portability fix | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
@@ -74,9 +164,13 @@
 | `73ba08f` | 2026-12-17 | merge: protection R&D cycle 40 (canonical manifest paths, test precision, security round 38 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `5c9d6c1` | 2026-12-17 | docs: refresh cycle 40 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ba993af` | 2026-12-17 | feat: protection cycle 40 (canonical manifest paths, test precision, security round 38 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3df7d8a` | 2026-12-17 | test: exercise independent Ed25519 inventory controls across verifier SDKs | Codex (AgentRun, GPT-6.3 Astra) |
+| `c254f0a` | 2026-12-17 | merge: retain main’s checked totals and normalized duplicate checks alongside strict record validation | Codex (AgentRun, GPT-6.3 Astra) |
 | `53fbf18` | 2026-12-17 | merge: protection R&D cycle 39 (checked totals, SDK parity, security round 37 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `16d9598` | 2026-12-17 | docs: refresh cycle 39 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `c31373f` | 2026-12-17 | feat: protection cycle 39 (checked totals, SDK parity, security round 37 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7303b68` | 2026-12-17 | test: pin exact manifest byte limit and isolate regression notes | Codex (AgentRun, GPT-6.3 Astra) |
+| `dee9bb1` | 2026-12-17 | fix: enforce canonical paths, digest syntax and checked manifest totals | Codex (AgentRun, GPT-6.3 Astra) |
 | `74a53e7` | 2026-12-17 | merge: protection R&D cycle 38 (shared manifest validator, security round 36 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8cfaad5` | 2026-12-17 | docs: refresh cycle 38 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b7202ea` | 2026-12-17 | feat: protection cycle 38 (shared manifest validator, security round 36 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
@@ -89,6 +183,14 @@
 | `90eb79e` | 2026-12-17 | merge: protection R&D cycle 35 (source-map fail-closed, asset link checks, security round 33 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6b666d1` | 2026-12-17 | docs: refresh cycle 35 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `818cdd9` | 2026-12-17 | feat: protection cycle 35 (source-map fail-closed, asset link checks, security round 33 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `79581dd` | 2026-12-17 | docs(buildathon): separate AgentRun contributions from Nexus account proof | Codex (AgentRun, GPT-6.3 Astra) |
+| `8271156` | 2026-12-17 | fix(ai): bind offline verdicts to a complete release inventory | Codex (AgentRun, GPT-6.3 Astra) |
+| `bd2f8d4` | 2026-12-17 | fix(release): verify the full asset set before Linux smoke execution | Codex (AgentRun, GPT-6.3 Astra) |
+| `51bee2b` | 2026-12-17 | fix: stabilize benchmark checkout bytes and restore executable hooks and scripts | Codex (AgentRun, GPT-6.3 Astra) |
+| `fb4bbc0` | 2026-12-17 | docs: distinguish release features, reproducible experiments and AI attribution | Codex (AgentRun, GPT-6.3 Astra) |
+| `93e9957` | 2026-12-17 | test(build): record Python and native path remapping with runtime checks | Codex (AgentRun, GPT-6.3 Astra) |
+| `4838287` | 2026-12-17 | test(ai): compare first-party client rule markers with scope controls | Codex (AgentRun, GPT-6.3 Astra) |
+| `b7618a2` | 2026-12-17 | fix(fixtures): preserve executable bits on Linux native self-tests | Codex (AgentRun, GPT-6.3 Astra) |
 | `13a1c62` | 2026-12-17 | merge: protection R&D cycle 34 (remaining JSON hardening, ancestor link checks, security round 32 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `91cf14f` | 2026-12-17 | docs: refresh cycle 34 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `1ca535b` | 2026-12-17 | feat: protection cycle 34 (remaining JSON hardening, ancestor link checks, security round 32 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

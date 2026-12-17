@@ -7,16 +7,16 @@ video, private Nexus screenshots, final HackerSquad form submission) are tracked
 
 - **Project:** NREA — Protect. Verify. Prove.
 - **Repository (public, MIT):** https://github.com/dolev159/Nrea
-- **Latest verified release:** **v0.8.0** — https://github.com/dolev159/Nrea/releases/tag/v0.8.0
-  (tag commit `31ec4b2`; `ci` run 49888217361 and `secret-scan` run 49888217179 green; release
-  workflow run 49888689753 succeeded; Windows/Linux/macOS binaries + `.sha256` verified with
-  `scripts/verify-release.ps1`, Windows smoke `nrea 0.8.0`; hashes in
+- **Latest verified release:** **v0.9.0** — https://github.com/dolev159/Nrea/releases/tag/v0.9.0
+  (tag commit `ffe178a`; `ci` run 50053869816 and `secret-scan` run 50053869847 green; release
+  workflow run 50057537514 succeeded; Windows/Linux/macOS binaries + `.sha256` verified with
+  `scripts/verify-release.ps1`, Windows smoke `nrea 0.9.0`; hashes in
   [`docs/release-verification.md`](release-verification.md)).
 - **Track:** Indie
 - **Coding agent / model option:** OpenCode 1.19.6 + Fireworks Nexus Auto
   (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
 - **Build window:** Dec 14–20, 2026. **Submission deadline:** Mon Dec 21, 2026, 04:59 UTC.
-- **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 10:05 UTC by
+- **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 13:01 UTC by
   `python tools/evidence.py`.
 
 ---
@@ -139,7 +139,7 @@ Development used OpenCode with Fireworks Nexus Auto and separately disclosed non
 - **QA/release:** `scripts/verify-all.ps1` / `.sh` (41 steps, 40 passed, 0 failed, 1 opt-in e2e
   skip at cycle 12), `scripts/verify-release.ps1` / `.sh`, SHA-pinned GitHub Actions, green-CI
   release preflight, secret-scan hooks (`tools/secret_scan.py`) and eight published releases
-  (v0.1.0 through v0.8.0).
+  (v0.1.0 through v0.9.0).
 
 ### Measured results (MEASURED — first-party synthetic fixtures)
 
@@ -230,11 +230,11 @@ included. Do not attribute this work to OpenCode or include it in Nexus usage to
 
 ### Current measured session, token and commit evidence
 
-From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 10:05 UTC by
+From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 13:01 UTC by
 `python tools/evidence.py`, reading OpenCode's own session store read-only):
 
 - **Sessions:** **155**, of which **155** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- **Tokens:** **43,226,127** input tokens and **10,149,083** output tokens.
+- **Tokens:** **44,789,753** input tokens and **10,311,064** output tokens.
 - **Per-session table:** 155 session rows with start time, session ID, task title, model(s),
   replies, token counts and files changed; machine-readable copy in
   [`docs/evidence/sessions.json`](evidence/sessions.json). Full session records stay private and
@@ -256,7 +256,7 @@ From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 1
 
 > Note: some older notes (for example `docs/nexus-dashboard-note.md`) contain an earlier
 > 2026-12-16 16:03 UTC snapshot (49 sessions / 8,367,967 input / 2,720,003 output). The current
-> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 10:05 UTC.
+> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 13:01 UTC.
 
 ---
 
@@ -327,7 +327,7 @@ python scripts/validate-schemas.py
 python tools/secret_scan.py --all
 
 # Published release asset verification
-powershell -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -Version v0.8.0
+powershell -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -Version v0.9.0
 ```
 
 Optional paid LLM harness (costs money; requires explicit `--confirm-spend` and owner approval —
@@ -367,7 +367,7 @@ software or other models.
 - **macOS runtime partially verified:** macOS arm64 source builds pass the full
   `cargo test --workspace` suite and CLI smoke in CI (`docs/macos-verification.md`), and the release
   workflow cross-builds the x86_64 artifact with a `lipo -archs` architecture assertion. The
-  published v0.8.0 macOS x86_64 binary has not been executed on an Intel Mac and its historical
+  published v0.9.0 macOS x86_64 binary has not been executed on an Intel Mac and its historical
   Mach-O architecture was not re-inspected offline; arm64 prebuilt assets are not published.
   Windows and Linux (WSL2 Ubuntu 24.04) remain the fully verified platforms.
 - **Human software-understanding benchmark: NOT MEASURED.** Harness, protocol, 11 tests and task
@@ -411,7 +411,7 @@ and [`docs/benchmark-results.md`](benchmark-results.md) for the full, test-linke
 | Model option | **Nexus Auto** (`nexus-fireworks/auto`, open and closed weights), routed by Nexus CLI 0.12.8 |
 | AI assistance disclosure | [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md) (includes Claude Code setup and separate AgentRun / OpenAI Codex contributions) |
 | Repository | https://github.com/dolev159/Nrea (public, MIT, default branch `main`) |
-| Release | https://github.com/dolev159/Nrea/releases/tag/v0.8.0 (verified live; three binaries + `.sha256`) |
+| Release | https://github.com/dolev159/Nrea/releases/tag/v0.9.0 (verified live; three binaries + `.sha256`) |
 | Builder/contributor info | Complete in the HackerSquad form with every contributor; repository owner account `dolev159` (owner action, NOT DONE) |
 | Submission platform | HackerSquad (NOT SUBMITTED yet) |
 
@@ -430,8 +430,8 @@ public repository**:
   account identifiers. Check the image at full resolution before submitting.
 - Add the short note connecting Nexus activity to this project (draft/checklist in
   [`docs/nexus-dashboard-note.md`](nexus-dashboard-note.md); use the current session counts from
-  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 155 sessions, 43,226,127 input / 10,149,083
-  output tokens, generated 2026-12-17 10:05 UTC).
+  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 155 sessions, 44,789,753 input / 10,311,064
+  output tokens, generated 2026-12-17 13:01 UTC).
 - Attach privately with the HackerSquad submission; never commit the screenshot or account details.
 - Supporting public evidence that contains no secrets: `docs/evidence/SESSIONS.md`,
   `docs/evidence/sessions.json`, `docs/evidence/COMMITS.md`, `docs/NEXUS-LOG.md`,
@@ -443,7 +443,7 @@ public repository**:
 
 Status: **NOT DONE** — must be recorded by a human speaker and uploaded with the HackerSquad
 submission. Script: [`docs/demo-video-script.md`](demo-video-script.md) (target 4–5 minutes,
-updated for v0.8.0, measured Nexus Auto runs, honest limits and server-side authority).
+updated for v0.9.0, measured Nexus Auto runs, honest limits and server-side authority).
 
 Official requirements:
 
@@ -469,7 +469,7 @@ Recording checklist (from `docs/demo-video-script.md`):
 
 - [ ] Terminal font large enough; no personal paths, keys, emails or tokens on screen.
 - [ ] Use temp directories and generated throwaway keys; never show real API keys or `.env` files.
-- [ ] Show real output from the actual `nrea 0.8.0` binary; re-run scripts before recording; do not
+- [ ] Show real output from the actual `nrea 0.9.0` binary; re-run scripts before recording; do not
       edit metrics or use simulated screenshots.
 - [ ] Human speaker audible throughout; no AI voiceover.
 - [ ] Finish uploading and submit via the event dashboard before **Mon Dec 21, 2026, 04:59 UTC**.
@@ -483,11 +483,11 @@ project awards, earn no judging points and are NOT DONE; launch drafts in
 ## 9. Links and evidence index
 
 - **Public repository:** https://github.com/dolev159/Nrea
-- **Release v0.8.0:** https://github.com/dolev159/Nrea/releases/tag/v0.8.0
+- **Release v0.9.0:** https://github.com/dolev159/Nrea/releases/tag/v0.9.0
 - **Release verification record:** [`docs/release-verification.md`](release-verification.md),
   [`docs/release-candidate.md`](release-candidate.md)
 - **Submission checklist:** [`docs/SUBMISSION-CHECKLIST.md`](SUBMISSION-CHECKLIST.md)
-- **Nexus session evidence (current, generated 2026-12-17 10:05 UTC):**
+- **Nexus session evidence (current, generated 2026-12-17 13:01 UTC):**
   [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md), [`docs/evidence/sessions.json`](evidence/sessions.json)
 - **Coding-agent commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md)
 - **Nexus task log and timeline:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md),

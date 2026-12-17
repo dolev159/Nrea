@@ -687,3 +687,6 @@
 - Merged AgentRun PRs #2-#27 in order via GitHub merge commits after review; resolved README/CHANGELOG/STATUS/SUBMISSION/support-matrix conflicts keeping both sides; all non-macOS checks green, macos-smoke queued in a GitHub runner backlog (documented in merge bodies).
 - Fixed Windows portability of integrations/python/test_verify_wheel.py backslash path test; local verify-all PASS (48 steps: 47 pass, 1 skip); schema 174/0; docs links 527/58/0; secret scan clean.
 - Prepared release v0.9.0 bump (version, CHANGELOG, installer/verifier defaults, AI disclosure table, docs).
+
+## 2026-12-17 13:05 UTC - v0.9.0 release
+- Tagged v0.9.0 at ffe178a after green CI 50053869816 and secret-scan 50053869847; release workflow 50057537514 green; live assets + SHA-256 verified with scripts/verify-release.ps1 (Windows smoke nrea 0.9.0); verify-all 49 steps 48 pass 1 skip; schema 174/0; docs links 563/65/0; evidence refreshed 13:01 UTC (155 sessions, 44,789,753 in / 10,311,064 out); security review round 53; all merged AgentRun branches deleted (only main remains).

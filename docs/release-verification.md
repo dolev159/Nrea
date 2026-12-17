@@ -48,7 +48,7 @@ On success the scripts show the verified assets, sizes, hashes and smoke status.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1
-powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.8.0
+powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.9.0
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -WorkDir "$env:TEMP\nrea-release-check"
@@ -60,7 +60,7 @@ Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published
 
 ```bash
 bash scripts/verify-release.sh
-bash scripts/verify-release.sh --version v0.8.0
+bash scripts/verify-release.sh --version v0.9.0
 bash scripts/verify-release.sh --skip-smoke
 bash scripts/verify-release.sh --keep-downloads
 bash scripts/verify-release.sh --work-dir /tmp/nrea-release-check
@@ -69,7 +69,7 @@ bash scripts/verify-release.sh --work-dir /tmp/nrea-release-check
 Use a trusted checkout. Without `--skip-smoke`, a Linux x86_64 host runs the downloaded CLI **after** checking all artifacts. Use `--skip-smoke` unless you trust the release. To require exact Linux bytes, get the expected digest independently from a trusted source for the selected version and platform, then run:
 
 ```bash
-bash scripts/verify-release.sh --version v0.8.0 --linux-sha256 "${TRUSTED_LINUX_SHA256:?supply an independent digest}"
+bash scripts/verify-release.sh --version v0.9.0 --linux-sha256 "${TRUSTED_LINUX_SHA256:?supply an independent digest}"
 ```
 
 The pin must be exactly 64 hex characters and cannot accompany `latest`. It applies even with `--skip-smoke`. It does not authenticate other platforms, prevent rollback to an old pin, or change the installer. Do not take the pin from the download being checked. The default tag is fixed, not an automatic update channel.
@@ -142,28 +142,27 @@ Live downloads with the new script, macOS, Windows, signing and freshness are **
 
 ## Current verified release
 
-**MEASURED 2026-12-16 UTC** on the Windows host (Windows PowerShell 5.1 script run against the live release, and the bash script run under Linux/WSL on the same host).
+**MEASURED 2026-12-17 UTC** on the Windows host (Windows PowerShell 5.1 script run against the live release, and the bash script run under Linux/WSL on the same host).
 
-Verified release: **v0.8.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.8.0`), tag commit `31ec4b2`, not draft, exactly 6 assets, no extra assets. Release workflow run 49888689753 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish); CI run 49888217361 and secret-scan 49888217179 were green for the tagged commit.
+Verified release: **v0.9.0** (`https://github.com/dolev159/Nrea/releases/tag/v0.9.0`), tag commit `ffe178a`, not draft, exactly 6 assets, no extra assets. Release workflow run 50057537514 succeeded (preflight green-CI gate, Windows/Linux/macOS builds, publish); CI run 50053869816 and secret-scan 50053869847 were green for the tagged commit.
 
 | Asset | Bytes | SHA-256 (computed = `.sha256` file) | Smoke |
 | --- | ---: | --- | --- |
-| `nrea-windows-x86_64.exe` | 5,957,632 | `9f5ca4ef8740fe797afceb0f9bfbcd4038ffd986d379e7be3fdbe911ac64da73` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
+| `nrea-windows-x86_64.exe` | 6,215,168 | `37d2d8c34618f8f165c742f7c2c6f74e2ff691642c49a4b60832e9863751aac2` | PASS (Windows: `--version`, `doctor --json`, `scan`) |
 | `nrea-windows-x86_64.exe.sha256` | 91 | checksum file, format checked | - |
-| `nrea-linux-x86_64` | 7,553,480 | `b4d0b25f85122caac0c6b0e4458210002e7ca77894f8b3da5be870d20a8a65da` | not executed in this run (Git Bash/MINGW host); checksum only |
+| `nrea-linux-x86_64` | 7,842,224 | `44fb20b99668ba94668f5339415ec057cd9fce74e759a67ffeb7d84f199ee734` | not executed in this run (Git Bash/MINGW host); checksum only |
 | `nrea-linux-x86_64.sha256` | 84 | checksum file, format checked | - |
-| `nrea-macos-x86_64` | 6,101,440 | `0393ffe8ecb55d5f49e849e584d5a050111253dfe0bf43aa2007871bebf4e026` | not executable on this host; checksum only |
+| `nrea-macos-x86_64` | 6,820,256 | `682c242538be37b5c370532bfa0896ede3f1ddd5cb8ff85b208fa5845180a604` | not executable on this host; checksum only |
 | `nrea-macos-x86_64.sha256` | 84 | checksum file, format checked | - |
 
-Smoke details measured for v0.8.0:
+Smoke details measured for v0.9.0:
 
-- Windows binary: `--version` printed `nrea 0.8.0`; `doctor --json` reported `tool nrea 0.8.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
-- The historical Bash run checked sidecar hashes but did not enforce API asset sizes. See the development regression above.
-- Previous verified releases: v0.7.0 (run 49883501720; Windows 5,852,672 `b30e50ff...b0b0`, Linux 7,447,456 `4313ed44...93f8`, macOS 5,990,960 `f692bc03...a229`), v0.6.0 (run 49877182599; Windows 5,847,040 `1a2e1635...67a7`, Linux 7,443,680 `63e5bd07...360d`, macOS 5,990,128 `bc0af17d...e7b9a`), v0.5.0 (run 49873825180; Windows 5,805,568 `f9f31cbc...5911`, Linux 7,400,000 `77a8fc5b...ed68`, macOS 5,954,496 `ed0c946b...5c14`), v0.4.0 (run 49871298506; Windows 5,703,680 `8d25371b...0a48`, Linux 7,297,960 `2fc6e18e...2852`, macOS 5,862,736 `6bd000b7...0443`), v0.3.0 (run 49841739667).
+- Windows binary: `--version` printed `nrea 0.9.0`; `doctor --json` reported `tool nrea 0.9.0, os windows/x86_64`; scan of `fixtures/generic-release` with `--fail-on critical` exited 0 with 11 files and 7 findings and no local paths in the JSON report.
+- Previous verified releases: v0.8.0 (run 49888689753; Windows 5,957,632 `9f5ca4ef...da73`, Linux 7,553,480 `b4d0b25f...a65da`, macOS 6,101,440 `0393ffe8...e026`), v0.7.0 (run 49883501720; Windows 5,852,672 `b30e50ff...b0b0`, Linux 7,447,456 `4313ed44...93f8`, macOS 5,990,960 `f692bc03...a229`), v0.6.0 (run 49877182599), v0.5.0 (run 49873825180), v0.4.0 (run 49871298506), v0.3.0 (run 49841739667).
 
 ## Limitations
 
-- Only the Windows binary is executed on Windows; the bash script executes the Linux binary only on a Linux host (including WSL) and skips it on Git Bash/MINGW. The macOS binary is not executed by these scripts; only its checksum and transport are checked here. Separately, CI `macos-smoke` verifies macOS arm64 full tests + CLI smoke and asserts the x86_64 cross-build architecture (`docs/macos-verification.md`); the published v0.8.0 macOS x86_64 Mach-O architecture was not re-inspected offline and has not been executed on an Intel Mac.
+- Only the Windows binary is executed on Windows; the bash script executes the Linux binary only on a Linux host (including WSL) and skips it on Git Bash/MINGW. The macOS binary is not executed by these scripts; only its checksum and transport are checked here. Separately, CI `macos-smoke` verifies macOS arm64 full tests + CLI smoke and asserts the x86_64 cross-build architecture (`docs/macos-verification.md`); the published v0.9.0 macOS x86_64 Mach-O architecture was not re-inspected offline and has not been executed on an Intel Mac.
 - Smoke tests run on a minimal synthetic fixture (`fixtures/generic-release`) and check CLI startup, doctor JSON and scan JSON; they are not a full functional test suite.
 - SHA-256 checksums verify integrity and transport of the downloaded bytes; they do **not** prove publisher identity. The `.sha256` files are uploaded to the same GitHub release by the release workflow, so trust relies on GitHub release access control and the workflow run history. There is no GPG or minisign signing of assets yet.
 - `gh`-based metadata requires an authenticated or working `gh` CLI; the PowerShell script falls back to the unauthenticated GitHub REST API, which is rate-limited.

@@ -154,6 +154,7 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Security review round 50](security-review-round50.md)
 - [Security review round 51](security-review-round51.md)
 - [Security review round 52](security-review-round52.md)
+- [Security review round 53](security-review-round53.md)
 - [macOS runtime verification](macos-verification.md)
 - [Supply-chain hardening](supply-chain-hardening.md) — pinned GitHub Actions, least-privilege
   permissions, and green-CI release preflight.

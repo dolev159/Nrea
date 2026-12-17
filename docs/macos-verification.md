@@ -66,7 +66,7 @@ asset's Mach-O architecture was not re-inspected offline.
   scan/keygen/protect/signed-verify pipeline; x86_64 cross-compile with `lipo -archs == x86_64`
   assertion.
 - **Not measured:** executing the cross-built x86_64 binary on an Intel Mac; runtime of the
-  published `v0.8.0` macOS x86_64 asset; macOS GUI or code-signing/notarization; release workflow
+  published `v0.9.0` macOS x86_64 asset; macOS GUI or code-signing/notarization; release workflow
   execution on a new tag.
 - The test/smoke jobs use canonical temporary paths so the intentional symlink/reparse-point
   ancestor rejection does not reject `/var/folders/...` aliases; this is documented platform

@@ -595,3 +595,11 @@ build day. Success is measured by verified behavior and honest evidence, not tok
 ## Current submission status
 - Code, tests, fixtures, raw evidence, dashboards, docs, release binaries/tag: ready.
 - Pending: human-narrated demo video, final HackerSquad submission (human benchmark sessions NOT MEASURED).
+
+'.### 2026-12-17 - v0.9.0 released
+
+- v0.9.0 tag `ffe178a` (cycles 13-55 plus AgentRun PRs #2-#35 integration batch) published:
+  release workflow 50057537514 green; live assets + SHA-256 verified with
+  `scripts/verify-release.ps1` (Windows smoke `nrea 0.9.0`); CI 50053869816 and secret-scan
+  50053869847 green; verify-all 49 steps 48 pass 1 skip; schema 174/0; docs links 563/65/0;
+  evidence refreshed 13:01 UTC (155 sessions, 44,789,753 in / 10,311,064 out).

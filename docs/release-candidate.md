@@ -1,13 +1,18 @@
-# Release candidate — verification record (2026-12-16 UTC)
+# Release candidate — verification record (2026-12-17 UTC)
 
 ## Current status (verified live)
 
-- **Latest verified published release: v0.8.0.**
-  https://github.com/dolev159/Nrea/releases/tag/v0.8.0 — tag commit `31ec4b2` (workspace version
-  `0.8.0`, cycles 11-12); `ci` run 49888217361 and `secret-scan` 49888217179 green; release
-  workflow run 49888689753 succeeded (preflight green-CI gate, Windows/Linux/macOS builds,
-  publish). Assets: three binaries + `.sha256`, verified with `scripts/verify-release.ps1`
-  (Windows smoke `nrea 0.8.0`); hashes in `docs/release-verification.md`.
+- **Latest verified published release: v0.9.0.**
+  https://github.com/dolev159/Nrea/releases/tag/v0.9.0 - tag commit `ffe178a` (workspace version
+  `0.9.0`, cycles 13-55 plus AgentRun PR #2-#35 integration batch); `ci` run 50053869816 and
+  `secret-scan` run 50053869847 green; release workflow run 50057537514 succeeded (preflight
+  green-CI gate, Windows/Linux/macOS builds, publish). Assets: three binaries + `.sha256`,
+  verified with `scripts/verify-release.ps1` (Windows smoke `nrea 0.9.0`); hashes in
+  `docs/release-verification.md`.
+- **Previous verified release: v0.8.0.**
+  https://github.com/dolev159/Nrea/releases/tag/v0.8.0 - tag commit `31ec4b2` (cycles 11-12);
+  `ci` run 49888217361 and `secret-scan` 49888217179 green; release workflow run 49888689753
+  succeeded; hashes in `docs/release-verification.md`.
 - **Previous verified releases:** v0.7.0 (`3c465f9`, run 49883501720), v0.6.0 (`3448081`,
   run 49877182599), v0.5.0 (`da58ca3`, run 49873825180), v0.4.0 (`856ecdd`, run 49871298506),
   v0.3.0 (`ce950a2`, run 49841739667), v0.2.0 (`0ea158e`), v0.1.0 (`d9c475c`).
@@ -135,7 +140,7 @@ Download URL pattern:
    ./nrea --version
    ./nrea doctor
    ```
-   Expected for v0.8.0: `nrea 0.8.0`; `doctor` reports the platform and external tool status
+   Expected for v0.9.0: `nrea 0.9.0`; `doctor` reports the platform and external tool status
    (missing tools as UNKNOWN/SKIPPED).
 4. Quick smoke scan (from a checkout with `fixtures/generic-release`, or any release directory):
    ```sh
@@ -156,7 +161,7 @@ Status labels match `docs/support-matrix.md`:
 - **macOS x86_64 - Supported build path (Intel runtime NOT MEASURED)**: the release workflow now
   cross-builds x86_64 on `macos-latest` and asserts `lipo -archs == x86_64` before packaging; arm64
   source builds pass full `cargo test --workspace` and CLI smoke on `macos-26-arm64`
-  (`docs/macos-verification.md`). The published v0.8.0 x86_64 artifact has not been executed on an
+  (`docs/macos-verification.md`). The published v0.9.0 x86_64 artifact has not been executed on an
   Intel Mac and was not re-inspected offline.
 - **arm64/aarch64 — not published**: install scripts reject unsupported architectures; build from
   source instead.
@@ -209,12 +214,12 @@ Status labels match `docs/support-matrix.md`:
 - **Peak memory:** MEASURED via `sysinfo` sampling when a command is provided; NOT MEASURED for
   non-executable fixtures such as `generic-release`.
 - **Install scripts default tag:** `scripts/install.ps1` and `scripts/install.sh` default to
-  `v0.8.0` (current release); pass `-Version` / `--version` explicitly to install another tag.
+  `v0.9.0` (current release); pass `-Version` / `--version` explicitly to install another tag.
 
 ## Gate status
 
 `RELEASE-GATES.md` records G01–G27 PASS with evidence for the release line (scope notes above)
 and executable-protection gates G1–G10. Do not mark any gate PASS for a new tag without evidence
-on that exact commit. v0.8.0 is verified live (green CI on `31ec4b2`, release workflow 49888689753
-green, assets + checksums verified); previous v0.7.0 remains verified live at `3c465f9`
-(release workflow 49883501720).
+on that exact commit. v0.9.0 is verified live (green CI on `ffe178a`, release workflow 50057537514
+green, assets + checksums verified); previous v0.8.0 remains verified live at `31ec4b2`
+(release workflow 49888689753).
