@@ -431,7 +431,8 @@ fn read_gitleaks_report(path: &Path, root: &Path) -> Result<Vec<Finding>, String
 /// never copied into the finding.
 pub fn parse_gitleaks_findings(json: &str, root: &Path) -> Result<Vec<Finding>, String> {
     let text = json.trim_start_matches('\u{feff}');
-    let value = parse_unique_json(text).map_err(|_| "invalid gitleaks JSON report".to_string())?;
+    let value =
+        parse_unique_json(text).map_err(|e| format!("invalid gitleaks JSON report: {e}"))?;
     let raw: Vec<GitleaksRawFinding> =
         serde_json::from_value(value).map_err(|_| "invalid gitleaks JSON report".to_string())?;
     let mut findings = Vec::with_capacity(raw.len());
@@ -755,9 +756,9 @@ mod tests {
         assert!(parse_gitleaks_findings("not json", root).is_err());
         assert!(parse_gitleaks_findings("{}", root).is_err());
         assert!(parse_gitleaks_findings("[]", root).unwrap().is_empty());
-        assert!(
-            parse_gitleaks_findings(r#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#, root).is_err()
-        );
+        let dup_err = parse_gitleaks_findings(r#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#, root)
+            .unwrap_err();
+        assert!(dup_err.contains("duplicate JSON object key"), "{dup_err}");
     }
 
     #[test]
@@ -770,7 +771,8 @@ mod tests {
         assert!(err.contains("not valid UTF-8"), "{err}");
         let dup = tmp.path.join("dup.json");
         fs::write(&dup, br#"[{"RuleID":"a","RuleID":"b","File":"x"}]"#).unwrap();
-        assert!(read_gitleaks_report(&dup, root).is_err());
+        let err = read_gitleaks_report(&dup, root).unwrap_err();
+        assert!(err.contains("duplicate JSON object key"), "{err}");
     }
 
     #[test]

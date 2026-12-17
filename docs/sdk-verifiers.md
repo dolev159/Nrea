@@ -96,7 +96,10 @@ canonicalization sorts `files` and recomputes counts for the signed bytes after
 validation. However, `file_count` and `total_bytes` must be present
 non-negative integers that agree with the entries (and must not overflow the
 u64/integer range); mismatches are rejected as `manifest_invalid` by
-`nrea verify`/`nrea attest` and by all four verifiers. Unknown extra fields are
+`nrea verify` and by all four verifiers, while `nrea attest` exits with an
+error before signing. Unsafe or non-canonical manifest paths are likewise
+rejected (`manifest_invalid` in `verify` and the SDKs; pre-sign error in
+`attest`). Unknown extra fields are
 ignored (serde_json default). Changing any canonical field (`path`, `size`,
 `sha256`, `schema_version`, `algorithm`, or the file set) changes the canonical
 bytes and fails signature verification. Missing/invalid fields, duplicate JSON

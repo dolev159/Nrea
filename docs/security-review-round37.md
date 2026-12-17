@@ -329,7 +329,8 @@ only file written is `docs/security-review-round37.md`.
 
 - **R37-1 fixed:** JavaScript, .NET, Java and Python verifiers now validate `file_count` and
   `total_bytes` against the parsed entries and reject mismatches (and totals beyond their
-  integer bounds) as `manifest_invalid`, matching `nrea verify`/`attest`. The JS reformat test,
+  integer bounds) as `manifest_invalid`, matching `nrea verify`; `nrea attest` fails before signing
+  with an error message and writes no provenance file. The JS reformat test,
   .NET demo/self-test and Java/Python mismatch tests were updated; `docs/sdk-verifiers.md` and the
   four SDK READMEs were refreshed. `scripts/verifier-sdk-tests.ps1` was re-run with `nrea 0.8.0`
   and the current release binary: overall PASS (JS 18 passed / 1 skipped, .NET demo 6, .NET

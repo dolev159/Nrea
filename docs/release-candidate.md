@@ -69,7 +69,8 @@
   file_count/total_bytes checks and adds security review round 36 fixes.
   Cycle 39 (also untagged) detects normalized-path alias duplicates in manifests, uses checked
   manifest/asset totals, aligns SDK verifiers with count/total rejection, and adds security review
-  round 37 fixes.
+  round 37 fixes. Cycle 40 (also untagged) rejects unsafe/non-canonical manifest paths consistently
+  in verify and attest, closes test-precision residuals, and adds security review round 38 fixes.
 
 ## Build and local verification
 

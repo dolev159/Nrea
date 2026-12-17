@@ -527,3 +527,18 @@
 - Cycle 39 committed at `c31373f`; evidence refreshed at 05:37 UTC (140 sessions, 39,582,584 in /
   9,255,844 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
 - Next: commit evidence docs, merge to main and push; verify CI green; continue backlog.
+
+## 2026-12-17 05:46 UTC ? cycle 40 (branch feat/protection-cycle40)
+- Baseline: main `53fbf18` (cycle 39 merge; CI green).
+- Shared manifest semantic validation rejects unsafe/non-canonical paths (interior `./`, `//`,
+  trailing slash, Windows backslash) in verify (`manifest_invalid`) and attest (pre-sign error, no
+  provenance); single-alias integration tests added.
+- Closed test-precision residuals: BOM+malformed source-map severity/evidence, gitleaks
+  duplicate-key error detail, PCK map severity/evidence, `//` alias and unsafe-path attest tests.
+- Security review round 38 (`docs/security-review-round38.md`): no High/Medium; R38-1 docs
+  classification precision and R38-2 canonical paths fixed; docs index round 38; link check
+  440/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Cycle 40 committed at `ba993af`; evidence refreshed at 05:46 UTC (141 sessions, 39,918,252 in /
+  9,341,908 out); NEXUS-LOG, SUBMISSION/CHECKLIST/leaderboard updated.
+- Next: commit evidence docs, merge to main and push; verify CI green; continue backlog.
