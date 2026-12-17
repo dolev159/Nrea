@@ -865,3 +865,54 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
     assert!(!p.out_dir.join("nrea-provenance.json").exists());
     fs::write(&manifest_path, original).unwrap();
 }
+
+#[test]
+fn verify_and_attest_enforce_manifest_invariants() {
+    let prepared = prepare("invariants");
+    let root = prepared.out_dir.to_str().unwrap();
+    let manifest = prepared.out_dir.join("nrea-manifest.json");
+    let provenance = prepared.out_dir.join("nrea-provenance.json");
+    let report = prepared.tmp.path.join("verification.json");
+    let original = load_json(&manifest);
+    let reason = "invalid sha256";
+    let attest = ["attest", root, "--sign-key", prepared.key.to_str().unwrap()];
+    for digest in [
+        "f".repeat(63),
+        "A".repeat(64),
+        "z".repeat(64),
+        "0".repeat(65),
+    ] {
+        let mut value = original.clone();
+        value["files"][0]["sha256"] = digest.into();
+        fs::write(&manifest, serde_json::to_vec(&value).unwrap()).unwrap();
+        let out = run(&["verify", root, "--json", report.to_str().unwrap()]);
+        assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+        let result = load_json(&report);
+        assert_eq!(result["manifest_ok"], false);
+        assert!(
+            result["issues"].as_array().unwrap().iter().any(|issue| {
+                issue["kind"] == "manifest_invalid"
+                    && issue["detail"].as_str().unwrap().contains(reason)
+            }),
+            "expected {reason}: {result}"
+        );
+        fs::remove_file(&report).unwrap();
+        let out = run(&attest);
+        assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+        assert!(stderr(&out).contains(reason), "{}", stderr(&out));
+        assert!(!provenance.exists());
+    }
+    let mut reordered = original;
+    reordered["files"].as_array_mut().unwrap().reverse();
+    fs::write(&manifest, serde_json::to_vec(&reordered).unwrap()).unwrap();
+    assert!(run(&attest).status.success());
+    assert!(run(&[
+        "verify",
+        root,
+        "--provenance",
+        "--public-key",
+        prepared.pubkey.to_str().unwrap()
+    ])
+    .status
+    .success());
+}

@@ -368,6 +368,7 @@ try {
         @{ Name = 'python test: scripts/test_check_docs_links.py'; Script = 'scripts/test_check_docs_links.py'; Args = @('scripts/test_check_docs_links.py'); Optional = $true },
         @{ Name = 'python test: scripts/test_dotnet_reconstruct_prep.py'; Script = 'scripts/test_dotnet_reconstruct_prep.py'; Args = @('scripts/test_dotnet_reconstruct_prep.py'); Optional = $false },
         @{ Name = 'python test: scripts/test_java_reconstruct_prep.py'; Script = 'scripts/test_java_reconstruct_prep.py'; Args = @('scripts/test_java_reconstruct_prep.py'); Optional = $true },
+        @{ Name = 'python test: integrations/python/test_verify_wheel.py'; Script = 'integrations/python/test_verify_wheel.py'; Args = @('integrations/python/test_verify_wheel.py'); Optional = $false },
         @{ Name = 'python test: benchmarks/human/test_human_harness.py'; Script = 'benchmarks/human/test_human_harness.py'; Args = @('benchmarks/human/test_human_harness.py'); Optional = $false },
         @{ Name = 'python test: scripts/human-benchmark.py --self-test'; Script = 'scripts/human-benchmark.py'; Args = @('scripts/human-benchmark.py', '--self-test'); Optional = $false }
     )

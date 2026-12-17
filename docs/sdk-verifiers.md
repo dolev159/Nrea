@@ -15,6 +15,8 @@ bytes the same way `nrea verify` does.
 | Java 21+ | `integrations/java/NreaManifestVerifier.java` | JDK `java.security` Ed25519 | none (JDK standard library) |
 | Python 3.12+ | `integrations/python-verifier/verify_manifest.py` | `cryptography` | optional `cryptography>=41` |
 
+The development [Go strict profile](../integrations/go-verifier/README.md) is separate: it requires an external pin and exact metadata bytes rather than accepting reformatted JSON. The four-verifier comparison below does not cover it.
+
 ## Manifest and signature format (verified from code)
 
 Sources: `crates/nrea-core/src/model.rs`, `crates/nrea-integrity/src/manifest.rs`,
@@ -367,6 +369,21 @@ key material, no long hex strings).
 - **No protection of the verifier itself.** Client patching, key extraction
   from the client, or a compromised signing key are out of scope; use server
   authority where it matters.
+
+## Portable interoperability check
+
+Development checkout, Linux: install Node, Python with `python3 -m pip install -r integrations/python-verifier/requirements.txt`, and a full JDK 21 for Java. Run:
+
+```bash
+python3 scripts/test_sdk_counts.py
+NREA_TEST_JAVA=1 python3 scripts/test_sdk_counts.py
+cargo build --locked --release -p nrea-cli
+bash scripts/sdk-interop.sh
+```
+
+The first command needs neither Rust nor Java. It feeds the same independently signed inventory to Node and Python. The second includes Java and fails if `javac` is missing. The Bash suite runs the extended check and each SDK's existing tests against the built CLI (`NREA_BIN` overrides `CARGO_TARGET_DIR/release/nrea`). It checks Java fixture cleanup before removing the temporary classes. No .NET or PowerShell coverage is implied.
+
+The signer uses Python `cryptography`, keeping its ephemeral private key in memory. A binary file and an empty file use names starting with U+E000 and U+1F680 to distinguish UTF-8 byte order from UTF-16 code-unit order. The manifest is reversed and compacted after signing. Both unsigned and pinned signed controls must verify. Incrementing either count alone must cause `manifest_invalid`, no trusted verdict and no files reported verified. This measures format handling, not the trustworthiness of a release publisher. [Paired results](benchmark-results.md#portable-sdk-regression).
 
 ## Reproduction
 

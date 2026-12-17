@@ -16,7 +16,7 @@ video, private Nexus dashboard screenshot, final HackerSquad form submission) ar
 - **Coding agent / model option:** OpenCode 1.19.6 + Fireworks Nexus Auto
   (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
 - **Build window:** Dec 14–20, 2026. **Submission deadline:** Mon Dec 21, 2026, 07:59 UTC.
-- **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 08:25 UTC by
+- **Evidence date:** 2026-12-17 (UTC); current session evidence generated 2026-12-17 10:05 UTC by
   `python tools/evidence.py`.
 
 ---
@@ -76,8 +76,7 @@ or kernel components.
 
 ## 2. What was built
 
-All product code, tests, fixtures and documentation were written during the build window through
-OpenCode with Fireworks Nexus Auto (see §3 and [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md)).
+Development used OpenCode with Fireworks Nexus Auto and separately disclosed non-Nexus assistance (see §3 and [AI disclosure](AI-DISCLOSURE.md)).
 
 ### Core CLI and workspace
 
@@ -214,29 +213,35 @@ isolation remains the real boundary.
 
 - **Coding agent:** OpenCode 1.19.6.
 - **Model option:** Fireworks Nexus Auto (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
-- **Scope of use:** all product code, tests, fixtures and documentation in the repository were
-  written through OpenCode with the Fireworks Nexus provider, including parallel OpenCode subagent
+- **Scope of use:** product development, tests, fixtures and documentation through OpenCode with the Fireworks Nexus provider included parallel OpenCode subagent
   workstreams (Unity build integration, platform adapters, provenance, verifiers, dashboard, extra
   tests, security reviews). Nexus Auto also powered the optional paid reconstruction-resistance
   benchmarks on first-party synthetic fixtures only (explicit `--confirm-spend`).
+- **Additional non-Nexus assistance:** AgentRun / OpenAI Codex prepared fixture permissions, offline benchmark inputs and measurements, validation and documentation on `agentrun/release-evidence`. Do not count this work as Nexus usage.
 - **Non-Nexus setup note:** initial repository setup and project scaffolding (repo, docs,
   `tools/evidence.py`) used Claude Code (Anthropic Claude), not routed through Nexus — disclosed in
   [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md).
 
+### Additional assistance for development branches
+
+AgentRun / OpenAI Codex (GPT-6.3 Astra) provided non-Nexus engineering and validation. See the
+[branch-by-branch disclosure](AI-DISCLOSURE.md). At submission, identify which changes were
+included. Do not attribute this work to OpenCode or include it in Nexus usage totals.
+
 ### Current measured session, token and commit evidence
 
-From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 08:25 UTC by
+From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 10:05 UTC by
 `python tools/evidence.py`, reading OpenCode's own session store read-only):
 
-- **Sessions:** **151**, of which **151** ran only on Fireworks Nexus (`nexus-fireworks/*`).
-- **Tokens:** **42,558,391** input tokens and **9,928,377** output tokens.
-- **Per-session table:** 151 session rows with start time, session ID, task title, model(s),
+- **Sessions:** **155**, of which **155** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- **Tokens:** **43,226,127** input tokens and **10,149,083** output tokens.
+- **Per-session table:** 155 session rows with start time, session ID, task title, model(s),
   replies, token counts and files changed; machine-readable copy in
   [`docs/evidence/sessions.json`](evidence/sessions.json). Full session records stay private and
   can be shared with judges on request.
 - **Commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md) lists the commits carrying a
-  `Coding-Agent:` trailer (`OpenCode (Fireworks Nexus, nexus-fireworks/auto)`); see the file for
-  the current snapshot counts (the count is taken when `tools/evidence.py` runs).
+  `Coding-Agent:` trailer when the snapshot was generated. Read the actual agent value;
+  the total number of tagged commits is not a count of Nexus sessions.
 - **Task log:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md) has one per-task row per meaningful task
   mapping the task to a commit hash (see the file for the current row list).
 - **Build timeline:** [`docs/nexus-build-log.md`](nexus-build-log.md) records the rules checks,
@@ -251,7 +256,7 @@ From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 0
 
 > Note: some older notes (for example `docs/nexus-dashboard-note.md`) contain an earlier
 > 2026-12-16 16:03 UTC snapshot (49 sessions / 8,367,967 input / 2,720,003 output). The current
-> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 08:25 UTC.
+> numbers are the fresh counts above from `docs/evidence/SESSIONS.md` generated 10:05 UTC.
 
 ---
 
@@ -418,15 +423,15 @@ Status: **NOT DONE** — owner action required before submission. The rules requ
 usage proof submitted through the designated private HackerSquad channel, **not committed to the
 public repository**:
 
-- Capture a **redacted Nexus dashboard screenshot** from the registered builder account showing
+- Capture a **redacted Nexus dashboard screenshot** from each registered builder account showing
   models used, usage/token totals and spend during the build window when visible, plus estimated
   savings.
 - Redact/hide: email address, API keys/tokens, billing/payment details, personal paths and other
   account identifiers. Check the image at full resolution before submitting.
 - Add the short note connecting Nexus activity to this project (draft/checklist in
   [`docs/nexus-dashboard-note.md`](nexus-dashboard-note.md); use the current session counts from
-  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 151 sessions, 42,558,391 input / 9,928,377
-  output tokens, generated 2026-12-17 08:25 UTC).
+  [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md): 155 sessions, 43,226,127 input / 10,149,083
+  output tokens, generated 2026-12-17 10:05 UTC).
 - Attach privately with the HackerSquad submission; never commit the screenshot or account details.
 - Supporting public evidence that contains no secrets: `docs/evidence/SESSIONS.md`,
   `docs/evidence/sessions.json`, `docs/evidence/COMMITS.md`, `docs/NEXUS-LOG.md`,
@@ -447,8 +452,7 @@ Official requirements:
       real human voice throughout; do not use TTS/AI narration.
 - [ ] Video covers **(1) the problem and intended user**.
 - [ ] Video covers **(2) walkthrough of what was built and how Fireworks Nexus was used with the
-      coding agent/model option** (OpenCode + Nexus Auto; show session/token/commit evidence and
-      that all product code went through Nexus Auto).
+      coding agent/model option** (OpenCode + Nexus Auto; show a concrete, verifiable Nexus contribution and distinguish other AI assistance).
 - [ ] Video covers **(3) a working demo with a real input and result** — e.g. `scripts/demo.ps1`
       or the generic-release commands in §4, showing real scan findings, staged protection,
       verify OK, tamper detection and AI Shield oracle 8/8 → 1/8 (or .NET 7/7 → 2/7).
@@ -483,7 +487,7 @@ project awards, earn no judging points and are NOT DONE; launch drafts in
 - **Release verification record:** [`docs/release-verification.md`](release-verification.md),
   [`docs/release-candidate.md`](release-candidate.md)
 - **Submission checklist:** [`docs/SUBMISSION-CHECKLIST.md`](SUBMISSION-CHECKLIST.md)
-- **Nexus session evidence (current, generated 2026-12-17 08:25 UTC):**
+- **Nexus session evidence (current, generated 2026-12-17 10:05 UTC):**
   [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md), [`docs/evidence/sessions.json`](evidence/sessions.json)
 - **Coding-agent commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md)
 - **Nexus task log and timeline:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md),

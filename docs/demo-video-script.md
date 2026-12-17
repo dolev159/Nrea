@@ -54,6 +54,13 @@ demo with a real input and result, (4) the phrase "My favorite feature about Fir
 in the chosen language with a concrete example from this build. AI-generated voiceover is
 strictly prohibited.
 
+## Show a verifiable Nexus contribution
+
+Use the [provenance walkthrough](nexus-dashboard-note.md) only if it matches your own work.
+Point to the relevant OpenCode commit, run the tests, and explain why the wrong key must fail.
+If showing the newer Bash release checks or offline inventory, credit **AgentRun / OpenAI Codex
+(GPT-6.3 Astra)** separately. Do not put private dashboard evidence on screen.
+
 ## Recording checklist
 - [ ] Terminal font large enough; no personal paths, keys, emails, or tokens on screen.
 - [ ] Use temp directories and generated throwaway keys; never show real API keys.
