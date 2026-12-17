@@ -6,14 +6,6 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
-### Added — protection cycle 50 (development branch)
-- Added `schemas/harden.schema.json` and wired committed `harden-*.json` / `nrea-harden.json` reports
-  into `scripts/validate-schemas.py` (14 additional reports; `checked=126 failed=0`); canonical path
-  patterns enforced for targets/changes/mapping archive; docs updated (F13).
-- Security review round 47 (`docs/security-review-round47.md`) remediation: R47-1 HTML/CLI/doc
-  dry-run wording completed (HTML zero output/archive writes; harden CLI temp-file caveat + test;
-  SUBMISSION/protection-audit/RELEASE-GATES/TASKS/demo wording); docs index round 47.
-
 ### Changed — protection cycle 49 (development branch)
 - Protect dry-run CLI wording now matches the report: "zero output/archive writes; optional external
   adapters may use OS temp files" instead of "zero filesystem writes"; integration test asserts the
@@ -48,6 +40,9 @@ SemVer once 1.0 ships.
 - Security review round 42 (`docs/security-review-round42.md`) remediation: R42-1 release-candidate
   Syft wording/cycle history; R42-2 canonical path patterns in assets/manifest schemas with
   validate-schemas self-check for non-canonical paths; docs index round 42.
+
+### Added — Go build hygiene (unreleased)
+- Standalone redacted Go build-info gate and cross-directory replay for Linux, Windows and macOS targets. Stripping alone retained the fixture source-path marker.
 
 ### Added — protection cycle 44 (development branch)
 - Asset manifest verification now requires canonical relative asset paths

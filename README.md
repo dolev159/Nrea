@@ -224,6 +224,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | .NET | **Supported** — .NET 10 publish demo, MSBuild targets, manifest verifier, Obfuscar and single-file/trimmed/Native AOT hardening evidence |
 | Unity | **Verified** on Unity 6000.7.0f1 Mono hardened build and Unity 6000.6.11f1 Mono + IL2CPP builds; IL2CPP module absent on 6000.7.0f1; other versions/settings not established |
 | JavaScript / TypeScript | **Supported** — audit fixture, Terser/javascript-obfuscator hardening adapters, Node Ed25519 manifest verifier |
+| Go builds | **Experimental (unreleased)** — [metadata gate](integrations/go-build/README.md) checks for missing `-trimpath`, dirty VCS stamps and local replacements without printing build arguments. Linux runtime replay; Windows and macOS cross-builds only. |
 | Java / JAR | **Supported** — bounded JAR/WAR auditing with real javac 21 fixture; no bytecode rewriting |
 | Electron / ASAR | **Experimental** - adapter tested on a synthetic real ASAR archive; no real Electron runtime tested |
 | Unreal Engine | **Experimental** - directory + synthetic pak v8 and IoStore `.utoc`/`.ucas` metadata fixtures verified; no decryption or rewriting; not tested with real Unreal editor/runtime output |
