@@ -218,6 +218,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | **Developer-ready reports** | JSON, SARIF 2.1.0 and standalone HTML dashboard with severity charts, finding filters and benchmark sections. |
 | **CI integrations** | GitHub composite action, .NET MSBuild targets, Unity Editor package/build hook, JavaScript verification helper, app-side manifest verifiers. |
 | **Supply chain** | CycloneDX file inventory; optional Gitleaks adapter; Syft CycloneDX JSON strict validation with bounded component-count/spec summary in capability detail and optional `external_sbom` report field (SBOM not embedded; invalid => UNKNOWN); availability detection for OSV-Scanner, Trivy and Cosign (missing tools reported UNKNOWN/SKIPPED). |
+| **npm tarball gate (experimental, development)** | [Check the actual package](integrations/npm/README.md) against an exact inventory, install-hook policy and optional independent SHA-512 pin before promotion. |
 
 **Unreleased:** `verify` and `attest` reject malformed file digests before accepting a [manifest](schemas/manifest.schema.json). Attestation binds the manifest bytes; verify the files separately.
 
