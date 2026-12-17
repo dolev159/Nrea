@@ -156,9 +156,16 @@ effects.
 node --test integrations/javascript/verify-manifest.test.mjs
 ```
 
-The tests build signed fixtures with the real `nrea` CLI
-(`target/release/nrea.exe` on Windows or `target/release/nrea`, or `$NREA_BIN`)
-and skip gracefully when it is not built. They cover: valid signed artifact,
+With Node alone, the suite creates an independent temporary fixture with
+`node:crypto` and `JSON.stringify`. It checks the SDK, not the Rust producer.
+Only explicit Rust comparisons require a build. Platform-specific link checks
+also depend on filesystem permissions.
+
+With a built `target/release/nrea` (`nrea.exe` on Windows) or `NREA_BIN` set,
+the same suite uses the Rust CLI to create the fixtures and runs the extra
+interoperability checks. A missing explicit `NREA_BIN` fails the suite.
+
+Tests cover: valid signed artifact,
 untrusted-key note, modified file, missing file, unexpected file, ignored root
 `nrea-*` metadata, wrong trusted key, tampered signature, tampered canonical manifest
 fields, reformatted manifest canonical equivalence, mismatched counts/totals
