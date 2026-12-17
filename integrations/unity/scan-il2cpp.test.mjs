@@ -434,6 +434,10 @@ test("version 108 partial observation parses header, strings, literals and image
   assert.ok(meta.string_literal_sample.includes("[redacted-email]"));
   assert.equal(Object.keys(meta.sections).length, 41);
   assert.deepEqual(meta.sections.string_table.count, 6);
+  assert.equal(meta.declared_section_counts.string_table, 6);
+  assert.equal(meta.type_definition_count, 0);
+  assert.equal(meta.method_count, 0);
+  assert.equal(meta.image_count, 2);
   assert.equal(meta.error, null);
   assert.deepEqual(ruleIds(report).sort(), ["NREA-IL2CPP-001", "NREA-IL2CPP-002", "NREA-IL2CPP-003"]);
   assert.equal(report.summary.high, 0);

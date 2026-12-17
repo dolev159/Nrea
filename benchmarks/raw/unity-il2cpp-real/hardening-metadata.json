@@ -1,6 +1,6 @@
 {
   "schema": "nrea.unity.hardened-build.v1",
-  "generatedAtUtc": "2026-12-17T17:29:17.6856497Z",
+  "generatedAtUtc": "2026-12-17T20:03:10.6161258Z",
   "unityVersion": "6000.6.11f1",
   "targetPlatform": "StandaloneWindows64",
   "namedBuildTarget": "Standalone",
@@ -18,7 +18,7 @@
   "outputPath": "Builds/Windows64-Il2Cpp/NreaUnityDemo.exe",
   "buildFolder": "Builds/Windows64-Il2Cpp",
   "summaryTotalSizeBytes": 237554295,
-  "summaryTotalTimeSeconds": 57.735,
+  "summaryTotalTimeSeconds": 63.754,
   "totalErrors": 0,
   "totalWarnings": 0,
   "runtimeFiles": 233,

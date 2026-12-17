@@ -599,8 +599,10 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
   }
 
   const sectionSummary = {};
+  const declaredSectionCounts = {};
   for (const section of sectionList) {
     sectionSummary[section.name] = { offset: section.offset, size: section.size, count: section.count };
+    declaredSectionCounts[section.name] = section.count;
   }
 
   return {
@@ -628,6 +630,14 @@ function readIl2CppMetadataV108(fd, st, magicHex, limits) {
     string_literal_sample_redacted: literalSampleRedacted,
     string_literal_sample_truncated: literalSampleTruncated,
     sections: sectionSummary,
+    declared_section_counts: declaredSectionCounts,
+    type_definition_count: declaredSectionCounts.type_definitions,
+    method_count: declaredSectionCounts.methods,
+    field_count: declaredSectionCounts.fields,
+    property_count: declaredSectionCounts.properties,
+    event_count: declaredSectionCounts.events,
+    assembly_count: declaredSectionCounts.assemblies,
+    generic_parameter_count: declaredSectionCounts.generic_parameters,
     error: null
   };
 }
@@ -1052,6 +1062,14 @@ function emptyMetadataRecord(label) {
     string_literal_sample_redacted: 0,
     string_literal_sample_truncated: 0,
     sections: null,
+    declared_section_counts: null,
+    type_definition_count: null,
+    method_count: null,
+    field_count: null,
+    property_count: null,
+    event_count: null,
+    assembly_count: null,
+    generic_parameter_count: null,
     error: null
   };
 }
@@ -1198,7 +1216,7 @@ async function scanMetadata(candidate, limits) {
         `(${record.image_type_count_total === null ? "type counts not decoded" : `${record.image_type_count_total} declared type(s)`}). ` +
         `Image name sample (sanitized): ${imageSample}. Identifier sample (sanitized): ${identifierSample}. ` +
         (record.partial_version
-          ? `Only the version-108 header/section table, bounded string table, string-literal offset table/data sample and image names were parsed; other tables were bounds-checked only.`
+          ? `Declared section counts (header metadata, not decoded records): ${record.type_definition_count} type definition(s), ${record.method_count} method(s), ${record.field_count} field(s), ${record.property_count} property(ies), ${record.event_count} event(s), ${record.assembly_count} assembly(ies), ${record.generic_parameter_count} generic parameter(s). Only the version-108 header/section table, bounded string table, string-literal offset table/data sample and image names were parsed; other tables were bounds-checked only.`
           : `Only header, string, string-literal and image tables were parsed; other definition tables were bounds-checked only.`),
       "Informational: use the counts and samples to understand what client-visible names and literals the player ships. No decompilation or full metadata parsing is performed."
     )

@@ -433,6 +433,14 @@ try {
             string_literal_sample = @($dirMeta.string_literal_sample)
             string_literal_sample_redacted = $dirMeta.string_literal_sample_redacted
             string_literal_sample_truncated = $dirMeta.string_literal_sample_truncated
+            declared_section_counts = $dirMeta.declared_section_counts
+            type_definition_count = $dirMeta.type_definition_count
+            method_count = $dirMeta.method_count
+            field_count = $dirMeta.field_count
+            property_count = $dirMeta.property_count
+            event_count = $dirMeta.event_count
+            assembly_count = $dirMeta.assembly_count
+            generic_parameter_count = $dirMeta.generic_parameter_count
         }
         adapter_real_build_scan = [ordered]@{
             tool = $dirReport.tool.name
