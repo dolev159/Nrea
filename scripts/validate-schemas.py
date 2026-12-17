@@ -43,6 +43,19 @@ def main():
         if raw.exists():
             targets = sorted(p for p in raw.rglob("*.json") if p.is_file())
 
+    def provenance_schema_kind(name):
+        if not name.endswith(".json"):
+            return None
+        if (
+            name.startswith("verify-provenance")
+            or name.startswith("provenance-verify")
+            or name.startswith("provenance-verification")
+        ):
+            return "provenance-verify"
+        if name in ("provenance.json", "provenance-file.json", "nrea-provenance.json") or name.startswith("provenance-"):
+            return "provenance"
+        return None
+
     checked = 0
     failed = 0
     for path in targets:
@@ -69,11 +82,9 @@ def main():
             schema = config_schema
         elif name == "nrea-harden.json" or name.startswith("harden-"):
             schema = harden_schema
-        elif name in ("verify-provenance.json", "provenance-verify.json"):
+        elif provenance_schema_kind(name) == "provenance-verify":
             schema = provenance_verify_schema
-        elif name in ("provenance.json", "provenance-file.json", "nrea-provenance.json") or (
-            name.startswith("provenance-") and name.endswith(".json")
-        ):
+        elif provenance_schema_kind(name) == "provenance":
             schema = provenance_schema
         if schema is None:
             continue
@@ -201,6 +212,17 @@ def main():
         if protect_validator.is_valid(protect_report(**kwargs)):
             print(f"FAIL schema path self-check protect.schema.json empty {label} accepted")
             failed += 1
+    protect_extra = protect_report()
+    protect_extra["extra_field"] = True
+    protect_action_extra = protect_report()
+    protect_action_extra["actions"][0]["extra_field"] = True
+    for label, instance in (
+        ("top-level extra", protect_extra),
+        ("action extra", protect_action_extra),
+    ):
+        if protect_validator.is_valid(instance):
+            print(f"FAIL schema protect negative self-check accepted {label}")
+            failed += 1
     failed += path_schema_check(
         "protect.schema.json actions.path",
         protect_schema,
@@ -255,6 +277,17 @@ def main():
     if not harden_validator.is_valid(harden_report()):
         print("FAIL schema path self-check harden.schema.json null mapping_archive rejected")
         failed += 1
+    harden_extra = harden_report()
+    harden_extra["extra_field"] = True
+    harden_change_extra = harden_report()
+    harden_change_extra["changes"][0]["extra_field"] = True
+    for label, instance in (
+        ("top-level extra", harden_extra),
+        ("change extra", harden_change_extra),
+    ):
+        if harden_validator.is_valid(instance):
+            print(f"FAIL schema harden negative self-check accepted {label}")
+            failed += 1
     failed += path_schema_check(
         "harden.schema.json targets",
         harden_schema,
@@ -270,15 +303,6 @@ def main():
         harden_schema,
         lambda p: harden_report(mapping=p),
     )
-    def schema_name_kind(name):
-        if name in ("verify-provenance.json", "provenance-verify.json"):
-            return "provenance-verify"
-        if name in ("provenance.json", "provenance-file.json", "nrea-provenance.json") or (
-            name.startswith("provenance-") and name.endswith(".json")
-        ):
-            return "provenance"
-        return None
-
     for name, expected in (
         ("provenance.json", "provenance"),
         ("provenance-file.json", "provenance"),
@@ -286,8 +310,10 @@ def main():
         ("provenance-copy.json", "provenance"),
         ("verify-provenance.json", "provenance-verify"),
         ("provenance-verify.json", "provenance-verify"),
+        ("provenance-verification.json", "provenance-verify"),
+        ("verify-provenance-copy.json", "provenance-verify"),
     ):
-        if schema_name_kind(name) != expected:
+        if provenance_schema_kind(name) != expected:
             print(f"FAIL schema name matcher self-check: {name} expected {expected}")
             failed += 1
 
@@ -342,6 +368,10 @@ def main():
         ("uppercase signature", lambda v: v.__setitem__("signature", "C" * 128)),
         ("missing manifest_sha256", lambda v: v["statement"]["predicate"]["build_definition"]["external_parameters"].pop("manifest_sha256")),
         ("empty profile", lambda v: v["statement"]["predicate"]["build_definition"]["external_parameters"].__setitem__("profile", "")),
+        ("empty policy_name", lambda v: v["statement"]["predicate"]["build_definition"]["external_parameters"].__setitem__("policy_name", "")),
+        ("empty tool.version", lambda v: v["statement"]["predicate"]["build_definition"]["external_parameters"]["tool"].__setitem__("version", "")),
+        ("empty started_on", lambda v: v["statement"]["predicate"]["run_details"]["metadata"].__setitem__("started_on", "")),
+        ("extra digest algorithm", lambda v: v["statement"]["subject"][0]["digest"].__setitem__("sha512", "x" * 64)),
         ("bad invocation_id", lambda v: v["statement"]["predicate"]["run_details"]["metadata"].__setitem__("invocation_id", "x")),
         ("bad generated_utc", lambda v: v["statement"]["predicate"]["run_details"]["metadata"].__setitem__("generated_utc", "not-a-date")),
         ("absolute subject name", lambda v: v["statement"]["subject"][0].__setitem__("name", "/abs/path")),
@@ -350,6 +380,41 @@ def main():
     for label, fn in provenance_bad:
         if pv.is_valid(mutated(fn)):
             print(f"FAIL schema provenance negative self-check accepted {label}")
+            failed += 1
+
+    verify_base = {
+        "present": True,
+        "valid": True,
+        "signature_valid": True,
+        "signature_trusted": True,
+        "subject_digest_matches_manifest": True,
+        "issues": [],
+        "notes": [],
+    }
+    pvv = jsonschema.Draft202012Validator(provenance_verify_schema)
+    if not pvv.is_valid(verify_base):
+        print("FAIL schema provenance-verify self-check base result rejected")
+        failed += 1
+    verify_null = copy.deepcopy(verify_base)
+    verify_null["signature_valid"] = None
+    if not pvv.is_valid(verify_null):
+        print("FAIL schema provenance-verify rejected nullable signature_valid")
+        failed += 1
+
+    def verify_mutated(fn):
+        value = copy.deepcopy(verify_base)
+        fn(value)
+        return value
+
+    verify_bad = [
+        ("missing present", lambda v: v.pop("present")),
+        ("non-bool valid", lambda v: v.__setitem__("valid", "yes")),
+        ("non-array issues", lambda v: v.__setitem__("issues", "bad")),
+        ("extra field", lambda v: v.__setitem__("extra", True)),
+    ]
+    for label, fn in verify_bad:
+        if pvv.is_valid(verify_mutated(fn)):
+            print(f"FAIL schema provenance-verify negative self-check accepted {label}")
             failed += 1
 
     print(f"schema validation: checked={checked} failed={failed}")
