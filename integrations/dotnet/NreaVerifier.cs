@@ -148,7 +148,7 @@ namespace Nrea.Verifier
         /// <param name="trustedPublicKeyHex">
         /// Optional trusted Ed25519 public key as 64 hex characters. Requires <paramref name="ed25519Verifier"/>.
         /// </param>
-        /// <param name="requireSignature">When true, a missing nrea-manifest.sig.json fails verification.</param>
+        /// <param name="requireSignature">Require a trusted publisher and successful Ed25519 verification.</param>
         /// <param name="ed25519Verifier">
         /// Optional Ed25519 verification callback: (publicKey32, message, signature64) => valid.
         /// The message is the canonical manifest bytes (the same bytes nrea verify signs:
@@ -337,7 +337,7 @@ namespace Nrea.Verifier
             bool sigFailure =
                 result.SignatureVerified == false ||
                 result.SignatureTrusted == false ||
-                (requireSignature && !result.SignaturePresent) ||
+                (requireSignature && result.SignatureTrusted != true) ||
                 (trustedError != null);
 
             result.Ok =
@@ -913,15 +913,14 @@ namespace Nrea.Verifier
 
                 if (ed25519Verifier == null)
                 {
-                    if (trustedHex != null)
+                    if (trustedHex != null || requireSignature)
                     {
-                        // Fail closed: a trusted key was supplied but Ed25519 cannot be checked here.
-                        result.SignatureTrusted = false;
+                        if (trustedHex != null) result.SignatureTrusted = false;
                         AddIssue(
                             result,
                             "signature_unverifiable",
                             SignatureFileName,
-                            "trusted public key supplied, but no ed25519Verifier callback was provided; .NET has no built-in Ed25519 API. Supply a verifier (e.g. NSec) or verify with the NREA CLI.");
+                            "Publisher verification requires a trusted public key and an ed25519Verifier callback. Supply both or verify with the NREA CLI.");
                     }
                     else
                     {
@@ -958,7 +957,12 @@ namespace Nrea.Verifier
                 {
                     result.SignatureTrusted = true;
                 }
-                else
+                else if (requireSignature && trustedError == null)
+                {
+                    AddIssue(result, "signature_untrusted", SignatureFileName,
+                        "Signature is valid only against the embedded key. Supply trustedPublicKeyHex to establish trust.");
+                }
+                else if (trustedError == null)
                 {
                     result.SignatureTrusted = null;
                     result.Notes.Add(
