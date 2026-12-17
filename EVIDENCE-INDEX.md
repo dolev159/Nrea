@@ -5,6 +5,11 @@ Run from the repository root on Linux x86-64. Numbers are **MEASURED** unless ma
 No model calls, external samples or live customer inputs. These are regression comparisons,
 not independent statistical samples or protection percentages.
 
+## Native checkout controls
+
+[Reproduction and limits](docs/proposals/native-checkout.md): the Linux controls test the smoke
+harness, **not** a Windows or Intel Mac runtime. Record native job URLs and binary digests separately.
+
 ## Toolchain evidence by release decision
 
 Source snapshot `3da35e1891bad87a96df9eb561641b35eea28d0f`. These are **prior measurements**
