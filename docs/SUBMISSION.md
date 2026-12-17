@@ -233,7 +233,7 @@ included. Do not attribute this work to OpenCode or include it in Nexus usage to
 From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-17 16:57 UTC by
 `python tools/evidence.py`, reading OpenCode's own session store read-only):
 
-- **Sessions:** **162**, of which **162** ran only on Fireworks Nexus (`nexus-fireworks/*`).
+- **Sessions:** **166**, of which **166** ran only on Fireworks Nexus (`nexus-fireworks/*`).
 - **Tokens:** **50,579,154** input tokens and **10,978,553** output tokens.
 - **Per-session table:** 166 session rows with start time, session ID, task title, model(s),
   replies, token counts and files changed; machine-readable copy in
