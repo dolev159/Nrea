@@ -649,3 +649,12 @@
   benchmarks/raw/README.md and RELEASE-GATES G07; R48-1..R48-3 fixed; docs index round 48.
 - Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 126/0; link check 452/23/0.
 - Evidence refreshed 08:25 UTC (151 sessions, 42,558,391 in / 9,928,377 out).
+
+## 2026-12-17 08:45 UTC ? cycle 52 (protect schema, path checks, round 49)
+- Added schemas/protect.schema.json; validate-schemas validates 39 committed protect reports
+  (checked=165 failed=0) with protect path self-check.
+- Harden schema path self-check now tests targets/changes/mapping_archive independently; protect
+  integration test asserts stdout/HTML temp-file caveats; benchmarks/raw/README exact assertions;
+  R49-1..R49-2 fixed; docs index round 49; link check 453/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 165/0; secret scan clean.
+- Evidence refreshed 08:45 UTC (152 sessions, 42,724,861 in / 9,978,417 out).
