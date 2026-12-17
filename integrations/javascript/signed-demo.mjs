@@ -43,8 +43,15 @@ function demonstrate(root) {
 }
 
 function main(args) {
+  const usage = "Usage: node integrations/javascript/signed-demo.mjs (no arguments; uses temporary files)";
+  if (args.length === 1 && ["--help", "-h"].includes(args[0])) {
+    console.log(usage);
+    console.log("Sign, change and restore a sample file. Expected: PASS → REJECT → PASS.");
+    console.log("For an existing release, use verify-manifest.mjs with --public-key and --require-signature.");
+    return 0;
+  }
   if (args.length) {
-    console.error("Usage: node integrations/javascript/signed-demo.mjs (no arguments; uses temporary files)");
+    console.error(usage);
     return 2;
   }
   const root = mkdtempSync(join(realpathSync(tmpdir()), "nrea-signed-demo-"));

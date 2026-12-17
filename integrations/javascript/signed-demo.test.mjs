@@ -11,9 +11,10 @@ const script = fileURLToPath(new URL("./signed-demo.mjs", import.meta.url));
 function runDemo(context, ...args) {
   const cwd = mkdtempSync(join(tmpdir(), "nrea demo test "));
   context.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const temp = args.length ? join(cwd, "absent") : cwd;
   const result = spawnSync(process.execPath, [script, ...args], {
     cwd,
-    env: { ...process.env, TEMP: cwd, TMP: cwd, TMPDIR: cwd },
+    env: { ...process.env, TEMP: temp, TMP: temp, TMPDIR: temp },
     encoding: "utf8",
     timeout: 15000
   });
@@ -39,4 +40,14 @@ test("the demo does not accept an artifact directory", context => {
   assert.equal(result.status, 2);
   assert.equal(result.stdout, "");
   assert.match(result.stderr, /Usage:.*no arguments/);
+});
+
+test("help works without a writable temporary directory", context => {
+  for (const flag of ["--help", "-h"]) {
+    const result = runDemo(context, flag);
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, "");
+    assert.match(result.stdout, /PASS → REJECT → PASS/);
+    assert.match(result.stdout, /verify-manifest.mjs with --public-key and --require-signature/);
+  }
 });
