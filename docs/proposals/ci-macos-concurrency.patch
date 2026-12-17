@@ -1,0 +1,12 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -42,3 +42,8 @@
+   macos-smoke:
++    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/agentrun/')
++    concurrency:
++      group: ci-macos-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
++      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
++    timeout-minutes: 30
+     runs-on: macos-latest
+     steps:
