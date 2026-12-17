@@ -143,7 +143,7 @@ class DesktopCases:
         first_hash = hashlib.sha256(first).hexdigest().encode('ascii')
         self.assertEqual(self.backup.read_bytes(), self.backup_metadata(
             'v0.9.0', first_record.split()[1].decode(), first_hash.decode()) + first)
-        if os.name == 'posix':
+        if self.system != 'Windows':
             self.assertEqual(self.backup.stat().st_mode & 0o777, 0o600)
         accepted = self.record.read_bytes()
         self.assertEqual(installer.rollback(self.output), 'v0.9.0')
