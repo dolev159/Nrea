@@ -229,6 +229,7 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 | Unreal Engine | **Experimental** - directory + synthetic pak v8 and IoStore `.utoc`/`.ucas` metadata fixtures verified; no decryption or rewriting; not tested with real Unreal editor/runtime output |
 | Godot PCK | **Supported (auditing)** - bounded PCK format v1/v2 parsing verified on synthetic fixture; no PCK encryption/rewriting; not tested with real Godot editor/export output |
 | Android APK | **Experimental** - bounded ZIP + binary AXML manifest and `classes*.dex` metadata audit verified on synthetic fixture (debug/source/path metadata, multi-dex, Kotlin metadata marker advisory); no bytecode decompilation, signing-block analysis or rewriting; not tested on real Gradle/aapt2 output |
+| Go app-side verification | **Experimental (unreleased)** — [pinned-key verifier](integrations/go-verifier/README.md) for unmodified signed staging directories; stricter than CLI verification. |
 | Python | **Experimental** - `.py`/`.pyc` release auditing verified on synthetic fixture; no bytecode decompilation; `.pyc` remains recoverable |
 | iOS IPA | **Experimental** - bounded ZIP + plist/provisioning audit verified on synthetic fixture; no Mach-O disassembly or signing verification; not tested on real Xcode output |
 | Web bundles | **Experimental** - production bundle/source-map/dev-marker/architecture plus HTML SRI/crossorigin/CSP/large-bundle advisories verified on synthetic fixture; heuristic checks, no rewriting |

@@ -30,6 +30,7 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | JavaScript/TypeScript release auditing | Supported | `fixtures/javascript-demo/`; raw evidence + `node app.js` functional 5/5 |
 | JavaScript app-side manifest verifier | Supported (full Ed25519, canonical manifest bytes) | `integrations/javascript/verify-manifest.mjs`; `node --test` 18 passed, 1 skipped (file-symlink privilege on Windows; reformatted manifests verify; canonical field tampering fails) |
 | Java app-side manifest verifier | Supported (JDK 21 stdlib Ed25519) | `integrations/java/NreaManifestVerifier.java` + self-test; 20 tests passing; canonical manifest bytes, path traversal refusal, file integrity, count/total strictness |
+| Go app-side manifest verifier (development) | Experimental | [Go SDK](../integrations/go-verifier/README.md): Linux, mandatory pinned Ed25519 key, exact JSON and bounded inventory. No unsigned, reformatted, provenance or update-freshness support. |
 | Python app-side manifest verifier | Supported (Python 3.12 + `cryptography` Ed25519) | `integrations/python-verifier/verify_manifest.py`; 17 tests passing; clear dependency error if `cryptography` missing; canonical manifest bytes, count/total strictness |
 
 | Java build hardening (`javac -g:none`) | Supported (verified OpenJDK 21) | `scripts/java-hardening-e2e.ps1`, `benchmarks/raw/java-hardening/`, `docs/java-hardening.md`; JAR −12.0%, `NREA-JAR-002` cleared, self-test 17/17 both; debug-attribute removal only, logic remains inspectable |

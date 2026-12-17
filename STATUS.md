@@ -171,6 +171,10 @@
   (3 runs each, 2/3 tasks both, total $0.17060089); plus in-progress planner integration, app-side
   Java/Python verifiers, regression suite expansion, and security review round 8.
 
+## Development — Go verifier
+
+Experimental Linux SDK; signed, unchanged staging output only. [Scope and tests](integrations/go-verifier/README.md). AgentRun / OpenAI Codex, not Nexus.
+
 ## v0.5.0 release line (cycle 8 merged to main `8e6d882`)
 - Cycle 8: Electron fuses, Android DEX debug/source metadata, Unreal IoStore `.utoc`/`.ucas`,
   Asset Vault key IDs/keyring/rotation + streaming evidence, native PE export + ELF `.dynsym`

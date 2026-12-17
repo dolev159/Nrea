@@ -15,6 +15,8 @@ bytes the same way `nrea verify` does.
 | Java 21+ | `integrations/java/NreaManifestVerifier.java` | JDK `java.security` Ed25519 | none (JDK standard library) |
 | Python 3.12+ | `integrations/python-verifier/verify_manifest.py` | `cryptography` | optional `cryptography>=41` |
 
+The development [Go strict profile](../integrations/go-verifier/README.md) is separate: it requires an external pin and exact metadata bytes rather than accepting reformatted JSON. The four-verifier comparison below does not cover it.
+
 ## Manifest and signature format (verified from code)
 
 Sources: `crates/nrea-core/src/model.rs`, `crates/nrea-integrity/src/manifest.rs`,
