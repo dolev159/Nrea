@@ -424,6 +424,9 @@ try {
             @{ Name = 'node test: fixtures/tauri-demo/test-fixture.mjs'; Args = @('fixtures/tauri-demo/test-fixture.mjs') },
             @{ Name = 'node test: integrations/architecture/scan-architecture.test.mjs'; Args = @('--test', 'integrations/architecture/scan-architecture.test.mjs') },
             @{ Name = 'node test: integrations/javascript/verify-manifest.test.mjs'; Args = @('--test', 'integrations/javascript/verify-manifest.test.mjs') },
+            @{ Name = 'node test: integrations/mcp/nrea-mcp.test.mjs'; Args = @('--test', 'integrations/mcp/nrea-mcp.test.mjs') },
+            @{ Name = 'node test: integrations/pq/nrea-pq.test.mjs'; Args = @('--test', 'integrations/pq/nrea-pq.test.mjs') },
+            @{ Name = 'node test: integrations/pq-envelope/nrea-pq-envelope.test.mjs'; Args = @('--test', 'integrations/pq-envelope/nrea-pq-envelope.test.mjs') },
             @{ Name = 'node test: fixtures/web-demo/fixture-self-test.mjs'; Args = @('fixtures/web-demo/fixture-self-test.mjs') },
             @{ Name = 'node test: fixtures/architecture-demo/fixture-self-test.mjs'; Args = @('fixtures/architecture-demo/fixture-self-test.mjs') }
         )

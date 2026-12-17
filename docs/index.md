@@ -33,6 +33,9 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Server isolation](server-isolation.md) — why client-side protection is not a trust boundary and the
   reference server/thin-client demo.
 - [Asset protection and signed distribution metadata](asset-protection.md) — asset classification,
+- [Experimental post-quantum hybrid envelope](post-quantum-envelope.md) ? bounded ML-KEM-768 + HKDF-SHA256 + AES-256-GCM `.nreapq` file envelope (Node >= 24 stdlib only; separate experimental integration).
+- [Experimental post-quantum manifest signing](post-quantum-signing.md) ? optional ML-DSA-65 signature over canonical manifest bytes (Node >= 24 stdlib only; separate from Rust Ed25519 verification).
+- [MCP server (local stdio)](mcp-server.md) ? experimental read-only MCP tools (`nrea_scan`, `nrea_verify`, `nrea_plan`, `nrea_doctor`) with root-confined paths, no shell and bounded output.
   private archiving, signed manifests, and AES-256-GCM encryption at rest.
 - [Application-side manifest verifier SDK](sdk-verifiers.md) — JavaScript, .NET, Java, and Python
   verifiers sharing the canonical manifest format.

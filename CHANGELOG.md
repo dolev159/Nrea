@@ -17,6 +17,11 @@ SemVer once 1.0 ships.
   dispatch, plus IoStore `.utoc` metadata auditing (`NREA-IOSTORE-001..003`), experimental Unity
   Addressables scanner (synthetic fixture only) and synthetic detection precision/recall benchmark.
 - Integrate AgentRun verification additions: native checkout proposal (#40), Rust Wasm V8/Wasmtime replay (#41), Unity build-receipt cross-checks (#43), actionable config diagnostics (#44), fixed archive inventory corpus (#45), Java runtime replay (#47), and Android D8 metadata replay (#48).
+- Add a local read-only stdio MCP server (`integrations/mcp/nrea-mcp.mjs`) exposing bounded `nrea_scan`, `nrea_verify`, `nrea_plan` and `nrea_doctor` tools with root-confined real paths, `--no-config`, no shell, timeout/16 MiB child bounds and temp cleanup (11 Node tests; docs `docs/mcp-server.md`).
+- Add experimental post-quantum integrations (Node >= 24 stdlib only): ML-DSA-65 manifest signing/verification over canonical manifest bytes (`integrations/pq/nrea-pq.mjs`, 20 Node tests, docs `docs/post-quantum-signing.md`) and a bounded ML-KEM-768 + HKDF-SHA256 + AES-256-GCM `.nreapq` file envelope (`integrations/pq-envelope/nrea-pq-envelope.mjs`, 7 Node tests, docs `docs/post-quantum-envelope.md`); both are separate from the Rust core and clearly experimental.
+- Expand the synthetic controlled detection corpus to 80 files / 35 expected findings / 32 hard negatives with 10 unit tests; measured TP 35, FP 0, FN 0, micro/macro 1.0 across 13 rules (synthetic corpus only).
+- Add a 128 MiB deterministic release-tree benchmark run (`benchmarks/raw/large-build-128mb/`, `-OutDir` option) and document MEASURED single-machine results (scan 4,403.520 ms, protect 9,165.697 ms, verify 204.889 ms median; peak memory 13,900/16,180/9,380 KiB); 256 MiB-10 GiB remain NOT MEASURED.
+- Merge AgentRun PR #42 (first-run signed staging walkthrough CLI integration test) after green CI; record the 2026-12-17 BLA/counter-tool public update and NREA response in `docs/competitive-analysis.md`.
 - Add `nrea benchmark --timeout-secs` (default 30, range 1-3600) for long-running smoke commands;
   fix the large-build benchmark generator to emit valid bounded WASM custom-section modules so
   scans remain complete with the built-in WASM metadata audit, and refresh 64 MiB raw evidence.
