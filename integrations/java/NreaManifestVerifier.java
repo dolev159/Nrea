@@ -713,6 +713,8 @@ public final class NreaManifestVerifier {
         @SuppressWarnings("unchecked")
         Map<String, Object> obj = (Map<String, Object>) rawObj;
         int before = result.issues.size();
+        long fileCount;
+        long totalBytes;
         try {
             String schema = requireString(obj, "schema_version");
             if (!schema.equals("1.0")) {
@@ -724,8 +726,8 @@ public final class NreaManifestVerifier {
                 addIssue(result, "manifest_invalid", MANIFEST_FILE,
                         "unsupported manifest algorithm " + quoteForMessage(algorithm));
             }
-            requireNonNegativeLong(obj, "file_count");
-            requireNonNegativeLong(obj, "total_bytes");
+            fileCount = requireNonNegativeLong(obj, "file_count");
+            totalBytes = requireNonNegativeLong(obj, "total_bytes");
         } catch (JsonException e) {
             addIssue(result, "manifest_invalid", MANIFEST_FILE, e.getMessage());
             return null;
@@ -770,6 +772,28 @@ public final class NreaManifestVerifier {
                 continue;
             }
             files.add(new FileEntry(path, size, sha));
+        }
+        if (result.issues.size() == before) {
+            if (fileCount != files.size()) {
+                addIssue(result, "manifest_invalid", MANIFEST_FILE,
+                        "manifest file_count " + fileCount + " does not match files length " + files.size());
+            }
+            long computedTotal = 0;
+            boolean overflow = false;
+            for (FileEntry entry : files) {
+                try {
+                    computedTotal = Math.addExact(computedTotal, entry.size());
+                } catch (ArithmeticException e) {
+                    overflow = true;
+                    break;
+                }
+            }
+            if (overflow) {
+                addIssue(result, "manifest_invalid", MANIFEST_FILE, "manifest total_bytes overflow");
+            } else if (totalBytes != computedTotal) {
+                addIssue(result, "manifest_invalid", MANIFEST_FILE,
+                        "manifest total_bytes " + totalBytes + " does not match sum of file sizes " + computedTotal);
+            }
         }
         if (result.issues.size() != before) {
             return null;

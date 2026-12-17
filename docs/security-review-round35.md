@@ -361,5 +361,5 @@ source edit was performed by this reviewer; the only file written is
   round.
 
 Cycle 38 follow-up: R35-2 test gaps were completed (asset envelope invalid UTF-8, duplicate asset
-path, full asset parent-junction coverage, repeated no-provenance assertions); see round 36
+path, extended asset parent-junction coverage, repeated no-provenance assertions); see round 36
 R36-1 remediation.

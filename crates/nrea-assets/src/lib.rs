@@ -336,7 +336,10 @@ pub fn build_asset_manifest(
         });
     }
     assets.sort_by(|a, b| a.path.cmp(&b.path));
-    let total_bytes = assets.iter().map(|a| a.size).sum();
+    let total_bytes = assets
+        .iter()
+        .try_fold(0u64, |acc, a| acc.checked_add(a.size))
+        .ok_or_else(|| "asset manifest total_bytes overflow".to_string())?;
     let asset_count = assets.len();
     Ok(AssetManifest {
         schema_version: ASSET_MANIFEST_SCHEMA_VERSION.into(),
@@ -354,7 +357,11 @@ pub fn canonical_asset_manifest_bytes(manifest: &AssetManifest) -> Result<Vec<u8
     let mut sorted = manifest.clone();
     sorted.assets.sort_by(|a, b| a.path.cmp(&b.path));
     sorted.asset_count = sorted.assets.len();
-    sorted.total_bytes = sorted.assets.iter().map(|a| a.size).sum();
+    sorted.total_bytes = sorted
+        .assets
+        .iter()
+        .try_fold(0u64, |acc, a| acc.checked_add(a.size))
+        .ok_or_else(|| "asset manifest total_bytes overflow".to_string())?;
     let text = serde_json::to_string_pretty(&sorted).map_err(|e| e.to_string())?;
     Ok(format!("{text}\n").into_bytes())
 }
@@ -596,12 +603,22 @@ pub fn verify_asset_manifest(
             manifest.assets.len()
         ));
     }
-    let computed_total: u64 = manifest.assets.iter().map(|a| a.size).sum();
-    if manifest.total_bytes != computed_total {
-        issues.push(format!(
-            "[manifest_invalid] {ASSET_MANIFEST_FILE}: total_bytes {} does not match computed {}",
-            manifest.total_bytes, computed_total
-        ));
+    match manifest
+        .assets
+        .iter()
+        .try_fold(0u64, |acc, a| acc.checked_add(a.size))
+    {
+        Some(computed_total) => {
+            if manifest.total_bytes != computed_total {
+                issues.push(format!(
+                    "[manifest_invalid] {ASSET_MANIFEST_FILE}: total_bytes {} does not match computed {}",
+                    manifest.total_bytes, computed_total
+                ));
+            }
+        }
+        None => issues.push(format!(
+            "[manifest_invalid] {ASSET_MANIFEST_FILE}: total_bytes overflow"
+        )),
     }
 
     let mut expected: BTreeMap<String, &AssetEntry> = BTreeMap::new();
@@ -3744,6 +3761,9 @@ mod tests {
             save_asset_key(&keyring_dir.join("asset.key"), &key).unwrap();
             let err = load_keyring(&link.join("keyring")).unwrap_err();
             assert!(err.contains("symlink or reparse point"), "{err}");
+            let keyring = load_keyring(&keyring_dir).unwrap();
+            let err = verify_asset_manifest(&link, None, false).unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
 
             write_file(&real.join("stream-plain.txt"), "stream payload");
             encrypt_file(
@@ -3755,6 +3775,15 @@ mod tests {
             .unwrap();
             let dec_out = tmp.path.join("decrypted.txt");
             let err = decrypt_file(&link.join("stream.enc"), &dec_out, &key, b"").unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let stream_out = tmp.path.join("stream-decrypted.txt");
+            let err =
+                decrypt_file_stream(&link.join("stream.enc"), &stream_out, &key, b"").unwrap_err();
+            assert!(err.contains("symlink or reparse point"), "{err}");
+            let keyring_out = tmp.path.join("keyring-decrypted.txt");
+            let err =
+                decrypt_file_with_keyring(&link.join("stream.enc"), &keyring_out, &keyring, b"")
+                    .unwrap_err();
             assert!(err.contains("symlink or reparse point"), "{err}");
             let rot_out = tmp.path.join("rotated.enc");
             let err = rotate_file(&link.join("stream.enc"), &rot_out, &key, &key, b"").unwrap_err();
@@ -3799,21 +3828,62 @@ mod tests {
         fs::write(&manifest_path, &original).unwrap();
         let mut manifest_value: serde_json::Value = serde_json::from_str(&original).unwrap();
         let first_asset = manifest_value["assets"][0].clone();
+        let duplicate_size = first_asset["size"].as_u64().unwrap();
         manifest_value["assets"]
             .as_array_mut()
             .unwrap()
             .push(first_asset);
+        manifest_value["asset_count"] =
+            serde_json::json!(manifest_value["assets"].as_array().unwrap().len());
+        manifest_value["total_bytes"] =
+            serde_json::json!(manifest_value["total_bytes"].as_u64().unwrap() + duplicate_size);
         fs::write(
             &manifest_path,
             serde_json::to_string_pretty(&manifest_value).unwrap(),
         )
         .unwrap();
         let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
         assert!(
             result
                 .issues
                 .iter()
                 .any(|i| i.contains("duplicate asset path")),
+            "{:?}",
+            result.issues
+        );
+        assert!(
+            !result
+                .issues
+                .iter()
+                .any(|i| i.contains("asset_count") || i.contains("total_bytes")),
+            "{:?}",
+            result.issues
+        );
+
+        let mut overflow: serde_json::Value = serde_json::from_str(&original).unwrap();
+        let mut second_asset = overflow["assets"][0].clone();
+        second_asset["path"] = serde_json::json!("README2.txt");
+        second_asset["size"] = serde_json::json!(1u64);
+        overflow["assets"][0]["size"] = serde_json::json!(u64::MAX);
+        overflow["assets"]
+            .as_array_mut()
+            .unwrap()
+            .push(second_asset);
+        overflow["asset_count"] = serde_json::json!(2u64);
+        overflow["total_bytes"] = serde_json::json!(0u64);
+        fs::write(
+            &manifest_path,
+            serde_json::to_string_pretty(&overflow).unwrap(),
+        )
+        .unwrap();
+        let result = verify_asset_manifest(&rel, None, false).unwrap();
+        assert!(!result.valid);
+        assert!(
+            result
+                .issues
+                .iter()
+                .any(|i| i.contains("total_bytes overflow")),
             "{:?}",
             result.issues
         );

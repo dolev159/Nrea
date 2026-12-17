@@ -4,6 +4,7 @@ test_canonical_manifest_bytes_match_written_manifest (integrations.python-verifi
 test_cli_exit_codes_and_json (integrations.python-verifier.test_verify_manifest.VerifierTests.test_cli_exit_codes_and_json) ... ok
 test_detached_manifest_and_signature_overrides (integrations.python-verifier.test_verify_manifest.VerifierTests.test_detached_manifest_and_signature_overrides) ... ok
 test_malformed_inputs_fail (integrations.python-verifier.test_verify_manifest.VerifierTests.test_malformed_inputs_fail) ... ok
+test_mismatched_counts_and_totals_rejected (integrations.python-verifier.test_verify_manifest.VerifierTests.test_mismatched_counts_and_totals_rejected) ... ok
 test_missing_cryptography_dependency_is_clear_error (integrations.python-verifier.test_verify_manifest.VerifierTests.test_missing_cryptography_dependency_is_clear_error) ... ok
 test_missing_file_detected (integrations.python-verifier.test_verify_manifest.VerifierTests.test_missing_file_detected) ... ok
 test_modified_file_detected (integrations.python-verifier.test_verify_manifest.VerifierTests.test_modified_file_detected) ... ok
@@ -17,6 +18,6 @@ test_valid_without_trusted_key_is_untrusted (integrations.python-verifier.test_v
 test_wrong_trusted_key_fails (integrations.python-verifier.test_verify_manifest.VerifierTests.test_wrong_trusted_key_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 1.895s
+Ran 17 tests in 2.316s
 
 OK

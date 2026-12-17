@@ -632,6 +632,37 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
     );
     assert!(!p.out_dir.join("nrea-provenance.json").exists());
 
+    let mut alias: Value = serde_json::from_str(&original).unwrap();
+    let first_path = alias["files"][0]["path"].as_str().unwrap().to_string();
+    let mut alias_copy = alias["files"][0].clone();
+    alias_copy["path"] = Value::String(format!("./{first_path}"));
+    alias["files"].as_array_mut().unwrap().push(alias_copy);
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&alias).unwrap(),
+    )
+    .unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate file path"),
+        "{}",
+        stderr(&out)
+    );
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("duplicate file path"),
+        "{}",
+        stderr(&out)
+    );
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
+
     let mut bad: Value = serde_json::from_str(&original).unwrap();
     bad["schema_version"] = Value::String("9.9".into());
     fs::write(&manifest_path, serde_json::to_string_pretty(&bad).unwrap()).unwrap();
@@ -686,5 +717,49 @@ fn attest_rejects_duplicate_paths_or_unsupported_manifest_metadata() {
     ]);
     assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
     assert!(stderr(&out).contains("file_count"), "{}", stderr(&out));
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
+
+    let mut bad_total: Value = serde_json::from_str(&original).unwrap();
+    bad_total["total_bytes"] = Value::Number(999.into());
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&bad_total).unwrap(),
+    )
+    .unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(stderr(&out).contains("total_bytes"), "{}", stderr(&out));
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("total_bytes"), "{}", stderr(&out));
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
+
+    let mut overflow: Value = serde_json::from_str(&original).unwrap();
+    overflow["files"][0]["size"] = Value::Number(u64::MAX.into());
+    overflow["files"][1]["size"] = Value::Number(1u64.into());
+    overflow["file_count"] = Value::Number(2u64.into());
+    overflow["total_bytes"] = Value::Number(0u64.into());
+    fs::write(
+        &manifest_path,
+        serde_json::to_string_pretty(&overflow).unwrap(),
+    )
+    .unwrap();
+    let out = run(&["verify", p.out_dir.to_str().unwrap()]);
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(stderr(&out).contains("overflow"), "{}", stderr(&out));
+    let out = run(&[
+        "attest",
+        p.out_dir.to_str().unwrap(),
+        "--sign-key",
+        p.key.to_str().unwrap(),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(stderr(&out).contains("overflow"), "{}", stderr(&out));
+    assert!(!p.out_dir.join("nrea-provenance.json").exists());
     fs::write(&manifest_path, original).unwrap();
 }

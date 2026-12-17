@@ -121,8 +121,10 @@ build time without shelling out to the `nrea` CLI. It uses only
   `file_count`, `total_bytes`, `files`; each file `path`, `size`, `sha256`),
   two-space indentation, serde_json-compatible escaping and a trailing newline.
   A reformatted, compact or reordered manifest therefore still verifies when
-  its canonical form matches what was signed. `NreaVerifier.CanonicalManifestBytes`
-  exposes the canonicalizer for tests/inspection.
+  its canonical form matches what was signed. `file_count` and `total_bytes`
+  must agree with the entries (mismatches fail as `manifest_invalid`), matching
+  `nrea verify`. `NreaVerifier.CanonicalManifestBytes` exposes the canonicalizer
+  for tests/inspection.
 
 ## Ed25519 signature caveat (read this)
 
@@ -231,10 +233,10 @@ unexpected file fails (exit `1`), and a trusted public key without an Ed25519
 callback fails closed with `signature_unverifiable` (exit `1`).
 
 `NreaVerifierSelfTest/` is a separate console self-test that links
-`../NreaVerifier.cs` and runs 21 end-to-end checks against real `nrea keygen` /
+`../NreaVerifier.cs` and runs 23 end-to-end checks against real `nrea keygen` /
 `nrea protect` output (including non-ASCII paths and UTF-8 byte sort order,
 canonical bytes matching written manifest bytes, reformatted manifests
-cross-checked with `nrea verify`, canonical field tampering, wrong key, tampered
+cross-checked with `nrea verify` (mismatched counts/totals rejected), canonical field tampering, wrong key, tampered
 or malformed signature, path traversal/unsafe paths, modified/missing/unexpected
 files, invalid manifest fields, unsigned behavior, oversized manifest/signature
 rejection, linked/reparse directories, manifest/signature/artifact entries and

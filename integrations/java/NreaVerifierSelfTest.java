@@ -346,6 +346,27 @@ public final class NreaVerifierSelfTest {
         check(malMan.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")), "manifest_invalid issue");
         pass("malformed manifest JSON fails");
 
+        Path mismatchCountDir = copyFixture("mismatched-file-count");
+        Path mismatchCountManifest = mismatchCountDir.resolve("nrea-manifest.json");
+        String countText = Files.readString(mismatchCountManifest, StandardCharsets.UTF_8);
+        String countMutated = countText.replaceFirst("\"file_count\":\\s*\\d+", "\"file_count\": 4");
+        check(!countMutated.equals(countText), "file_count mutation must change manifest");
+        Files.writeString(mismatchCountManifest, countMutated, StandardCharsets.UTF_8);
+        NreaManifestVerifier.Result badCount = NreaManifestVerifier.verifyArtifact(mismatchCountDir, null, false);
+        check(!badCount.ok && !badCount.manifestOk, "mismatched file_count must fail manifest");
+        check(badCount.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")), "manifest_invalid issue");
+
+        Path mismatchTotalDir = copyFixture("mismatched-total-bytes");
+        Path mismatchTotalManifest = mismatchTotalDir.resolve("nrea-manifest.json");
+        String totalText = Files.readString(mismatchTotalManifest, StandardCharsets.UTF_8);
+        String totalMutated = totalText.replaceFirst("\"total_bytes\":\\s*\\d+", "\"total_bytes\": 0");
+        check(!totalMutated.equals(totalText), "total_bytes mutation must change manifest");
+        Files.writeString(mismatchTotalManifest, totalMutated, StandardCharsets.UTF_8);
+        NreaManifestVerifier.Result badTotal = NreaManifestVerifier.verifyArtifact(mismatchTotalDir, null, false);
+        check(!badTotal.ok && !badTotal.manifestOk, "mismatched total_bytes must fail manifest");
+        check(badTotal.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid")), "manifest_invalid issue");
+        pass("mismatched manifest counts and totals are rejected");
+
         Path algDir = copyFixture("bad-alg-sig");
         Path algSig = algDir.resolve("nrea-manifest.sig.json");
         Files.writeString(algSig, Files.readString(algSig, StandardCharsets.UTF_8)

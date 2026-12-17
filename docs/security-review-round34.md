@@ -339,5 +339,5 @@ source edit was performed by this reviewer; the only file written is
 Cycle 37 follow-up: R34-4 remaining test gaps were closed by asset manifest/signature/
 stream-header tests and BOM map severity/evidence assertions (see round 35 R35-2).
 
-Cycle 38 follow-up: asset envelope invalid-UTF-8, duplicate asset-path and full parent-junction
+Cycle 38 follow-up: asset envelope invalid-UTF-8, duplicate asset-path and extended parent-junction
 tests are now committed (round 36 R36-1 remediation).
