@@ -128,6 +128,24 @@ test("valid signed artifact verifies and is trusted with the right key", () => {
   assert.equal(viaFile.signature_trusted, true);
 });
 
+test("README publisher check requires the independently pinned key", () => {
+  const readme = readFileSync(path.join(here, "README.md"), "utf8");
+  const example = readme.split("## Programmatic use")[1].split("```js\n")[1].split("```")[0];
+  for (const [args, expected] of [
+    [[publicKeyFile], 0],
+    [[otherPublicKeyFile], 1],
+    [[], 2],
+    [["  "], 2]
+  ]) {
+    const result = spawnSync(process.execPath, [
+      "--input-type=module", "-e", example, "--", "check-release.mjs", fixtureDir, ...args
+    ], { cwd: repoRoot, encoding: "utf8", timeout: 20000 });
+    assert.equal(result.status, expected, result.stderr);
+    if (expected === 1) assert.match(result.stderr, /signature_invalid/);
+    if (expected === 2) assert.match(result.stderr, /PUBLIC_KEY/);
+  }
+});
+
 test("valid signature without trusted key is cryptographically ok but untrusted", () => {
   const report = verifyArtifact(fixtureDir);
   assert.equal(report.ok, true);

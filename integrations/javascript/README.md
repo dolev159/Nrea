@@ -134,14 +134,21 @@ Example JSON report fields (mirrors `nrea verify`):
 
 ## Programmatic use
 
+Save as `check-release.mjs` at the repository root. Run
+`node check-release.mjs ./staged ./public.json` with a public key obtained
+independently of the release. Requiring a signature alone does not pin its signer.
+
 ```js
 import { verifyArtifact } from "./integrations/javascript/verify-manifest.mjs";
 
-const report = verifyArtifact("dist/release", {
-  publicKey: process.env.NREA_PUBLIC_KEY, // hex, JSON/hex file path, or 32-byte Buffer
-  requireSignature: true
-});
-if (!report.ok) {
+const [artifact, publicKey] = process.argv.slice(2);
+if (process.argv.length !== 4 || !artifact || !publicKey?.trim()) {
+  console.error("usage: check-release.mjs ARTIFACT PUBLIC_KEY");
+  process.exit(2);
+}
+
+const report = verifyArtifact(artifact, { publicKey, requireSignature: true });
+if (!report.ok || report.signature_trusted !== true) {
   console.error(report.issues);
   process.exit(1);
 }
