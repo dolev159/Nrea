@@ -1,23 +1,48 @@
-//! Built-in Unreal Engine `.pak` index auditing (path/metadata subset).
+//! Built-in Unreal Engine `.pak` auditing (path/metadata + bounded text).
 //!
 //! This module parses bounded Unreal pak footers and directory indexes
-//! (pak versions 8/9/10/11) read-only and emits the path-based `NREA-PAK-*`
-//! findings used by the standalone Node adapter. It never extracts, decrypts,
-//! executes or rewrites archive contents; content-extraction findings
-//! (`NREA-PAK-008`/`NREA-PAK-010`) remain in the Node adapter for now.
+//! (pak versions 8/9/10/11) read-only and emits the `NREA-PAK-*` findings used
+//! by the standalone Node adapter. Unencrypted, uncompressed text-like entries
+//! are read in memory under strict entry/byte budgets and scanned for
+//! credential patterns (`NREA-PAK-008`, values redacted) and the synthetic
+//! fixture marker (`NREA-PAK-010`). It never executes, extracts to disk,
+//! decompresses, decrypts or rewrites archive contents.
 
 use nrea_core::model::{Finding, Severity};
+use regex::Regex;
 use sha1::{Digest, Sha1};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
+use std::sync::OnceLock;
 
 pub const PAK_MAGIC: u32 = 0x5a6f12e1;
 pub const MAX_ARCHIVE_BYTES: u64 = 256 * 1024 * 1024;
 pub const MAX_INDEX_BYTES: u64 = 32 * 1024 * 1024;
 pub const MAX_ENTRIES: usize = 50_000;
 pub const MAX_PATH_LENGTH: usize = 512;
+pub const MAX_TEXT_FILES: usize = 200;
+pub const MAX_TEXT_BYTES: u64 = 256 * 1024;
+pub const MAX_TOTAL_TEXT_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
+
+/// Bounds for bounded in-memory text entry inspection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PakTextLimits {
+    pub max_text_files: usize,
+    pub max_text_bytes: u64,
+    pub max_total_text_bytes: u64,
+}
+
+impl Default for PakTextLimits {
+    fn default() -> Self {
+        PakTextLimits {
+            max_text_files: MAX_TEXT_FILES,
+            max_text_bytes: MAX_TEXT_BYTES,
+            max_total_text_bytes: MAX_TOTAL_TEXT_BYTES,
+        }
+    }
+}
 
 #[derive(Debug, Default)]
 pub struct PakAudit {
@@ -26,6 +51,16 @@ pub struct PakAudit {
     pub truncated: bool,
     pub incomplete: bool,
     pub notes: Vec<String>,
+    pub entries_compressed: usize,
+    pub entries_encrypted: usize,
+    pub entries_uninspected: usize,
+    pub entries_read_errors: usize,
+    pub text_files_scanned: usize,
+    pub text_bytes_scanned: u64,
+    pub text_skipped_size_limit: usize,
+    pub text_skipped_file_budget: usize,
+    pub text_skipped_byte_budget: usize,
+    pub text_skipped_read_error: usize,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,7 +84,11 @@ struct Footer {
 
 #[derive(Clone, Copy, Debug)]
 struct Entry {
+    offset: u64,
     uncompressed: u64,
+    compression_index: u32,
+    blocks_count: usize,
+    encrypted: bool,
     deleted: bool,
 }
 
@@ -325,6 +364,107 @@ fn is_internal_doc(entry: &str) -> bool {
     lower.starts_with("internal/") || lower.contains("/internal/")
 }
 
+const TEXT_EXTENSIONS: &[&str] = &[
+    ".txt",
+    ".md",
+    ".json",
+    ".xml",
+    ".config",
+    ".cs",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".rs",
+    ".c",
+    ".cc",
+    ".cpp",
+    ".cxx",
+    ".h",
+    ".hpp",
+    ".hh",
+    ".hxx",
+    ".inl",
+    ".ipp",
+    ".py",
+    ".java",
+    ".kt",
+    ".kts",
+    ".html",
+    ".css",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".ini",
+    ".ps1",
+    ".sh",
+    ".bat",
+    ".map",
+    ".log",
+    ".properties",
+    ".env",
+];
+
+fn is_text_like_entry(entry: &str) -> bool {
+    let base = basename_of(entry);
+    if base == ".env" || base.ends_with(".env") || base.starts_with(".env.") {
+        return true;
+    }
+    let Some(dot) = base.rfind('.') else {
+        return false;
+    };
+    TEXT_EXTENSIONS.contains(&&base[dot..])
+}
+
+struct ContentPattern {
+    label: &'static str,
+    severity: Severity,
+    regex: Regex,
+}
+
+fn content_patterns() -> &'static [ContentPattern] {
+    static PATTERNS: OnceLock<Vec<ContentPattern>> = OnceLock::new();
+    PATTERNS.get_or_init(|| {
+        vec![
+            ContentPattern {
+                label: "PEM private-key header",
+                severity: Severity::Critical,
+                regex: Regex::new(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----")
+                    .expect("valid private-key pattern"),
+            },
+            ContentPattern {
+                label: "cloud access key pattern",
+                severity: Severity::Critical,
+                regex: Regex::new(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")
+                    .expect("valid cloud-key pattern"),
+            },
+            ContentPattern {
+                label: "secret-like assignment",
+                severity: Severity::High,
+                regex: Regex::new(
+                    r#"(?i)\b(?:api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token)\b\s*[:=]\s*["'][^"'\s<>{}$]{12,}["']"#,
+                )
+                .expect("valid secret-assignment pattern"),
+            },
+        ]
+    })
+}
+
+fn demo_marker_regex() -> &'static Regex {
+    static DEMO_MARKER: OnceLock<Regex> = OnceLock::new();
+    DEMO_MARKER
+        .get_or_init(|| Regex::new(r"DEMO_ONLY_NOT_A_REAL_SECRET_\d{4}").expect("valid marker"))
+}
+
+fn scan_text_content(text: &str) -> Vec<&'static ContentPattern> {
+    content_patterns()
+        .iter()
+        .filter(|pattern| pattern.regex.is_match(text))
+        .collect()
+}
+
 fn make_finding(
     rule_id: &str,
     severity: Severity,
@@ -345,6 +485,43 @@ fn make_finding(
         evidence,
         remediation: remediation.to_string(),
     }
+}
+
+fn make_secret_finding(finding_path: &str, matches: &[&ContentPattern]) -> Finding {
+    let mut severity = Severity::High;
+    for pattern in matches {
+        if pattern.severity > severity {
+            severity = pattern.severity;
+        }
+    }
+    let labels = matches
+        .iter()
+        .map(|pattern| pattern.label)
+        .collect::<Vec<_>>()
+        .join(", ");
+    make_finding(
+        "NREA-PAK-008",
+        severity,
+        "Possible private key or credential pattern embedded in shipped text file",
+        "secret-exposure",
+        finding_path,
+        format!(
+            "Embedded credential pattern matched in extracted text (value redacted): {labels}."
+        ),
+        "Remove the key/credential from the release, rotate it immediately, and move authoritative logic and secrets to a server you control.",
+    )
+}
+
+fn make_demo_finding(finding_path: &str) -> Finding {
+    make_finding(
+        "NREA-PAK-010",
+        Severity::Info,
+        "Synthetic placeholder marker observed in shipped text file",
+        "fixture-verification",
+        finding_path,
+        "Known synthetic placeholder marker observed in extracted text; placeholder only, not a credential.".to_string(),
+        "Informational only: this marker verifies bounded text extraction on the NREA synthetic Unreal fixture.",
+    )
 }
 
 fn add_path_findings(finding_path: &str, entry: &str, size: u64, findings: &mut Vec<Finding>) {
@@ -549,7 +726,7 @@ fn read_footer(file: &mut File, file_size: u64) -> Result<Footer, String> {
 }
 
 fn read_entry(c: &mut Cursor<'_>, layout: FooterLayout) -> Result<Entry, String> {
-    let _offset = c.u64()?;
+    let offset = c.u64()?;
     let _compressed = c.u64()?;
     let uncompressed = c.u64()?;
     let compression_index = if layout == FooterLayout::V8A {
@@ -558,8 +735,9 @@ fn read_entry(c: &mut Cursor<'_>, layout: FooterLayout) -> Result<Entry, String>
         c.u32()?
     };
     c.skip(20)?;
+    let mut blocks_count = 0usize;
     if compression_index != 0 {
-        let blocks_count = c.u32()? as usize;
+        blocks_count = c.u32()? as usize;
         if blocks_count > c.remaining() / 16 {
             return Err("index: compression block count exceeds remaining index data".to_string());
         }
@@ -568,7 +746,11 @@ fn read_entry(c: &mut Cursor<'_>, layout: FooterLayout) -> Result<Entry, String>
     let flags = c.u8()?;
     let _compression_block_size = c.u32()?;
     Ok(Entry {
+        offset,
         uncompressed,
+        compression_index,
+        blocks_count,
+        encrypted: (flags & 1) != 0,
         deleted: ((flags >> 1) & 1) != 0,
     })
 }
@@ -589,7 +771,7 @@ fn read_encoded_entry(c: &mut Cursor<'_>) -> Result<Entry, String> {
             c.u64()
         }
     };
-    let _offset = var_int(c, 31)?;
+    let offset = var_int(c, 31)?;
     let uncompressed = var_int(c, 30)?;
     if compression != 0 {
         let _compressed = var_int(c, 29)?;
@@ -603,7 +785,11 @@ fn read_encoded_entry(c: &mut Cursor<'_>) -> Result<Entry, String> {
         c.skip(block_count as usize * 4)?;
     }
     Ok(Entry {
+        offset,
         uncompressed,
+        compression_index: compression,
+        blocks_count: block_count as usize,
+        encrypted,
         deleted: false,
     })
 }
@@ -622,6 +808,38 @@ fn read_exact_at(file: &mut File, offset: u64, length: u64) -> Result<Vec<u8>, S
         ));
     }
     let mut buf = vec![0u8; length as usize];
+    file.seek(SeekFrom::Start(offset))
+        .map_err(|_| "cannot seek archive".to_string())?;
+    file.read_exact(&mut buf)
+        .map_err(|_| "unexpected end of archive".to_string())?;
+    Ok(buf)
+}
+
+fn data_header_size(layout: FooterLayout, entry: &Entry) -> u64 {
+    let index_size: u64 = if layout == FooterLayout::V8A { 1 } else { 4 };
+    let base = 8 + 8 + 8 + index_size + 20 + 1 + 4;
+    let blocks = if entry.compression_index != 0 {
+        4 + 16 * entry.blocks_count as u64
+    } else {
+        0
+    };
+    base + blocks
+}
+
+fn entry_data_offset(layout: FooterLayout, entry: &Entry, index_offset: u64) -> Option<u64> {
+    let header_size = data_header_size(layout, entry);
+    if entry.offset > index_offset || header_size > index_offset - entry.offset {
+        return None;
+    }
+    let data_offset = entry.offset + header_size;
+    if entry.uncompressed > index_offset - data_offset {
+        return None;
+    }
+    Some(data_offset)
+}
+
+fn read_data_at(file: &mut File, offset: u64, length: usize) -> Result<Vec<u8>, String> {
+    let mut buf = vec![0u8; length];
     file.seek(SeekFrom::Start(offset))
         .map_err(|_| "cannot seek archive".to_string())?;
     file.read_exact(&mut buf)
@@ -768,6 +986,12 @@ fn parse_pak_index(file: &mut File, footer: &Footer) -> Result<(Vec<RawEntry>, b
         if declared_count != parsed_total {
             return Err("directory index entry count mismatch".to_string());
         }
+        if has_phi != 0 && parsed_total == 0 {
+            return Err(
+                "path hash index present with no directory entries; entries cannot be reconciled"
+                    .to_string(),
+            );
+        }
         let truncated = total_files > entries.len();
         return Ok((entries, truncated));
     }
@@ -783,6 +1007,10 @@ fn parse_pak_index(file: &mut File, footer: &Footer) -> Result<(Vec<RawEntry>, b
 }
 
 pub fn scan_pak_file(rel: &str, abs: &Path) -> PakAudit {
+    scan_pak_file_with_limits(rel, abs, PakTextLimits::default())
+}
+
+fn scan_pak_file_with_limits(rel: &str, abs: &Path, limits: PakTextLimits) -> PakAudit {
     let mut audit = PakAudit::default();
     let fail = |audit: &mut PakAudit, message: String| {
         audit.incomplete = true;
@@ -861,12 +1089,102 @@ pub fn scan_pak_file(rel: &str, abs: &Path) -> PakAudit {
         }
         let entry = normalize_entry(&item.raw_name);
         let finding_path = format!("{rel}!{entry}");
-        add_path_findings(
-            &finding_path,
-            &entry,
-            item.entry.uncompressed,
-            &mut audit.findings,
-        );
+        let size = item.entry.uncompressed;
+        let uninspected = item.entry.encrypted || item.entry.compression_index != 0;
+        if item.entry.encrypted {
+            audit.entries_encrypted += 1;
+        }
+        if item.entry.compression_index != 0 {
+            audit.entries_compressed += 1;
+        }
+        if uninspected {
+            audit.entries_uninspected += 1;
+        }
+
+        let mut text_scanned = false;
+        let mut content_matches: Vec<&'static ContentPattern> = Vec::new();
+        let mut demo_marker_found = false;
+
+        if !uninspected && is_text_like_entry(&entry) {
+            if size > limits.max_text_bytes {
+                audit.text_skipped_size_limit += 1;
+            } else if audit.text_files_scanned >= limits.max_text_files {
+                audit.text_skipped_file_budget += 1;
+            } else if size
+                > limits
+                    .max_total_text_bytes
+                    .saturating_sub(audit.text_bytes_scanned)
+            {
+                audit.text_skipped_byte_budget += 1;
+            } else if let Some(data_offset) =
+                entry_data_offset(footer.layout, &item.entry, footer.index_offset)
+            {
+                let length = usize::try_from(size).ok();
+                match length.map(|length| read_data_at(&mut file, data_offset, length)) {
+                    Some(Ok(buffer)) => {
+                        audit.text_files_scanned += 1;
+                        audit.text_bytes_scanned += buffer.len() as u64;
+                        text_scanned = true;
+                        let text = String::from_utf8_lossy(&buffer);
+                        content_matches = scan_text_content(&text);
+                        demo_marker_found = demo_marker_regex().is_match(&text);
+                    }
+                    _ => {
+                        audit.text_skipped_read_error += 1;
+                        audit.entries_read_errors += 1;
+                    }
+                }
+            } else {
+                audit.text_skipped_read_error += 1;
+                audit.entries_read_errors += 1;
+            }
+        }
+
+        add_path_findings(&finding_path, &entry, size, &mut audit.findings);
+        if text_scanned && !content_matches.is_empty() {
+            audit
+                .findings
+                .push(make_secret_finding(&finding_path, &content_matches));
+        }
+        if text_scanned && demo_marker_found {
+            audit.findings.push(make_demo_finding(&finding_path));
+        }
+    }
+    if audit.entries_uninspected > 0 {
+        let suffix = if audit.entries_uninspected == 1 {
+            "y is"
+        } else {
+            "ies are"
+        };
+        audit.notes.push(format!(
+            "archive {rel}: {} entr{suffix} compressed or encrypted; contents were not inspected (path rules only)",
+            audit.entries_uninspected
+        ));
+    }
+    if audit.entries_read_errors > 0 {
+        let suffix = if audit.entries_read_errors == 1 {
+            "y"
+        } else {
+            "ies"
+        };
+        audit.notes.push(format!(
+            "archive {rel}: {} entr{suffix} had data outside archive bounds or unreadable data",
+            audit.entries_read_errors
+        ));
+    }
+    let skipped_total = audit.text_skipped_size_limit
+        + audit.text_skipped_file_budget
+        + audit.text_skipped_byte_budget
+        + audit.text_skipped_read_error;
+    if skipped_total > 0 {
+        let suffix = if skipped_total == 1 { "y" } else { "ies" };
+        audit.notes.push(format!(
+            "text extraction bounds skipped {skipped_total} text-like entr{suffix} in {rel} (size={}, file_budget={}, byte_budget={}, read_error={})",
+            audit.text_skipped_size_limit,
+            audit.text_skipped_file_budget,
+            audit.text_skipped_byte_budget,
+            audit.text_skipped_read_error
+        ));
     }
     audit
 }
@@ -883,6 +1201,168 @@ mod tests {
     fn push_fstring(out: &mut Vec<u8>, text: &str) {
         out.extend_from_slice(&(text.len() as i32).to_le_bytes());
         out.extend_from_slice(text.as_bytes());
+    }
+
+    fn temp_dir(label: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("nrea-unreal-{label}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    struct TestEntrySpec<'a> {
+        name: &'a str,
+        content: &'a [u8],
+        flags: u8,
+        compression_index: u32,
+        offset_override: Option<u64>,
+        uncompressed_override: Option<u64>,
+    }
+
+    impl<'a> TestEntrySpec<'a> {
+        fn text(name: &'a str, content: &'a [u8]) -> Self {
+            TestEntrySpec {
+                name,
+                content,
+                flags: 0,
+                compression_index: 0,
+                offset_override: None,
+                uncompressed_override: None,
+            }
+        }
+    }
+
+    fn append_footer(
+        file: &mut Vec<u8>,
+        layout: FooterLayout,
+        version: u32,
+        index_offset: u64,
+        index: &[u8],
+    ) {
+        let size = match layout {
+            FooterLayout::V8A => 189,
+            FooterLayout::V8B => 221,
+            FooterLayout::V9 => 222,
+        };
+        let mut footer = vec![0u8; size];
+        footer[16] = 0;
+        footer[17..21].copy_from_slice(&PAK_MAGIC.to_le_bytes());
+        footer[21..25].copy_from_slice(&version.to_le_bytes());
+        footer[25..33].copy_from_slice(&index_offset.to_le_bytes());
+        footer[33..41].copy_from_slice(&(index.len() as u64).to_le_bytes());
+        let index_hash: [u8; 20] = Sha1::digest(index).into();
+        footer[41..61].copy_from_slice(&index_hash);
+        file.extend_from_slice(&footer);
+    }
+
+    fn build_pak(version: u32, layout: FooterLayout, specs: &[TestEntrySpec<'_>]) -> Vec<u8> {
+        let index_field_size: u64 = if layout == FooterLayout::V8A { 1 } else { 4 };
+        struct BuiltEntry {
+            name: String,
+            offset: u64,
+            compressed: u64,
+            uncompressed: u64,
+            compression_index: u32,
+            flags: u8,
+        }
+        let mut data = Vec::new();
+        let mut built = Vec::new();
+        for spec in specs {
+            let actual_offset = data.len() as u64;
+            let header_size = 8
+                + 8
+                + 8
+                + index_field_size
+                + 20
+                + if spec.compression_index != 0 { 4 } else { 0 }
+                + 1
+                + 4;
+            data.resize(data.len() + header_size as usize, 0);
+            data.extend_from_slice(spec.content);
+            built.push(BuiltEntry {
+                name: spec.name.to_string(),
+                offset: spec.offset_override.unwrap_or(actual_offset),
+                compressed: spec.content.len() as u64,
+                uncompressed: spec
+                    .uncompressed_override
+                    .unwrap_or(spec.content.len() as u64),
+                compression_index: spec.compression_index,
+                flags: spec.flags,
+            });
+        }
+        let index_offset = data.len() as u64;
+        let mut index = Vec::new();
+        push_fstring(&mut index, "/Game/");
+        index.extend_from_slice(&(built.len() as u32).to_le_bytes());
+        if version >= 10 {
+            let mut encoded = Vec::new();
+            let mut encoded_offsets = Vec::new();
+            for entry in &built {
+                encoded_offsets.push(encoded.len() as i32);
+                let compression = entry.compression_index & 0x3f;
+                let mut bits: u32 = compression << 23;
+                if entry.flags & 1 != 0 {
+                    bits |= 1 << 22;
+                }
+                bits |= (1 << 31) | (1 << 30);
+                if compression != 0 {
+                    bits |= 1 << 29;
+                }
+                encoded.extend_from_slice(&bits.to_le_bytes());
+                encoded.extend_from_slice(&(entry.offset as u32).to_le_bytes());
+                encoded.extend_from_slice(&(entry.uncompressed as u32).to_le_bytes());
+                if compression != 0 {
+                    encoded.extend_from_slice(&(entry.compressed as u32).to_le_bytes());
+                }
+            }
+            let mut fdi = Vec::new();
+            fdi.extend_from_slice(&1u32.to_le_bytes());
+            push_fstring(&mut fdi, "/");
+            fdi.extend_from_slice(&(built.len() as u32).to_le_bytes());
+            for (entry, encoded_offset) in built.iter().zip(&encoded_offsets) {
+                push_fstring(&mut fdi, &entry.name);
+                fdi.extend_from_slice(&encoded_offset.to_le_bytes());
+            }
+            let fdi_hash: [u8; 20] = Sha1::digest(&fdi).into();
+            index.extend_from_slice(&0u64.to_le_bytes());
+            index.extend_from_slice(&0u32.to_le_bytes());
+            index.extend_from_slice(&1u32.to_le_bytes());
+            let fdi_offset_pos = index.len();
+            index.extend_from_slice(&0u64.to_le_bytes());
+            index.extend_from_slice(&(fdi.len() as u64).to_le_bytes());
+            index.extend_from_slice(&fdi_hash);
+            index.extend_from_slice(&(encoded.len() as u32).to_le_bytes());
+            index.extend_from_slice(&encoded);
+            index.extend_from_slice(&0u32.to_le_bytes());
+            let fdi_offset = index_offset + index.len() as u64;
+            index[fdi_offset_pos..fdi_offset_pos + 8].copy_from_slice(&fdi_offset.to_le_bytes());
+            let mut file = data;
+            file.extend_from_slice(&index);
+            file.extend_from_slice(&fdi);
+            append_footer(&mut file, layout, version, index_offset, &index);
+            return file;
+        }
+        for entry in &built {
+            push_fstring(&mut index, &entry.name);
+            index.extend_from_slice(&entry.offset.to_le_bytes());
+            index.extend_from_slice(&entry.compressed.to_le_bytes());
+            index.extend_from_slice(&entry.uncompressed.to_le_bytes());
+            if layout == FooterLayout::V8A {
+                index.push(entry.compression_index as u8);
+            } else {
+                index.extend_from_slice(&entry.compression_index.to_le_bytes());
+            }
+            index.extend_from_slice(&[0u8; 20]);
+            if entry.compression_index != 0 {
+                index.extend_from_slice(&0u32.to_le_bytes());
+            }
+            index.push(entry.flags);
+            index.extend_from_slice(&0u32.to_le_bytes());
+        }
+        let mut file = data;
+        file.extend_from_slice(&index);
+        append_footer(&mut file, layout, version, index_offset, &index);
+        file
     }
 
     fn build_v10_pak(version: u32) -> Vec<u8> {
@@ -926,7 +1406,7 @@ mod tests {
     }
 
     #[test]
-    fn fixture_pak_index_emits_path_findings() {
+    fn fixture_pak_emits_path_and_bounded_content_findings() {
         let audit = scan_pak_file("Game/Content/Paks/Game-Windows.pak", &fixture_pak());
         assert!(!audit.incomplete);
         assert!(!audit.truncated);
@@ -936,7 +1416,40 @@ mod tests {
         assert!(rules.contains(&"NREA-PAK-003"));
         assert!(rules.contains(&"NREA-PAK-006"));
         assert!(rules.contains(&"NREA-PAK-007"));
-        assert_eq!(audit.findings.len(), 5);
+        assert!(rules.contains(&"NREA-PAK-010"));
+        assert!(!rules.contains(&"NREA-PAK-008"));
+        assert_eq!(audit.findings.len(), 7);
+        assert_eq!(audit.text_files_scanned, 6);
+        assert_eq!(audit.text_bytes_scanned, 1498);
+        assert_eq!(audit.entries_compressed, 0);
+        assert_eq!(audit.entries_encrypted, 0);
+        assert_eq!(audit.entries_uninspected, 0);
+        assert_eq!(audit.entries_read_errors, 0);
+        assert_eq!(audit.text_skipped_size_limit, 0);
+        assert_eq!(audit.text_skipped_file_budget, 0);
+        assert_eq!(audit.text_skipped_byte_budget, 0);
+        assert_eq!(audit.text_skipped_read_error, 0);
+        assert!(audit.notes.is_empty(), "{:?}", audit.notes);
+        let demo_paths: Vec<&str> = audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-PAK-010")
+            .map(|f| f.path.as_str())
+            .collect();
+        assert_eq!(
+            demo_paths,
+            vec![
+                "Game/Content/Paks/Game-Windows.pak!Config/local.env",
+                "Game/Content/Paks/Game-Windows.pak!docs/dev-notes.md",
+            ]
+        );
+        assert!(audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-PAK-010")
+            .all(|f| f.severity == Severity::Info
+                && f.category == "fixture-verification"
+                && f.evidence.contains("synthetic placeholder marker")));
         assert!(audit
             .findings
             .iter()
@@ -960,7 +1473,7 @@ mod tests {
         assert!(report
             .limitations
             .iter()
-            .any(|l| l.contains("NREA-PAK-008/010")));
+            .any(|l| l.contains("NREA-PAK-001..010")));
     }
 
     #[test]
@@ -1069,6 +1582,24 @@ mod tests {
     }
 
     #[test]
+    fn phi_present_with_invalid_fields_fails_closed() {
+        let dir =
+            std::env::temp_dir().join(format!("nrea-unreal-phi-invalid-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("phi.pak");
+        let mut data = build_v10_pak(10);
+        data[22..26].copy_from_slice(&1u32.to_le_bytes());
+        let footer_start = data.len() - 221;
+        let hash: [u8; 20] = Sha1::digest(&data[..86]).into();
+        data[footer_start + 41..footer_start + 61].copy_from_slice(&hash);
+        std::fs::write(&path, data).unwrap();
+        let audit = scan_pak_file("phi.pak", &path);
+        assert!(audit.incomplete);
+        assert_eq!(audit.findings[0].rule_id, "NREA-PAK-009");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn malformed_pak_fails_closed() {
         let dir = std::env::temp_dir().join(format!("nrea-unreal-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -1078,6 +1609,332 @@ mod tests {
         assert!(audit.incomplete);
         assert_eq!(audit.findings.len(), 1);
         assert_eq!(audit.findings[0].rule_id, "NREA-PAK-009");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn uncompressed_extraction_works_for_supported_layouts() {
+        let marker = b"layout probe DEMO_ONLY_NOT_A_REAL_SECRET_1234 end";
+        for (version, layout, label) in [
+            (8u32, FooterLayout::V8A, "v8a"),
+            (8, FooterLayout::V8B, "v8b"),
+            (9, FooterLayout::V9, "v9"),
+            (10, FooterLayout::V8B, "v10"),
+            (11, FooterLayout::V8B, "v11"),
+        ] {
+            let dir = temp_dir(&format!("layout-{label}"));
+            let path = dir.join("layout.pak");
+            let specs = [TestEntrySpec::text("notes.txt", marker)];
+            std::fs::write(&path, build_pak(version, layout, &specs)).unwrap();
+            let audit = scan_pak_file("layout.pak", &path);
+            assert!(!audit.incomplete, "{label}: {:?}", audit.notes);
+            assert_eq!(audit.entries, 1, "{label}");
+            assert_eq!(audit.text_files_scanned, 1, "{label}: {:?}", audit.notes);
+            assert_eq!(audit.text_bytes_scanned, marker.len() as u64, "{label}");
+            assert_eq!(audit.entries_read_errors, 0, "{label}: {:?}", audit.notes);
+            let demo = audit
+                .findings
+                .iter()
+                .find(|f| f.rule_id == "NREA-PAK-010")
+                .unwrap_or_else(|| panic!("{label}: {:?}", audit.findings));
+            assert_eq!(demo.severity, Severity::Info);
+            assert_eq!(demo.path, "layout.pak!notes.txt");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    #[test]
+    fn content_secret_patterns_are_reported_with_redaction() {
+        let private_key = concat!(
+            "-----BEGIN ",
+            "RSA PRIVATE KEY-----\n",
+            "MIIBfakebody\n",
+            "-----END RSA PRIVATE KEY-----"
+        );
+        let cloud_key = format!("aws_key = AKIA{}", "IOSFODNN7EXAMPLE");
+        let assignment = format!("api_key = \"{}\"", "supersecretvalue123");
+        let combined =
+            format!("{private_key}\n{cloud_key}\n{assignment}\nDEMO_ONLY_NOT_A_REAL_SECRET_9876");
+        let dir = temp_dir("secrets");
+        let path = dir.join("secrets.pak");
+        let specs = [
+            TestEntrySpec::text("key.txt", private_key.as_bytes()),
+            TestEntrySpec::text("cloud.env", cloud_key.as_bytes()),
+            TestEntrySpec::text("assign.json", assignment.as_bytes()),
+            TestEntrySpec::text("both.txt", combined.as_bytes()),
+            TestEntrySpec::text("plain.txt", b"nothing to see here"),
+        ];
+        std::fs::write(&path, build_pak(8, FooterLayout::V8B, &specs)).unwrap();
+        let audit = scan_pak_file("secrets.pak", &path);
+        assert!(!audit.incomplete, "{:?}", audit.notes);
+        assert_eq!(audit.text_files_scanned, 5);
+        assert_eq!(
+            audit.text_bytes_scanned,
+            specs.iter().map(|s| s.content.len() as u64).sum::<u64>()
+        );
+        let secret = |suffix: &str| {
+            audit
+                .findings
+                .iter()
+                .find(|f| f.rule_id == "NREA-PAK-008" && f.path == format!("secrets.pak!{suffix}"))
+        };
+        let key = secret("key.txt").expect("private key finding");
+        assert_eq!(key.severity, Severity::Critical);
+        assert_eq!(key.category, "secret-exposure");
+        assert_eq!(
+            key.title,
+            "Possible private key or credential pattern embedded in shipped text file"
+        );
+        assert!(key.evidence.contains("PEM private-key header"));
+        assert!(key.evidence.contains("value redacted"));
+        assert_eq!(
+            key.remediation,
+            "Remove the key/credential from the release, rotate it immediately, and move authoritative logic and secrets to a server you control."
+        );
+        let cloud = secret("cloud.env").expect("cloud key finding");
+        assert_eq!(cloud.severity, Severity::Critical);
+        assert!(cloud.evidence.contains("cloud access key pattern"));
+        let assignment_finding = secret("assign.json").expect("assignment finding");
+        assert_eq!(assignment_finding.severity, Severity::High);
+        assert!(assignment_finding
+            .evidence
+            .contains("secret-like assignment"));
+        let both = secret("both.txt").expect("combined finding");
+        assert_eq!(both.severity, Severity::Critical);
+        assert!(
+            both.evidence.contains(
+                "PEM private-key header, cloud access key pattern, secret-like assignment"
+            ),
+            "{}",
+            both.evidence
+        );
+        assert_eq!(
+            audit
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == "NREA-PAK-008")
+                .count(),
+            4
+        );
+        let demo_paths: Vec<&str> = audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-PAK-010")
+            .map(|f| f.path.as_str())
+            .collect();
+        assert_eq!(demo_paths, vec!["secrets.pak!both.txt"]);
+        assert!(audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-PAK-010")
+            .all(|f| f.severity == Severity::Info));
+        assert!(secret("plain.txt").is_none());
+        let raw_values = [
+            private_key,
+            "MIIBfakebody",
+            cloud_key.as_str(),
+            "IOSFODNN7EXAMPLE",
+            assignment.as_str(),
+            "supersecretvalue123",
+        ];
+        for finding in &audit.findings {
+            let rendered = format!(
+                "{} {} {} {} {}",
+                finding.id, finding.title, finding.path, finding.evidence, finding.remediation
+            );
+            for raw in raw_values {
+                assert!(
+                    !rendered.contains(raw),
+                    "secret value leaked into finding: {rendered}"
+                );
+            }
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn text_limits_bound_inspection() {
+        let marker = b"DEMO_ONLY_NOT_A_REAL_SECRET_1234";
+        let specs = [
+            TestEntrySpec::text("a.txt", marker),
+            TestEntrySpec::text("b.txt", marker),
+            TestEntrySpec::text("c.txt", marker),
+            TestEntrySpec::text("d.txt", marker),
+        ];
+        let dir = temp_dir("limits");
+        let path = dir.join("limits.pak");
+        std::fs::write(&path, build_pak(8, FooterLayout::V8B, &specs)).unwrap();
+        let size = marker.len() as u64;
+        let base = PakTextLimits::default();
+
+        let by_files = scan_pak_file_with_limits(
+            "limits.pak",
+            &path,
+            PakTextLimits {
+                max_text_files: 1,
+                ..base
+            },
+        );
+        assert_eq!(by_files.text_files_scanned, 1);
+        assert_eq!(by_files.text_bytes_scanned, size);
+        assert_eq!(by_files.text_skipped_file_budget, 3);
+        assert_eq!(
+            by_files
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == "NREA-PAK-010")
+                .count(),
+            1
+        );
+        assert!(by_files.notes.iter().any(|n| n.contains("file_budget=3")));
+
+        let by_size = scan_pak_file_with_limits(
+            "limits.pak",
+            &path,
+            PakTextLimits {
+                max_text_bytes: size - 1,
+                ..base
+            },
+        );
+        assert_eq!(by_size.text_files_scanned, 0);
+        assert_eq!(by_size.text_skipped_size_limit, 4);
+        assert!(!by_size.findings.iter().any(|f| f.rule_id == "NREA-PAK-010"));
+
+        let by_total = scan_pak_file_with_limits(
+            "limits.pak",
+            &path,
+            PakTextLimits {
+                max_total_text_bytes: size * 2,
+                ..base
+            },
+        );
+        assert_eq!(by_total.text_files_scanned, 2);
+        assert_eq!(by_total.text_bytes_scanned, size * 2);
+        assert_eq!(by_total.text_skipped_byte_budget, 2);
+        assert_eq!(
+            by_total
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == "NREA-PAK-010")
+                .count(),
+            2
+        );
+        assert!(by_total.notes.iter().any(|n| n.contains("byte_budget=2")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn compressed_encrypted_deleted_and_out_of_bounds_entries_are_skipped() {
+        let marker = b"DEMO_ONLY_NOT_A_REAL_SECRET_1234";
+        let specs = [
+            TestEntrySpec::text("plain.txt", marker),
+            TestEntrySpec {
+                compression_index: 1,
+                ..TestEntrySpec::text("compressed.cpp", marker)
+            },
+            TestEntrySpec {
+                flags: 1,
+                ..TestEntrySpec::text("encrypted.cpp", marker)
+            },
+            TestEntrySpec {
+                flags: 2,
+                ..TestEntrySpec::text("deleted.cpp", marker)
+            },
+            TestEntrySpec {
+                uncompressed_override: Some(10_000),
+                ..TestEntrySpec::text("oob.cpp", marker)
+            },
+            TestEntrySpec {
+                offset_override: Some(1_000_000),
+                ..TestEntrySpec::text("offset_oob.cpp", marker)
+            },
+        ];
+        let dir = temp_dir("skip");
+        let path = dir.join("skip.pak");
+        std::fs::write(&path, build_pak(8, FooterLayout::V8B, &specs)).unwrap();
+        let audit = scan_pak_file("skip.pak", &path);
+        assert!(!audit.incomplete, "{:?}", audit.notes);
+        assert_eq!(audit.entries, 6);
+        assert_eq!(audit.text_files_scanned, 1);
+        assert_eq!(audit.entries_compressed, 1);
+        assert_eq!(audit.entries_encrypted, 1);
+        assert_eq!(audit.entries_uninspected, 2);
+        assert_eq!(audit.text_skipped_read_error, 2);
+        assert_eq!(audit.entries_read_errors, 2);
+        let demo: Vec<&str> = audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-PAK-010")
+            .map(|f| f.path.as_str())
+            .collect();
+        assert_eq!(demo, vec!["skip.pak!plain.txt"]);
+        assert!(!audit.findings.iter().any(|f| f.rule_id == "NREA-PAK-008"));
+        let path_rules: Vec<&str> = audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-PAK-003")
+            .map(|f| f.path.as_str())
+            .collect();
+        assert_eq!(
+            path_rules,
+            vec![
+                "skip.pak!compressed.cpp",
+                "skip.pak!encrypted.cpp",
+                "skip.pak!oob.cpp",
+                "skip.pak!offset_oob.cpp",
+            ]
+        );
+        assert!(!audit
+            .findings
+            .iter()
+            .any(|f| f.path.contains("deleted.cpp")));
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("compressed or encrypted")));
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("outside archive bounds")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn encoded_entry_encryption_and_compression_are_skipped() {
+        let marker = b"DEMO_ONLY_NOT_A_REAL_SECRET_1234";
+        let specs = [
+            TestEntrySpec::text("plain.txt", marker),
+            TestEntrySpec {
+                flags: 1,
+                ..TestEntrySpec::text("enc.txt", marker)
+            },
+            TestEntrySpec {
+                compression_index: 1,
+                ..TestEntrySpec::text("comp.txt", marker)
+            },
+        ];
+        let dir = temp_dir("encoded-skip");
+        let path = dir.join("encoded.pak");
+        std::fs::write(&path, build_pak(10, FooterLayout::V8B, &specs)).unwrap();
+        let audit = scan_pak_file("encoded.pak", &path);
+        assert!(!audit.incomplete, "{:?}", audit.notes);
+        assert_eq!(audit.entries, 3);
+        assert_eq!(audit.text_files_scanned, 1);
+        assert_eq!(audit.text_bytes_scanned, marker.len() as u64);
+        assert_eq!(audit.entries_encrypted, 1);
+        assert_eq!(audit.entries_compressed, 1);
+        assert_eq!(audit.entries_uninspected, 2);
+        let demo: Vec<&str> = audit
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-PAK-010")
+            .map(|f| f.path.as_str())
+            .collect();
+        assert_eq!(demo, vec!["encoded.pak!plain.txt"]);
+        assert!(audit
+            .notes
+            .iter()
+            .any(|n| n.contains("compressed or encrypted")));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

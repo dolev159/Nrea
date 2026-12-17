@@ -879,6 +879,43 @@ test("pak layouts 8A, 9 (non-frozen) and 10/11 parse; frozen v9 fails closed", a
   assert.equal(frozenErrors[0].severity, "high");
 });
 
+test("v10/v11 declared-count mismatch and invalid PHI fail closed", async (t) => {
+  const tempRoot = makeTemp(t);
+  const makeBad = (mutate) => {
+    const data = buildPathIndexPak(CLEAN_PAK_ENTRIES, 10);
+    const footerStart = data.length - 221;
+    const indexOffset = Number(data.readBigUInt64LE(footerStart + 25));
+    const indexSize = Number(data.readBigUInt64LE(footerStart + 33));
+    mutate(data, indexOffset);
+    const hash = createHash("sha1")
+      .update(data.subarray(indexOffset, indexOffset + indexSize))
+      .digest();
+    hash.copy(data, footerStart + 41);
+    return data;
+  };
+  const countDir = path.join(tempRoot, "count");
+  const countPak = path.join(countDir, "Content", "Paks", "count.pak");
+  mkdirSync(path.dirname(countPak), { recursive: true });
+  writeFileSync(
+    countPak,
+    makeBad((data, indexOffset) => data.writeUInt32LE(CLEAN_PAK_ENTRIES.length + 1, indexOffset + 14))
+  );
+  const countReport = await scanRelease(countDir);
+  assert.match(countReport.archives[0].error, /directory index entry count mismatch/);
+  assert.equal(countReport.findings[0].rule_id, "NREA-PAK-009");
+
+  const phiDir = path.join(tempRoot, "phi");
+  const phiPak = path.join(phiDir, "Content", "Paks", "phi.pak");
+  mkdirSync(path.dirname(phiPak), { recursive: true });
+  writeFileSync(
+    phiPak,
+    makeBad((data, indexOffset) => data.writeUInt32LE(1, indexOffset + 26))
+  );
+  const phiReport = await scanRelease(phiDir);
+  assert.match(phiReport.archives[0].error, /path hash index/);
+  assert.equal(phiReport.findings[0].rule_id, "NREA-PAK-009");
+});
+
 test("encrypted and compressed pak entries are reported as uninspected, not clean", async (t) => {
   const tempRoot = makeTemp(t);
   const releaseDir = path.join(tempRoot, "release");

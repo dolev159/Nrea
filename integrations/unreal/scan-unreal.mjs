@@ -700,9 +700,24 @@ function parsePakIndex(fd, fileSize, footer, limits) {
     c.u64(); // path hash seed
     const hasPhi = c.u32();
     if (hasPhi !== 0) {
-      c.u64();
-      c.u64();
-      c.bytes(20);
+      const phiOffset = c.u64();
+      const phiSize = c.u64();
+      const phiHash = Buffer.from(c.bytes(20));
+      if (phiSize <= 0 || phiSize > limits.maxIndexBytes) {
+        throw new PakFormatError(`path hash index size exceeds maxIndexBytes ${limits.maxIndexBytes}`);
+      }
+      if (
+        phiOffset < 0 ||
+        phiSize > footer.footerStart ||
+        phiOffset > footer.footerStart - phiSize
+      ) {
+        throw new PakFormatError("path hash index range is outside archive bounds");
+      }
+      const phiBuf = readExact(fd, phiOffset, phiSize);
+      const actualPhiHash = createHash("sha1").update(phiBuf).digest();
+      if (!actualPhiHash.equals(phiHash)) {
+        throw new PakFormatError("path hash index SHA-1 hash mismatch");
+      }
     }
     const hasFdi = c.u32();
     let fdiInfo = null;
@@ -778,7 +793,16 @@ function parsePakIndex(fd, fileSize, footer, limits) {
         entries.push({ rawName: name, ...entry });
       }
     }
-    const entriesTotal = Math.max(declaredCount, totalFiles + deletedSentinels);
+    const parsedTotal = totalFiles + deletedSentinels;
+    if (declaredCount !== parsedTotal) {
+      throw new PakFormatError("directory index entry count mismatch");
+    }
+    if (hasPhi !== 0 && parsedTotal === 0) {
+      throw new PakFormatError(
+        "path hash index present with no directory entries; entries cannot be reconciled"
+      );
+    }
+    const entriesTotal = declaredCount;
     return {
       mountPointRaw,
       entriesTotal,
