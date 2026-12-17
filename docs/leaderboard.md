@@ -203,16 +203,19 @@ verify 132.915 ms, sampled peak memory 12,116 / 13,576 / 7,912 KiB; **128 MiB / 
 22,345.987 ms (1,286 findings), protect 42,673.346 ms (1,286 -> 0, 12,548 files), verify 1,334.353 ms,
 peak 28,036 / 38,592 / 27,452 KiB; **2 GiB / 27,657 files** (clean `ec0677b`, explicit large-tree
 policy raising max_files) scan 43,232.108 ms (2,566 findings), protect 93,136.272 ms (2,566 -> 0,
-25,092 files), verify 2,607.222 ms, peak 49,172 / 67,932 / 48,872 KiB. Synthetic placeholders only,
-noisy single-machine wall-clock, memory sampled every 5 ms; 4 GiB through 10 GiB **NOT MEASURED**.
-Evidence:
+25,092 files), verify 2,607.222 ms, peak 49,172 / 67,932 / 48,872 KiB; **4 GiB / 55,305 files**
+(clean `f5627bc`, explicit large-tree policy) scan 73,684.859 ms (5,126 findings), protect
+168,297.727 ms (5,126 -> 0, 50,180 files), verify 6,139.413 ms, peak 80,068 / 123,588 / 87,044 KiB.
+Synthetic placeholders only, noisy single-machine wall-clock, memory sampled every 5 ms; 8 GiB
+through 10 GiB **NOT MEASURED**. Evidence:
 [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/),
 [`benchmarks/raw/large-build-128mb/`](../benchmarks/raw/large-build-128mb/),
 [`benchmarks/raw/large-build-256mb/`](../benchmarks/raw/large-build-256mb/),
 [`benchmarks/raw/large-build-512mb/`](../benchmarks/raw/large-build-512mb/),
 [`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/large-build-1024mb/),
-[`benchmarks/raw/large-build-2048mb/`](../benchmarks/raw/large-build-2048mb/), [large-build benchmark](large-build-benchmark.md),
-[256 MiB](large-build-256mb.md), [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md) and [2 GiB](large-build-2048mb.md).
+[`benchmarks/raw/large-build-2048mb/`](../benchmarks/raw/large-build-2048mb/),
+[`benchmarks/raw/large-build-4096mb/`](../benchmarks/raw/large-build-4096mb/), [large-build benchmark](large-build-benchmark.md),
+[256 MiB](large-build-256mb.md), [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md), [2 GiB](large-build-2048mb.md) and [4 GiB](large-build-4096mb.md).
 `python/protected` is functionally **NOT MEASURED** because `nrea protect` removed 7 files including
 `app.py`, leaving no runnable entry point; scan findings dropped 9 → 0 and verify was OK. See
 [regression benchmarks](regression-benchmarks.md#measured-results--2026-12-16-utc).
