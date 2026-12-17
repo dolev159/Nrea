@@ -169,6 +169,8 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | [Rust shared library (development)](docs/native-auditing.md#rust-shared-library-replay) | Strip symbols, then export only the public C ABI | Stripping alone retained **3/3** named exports; restricting the ABI left **1/3** | **13/13** quote cases passed in each build on Linux x86_64 |
 | Native C (gcc 13.3) | `-s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now` | **30,288 → 14,552 B** (−52%), symbols **37 → 0**, debug sections **8 → 0**, 7/7 → 1/7 tracked identifiers | Identical outputs on all vectors |
 
+**Development checkout:** [Replay the native path checks](EVIDENCE-INDEX.md#automated-elf-replay) on Linux. A remapped object alone did not keep the source directory out of the linked executable.
+
 ### What AI models actually reconstruct (MEASURED, honest)
 
 **Exposure classification (Nexus Auto, 3 independent runs, 4,096-token budget):** baseline **22/22** correct classifications in every run; prepared release **19/22** in every run. All **5/5 items that remained** were still identified; **0/17 removed items** were recovered because they were absent from the prepared artifact. Total reported cost across all 3 runs: **$0.14214**. These are classification outcomes, **not** a reverse-engineering resistance rate.

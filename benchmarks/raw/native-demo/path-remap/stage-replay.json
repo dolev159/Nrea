@@ -1,0 +1,141 @@
+{
+  "measurement": "MEASURED",
+  "source_sha256": "21a05ba2f98996ffa823658e0453c2399cbf569443a400ae3e21db50cf5e1f12",
+  "zig": "0.14.1",
+  "pyelftools": "0.33",
+  "quote_tests_and_equivalence": "passed",
+  "builds": [
+    {
+      "source": "agent-alpha",
+      "variant": "original",
+      "sha256": "4e1f60dcb5834900d3b1b219839a01a24a4a324029a1d6ebb949d8ebd9c5dad9",
+      "object_sha256": "b3f299561eb4eae66e05831f0aa7c501ebb27afdcd331497e5aae4358575dd79",
+      "bytes": 28776,
+      "text_sha256": "4098fad209095008dfaff3e434c3d2d38a87c1f2f3c79f038ebd491ef302b036",
+      "line_table_rows": 376,
+      "relative_comp_dir": false,
+      "object_roots": [
+        "agent-alpha"
+      ],
+      "exe_roots": [
+        "agent-alpha"
+      ],
+      "stage_roots": [],
+      "sdk_visible": true
+    },
+    {
+      "source": "agent-alpha",
+      "variant": "remapped",
+      "sha256": "102a73303e5b0ae73b79d10bfe10e2d7445a7cfae364c28aa9ac9edc5b9e9c88",
+      "object_sha256": "d98363220d5a98b2ebd6a464f80db9448893fe71c3c980230d81c81093df3d9f",
+      "bytes": 28472,
+      "text_sha256": "4098fad209095008dfaff3e434c3d2d38a87c1f2f3c79f038ebd491ef302b036",
+      "line_table_rows": 376,
+      "relative_comp_dir": true,
+      "object_roots": [],
+      "exe_roots": [
+        "agent-alpha"
+      ],
+      "stage_roots": [],
+      "sdk_visible": true
+    },
+    {
+      "source": "agent-alpha",
+      "variant": "stage-east",
+      "sha256": "e83f602cbaee874eadced8fe12eee939683fa23f25dfaa4e8f0b2a16b08b30bb",
+      "object_sha256": "d98363220d5a98b2ebd6a464f80db9448893fe71c3c980230d81c81093df3d9f",
+      "bytes": 28472,
+      "text_sha256": "4098fad209095008dfaff3e434c3d2d38a87c1f2f3c79f038ebd491ef302b036",
+      "line_table_rows": 376,
+      "relative_comp_dir": true,
+      "object_roots": [],
+      "exe_roots": [],
+      "stage_roots": [
+        "stage-east"
+      ],
+      "sdk_visible": true
+    },
+    {
+      "source": "agent-alpha",
+      "variant": "stage-west",
+      "sha256": "7dbb5d66e4da36d9566a850fe4f9a1b706248c988abaa6f414f3d021a69e9044",
+      "object_sha256": "d98363220d5a98b2ebd6a464f80db9448893fe71c3c980230d81c81093df3d9f",
+      "bytes": 28472,
+      "text_sha256": "4098fad209095008dfaff3e434c3d2d38a87c1f2f3c79f038ebd491ef302b036",
+      "line_table_rows": 376,
+      "relative_comp_dir": true,
+      "object_roots": [],
+      "exe_roots": [],
+      "stage_roots": [
+        "stage-west"
+      ],
+      "sdk_visible": true
+    },
+    {
+      "source": "agent-bravo",
+      "variant": "original",
+      "sha256": "b2a7829bf18f0690b58946f4c3979907e7438eb2ee9ea4f1f616e27e4819b51b",
+      "object_sha256": "3dd5054a68bccdf760f7cc5ee9209f026fe6d254b83fedd2788b2314ad473ea9",
+      "bytes": 28776,
+      "text_sha256": "4098fad209095008dfaff3e434c3d2d38a87c1f2f3c79f038ebd491ef302b036",
+      "line_table_rows": 376,
+      "relative_comp_dir": false,
+      "object_roots": [
+        "agent-bravo"
+      ],
+      "exe_roots": [
+        "agent-bravo"
+      ],
+      "stage_roots": [],
+      "sdk_visible": true
+    },
+    {
+      "source": "agent-bravo",
+      "variant": "remapped",
+      "sha256": "ee7c0d72283acd71855b394983dee11be484fa618694cd864240bb142aa2359c",
+      "object_sha256": "d98363220d5a98b2ebd6a464f80db9448893fe71c3c980230d81c81093df3d9f",
+      "bytes": 28472,
+      "text_sha256": "4098fad209095008dfaff3e434c3d2d38a87c1f2f3c79f038ebd491ef302b036",
+      "line_table_rows": 376,
+      "relative_comp_dir": true,
+      "object_roots": [],
+      "exe_roots": [
+        "agent-bravo"
+      ],
+      "stage_roots": [],
+      "sdk_visible": true
+    },
+    {
+      "source": "agent-bravo",
+      "variant": "stage-east",
+      "sha256": "e83f602cbaee874eadced8fe12eee939683fa23f25dfaa4e8f0b2a16b08b30bb",
+      "object_sha256": "d98363220d5a98b2ebd6a464f80db9448893fe71c3c980230d81c81093df3d9f",
+      "bytes": 28472,
+      "text_sha256": "4098fad209095008dfaff3e434c3d2d38a87c1f2f3c79f038ebd491ef302b036",
+      "line_table_rows": 376,
+      "relative_comp_dir": true,
+      "object_roots": [],
+      "exe_roots": [],
+      "stage_roots": [
+        "stage-east"
+      ],
+      "sdk_visible": true
+    },
+    {
+      "source": "agent-bravo",
+      "variant": "stage-west",
+      "sha256": "7dbb5d66e4da36d9566a850fe4f9a1b706248c988abaa6f414f3d021a69e9044",
+      "object_sha256": "d98363220d5a98b2ebd6a464f80db9448893fe71c3c980230d81c81093df3d9f",
+      "bytes": 28472,
+      "text_sha256": "4098fad209095008dfaff3e434c3d2d38a87c1f2f3c79f038ebd491ef302b036",
+      "line_table_rows": 376,
+      "relative_comp_dir": true,
+      "object_roots": [],
+      "exe_roots": [],
+      "stage_roots": [
+        "stage-west"
+      ],
+      "sdk_visible": true
+    }
+  ]
+}
