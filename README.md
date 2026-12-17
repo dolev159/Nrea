@@ -218,6 +218,8 @@ For signed workflows and additional CLI commands, see [the release candidate wor
 
 NREA works on **release artifacts**, not on an abstract promise that every binary format can be rewritten.
 
+**Android development update:** The Android row below covers the original APK fixture. The [unreleased adapter](docs/android-auditing.md) now checks AAB base protobuf flags too. Both formats passed an AAPT2 replay with stub attributes, not a full Gradle build or device test.
+
 | Platform / integration | Current status |
 |:--|:--|
 | Generic release folders | **Supported** — Windows and Linux workflows tested |
