@@ -6,6 +6,44 @@
 > Python application or packaging toolchain (PyInstaller, cx_Freeze, Nuitka, Cython, zipapp, …).
 > The Rust core scanner is unchanged by this work.
 
+## Zipapp inventory verification
+
+**Development only, experimental.** The separate standard-library gate checks exactly which
+files a CPython zipapp distributes. It reads the archive without extracting or running it.
+Create the inventory from **reviewed staging inputs**, not by enumerating the archive. For
+example, from a trusted build directory containing `stage/__main__.py` and `stage/app.py`:
+
+```bash
+python -c "import hashlib,json,pathlib; print(json.dumps({name:hashlib.sha256((pathlib.Path('stage')/name).read_bytes()).hexdigest() for name in ['__main__.py','app.py']}))" > approved.json
+python -m zipapp stage -o app.pyz -c
+python integrations/python/verify_zipapp.py app.pyz --inventory approved.json
+python integrations/python/verify_zipapp.py app.pyz --inventory approved.json --sha256 "$TRUSTED_ARCHIVE_SHA256"
+```
+
+Keep the UTF-8 JSON map of relative names to lowercase SHA-256 digests independently
+authenticated. Without an archive pin, equivalent repackaging is allowed (`pin_matched: null`).
+Supply a separately authenticated pin to bind the whole file including metadata and launcher.
+Always require `ok: true`; even a matching archive digest does not override inventory failure.
+Exit codes: 0 accepted, 1 rejected or unsupported, 2 usage, invalid pin, invalid inventory
+format or input I/O error. Reports omit paths and contents. Use immutable inputs under trusted
+parents. The gate does not prevent concurrent replacement, check interpreter resolution,
+validate Python syntax, audit dependencies, conceal source or establish publisher identity.
+
+Supported subset: a root `__main__.py`, ASCII letters/digits and `_.-` in path components,
+no trailing dots, up to 32 components and 512 characters per path. Case aliases, duplicate
+keys, linked inputs, special members and unrelated directories are rejected. Empty parent
+directory records are optional. Use stored or deflated CPython archives without a launcher or
+with exactly `#!/usr/bin/env python3` and LF. No ZIP comments, extra fields, data descriptors
+or encrypted members. Limits: 32 MiB archive, 1 MiB each for inventory and central directory,
+4,096 entries, 16 MiB per file, 64 MiB expanded. Some valid applications will be rejected.
+
+**MEASURED** — `python scripts/python-zipapp-check.py` on CPython 3.12.16, Linux:
+[stored and deflated builds](../benchmarks/raw/python-demo/zipapp-replay.json) of the synthetic
+pricing module passed both fixture checks each. Changed bytes, an extra file and a missing
+file were separately rejected without launch. The replay only runs its own accepted builds.
+Hashes can vary with platform, ordering, file mode, timezone and compressor. Run the offline
+regressions with `python -m unittest discover -s integrations/python`.
+
 ## Wheel RECORD verification
 
 **Development only, experimental.** A separate Python standard-library command checks the ZIP

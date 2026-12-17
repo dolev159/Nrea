@@ -33,7 +33,9 @@ def require(condition, reason):
         raise WheelError(reason)
 
 
-def read_snapshot(path):
+def read_snapshot(path, *, limit=None):
+    if limit is None:
+        limit = MAX_ARCHIVE
     path = Path(path).absolute()
     for component in (*reversed(path.parents), path):
         info = component.lstat()
@@ -43,19 +45,19 @@ def read_snapshot(path):
     with path.open("rb") as stream:
         opened = os.fstat(stream.fileno())
         require(stat.S_ISREG(opened.st_mode) and os.path.samestat(info, opened), "input_changed")
-        require(opened.st_size <= MAX_ARCHIVE, "archive_limit")
-        raw = stream.read(MAX_ARCHIVE + 1)
+        require(opened.st_size <= limit, "archive_limit")
+        raw = stream.read(limit + 1)
         require(len(raw) == opened.st_size, "input_changed")
     return raw
 
 
-def check_directory(raw):
+def check_directory(raw, *, prefix=b""):
     require(len(raw) >= 22, "invalid_archive")
     marker, disk, start, local, count, size, offset, comment = struct.unpack("<4s4H2LH", raw[-22:])
     require(marker == b"PK\x05\x06" and not (disk or start or comment) and local == count,
             "unsupported_directory")
     require(0 < count <= MAX_FILES and size <= MAX_DIRECTORY, "directory_limit")
-    require(offset + size == len(raw) - 22 and raw.startswith(b"PK\x03\x04"), "invalid_directory")
+    require(offset + size == len(raw) - 22 and raw.startswith(prefix + b"PK\x03\x04"), "invalid_directory")
     require(raw[-42:-38] != b"PK\x06\x07", "unsupported_zip64")
     return count
 
