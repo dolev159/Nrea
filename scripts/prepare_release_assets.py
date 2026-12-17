@@ -100,7 +100,7 @@ def os_walk_no_links(directory):
         files = []
         for entry in entries:
             info = entry.lstat()
-            if rm.is_reparse(info):
+            if stat.S_ISLNK(info.st_mode) or rm.is_reparse(info):
                 raise ValueError(f'link or reparse point is not allowed: {entry.name}')
             if stat.S_ISDIR(info.st_mode):
                 dirs.append(entry)

@@ -226,6 +226,7 @@ run_python_file "python test: scripts/test_summarize_ai_runs.py" "scripts/test_s
 run_python_file "python test: scripts/test_offline_eval.py" "scripts/test_offline_eval.py" 1
 run_python_file "python test: scripts/test_detection_metrics.py" "scripts/test_detection_metrics.py" 1
 run_python_file "python test: scripts/test_release_metadata.py" "scripts/test_release_metadata.py" 1
+run_python_file "python test: scripts/test_release_workflow.py" "scripts/test_release_workflow.py" 0
 run_python_file "python test: scripts/test_signed_desktop.py" "scripts/test_signed_desktop.py" 1
 run_python_file "python test: scripts/test_install_signed.py" "scripts/test_install_signed.py" 1
 run_python_file "README evidence card check" "scripts/render-readme-card.py" 1 --check

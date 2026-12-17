@@ -135,6 +135,19 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'link or reparse point'):
             prep.collect(dist, self.root / 'release-assets')
 
+    @unittest.skipIf(os.name == 'nt', 'symlink privilege is not assumed on Windows')
+    def test_nested_directory_and_dangling_links_are_reported_before_copy(self):
+        dist = write_dist(self.root)
+        out = self.root / 'release-assets'
+        link = dist / 'nrea-macos-x86_64' / 'linked-entry'
+        for target in (dist / 'nrea-linux-x86_64', self.root / 'missing'):
+            with self.subTest(target=target.name):
+                link.symlink_to(target, target_is_directory=True)
+                with self.assertRaisesRegex(ValueError, 'link or reparse point is not allowed: linked-entry'):
+                    prep.collect(dist, out)
+                self.assertFalse(out.exists())
+                link.unlink()
+
     def test_cli_success_and_failure_exit_codes(self):
         dist = write_dist(self.root)
         out = self.root / 'release-assets'
