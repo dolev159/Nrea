@@ -1,0 +1,7 @@
+functional tests OK: agent-alpha/original
+functional tests OK: agent-alpha/remapped
+functional tests OK: agent-alpha/staged
+functional tests OK: agent-bravo/original
+functional tests OK: agent-bravo/remapped
+functional tests OK: agent-bravo/staged
+cross-binary output equivalence OK
