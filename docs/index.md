@@ -95,8 +95,9 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Regression benchmarks](regression-benchmarks.md) — functional, timing, memory, and adapter
   regression suite.
 - [Large JavaScript benchmark](js-large-benchmark.md) — larger synthetic JS fixture evidence.
-- [256 MiB large-build benchmark](large-build-256mb.md) ? MEASURED single-machine synthetic 256 MiB results (512 MiB-10 GiB NOT MEASURED).
+- [Large-build benchmarks](large-build-256mb.md) ? MEASURED single-machine synthetic 256 MiB, 512 MiB and 1 GiB results (2 GiB-10 GiB NOT MEASURED); see also [512 MiB](large-build-512mb.md) and [1 GiB](large-build-1024mb.md).
 - [Competitive validation](competitive-validation.md) ? public-source BLA comparison, measured NREA evidence, and fair-comparison protocol.
+- [Preliminary local BLA comparison](bla-local-comparison.md) ? measured artifact/functional/scan comparison on two synthetic JS fixtures (no LLM runs).
 - [AI Shield gap analysis](ai-shield-gap-analysis.md) ? measured inventory, failure classes and multi-model/human plan.
 - [LLM reasoning-budget research](llm-budget-research.md) — 16k vs 32k token budget results and
   caveats.

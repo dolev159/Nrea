@@ -136,6 +136,6 @@ powershell -ExecutionPolicy Bypass -File scripts/large-build-benchmark.ps1 `
   child invocation; short spikes may be missed. It is a sampled peak, not an exact high-water mark.
 - **Policy gate exit codes.** Timed `nrea scan` exits 1 by design on this fixture; protect and
   verify exit 0.
-- **Scale limits.** 64 MiB, 128 MiB, and 256 MiB have recorded evidence. **512 MiB through 10 GiB
+- **Scale limits.** 64 MiB, 128 MiB, 256 MiB, 512 MiB and 1 GiB have recorded evidence (see [512 MiB](large-build-512mb.md) and [1 GiB](large-build-1024mb.md)). **2 GiB through 10 GiB
   are NOT MEASURED.** The script itself is bounded to `-TotalMB` 4..512, so runs above 512 MiB
   are not supported by this script as written.

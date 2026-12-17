@@ -165,7 +165,7 @@ and a separate evidence directory: `benchmarks/raw/large-build-128mb/`. The tree
 All 8 evidence files passed path hygiene, the temporary workspace was removed, and the run is
 recorded as `main` @ `f59661a` in `benchmarks/raw/large-build-128mb/summary.json` (this rerun
 supersedes the earlier dirty-tree run recorded at `8a833c1`). Single-machine, synthetic, 3-run
-medians remain noisy and indicative; 512 MiB through 10 GiB are NOT MEASURED.
+medians remain noisy and indicative; 512 MiB and 1 GiB are recorded in [large-build-512mb.md](large-build-512mb.md) and [large-build-1024mb.md](large-build-1024mb.md); 2 GiB through 10 GiB are NOT MEASURED.
 
 ## 3. Raw evidence
 

@@ -45,9 +45,9 @@ class SignedFixture(unittest.TestCase):
     def sign(self, tag='v0.9.0'):
         self.signature.write_bytes(self.key.sign(release.publisher_statement(self.assets, tag)))
 
-    def install(self, tag='v0.9.0', minimum='v0.1.0'):
+    def install(self, tag='v0.9.0', minimum='v0.1.0', **kwargs):
         with contextlib.redirect_stdout(io.StringIO()):
-            installer.install(self.assets, self.output, tag, minimum, self.public, self.signature)
+            installer.install(self.assets, self.output, tag, minimum, self.public, self.signature, **kwargs)
 
 
 @unittest.skipUnless((platform.system(), platform.machine()) == ('Linux', 'x86_64'), 'Linux x86-64 only')

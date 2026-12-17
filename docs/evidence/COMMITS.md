@@ -1,9 +1,15 @@
 # Commits made with the coding agent
 
-392 of 400 commits carry a `Coding-Agent:` trailer.
+398 of 406 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `39b7fa4` | 2026-12-17 | docs: refresh README evidence card scale labels | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7eb8282` | 2026-12-17 | feat(release): verify optional signed metadata in installer | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `34204c3` | 2026-12-17 | test(competitive): add preliminary local BLA artifact comparison | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `96c4e9a` | 2026-12-17 | bench: measure 1 GiB release tree and update scale evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f581059` | 2026-12-17 | bench: measure 512 MiB release tree on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1eaf7c8` | 2026-12-17 | docs: final evidence refresh for cycle 57 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7ba3617` | 2026-12-17 | bench: rerun 128 MiB benchmark on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f59661a` | 2026-12-17 | docs: refresh README evidence card from committed logs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8c3917e` | 2026-12-17 | docs: refresh evidence and cycle 57 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
