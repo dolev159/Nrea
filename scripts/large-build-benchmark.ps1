@@ -29,6 +29,8 @@ param(
     [int]$Seed = 1337,
     [ValidateRange(1, 10)]
     [int]$Runs = 3,
+    [ValidateRange(1, 3600)]
+    [int]$ProbeTimeoutSecs = 600,
     [string]$NreaPath = '',
     [switch]$KeepTemp
 )
@@ -94,6 +96,43 @@ function Write-BinaryFile {
         while ($written -lt $Size) {
             $rng.NextBytes($buffer)
             $toWrite = [int][Math]::Min([int64]$buffer.Length, ($Size - $written))
+            $fs.Write($buffer, 0, $toWrite)
+            $written += $toWrite
+        }
+    } finally {
+        $fs.Dispose()
+    }
+}
+
+function Write-WasmPlaceholderFile {
+    param([string]$Path, [int64]$Size, [int]$Seed)
+    if ($Size -lt 11) { throw 'wasm placeholder size must be at least 11 bytes' }
+    Ensure-ParentDir $Path
+    # Valid core WebAssembly v1 header followed by one bounded custom section.
+    $header = [byte[]](0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00)
+    $payloadLen = $Size - 8 - 1 - 5 - 1
+    if ($payloadLen -lt 0) { throw 'wasm placeholder size too small' }
+    # Five-byte padded unsigned LEB128 for (name_len byte + payload).
+    $sectionLen = [uint64]($payloadLen + 1)
+    $leb = New-Object byte[] 5
+    for ($index = 0; $index -lt 5; $index++) {
+        $part = [byte](($sectionLen -shr (7 * $index)) -band 0x7f)
+        if ($index -lt 4) { $part = [byte]($part -bor 0x80) }
+        $leb[$index] = $part
+    }
+    if ((8 + 1 + 5 + 1 + $payloadLen) -ne $Size) { throw 'wasm placeholder size mismatch' }
+    $fs = [System.IO.File]::Create($Path)
+    try {
+        $fs.Write($header, 0, $header.Length)
+        $fs.WriteByte(0) # custom section id
+        $fs.Write($leb, 0, $leb.Length)
+        $fs.WriteByte(0) # empty custom section name
+        $rng = [System.Random]::new($Seed)
+        $buffer = New-Object byte[] 65536
+        $written = [int64]0
+        while ($written -lt $payloadLen) {
+            $rng.NextBytes($buffer)
+            $toWrite = [int][Math]::Min([int64]$buffer.Length, ($payloadLen - $written))
             $fs.Write($buffer, 0, $toWrite)
             $written += $toWrite
         }
@@ -379,7 +418,11 @@ try {
         elseif ($kind -eq 2) { $rel = 'assets/packs/pack-{0:D4}.pak' -f $i }
         else { $rel = 'assets/levels/level-{0:D4}.asset' -f $i }
         $size = [int64]$binarySizes[$i]
-        Write-BinaryFile -Path (Join-RelPath $release $rel) -Size $size -Seed ($Seed + 1000 + $i * 17) -HeaderText ("NREA-SYNTHETIC-BINARY-PLACEHOLDER file=$rel`n")
+        if ($kind -eq 1) {
+            Write-WasmPlaceholderFile -Path (Join-RelPath $release $rel) -Size $size -Seed ($Seed + 1000 + $i * 17)
+        } else {
+            Write-BinaryFile -Path (Join-RelPath $release $rel) -Size $size -Seed ($Seed + 1000 + $i * 17) -HeaderText ("NREA-SYNTHETIC-BINARY-PLACEHOLDER file=$rel`n")
+        }
         Add-CategoryStat -Category 'binary_runtime' -Rel $rel -Bytes $size
     }
 
@@ -525,7 +568,7 @@ try {
     # memory-probe scan uses --fail-on critical (exit 0) to let nrea benchmark
     # report a successful child run; the timed scan above uses the default gate.
     $cmdScan = "$qNrea scan $qRelease --fail-on critical --json " + (Quote-CommandArg $memScanJson)
-    $res = Invoke-Timed -Arguments @('benchmark', $release, '--command', $cmdScan, '--runs', '1', '--json', $memScanBenchJson) -Label 'benchmark-scan'
+    $res = Invoke-Timed -Arguments @('benchmark', $release, '--command', $cmdScan, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memScanBenchJson) -Label 'benchmark-scan'
     if ($res.ExitCode -ne 0) {
         throw "nrea benchmark (scan probe) failed with exit code $($res.ExitCode): $($res.Output)"
     }
@@ -535,7 +578,7 @@ try {
     $memProtectJson = Join-Path $work 'mem-protect.json'
     $memProtectBenchJson = Join-Path $raw 'benchmark-protect.json'
     $cmdProtect = "$qNrea protect $qRelease --output " + (Quote-CommandArg $memProtectedDir) + ' --json ' + (Quote-CommandArg $memProtectJson)
-    $res = Invoke-Timed -Arguments @('benchmark', $release, '--command', $cmdProtect, '--runs', '1', '--json', $memProtectBenchJson) -Label 'benchmark-protect'
+    $res = Invoke-Timed -Arguments @('benchmark', $release, '--command', $cmdProtect, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memProtectBenchJson) -Label 'benchmark-protect'
     if ($res.ExitCode -ne 0) {
         throw "nrea benchmark (protect probe) failed with exit code $($res.ExitCode): $($res.Output)"
     }
@@ -545,7 +588,7 @@ try {
     $memVerifyJson = Join-Path $work 'mem-verify.json'
     $memVerifyBenchJson = Join-Path $raw 'benchmark-verify.json'
     $cmdVerify = "$qNrea verify $qProtected --json " + (Quote-CommandArg $memVerifyJson)
-    $res = Invoke-Timed -Arguments @('benchmark', $lastProtectedDir, '--command', $cmdVerify, '--runs', '1', '--json', $memVerifyBenchJson) -Label 'benchmark-verify'
+    $res = Invoke-Timed -Arguments @('benchmark', $lastProtectedDir, '--command', $cmdVerify, '--runs', '1', '--timeout-secs', "$ProbeTimeoutSecs", '--json', $memVerifyBenchJson) -Label 'benchmark-verify'
     if ($res.ExitCode -ne 0) {
         throw "nrea benchmark (verify probe) failed with exit code $($res.ExitCode): $($res.Output)"
     }
@@ -584,6 +627,7 @@ try {
             seed = $Seed
             runs = $Runs
             profile = 'standard'
+            probe_timeout_secs = $ProbeTimeoutSecs
         }
         environment = [ordered]@{
             os = [System.Environment]::OSVersion.VersionString

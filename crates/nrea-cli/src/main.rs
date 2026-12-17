@@ -6,7 +6,7 @@ use nrea_assets::{
     write_asset_manifest_to, write_asset_signature_to, ASSET_MANIFEST_FILE, ASSET_SIGNATURE_FILE,
 };
 use nrea_benchmark::{
-    ai_benchmark, ai_scan, benchmark_artifact, compare_directories, split_command,
+    ai_benchmark, ai_scan, benchmark_artifact_with_timeout, compare_directories, split_command,
 };
 use nrea_core::fsutil::{
     path_label, sha256_bytes, sha256_file, utc_now, walk, write_atomic, WalkOptions,
@@ -238,6 +238,9 @@ enum Commands {
         command: Option<String>,
         #[arg(long, default_value_t = 3)]
         runs: usize,
+        /// Per-run timeout for --command in seconds (1-3600; default 30)
+        #[arg(long, default_value_t = 30)]
+        timeout_secs: u64,
         #[arg(long)]
         policy: Option<PathBuf>,
         #[arg(long)]
@@ -1304,6 +1307,7 @@ fn cmd_benchmark(
     dir: &Path,
     command: &Option<String>,
     runs: usize,
+    timeout_secs: u64,
     policy_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
@@ -1311,7 +1315,13 @@ fn cmd_benchmark(
 ) -> Result<u8, String> {
     let policy = resolve_policy_file_or_default(policy_path, config)?;
     let cmd_vec = command.as_ref().map(|c| split_command(c));
-    let result: BenchmarkResult = benchmark_artifact(dir, cmd_vec.as_deref(), runs, &policy)?;
+    let result: BenchmarkResult = benchmark_artifact_with_timeout(
+        dir,
+        cmd_vec.as_deref(),
+        runs,
+        &policy,
+        std::time::Duration::from_secs(timeout_secs),
+    )?;
     if let Some(p) = json_out {
         write_json(p, &result)?;
     }
@@ -2145,10 +2155,20 @@ fn run(cli: Cli) -> Result<u8, String> {
             dir,
             command,
             runs,
+            timeout_secs,
             policy,
             json,
             html,
-        } => cmd_benchmark(&dir, &command, runs, &policy, &json, &html, config_ref),
+        } => cmd_benchmark(
+            &dir,
+            &command,
+            runs,
+            timeout_secs,
+            &policy,
+            &json,
+            &html,
+            config_ref,
+        ),
         Commands::Sbom {
             dir,
             output,

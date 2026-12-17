@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "tool": {
     "name": "nrea",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
-  "generated_utc": "2026-12-16T20:24:51Z",
+  "generated_utc": "2026-12-17T14:01:06Z",
   "root_label": "release",
   "profile": "standard",
   "policy_name": "nrea-standard",
@@ -6951,112 +6951,112 @@
       "path": "dist/wasm/module-0001.wasm",
       "sensitivity": "unknown",
       "size": 503009,
-      "sha256": "40837acb75da3d3d100f8e9f2a1005d0ecc510f4141950b3da10ffdf8afe2a3b",
+      "sha256": "da85b771b74e522c1dd74b84a5e6e1b924bdbeb2e0508c62fc5968368f732f03",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0005.wasm",
       "sensitivity": "unknown",
       "size": 574867,
-      "sha256": "2799503f8b445c091c861c0b01ec3ef205a3306d41d02c668f6a3ac99dafbe00",
+      "sha256": "4dd728856258834c11a434a74282ba260a72771f03591efcb9ccef709ffec18f",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0009.wasm",
       "sensitivity": "unknown",
       "size": 503009,
-      "sha256": "fa3d793bdf65cfdedd5f1a501497937047677fcc05e33a464ed6cc70d4320ac3",
+      "sha256": "c27e838c2fd092550258e9b65c708b6a08653d4e4a9c3ad0fedca57756299230",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0013.wasm",
       "sensitivity": "unknown",
       "size": 646726,
-      "sha256": "518cf4ae92f2b2b1e651ea7836e760e12f2e91016392a8bc4985537681eecd7c",
+      "sha256": "117300cf4646690206c6ec79b7394fe538c439cddd575e13d53de31950d150ad",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0017.wasm",
       "sensitivity": "unknown",
       "size": 641198,
-      "sha256": "5d4f1e1693b5e795d12e90f6244de8159b903ad7e91abdc04ee471389ae89fc4",
+      "sha256": "7131a7d3a61b7315e85d33c1d121706a3b1453f345fce0dbd7e48d5ddb3ace30",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0021.wasm",
       "sensitivity": "unknown",
       "size": 574867,
-      "sha256": "9b3340d3e72267e199af9989d9ce6a94b915d8cb754907e8e04c4860bd140ee7",
+      "sha256": "14f424759210e49b59569d293671312add31f0728e6e58a061bb28c5f0557ce2",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0025.wasm",
       "sensitivity": "unknown",
       "size": 563812,
-      "sha256": "ecbd2301c58c37bfccb8c856c748ca8c5103f98c4b2827d872e64b9a7e074253",
+      "sha256": "083aead9e247af39d7a7dbce0e86c63538969876a330683bad0f8025a2c7af8a",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0029.wasm",
       "sensitivity": "unknown",
       "size": 624616,
-      "sha256": "f98408d1e494238bf212872d86696cdb4c85948dbf9b6fed4f9701c88d162b79",
+      "sha256": "0b72672106ecaadb2c6af81f6ef07c3be92f084d456f483069b87d3216645f41",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0033.wasm",
       "sensitivity": "unknown",
       "size": 646726,
-      "sha256": "36408682c6882b49f3a221ead23cab354744189fd2a2605b6ac3af467106f15c",
+      "sha256": "5103158a45e73df907e35c58cd7d098c4eddce32ea05ab63ff0ce4d2002680c9",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0037.wasm",
       "sensitivity": "unknown",
       "size": 397985,
-      "sha256": "37922de32138f560135e2cbe40f4d0d339ff3d3f658f7680c8fbd647e28ef05f",
+      "sha256": "2577c82aa617917b5d778c395d8dd3e4b3bc8bc4efbb50f3202e2058ca675426",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0041.wasm",
       "sensitivity": "unknown",
       "size": 458788,
-      "sha256": "9dbd280d1bb99c3bed40a32490ca605c7c6623eb36adbf15f753ffa57faa22f2",
+      "sha256": "ab29b7d10c9a69aa04b8a67f1199cd97e555768520d38298b8636674a1385d68",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0045.wasm",
       "sensitivity": "unknown",
       "size": 685419,
-      "sha256": "ab32f1821e8d2fc31732d86d94fd45c7701e6c28610dc0b1645ac830634def69",
+      "sha256": "97cd4d0abe59a7153c70f4f7ae8726ea192a5922dce50225649f097e347678cf",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0049.wasm",
       "sensitivity": "unknown",
       "size": 514064,
-      "sha256": "8bb9a7fbc7466057c393a0fd8149c15f2fecf2ee3a7d7aa7a553fe7187a99916",
+      "sha256": "a8970ea705aed2845aaba0f77b86d3763b28fb66857b4e8c01ef691cfb64af27",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0053.wasm",
       "sensitivity": "unknown",
       "size": 420095,
-      "sha256": "b6ce30ff1110ed7532c37d67c9d9677786965cb20150549d0e0274057578c6d9",
+      "sha256": "6bbde7b9c269e1d874b111743db74120edf361eea04d0d5deb6ca5de899f583d",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0057.wasm",
       "sensitivity": "unknown",
       "size": 403513,
-      "sha256": "1f2583ccf91a9232c252d5126287073b147cb4a6034fe278dc6f23f541dd6075",
+      "sha256": "effca3fc1647c407a786c697803da369f31f804b6a5d9d49eda1a20c087eb4b8",
       "reason": "no asset classification rule matched"
     },
     {
       "path": "dist/wasm/module-0061.wasm",
       "sensitivity": "unknown",
       "size": 713057,
-      "sha256": "031c0d731f2062d51a50206c7c43f8321f26b421cdf6faee6b6cfd0ad2b285be",
+      "sha256": "87dfb64753bec897ce94092eed6d8ca35173b0fa1781c5d36bbe18e9159341db",
       "reason": "no asset classification rule matched"
     },
     {
@@ -7119,6 +7119,12 @@
       "detail": "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings."
     },
     {
+      "id": "wasm-metadata",
+      "name": "WebAssembly custom section metadata",
+      "status": "experimental",
+      "detail": "Inspected 16 core module(s); 0 incomplete. Section headers and custom section names only; no payload validation or execution."
+    },
+    {
       "id": "external-gitleaks",
       "name": "External tool: gitleaks",
       "status": "supported",
@@ -7133,8 +7139,8 @@
     {
       "id": "external-osv-scanner",
       "name": "External tool: osv-scanner",
-      "status": "unknown",
-      "detail": "Not installed on PATH; optional external check skipped (UNKNOWN, not clean)."
+      "status": "supported",
+      "detail": "Found on PATH (version osv-scanner version: 2.7.0); availability/version check only, full scan not run."
     },
     {
       "id": "external-trivy",
@@ -7161,6 +7167,7 @@
     "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
     "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
     "Godot PCK (.pck) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4096 byte entry paths, 4 MiB per entry, 32 MiB total inspected). Supported pack format versions are 1 (Godot 3.x) and 2 (Godot 4.x); encrypted directories, encrypted entries, unsupported versions/flags, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA does not extract, repack, or rewrite PCK files.",
-    "Native binary (PE/ELF) auditing is read-only and bounded (max 256 MiB file, max 96 PE sections, max 4096 ELF sections, max 4 MiB ELF section-name table, 64 PE debug-directory entries, 4096 byte CodeView/debuglink path reads, max 10000 PE export names, max 4 MiB PE export directory, 256 byte export-name reads, max 20000 ELF .dynsym symbols, max 4 MiB ELF .dynstr, max 64 exported names reported); Mach-O metadata auditing is read-only and bounded (max 4096 load commands, max 4096 sections, max 4 MiB load-command bytes, max 32 fat slices). It inspects headers, section tables, PE debug-directory CodeView records, PE export-directory exported names, ELF .symtab/.dynsym/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, does not inspect the Mach-O exports trie, and does not detect packers or obfuscators. Extensionless native executables are not classified. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries with only undefined dynamic imports produce no native findings, while defined dynamic exports report Low advisories; stripped binaries remain executable and analyzable; rebuild releases without debug info and with a minimal exported API surface (see docs/native-hardening.md and docs/native-auditing.md)."
+    "Native binary (PE/ELF) auditing is read-only and bounded (max 256 MiB file, max 96 PE sections, max 4096 ELF sections, max 4 MiB ELF section-name table, 64 PE debug-directory entries, 4096 byte CodeView/debuglink path reads, max 10000 PE export names, max 4 MiB PE export directory, 256 byte export-name reads, max 20000 ELF .dynsym symbols, max 4 MiB ELF .dynstr, max 64 exported names reported); Mach-O metadata auditing is read-only and bounded (max 4096 load commands, max 4096 sections, max 4 MiB load-command bytes, max 32 fat slices). It inspects headers, section tables, PE debug-directory CodeView records, PE export-directory exported names, ELF .symtab/.dynsym/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, does not inspect the Mach-O exports trie, and does not detect packers or obfuscators. Extensionless files are only checked for Mach-O magic directly under Contents/MacOS at the scan root or in an .app bundle. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries with only undefined dynamic imports produce no native findings, while defined dynamic exports report Low advisories; stripped binaries remain executable and analyzable; rebuild releases without debug info and with a minimal exported API surface (see docs/native-hardening.md and docs/native-auditing.md).",
+    "WebAssembly inspection is limited to .wasm core module framing and recognized custom section names. No module validation, source map lookup, execution or rewriting. Incomplete modules contribute no WebAssembly findings."
   ]
 }
