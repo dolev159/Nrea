@@ -13,6 +13,20 @@ step's elapsed time, capture output to a temporary log, show only a tail on fail
 if any executed step failed. Temporary logs are created under `$env:TEMP` (PowerShell) or
 `${TMPDIR:-/tmp}` (bash) and removed when the script exits.
 
+## Signed parser compatibility
+
+Run `cargo test -p nrea-integrity --test signed_parser` or the workspace suite. The input is the
+[archive inventory](../fixtures/archive-contract/nrea-manifest.json), signed as committed (including
+the final LF) using Python cryptography with a disposable Ed25519 key. Only the public
+[verification vector](../crates/nrea-integrity/tests/data/archive-signature.json) is retained.
+This pin is a fixture, **not** a release authority. Do not regenerate it for routine test runs.
+
+The suite checks every strict prefix of each compact document, invalid UTF-8 at each byte,
+escaped duplicate names, allowed trailing whitespace versus extra JSON, per-record size changes
+and every hex position in the pin, digest and signature. A valid signature is the positive control;
+the changed hex fields must parse before verification rejects them. This is bounded deterministic
+coverage, not a fuzzing campaign or a claim about arbitrary inputs.
+
 ## Quick start
 
 Run from the repository root.
