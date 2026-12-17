@@ -73,6 +73,8 @@ const DEFAULT_FAIL_ON = "high";
 export const IL2CPP_METADATA_MAGIC = 0xfab11baf;
 export const SUPPORTED_METADATA_VERSIONS = Object.freeze([27, 29, 31]);
 export const METADATA_HEADER_SIZE = 256;
+export const UNSUPPORTED_HEADER_DIAGNOSTIC_BYTES = 256;
+export const UNSUPPORTED_HEADER_DIAGNOSTIC_WORDS = 64;
 export const IMAGE_DEFINITION_SIZE = 40;
 export const STRING_LITERAL_ENTRY_SIZE = 8;
 
@@ -382,6 +384,26 @@ export function readIl2CppMetadata(filePath, options = {}) {
       );
     }
     if (!SUPPORTED_METADATA_VERSIONS.includes(version)) {
+      let headerDiagnostics = null;
+      try {
+        const diagnosticBytes = Math.min(st.size, UNSUPPORTED_HEADER_DIAGNOSTIC_BYTES);
+        const diagnostic = readExact(fd, 0, diagnosticBytes);
+        const wordCount = Math.min(
+          Math.floor(diagnosticBytes / 4),
+          UNSUPPORTED_HEADER_DIAGNOSTIC_WORDS
+        );
+        const words = [];
+        for (let index = 0; index < wordCount; index += 1) {
+          words.push(diagnostic.readUInt32LE(index * 4));
+        }
+        headerDiagnostics = {
+          bytes_read: diagnosticBytes,
+          prefix_sha256: createHash("sha256").update(diagnostic).digest("hex"),
+          u32_le: words
+        };
+      } catch {
+        headerDiagnostics = null;
+      }
       throw new Il2CppMetadataError(
         `unsupported metadata version ${version} (supported: ${SUPPORTED_METADATA_VERSIONS.join(", ")})`,
         {
@@ -389,7 +411,8 @@ export function readIl2CppMetadata(filePath, options = {}) {
           magic_hex: magicHex,
           metadata_version: version,
           supported_version: false,
-          bytes: st.size
+          bytes: st.size,
+          header_diagnostics: headerDiagnostics
         }
       );
     }
@@ -815,6 +838,9 @@ async function scanMetadata(candidate, limits) {
       if (typeof details.magic_hex === "string") record.magic_hex = details.magic_hex;
       if (typeof details.metadata_version === "number") record.metadata_version = details.metadata_version;
       if (typeof details.supported_version === "boolean") record.supported_version = details.supported_version;
+      if (details.header_diagnostics && typeof details.header_diagnostics === "object") {
+        record.header_diagnostics = details.header_diagnostics;
+      }
       if (details.reason === "unsupported-version") record.supported_version = false;
       return failClosed(err.message, details.reason || "corrupt");
     }
