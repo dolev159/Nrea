@@ -22,4 +22,9 @@ For an integrity comparison, keep the signed inventory fixed and swap two packag
 in a disposable copy. Score manifest authenticity separately from file verification. The
 [first-party replay](https://github.com/dolev159/Nrea/pull/45) is an NREA control, not a vendor result.
 
+For mobile comparisons, hold member bytes constant and change container layout. Compare coverage
+and repeated findings by rule, path, severity and category separately from the digest of the
+shipped file. The [APK and IPA control](EVIDENCE-INDEX.md#signed-sdk-integration) uses synthetic
+packages; it does not establish platform signing, device compatibility or a vendor ranking.
+
 For desktop comparisons, record [which bytes ran](docs/proposals/native-checkout.md). A successful source-build test does not qualify a downloadable binary, and local checksums do not establish publisher identity.

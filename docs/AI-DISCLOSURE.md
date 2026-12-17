@@ -61,6 +61,29 @@ and `git log --format='%h %(trailers:key=Coding-Agent,valueonly)'` on that revis
 `Coding-Agent: Codex (AgentRun, GPT-6.3 Astra)` identifies separate assistance, not a Fireworks
 model route. The [private proof worksheet](nexus-dashboard-note.md) gives a specific Nexus example.
 
+### Signed SDK review
+
+Separate AgentRun / OpenAI Codex contributions, **not Nexus work**. These review revisions were
+combined only for a [local replay](../EVIDENCE-INDEX.md#signed-sdk-integration). Check the actual
+submitted revision before describing included work. The [event rules](https://ultra-fast-buildathon.fireworks.ai/rules)
+allow other AI coding tools with disclosure and require meaningful Nexus work. Keep the builders'
+redacted Nexus evidence separate, as specified in the [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit).
+
+| Review | Tested head | Scope |
+|---|---|---|
+| [#51](https://github.com/dolev159/Nrea/pull/51) | `e08f5dd` | Bash prerequisites |
+| [#52](https://github.com/dolev159/Nrea/pull/52) | `ead5543` | Envelope version and fixed inventory |
+| [#53](https://github.com/dolev159/Nrea/pull/53) | `f2307d5` | Unicode wire encodings |
+| [#54](https://github.com/dolev159/Nrea/pull/54) | `85dc386` | JAR repackaging |
+| [#55](https://github.com/dolev159/Nrea/pull/55) | `5952dec` | Portable SDK harness |
+| [#56](https://github.com/dolev159/Nrea/pull/56) | `1328981` | Manifest snapshots |
+| [#57](https://github.com/dolev159/Nrea/pull/57) | `0375da4` | Mobile archive layouts |
+| [#58](https://github.com/dolev159/Nrea/pull/58) | `a9d8a4c` | Partial pack updates |
+| [#59](https://github.com/dolev159/Nrea/pull/59) | `67a4c2f` | Verifier option errors |
+| [#60](https://github.com/dolev159/Nrea/pull/60) | `b18a395` | Offline signed demo |
+| [#61](https://github.com/dolev159/Nrea/pull/61) | `7b7e506` | Standalone Python tests |
+| [#62](https://github.com/dolev159/Nrea/pull/62) | `c3624fc` | Standalone Node tests |
+
 ## Other tools and model use
 
 | Role | Tool | Model |

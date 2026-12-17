@@ -14,6 +14,11 @@ The signature on the unchanged manifest can still be trusted. Require successful
 of the actual files **and** a trusted signature, as demonstrated by the
 [archive inventory replay](https://github.com/dolev159/Nrea/pull/45).
 
+**Interrupted update:** stage the pack, inventory and detached signature together. Verify the
+complete staged directory against an independently provisioned key before activation. Retain the
+last known-good installation on failure. A correctly signed older set can also pass; enforce a
+trusted version floor separately. See the [mixed-pack control](EVIDENCE-INDEX.md#signed-sdk-integration).
+
 [Native CI](docs/proposals/native-checkout.md) uses disposable test keys. A checkout digest
 binds the test to local bytes, not a publisher, OS code signature or public release.
 

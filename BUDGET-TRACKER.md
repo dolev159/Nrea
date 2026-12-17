@@ -18,6 +18,10 @@ The [desktop replay](EVIDENCE-INDEX.md#desktop-path-replay) cross-compiles local
 The [development replays](EVIDENCE-INDEX.md#development-replays) ran locally without paid model benchmarks.
 They do not measure AgentRun charges. Record runner costs separately from local fixture work.
 
+The [signed SDK replay](EVIDENCE-INDEX.md#signed-sdk-integration) used local fixtures and no
+model benchmark calls. AgentRun and hosted runner costs are **NOT MEASURED**. A research
+provider's operation limit is not an account balance or a billing receipt.
+
 Before paid work, reconcile actual charges privately, confirm the reserve and approve the next
 bounded run. Do not enable new services, publish billing records or infer spend from token counts.
 

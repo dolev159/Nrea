@@ -1,5 +1,16 @@
 # Engineering checkpoint · 2026-12-17
 
+## Signed SDK review · development only
+
+The [combined replay](EVIDENCE-INDEX.md#signed-sdk-integration) used `c58f849` plus the listed
+review heads in a disposable checkout. MEASURED: Node and Python accepted matching signed packs
+and rejected partially applied updates. The SDK tests now run without compiling Rust on those
+branches. This is not a release build, a merge decision or a change to the published CLI.
+
+**Open gate:** the local Rust toolchain download was refused. Individual PR checks do not prove
+that the combined tree passes. Run the workspace gates and full SDK interoperability on the
+selected revision, then verify the downloadable files separately.
+
 ## Integration review
 
 Base `c9e4d830c61be0ae1101478a5d0bdb5f92239818` · [published v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0) · [review records](docs/AI-DISCLOSURE.md).
