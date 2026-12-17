@@ -172,8 +172,8 @@ test("reformatted and reordered manifest verifies over canonical bytes", { skip:
   const reordered = {
     files: [...manifest.files].reverse(),
     extra_unknown_field: { ignored: true },
-    total_bytes: 0,
-    file_count: 0,
+    total_bytes: manifest.files.reduce((sum, f) => sum + f.size, 0),
+    file_count: manifest.files.length,
     algorithm: "sha256",
     schema_version: "1.0"
   };
@@ -184,7 +184,7 @@ test("reformatted and reordered manifest verifies over canonical bytes", { skip:
   assert.equal(report.signature_trusted, true);
   assert.equal(report.files_verified, 2);
   assert.deepEqual(report.issues, []);
-  // Real nrea verify agrees: canonicalization recomputes counts and sorts files.
+  // Real nrea verify agrees: counts/totals match entries and canonicalization sorts files.
   runNrea(["verify", dir, "--public-key", publicKeyFile, "--require-signature"]);
 });
 
@@ -194,6 +194,8 @@ test("invalid manifest canonical fields are rejected", { skip: !hasNrea }, () =>
     { name: "missing-total-bytes", mutate: (m) => delete m.total_bytes },
     { name: "string-file-count", mutate: (m) => { m.file_count = "2"; } },
     { name: "negative-total-bytes", mutate: (m) => { m.total_bytes = -1; } },
+    { name: "mismatched-file-count", mutate: (m) => { m.file_count += 1; } },
+    { name: "mismatched-total-bytes", mutate: (m) => { m.total_bytes += 1; } },
     { name: "uppercase-sha256", mutate: (m) => { m.files[0].sha256 = m.files[0].sha256.toUpperCase(); } }
   ];
   for (const c of cases) {

@@ -110,8 +110,13 @@
   severity/evidence assertions; docs index round 35).
 - Post-release cycle 38 development branch: shared manifest semantic validator used by verify and
   attest with file_count/total_bytes checks; security review round 36 fixes (R36-1 envelope
-  invalid-UTF-8/duplicate asset path/full parent-junction/no-provenance tests and docs precision;
-  docs index round 36).
+  invalid-UTF-8/duplicate asset path/extended parent-junction/no-provenance tests and docs
+  precision; docs index round 36).
+- Post-release cycle 39 development branch: normalized manifest path duplicate detection in shared
+  validator (verify + attest) with alias-duplicate test; checked u64 totals (overflow rejected);
+  SDK verifiers aligned to reject mismatched counts/totals with refreshed SDK evidence and
+  `verifier-sdk-tests.ps1` precedence fix; JS verifier test in default verify-all; security review
+  round 37 fixes (R37-1..R37-3; docs index round 37).
 - **v0.7.0** verified live at `3c465f9` (release workflow 49883501720; Windows smoke
   `nrea 0.7.0`).
 - Cycle 10: Tauri v2 and Unity IL2CPP metadata auditing, .NET verifier canonicalization,

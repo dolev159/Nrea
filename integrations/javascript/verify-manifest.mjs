@@ -474,11 +474,13 @@ function parseManifest(manifestBytes, issues) {
   }
   let schema;
   let algorithm;
+  let fileCount;
+  let totalBytes;
   try {
     schema = requireString(parsed, "schema_version");
     algorithm = requireString(parsed, "algorithm");
-    requireNonNegativeSafeInt(parsed, "file_count");
-    requireNonNegativeSafeInt(parsed, "total_bytes");
+    fileCount = requireNonNegativeSafeInt(parsed, "file_count");
+    totalBytes = requireNonNegativeSafeInt(parsed, "total_bytes");
   } catch (e) {
     issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, e.message));
     return null;
@@ -535,6 +537,37 @@ function parseManifest(manifestBytes, issues) {
     }
     seen.add(rec.path);
     files.push({ path: rec.path, size, sha256: rec.sha256 });
+  }
+  if (issues.length === before) {
+    if (fileCount !== files.length) {
+      issues.push(
+        makeIssue(
+          "manifest_invalid",
+          MANIFEST_FILE,
+          `manifest file_count ${fileCount} does not match files length ${files.length}`
+        )
+      );
+    }
+    let computedTotal = 0;
+    let overflow = false;
+    for (const rec of files) {
+      computedTotal += rec.size;
+      if (!Number.isSafeInteger(computedTotal)) {
+        overflow = true;
+        break;
+      }
+    }
+    if (overflow) {
+      issues.push(makeIssue("manifest_invalid", MANIFEST_FILE, "manifest total_bytes overflow"));
+    } else if (totalBytes !== computedTotal) {
+      issues.push(
+        makeIssue(
+          "manifest_invalid",
+          MANIFEST_FILE,
+          `manifest total_bytes ${totalBytes} does not match sum of file sizes ${computedTotal}`
+        )
+      );
+    }
   }
   if (issues.length !== before) return null;
   return { files };

@@ -193,6 +193,37 @@ class VerifierTests(unittest.TestCase):
         )
         self.assertEqual(nrea_res.returncode, 0, nrea_res.stdout + nrea_res.stderr)
 
+    def test_mismatched_counts_and_totals_rejected(self):
+        for name, mutate in (
+            ("file-count", lambda m: m.__setitem__("file_count", m["file_count"] + 1)),
+            ("total-bytes", lambda m: m.__setitem__("total_bytes", m["total_bytes"] + 1)),
+        ):
+            d = self.copy_fixture(f"mismatched-{name}")
+            manifest_path = d / "nrea-manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            mutate(manifest)
+            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+            report = vm.verify_artifact(d)
+            self.assertFalse(report["ok"], name)
+            self.assertFalse(report["manifest_ok"], name)
+            self.assertTrue(any(i["kind"] == "manifest_invalid" for i in report["issues"]), name)
+            nrea_res = subprocess.run(
+                [
+                    str(NREA_BIN),
+                    "verify",
+                    str(d),
+                    "--public-key",
+                    str(self.public_key_file),
+                    "--require-signature",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            self.assertNotEqual(nrea_res.returncode, 0, name)
+            self.assertIn("manifest_invalid", nrea_res.stdout + nrea_res.stderr, name)
+
     def test_altered_manifest_fails_signature(self):
         d = self.copy_fixture("altered-manifest")
         manifest_path = d / "nrea-manifest.json"

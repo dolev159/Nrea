@@ -294,8 +294,9 @@ written is `docs/security-review-round36.md`.
 ## Post-review remediation (cycle 38 development branch)
 
 - **R36-1 fixed:** added asset envelope invalid-UTF-8 test, duplicate asset path manifest test,
-  extended asset parent-junction unit test to manifest/signature/keyring/decrypt/rotate paths,
-  and repeated no-provenance-file assertions after schema/algorithm attest failures. Round-35/
+  extended asset parent-junction unit test to manifest/signature/keyring/decrypt/rotate paths
+  (cycle 39 adds verify_asset_manifest root rejection and stream/keyring decrypt paths), and
+  repeated no-provenance-file assertions after schema/algorithm attest failures. Round-35/
   round-34 coverage wording aligned with the actual committed test matrix; cycle 38 also shares
   manifest semantic validation between verify and attest with file_count/total_bytes checks.
   `docs/testing.md` names this round latest and `docs/index.md` links it.

@@ -49,7 +49,8 @@ indentation and a trailing newline. The manifest file written by `nrea protect`
 is exactly those bytes, so for untouched manifests canonical bytes equal raw
 file bytes. If the manifest is merely reformatted (whitespace/key order), this
 verifier still verifies the signature over the canonical bytes, matching
-`nrea verify`. The JavaScript, .NET, Java and Python verifiers all verify canonical manifest bytes consistently.
+`nrea verify`. The JavaScript, .NET, Java and Python verifiers all verify canonical manifest bytes consistently
+and reject mismatched `file_count`/`total_bytes` as `manifest_invalid`.
 
 ## CLI usage
 
@@ -110,7 +111,7 @@ artifact (including non-ASCII paths), canonical manifest bytes equal the
 written manifest, untrusted key note, modified/missing/unexpected files,
 ignored root `nrea-*` metadata, wrong key, tampered signature, reformatted
 manifest still verifying over canonical bytes (cross-checked with
-`nrea verify`), altered manifest, unsigned artifact, traversal/unsafe paths,
+`nrea verify`), mismatched counts/totals rejected, altered manifest, unsigned artifact, traversal/unsafe paths,
 malformed manifest/signature, unsupported algorithm, invalid trusted key,
 detached overrides, missing `cryptography` dependency error (API and CLI), and
 CLI exit codes `0`/`1`/`2`.

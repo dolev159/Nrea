@@ -59,13 +59,13 @@ try {
     if ($code -ne 0) { throw "expected valid artifact to pass, got exit $code" }
     Write-Host "PASS: valid artifact verified"
 
-    # Reformat the manifest (compact JSON, reordered keys/files, zeroed counts, unknown field):
+    # Reformat the manifest (compact JSON, reordered keys/files, consistent counts, unknown field):
     # canonical bytes are unchanged, so the signature hash check must still pass.
     $reformatted = Copy-Artifact "reformatted"
     $manifestPath = Join-Path $reformatted "nrea-manifest.json"
     $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
     $rec = $manifest.files[0]
-    $compact = '{"files":[{"sha256":"' + $rec.sha256 + '","size":' + $rec.size + ',"path":"' + $rec.path + '"}],"extra_unknown_field":true,"total_bytes":0,"file_count":0,"algorithm":"sha256","schema_version":"1.0"}'
+    $compact = '{"files":[{"sha256":"' + $rec.sha256 + '","size":' + $rec.size + ',"path":"' + $rec.path + '"}],"extra_unknown_field":true,"total_bytes":' + $manifest.total_bytes + ',"file_count":' + $manifest.file_count + ',"algorithm":"sha256","schema_version":"1.0"}'
     [IO.File]::WriteAllText($manifestPath, $compact, $utf8NoBom)
     $code = Invoke-Demo @($reformatted, "--require-signature")
     if ($code -ne 0) { throw "expected reformatted manifest to verify over canonical bytes, got exit $code" }
