@@ -78,6 +78,7 @@ class CorpusFile:
     expected: tuple[str, ...] = ()
     kind: str = "negative"
     note: str = ""
+    source_path: str | None = None
 
 
 CORPUS: tuple[CorpusFile, ...] = (
@@ -1115,6 +1116,86 @@ CORPUS: tuple[CorpusFile, ...] = (
 )
 
 
+REAL_WORLD_SCOPE = "repository-derived-real-code-corpus"
+REAL_WORLD_CLAIM = (
+    "MEASURED on tracked first-party repository files materialized into realistic release paths; "
+    "not independent third-party real-world precision/recall or protection evidence."
+)
+REAL_WORLD_LIMITATIONS: tuple[str, ...] = (
+    "MEASURED on real tracked repository source/config/doc/map files copied into a temporary corpus; not an independent third-party or random real-world sample.",
+    "Labels encode the intended behavior of the stock standard profile on these repository files; they are not independent ground truth.",
+    "Only built-in scanner findings for SCORED_RULES are scored; external adapter findings (for example gitleaks) and NREA-INT-001 are excluded.",
+    "This complements the synthetic corpus with real-code regression inputs but does not establish production-wide precision or recall.",
+)
+
+
+def _real(path: str, source_path: str, expected: tuple[str, ...] = (), kind: str = "hard-negative", note: str = "") -> CorpusFile:
+    return CorpusFile(path, "", expected, kind, note, source_path)
+
+
+REAL_WORLD_CORPUS: tuple[CorpusFile, ...] = (
+    _real("dist/runtime.js", "integrations/unity/scan-il2cpp.mjs", (), "hard-negative",
+          "Real repository JavaScript module at a bundled dist/ path; no architecture keywords."),
+    _real("tools/release_metadata.py", "scripts/release_metadata.py", ("NREA-SRC-001",), "positive",
+          "Real repository Python source under tools/ matches the denied source glob."),
+    _real("src/scanner.rs", "crates/nrea-scan/src/lib.rs", ("NREA-SRC-001",), "positive",
+          "Real Rust scanner source under src/ matches denied source extensions."),
+    _real("Cargo.toml", "Cargo.toml", (), "hard-negative",
+          "Real repository Cargo manifest; benign root manifest."),
+    _real("schemas/report.schema.json", "schemas/report.schema.json", (), "negative",
+          "Real repository JSON schema; benign JSON document."),
+    _real("dist/app.js.map", "fixtures/javascript-demo/app.js.map", ("NREA-MAP-001",), "positive",
+          "Real repository source map for the JavaScript fixture."),
+    _real("dist/electron-app.js.map", "fixtures/electron-demo/app-src/app.js.map", ("NREA-MAP-001", "NREA-ARCH-001"), "positive",
+          "Real Electron fixture source map; contains architecture keyword and source-map fields."),
+    _real("dist/generic-app.js.map", "fixtures/generic-release/app.js.map", ("NREA-MAP-001",), "positive",
+          "Real generic fixture source map."),
+    _real("dist/tauri-app.js.map", "fixtures/tauri-demo/insecure/frontend/assets/app.js.map", ("NREA-MAP-001",), "positive",
+          "Real Tauri fixture source map."),
+    _real("dist/web-app.js.map", "fixtures/web-demo/release/assets/app.3f9a2c7b.js.map", ("NREA-MAP-001", "NREA-ARCH-001"), "positive",
+          "Real web fixture source map; contains architecture keyword and source-map fields."),
+    _real("config/settings.Development.json", "fixtures/generic-release/config/settings.Development.json", ("NREA-CFG-001",), "positive",
+          "Real generic fixture development config."),
+    _real("config/appsettings.Development.json", "fixtures/dotnet-demo/config/appsettings.Development.json", ("NREA-CFG-001",), "positive",
+          "Real .NET fixture development appsettings."),
+    _real("debug/app.pdb", "fixtures/generic-release/debug/app.pdb", ("NREA-DBG-001",), "positive",
+          "Real generic fixture debug symbol placeholder."),
+    _real("src/main.c", "fixtures/generic-release/src/main.c", ("NREA-SRC-001",), "positive",
+          "Real generic fixture C source under src/."),
+    _real("src/pricing.js", "fixtures/electron-demo/app-src/src/pricing.js", ("NREA-SRC-001", "NREA-ARCH-001"), "positive",
+          "Real Electron fixture pricing source under src/ with architecture keyword."),
+    _real("assets/private-design.dat", "fixtures/generic-release/assets/private-design.dat", ("NREA-ASSET-001",), "positive",
+          "Real generic fixture private design asset."),
+    _real("docs/design-notes.md", "fixtures/generic-release/docs/design-notes.md", ("NREA-DOC-001",), "positive",
+          "Real generic fixture internal design notes."),
+    _real("docs/dev-notes.md", "fixtures/electron-demo/app-src/docs/dev-notes.md", ("NREA-DOC-001",), "positive",
+          "Real Electron fixture internal dev notes."),
+    _real("package.json", "fixtures/electron-demo/app-src/package.json", (), "hard-negative",
+          "Real Electron fixture package manifest; benign JSON."),
+    _real("docs/security-review.md", "docs/security-review-round56.md", (), "hard-negative",
+          "Real repository security review documentation; prose with no secret assignment pattern."),
+    _real("web/.gitignore", ".gitignore", ("NREA-META-001",), "positive",
+          "Real repository .gitignore at a web/ path matches metadata glob."),
+)
+
+CORPUS_SPECS: dict[str, dict[str, Any]] = {
+    "synthetic": {
+        "corpus": CORPUS,
+        "scope": SCOPE,
+        "name": "detection-corpus",
+        "claim": "MEASURED on a deterministic synthetic controlled corpus only; not evidence of real-world precision, recall, or protection.",
+        "limitations": LIMITATIONS,
+    },
+    "real-world-derived": {
+        "corpus": REAL_WORLD_CORPUS,
+        "scope": REAL_WORLD_SCOPE,
+        "name": "detection-corpus-real-world-derived",
+        "claim": REAL_WORLD_CLAIM,
+        "limitations": REAL_WORLD_LIMITATIONS,
+    },
+}
+
+
 def _validate_corpus(corpus: Iterable[CorpusFile] = CORPUS) -> None:
     scored = set(SCORED_RULES)
     seen_paths: set[str] = set()
@@ -1130,6 +1211,16 @@ def _validate_corpus(corpus: Iterable[CorpusFile] = CORPUS) -> None:
         seen_paths.add(rel)
         if not isinstance(item.content, str):
             raise ValueError(f"corpus content must be text: {rel}")
+        if item.source_path is not None:
+            source = item.source_path
+            if not source or source.startswith("/") or "\\" in source or ":" in source:
+                raise ValueError(f"unsafe corpus source path: {source!r}")
+            if any(part in ("", ".", "..") for part in source.split("/")):
+                raise ValueError(f"unsafe corpus source path: {source!r}")
+            if not (ROOT / source).is_file():
+                raise ValueError(f"missing corpus source file: {source}")
+            if item.content != "":
+                raise ValueError(f"corpus file with source_path must have empty content: {rel}")
         for rule in item.expected:
             if rule not in scored:
                 raise ValueError(f"corpus label {rule} on {rel} is not in SCORED_RULES")
@@ -1143,7 +1234,11 @@ def materialize_corpus(root: Path, corpus: Iterable[CorpusFile] = CORPUS) -> dic
     root.mkdir(parents=True, exist_ok=True)
     written: dict[str, bytes] = {}
     for item in corpus:
-        data = item.content.encode("utf-8")
+        if item.source_path is not None:
+            raw = (ROOT / item.source_path).read_text(encoding="utf-8")
+            data = raw.replace("\r\n", "\n").encode("utf-8")
+        else:
+            data = item.content.encode("utf-8")
         dest = root / item.path
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
@@ -1414,15 +1509,18 @@ def _threshold_failures(
         recall = row["recall"]
         min_precision = thresholds["rule_precision"]
         min_recall = thresholds["rule_recall"]
+        # Rules with no labels and no predictions are not exercised by this corpus.
+        if row["support"] == 0 and row["predicted"] == 0:
+            continue
         if precision is None:
-            if min_precision > 0.0:
+            if min_precision > 0.0 and row["support"] > 0:
                 failures.append(
                     f"{rule} precision is undefined (required >= {min_precision:.4f})"
                 )
         elif precision + eps < min_precision:
             failures.append(f"{rule} precision {precision:.6f} < {min_precision:.4f}")
         if recall is None:
-            if min_recall > 0.0:
+            if min_recall > 0.0 and row["support"] > 0:
                 failures.append(f"{rule} recall is undefined (required >= {min_recall:.4f})")
         elif recall + eps < min_recall:
             failures.append(f"{rule} recall {recall:.6f} < {min_recall:.4f}")
@@ -1447,10 +1545,15 @@ def run_benchmark(
     min_rule_precision: float = DEFAULT_THRESHOLD,
     min_rule_recall: float = DEFAULT_THRESHOLD,
     timeout_seconds: float = 120.0,
+    corpus_name: str = "synthetic",
 ) -> dict[str, Any]:
     nrea = Path(nrea)
-    _validate_corpus(CORPUS)
-    expected = expected_findings(CORPUS)
+    if corpus_name not in CORPUS_SPECS:
+        raise ValueError(f"unknown corpus: {corpus_name}")
+    spec = CORPUS_SPECS[corpus_name]
+    corpus = spec["corpus"]
+    _validate_corpus(corpus)
+    expected = expected_findings(corpus)
     thresholds = {
         "micro_precision": float(min_micro_precision),
         "micro_recall": float(min_micro_recall),
@@ -1467,7 +1570,7 @@ def run_benchmark(
         tmp_path = Path(tmp)
         # Deterministic scan root basename; temp parent stays random and is never reported.
         corpus_dir = tmp_path / "detection-corpus"
-        files = materialize_corpus(corpus_dir, CORPUS)
+        files = materialize_corpus(corpus_dir, corpus)
         report_path = tmp_path / "scan-report.json"
         exit_code, report = _run_scan(nrea, corpus_dir, report_path, timeout_seconds)
 
@@ -1476,7 +1579,7 @@ def run_benchmark(
     completeness = report.get("completeness", {})
     complete = completeness.get("complete") is True
     files_scanned = report.get("files_scanned")
-    files_scanned_ok = files_scanned == len(CORPUS)
+    files_scanned_ok = files_scanned == len(corpus)
     failures = _threshold_failures(
         rules=metrics["rules"],
         micro=metrics["micro"],
@@ -1488,28 +1591,27 @@ def run_benchmark(
     )
 
     corpus_bytes = sum(len(data) for data in files.values())
-    positive_files = sum(1 for item in CORPUS if item.kind == "positive")
-    hard_negative_files = sum(1 for item in CORPUS if item.kind == "hard-negative")
-    negative_files = len(CORPUS) - positive_files
+    positive_files = sum(1 for item in corpus if item.kind == "positive")
+    hard_negative_files = sum(1 for item in corpus if item.kind == "hard-negative")
+    negative_files = len(corpus) - positive_files
     tool = report.get("tool") if isinstance(report.get("tool"), dict) else {}
     result: dict[str, Any] = {
         "schema_version": BENCHMARK_SCHEMA_VERSION,
         "benchmark": "nrea-builtin-detection-metrics",
         "measurement": MEASUREMENT,
-        "scope": SCOPE,
-        "claim": (
-            "MEASURED on a deterministic synthetic controlled corpus only; "
-            "not evidence of real-world precision, recall, or protection."
-        ),
+        "scope": spec["scope"],
+        "corpus_selection": corpus_name,
+        "claim": spec["claim"],
         "corpus": {
-            "name": "detection-corpus",
-            "files": len(CORPUS),
+            "name": spec["name"],
+            "files": len(corpus),
             "bytes": corpus_bytes,
             "sha256": corpus_fingerprint(files),
             "expected_findings": len(expected),
             "positive_files": positive_files,
             "negative_files": negative_files,
             "hard_negative_files": hard_negative_files,
+            "rules_with_support": sum(1 for row in metrics["rules"].values() if row["support"] > 0),
         },
         "scanner": {
             "name": tool.get("name", "unknown"),
@@ -1531,7 +1633,7 @@ def run_benchmark(
         "thresholds": thresholds,
         "threshold_failures": failures,
         "passed": len(failures) == 0,
-        "limitations": list(LIMITATIONS),
+        "limitations": list(spec["limitations"]),
     }
     return result
 
@@ -1564,6 +1666,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-rule-precision", type=float, default=DEFAULT_THRESHOLD, help=f"Per-rule precision floor; default {DEFAULT_THRESHOLD}.")
     parser.add_argument("--min-rule-recall", type=float, default=DEFAULT_THRESHOLD, help=f"Per-rule recall floor; default {DEFAULT_THRESHOLD}.")
     parser.add_argument("--timeout", type=float, default=120.0, help="Scan timeout in seconds; default 120.")
+    parser.add_argument(
+        "--corpus",
+        choices=sorted(CORPUS_SPECS),
+        default="synthetic",
+        help="Corpus selection: synthetic (default) or real-world-derived (tracked first-party repository files).",
+    )
     return parser
 
 
@@ -1629,6 +1737,7 @@ def main(argv: list[str] | None = None) -> int:
             min_rule_precision=args.min_rule_precision,
             min_rule_recall=args.min_rule_recall,
             timeout_seconds=args.timeout,
+            corpus_name=args.corpus,
         )
     except (BenchmarkError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)

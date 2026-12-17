@@ -292,10 +292,26 @@ recall, absence of false positives on other inputs, or protection.
 
 ## Tests
 
-`python scripts/test_detection_metrics.py` runs 10 stdlib `unittest` cases using
+`python scripts/test_detection_metrics.py` runs 12 stdlib `unittest` cases using
 a tiny fake CLI in a temporary directory (no network, no built binary required).
 They cover deterministic corpus materialization and the 135-file/53-finding
 fingerprint, label and per-rule support counts, expanded category coverage and
 kind consistency, hard negatives, metric math including undefined values,
 perfect and imperfect classifications, duplicate/external/unexpected findings,
-incomplete scans, threshold overrides, JSON output, and CLI error handling.
+incomplete scans, threshold overrides, JSON output, CLI error handling, and the repository-derived real-code corpus (deterministic materialization, 21 files / 19 expected findings / 8 exercised rules, source-path validation and fake-CLI scope checks).
+
+## Repository-derived real-code corpus (`--corpus real-world-derived`)
+
+To complement the synthetic placeholders, `scripts/detection_metrics.py
+--corpus real-world-derived` materializes 21 **tracked first-party repository
+files** (real source, configs, docs, manifests and source maps; no third-party
+files are vendored) into realistic release paths in a temporary directory. It
+has 16 positive files / 19 expected findings across 8 built-in rules and 4 hard
+negatives + 1 negative (real JS runtime, Cargo manifest, package manifest,
+security-review prose and JSON schema). Measured result (stock `standard`
+profile, `target/release/nrea.exe`): TP 19 / FP 0 / FN 0, micro/macro 1.0; raw
+evidence in `benchmarks/raw/detection-metrics/real-world-derived.json`. This is
+still first-party and not independent third-party real-world ground truth; the
+repository-derived corpus does not exercise all 13 scored rules (rules with no
+support are skipped by per-rule thresholds), and external adapter findings
+(such as gitleaks) are excluded from scoring.
