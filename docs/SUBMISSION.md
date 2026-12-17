@@ -76,8 +76,7 @@ or kernel components.
 
 ## 2. What was built
 
-All product code, tests, fixtures and documentation were written during the build window through
-OpenCode with Fireworks Nexus Auto (see §3 and [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md)).
+Development used OpenCode with Fireworks Nexus Auto and separately disclosed non-Nexus assistance (see §3 and [AI disclosure](AI-DISCLOSURE.md)).
 
 ### Core CLI and workspace
 
@@ -214,14 +213,20 @@ isolation remains the real boundary.
 
 - **Coding agent:** OpenCode 1.19.6.
 - **Model option:** Fireworks Nexus Auto (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
-- **Scope of use:** all product code, tests, fixtures and documentation in the repository were
-  written through OpenCode with the Fireworks Nexus provider, including parallel OpenCode subagent
+- **Scope of use:** product development, tests, fixtures and documentation through OpenCode with the Fireworks Nexus provider included parallel OpenCode subagent
   workstreams (Unity build integration, platform adapters, provenance, verifiers, dashboard, extra
   tests, security reviews). Nexus Auto also powered the optional paid reconstruction-resistance
   benchmarks on first-party synthetic fixtures only (explicit `--confirm-spend`).
+- **Additional non-Nexus assistance:** AgentRun / OpenAI Codex prepared fixture permissions, offline benchmark inputs and measurements, validation and documentation on `agentrun/release-evidence`. Do not count this work as Nexus usage.
 - **Non-Nexus setup note:** initial repository setup and project scaffolding (repo, docs,
   `tools/evidence.py`) used Claude Code (Anthropic Claude), not routed through Nexus — disclosed in
   [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md).
+
+### Additional assistance for development branches
+
+AgentRun / OpenAI Codex (GPT-6.3 Astra) provided non-Nexus engineering and validation. See the
+[branch-by-branch disclosure](AI-DISCLOSURE.md). At submission, identify which changes were
+included. Do not attribute this work to OpenCode or include it in Nexus usage totals.
 
 ### Current measured session, token and commit evidence
 
@@ -235,8 +240,8 @@ From [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) (generated 2026-12-16 2
   [`docs/evidence/sessions.json`](evidence/sessions.json). Full session records stay private and
   can be shared with judges on request.
 - **Commits:** [`docs/evidence/COMMITS.md`](evidence/COMMITS.md) lists the commits carrying a
-  `Coding-Agent:` trailer (`OpenCode (Fireworks Nexus, nexus-fireworks/auto)`); see the file for
-  the current snapshot counts (the count is taken when `tools/evidence.py` runs).
+  `Coding-Agent:` trailer when the snapshot was generated. Read the actual agent value;
+  the total number of tagged commits is not a count of Nexus sessions.
 - **Task log:** [`docs/NEXUS-LOG.md`](NEXUS-LOG.md) has one per-task row per meaningful task
   mapping the task to a commit hash (see the file for the current row list).
 - **Build timeline:** [`docs/nexus-build-log.md`](nexus-build-log.md) records the rules checks,
@@ -415,7 +420,7 @@ Status: **NOT DONE** — owner action required before submission. The rules requ
 usage proof submitted through the designated private HackerSquad channel, **not committed to the
 public repository**:
 
-- Capture a **redacted Nexus dashboard screenshot** from the registered builder account showing
+- Capture a **redacted Nexus dashboard screenshot** from each registered builder account showing
   models used, usage/token totals and spend during the build window when visible, plus estimated
   savings.
 - Redact/hide: email address, API keys/tokens, billing/payment details, personal paths and other
@@ -444,8 +449,7 @@ Official requirements:
       real human voice throughout; do not use TTS/AI narration.
 - [ ] Video covers **(1) the problem and intended user**.
 - [ ] Video covers **(2) walkthrough of what was built and how Fireworks Nexus was used with the
-      coding agent/model option** (OpenCode + Nexus Auto; show session/token/commit evidence and
-      that all product code went through Nexus Auto).
+      coding agent/model option** (OpenCode + Nexus Auto; show a concrete, verifiable Nexus contribution and distinguish other AI assistance).
 - [ ] Video covers **(3) a working demo with a real input and result** — e.g. `scripts/demo.ps1`
       or the generic-release commands in §4, showing real scan findings, staged protection,
       verify OK, tamper detection and AI Shield oracle 8/8 → 1/8 (or .NET 7/7 → 2/7).
