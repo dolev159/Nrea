@@ -278,6 +278,8 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 
 Everything runs **locally by default**. NREA does not need a cloud account for its core scan/protect/verify workflow. LLM calls are **optional** and may incur provider charges. The project is **MIT licensed** and developed in Rust.
 
+**Verify downloads before execution (development checkout):** `bash scripts/verify-release.sh --skip-smoke` checks all expected release files without running them. For Linux, [pin an independently trusted digest](docs/release-verification.md#linux--macos--wsl-bash) before allowing smoke checks. Same-release checksums alone do not establish publisher identity.
+
 ### Protection profiles and commands
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.

@@ -1,0 +1,147 @@
+"""Exercise the Bash verifier against an offline first-party release double."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).with_name('verify-release.sh').resolve()
+LINUX = 'nrea-linux-x86_64'
+WINDOWS = 'nrea-windows-x86_64.exe'
+MACOS = 'nrea-macos-x86_64'
+FAKE_CLI = b'''#!/bin/sh
+set -eu
+echo "$1" >> "$STUB/calls"
+case "$1" in
+    --version) echo "nrea ${STUB_VERSION:-0.8.0}" ;;
+    doctor) cp "$STUB/doctor.json" "$3" ;;
+    scan) cp "$STUB/scan.json" "$4" ;;
+    *) exit 1 ;;
+esac
+'''
+FAKE_CURL = '''#!/bin/sh
+set -eu
+while [ "$1" != -o ]; do url=$1; shift; done
+case "$url" in
+    https://api.github.com/repos/dolev159/Nrea/releases/*) name=release.json ;;
+    https://github.com/dolev159/Nrea/releases/download/v0.8.0/*) name=${url##*/} ;;
+    *) exit 1 ;;
+esac
+echo "$name" >> "$STUB/downloads"
+cp "$STUB/$name" "$2"
+'''
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class ReleaseChecks(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        self.calls = self.root / 'calls'
+        self.downloads = self.root / 'downloads'
+        self.metadata = {'tag_name': 'v0.8.0', 'draft': False, 'assets': []}
+        for name, data in [(LINUX, FAKE_CLI), (WINDOWS, b'win'), (MACOS, b'mac')]:
+            self.add_asset(name, data)
+            self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
+        tool = {'name': 'nrea', 'version': '0.8.0'}
+        (self.root / 'doctor.json').write_text(json.dumps({'tool': tool}))
+        self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}]}
+        for name, content in [('curl', FAKE_CURL), ('uname', '#!/bin/sh\nif [ "$1" = -s ]; then echo Linux; else echo x86_64; fi\n')]:
+            path = self.root / name
+            path.write_text(content)
+            path.chmod(0o700)
+
+    def add_asset(self, name, data):
+        (self.root / name).write_bytes(data)
+        self.metadata['assets'].append({'name': name, 'size': len(data), 'digest': 'sha256:' + digest(data)})
+
+    def verify(self, *args, success=False, calls=(), raw=None, **settings):
+        (self.root / 'release.json').write_text(raw or json.dumps(self.metadata, indent=2))
+        (self.root / 'scan.json').write_text(json.dumps(self.scan))
+        self.calls.write_text('')
+        self.downloads.write_text('')
+        result = subprocess.run(
+            ['bash', str(SCRIPT), *args], cwd=self.root, text=True, timeout=10,
+            env={'PATH': str(self.root) + os.pathsep + os.environ['PATH'], 'STUB': str(self.root), **settings},
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+        self.assertEqual(result.returncode, 0 if success else 1, result.stdout)
+        self.assertEqual(self.calls.read_text().splitlines(), list(calls), result.stdout)
+        self.assertEqual('RESULT: PASS' in result.stdout, success)
+        return result.stdout
+
+    def test_valid_pin_smoke_and_extras(self):
+        self.metadata['assets'].append({'name': 'unrelated'})
+        out = self.verify('--linux-sha256', digest(FAKE_CLI).upper(), success=True, calls=['--version', 'doctor', 'scan'])
+        self.assertIn('WARNING', out)
+        self.assertNotIn('unrelated', self.downloads.read_text())
+
+    def test_latest_skip_smoke_with_optional_digests(self):
+        for item in self.metadata['assets']:
+            item.pop('digest')
+        self.metadata['assets'][0]['digest'] = None
+        self.verify('--version', 'latest', '--skip-smoke', success=True)
+
+    def test_reject_missing_values_and_invalid_pins_before_network(self):
+        for args in [('--repo',), ('--version',), ('--work-dir',), ('--linux-sha256',),
+                     ('--linux-sha256', ''), ('--linux-sha256', 'z' * 64),
+                     ('--version', 'latest', '--linux-sha256', digest(FAKE_CLI))]:
+            with self.subTest(args=args):
+                self.verify(*args)
+                self.assertEqual(self.downloads.read_text(), '')
+
+    def test_ambiguous_or_unpublished_metadata(self):
+        assets = self.metadata['assets']
+        for change in [{'assets': assets + assets[:1]}, {'draft': True}, {'draft': 0},
+                       {'tag_name': 'v0.7.0'}, {'assets': assets[1:], 'other': assets[0]}]:
+            self.verify(raw=json.dumps({**self.metadata, **change}))
+            self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+        self.verify(raw='{"draft":true,' + json.dumps(self.metadata)[1:])
+        self.verify(raw='not JSON')
+
+    def test_metadata_sizes_and_hashes_gate_the_whole_set(self):
+        for item in self.metadata['assets']:
+            for key, value in [('size', True), ('size', 0), ('size', item['size'] + 1),
+                               ('digest', 'bad'), ('digest', 'sha256:' + '0' * 64)]:
+                with self.subTest(name=item['name'], key=key, value=value):
+                    original = item[key]
+                    item[key] = value
+                    self.verify()
+                    item[key] = original
+
+    def test_same_channel_replacement_cannot_override_pin(self):
+        self.assertIn('pin mismatch', self.verify('--linux-sha256', digest(b'other build')))
+
+    def test_checksum_must_be_one_exact_record(self):
+        entry = self.metadata['assets'][-1]
+        line = f'{digest(b"mac")}  {MACOS}'
+        for bad in [line + '\n\n', line + '\x00', line + '\n' + line, line.replace(MACOS, WINDOWS), '0' * 64 + line[64:]]:
+            (self.root / entry['name']).write_bytes(bad.encode())
+            entry.update(size=len(bad), digest=None)
+            self.verify()
+
+    def test_scan_and_version_require_exact_values(self):
+        self.verify(STUB_VERSION='0x8x0', calls=['--version'])
+        valid = self.scan
+        for change in [{'files_scanned': 0}, {'findings': []}, {'schema_version': None},
+                       {'tool': {}, 'other': valid['tool']}]:
+            self.scan = {**valid, **change}
+            self.verify(calls=['--version', 'doctor', 'scan'])
+
+    def test_work_dir_is_preserved(self):
+        directory = self.root / 'empty work dir'
+        self.verify('--work-dir', str(directory), '--skip-smoke', success=True)
+        self.assertEqual(list(directory.iterdir()), [])
+        (directory / 'keep').touch()
+        self.verify('--work-dir', str(directory))
+        self.assertTrue((directory / 'keep').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -8,6 +8,7 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 |---|---|---|
 | Generic release directory auditing | Supported | `crates/nrea-cli/tests/integration.rs::scan_detects_exposures_and_report_contract`; `benchmarks/raw/generic-release/` |
 | Staged protection (dry-run, copy, remove, archive, action log) | Supported | `dry_run_writes_nothing`, `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic`, `protect_refuses_unsafe_outputs` |
+| Bash release checks (development) | PARTIAL | [Offline regression](release-verification.md#offline-regression): asset sizes, checksums, API digests and optional Linux pin. Not a signature or a new live release test. |
 | Deterministic SHA-256 manifest | Supported | `protect_verify_roundtrip_original_unchanged_and_manifest_deterministic` (two runs produce identical manifest bytes) |
 | Ed25519 signing + trusted public key verification | Supported | `signatures_and_trusted_keys`; `scripts/demo.ps1`; malformed trusted key fails closed (`security_extra::manifest_and_signature_edge_cases`) |
 | Provenance attestation (in-toto Statement v1 / SLSA-style, Ed25519) | Supported | `crates/nrea-cli/tests/provenance.rs` (7 tests); `benchmarks/raw/*/provenance*.json`, `verify-provenance.json`; `docs/provenance.md` |
