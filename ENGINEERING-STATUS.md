@@ -1,6 +1,8 @@
 # Engineering checkpoint · 2026-12-17
 
-Base `13a1c62233789e1ec986cc31e065099216f154d3` · [base CI](https://github.com/dolev159/Nrea/actions/runs/49934924297) · [published v0.8.0](https://github.com/dolev159/Nrea/releases/tag/v0.8.0). This branch covers fixture permissions, benchmark inputs, evidence and documentation, **not** a new binary release.
+## Historical fixture-permission run
+
+Base `13a1c62233789e1ec986cc31e065099216f154d3` · [base CI](https://github.com/dolev159/Nrea/actions/runs/49934924297) · [published v0.8.0](https://github.com/dolev159/Nrea/releases/tag/v0.8.0). That run covered fixture permissions, benchmark inputs, evidence and documentation, **not** a new binary release.
 
 **MEASURED on Linux x86-64:** `bash scripts/verify-all.sh` initially had 34 passes, 4 failures and 5 skips. After `npm ci --prefix tools/electron-asar --ignore-scripts` and restoring executable modes, 37 passed, 1 failed, 5 skipped. These count steps, not test cases. The Java suite needs a full JDK with `javap`. Rust was not on the harness PATH; PowerShell end-to-end runs were not included. Separate `cargo fmt --check` passed; registry access blocked local Clippy and workspace tests. Check the exact head's Actions results separately. No release approval or independent security review is implied.
 
@@ -8,32 +10,34 @@ On a fresh checkout run `bash fixtures/native-audit-demo/self-test.sh`: **MEASUR
 
 ## Platform decisions
 
+Source snapshot `3da35e1891bad87a96df9eb561641b35eea28d0f`. See the [toolchain evidence](EVIDENCE-INDEX.md) for build and runtime boundaries. These are checkout capabilities, not a claim that a particular release asset includes the adapters.
+
 Use the [test-linked matrix](docs/support-matrix.md) for evidence. **VERIFIED** applies only to the named fixture and operation. **PARTIAL** means a subset, **EXPERIMENTAL** a limited adapter, **PLANNED** no validated integration, **UNSUPPORTED** no dedicated workflow claimed. Unless a verifier is named, integrity means only the generic staged-file manifest, not platform signing, live runtime validation or updates. “Build” means the external toolchain, not NREA rewriting binaries. Timing and overhead are **NOT MEASURED** for this checkpoint; “prior” links to [historical fixture measurements](docs/benchmark-results.md), not ecosystem-wide performance.
 
 | Ecosystem | Scope | Exposure / transformation | Compatibility, integrity and next test |
 |---|---|---|---|
-| Windows PE, EXE, DLL | VERIFIED metadata | MSVC debug, symbols and exports; no PE rewrite | Exercise signed DLL loads and Authenticode separately. |
-| Linux ELF and shared libraries | VERIFIED metadata | GCC exports and debug records; Zig build path experiment | CLI self-tests; prior C timings. Add shared-library ABI checks. |
-| macOS Mach-O | EXPERIMENTAL | Synthetic thin/fat metadata; no rewriting | Run signed binaries on Intel and Apple Silicon, verify actual architecture. |
+| Windows PE, EXE, DLL | VERIFIED metadata | PE metadata; [DLL export contract](integrations/windows/README.md) checks machine, names and ordinals without loading | Cross-built fixtures, not Authenticode. Test signed DLL loading on Windows. |
+| Linux ELF and shared libraries | VERIFIED fixture | GCC exports, path experiment and [ELF link indicators](docs/elf-link-policy.md) | Native quote checks; run the Arm cross-build on hardware. Indicators are not effective runtime permissions. |
+| macOS Mach-O | EXPERIMENTAL | Thin/fat metadata and [cross-built objects](docs/native-auditing.md); no rewriting | Object inspection does not establish execution. Test signed binaries on Intel and Apple Silicon. |
 | C | VERIFIED fixture | GCC flags, Zig build remapping | [Functional comparisons](EVIDENCE-INDEX.md); vary SDK roots. |
-| Rust / C++ | PARTIAL | Native-format metadata only | Build language-specific samples; measure panic traces, exceptions and ABI. |
+| Rust / C++ | PARTIAL | [Rust shared-library exports and C ABI calls](docs/native-auditing.md) on Linux; generic native metadata for C++ | Test panic traces, exceptions and ABI across compiler versions. |
 | C# / .NET | VERIFIED fixture | Publish, trim, Native AOT; optional Obfuscar | Prior timings; verifier needs signature callback. Test reflection-heavy apps. |
 | Unity Mono | VERIFIED fixture | Managed stripping and engine stripping at build | Prior Windows player timings; exercise serialized assets. |
 | Unity IL2CPP | PARTIAL | Release build tested; real metadata version 108 unsupported | Prior player timings; require a real metadata acceptance case. |
 | Unreal Engine | EXPERIMENTAL | Synthetic pak / IoStore metadata only | Test a cooked game, package mounting and load times. |
 | Godot | PARTIAL | Synthetic PCK script/config audit only | Test real editor export and startup. |
-| Java | VERIFIED fixture | JAR debug/source checks; `javac -g:none` at build | JDK 21 verifier; repeat full tooling checks on Linux. |
+| Java | VERIFIED fixture | JAR debug/source checks and compiler flags; separate experimental [pinned signer policy](docs/java-auditing.md) | Validate payload coverage with a trusted certificate. Test signing rotation separately. |
 | Kotlin | PARTIAL | DEX marker advisory, not language analysis | Test release builds with reflection and R8. |
-| Android APK / DEX | EXPERIMENTAL | Synthetic manifest and bytecode metadata only | Test signed Gradle multi-DEX install and startup. |
-| Android AAB | UNSUPPORTED | No bundle-specific claim | Validate split generation and delivery separately. |
+| Android APK / DEX | EXPERIMENTAL | Compiled binary XML and synthetic DEX metadata | [AAPT2 replay](docs/android-auditing.md) uses stub attributes. Test signed Gradle multi-DEX install and startup. |
+| Android AAB | EXPERIMENTAL | [Compiled base protobuf manifest](docs/android-auditing.md) in a synthetic container | Validate real Gradle bundles, split generation and device delivery separately. |
 | iOS IPA | EXPERIMENTAL | Synthetic plist and provisioning audit only | Real signed Xcode archive and device test needed. |
 | Swift | PLANNED | No dedicated transformation | Inspect symbols in real builds; test app launch. |
-| Python | EXPERIMENTAL | Source and bytecode audit; CPython path remapping at build | [Module self-test](EVIDENCE-INDEX.md); Python verifier requires cryptography. Test wheels. |
-| JavaScript / TypeScript | PARTIAL | Source/map detection; Terser or obfuscator on emitted JS | Prior JS timings. Exercise browser bundles and preserve private maps. |
-| Node.js | VERIFIED fixture | JS staging and client-only checks | Ed25519 verifier; test packaged dependencies and ESM/CJS. |
-| Electron | EXPERIMENTAL | ASAR and fuse audit only | Test installed desktop app with native add-ons. |
+| Python | EXPERIMENTAL | Source and bytecode audit; CPython path remapping at build; [wheel RECORD and archive pin](docs/python-auditing.md) | Separate the wheel gate from the app-side signature verifier. Test installation in isolation. |
+| JavaScript / TypeScript | PARTIAL | Source/map detection, optional JS transformations and [local SRI stamping](docs/web-auditing.md) | Check browser enforcement separately. Keep source maps private and authenticate HTML. |
+| Node.js | VERIFIED fixture | JS staging, client-only checks and experimental [npm tarball policy](integrations/npm/README.md) | Ed25519 verifier; test packaged dependencies and ESM/CJS. Packing is not installation. |
+| Electron | EXPERIMENTAL | ASAR and fuse audit plus [packed ASAR integrity verification](integrations/electron/verify_asar.py) | Use an independent build pin. Test installed app and native add-ons. |
 | Tauri | EXPERIMENTAL | Config, capabilities and web assets only | Build and verify an actual signed update. |
-| WebAssembly | EXPERIMENTAL | AssemblyScript demo; not a general transformer | Test browser loading and measure boundary costs. |
-| Go | UNSUPPORTED | Generic native metadata only | Add a real Go toolchain fixture and size comparison. |
+| WebAssembly | EXPERIMENTAL | [Diagnostic section scan](docs/wasm-protection.md) on AssemblyScript output | Node fixture, not instruction validation. Test browser loading and measure boundary costs. |
+| Go | EXPERIMENTAL | [Build metadata](integrations/go-build/README.md) and [signed staging verification](integrations/go-verifier/README.md) | Linux fixture execution; Windows and macOS cross-builds only. Test native installs and update policy. |
 | Flutter / Dart | UNSUPPORTED | No dedicated AOT or asset adapter | Exercise release builds and debug-symbol handling. |
-| React Native | UNSUPPORTED | No dedicated Hermes integration | Test bundles and private source maps on device. |
+| React Native | EXPERIMENTAL | [Hermes compiler replay](integrations/react-native/README.md), bundle canaries and map checks | No Metro or device validation. Check final packaged inventory on device. |
