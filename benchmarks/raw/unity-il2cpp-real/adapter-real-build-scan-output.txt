@@ -5,7 +5,7 @@ unity-il2cpp-adapter (experimental): 1/1 metadata file(s), 1 layout(s), 4 findin
   - [info] NREA-IL2CPP-002 NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: IL2CPP metadata summary
   - [info] NREA-IL2CPP-003 NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: Readable string literals in IL2CPP metadata
   - [high] NREA-IL2CPP-005 Windows64-Il2Cpp: Debug symbols or generated IL2CPP sources shipped in release layout
-  note: metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded type/method/field records; other tables not decoded; complete=false)
+  note: metadata NreaUnityDemo_Data/il2cpp_data/Metadata/global-metadata.dat: partial version 108 observation (header/section table, bounded string table, string-literal sample, image definitions and bounded structural metadata records; windows-runtime tables, raw attribute-data payload interpretation and native code not decoded; complete=false)
 report: <temp>/evidence/adapter-real-build-scan.json
 unity-il2cpp-adapter: 1 finding(s) at or above severity "high"
 
