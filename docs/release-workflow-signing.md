@@ -13,7 +13,9 @@ repository, so published releases remain unsigned until the owner configures the
   before activation; wrong tag, expiry, revocation, tampering and key mismatch fail closed.
 - `scripts/prepare_release_assets.py` collects exactly the six allowlisted release assets from
   downloaded artifacts, rejects missing/extra/duplicate/link entries, verifies each binary against
-  its `.sha256` sidecar and copies only the verified set into a fresh directory.
+  its `.sha256` sidecar and copies only the verified set into a fresh directory. In this development
+  checkout it also applies the [installer](../scripts/install_signed.py) header checks to each
+  copied binary. Mislabeled assets fail collection even if their sidecars match.
 - `scripts/release_workflow_sign.py` reads `NREA_RELEASE_METADATA_KEY_PEM` and
   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
   verifies the metadata against the pinned public key and writes it outside the assets directory.
@@ -23,11 +25,38 @@ repository, so published releases remain unsigned until the owner configures the
   macOS x86_64 cross-build), runs `publish` in the `release-signing` environment, uploads an
   explicit asset allowlist plus `nrea-release-metadata.json` only when signing produced it, and
   no longer uses `--clobber` or `find dist ... cp` wildcard collection.
-- `scripts/test_release_workflow.py` (19 tests) covers asset allowlisting/checksum checks, the
+- `scripts/test_release_workflow.py` covers asset allowlisting/checksum checks, the
   signing helper's skip/fail-closed/sign/verify paths and static workflow policy. CI runs it in
   `schemas-and-secrets` with the other signed-release tests.
 - No publisher private key exists in the repository, and no key may ever be committed. Published
   releases must not be described as signed until the owner completes the steps below.
+
+## Cross-platform packaging replay (development checkout)
+
+**MEASURED** on Linux: `python scripts/test_release_workflow.py` passed 21 tests. The new controls
+rejected all six wrong source/destination combinations plus a macOS library in the executable slot;
+each had a matching checksum. The committed Mach-O fixture is synthetic. The collector checks
+header fields, not complete executable semantics, OS signatures, runtime behavior or ownership.
+
+A separate **MEASURED** replay collected all three cross-linked first-party C programs and their
+sidecars with Zig 0.13.0. No executable was run. Reproduce from a trusted checkout with Bash and
+GNU `sha256sum` in a temporary directory. Never upload these test programs as CLI releases.
+
+```bash
+set -eu
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export ZIG_GLOBAL_CACHE_DIR="$work/global" ZIG_LOCAL_CACHE_DIR="$work/local"
+mkdir "$work/dist"
+for target in linux-gnu macos windows-gnu; do
+  name=nrea-${target%-gnu}-x86_64
+  if [ "$target" = windows-gnu ]; then name=$name.exe; fi
+  zig cc -target "x86_64-$target" -Os -s fixtures/native-audit-demo/src/native_audit_demo.c -o "$work/dist/$name"
+  (cd "$work/dist" && sha256sum "$name" > "$name.sha256")
+done
+python3 -I scripts/prepare_release_assets.py --dist "$work/dist" --out-dir "$work/checked"
+(cd "$work/checked" && sha256sum -c *.sha256)
+```
 
 ## Owner steps (one-time, outside the repository)
 

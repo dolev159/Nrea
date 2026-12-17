@@ -16,10 +16,12 @@ import release_workflow_sign as signer
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / '.github' / 'workflows' / 'release.yml'
+NATIVE = ROOT / 'fixtures/native-audit-demo/release/stripped'
+MACHO = ROOT / 'fixtures/macho-audit-demo/release/stripped/macho'
 BINARY_BYTES = {
-    'nrea-linux-x86_64': b'linux-binary-bytes',
-    'nrea-macos-x86_64': b'macos-binary-bytes',
-    'nrea-windows-x86_64.exe': b'windows-binary-bytes',
+    'nrea-linux-x86_64': (NATIVE / 'linux/native-audit-stripped.elf').read_bytes(),
+    'nrea-macos-x86_64': (MACHO / 'native-audit-stripped.macho').read_bytes(),
+    'nrea-windows-x86_64.exe': (NATIVE / 'win/native-audit-stripped.exe').read_bytes(),
 }
 
 
@@ -74,6 +76,32 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         prep.collect(dist, out)
         self.assertEqual((out / 'nrea-linux-x86_64.sha256').read_bytes(),
                          sha_line('nrea-linux-x86_64', BINARY_BYTES['nrea-linux-x86_64'], '\r\n'))
+
+    def test_relabelled_binaries_with_matching_checksums_fail(self):
+        for expected in BINARY_BYTES:
+            for actual, payload in BINARY_BYTES.items():
+                if expected == actual:
+                    continue
+                with self.subTest(expected=expected, actual=actual):
+                    root = self.root / expected / actual
+                    dist = write_dist(root, {**BINARY_BYTES, expected: payload})
+                    out = root / 'release-assets'
+                    with self.assertRaisesRegex(ValueError, 'platform header mismatch') as error:
+                        prep.collect(dist, out)
+                    self.assertIn(expected, str(error.exception))
+                    self.assertFalse(out.exists())
+
+    def test_library_cannot_replace_macos_executable(self):
+        name = 'nrea-macos-x86_64'
+        library = (MACHO / 'native-audit-stripped.dylib').read_bytes()
+        dist = write_dist(self.root, {**BINARY_BYTES, name: library})
+        out = self.root / 'release-assets'
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            status = prep.main(['--dist', str(dist), '--out-dir', str(out)])
+        self.assertEqual(status, 1)
+        self.assertIn(name, errors.getvalue())
+        self.assertIn('Mach-O', errors.getvalue())
+        self.assertFalse(out.exists())
 
     def test_checksum_mismatch_fails_without_output(self):
         dist = write_dist(self.root)

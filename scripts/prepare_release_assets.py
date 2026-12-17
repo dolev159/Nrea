@@ -2,8 +2,8 @@
 
 Reads the downloaded GitHub Actions artifacts under ``--dist``, rejects any
 unexpected, missing, duplicate or link-like entry, verifies each binary against
-its same-release ``.sha256`` file and copies only the allowlisted files into a
-fresh output directory. No network access and no asset execution.
+its same-release ``.sha256`` file and checks the platform headers of the copied
+binaries in a fresh output directory. No network access and no asset execution.
 """
 import argparse
 import hashlib
@@ -14,14 +14,17 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import install_signed
+import release_checks as release
 import release_metadata as rm
 
 
-BINARIES = (
-    'nrea-linux-x86_64',
-    'nrea-macos-x86_64',
-    'nrea-windows-x86_64.exe',
-)
+HEADER_CHECKS = {
+    release.LINUX: install_signed.check_elf,
+    release.MACOS: install_signed.check_macho,
+    release.WINDOWS: install_signed.check_pe,
+}
+BINARIES = tuple(sorted(release.BINARIES))
 EXPECTED_ASSETS = tuple(sorted(name + suffix for name in BINARIES for suffix in ('', '.sha256')))
 SHA_LINE_RE = re.compile(r'^([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._-]{0,254})$')
 MAX_SHA_FILE = 4096
@@ -137,6 +140,10 @@ def collect(dist_dir, out_dir):
             sidecar = out / (binary + '.sha256')
             if parse_sha_file(sidecar, binary) != expected:
                 raise ValueError(f'copied checksum file changed: {binary}')
+            try:
+                HEADER_CHECKS[binary](out / binary)
+            except ValueError as exc:
+                raise ValueError(f'platform header mismatch for {binary}: {exc}') from exc
     except BaseException:
         for entry in out.iterdir():
             try:
