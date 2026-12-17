@@ -54,8 +54,11 @@ Envelope (`schema_version` `1.0`):
 ```
 
 The schema is in [`schemas/provenance.schema.json`](../schemas/provenance.schema.json); committed
-raw provenance envelopes (`provenance.json` / `provenance-file.json`) are validated by
-`scripts/validate-schemas.py`.
+raw provenance envelopes named `provenance.json`, `provenance-file.json`, `nrea-provenance.json` or
+`provenance-*.json` (excluding verification results) are validated by `scripts/validate-schemas.py`.
+Verification results written by `--provenance-json` are validated by
+`schemas/provenance-verify.schema.json`. Schema validation checks JSON shape and documented metadata
+formats only; use `nrea verify --provenance` for cryptographic checks.
 
 ### What is signed
 

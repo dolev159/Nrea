@@ -226,10 +226,11 @@ How it differs from `protect`:
   rollback note, notes). `nrea protect --json` reports are validated by `schemas/protect.schema.json`
   (source/output labels, profile, dry-run flag, actions with id/kind/path/status/purpose/reversible/
   destination/detail, copied/removed/archived counts, bytes copied, before/after scan summaries,
-  manifest/signing flags, private archive dir, rollback note, notes). Both reports are accompanied
-  by `nrea-manifest.json` and optional
-  `nrea-manifest.sig.json`. `nrea-harden.json` is root `nrea-*` metadata, so it is excluded from the
-  manifest and ignored by verification.
+  manifest/signing flags, private archive dir, rollback note, notes). Both reports include
+  `manifest_written`/`manifest_signed` flags; `nrea-manifest.json` and optional
+  `nrea-manifest.sig.json` accompany the output only when `write_manifest` is enabled, the run is
+  not a dry-run, and (for signatures) a signing key is supplied. `nrea-harden.json` is root `nrea-*`
+  metadata, so it is excluded from the manifest and ignored by verification.
 - Rollback: source artifact is never modified; discard the staged output and re-run from the source.
   There is no automatic rollback/cleanup of a partially written output on tool failure (finding F8).
 

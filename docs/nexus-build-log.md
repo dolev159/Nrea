@@ -311,6 +311,13 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 54 (branch feat/protection-cycle54)
+- Added `schemas/provenance-verify.schema.json`; validate-schemas validates 3 committed
+  `verify-provenance.json` reports (checked=174 failed=0); docs updated.
+- Security review round 51 (`docs/security-review-round51.md`): no High/Medium; R51-1 matcher
+  self-check, R51-2 provenance schema/negative checks, R51-3 protection-audit wording fixed; docs
+  index round 51.
+
 ### 2026-12-17 - Protection R&D cycle 53 (branch feat/protection-cycle53)
 - Wired `schemas/provenance.schema.json` into validate-schemas for committed provenance envelope
   reports (6 additional; checked=171 failed=0); docs updated.

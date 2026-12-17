@@ -6,6 +6,14 @@ SemVer once 1.0 ships.
 ## [Unreleased] — cycle 13 development branch
 
 
+### Added — protection cycle 54 (development branch)
+- Added `schemas/provenance-verify.schema.json` and wired committed `verify-provenance.json`
+  reports into `scripts/validate-schemas.py` (3 additional reports; `checked=174 failed=0`); docs
+  updated.
+- Security review round 51 (`docs/security-review-round51.md`) remediation: R51-1 provenance
+  matcher broadened + self-check; R51-2 provenance schema metadata/negative self-check hardened;
+  R51-3 protection-audit manifest wording qualified; docs index round 51.
+
 ### Added — protection cycle 53 (development branch)
 - `scripts/validate-schemas.py` now validates committed provenance envelope reports
   (`provenance.json` / `provenance-file.json` / `nrea-provenance.json`) against
