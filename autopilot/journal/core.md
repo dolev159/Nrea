@@ -548,3 +548,12 @@
   test now accepts either fail-closed reason while still requiring manifest_invalid and no
   provenance. Fix commit `7427fde`, merge `0e91143`; CI, secret-scan and dogfood green.
 - Evidence refreshed 05:49 UTC (141 sessions, 39,930,383 in / 9,344,733 out).
+
+## 2026-12-17 05:53 UTC ? cycle 41 (macOS arm64 CI smoke)
+- Added CI `macos-smoke` job (macos-latest): release build + doctor + scan generic-release
+  (7 findings, expected exit 1) + keygen/protect/signed verify. Run `49986917131` passed on
+  macOS 26.7.3 arm64 (macos-26-arm64), Rust 1.100.1; `docs/macos-verification.md` records MEASURED
+  output and limits (published x86_64 binary and full macOS test suite NOT MEASURED).
+- Updated support matrix (macOS row, stale Java/Python/provenance counts), roadmap,
+  release-candidate and testing CI mapping; docs link check 441/23/0.
+- Evidence refreshed 05:53 UTC (141 sessions, 39,966,058 in / 9,357,729 out).
