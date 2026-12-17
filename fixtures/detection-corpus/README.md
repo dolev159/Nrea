@@ -298,7 +298,7 @@ They cover deterministic corpus materialization and the 135-file/53-finding
 fingerprint, label and per-rule support counts, expanded category coverage and
 kind consistency, hard negatives, metric math including undefined values,
 perfect and imperfect classifications, duplicate/external/unexpected findings,
-incomplete scans, threshold overrides, JSON output, CLI error handling, and the repository-derived real-code corpus (deterministic materialization, 37 files / 33 expected findings / 8 exercised rules, source-path validation and fake-CLI scope checks).
+incomplete scans, threshold overrides, JSON output, CLI error handling, and the repository-derived real-code corpus (deterministic materialization, 37 files / 33 expected findings / 8 exercised rules, source-path validation and fake-CLI scope checks, plus external manifest ingestion and fail-closed validation tests).
 
 ## Repository-derived real-code corpus (`--corpus real-world-derived`)
 
@@ -315,3 +315,41 @@ still first-party and not independent third-party real-world ground truth; the
 repository-derived corpus does not exercise all 13 scored rules (rules with no
 support are skipped by per-rule thresholds), and external adapter findings
 (such as gitleaks) are excluded from scoring.
+
+## External labeled corpus ingestion (`--corpus external`)
+
+No third-party corpus is vendored in this repository. To run the same benchmark on an
+independently sourced labeled corpus, supply a strict `nrea-detection-external-manifest-v1` JSON
+manifest plus a root directory:
+
+```json
+{
+  "schema": "nrea-detection-external-manifest-v1",
+  "name": "external-corpus-name",
+  "source": "https://example.invalid/pinned-source-commit-or-archive",
+  "license": "MIT",
+  "notes": "caller-attested labeling protocol",
+  "files": [
+    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "label reason"},
+    {"path": "docs/guide.md", "expected": [], "kind": "hard-negative"}
+  ]
+}
+```
+
+```bash
+python scripts/detection_metrics.py --nrea target/release/nrea.exe \
+  --corpus external --external-manifest /path/to/manifest.json --external-root /path/to/corpus-root \
+  --json-out /path/to/external-result.json
+```
+
+The manifest must contain exactly `schema`, `name`, `source`, optional `license`/`notes` and
+`files`; each file entry has `path`, `expected` rule IDs (all in `SCORED_RULES`), `kind`
+(`positive`/`negative`/`hard-negative`) and optional `note`. The loader rejects duplicate JSON
+keys, unknown fields, duplicate/unsafe paths, symlink/reparse components, missing/non-regular
+files, positive entries without labels, non-positive entries with labels, and oversized manifests
+or corpora (4 MiB manifest, 100,000 files, 512 MiB total). Files are copied byte-for-byte into a
+temporary corpus; the result reports `scope: external-labeled-corpus`, corpus name, manifest
+SHA-256, source and license. Labels/provenance are caller-attested and not independently verified
+by NREA; rules with no labels/predictions are skipped by per-rule thresholds. Independent
+real-world precision/recall remains **NOT MEASURED** until such a corpus is actually supplied and
+reviewed.

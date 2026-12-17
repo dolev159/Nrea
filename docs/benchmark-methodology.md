@@ -213,5 +213,40 @@ listed in `duplicate_builtin_findings`.
 
 Both results are **MEASURED on first-party corpora only** (one synthetic, one derived from this
 repository's own files); neither is an independent third-party real-world precision/recall estimate
-or evidence of protection. See [`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md),
-`benchmarks/raw/detection-metrics/`, and `scripts/test_detection_metrics.py` (12 tests).
+or evidence of protection.
+
+### External labeled corpus ingestion workflow (`--corpus external`)
+
+An independently sourced corpus can be supplied without vendoring third-party files. Create a
+strict JSON manifest `nrea-detection-external-manifest-v1` and pass it with its root directory:
+
+```json
+{
+  "schema": "nrea-detection-external-manifest-v1",
+  "name": "external-corpus-name",
+  "source": "https://example.invalid/pinned-source-commit-or-archive",
+  "license": "MIT",
+  "notes": "caller-attested labeling protocol",
+  "files": [
+    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "label reason"},
+    {"path": "docs/guide.md", "expected": [], "kind": "hard-negative"}
+  ]
+}
+```
+
+```bash
+python scripts/detection_metrics.py --nrea target/release/nrea.exe \
+  --corpus external --external-manifest /path/to/manifest.json --external-root /path/to/corpus-root \
+  --json-out /path/to/external-result.json
+```
+
+The loader requires regular files under a real root directory (no symlink/reparse components, no
+absolute/`..` paths), rejects duplicate JSON keys/unknown fields/duplicate paths/invalid kinds or
+rule IDs, caps manifest/files/size, copies exact bytes into a temporary corpus and reports the
+manifest SHA-256, source, license and `external-labeled-corpus` scope. Labels and provenance are
+**caller-attested**; NREA validates structure and computes metrics but does not independently verify
+label correctness. No independent third-party corpus is included in this repository, so
+independent real-world precision/recall remains **NOT MEASURED**.
+
+See [`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md),
+`benchmarks/raw/detection-metrics/`, and `scripts/test_detection_metrics.py` (14 tests).
