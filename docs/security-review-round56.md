@@ -184,3 +184,14 @@ No finding was marked fixed by this review. Round 55 remediation (Addressables r
 dispatch, Unreal v10/v11/PHI/container-limit checks, duplicate-finding wording, benchmark refresh)
 is present in the reviewed baseline; the findings above are new or residual issues in the
 subsequent changes.
+
+## Post-review remediation status (2026-12-17)
+
+- **R56-1 ? FIXED in `a24ef9c`:** literal redaction now covers absolute/UNC/`//server`/drive/file-URI paths and short token/key/secret assignments and URL userinfo/query forms; regression test added for v108 metadata (26 adapter tests).
+- **R56-2 ? FIXED in `c22a6dd`:** MCP stdio uses a bounded `StringDecoder` line splitter that rejects lines exceeding 1 MiB before buffering them beyond the bound and drains oversized segments; queue/backpressure preserved.
+- **R56-3 ? FIXED in `c22a6dd`:** strict JSON normalization uses `Object.defineProperty`, preserving `__proto__` as an own property so unknown-argument validation rejects it; protocol regression test added.
+- **R56-4 ? PARTIALLY FIXED / DOCUMENTED in `e451f45`:** envelope input reads now pre-check `lstat` for final-component symlinks (including Windows where `O_NOFOLLOW` is unavailable); docs for both PQ tools explicitly state only final-component links are checked and ancestor directory links are not checked by these standalone tools. Ancestor-junction rejection remains open.
+- **R56-5 ? FIXED in `e451f45`:** envelope `keygen` snapshots existing destinations and rolls back the public/private pair if the second replacement fails, preventing mismatched keypairs; failure rollback covered by design/tests (Windows read-only failure path).
+- **R56-6 ? OPEN:** 128 MiB benchmark evidence will be regenerated on a clean commit containing the `-OutDir` script change; the 256 MiB benchmark was recorded on clean commit `8428137` with committed `-OutDir` support.
+- **R56-7 ? FIXED in `a24ef9c`:** docs now say overlap/range validation (alignment gaps allowed), declared image-record size (observed 52 bytes) with only first name index read, and the top-of-file supported-version comment is updated.
+- **R56-8 ? FIXED in `e451f45` / `a24ef9c`:** changelog test counts and PQ finalization wording corrected.

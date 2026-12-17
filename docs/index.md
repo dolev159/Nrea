@@ -36,6 +36,8 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Experimental post-quantum hybrid envelope](post-quantum-envelope.md) ? bounded ML-KEM-768 + HKDF-SHA256 + AES-256-GCM `.nreapq` file envelope (Node >= 24 stdlib only; separate experimental integration).
 - [Experimental post-quantum manifest signing](post-quantum-signing.md) ? optional ML-DSA-65 signature over canonical manifest bytes (Node >= 24 stdlib only; separate from Rust Ed25519 verification).
 - [MCP server (local stdio)](mcp-server.md) ? experimental read-only MCP tools (`nrea_scan`, `nrea_verify`, `nrea_plan`, `nrea_doctor`) with root-confined paths, no shell and bounded output.
+- [MCP integration examples](mcp-integration-examples.md) ? client configs and smoke tests for the read-only MCP server.
+- [Signed release metadata](release-metadata.md) ? offline `nrea-release-metadata-v1` primitive (experimental, not wired into the release workflow yet).
   private archiving, signed manifests, and AES-256-GCM encryption at rest.
 - [Application-side manifest verifier SDK](sdk-verifiers.md) — JavaScript, .NET, Java, and Python
   verifiers sharing the canonical manifest format.
@@ -57,7 +59,8 @@ evidence. For status definitions, see the [capability and platform support matri
 | Python releases | Experimental; synthetic fixture only | [Python release auditing](python-auditing.md) |
 | Web Shield bundles | Experimental; synthetic fixture only | [Web release-bundle auditing](web-auditing.md) |
 | Unreal Engine `.pak` / IoStore | Experimental; synthetic fixtures only | [Unreal Engine release auditing](unreal-auditing.md) |
-| Godot PCK | Supported for auditing (synthetic PCK v2 fixture); no PCK rewriting/decryption | [Godot release auditing](godot-auditing.md) |
+| Unreal real-engine validation | NOT MEASURED (no Unreal editor/packaging tools installed locally) | [Unreal real validation](unreal-real-validation.md) |
+| Godot PCK | Supported for auditing (synthetic v1/v2/v4 fixtures + real Godot 4.7.2 format-4 export audited: 12 entries, 7 PCK findings, complete=true) | [Godot release auditing](godot-auditing.md) ? [Real Godot validation](godot-real-validation.md) |
 | Unity IL2CPP metadata | Experimental; full parsing on synthetic v27/29/31 fixtures; real Unity 6000.6.11f1 metadata version 108 partially observed (500-byte header/41 sections, 21,515 strings, 3,538 literals, 49 images, image names; type/method/field/attribute tables and image type counts not decoded; `complete=false`) | [Unity IL2CPP metadata auditing](unity-il2cpp-auditing.md) |
 | Unity AssetBundle (UnityFS) | Experimental; synthetic fixtures parse; real Unity 6000.6.11f1 bundles parsed completely via bounded LZ4HC blocks-info decompression (data blocks never read/decompressed; LZMA/LZHAM/encrypted remain partial) | [Unity AssetBundle metadata auditing](unity-assetbundle-auditing.md) |
 | Native PE / ELF / Mach-O metadata | Supported for metadata auditing; no disassembly or rewriting | [Native binary auditing](native-auditing.md) |
@@ -92,6 +95,9 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Regression benchmarks](regression-benchmarks.md) — functional, timing, memory, and adapter
   regression suite.
 - [Large JavaScript benchmark](js-large-benchmark.md) — larger synthetic JS fixture evidence.
+- [256 MiB large-build benchmark](large-build-256mb.md) ? MEASURED single-machine synthetic 256 MiB results (512 MiB-10 GiB NOT MEASURED).
+- [Competitive validation](competitive-validation.md) ? public-source BLA comparison, measured NREA evidence, and fair-comparison protocol.
+- [AI Shield gap analysis](ai-shield-gap-analysis.md) ? measured inventory, failure classes and multi-model/human plan.
 - [LLM reasoning-budget research](llm-budget-research.md) — 16k vs 32k token budget results and
   caveats.
 - [Higher-budget Java sweep](higher-budget-sweep.md) — source vs `javap` at 32,768 tokens.
@@ -163,6 +169,8 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Security review round 53](security-review-round53.md)
 - [Security review round 54](security-review-round54.md)
 - [Security review round 55](security-review-round55.md)
+- [Security review round 56](security-review-round56.md)
+- [Release security audit (G2)](release-security-audit.md)
 - [macOS runtime verification](macos-verification.md)
 - [Supply-chain hardening](supply-chain-hardening.md) — pinned GitHub Actions, least-privilege
   permissions, and green-CI release preflight.
@@ -200,4 +208,4 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Third-party notices](../THIRD_PARTY_NOTICES.md)
 - [Security policy](../SECURITY.md)
 - [Changelog](../CHANGELOG.md)
-- [Unity Addressables auditing](unity-addressables-auditing.md)
+- [Unity Addressables auditing](unity-addressables-auditing.md) ? [Real Addressables 4.2 validation](unity-addressables-real-validation.md)

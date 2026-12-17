@@ -229,8 +229,9 @@ test("clean synthetic fixture parses all artifacts and passes the default high g
   const report = await scanRelease(CLEAN_DIR);
   assert.equal(report.experimental, true);
   assert.equal(report.validation_scope, VALIDATION_SCOPE);
-  assert.match(report.validation_scope, /synthetic-fixture-only/);
-  assert.match(report.validation_scope, /not validated against real Unity Addressables/);
+  assert.match(report.validation_scope, /synthetic fixtures/);
+  assert.match(report.validation_scope, /real Unity 6000\.7\.0f1 Addressables 4\.2\.0 JSON-catalog build/);
+  assert.match(report.validation_scope, /binary catalogs/);
   assert.equal(report.target_kind, "release-directory");
   assert.equal(report.root_label, "clean");
   assert.equal(report.scan_complete, true);
@@ -852,7 +853,7 @@ test("CLI JSON/exit behavior matches the other NREA adapters", async (t) => {
   const helpRun = runCli(["--help"]);
   assert.equal(helpRun.status, 0);
   assert.match(helpRun.stdout, /Usage: node scan-addressables\.mjs/);
-  assert.match(helpRun.stdout, /Experimental and validated only against synthetic fixtures/);
+  assert.match(helpRun.stdout, /Experimental: validated against synthetic fixtures/);
   assert.equal(runCli([]).status, 2);
   assert.equal(runCli([path.join(dir, "missing")]).status, 2);
   assert.equal(runCli([CLEAN_DIR, "--bogus"]).status, 2);
@@ -924,6 +925,321 @@ test("mixed URL/path config values and path lists are fully redacted", async (t)
   assert.ok(!fileUri.includes(user) && !fileUri.includes("SYNTHETIC"));
   const extended = redactLocalPath(["\\\\?\\", home, "secret-project"].join("\\"));
   assert.ok(!extended.includes(user));
+});
+
+function runtimeSettings(overrides = {}) {
+  return {
+    m_buildTarget: "StandaloneWindows64",
+    m_SettingsHash: "0123456789abcdef0123456789abcdef",
+    m_CatalogLocations: [
+      {
+        m_Keys: ["AddressablesMainContentCatalog"],
+        m_InternalId: "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/catalog.json",
+        m_Provider: "UnityEngine.AddressableAssets.ResourceProviders.JsonCatalogProvider",
+        m_Dependencies: [],
+        m_ResourceType: {
+          m_AssemblyName: "Unity.Addressables",
+          m_ClassName: "UnityEngine.AddressableAssets.ResourceLocators.JsonContentCatalogData"
+        },
+        SerializedData: [7, 21, 85, 0, 255]
+      }
+    ],
+    m_LogResourceManagerExceptions: true,
+    m_ExtraInitializationData: [],
+    m_DisableCatalogUpdateOnStart: false,
+    m_IsLocalCatalogInBundle: false,
+    m_CertificateHandlerType: { m_AssemblyName: "", m_ClassName: "" },
+    m_AddressablesVersion: "4.2.0",
+    m_maxConcurrentWebRequests: 3,
+    m_CatalogRequestsTimeout: 0,
+    ...overrides
+  };
+}
+
+function cloneRuntimeSettings(overrides = {}) {
+  return { ...JSON.parse(JSON.stringify(runtimeSettings())), ...overrides };
+}
+
+test("real Addressables 4.2.0 runtime settings schema is audited safely", async (t) => {
+  const dir = makeTemp(t);
+  writeFixtureFile(dir, "aa/catalog.json", MINIMAL_CATALOG);
+  writeFixtureFile(dir, "aa/settings.json", JSON.stringify(runtimeSettings()));
+  const report = await scanRelease(dir);
+  assert.equal(report.scan_complete, true);
+  const settings = report.artifacts.find((artifact) => artifact.kind === "settings");
+  assert.equal(settings.complete, true);
+  assert.equal(settings.error, null);
+  assert.equal(settings.json.settings_schema, "runtime");
+  assert.equal(settings.json.addressables_version, "4.2.0");
+  assert.equal(settings.json.build_target, "StandaloneWindows64");
+  assert.equal(settings.json.catalog_location_count, 1);
+  assert.equal(findingsByRule(report, "NREA-ADDR-008").length, 0);
+  assert.equal(findingsByRule(report, "NREA-ADDR-001").length, 2);
+  assert.equal(report.summary.critical, 0);
+  assert.equal(report.summary.high, 0);
+  assert.equal(report.summary.medium, 0);
+  assert.equal(report.local_paths_total, 0);
+  assert.equal(report.remote_urls_total, 0);
+  assert.equal(report.secret_like_total, 0);
+  assert.equal(report.load_path_config_total, 1);
+  assert.deepEqual(report.load_path_config[0], {
+    source: "aa/settings.json",
+    location: "$.m_CatalogLocations[0].m_InternalId",
+    key: "CatalogLocation.InternalId",
+    remote: false,
+    is_url: false,
+    value: "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/catalog.json"
+  });
+  assert.ok(report.notes.some((note) => note.includes("runtime settings schema validated")));
+  assert.ok(report.notes.some((note) => note.includes("not decoded")));
+  assertNoAbsolutePaths(report);
+});
+
+test("runtime settings report remote catalog URLs and local path exposure with redaction", async (t) => {
+  const dir = makeTemp(t);
+  const token = ["DEMO", "ONLY", "NOT", "A", "REAL", "SECRET", "1234"].join("_");
+  const localCatalog = ["C:", "BuildAgents", "ci", "aa", "catalog.json"].join("/");
+  const settings = cloneRuntimeSettings();
+  settings.m_CatalogLocations[0].m_InternalId = `http://127.0.0.1:8080/aa/catalog.json?token=${token}`;
+  settings.m_CatalogLocations.push({
+    m_Keys: ["LocalCatalog"],
+    m_InternalId: localCatalog,
+    m_Provider: "UnityEngine.AddressableAssets.ResourceProviders.JsonCatalogProvider",
+    m_Dependencies: [],
+    m_ResourceType: {
+      m_AssemblyName: "Unity.Addressables",
+      m_ClassName: "UnityEngine.AddressableAssets.ResourceLocators.JsonContentCatalogData"
+    },
+    SerializedData: []
+  });
+  writeFixtureFile(dir, "aa/catalog.json", MINIMAL_CATALOG);
+  writeFixtureFile(dir, "aa/settings.json", JSON.stringify(settings));
+  const report = await scanRelease(dir);
+  const settingsArtifact = report.artifacts.find((artifact) => artifact.kind === "settings");
+  assert.equal(settingsArtifact.complete, true);
+  assert.equal(report.scan_complete, true);
+  assert.equal(report.load_path_config_total, 2);
+  assert.equal(report.remote_urls_total >= 1, true);
+  assert.equal(report.local_paths_total >= 1, true);
+  assert.equal(report.secret_like_total >= 1, true);
+  const remoteFinding = findingByRule(report, "NREA-ADDR-003");
+  assert.ok(remoteFinding);
+  assert.equal(remoteFinding.severity, "high");
+  assert.match(remoteFinding.evidence, /insecure-http/);
+  assert.match(remoteFinding.evidence, /secret-like-url-component/);
+  const localFinding = findingByRule(report, "NREA-ADDR-002");
+  assert.ok(localFinding);
+  assert.equal(localFinding.severity, "medium");
+  assert.match(localFinding.evidence, /\[redacted-local-drive\]\/BuildAgents\/ci\/aa\/catalog\.json/);
+  const secretFinding = findingByRule(report, "NREA-ADDR-007");
+  assert.ok(secretFinding);
+  assert.equal(secretFinding.severity, "high");
+  const remoteConfig = report.load_path_config.find(
+    (config) => config.location === "$.m_CatalogLocations[0].m_InternalId"
+  );
+  assert.equal(remoteConfig.remote, true);
+  assert.equal(remoteConfig.value, "http://127.0.0.1:8080/aa/catalog.json?token=[redacted]");
+  const localConfig = report.load_path_config.find(
+    (config) => config.location === "$.m_CatalogLocations[1].m_InternalId"
+  );
+  assert.equal(localConfig.remote, false);
+  assert.equal(localConfig.value, "[redacted-local-drive]/BuildAgents/ci/aa/catalog.json");
+  const text = JSON.stringify(report);
+  assert.ok(!text.includes(token), "runtime settings URL token must never appear in report");
+  assertNoAbsolutePaths(report, [token]);
+});
+
+test("runtime settings fail closed on unknown, malformed, wrong-type, duplicate and oversized inputs", async (t) => {
+  const cases = [
+    {
+      name: "unknown-top-level-field",
+      mutate: (settings) => {
+        settings.unexpectedField = "value";
+      },
+      reason: "unrecognized-shape",
+      pattern: /unexpected top-level field/
+    },
+    {
+      name: "missing-required-field",
+      mutate: (settings) => {
+        delete settings.m_CatalogLocations;
+      },
+      reason: "unrecognized-shape",
+      pattern: /missing required field m_CatalogLocations/
+    },
+    {
+      name: "unsupported-version-major",
+      mutate: (settings) => {
+        settings.m_AddressablesVersion = "9.9.9";
+      },
+      reason: "unsupported-settings-version",
+      pattern: /not a supported Addressables 4\.x version/
+    },
+    {
+      name: "malformed-version",
+      mutate: (settings) => {
+        settings.m_AddressablesVersion = "4.x";
+      },
+      reason: "unsupported-settings-version",
+      pattern: /not a supported Addressables 4\.x version/
+    },
+    {
+      name: "catalog-locations-wrong-type",
+      mutate: (settings) => {
+        settings.m_CatalogLocations = {};
+      },
+      reason: "invalid-shape",
+      pattern: /m_CatalogLocations must be an array/
+    },
+    {
+      name: "boolean-wrong-type",
+      mutate: (settings) => {
+        settings.m_LogResourceManagerExceptions = "true";
+      },
+      reason: "invalid-shape",
+      pattern: /m_LogResourceManagerExceptions must be a boolean/
+    },
+    {
+      name: "concurrent-requests-out-of-range",
+      mutate: (settings) => {
+        settings.m_maxConcurrentWebRequests = 2048;
+      },
+      reason: "invalid-shape",
+      pattern: /m_maxConcurrentWebRequests must be an integer 1-1024/
+    },
+    {
+      name: "catalog-location-unknown-field",
+      mutate: (settings) => {
+        settings.m_CatalogLocations[0].unexpected = true;
+      },
+      reason: "invalid-shape",
+      pattern: /m_CatalogLocations\[0\] has an unexpected field/
+    },
+    {
+      name: "catalog-location-internal-id-wrong-type",
+      mutate: (settings) => {
+        settings.m_CatalogLocations[0].m_InternalId = 42;
+      },
+      reason: "invalid-shape",
+      pattern: /m_InternalId must be a string/
+    },
+    {
+      name: "catalog-location-serialized-data-not-bytes",
+      mutate: (settings) => {
+        settings.m_CatalogLocations[0].SerializedData = [1, 300, "x"];
+      },
+      reason: "invalid-shape",
+      pattern: /SerializedData must be an array of byte values/
+    },
+    {
+      name: "catalog-location-resource-type-malformed",
+      mutate: (settings) => {
+        settings.m_CatalogLocations[0].m_ResourceType = { m_AssemblyName: "A" };
+      },
+      reason: "invalid-shape",
+      pattern: /m_ResourceType must be a SerializedType object/
+    },
+    {
+      name: "initialization-data-malformed",
+      mutate: (settings) => {
+        settings.m_ExtraInitializationData = [{ m_Id: "Init", m_ObjectType: { m_AssemblyName: "", m_ClassName: "" }, m_Data: 5 }];
+      },
+      reason: "invalid-shape",
+      pattern: /m_ExtraInitializationData\[0\]\.m_Data must be a string/
+    },
+    {
+      name: "secret-unknown-top-level-field-not-echoed",
+      mutate: (settings) => {
+        settings.password = FAKE_SECRET;
+      },
+      reason: "unrecognized-shape",
+      pattern: /unexpected top-level field/,
+      forbidden: FAKE_SECRET
+    }
+  ];
+
+  for (const item of cases) {
+    const dir = makeTemp(t);
+    const settings = cloneRuntimeSettings();
+    item.mutate(settings);
+    writeFixtureFile(dir, "aa/catalog.json", MINIMAL_CATALOG);
+    writeFixtureFile(dir, "aa/settings.json", JSON.stringify(settings));
+    const report = await scanRelease(dir);
+    assert.equal(report.scan_complete, false, item.name);
+    const artifact = report.artifacts.find((entry) => entry.kind === "settings");
+    assert.equal(artifact.complete, false, item.name);
+    assert.ok(artifact.limited_reasons.includes(item.reason), `${item.name}: ${artifact.limited_reasons}`);
+    assert.match(artifact.error, item.pattern, item.name);
+    const fail = findingsByRule(report, "NREA-ADDR-008").find((finding) => finding.path === "aa/settings.json");
+    assert.ok(fail, item.name);
+    assert.equal(fail.severity, "high", item.name);
+    assertNoAbsolutePaths(report, item.forbidden ? [item.forbidden] : []);
+  }
+
+  const duplicateDir = makeTemp(t);
+  const duplicateJson = JSON.stringify(runtimeSettings()).replace(
+    '"m_buildTarget":"StandaloneWindows64"',
+    '"m_buildTarget":"StandaloneWindows64","m_buildTarget":"Other"'
+  );
+  writeFixtureFile(duplicateDir, "aa/catalog.json", MINIMAL_CATALOG);
+  writeFixtureFile(duplicateDir, "aa/settings.json", duplicateJson);
+  const duplicateReport = await scanRelease(duplicateDir);
+  assert.equal(duplicateReport.scan_complete, false);
+  const duplicateSettings = duplicateReport.artifacts.find((entry) => entry.kind === "settings");
+  assert.ok(duplicateSettings.limited_reasons.includes("duplicate-key"));
+  assert.equal(findingsByRule(duplicateReport, "NREA-ADDR-008")[0].severity, "high");
+
+  const malformedDir = makeTemp(t);
+  writeFixtureFile(malformedDir, "aa/catalog.json", MINIMAL_CATALOG);
+  writeFixtureFile(malformedDir, "aa/settings.json", '{"m_buildTarget":');
+  const malformedReport = await scanRelease(malformedDir);
+  assert.equal(malformedReport.scan_complete, false);
+  assert.ok(
+    malformedReport.artifacts
+      .find((entry) => entry.kind === "settings")
+      .limited_reasons.includes("malformed-json")
+  );
+  assert.equal(findingsByRule(malformedReport, "NREA-ADDR-008")[0].severity, "high");
+
+  const oversizedDir = makeTemp(t);
+  writeFixtureFile(oversizedDir, "aa/catalog.json", MINIMAL_CATALOG);
+  writeFixtureFile(oversizedDir, "aa/settings.json", JSON.stringify(runtimeSettings()));
+  const oversizedReport = await scanRelease(oversizedDir, { limits: { maxJsonBytes: 32 } });
+  assert.equal(oversizedReport.scan_complete, false);
+  const oversizedSettings = oversizedReport.artifacts.find((entry) => entry.kind === "settings");
+  assert.equal(oversizedSettings.complete, false);
+  assert.equal(oversizedSettings.sha256, null);
+  assert.ok(oversizedSettings.limited_reasons.includes("bounds-exceeded"));
+  assert.match(oversizedSettings.error, /exceeds limit 32; it was not opened or hashed/);
+  assert.equal(findingsByRule(oversizedReport, "NREA-ADDR-008")[0].severity, "high");
+});
+
+test("runtime settings secret-like values are detected and never echoed", async (t) => {
+  const dir = makeTemp(t);
+  const settings = cloneRuntimeSettings();
+  settings.m_ExtraInitializationData = [
+    {
+      m_Id: "SyntheticInit",
+      m_ObjectType: { m_AssemblyName: "Demo.Assembly", m_ClassName: "Demo.SyntheticInit" },
+      m_Data: FAKE_CLOUD_KEY
+    }
+  ];
+  writeFixtureFile(dir, "aa/catalog.json", MINIMAL_CATALOG);
+  writeFixtureFile(dir, "aa/settings.json", JSON.stringify(settings));
+  const report = await scanRelease(dir);
+  const settingsArtifact = report.artifacts.find((artifact) => artifact.kind === "settings");
+  assert.equal(settingsArtifact.complete, true);
+  assert.equal(settingsArtifact.json.settings_schema, "runtime");
+  assert.equal(report.secret_like_total >= 1, true);
+  const secretFinding = findingByRule(report, "NREA-ADDR-007");
+  assert.ok(secretFinding);
+  assert.equal(secretFinding.severity, "critical");
+  assert.ok(report.secret_like.some((entry) => entry.label === "cloud access key pattern"));
+  assert.ok(!JSON.stringify(report).includes(FAKE_CLOUD_KEY));
+  for (const entry of report.secret_like) {
+    assert.equal(entry.redacted, "[redacted-secret-like]");
+  }
+  assertNoAbsolutePaths(report, [FAKE_CLOUD_KEY]);
 });
 
 test("temporary test directories were removed", () => {

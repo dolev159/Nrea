@@ -1,0 +1,13 @@
+unity-addressables-adapter (experimental): 4/4 artifact(s), 7/7 file(s), 4 finding(s) [critical=0 high=0 medium=0 low=0 info=4]
+  artifact Windows/AddressablesLink/link.xml: kind=link_xml inspected
+  artifact Windows/catalog.hash: kind=catalog_hash inspected
+  artifact Windows/catalog.json: kind=catalog inspected
+  artifact Windows/settings.json: kind=settings inspected
+  - [info] NREA-ADDR-001 Windows/AddressablesLink/link.xml: Unity Addressables link.xml inspected (experimental)
+  - [info] NREA-ADDR-001 Windows/catalog.hash: Unity Addressables catalog.hash inspected (experimental)
+  - [info] NREA-ADDR-001 Windows/catalog.json: Unity Addressables artifact parsed (experimental)
+  - [info] NREA-ADDR-001 Windows/settings.json: Unity Addressables artifact parsed (experimental)
+  note: runtime settings schema validated (ResourceManagerRuntimeData, Addressables 4.2.0, target StandaloneWindows64, 1 catalog location(s)); catalog location SerializedData byte arrays are validated but not decoded
+  note: 3 non-text file(s) were not opened; only path-policy checks were applied to them
+report: <temp>/evidence/adapter-real-scan.json
+

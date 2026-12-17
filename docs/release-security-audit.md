@@ -212,3 +212,15 @@ Each item is scoped to be small, testable, defensive-only, and free of paid serv
 - Rust: `crates/nrea-core/src/{fsutil.rs,policy.rs,lib.rs}`, `crates/nrea-scan/src/scan.rs`, `crates/nrea-protect/src/pipeline.rs`, `crates/nrea-integrity/src/{manifest.rs,provenance.rs}`, `crates/nrea-assets/src/lib.rs`, `crates/nrea-cli/src/main.rs`.
 - Tests: `crates/nrea-cli/tests/{integration.rs,provenance.rs,assets.rs,security_extra.rs,harden_security.rs,jar_security.rs}` and unit tests in `nrea-integrity`/`nrea-assets`.
 - Evidence: `benchmarks/raw/generic-release/`, `benchmarks/raw/asset-demo/`, `benchmarks/raw/javascript-demo/`; committed test/evidence counts and live-release notes in the docs above (not re-run in this audit).
+
+## Post-audit remediation status (2026-12-17)
+
+This audit was performed at `8428137`; subsequent commits partially close several gaps:
+
+- **G-01 (trusted-key verification) ? FIXED in `27d8e25`.** `nrea verify --require-signature` and `nrea verify --provenance` now require a trusted `--public-key`; embedded-key-only signatures fail closed with `signature_untrusted` / `provenance_untrusted`, and `nrea assets verify --require-signature` does the same. Unit/CLI tests updated; integrity-only optional verification without `--require-signature`/`--provenance` remains available and documented.
+- **G-05 (installer recovery) ? PARTIALLY FIXED in `55f546c`.** The signed offline installer now retains a bounded `.nrea-previous` last-known-good backup and supports explicit `--rollback` without lowering the `.nrea-accepted` floor; tests cover backup, rollback, corrupt/symlink refusal and interrupted activation. Default `install.sh`/`install.ps1` installers and automatic health-check rollback remain unchanged.
+- **G-02 (signed release metadata) ? PRIMITIVE ADDED in `55f546c`.** `scripts/release_metadata.py`, `schemas/release-metadata.schema.json` and tests implement offline Ed25519-signed `nrea-release-metadata-v1` metadata with expiry/min-tag/hash checks. It is **not** wired into `.github/workflows/release.yml` and no publisher key exists in the repository; published releases remain unsigned and `--clobber` remains until an owner provisions a key/environment.
+- **G-03/G-04 (update freshness/transparency/key lifecycle) ? OPEN.** No transparency log, revocation list, key rotation/ID trust store, or persisted freshness floor in default installers yet.
+- **G-06/G-07 (asset delivery auth / published provenance) ? OPEN.** Signed metadata and encryption-at-rest remain primitives; no auth delivery service or release-workflow provenance/attestation is wired.
+- **G-08/G-09 (transactional staging / private archive lifecycle) ? OPEN.** No fsync/atomic publish redesign, archive encryption-by-default or retention policy yet.
+- **G-10/G-11 (release workflow hardening / platform verification) ? OPEN.** Protected release environment, removal of `--clobber`, `--locked`, immutable release/tag policy, OS code signing/notarization and real macOS Intel/Windows ACL measurements remain owner/platform work.

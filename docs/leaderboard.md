@@ -192,18 +192,17 @@ and [dashboard](../benchmarks/results/regression-benchmarks-dashboard.html).
 
 ### Large synthetic tree performance — MEASURED
 
-Deterministic 64 MiB / 873-file synthetic tree (single Windows machine, 3 sequential runs,
-`nrea 0.8.0` release binary with bounded parallel per-file scanning, max 8 workers; walk/hash
-and external adapters sequential): `nrea scan` median **1,778.275 ms** (86 findings, exit 1
-expected), staged `nrea protect` median **3,520.289 ms** (86 → 0 findings, manifest), `nrea
-verify` median **69.287 ms** (788/788 verified); sampled peak memory 11,212 / 12,436 / 8,716
-KiB. A fresh pre-change same-machine sequential run measured scan median 2,249.202 ms
-(−20.9% post-change; protect 4,072.125 → 3,520.289 ms, −13.6%; verify change is noise). Synthetic
-placeholders only, noisy single-machine wall-clock (repeat runs varied up to ~4.4 s under load),
-memory sampled every 5 ms. Evidence:
-[`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/) and
-[large-build benchmark](large-build-benchmark.md).
-
+Deterministic synthetic release-tree benchmarks (single Windows machine, 3 sequential runs each,
+`nrea 0.9.0` release binary): **64 MiB / 873 files** scan median 3,386.562 ms, protect 6,616.767 ms,
+verify 132.915 ms, sampled peak memory 12,116 / 13,576 / 7,912 KiB; **128 MiB / 1,737 files** scan
+4,403.520 ms, protect 9,165.697 ms, verify 204.889 ms, peak 13,900 / 16,180 / 9,380 KiB; **256 MiB /
+3,465 files** (clean commit `8428137`) scan 12,860.086 ms (326 findings), protect 26,199.649 ms
+(326 -> 0, 3,140 files), verify 786.259 ms (3,140/3,140), peak 14,964 / 18,852 / 10,868 KiB.
+Synthetic placeholders only, noisy single-machine wall-clock, memory sampled every 5 ms; 512 MiB
+through 10 GiB **NOT MEASURED**. Evidence: [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/),
+[`benchmarks/raw/large-build-128mb/`](../benchmarks/raw/large-build-128mb/),
+[`benchmarks/raw/large-build-256mb/`](../benchmarks/raw/large-build-256mb/), [large-build benchmark](large-build-benchmark.md)
+and [256 MiB benchmark](large-build-256mb.md).
 `python/protected` is functionally **NOT MEASURED** because `nrea protect` removed 7 files including
 `app.py`, leaving no runnable entry point; scan findings dropped 9 → 0 and verify was OK. See
 [regression benchmarks](regression-benchmarks.md#measured-results--2026-12-16-utc).
@@ -240,9 +239,11 @@ and [statistical methods](statistical-methods.md).
 | Unity GUI interaction and other Unity versions | **NOT MEASURED** | GUI window compiled but not clicked interactively; versions beyond Unity 6000.7.0f1 / 6000.6.11f1 (including declared minimum 2022.3) not independently verified. See [benchmark results](benchmark-results.md#not-measured-honest-gaps). |
 | External tools other than gitleaks | **NOT MEASURED** | Syft, osv-scanner, trivy, and cosign were not installed on the build machine and are reported `UNKNOWN`/`SKIPPED`; gitleaks adapter was live-tested (8.30.1). See [external tools](external-tools.md) and [benchmark results](benchmark-results.md#not-measured-honest-gaps). |
 | `generic-release` timing and peak memory | **NOT MEASURED** | Fixture is not executable; no functional command was run. See [benchmark results](benchmark-results.md#functional-compatibility-timing-and-peak-memory-measured). |
-| Real-engine/toolchain validation for experimental adapters | **PARTIAL / NOT MEASURED for most** | Electron/ASAR, Tauri v2, Android APK/DEX, iOS IPA, Python, Web and Unreal evidence comes from synthetic fixtures only. Unity IL2CPP metadata and Unity AssetBundle adapters were also run on real Unity 6000.6.11f1 build output with honest results: IL2CPP metadata version 108 is partially observed (header/41 sections, 21,515 strings, 3,538 literals, 49 images, image names; type/method/field/attribute tables not decoded) and AssetBundle bounded LZ4HC blocks-info was parsed completely (2 nodes each; data blocks never read/decompressed). See [support matrix](support-matrix.md) and the adapter documents in the [documentation index](index.md). |
+| Real-engine/toolchain validation for experimental adapters | **PARTIAL / NOT MEASURED for most** | Electron/ASAR, Tauri v2, Android APK/DEX, iOS IPA, Python, Web and Unreal evidence comes from synthetic fixtures only. Unity IL2CPP metadata and Unity AssetBundle adapters were also run on real Unity 6000.6.11f1 build output (IL2CPP metadata version 108 partial observation; AssetBundle bounded LZ4HC blocks-info parsed completely), the Addressables adapter on a real Unity 6000.7.0f1 Addressables 4.2.0 offline build (4/4 artifacts, 4 info, 0 high, `complete=true`), and the Godot adapter on a real Godot 4.7.2 format-4 export (12 entries, 7 PCK findings, `complete=true`). Unreal real-engine validation is **NOT MEASURED** (no local editor). See [support matrix](support-matrix.md) and the adapter documents in the [documentation index](index.md). |
 | Unity IL2CPP metadata adapter on a real IL2CPP build | **MEASURED (partial v108 observation)** | Real Unity 6000.6.11f1 IL2CPP Release build: real 2,168,570-byte `global-metadata.dat` reports metadata version 108 -> partial observation (`partial_version=true`, `complete=false`, 500-byte header/41 sections, 21,515 strings/14 invalid UTF-8 skipped, 3,538 literals/92,201 bytes, 49 images, 8 image-name samples); single-metadata scan 3 info findings exit 0 at high; build-dir scan 1 high `NREA-IL2CPP-005` layout finding + 3 info, exit 1; type/method/field/attribute tables and image type counts not decoded; corrupt/truncated v108 and v112 fail closed. Full-table parsing remains synthetic-fixture-only. See [Unity IL2CPP metadata auditing](unity-il2cpp-auditing.md). |
 | Unity AssetBundle adapter on a real Unity build | **MEASURED (complete metadata via bounded LZ4HC blocks-info decompression)** | Real Unity 6000.6.11f1 `BuildPipeline.BuildAssetBundles` build: 3 bundles (643,024 / 67,477 / 156,524 B) declare format 8, flags `0x243`, LZ4HC blocks-info even with `UncompressedAssetBundle`; adapter decompressed blocks-info in memory and parsed all 3 completely (block counts 1/1/5, 2 nodes each: `BuildPlayer-Demo.sharedAssets`, `BuildPlayer-Demo`), 3 `NREA-UNITYFS-001` medium findings, exit 0; data blocks never read/decompressed/decrypted. See [Unity AssetBundle metadata auditing](unity-assetbundle-auditing.md). |
+| Unity Addressables adapter on a real Addressables build | **MEASURED** | Real Unity 6000.7.0f1 offline Addressables 4.2.0 build: 7 files / 4 artifacts, runtime `settings.json` schema `4.2.0`, 4 info findings (`NREA-ADDR-001`), 0 high, exit 0, `complete=true`; binary catalog and `.bundle` contents not parsed. See [real Addressables validation](unity-addressables-real-validation.md). |
+| Godot PCK adapter on a real Godot export | **MEASURED** | Real Godot 4.7.2 `--export-pack` PCK format 4 (3,152 B, 12 entries): 7 PCK findings (4 high, 3 medium), `complete=true`; metadata-only, no extraction/decryption/rewriting. See [real Godot validation](godot-real-validation.md). |
 | `python/protected` functional/memory in regression suite | **NOT MEASURED** | `protect` removed `app.py`, leaving no runnable entry point; scan findings 9 → 0, verify OK. See [regression benchmarks](regression-benchmarks.md#measured-results--2026-12-16-utc). |
 | Asset-vault and AI-statistics memory in regression suite | **NOT MEASURED** | Only wall-clock timing was measured for these scenarios. See [regression benchmarks](regression-benchmarks.md#measured-results--2026-12-16-utc). |
 
