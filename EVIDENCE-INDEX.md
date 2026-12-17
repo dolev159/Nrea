@@ -5,6 +5,19 @@ Run from the repository root on Linux x86-64. Numbers are **MEASURED** unless ma
 No model calls, external samples or live customer inputs. These are regression comparisons,
 not independent statistical samples or protection percentages.
 
+## Development replays
+
+Use the linked PR head for each command. These are separate development results, **not** release gates passed on one build.
+
+| Review | Reproduce from that checkout | What the result shows |
+|---|---|---|
+| [Rust Wasm](https://github.com/dolev159/Nrea/pull/41) | `python scripts/rust-wasm-check.py` | MEASURED: 13/13 fixture cases per build in both V8 and Wasmtime. With debug information disabled, 3,871 bytes became 474 and six debug sections became zero. The name section remained. No reconstruction measurement. |
+| [Unity](https://github.com/dolev159/Nrea/pull/43) | `node --test fixtures/unity-demo/assetbundles/test-fixture.mjs` | Receipt consistency between the original editor summary and scan reports. Not a fresh build, bundle rehash or scene load. |
+| [Archive inventory](https://github.com/dolev159/Nrea/pull/45) | `python scripts/test_archive_contract.py -v` | MEASURED: three tests passed. Node and Python each verified six files after manifest reordering and identified both swapped files in the packaging control. |
+
+For CLI behavior review the [first-run test](https://github.com/dolev159/Nrea/pull/42) and
+[config example](https://github.com/dolev159/Nrea/pull/44). After integration, rerun `cargo test --workspace` on the combined tree.
+
 ## Native checkout controls
 
 [Reproduction and limits](docs/proposals/native-checkout.md): the Linux controls test the smoke
