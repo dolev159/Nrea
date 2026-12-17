@@ -14,12 +14,15 @@ ATTRIBUTES = {'name': 0x03, 'debuggable': 0x0F, 'exported': 0x10,
 BASE = 'base/manifest/AndroidManifest.xml'
 
 
-def framework(run, root):
+def framework(run, root, integer_attributes=None):
     values = root / 'res/values'
     values.mkdir(parents=True)
     resources = []
-    for name, number in ATTRIBUTES.items():
+    integer_attributes = integer_attributes or {}
+    for name, number in {**ATTRIBUTES, **integer_attributes}.items():
         kind = 'string' if name == 'name' else 'boolean'
+        if name in integer_attributes:
+            kind = 'integer'
         resources.append(f'<attr name="{name}" format="{kind}"/>'
                          f'<public type="attr" name="{name}" id="0x0101{number:04x}"/>')
     (values / 'attrs.xml').write_text('<resources>' + ''.join(resources) + '</resources>', encoding='utf-8')

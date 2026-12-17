@@ -1,0 +1,83 @@
+{
+  "measurement": "MEASURED: Java fixture, D8 --debug --min-api 26, stub framework; no device",
+  "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+  "compiler": "Eclipse Compiler for Java(TM) v20260224-0835, 3.45.0, Copyright IBM Corp 2000, 2020. All rights reserved.",
+  "d8": "D8 3.3.28 (build engineering)",
+  "bundletool": "1.18.3",
+  "aapt2": "Android Asset Packaging Tool (aapt) 2.20-15009934",
+  "node": "v24.19.0",
+  "results": [
+    {
+      "java_debug_flag": "-g",
+      "jvm_self_test": "PASS 17/17 checks",
+      "dex_bytes": 6884,
+      "dex_sha256": "1e89ab5d39dcebba7b07cef3a2aa8b7827b2abcacbb3eb4bfd4e90a4585e82d3",
+      "bundletool_validate": "pass",
+      "scans": [
+        {
+          "package": "fixture.apk",
+          "manifest": "binary-axml",
+          "entry": "classes.dex",
+          "dex_version": "038",
+          "methods_with_code": 15,
+          "methods_with_debug_info": 15,
+          "classes": 3,
+          "source_file_classes": 3,
+          "rules": [
+            "NREA-DEX-001",
+            "NREA-DEX-002"
+          ],
+          "exit": 1
+        },
+        {
+          "package": "fixture.aab",
+          "manifest": "protobuf-xml",
+          "entry": "base/dex/classes.dex",
+          "dex_version": "038",
+          "methods_with_code": 15,
+          "methods_with_debug_info": 15,
+          "classes": 3,
+          "source_file_classes": 3,
+          "rules": [
+            "NREA-DEX-001",
+            "NREA-DEX-002"
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "java_debug_flag": "-g:none",
+      "jvm_self_test": "PASS 17/17 checks",
+      "dex_bytes": 6192,
+      "dex_sha256": "efdce099db87c7db0d5c16396a6102082e8985688e38f5f217327f5ca2e7f397",
+      "bundletool_validate": "pass",
+      "scans": [
+        {
+          "package": "fixture.apk",
+          "manifest": "binary-axml",
+          "entry": "classes.dex",
+          "dex_version": "038",
+          "methods_with_code": 15,
+          "methods_with_debug_info": 0,
+          "classes": 3,
+          "source_file_classes": 0,
+          "rules": [],
+          "exit": 0
+        },
+        {
+          "package": "fixture.aab",
+          "manifest": "protobuf-xml",
+          "entry": "base/dex/classes.dex",
+          "dex_version": "038",
+          "methods_with_code": 15,
+          "methods_with_debug_info": 0,
+          "classes": 3,
+          "source_file_classes": 0,
+          "rules": [],
+          "exit": 0
+        }
+      ]
+    }
+  ]
+}

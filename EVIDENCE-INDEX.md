@@ -23,6 +23,10 @@ for open work. A toolchain build is not an installation test.
 | Does the mobile package expose build markers? | [Compiled Android manifest flags](benchmarks/raw/android-demo/aapt2.json), [Hermes canaries and maps](benchmarks/raw/hermes-demo/replay.json) | Store delivery, Metro integration or device execution |
 | Is the package ready for review? | [Wheel RECORD and pin](benchmarks/raw/python-demo/wheel-replay.json), [npm inventory](benchmarks/raw/npm-demo/replay.json), [web asset integrity](benchmarks/raw/web-demo/sri-vite.json) | Publisher identity, install safety or browser enforcement |
 
+## Android compiler replay
+
+Development checkout, separate from the snapshot above: [D8 metadata and bundle validation](benchmarks/raw/android-demo/d8.json) · [commands and boundaries](docs/android-auditing.md#d8-and-bundletool-replay). The APK and AAB share one DEX per variant; they are not independent samples. The self-test ran on the JVM, not Android.
+
 ## What disappears when decisions leave the client?
 
 [Task manifest](benchmarks/tasks/server-isolation.json) · [Embedded results](benchmarks/raw/server-isolation-demo/markers/client-insecure-example.json) · [Thin results](benchmarks/raw/server-isolation-demo/markers/client.json)
