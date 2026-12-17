@@ -407,7 +407,16 @@ public final class NreaVerifierSelfTest {
         NreaManifestVerifier.Result detached = NreaManifestVerifier.verifyArtifact(
                 detachedDir, extManifest, extSig, publicKeyHex, true);
         check(detached.ok && Boolean.TRUE.equals(detached.signatureTrusted), "detached override verifies");
-        pass("--manifest/--signature detached overrides work");
+        NreaManifestVerifier.Result embedded = NreaManifestVerifier.verifyArtifact(
+                detachedDir, extManifest, extSig, null, true);
+        check(!embedded.ok && Boolean.TRUE.equals(embedded.signatureOk), "detached signature without pin");
+        check(embedded.signatureTrusted == null && hasIssue(embedded, "signature_untrusted",
+                "nrea-manifest.sig.json"), "detached signature needs independent trust");
+        NreaManifestVerifier.Result stale = NreaManifestVerifier.verifyArtifact(
+                detachedDir, extManifest, extSig, otherPublicKeyHex, true);
+        check(!stale.ok && Boolean.FALSE.equals(stale.signatureTrusted), "detached signature with stale pin");
+        check(hasIssue(stale, "signature_invalid", "nrea-manifest.sig.json"), "detached key mismatch");
+        pass("--manifest/--signature detached overrides enforce publisher trust");
 
         // 13. CLI exit codes and JSON output.
         String javaBin = Paths.get(System.getProperty("java.home"), "bin", "java").toString();
