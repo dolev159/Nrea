@@ -1,0 +1,188 @@
+{
+  "label": "MEASURED",
+  "zig": "0.14.1",
+  "pefile": "2024.8.26",
+  "windows_runtime": "NOT MEASURED",
+  "targets": {
+    "x86": {
+      "baseline": {
+        "policy": {
+          "ok": false,
+          "reason": "export_count"
+        },
+        "bytes": 2560,
+        "sha256": "1133a2f3a0d68e8c022535d1c1cb1288120c4b55b5ec5948b299aa6e735c6072",
+        "linked_imports": 2,
+        "named_exports": 3,
+        "code_sha256": "2276b497b1c6e9bac321fdefa0b3cdcea06eefaa9567010f503671fcbf10e755"
+      },
+      "public": {
+        "policy": {
+          "exports": 2,
+          "machine": "x86",
+          "ok": true
+        },
+        "bytes": 2560,
+        "sha256": "ca7029dd8f3c812211e3cdc2a5270d90fd346532cf805468d5f94f15afdc1f40",
+        "linked_imports": 2,
+        "named_exports": 2,
+        "code_sha256": "2276b497b1c6e9bac321fdefa0b3cdcea06eefaa9567010f503671fcbf10e755"
+      },
+      "renumbered": {
+        "policy": {
+          "ok": false,
+          "reason": "export_mismatch"
+        },
+        "bytes": 2560,
+        "sha256": "f6ba9bcec3e8de8be1ef30dc4a22b2778a7aeced987754d6b01f9ee71b7f9018",
+        "linked_imports": 2,
+        "named_exports": 2,
+        "code_sha256": "2276b497b1c6e9bac321fdefa0b3cdcea06eefaa9567010f503671fcbf10e755"
+      },
+      "ordinal_only": {
+        "policy": {
+          "ok": false,
+          "reason": "export_count"
+        },
+        "bytes": 2560,
+        "sha256": "493fcfbb55d5d58fcb291f0ac55eca97e23fea6ca16a40d13472a80999a4a685"
+      },
+      "data": {
+        "policy": {
+          "ok": false,
+          "reason": "not_code"
+        },
+        "bytes": 2560,
+        "sha256": "bf53e918751c647a6cdd0b03cd12fc857b2d80454f16ab60775eacc6d1f90e56"
+      },
+      "forwarder": {
+        "policy": {
+          "ok": false,
+          "reason": "forwarded_export"
+        },
+        "bytes": 2560,
+        "sha256": "21e96e06908b7eb3f4b1571de437505d9157bf773feb8b5ba4f34825f5fba79f"
+      }
+    },
+    "x64": {
+      "baseline": {
+        "policy": {
+          "ok": false,
+          "reason": "export_count"
+        },
+        "bytes": 3072,
+        "sha256": "4cf90674f1f9d248f79729ce57d83795cda359f1f29d5adfa8c099102f034152",
+        "linked_imports": 2,
+        "named_exports": 3,
+        "code_sha256": "919811c7812c2dc3d6714962998a05c4f44567f761b3a5335323f663821c2c58"
+      },
+      "public": {
+        "policy": {
+          "exports": 2,
+          "machine": "x64",
+          "ok": true
+        },
+        "bytes": 3072,
+        "sha256": "e808cb2fa1149df0561a42f8a53cb57cf3ed2e91c18ff1b659b1d489fad25513",
+        "linked_imports": 2,
+        "named_exports": 2,
+        "code_sha256": "919811c7812c2dc3d6714962998a05c4f44567f761b3a5335323f663821c2c58"
+      },
+      "renumbered": {
+        "policy": {
+          "ok": false,
+          "reason": "export_mismatch"
+        },
+        "bytes": 3072,
+        "sha256": "94db769472a27eab4c4c9f715de756fd81b78e7f938aeb7a3d9e9c13b56ac6c4",
+        "linked_imports": 2,
+        "named_exports": 2,
+        "code_sha256": "919811c7812c2dc3d6714962998a05c4f44567f761b3a5335323f663821c2c58"
+      },
+      "ordinal_only": {
+        "policy": {
+          "ok": false,
+          "reason": "export_count"
+        },
+        "bytes": 3072,
+        "sha256": "bbb6079d0f52106135c8c03e70c689a930734cdf8df3f78a98d5497a2c08e1d5"
+      },
+      "data": {
+        "policy": {
+          "ok": false,
+          "reason": "not_code"
+        },
+        "bytes": 3072,
+        "sha256": "a5f938e980aeda475bae12665b2770f947f00fd2014941e786e0bd054140fc04"
+      },
+      "forwarder": {
+        "policy": {
+          "ok": false,
+          "reason": "forwarded_export"
+        },
+        "bytes": 3072,
+        "sha256": "72ec26740fc8a62df7e2da9acc00794f97eaa95164ff2ef74c7bd16fbbf9b2b3"
+      }
+    },
+    "arm64": {
+      "baseline": {
+        "policy": {
+          "ok": false,
+          "reason": "export_count"
+        },
+        "bytes": 2560,
+        "sha256": "eb353250da7b0cd9f5687db14f5e23d0684bd5ba1a75cec19bbea24fdf01fe85",
+        "linked_imports": 2,
+        "named_exports": 3,
+        "code_sha256": "5fdc31d91944bf9f18fa275b1ea4477028268404247884e460972d2430a60d69"
+      },
+      "public": {
+        "policy": {
+          "exports": 2,
+          "machine": "arm64",
+          "ok": true
+        },
+        "bytes": 2560,
+        "sha256": "58549f9e943a0fa19072d3fe7a9659e3b4ef8cf733c71c30ae398caeec21e1fd",
+        "linked_imports": 2,
+        "named_exports": 2,
+        "code_sha256": "5fdc31d91944bf9f18fa275b1ea4477028268404247884e460972d2430a60d69"
+      },
+      "renumbered": {
+        "policy": {
+          "ok": false,
+          "reason": "export_mismatch"
+        },
+        "bytes": 2560,
+        "sha256": "3e6402b46c3016b850810d13ce8edfab4f24d1dd50c176783aef7c74e6c9a328",
+        "linked_imports": 2,
+        "named_exports": 2,
+        "code_sha256": "5fdc31d91944bf9f18fa275b1ea4477028268404247884e460972d2430a60d69"
+      },
+      "ordinal_only": {
+        "policy": {
+          "ok": false,
+          "reason": "export_count"
+        },
+        "bytes": 2560,
+        "sha256": "ae9110ce9a8f9cd3b9d0356766f110ccb210a22ca47bd1e6a74a67fa0f20b640"
+      },
+      "data": {
+        "policy": {
+          "ok": false,
+          "reason": "not_code"
+        },
+        "bytes": 2560,
+        "sha256": "1795763d4b26d304a3ee6badbb72f48682059674ada786afb0cfa688393c4024"
+      },
+      "forwarder": {
+        "policy": {
+          "ok": false,
+          "reason": "forwarded_export"
+        },
+        "bytes": 2560,
+        "sha256": "f8193c1c243bb08f7db3ba69d27cfd68b8a9c3dbdc183b889d91c07adb30af0f"
+      }
+    }
+  }
+}
