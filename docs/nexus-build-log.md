@@ -311,6 +311,15 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 36 (branch feat/protection-cycle36)
+- Manifest verification rejects duplicate file paths in `manifest.files` fail-closed
+  (`manifest_invalid`) with integration test; CLI reference adds provenance attestation/verify
+  options section (including opt-in `--provenance` gating and duplicate-path rejection).
+- Security review round 34 (`docs/security-review-round34.md`): R34-1/R34-2 Medium fixed (Godot
+  PCK and directory BOM/duplicate/malformed JSON-like maps flagged fail-closed), R34-3 Low fixed
+  (asset stream/plain inputs reject ancestor symlink/reparse), R34-4 Low fixed (docs/test
+  precision, gitleaks invalid-UTF-8 and asset parent-junction tests; docs index round 34).
+
 ### 2026-12-17 - Protection R&D cycle 35 (branch feat/protection-cycle35)
 - Godot PCK source-map JSON detection uses `parse_unique_json` with unit regression test.
 - Security review round 33 (`docs/security-review-round33.md`): R33-1 Medium fixed (duplicate-key

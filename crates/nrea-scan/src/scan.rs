@@ -318,12 +318,13 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     if path_has_extension(rel, &policy.scan.source_map_extensions) {
         let mut source_map_finding: Option<Finding> = None;
         if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
-            let (value_opt, duplicate_keys, parse_failed) = match parse_unique_json(&text) {
+            let cleaned = text.trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
+            let (value_opt, duplicate_keys, parse_failed) = match parse_unique_json(cleaned) {
                 Ok(v) => (Some(v), false, false),
                 Err(e) => {
                     let duplicate = e.contains("duplicate JSON object key");
                     let lenient = if duplicate {
-                        serde_json::from_str::<serde_json::Value>(&text).ok()
+                        serde_json::from_str::<serde_json::Value>(cleaned).ok()
                     } else {
                         None
                     };
@@ -384,7 +385,7 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
                 }
             }
             if !found && parse_failed {
-                let json_like = text.trim_start().starts_with('{');
+                let json_like = cleaned.starts_with('{');
                 if duplicate_keys || json_like {
                     let evidence = if duplicate_keys {
                         "Source map JSON contains duplicate object keys; strict parsing failed but the .map JSON is treated as a shipped source map (fail-closed).".to_string()

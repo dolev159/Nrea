@@ -61,6 +61,8 @@
   surfaces and adds security review round 32 fixes.
   Cycle 35 (also untagged) hardens Godot PCK/source-map duplicate-key detection, asset ancestor
   link checks and adds security review round 33 fixes.
+  Cycle 36 (also untagged) rejects duplicate manifest file paths, documents provenance CLI options
+  and adds security review round 34 fixes.
 
 ## Build and local verification
 

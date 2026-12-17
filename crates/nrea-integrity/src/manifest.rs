@@ -353,8 +353,24 @@ pub fn verify_directory(
                             });
                         }
                         let mut expected: BTreeMap<String, FileRecord> = BTreeMap::new();
+                        let mut duplicate_paths: Vec<String> = Vec::new();
                         for rec in &manifest.files {
+                            if expected.contains_key(&rec.path) {
+                                duplicate_paths.push(rec.path.clone());
+                            }
                             expected.insert(rec.path.clone(), rec.clone());
+                        }
+                        if !duplicate_paths.is_empty() {
+                            duplicate_paths.sort();
+                            duplicate_paths.dedup();
+                            issues.push(VerificationIssue {
+                                kind: "manifest_invalid".into(),
+                                path: MANIFEST_FILE.into(),
+                                detail: format!(
+                                    "manifest lists duplicate file path(s): {}",
+                                    duplicate_paths.join(", ")
+                                ),
+                            });
                         }
                         files_expected = expected.len();
                         let mut present: BTreeMap<String, (u64, String)> = BTreeMap::new();

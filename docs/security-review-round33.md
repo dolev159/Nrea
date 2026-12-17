@@ -354,3 +354,7 @@ commit, push, merge or source edit was performed by this reviewer; the only file
   duplicate manifest, invalid-UTF-8 manifest/signature/provenance/public-key cases and asset
   key/envelope duplicate/invalid-UTF-8 cases. `docs/testing.md` names this round as latest and
   `docs/index.md` links it.
+
+Follow-up (cycle 36): round 34 found and cycle 36 fixed remaining regressions in Godot PCK and
+BOM-prefixed source-map detection (R34-1/R34-2), asset stream-input ancestor links (R34-3), and
+docs/test precision (R34-4); see `docs/security-review-round34.md`.
