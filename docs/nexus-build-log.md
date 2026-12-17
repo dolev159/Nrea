@@ -311,6 +311,10 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   fixed (NUL-byte targets rejected in docs-link checker, split/nested `--config`/`--no-config`
   conflict enforced with tests, bounded Markdown link text normalization in slugify).
 
+### 2026-12-17 - Protection R&D cycle 48 (branch feat/protection-cycle48)
+- Security review round 45 (`docs/security-review-round45.md`): no High/Medium/Low new findings;
+  R44-1 verified fixed; docs index round 45.
+
 ### 2026-12-17 - Protection R&D cycle 47 (branch feat/protection-cycle47)
 - Refactored Syft stdout handling into `syft_output_result` with unit test covering valid
   supported+summary mapping and invalid unknown+none mapping.
