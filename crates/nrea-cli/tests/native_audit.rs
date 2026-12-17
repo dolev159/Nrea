@@ -1083,6 +1083,79 @@ fn macho_protect_preserves_bytes_and_reports_findings_honestly() {
 }
 
 #[test]
+#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+fn rust_cdylib_stripping_preserves_exports_until_the_public_abi_is_narrowed() {
+    let tmp = TempDir::new("rust-abi");
+    let source =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/rust-abi-demo/quote.rs");
+    let release = tmp.path.join("release");
+    fs::create_dir(&release).unwrap();
+    for (name, wide) in [("wide.so.1", true), ("public.so.1", false)] {
+        let mut compiler = Command::new("rustc");
+        compiler.args([
+            "--edition=2021",
+            "--crate-type=cdylib",
+            "-Clinker=rust-lld",
+            "-Cpanic=abort",
+            "-Copt-level=2",
+            "-Cstrip=symbols",
+        ]);
+        if wide {
+            compiler.args(["--cfg", "wide"]);
+        }
+        let build = compiler
+            .arg(&source)
+            .arg("-o")
+            .arg(release.join(name))
+            .output()
+            .expect("compile first-party Rust shared library");
+        assert!(
+            build.status.success(),
+            "{}",
+            String::from_utf8_lossy(&build.stderr)
+        );
+    }
+    let json = tmp.path.join("scan.json");
+    let scan = run(&[
+        "scan",
+        release.to_str().unwrap(),
+        "--json",
+        json.to_str().unwrap(),
+    ]);
+    assert!(
+        scan.status.success(),
+        "{}",
+        String::from_utf8_lossy(&scan.stderr)
+    );
+    let report = load_json(&json);
+    assert_eq!(report["completeness"]["complete"], true);
+    assert_no_local_paths(&report);
+    for (name, count) in [("wide.so.1", 3), ("public.so.1", 1)] {
+        let native: Vec<_> = findings(&report)
+            .into_iter()
+            .filter(|finding| {
+                finding["path"] == name
+                    && finding["rule_id"]
+                        .as_str()
+                        .unwrap()
+                        .starts_with("NREA-NATIVE-")
+            })
+            .collect();
+        assert_eq!(native.len(), 1, "{name}: {native:?}");
+        assert_eq!(native[0]["rule_id"], "NREA-NATIVE-007");
+        let evidence = native[0]["evidence"].as_str().unwrap();
+        assert!(
+            evidence.contains(&format!("of which {count} defined exported symbol(s)")),
+            "{evidence}"
+        );
+        assert!(evidence.contains("'quote_cents'"));
+        for helper in ["'seat_rate_cents'", "'seat_ceiling'"] {
+            assert_eq!(evidence.contains(helper), count == 3, "{evidence}");
+        }
+    }
+}
+
+#[test]
 fn native_exports_fixtures_report_pe_and_elf_low_advisories_and_controls_are_clean() {
     let tmp = TempDir::new("exports-scan");
     let release = exports_fixture_release();

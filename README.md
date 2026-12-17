@@ -155,6 +155,7 @@ Same first-party tasks, known ground truth and artifact inputs, recorded model i
 | .NET deployment | Single-file / trimmed / **Native AOT** | AOT **1.04 MB**, **35 ms**, **5.4 MB** peak vs baseline 190 KB, 65 ms, 16.4 MB | Self-test 24/24 for all variants |
 | Unity 6000.7.0f1 | Managed Stripping High + Strip Engine Code (Mono2x) | Player **95.9 → 71.9 MB** (−25.0%), managed DLLs **118 → 54** | Self-test 5/5 both; median 2572 → 2403 ms; peak **110,268 → 89,668 KiB** |
 | Unity 6000.6.11f1 | IL2CPP Release + High stripping + Strip Engine Code | Shipping files **96.3 → 67.8 MB** (−29.5%), `Assembly-CSharp.dll` absent | Self-test 5/5 both; benchmark 5/5 both; median 2862 → 2332 ms; peak **104,212 → 78,860 KiB** |
+| [Rust shared library (development)](docs/native-auditing.md#rust-shared-library-replay) | Strip symbols, then export only the public C ABI | Stripping alone retained **3/3** named exports; restricting the ABI left **1/3** | **13/13** quote cases passed in each build on Linux x86_64 |
 | Native C (gcc 13.3) | `-s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now` | **30,288 → 14,552 B** (−52%), symbols **37 → 0**, debug sections **8 → 0**, 7/7 → 1/7 tracked identifiers | Identical outputs on all vectors |
 
 ### What AI models actually reconstruct (MEASURED, honest)

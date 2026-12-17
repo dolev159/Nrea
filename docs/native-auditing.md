@@ -17,6 +17,23 @@ measured fixture results, honest limitations, and how to rebuild releases
 without native debug metadata. For build-level hardening measurements see
 [`docs/native-hardening.md`](native-hardening.md).
 
+## Rust shared library replay
+
+Development checkout, Linux x86_64, Rust with bundled `rust-lld` and Python 3:
+
+```bash
+python3 scripts/rust-abi-check.py
+cargo test -p nrea-cli --test native_audit rust_cdylib
+```
+
+The Python replay compiles the same [first-party source](../fixtures/rust-abi-demo/quote.rs) three times in temporary storage. Each build uses a fixed optimization level. The fixture is a small, allocation-free Rust library with a C calling convention. The replay checks the exact named exports using the fixture ELF reader, looks up the helpers via the dynamic loader, and calls `quote_cents` against fixed prices, discount thresholds, invalid tiers and seat limits. Only the replay executes freshly built fixture code; NREA never loads the scanned libraries.
+
+**MEASURED** ([raw flags, versions and hashes](../benchmarks/raw/rust-abi-demo/replay.json)): stripping removed the symbol table and debug sections but left all three public names. Omitting the helpers' `no_mangle` attributes left only the required entry point. A real consumer of either removed helper would break. Decide and test the public ABI **before** reducing exports. Pricing logic is still in every build. Performance, other targets and AI reconstruction are **NOT MEASURED**.
+
+The separate Cargo regression compiles both stripped variants on x86_64 Linux GNU, scans the versioned files and checks that both retain a low-level export advisory (`NREA-NATIVE-007`), with the correct names and counts, and no debug/symbol-table findings. It does not compare toolchain-dependent hashes.
+
+## Parser bounds
+
 Parser bounds and fail-closed behavior (verified by
 `crates/nrea-scan/src/native.rs` unit tests and
 `crates/nrea-cli/tests/native_audit.rs`): native files up to 256 MiB, at most

@@ -245,6 +245,10 @@ The CLI rejects malformed file digests before attestation. [Regression](docs/ben
   asset key exclusive-create + schema tests, comma-flag sanitizer, e2e hygiene, release workflow
   CI gate + least privilege, release-state docs).
 
+## Development checkpoint — Rust shared libraries
+
+[Linux replay](docs/native-auditing.md#rust-shared-library-replay) separates stripping from export selection. Test downstream consumers before removing any existing symbols. No cross-platform ABI or reconstruction result.
+
 ## Cycle 4 (branch feat/executable-protection, merged into main)
 - Java hardened build verified: `javac -g:none` JAR 8,192→7,207 B (−12.0%), `NREA-JAR-002` cleared
   (3/3 classes→0), self-test 17/17 and benchmark 10/10 both; raw `benchmarks/raw/java-hardening/`.
