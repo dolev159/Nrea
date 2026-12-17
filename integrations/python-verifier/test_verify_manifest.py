@@ -231,9 +231,11 @@ class VerifierTests(unittest.TestCase):
         for rec in manifest["files"]:
             if rec["path"] == "app.txt":
                 rec["size"] += 1
+                manifest["total_bytes"] += 1
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         report = vm.verify_artifact(d, public_key=self.public_key_hex, require_signature=True)
         self.assertFalse(report["ok"])
+        self.assertTrue(report["manifest_ok"])
         self.assertIs(report["signature_ok"], False)
 
     def test_unsigned_artifact(self):

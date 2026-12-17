@@ -17,6 +17,7 @@ SemVer once 1.0 ships.
   `file_count` / `total_bytes` as `manifest_invalid` like `nrea verify`; SDK tests/demo updated,
   `docs/sdk-verifiers.md` and READMEs refreshed, and the JS verifier test is now in the default
   `verify-all` Node suite (44 steps: 43 pass, 1 opt-in e2e skip).
+- Development: portable signed SDK regression with Unicode paths and independent signature generation. Keep aggregate counts valid in signature-tamper tests and clean up Java test fixtures before process exit.
 - Fixed `scripts/verifier-sdk-tests.ps1` PowerShell comparison precedence so optional .NET failures
   cannot be reported as overall PASS; re-ran SDK matrix with `nrea 0.8.0` (all suites pass).
 - Security review round 37 (`docs/security-review-round37.md`) remediation: R37-1 (SDK parity and

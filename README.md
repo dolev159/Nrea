@@ -244,6 +244,8 @@ NREA works on **release artifacts**, not on an abstract promise that every binar
 
 **Docs:** [Documentation index](docs/index.md) · [FAQ](docs/FAQ.md) · [Evidence-linked leaderboard](docs/leaderboard.md) · [Submission write-up](docs/SUBMISSION.md) · [CLI reference](docs/cli-reference.md) · [CI integration](docs/ci-integration.md) · [Tool-assisted evaluation](docs/tool-assisted-evaluation.md)
 
+**Development checkout:** [Check SDK interoperability](docs/sdk-verifiers.md#portable-interoperability-check) against independently signed fixtures or your locally built Rust CLI. No provider account needed.
+
 ## 🧠 Our approach
 
 ```text

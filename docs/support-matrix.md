@@ -29,6 +29,7 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 | .NET binary rewriting / IL obfuscation | Unsupported | Not implemented; NREA removes non-runtime exposure and adds integrity only |
 | JavaScript/TypeScript release auditing | Supported | `fixtures/javascript-demo/`; raw evidence + `node app.js` functional 5/5 |
 | JavaScript app-side manifest verifier | Supported (full Ed25519, canonical manifest bytes) | `integrations/javascript/verify-manifest.mjs`; `node --test` 18 passed, 1 skipped (file-symlink privilege on Windows; reformatted manifests verify; canonical field tampering fails) |
+| Portable SDK regression (development) | VERIFIED on Node and Python; Java opt-in | [Independent signed and unsigned controls](sdk-verifiers.md#portable-interoperability-check); separate from .NET and platform signing |
 | Java app-side manifest verifier | Supported (JDK 21 stdlib Ed25519) | `integrations/java/NreaManifestVerifier.java` + self-test; 19 tests passing; canonical manifest bytes, path traversal refusal, file integrity |
 | Python app-side manifest verifier | Supported (Python 3.12 + `cryptography` Ed25519) | `integrations/python-verifier/verify_manifest.py`; 16 tests passing; clear dependency error if `cryptography` missing; canonical manifest bytes |
 

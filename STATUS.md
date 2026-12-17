@@ -265,6 +265,10 @@
 documented). Remaining non-gate deliverables: git tag/release binaries, human-narrated demo video,
 HackerSquad submission.
 
+## Development checkpoint — SDK interoperability
+
+[Paired Node and Python checks](docs/benchmark-results.md#portable-sdk-regression) cover the count correction on main. Use `bash scripts/sdk-interop.sh` for JDK and Rust-built fixture coverage; the separate .NET callback still needs its own suite.
+
 ## Working now (verified)
 - Rust workspace builds on Windows and Linux (WSL2 Ubuntu 24.04); fmt + clippy clean; 49 tests pass
   on both platforms (22 unit + 27 integration, including 10 extra security tests and 4 provenance tests).
