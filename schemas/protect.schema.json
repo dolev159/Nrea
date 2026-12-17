@@ -42,7 +42,8 @@
         "version": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "generated_utc": {
       "type": "string",
@@ -105,12 +106,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "minLength": 1,
+            "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\|:)(?!.*//)(?!.*(?:^|/)\\.(?:/|$))(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*/$)(?!.*(?:^|/)[^/]*[. ](?:/|$))(?!.*(?:^|/)(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?: *)(?:\\.[^/]*)?(?:/|$))(?!.*[\\x00-\\x1f\\x7f-\\x9f]).+$"
           },
           "detail": {
             "type": "string"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "files_copied": {
@@ -164,7 +168,8 @@
           "type": "integer",
           "minimum": 0
         }
-      }
+      },
+      "additionalProperties": false
     },
     "after_findings": {
       "type": "object",
@@ -201,7 +206,8 @@
           "type": "integer",
           "minimum": 0
         }
-      }
+      },
+      "additionalProperties": false
     },
     "manifest_written": {
       "type": "boolean"
@@ -213,7 +219,9 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\|:)(?!.*//)(?!.*(?:^|/)\\.(?:/|$))(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*/$)(?!.*(?:^|/)[^/]*[. ](?:/|$))(?!.*(?:^|/)(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?: *)(?:\\.[^/]*)?(?:/|$))(?!.*[\\x00-\\x1f\\x7f-\\x9f]).+$"
     },
     "rollback": {
       "type": "string"
@@ -224,5 +232,6 @@
         "type": "string"
       }
     }
-  }
+  },
+  "additionalProperties": false
 }

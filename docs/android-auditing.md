@@ -2,8 +2,8 @@
 
 > **Status: Experimental.** The optional Android adapter was tested on the first-party synthetic
 > fixture `fixtures/android-demo/` (Node 24, no external dependencies) and on temporary synthetic
-> ZIP/APK archives in its `node:test` suites. It has **not** been run against a real APK/AAB
-> produced by Gradle/Android SDK, a real aapt2-compiled manifest, a real `d8`/`r8`-generated DEX,
+> ZIP/APK archives in its `node:test` suites. Development also covers AAPT2-compiled manifests with
+> first-party framework stubs. It does **not** establish a Gradle build, a real `d8`/`r8` DEX,
 > or a device. The Rust core scanner is unchanged by this work.
 
 ## 1. Android packaging exposure model
@@ -118,8 +118,36 @@ Binary AXML support is deliberately conservative:
   bounded regular expressions for the same attributes. If the bytes are neither binary AXML nor
   plain XML, or parsing fails, the report records `manifest.parsed: false`, an `error`, a note and a
   `NREA-APK-016` finding (severity `medium`) — never clean. A missing `AndroidManifest.xml` also
-  produces `NREA-APK-016`; for `.aab` files (protobuf manifests under `base/manifest/`) this is
-  expected and documented.
+  produces `NREA-APK-016`.
+
+### AAB base manifest (development)
+
+Run `node integrations/android/scan-apk.mjs app.aab --fail-on medium --json audit.json`.
+The adapter selects exactly `base/manifest/AndroidManifest.xml`, never a root APK manifest,
+and uses the existing manifest-first ZIP checks, CRC and byte limits. `protobuf-xml` means a
+bounded subset of AAPT2 XmlNode: package, Android-namespaced application flags and directly
+exported components. Missing flags remain null; no inferred platform defaults. Typed boolean
+values must agree with literals. Unsupported references, conflicting values, ambiguous paths,
+incomplete ZIP listings or parse failures produce `NREA-APK-016` rather than a clean verdict.
+That finding is medium: the default high threshold alone does not gate incomplete coverage.
+
+Limits: depth 32 below the root, 10,000 nodes, 100,000 decoded fields, 1,024 attributes per
+element, 4,096 bytes per decoded string, 64 reported exports. Unknown fields may be skipped;
+this is not a general protobuf or bundle validator. No splits, resource resolution or manifest
+merging. Only explicit flags are assessed, not the effective policy on a particular device.
+
+Reproduce from the repository root with Node, Python and a trusted AAPT2 on PATH:
+
+```sh
+node --test integrations/android/*.test.mjs fixtures/android-demo/test-fixture.mjs
+python scripts/android-manifest-check.py
+```
+
+The script builds a tiny first-party framework stub defining only the five attribute IDs
+used by the existing AXML reader. It links the same XML twice per configuration (ordinary
+and `--proto-format`), placing only the latter manifest into a synthetic bundle ZIP. It
+asserts parsed values, paths, exact rule sets and exit codes. [Results](../benchmarks/raw/android-demo/aapt2.json)
+are manifest-level evidence only. Use `--aapt2` to select a local compiler.
 
 ### DEX metadata parsing (classes*.dex)
 
@@ -365,9 +393,8 @@ Android SDK/Gradle build, real APK/AAB, emulator or device was involved. Raw evi
 
 ## 4. Limitations
 
-- **Not validated on real Android output.** All testing used the first-party synthetic fixture and
-  synthetic test archives built by our own writer. Real Gradle/Android SDK APKs, AABs, aapt2
-  manifests, `d8`/`r8`-generated DEX files, multidex edge cases, resource obfuscation, APK alignment
+- **Not validated on full application builds.** Beyond the AAPT2 replay above, testing used
+  first-party synthetic fixtures. Gradle-built APKs, bundletool AABs, `d8`/`r8`-generated DEX files, multidex edge cases, resource obfuscation, APK alignment
   padding, signing blocks (APK Signing Block before the central directory), and vendor ZIP quirks
   have not been tested. The parser requires entry data to end at or before the central directory
   offset; if a real archive places data differently it will fail closed with `NREA-APK-009` rather
@@ -417,8 +444,8 @@ Android SDK/Gradle build, real APK/AAB, emulator or device was involved. Raw evi
   recorded in counters, notes and `NREA-APK-011` / `NREA-DEX-004`; the gate only fails on findings
   at/above `--fail-on`.
 - **AAB support is metadata-only.** `.aab` files are ZIP-audited for path/text rules and their
-  `base/dex/classes*.dex` entries are DEX-inspected, but the AAB module layout and protobuf
-  manifest are not parsed, so `NREA-APK-016` is expected for AAB targets.
+  `base/dex/classes*.dex` entries are DEX-inspected. Only the base manifest is interpreted;
+  feature-module manifests are not included in the reported flags.
 - **Core scanner unchanged.** `nrea scan` still treats `.apk` as an opaque binary; run the adapter
   separately (see below).
 - **No protection guarantee.** An APK is client-side; removing source/mappings/secrets/debug

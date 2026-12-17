@@ -1,9 +1,21 @@
 # Commits made with the coding agent
 
-200 of 205 commits carry a `Coding-Agent:` trailer.
+212 of 217 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `d8a8d34` | 2026-12-17 | merge: protection R&D cycle 55 (strict protect/harden schemas, provenance matcher, security round 52 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e3b707b` | 2026-12-17 | fix: protection cycle 55 (strict protect/harden schemas, provenance matcher, security round 52 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5ce9b17` | 2026-12-17 | merge: refresh cycle 54 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a3f7889` | 2026-12-17 | docs: refresh cycle 54 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3586b8e` | 2026-12-17 | merge: protection R&D cycle 54 (provenance verify schema, provenance hardening, security round 51 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `479582e` | 2026-12-17 | feat: protection cycle 54 (provenance verify schema, provenance hardening, security round 51 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7a5270f` | 2026-12-17 | merge: refresh cycle 53 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `526a96b` | 2026-12-17 | docs: refresh cycle 53 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1ed8ec9` | 2026-12-17 | merge: protection R&D cycle 53 (provenance schema validation, protect path hardening, security round 50 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e1651ef` | 2026-12-17 | feat: protection cycle 53 (provenance schema validation, protect path hardening, security round 50 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a34f66d` | 2026-12-17 | merge: refresh cycle 52 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `481f256` | 2026-12-17 | docs: refresh cycle 52 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `2a000d1` | 2026-12-17 | merge: protection R&D cycle 52 (protect report schema, independent path checks, security round 49 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `66f3b57` | 2026-12-17 | feat: protection cycle 52 (protect report schema, independent path checks, security round 49 fixes) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7aec0d8` | 2026-12-17 | merge: refresh cycle 51 evidence and submission counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/provenance-verify.schema.json",
+  "title": "NREA Provenance Verification Result",
+  "description": "Result of `nrea verify --provenance-json` (schema_version 1.0 not included in result).",
+  "type": "object",
+  "required": [
+    "present",
+    "valid",
+    "signature_valid",
+    "signature_trusted",
+    "subject_digest_matches_manifest",
+    "issues",
+    "notes"
+  ],
+  "properties": {
+    "present": {
+      "type": "boolean"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "signature_valid": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "signature_trusted": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "subject_digest_matches_manifest": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

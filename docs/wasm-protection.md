@@ -9,6 +9,35 @@ The recorded LLM runs were made through the owner-authorized Fireworks Nexus Aut
 (3 runs per variant, max_tokens 16384, total reported cost $0.033805); raw answers and costs are
 in `benchmarks/raw/js-protect-demo-wasm/llm-reconstruct-*.json`.
 
+## Built-in metadata check
+
+**Development, experimental.** Run `nrea scan ./release --json scan.json` on a directory containing core WebAssembly modules. The scanner inspects files ending in `.wasm` (case insensitive). It does not load a runtime, follow references, read custom section contents beyond the section name or modify binaries. The normal release inventory still hashes files.
+
+| Rule | Severity | Custom section name | Recommended action |
+| --- | --- | --- | --- |
+| NREA-WASM-001 | Low | `name` | Decide whether public diagnostics justify shipping symbol names. |
+| NREA-WASM-002 | Medium | `.debug_*` or `.zdebug_*` | Keep the symbolized build privately for debugging. |
+| NREA-WASM-003 | Medium | `sourceMappingURL` or `external_debug_info` | Check the production compiler settings and restrict access to sidecars. |
+
+A finding counts matching sections per file, not functions, URLs or leaked source bytes. Even empty matching sections count. The payload may be invalid or point to a private file. The reader does not expose the actual custom names or referenced locations in its findings. It checks core version 1 framing, standard section order, length bounds and UTF-8 names. It does **not** validate instructions, standard payloads, custom payloads, component modules, embedded modules or arbitrary application data. A complete metadata scan is not a statement that a module is valid or safe.
+
+Limits per module: 256 MiB, 4,096 sections, 1,024 bytes per custom name. Unsupported headers, unknown section IDs, malformed framing, read errors and limit violations set `completeness.complete=false` with a per-file note. No partial counts are emitted for that file. Check completeness in addition to any severity gate.
+
+### Reproduce on Linux
+
+With Rust, a linker, Node and npm installed, run from the repository root:
+
+```bash
+export CARGO_TARGET_DIR=/tmp/nrea-target TMPDIR=/tmp
+cargo test -p nrea-scan wasm
+work=$(mktemp -d)
+cp tools/wasm-hardening/package*.json "$work/"
+npm ci --prefix "$work" --ignore-scripts --no-audit --no-fund
+node scripts/wasm-metadata-check.mjs "$work/node_modules/assemblyscript/bin/asc.js"
+```
+
+The replay builds only the first-party fixture in temporary directories and compiles the actual Rust reader directly with `rustc`. It cross-checks names and references using Node's module API, compares the release bytes with the committed build and runs the fixture tests on each build. [Measured flags and hashes](../benchmarks/raw/js-protect-demo-wasm/metadata-replay.json). The Cargo tests separately exercise report integration, redaction, invalid framing and parser bounds.
+
 ## Architecture
 
 The protected release is a **thin plain-JS loader + one WASM binary**:

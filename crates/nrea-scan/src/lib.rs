@@ -6,5 +6,6 @@ pub mod jar;
 pub mod native;
 pub mod scan;
 pub mod tools;
+mod wasm;
 
 pub use scan::scan_directory;

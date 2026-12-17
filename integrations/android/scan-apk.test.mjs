@@ -633,11 +633,110 @@ test("AAB single-file target is audited as a ZIP with a manifest coverage note",
   assert.equal(report.target_kind, "aab-archive");
   assert.equal(report.root_label, "app-release.aab");
   assert.equal(report.archives_scanned, 1);
-  assert.equal(report.archives[0].manifest.present, false);
+  assert.equal(report.archives[0].manifest.present, true);
+  assert.equal(report.archives[0].manifest.parsed, false);
+  assert.match(report.archives[0].manifest.error, /protobuf/);
   assert.equal(report.archives[0].dex.files_scanned, 1);
   assert.equal(report.archives[0].dex.multi_dex, false);
   assert.equal(report.findings.some((finding) => finding.rule_id === "NREA-APK-016"), true);
   assert.equal(report.findings.some((finding) => finding.rule_id === "NREA-APK-005"), true);
+});
+
+const BASE_PATH = "base/manifest/AndroidManifest.xml";
+const ANDROID_URI = "http://schemas.android.com/apk/res/android";
+
+function field(number, value) {
+  const bytes = Buffer.from(value);
+  const length = [];
+  let rest = bytes.length;
+  while (rest > 127) {
+    length.push((rest & 127) | 128);
+    rest >>>= 7;
+  }
+  return Buffer.concat([Buffer.from([number * 8 + 2, ...length, rest]), bytes]);
+}
+
+function protoAttr(name, raw, bit, namespace = ANDROID_URI) {
+  const parts = [field(1, namespace), field(2, name)];
+  if (raw !== null) parts.push(field(3, raw));
+  if (bit !== undefined) parts.push(field(6, field(7, [64, bit])));
+  return field(4, Buffer.concat(parts));
+}
+
+function protoNode(tag, attrs, children = []) {
+  return field(1, Buffer.concat([field(3, tag), ...attrs, ...children.map((child) => field(5, child))]));
+}
+
+function baseManifest(attrs, children = []) {
+  return protoNode("manifest", [protoAttr("package", "org.example.app", undefined, "")], [
+    protoNode("application", attrs, children)
+  ]);
+}
+
+async function scanBundle(context, data, limits, extra = []) {
+  return scanApkBuffer(context, [{ name: BASE_PATH, data, compress: true }, ...extra], limits, "test.AAB");
+}
+
+test("AAB selects the exact base path and reads compiled and literal flags", async (context) => {
+  const data = baseManifest([
+    protoAttr("debuggable", null, 1), protoAttr("allowBackup", "false", 0),
+    protoAttr("usesCleartextTraffic", "true"), protoAttr("allowBackup", "true", 1, "urn:other")
+  ], [protoNode("service", [protoAttr("exported", "true", 1), protoAttr("name", ".Worker")])]);
+  const result = await scanBundle(context, data, {}, [{ name: "AndroidManifest.xml", data: CLEAN_MANIFEST }]);
+  const manifest = result.archives[0].manifest;
+  assert.equal(manifest.format, "protobuf-xml");
+  assert.equal(manifest.package, "org.example.app");
+  assert.equal(manifest.debuggable, true);
+  assert.equal(manifest.allow_backup, false);
+  assert.equal(manifest.uses_cleartext_traffic, true);
+  assert.deepEqual(manifest.exported_components, [{ type: "service", name: ".Worker" }]);
+  assert.deepEqual(result.findings.map((item) => item.rule_id).sort(), ["NREA-APK-008", "NREA-APK-013", "NREA-APK-015"]);
+  assert.ok(result.findings.every((item) => item.path.startsWith(`test.AAB!${BASE_PATH}`)));
+});
+
+test("AAB absent flags are unknown, not false; exported components are bounded", async (context) => {
+  const service = protoNode("service", [protoAttr("exported", null, 1)]);
+  const result = await scanBundle(context, baseManifest([], Array(65).fill(service)));
+  const manifest = result.archives[0].manifest;
+  assert.equal(manifest.parsed, true);
+  assert.equal(manifest.debuggable, null);
+  assert.equal(manifest.exported_components.length, 64);
+  assert.equal(manifest.exported_components_truncated, true);
+});
+
+test("AAB malformed wire data, unresolved flags, conflicting values and structural limits give no partial claims", async (context) => {
+  const debug = protoAttr("debuggable", "true", 1);
+  let deep = protoNode("meta-data", []);
+  for (let depth = 0; depth < 33; depth += 1) deep = protoNode("meta-data", [], [deep]);
+  for (const data of [
+    Buffer.from([10, 128]), Buffer.from([10, 255, 255, 255, 255, 16]), Buffer.from([11]),
+    baseManifest([debug]).subarray(0, -1), baseManifest([debug, debug]),
+    baseManifest([protoAttr("allowBackup", "@bool/backup")]), baseManifest([protoAttr("debuggable", "false", 1)]),
+    baseManifest([protoAttr("debuggable", null, 2)]), baseManifest([protoAttr("debuggable", Buffer.from([255]))]),
+    baseManifest([debug], [deep]), baseManifest(Array(1025).fill(debug)), protoNode("manifest", [])
+  ]) {
+    const result = await scanBundle(context, data);
+    assert.equal(result.archives[0].manifest.parsed, false);
+    assert.equal(result.archives[0].manifest.debuggable, null);
+    assert.ok(result.findings.some((item) => item.rule_id === "NREA-APK-016" && item.path.endsWith(BASE_PATH)));
+    assert.ok(!result.findings.some((item) => item.rule_id === "NREA-APK-008"));
+  }
+});
+
+test("AAB coverage issues survive ambiguous, missing and limited inputs", async (context) => {
+  const data = baseManifest([protoAttr("debuggable", "true")]);
+  const entry = { name: BASE_PATH, data };
+  for (const result of [
+    await scanBundle(context, data, { maxManifestBytes: 8 }),
+    await scanBundle(context, data, { maxTotalInspectedBytes: 8 }),
+    await scanBundle(context, data, {}, [entry]),
+    await scanBundle(context, data, { maxEntries: 1 }, [{ name: "extra", data: "text" }]),
+    await scanApkBuffer(context, [{ name: "AndroidManifest.xml", data: CLEAN_MANIFEST }], {}, "missing.aab"),
+    await scanApkBuffer(context, [{ ...entry, crcOverride: 1 }], {}, "crc.aab")
+  ]) {
+    assert.equal(result.archives[0].manifest.parsed, false);
+    assert.ok(result.findings.some((item) => item.rule_id === "NREA-APK-016"));
+  }
 });
 
 test("temporary test directories are cleaned up", () => {
