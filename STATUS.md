@@ -197,6 +197,10 @@
   asset key exclusive-create + schema tests, comma-flag sanitizer, e2e hygiene, release workflow
   CI gate + least privilege, release-state docs).
 
+## Development checkpoint — Rust shared libraries
+
+[Linux replay](docs/native-auditing.md#rust-shared-library-replay) separates stripping from export selection. Test downstream consumers before removing any existing symbols. No cross-platform ABI or reconstruction result.
+
 ## Cycle 4 (branch feat/executable-protection, merged into main)
 - Java hardened build verified: `javac -g:none` JAR 8,192→7,207 B (−12.0%), `NREA-JAR-002` cleared
   (3/3 classes→0), self-test 17/17 and benchmark 10/10 both; raw `benchmarks/raw/java-hardening/`.
@@ -295,10 +299,6 @@ HackerSquad submission.
 - javascript-demo: findings 5→0, oracle 7/7→2/7, LLM 7/7→6/7 (1 false PRESENT), `node app.js` 5/5 both (86→85 ms).
 - dotnet-demo: findings 7→0, oracle 7/7→2/7, LLM 7/7→6/7 (1 reasoning-budget exhaustion), self-test 5/5 both (75→87 ms, noise).
 - unity-demo (real Unity player): findings 1→0, 165 files verified, tamper detected, self-test 5/5 both (~2700→2709 ms).
-
-## Development checkpoint — Rust shared libraries
-
-[Linux replay](docs/native-auditing.md#rust-shared-library-replay) separates stripping from export selection. Test downstream consumers before removing any existing symbols. No cross-platform ABI or reconstruction result.
 
 ## Honest gaps / not measured
 - Human software-understanding sessions: NOT MEASURED (task pack + protocol ready).
