@@ -581,3 +581,14 @@
 - SDK matrix re-ran PASS (generated 06:18:41Z); full verify-all PASS (44 steps: 43 pass, 1 skip);
   schema 112/0; secret scan clean.
 - Evidence refreshed 06:21 UTC (143 sessions, 40,443,273 in / 9,506,803 out).
+
+## 2026-12-17 06:38 UTC ? cycle 44 (asset canonical paths, Syft specVersion, round 41)
+- Asset manifest verification rejects non-canonical/alias duplicate asset paths as
+  `manifest_invalid`; unit tests.
+- Syft `specVersion` now requires dotted numeric 2-3 components (1-3 digits each); malformed-input
+  tests for root/bomFormat/specVersion/BOM/trailing/nested duplicate keys.
+- Security review round 41 (`docs/security-review-round41.md`): no High/Medium; R41-1..R41-2 Low
+  fixed; Syft summary wording aligned in README/roadmap/architecture/protection-audit; docs index
+  round 41; link check 445/23/0.
+- Full verify-all PASS (44 steps: 43 pass, 1 skip); schema 112/0; secret scan clean.
+- Evidence refreshed 06:38 UTC (144 sessions, 40,618,012 in / 9,563,248 out).
