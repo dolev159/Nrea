@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-504 of 512 commits carry a `Coding-Agent:` trailer.
+507 of 515 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `6cc3bbb` | 2026-12-18 | feat: add signed release provenance primitive and workflow integration | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `46d1458` | 2026-12-18 | docs: refresh README card for cycle 91 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `daedc35` | 2026-12-18 | docs: refresh evidence and cycle 91 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e00e63f` | 2026-12-18 | bench: validate Unreal PAK scanner on third-party repak fixtures | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ed327e2` | 2026-12-18 | docs: refresh README card for cycle 90 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f8c1434` | 2026-12-18 | docs: refresh evidence and cycle 90 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
