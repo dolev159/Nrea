@@ -170,6 +170,10 @@ python scripts/release_metadata.py sign \
 ### Sign both offline installer inputs (development)
 
 On an approved, immutable local release set, use `--bundle-dir` **instead of** `--out`.
+In the development checkout, bundle signing and Bash release verification recheck each
+checksum file when reopening it for parsing. They reject links, non-regular files and
+identity changes between inspection and open, then compare the bytes with the inventory
+digest. This does not lock the directory; keep it private and stable throughout.
 The asset directory must contain exactly the Linux, macOS and Windows binaries and their
 matching checksum files. The same digest inventory feeds both signing formats. Keep the
 key and the new or empty output directory outside the asset directory and repository.

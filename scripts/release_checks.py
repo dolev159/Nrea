@@ -185,10 +185,9 @@ def verify_assets(directory, assets, pin):
 def verify_sidecars(directory, hashes):
     for name in BINARIES:
         sidecar = name + '.sha256'
-        with (directory / sidecar).open('rb') as stream:
-            line = stream.read(257)
-        if len(line) > 256 or hashlib.sha256(line).hexdigest() != hashes[sidecar]:
-            raise ValueError(f'oversized or changed checksum: {name}')
+        line = read_policy_file(directory / sidecar, 256, 'checksum')
+        if hashlib.sha256(line).hexdigest() != hashes[sidecar]:
+            raise ValueError(f'changed checksum: {name}')
         match = re.fullmatch(rb'([a-fA-F0-9]{64})  ' + re.escape(name.encode()) + rb'(?:\r?\n)?', line)
         if not match or match[1].decode().lower() != hashes[name]:
             raise ValueError(f'invalid or mismatched checksum: {name}')
