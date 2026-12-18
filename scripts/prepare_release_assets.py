@@ -2,26 +2,28 @@
 
 Reads the downloaded GitHub Actions artifacts under ``--dist``, rejects any
 unexpected, missing, duplicate or link-like entry, verifies each binary against
-its same-release ``.sha256`` file and copies only the allowlisted files into a
-fresh output directory. No network access and no asset execution.
+its same-release ``.sha256`` file and checks the platform headers of the copied
+binaries in a fresh output directory. No network access and no asset execution.
 """
 import argparse
-import hashlib
 import re
-import shutil
 import stat
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import install_signed
+import release_checks as release
 import release_metadata as rm
+from release_checks import binary_digest
 
 
-BINARIES = (
-    'nrea-linux-x86_64',
-    'nrea-macos-x86_64',
-    'nrea-windows-x86_64.exe',
-)
+HEADER_CHECKS = {
+    release.LINUX: install_signed.check_elf,
+    release.MACOS: install_signed.check_macho,
+    release.WINDOWS: install_signed.check_pe,
+}
+BINARIES = tuple(sorted(release.BINARIES))
 EXPECTED_ASSETS = tuple(sorted(name + suffix for name in BINARIES for suffix in ('', '.sha256')))
 SHA_LINE_RE = re.compile(r'^([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._-]{0,254})$')
 MAX_SHA_FILE = 4096
@@ -39,15 +41,17 @@ def real_dir(path, label):
     return path
 
 
-def file_sha256(path):
-    digest = hashlib.sha256()
-    with Path(path).open('rb') as stream:
-        while True:
-            chunk = stream.read(CHUNK)
+def copy_exact(source, target, size):
+    with source.open('rb') as src, target.open('xb') as dst:
+        remaining = size
+        while remaining:
+            chunk = src.read(min(remaining, CHUNK))
             if not chunk:
-                break
-            digest.update(chunk)
-    return digest.hexdigest()
+                raise ValueError(f'size changed during copy: {source.name}')
+            dst.write(chunk)
+            remaining -= len(chunk)
+        if src.read(1):
+            raise ValueError(f'size changed during copy: {source.name}')
 
 
 def parse_sha_file(path, expected_name):
@@ -118,25 +122,35 @@ def collect(dist_dir, out_dir):
     if out.exists() or out.is_symlink():
         raise ValueError('output directory must not already exist')
     found = scan_dist(dist)
+    sizes = {}
     expected_digests = {}
     for binary in BINARIES:
-        expected = parse_sha_file(found[binary + '.sha256'], binary)
-        actual = file_sha256(found[binary])
+        sidecar = binary + '.sha256'
+        sizes[binary] = rm.regular_file_info(found[binary], 'binary').st_size
+        if not 0 < sizes[binary] <= rm.MAX_ASSET:
+            raise ValueError(f'invalid asset size: {binary}')
+        sizes[sidecar] = rm.regular_file_info(found[sidecar], 'checksum file').st_size
+        if not 0 < sizes[sidecar] <= MAX_SHA_FILE:
+            raise ValueError(f'invalid checksum size: {sidecar}')
+        expected = parse_sha_file(found[sidecar], binary)
+        actual = binary_digest(found[binary], sizes[binary])
         if actual != expected:
             raise ValueError(f'SHA-256 mismatch for release asset: {binary}')
         expected_digests[binary] = expected
     out.mkdir(parents=False, exist_ok=False)
     try:
         for name in EXPECTED_ASSETS:
-            target = out / name
-            with found[name].open('rb') as src, target.open('xb') as dst:
-                shutil.copyfileobj(src, dst, CHUNK)
+            copy_exact(found[name], out / name, sizes[name])
         for binary, expected in expected_digests.items():
-            if file_sha256(out / binary) != expected:
+            if binary_digest(out / binary, sizes[binary]) != expected:
                 raise ValueError(f'copied release asset does not match checksum: {binary}')
             sidecar = out / (binary + '.sha256')
             if parse_sha_file(sidecar, binary) != expected:
                 raise ValueError(f'copied checksum file changed: {binary}')
+            try:
+                HEADER_CHECKS[binary](out / binary)
+            except ValueError as exc:
+                raise ValueError(f'platform header mismatch for {binary}: {exc}') from exc
     except BaseException:
         for entry in out.iterdir():
             try:

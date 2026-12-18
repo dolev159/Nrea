@@ -121,12 +121,18 @@ def decode_json_object(raw, max_bytes, label='JSON'):
     return data
 
 
-def load_json_object(path, max_bytes=MAX_METADATA, label='JSON'):
+def read_json_bytes(path, max_bytes, label):
     path = Path(path)
     regular_file_info(path, label)
     with path.open('rb') as stream:
         raw = stream.read(max_bytes + 1)
-    return decode_json_object(raw, max_bytes, label)
+    if len(raw) > max_bytes:
+        raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
+    return raw
+
+
+def load_json_object(path, max_bytes=MAX_METADATA, label='JSON'):
+    return decode_json_object(read_json_bytes(path, max_bytes, label), max_bytes, label)
 
 
 def validate_asset_name(name):
@@ -146,11 +152,21 @@ def key_id_for(public_key):
     return hashlib.sha256(raw).hexdigest()[:16]
 
 
+def read_checked_input(path, before, limit, label):
+    def open_input(name, flags):
+        return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+
+    with open(path, 'rb', opener=open_input) as stream:
+        opened = os.fstat(stream.fileno())
+        if is_reparse(opened) or not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
+            raise ValueError(f'{label} changed before open')
+        return stream.read(limit + 1)
+
+
 def read_key_bytes(path):
     path = Path(path)
-    regular_file_info(path, 'key file')
-    with path.open('rb') as stream:
-        raw = stream.read(MAX_KEY_FILE + 1)
+    info = regular_file_info(path, 'key file')
+    raw = read_checked_input(path, info, MAX_KEY_FILE, 'key file')
     if len(raw) > MAX_KEY_FILE:
         raise ValueError(f'key file exceeds size limit ({MAX_KEY_FILE} bytes)')
     if not raw:
@@ -334,9 +350,8 @@ def canonical_bytes(data):
 def validate_metadata(data):
     if not isinstance(data, dict):
         raise ValueError('expected a metadata JSON object')
-    unknown = sorted(set(data) - METADATA_KEYS)
-    if unknown:
-        raise ValueError(f'unexpected metadata field(s): {", ".join(unknown)}')
+    if any(key not in METADATA_KEYS for key in data):
+        raise ValueError('unexpected metadata field(s)')
     missing = sorted(REQUIRED_METADATA_KEYS - set(data))
     if missing:
         raise ValueError(f'missing metadata field(s): {", ".join(missing)}')
@@ -487,6 +502,10 @@ def canonical_revocation_bytes(data):
 
 def load_revocation_list(path, public_key_path=None, now=None, keyring_path=None):
     data = load_json_object(path, MAX_REVOCATION, 'revocation list')
+    return validate_revocation_document(data, public_key_path, now, keyring_path)
+
+
+def validate_revocation_document(data, public_key_path=None, now=None, keyring_path=None):
     if not isinstance(data, dict):
         raise ValueError('revocation list must be a JSON object')
     schema = data.get('schema')
@@ -494,9 +513,8 @@ def load_revocation_list(path, public_key_path=None, now=None, keyring_path=None
         if public_key_path is not None or keyring_path is not None:
             raise ValueError('unsigned revocation list v1 cannot satisfy a revocation trust requirement; use nrea-revocation-list-v2')
         allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
-        unknown = set(data) - allowed
-        if unknown:
-            raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+        if any(key not in allowed for key in data):
+            raise ValueError('revocation list has unknown field(s)')
         checked_ids, checked_tags = validate_revocation_entries(data)
         return {'revoked_key_ids': checked_ids, 'revoked_tags': checked_tags,
                 'signed': False, 'key_id': None, 'issued_utc': None, 'expires_utc': None}
@@ -505,9 +523,8 @@ def load_revocation_list(path, public_key_path=None, now=None, keyring_path=None
     allowed = {'schema', 'repo', 'key_id', 'issued_utc', 'expires_utc',
                'revoked_key_ids', 'revoked_tags', 'signature'}
     required = allowed - {'expires_utc'}
-    unknown = set(data) - allowed
-    if unknown:
-        raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in allowed for key in data):
+        raise ValueError('revocation list has unknown field(s)')
     missing = sorted(required - set(data))
     if missing:
         raise ValueError('revocation list is missing field(s): ' + ', '.join(missing))
@@ -586,8 +603,7 @@ def check_metadata_floor(floor_path, data, require_exists=True):
         return None
     if is_reparse(info) or not stat.S_ISREG(info.st_mode):
         raise ValueError('freshness floor must be a regular file')
-    with floor_path.open('rb') as stream:
-        raw = stream.read(MAX_FLOOR + 1)
+    raw = read_checked_input(floor_path, info, MAX_FLOOR, 'freshness floor')
     floor = decode_json_object(raw, MAX_FLOOR, 'freshness floor')
     allowed = {'schema', 'repo', 'tag', 'issued_utc', 'key_id'}
     if set(floor) != allowed:
@@ -617,9 +633,21 @@ def check_metadata_floor(floor_path, data, require_exists=True):
 
 def record_metadata_floor(floor_path, data):
     floor_path = Path(floor_path)
-    check_metadata_floor(floor_path, data, require_exists=False)
-    parent = floor_path.parent if str(floor_path.parent) else Path('.')
-    real_directory(parent, 'freshness floor directory')
+    real_directory(floor_path.parent, 'freshness floor directory')
+    lock = floor_path.with_name(f'.{floor_path.name}.update-lock')
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError as exc:
+        raise ValueError('freshness floor writer lock exists; check active writers and persisted state') from exc
+    try:
+        check_metadata_floor(floor_path, data, require_exists=False)
+        return _publish_floor(floor_path, data)
+    finally:
+        lock.rmdir()
+
+
+def _publish_floor(floor_path, data):
+    parent = floor_path.parent
     try:
         existing = floor_path.lstat()
     except FileNotFoundError:
@@ -653,6 +681,19 @@ def record_metadata_floor(floor_path, data):
 
 
 def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True, require_tag=None, keyring_path=None, revocation_keyring_path=None):
+    document, _ = verify_metadata_snapshot(
+        metadata_path, assets_dir, public_key_path, now=now, min_tag=min_tag,
+        revocation_list=revocation_list, revocation_public_key=revocation_public_key,
+        floor_file=floor_file, floor_require_exists=floor_require_exists, require_tag=require_tag,
+        keyring_path=keyring_path, revocation_keyring_path=revocation_keyring_path)
+    return document
+
+
+def verify_metadata_snapshot(metadata_path, assets_dir, public_key_path, *, now=None, min_tag=None,
+                             revocation_list=None, revocation_public_key=None, floor_file=None,
+                             floor_require_exists=True, require_tag=None, keyring_path=None,
+                             revocation_keyring_path=None):
+    """Return the verified document and the digest of the exact bytes decoded."""
     if revocation_public_key is not None and revocation_list is None:
         raise ValueError('revocation public key requires a revocation list')
     if revocation_keyring_path is not None and revocation_list is None:
@@ -663,7 +704,8 @@ def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, m
         raise ValueError('use either a trusted public key or a keyring, not both')
     if public_key_path is None and keyring_path is None:
         raise ValueError('trusted public key or keyring is required')
-    data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
+    raw = read_json_bytes(metadata_path, MAX_METADATA, 'metadata JSON')
+    data = validate_metadata(decode_json_object(raw, MAX_METADATA, 'metadata JSON'))
     if keyring_path is not None:
         keyring = load_keyring(keyring_path)
         fingerprint = data['key_id']
@@ -712,7 +754,7 @@ def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, m
     if floor_file is not None:
         check_metadata_floor(floor_file, data, require_exists=floor_require_exists)
     compare_assets(data['assets'], scan_assets(assets_dir))
-    return data
+    return data, hashlib.sha256(raw).hexdigest()
 
 
 def verify_report(data, now=None, min_tag=None, revocation_checked=False, revocation_signed=False, floor_checked=False, floor_updated=False):
@@ -772,35 +814,61 @@ def run_sign(args):
         release.stable_version(args.tag)
     except ValueError as exc:
         raise ValueError('invalid release tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
-    ensure_outside_assets(args.out, args.assets_dir)
+    ensure_outside_assets(args.bundle_dir if args.bundle_dir is not None else args.out, args.assets_dir)
     assets_root = Path(args.assets_dir).resolve()
     key_path = Path(args.key).resolve()
     if key_path == assets_root or assets_root in key_path.parents:
         raise ValueError('private key must be outside the assets directory')
     assets = scan_assets(args.assets_dir)
+    if args.bundle_dir is not None:
+        hashes = {item['name']: item['sha256'] for item in assets}
+        if set(hashes) != set(release.ASSETS):
+            raise ValueError('bundle signing requires exactly the release binaries and their checksum files')
+        release.verify_sidecars(args.assets_dir, hashes)
+        statement = release.statement(args.tag, hashes)
     private_key = load_private_key(args.key)
     metadata = build_metadata(assets, args.tag, private_key, args.issued_utc, args.expires_utc)
-    write_exclusive(args.out, serialize_metadata(metadata))
+    if args.bundle_dir is not None:
+        outputs = [('nrea-release-metadata.json', serialize_metadata(metadata), 0o644),
+                   ('release.sig', private_key.sign(statement), 0o644)]
+        write_outputs(prepare_out_dir(args.bundle_dir), outputs)
+        print('Wrote nrea-release-metadata.json and release.sig')
+    else:
+        write_exclusive(args.out, serialize_metadata(metadata))
     print(f'Signed release metadata for {metadata["tag"]} '
           f'({len(metadata["assets"])} assets, key_id {metadata["key_id"]})')
+
+
+def validity_days(value):
+    if not re.fullmatch(r'[1-9][0-9]{0,6}', value):
+        raise argparse.ArgumentTypeError('expected a positive whole number of days (up to seven digits)')
+    return int(value)
+
+
+def check_validity_window(data, max_days):
+    if 'expires_utc' not in data:
+        raise ValueError('--max-validity-days requires signed metadata with expires_utc')
+    lifetime = parse_utc(data['expires_utc']) - parse_utc(data['issued_utc'])
+    if lifetime.total_seconds() > max_days * 86400:
+        raise ValueError('metadata lifetime exceeds --max-validity-days')
 
 
 def run_verify(args):
     try:
         if args.update_floor and args.floor_file is None:
             raise ValueError('--update-floor requires --floor-file')
+        checked_utc = args.now if args.now is not None else format_utc(datetime.now(timezone.utc))
         data = verify_metadata_file(
-            args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag,
+            args.metadata, args.assets_dir, args.public_key, checked_utc, args.min_tag,
             args.revocation_list, args.revocation_public_key, args.floor_file,
             floor_require_exists=not args.update_floor, require_tag=args.require_tag,
             keyring_path=args.keyring, revocation_keyring_path=args.revocation_keyring,
         )
+        if args.max_validity_days is not None:
+            check_validity_window(data, args.max_validity_days)
         revocation_signed = False
         if args.revocation_list is not None:
-            revocation_signed = bool(load_revocation_list(
-                args.revocation_list, args.revocation_public_key, args.now,
-                keyring_path=args.revocation_keyring,
-            )['signed'])
+            revocation_signed = args.revocation_public_key is not None or args.revocation_keyring is not None
         floor_updated = False
         if args.floor_file is not None and args.update_floor:
             record_metadata_floor(args.floor_file, data)
@@ -810,11 +878,13 @@ def run_verify(args):
             print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
             return 1
         raise
-    report = verify_report(data, args.now, args.min_tag,
+    report = verify_report(data, checked_utc, args.min_tag,
                            revocation_checked=args.revocation_list is not None,
                            revocation_signed=revocation_signed,
                            floor_checked=args.floor_file is not None,
                            floor_updated=floor_updated)
+    if args.max_validity_days is not None:
+        report['max_validity_days'] = args.max_validity_days
     if args.json:
         print(json.dumps(report, sort_keys=True))
     else:
@@ -828,9 +898,8 @@ def run_sign_revocations(args):
     if data.get('schema') != REVOCATION_SCHEMA:
         raise ValueError('sign-revocations input must be an nrea-revocation-list-v1 JSON object')
     allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
-    unknown = set(data) - allowed
-    if unknown:
-        raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in allowed for key in data):
+        raise ValueError('revocation list has unknown field(s)')
     key_ids, tags = validate_revocation_entries(data)
     private_key = load_private_key(args.key)
     signed = build_signed_revocation_list(key_ids, tags, private_key, args.issued_utc, args.expires_utc)
@@ -913,6 +982,11 @@ def run_keygen(args):
         ('public.pem', public_pem, 0o644),
         ('public.json', (json.dumps(public_json, sort_keys=True, indent=2) + '\n').encode('ascii'), 0o644),
     ]
+    written = write_outputs(out_dir, files)
+    print(json.dumps({'key_id': key_id, 'files': sorted(written)}, sort_keys=True))
+
+
+def write_outputs(out_dir, files):
     written = []
     try:
         for name, data, mode in files:
@@ -925,7 +999,7 @@ def run_keygen(args):
             except OSError:
                 pass
         raise
-    print(json.dumps({'key_id': key_id, 'files': sorted(written)}, sort_keys=True))
+    return written
 
 
 def build_parser():
@@ -938,7 +1012,9 @@ def build_parser():
     sign.add_argument('--key', required=True, type=Path)
     sign.add_argument('--issued-utc')
     sign.add_argument('--expires-utc')
-    sign.add_argument('--out', required=True, type=Path)
+    output = sign.add_mutually_exclusive_group(required=True)
+    output.add_argument('--out', type=Path)
+    output.add_argument('--bundle-dir', type=Path, help='empty output directory for metadata and release.sig')
 
     verify = commands.add_parser('verify', help='verify release asset metadata offline', allow_abbrev=False)
     verify.add_argument('--metadata', required=True, type=Path)
@@ -946,6 +1022,8 @@ def build_parser():
     verify.add_argument('--public-key', type=Path)
     verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON with one or more metadata public keys')
     verify.add_argument('--now')
+    verify.add_argument('--max-validity-days', type=validity_days, metavar='DAYS',
+                        help='require expiry and cap the signed metadata lifetime in whole days')
     verify.add_argument('--min-tag')
     verify.add_argument('--require-tag')
     verify.add_argument('--revocation-list', type=Path)

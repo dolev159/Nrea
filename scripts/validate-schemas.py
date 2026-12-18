@@ -9,6 +9,8 @@ import json
 import sys
 from pathlib import Path
 
+import release_metadata
+
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMAS = ROOT / "schemas"
 
@@ -35,6 +37,10 @@ def main():
     provenance_schema = load(SCHEMAS / "provenance.schema.json")
     provenance_verify_schema = load(SCHEMAS / "provenance-verify.schema.json")
 
+    metadata_schema = load(SCHEMAS / "release-metadata.schema.json")
+    jsonschema.Draft202012Validator.check_schema(metadata_schema)
+    metadata_validator = jsonschema.Draft202012Validator(metadata_schema)
+
     targets = []
     if len(sys.argv) > 1:
         targets = [Path(p) for p in sys.argv[1:]]
@@ -59,6 +65,17 @@ def main():
     checked = 0
     failed = 0
     for path in targets:
+        if path.name in ("nrea-release-metadata.json", "release-metadata.json"):
+            try:
+                document = release_metadata.load_json_object(path, label="release metadata")
+                metadata_validator.validate(document)
+                release_metadata.validate_metadata(document)
+            except (OSError, ValueError, jsonschema.ValidationError) as exc:
+                failed += 1
+                print(f"FAIL {path}: invalid release metadata ({type(exc).__name__})")
+            else:
+                checked += 1
+            continue
         try:
             data = load(path)
         except Exception as exc:  # noqa: BLE001

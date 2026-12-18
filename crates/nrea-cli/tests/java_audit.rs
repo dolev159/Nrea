@@ -297,3 +297,47 @@ fn assert_eq_bytes(actual: &[u8], expected: &[u8]) {
     assert_eq!(actual.len(), expected.len(), "byte length mismatch");
     assert_eq!(actual, expected, "byte content mismatch");
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn java_verifies_rust_signed_release() {
+    let compiler = Command::new("javac").arg("-version").output();
+    let available = compiler.as_ref().is_ok_and(|output| {
+        String::from_utf8_lossy(&output.stdout)
+            .split_whitespace()
+            .nth(1)
+            .and_then(|version| version.split('.').next())
+            .and_then(|major| major.parse::<u32>().ok())
+            .is_some_and(|major| major >= 17)
+    });
+    if !available {
+        assert!(
+            std::env::var_os("GITHUB_ACTIONS").is_none(),
+            "Linux Actions requires javac for Java verifier coverage"
+        );
+        eprintln!("No compatible javac; Java interoperability not measured");
+        return;
+    }
+    let temp = TempDir::new("sdk");
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../integrations/java");
+    let build = Command::new("javac")
+        .current_dir(&source)
+        .args(["-proc:none", "-encoding", "UTF-8", "-d"])
+        .arg(&temp.path)
+        .args(["NreaManifestVerifier.java", "NreaVerifierSelfTest.java"])
+        .output()
+        .expect("compile Java SDK and self-test");
+    assert_eq_code(&build, 0);
+    let check = Command::new("java")
+        .current_dir(source)
+        .args(["-Dnrea.verifier.source=NreaManifestVerifier.java", "-cp"])
+        .arg(&temp.path)
+        .arg("NreaVerifierSelfTest")
+        .arg(nrea_bin())
+        .output()
+        .expect("run Java verifier against Rust CLI");
+    assert_eq_code(&check, 0);
+    let stdout = String::from_utf8_lossy(&check.stdout);
+    assert!(stdout.contains("PASS: mandatory signature requires a trusted publisher"));
+    assert!(stdout.contains("SUMMARY:") && stdout.contains("0 failed"));
+}

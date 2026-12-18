@@ -1,25 +1,109 @@
 # Commits made with the coding agent
 
-507 of 515 commits carry a `Coding-Agent:` trailer.
+659 of 681 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `8da57e9` | 2026-12-18 | feat: compare independent Intel wheel outputs without granting approval | Codex (AgentRun, GPT-6.3 Astra) |
+| `33b6b00` | 2026-12-18 | test: integrate signed release policies with snapshot verification and desktop gates | Codex (AgentRun, GPT-6.3 Astra) |
+| `4750e23` | 2026-12-18 | feat: enforce signed revocations during offline release provenance verification | Codex (AgentRun, GPT-6.3 Astra) |
+| `efc1d20` | 2026-12-18 | test: bind revocation fixture lifetime to metadata issuance and reject exact expiry | Codex (AgentRun, GPT-6.3 Astra) |
+| `1a5818a` | 2026-12-18 | feat: allow release owners to require signing before publication | Codex (AgentRun, GPT-6.3 Astra) |
+| `0e8af36` | 2026-12-18 | fix: preserve the Bash verification entry point executable mode | Codex (AgentRun, GPT-6.3 Astra) |
+| `ec3e847` | 2026-12-18 | test: require standalone provenance tests in both local verification harnesses | Codex (AgentRun, GPT-6.3 Astra) |
+| `a4fb185` | 2026-12-18 | test: keep provenance signing fixtures valid and exercise exact metadata expiry | Codex (AgentRun, GPT-6.3 Astra) |
+| `f956012` | 2026-12-18 | test: isolate desktop key rotation and ledger gates from wall clock expiry | Codex (AgentRun, GPT-6.3 Astra) |
+| `8a883cd` | 2026-12-18 | fix: reject future-issued provenance on the metadata verification clock | Codex (AgentRun, GPT-6.3 Astra) |
+| `c8e9dae` | 2026-12-18 | feat: require an independently approved release run in provenance CLI verification | Codex (AgentRun, GPT-6.3 Astra) |
+| `15ebe25` | 2026-12-18 | test: enforce tracked byte checks around offline builds and replay the revised receipt gates | Codex (AgentRun, GPT-6.3 Astra) |
+| `9e93636` | 2026-12-18 | feat: compare checkout bytes to approved Git blobs before native collection | Codex (AgentRun, GPT-6.3 Astra) |
+| `5436e27` | 2026-12-18 | fix: bind Intel wheel metadata to the reviewed filename and validate extension bounds | Codex (AgentRun, GPT-6.3 Astra) |
+| `885a615` | 2026-12-18 | fix: require independent host upload digests before receipt staging | Codex (AgentRun, GPT-6.3 Astra) |
+| `f97f0d9` | 2026-12-18 | feat: pin and stage the source archive for offline Intel wheel builds | Codex (AgentRun, GPT-6.3 Astra) |
+| `b319e4c` | 2026-12-18 | test: exercise offline capture, Intel lock and artifact intake with their validation dependencies | Codex (AgentRun, GPT-6.3 Astra) |
+| `a6822b3` | 2026-12-18 | feat: gate local desktop receipt collection on offline native preflight | Codex (AgentRun, GPT-6.3 Astra) |
+| `4657231` | 2026-12-18 | feat: prepare Intel installer locks from approved native wheel rebuilds | Codex (AgentRun, GPT-6.3 Astra) |
+| `961e006` | 2026-12-18 | feat(receipts): bind offline job and artifact review to ZIP staging by ID | Codex (AgentRun, GPT-6.3 Astra) |
+| `62b2b78` | 2026-12-18 | test: integrate desktop installer, receipt gates and managed prerequisites on the validation draft | Codex (AgentRun, GPT-6.3 Astra) |
+| `c93b1c4` | 2026-12-18 | feat(receipts): check both collection jobs and their upload steps against one attempt | Codex (AgentRun, GPT-6.3 Astra) |
+| `b19173c` | 2026-12-18 | test: check requested Java SDK and prepare managed suite preflight for review | Codex (AgentRun, GPT-6.3 Astra) |
+| `6b5a8d4` | 2026-12-18 | fix: isolate native replay imports and diagnose missing JDK tools | Codex (AgentRun, GPT-6.3 Astra) |
+| `d83d286` | 2026-12-18 | fix(receipts): report Ed25519 preflight failures without backend details | Codex (AgentRun, GPT-6.3 Astra) |
+| `a162343` | 2026-12-18 | fix(release): preserve executable mode on the Bash verifier | Codex (AgentRun, GPT-6.3 Astra) |
+| `39b8a9d` | 2026-12-18 | fix(release): gate freshness floor updates on successful ledger membership | Codex (AgentRun, GPT-6.3 Astra) |
+| `777b9f4` | 2026-12-18 | feat(receipts): preflight desktop permissions and mark detection without installing | Codex (AgentRun, GPT-6.3 Astra) |
+| `5b411a9` | 2026-12-18 | fix(installer): check ledger membership against the verified metadata bytes | Codex (AgentRun, GPT-6.3 Astra) |
+| `15e2cd9` | 2026-12-18 | fix(installer): require metadata to match every authenticated binary digest | Codex (AgentRun, GPT-6.3 Astra) |
+| `26a4a28` | 2026-12-18 | fix(installer): reject marked sources during backup and rollback | Codex (AgentRun, GPT-6.3 Astra) |
+| `f4558e6` | 2026-12-18 | feat(receipts): select both desktop artifacts from one reviewed attempt | Codex (AgentRun, GPT-6.3 Astra) |
+| `c1b670b` | 2026-12-18 | fix(installer): bind download mark checks to the selected asset during staging | Codex (AgentRun, GPT-6.3 Astra) |
+| `0afd2fd` | 2026-12-18 | test: integrate original build preflight and typed native report controls | Codex (AgentRun, GPT-6.3 Astra) |
+| `a091ed6` | 2026-12-18 | fix(native): require coherent signed inventories on both sides of the tamper control | Codex (AgentRun, GPT-6.3 Astra) |
+| `6e0ed2a` | 2026-12-18 | fix(native): check download marks on the original build before staging a bounded snapshot | Codex (AgentRun, GPT-6.3 Astra) |
+| `847534d` | 2026-12-18 | test: replay Python verifier inputs, inventory and manifest bounds together | Codex (AgentRun, GPT-6.3 Astra) |
+| `f9cc9c1` | 2026-12-18 | fix(python): bound manifest diagnostics and reject malformed paths and digests | Codex (AgentRun, GPT-6.3 Astra) |
+| `6e23273` | 2026-12-18 | fix(python): fail incomplete directory walks and bound enumeration before sorting | Codex (AgentRun, GPT-6.3 Astra) |
+| `c782b9e` | 2026-12-18 | fix(python): bind verifier reads to inspected regular files | Codex (AgentRun, GPT-6.3 Astra) |
+| `4624be4` | 2026-12-18 | test: replay writer coordination, bounded input and desktop dependency review together | Codex (AgentRun, GPT-6.3 Astra) |
+| `8cb3566` | 2026-12-18 | test: run diagnostic regression independently of optional JSON Schema tooling | Codex (AgentRun, GPT-6.3 Astra) |
+| `9112e06` | 2026-12-18 | feat: check reviewed Intel installer pins before native testing | Codex (AgentRun, GPT-6.3 Astra) |
+| `cd6ba33` | 2026-12-18 | fix: omit untrusted release field names from validation diagnostics | Codex (AgentRun, GPT-6.3 Astra) |
+| `a796b98` | 2026-12-18 | perf: bound ledger record allocations before UTF-8 decoding | Codex (AgentRun, GPT-6.3 Astra) |
+| `ff8e82e` | 2026-12-18 | docs: distinguish hosted desktop checks from combined local writer evidence | Codex (AgentRun, GPT-6.3 Astra) |
+| `0b700fd` | 2026-12-18 | fix: serialize freshness floor updates and recheck before publication | Codex (AgentRun, GPT-6.3 Astra) |
+| `6de48a9` | 2026-12-18 | fix: serialize local ledger writers before inspecting the current head | Codex (AgentRun, GPT-6.3 Astra) |
+| `60f4be8` | 2026-12-18 | test: replay desktop receipt collection and release file checks together | Codex (AgentRun, GPT-6.3 Astra) |
+| `22a2020` | 2026-12-18 | feat: stage pinned native receipt archives without path-based extraction | Codex (AgentRun, GPT-6.3 Astra) |
+| `0ee6f25` | 2026-12-18 | fix: reject release asset substitutions during digest calculation | Codex (AgentRun, GPT-6.3 Astra) |
+| `32c8842` | 2026-12-18 | fix: bind release metadata keys and freshness floors to inspected files | Codex (AgentRun, GPT-6.3 Astra) |
+| `3fb56cc` | 2026-12-18 | test: propose a revision-pinned manual desktop receipt collection job | Codex (AgentRun, GPT-6.3 Astra) |
+| `d8c13d6` | 2026-12-18 | fix: reject translated processes before native desktop checkout tests | Codex (AgentRun, GPT-6.3 Astra) |
+| `4b2014b` | 2026-12-18 | test: combine publisher input checks, receipt review gates and offline coverage | Codex (AgentRun, GPT-6.3 Astra) |
+| `8aafc6e` | 2026-12-18 | test: cover release provenance and checkout controls in offline evidence | Codex (AgentRun, GPT-6.3 Astra) |
+| `12cb149` | 2026-12-18 | docs: separate signed release evidence, native receipts and submission requirements | Codex (AgentRun, GPT-6.3 Astra) |
+| `29fa88c` | 2026-12-18 | fix: reject linked or replaced detached release policy inputs | Codex (AgentRun, GPT-6.3 Astra) |
+| `d88c6e3` | 2026-12-18 | test: replay native collection, pinned release builds and snapshot checks together | Codex (AgentRun, GPT-6.3 Astra) |
+| `a77875e` | 2026-12-18 | fix: validate and hash each ledger artifact from a single bounded read | Codex (AgentRun, GPT-6.3 Astra) |
+| `4b8c48a` | 2026-12-18 | feat: pin signed desktop receipt validation to an approved release commit and run | Codex (AgentRun, GPT-6.3 Astra) |
+| `cee09da` | 2026-12-18 | fix: derive release provenance from the exact verified metadata bytes | Codex (AgentRun, GPT-6.3 Astra) |
+| `acdc695` | 2026-12-18 | feat: save signed checkout receipts exclusively after rechecking tested bytes | Codex (AgentRun, GPT-6.3 Astra) |
+| `41857e8` | 2026-12-18 | test: reconcile draft validation with provenance, platform checks, receipt pairs and JDK replay | Codex (AgentRun, GPT-6.3 Astra) |
+| `c49cb09` | 2026-12-18 | docs: retain provenance instructions alongside platform header checks | Codex (AgentRun, GPT-6.3 Astra) |
+| `f276c62` | 2026-12-18 | test: gate isolated JDK replay against committed Java benchmark evidence | Codex (AgentRun, GPT-6.3 Astra) |
+| `4ac8451` | 2026-12-18 | feat: bind strict Windows and Intel Mac receipt pairs to both release signatures | Codex (AgentRun, GPT-6.3 Astra) |
+| `53539cd` | 2026-12-18 | docs: refresh README card for cycle 92 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2a5a4f3` | 2026-12-18 | docs: refresh evidence and cycle 92 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6cc3bbb` | 2026-12-18 | feat: add signed release provenance primitive and workflow integration | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f29c9a9` | 2026-12-18 | test: replay the release checks with ledger membership and revocation rotation | Codex (AgentRun, GPT-6.3 Astra) |
+| `0d5c7c8` | 2026-12-18 | fix: report rotated revocation authority without rereading the list | Codex (AgentRun, GPT-6.3 Astra) |
+| `954fa92` | 2026-12-18 | fix: keep repository and minimum-tag checks with ledger and rotation policy | Codex (AgentRun, GPT-6.3 Astra) |
+| `fa73da1` | 2026-12-18 | fix: preserve ledger and revocation checks during floor recovery | Codex (AgentRun, GPT-6.3 Astra) |
+| `f6c8a5b` | 2026-12-18 | test: enforce installer prerequisites for rotated policy keys | Codex (AgentRun, GPT-6.3 Astra) |
+| `ee3db92` | 2026-12-18 | docs: distinguish ledger membership gates from exact head approval | Codex (AgentRun, GPT-6.3 Astra) |
 | `46d1458` | 2026-12-18 | docs: refresh README card for cycle 91 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `daedc35` | 2026-12-18 | docs: refresh evidence and cycle 91 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e00e63f` | 2026-12-18 | bench: validate Unreal PAK scanner on third-party repak fixtures | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ed327e2` | 2026-12-18 | docs: refresh README card for cycle 90 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f8c1434` | 2026-12-18 | docs: refresh evidence and cycle 90 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `568f3b3` | 2026-12-18 | feat: wire transparency ledger gates into install and verify | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `93e4317` | 2026-12-18 | test: integrate open review heads on the signed PowerShell metadata baseline | Codex (AgentRun, GPT-6.3 Astra) |
+| `a94f810` | 2026-12-18 | docs: retain the opt-in PowerShell verification path alongside Bash | Codex (AgentRun, GPT-6.3 Astra) |
 | `0a477d8` | 2026-12-18 | docs: refresh README card for cycle 89 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `0f8d267` | 2026-12-18 | docs: refresh evidence and cycle 89 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f750a2b` | 2026-12-18 | feat: add revocation keyring rotation support | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `99e389d` | 2026-12-18 | docs: separate Linux replay from rotating main test counts | Codex (AgentRun, GPT-6.3 Astra) |
+| `142fc0a` | 2026-12-18 | test: check pinned ledger heads across signer rotation | Codex (AgentRun, GPT-6.3 Astra) |
 | `c08216e` | 2026-12-18 | docs: refresh README card for cycle 88 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `acb4745` | 2026-12-18 | docs: refresh evidence and cycle 88 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `baffc6e` | 2026-12-18 | feat: add signed metadata gate to PowerShell verifier | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a9ee7af` | 2026-12-18 | fix: support independent keyrings alongside detached verification | Codex (AgentRun, GPT-6.3 Astra) |
+| `a20fa35` | 2026-12-18 | fix: report one verification instant with rotated metadata keys | Codex (AgentRun, GPT-6.3 Astra) |
+| `2fe9f70` | 2026-12-18 | test: retain installer policy controls with key rotation | Codex (AgentRun, GPT-6.3 Astra) |
+| `f41e729` | 2026-12-18 | fix: preserve installer keyring options through floor recovery | Codex (AgentRun, GPT-6.3 Astra) |
 | `f33a169` | 2026-12-18 | docs: refresh README card for cycle 87 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `005afc3` | 2026-12-18 | docs: refresh evidence and cycle 87 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9c5e911` | 2026-12-18 | feat: add metadata keyring builder CLI | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `da9611b` | 2026-12-18 | test: reconcile release link controls with current signing evidence | Codex (AgentRun, GPT-6.3 Astra) |
 | `3793b22` | 2026-12-18 | docs: refresh README card for cycle 86 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6bdb951` | 2026-12-18 | docs: refresh evidence and cycle 86 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `fb43e1e` | 2026-12-18 | feat: add ledger keyring verification and signer rotation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
@@ -29,61 +113,104 @@
 | `e7f7639` | 2026-12-18 | docs: refresh README card for cycle 84 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8503e3b` | 2026-12-18 | docs: refresh evidence and cycle 84 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `0f6825c` | 2026-12-18 | feat: add local metadata keyring for rotation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ec0b981` | 2026-12-18 | fix: reconcile checkpoint pins with main ledger option requirements | Codex (AgentRun, GPT-6.3 Astra) |
 | `f8075ac` | 2026-12-18 | docs: refresh README card for cycle 83 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7a08c74` | 2026-12-18 | docs: refresh evidence and cycle 83 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `20503e3` | 2026-12-18 | fix: fail closed on incomplete ledger options | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4efbb32` | 2026-12-18 | feat: match native checkout receipts to signed desktop assets | Codex (AgentRun, GPT-6.3 Astra) |
 | `4834cac` | 2026-12-18 | docs: refresh README card for cycle 82 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `c4a7e61` | 2026-12-18 | docs: refresh evidence and cycle 82 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `50997a1` | 2026-12-18 | fix: fail closed on incomplete release-security options | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a77e15d` | 2026-12-18 | fix: validate release metadata instead of skipping named inputs | Codex (AgentRun, GPT-6.3 Astra) |
+| `153c0d7` | 2026-12-18 | feat: cap signed release metadata validity before updating the floor | Codex (AgentRun, GPT-6.3 Astra) |
 | `9dab11a` | 2026-12-18 | docs: refresh README card for cycle 81 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ba48a01` | 2026-12-18 | docs: refresh evidence and cycle 81 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `869c2ad` | 2026-12-18 | bench: cover all 13 detection rules and harden Unity v108 payload tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `80db17f` | 2026-12-18 | test(release): verify offline pip selection and changed wheel rejection on current main | Codex (AgentRun, GPT-6.3 Astra) |
+| `864d5e1` | 2026-12-18 | test(pq): verify exact envelope permissions under explicit POSIX masks | Codex (AgentRun, GPT-6.3 Astra) |
 | `be15472` | 2026-12-18 | docs: refresh README card for cycle 80 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `381f1ad` | 2026-12-18 | docs: refresh evidence and cycle 80 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f041d55` | 2026-12-18 | bench: extend third-party detection samples to 12 rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2ce52a3` | 2026-12-18 | test(release): include ledger, workflow and native controls in Bash verification | Codex (AgentRun, GPT-6.3 Astra) |
+| `cdedcd8` | 2026-12-18 | fix(release): bound hashing and copies to verified artifact lengths | Codex (AgentRun, GPT-6.3 Astra) |
 | `d18d9f2` | 2026-12-18 | docs: refresh README card for cycle 79 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d25c70d` | 2026-12-18 | docs: refresh evidence and cycle 79 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ec0af77` | 2026-12-18 | bench: extend third-party detection samples to seven rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `60a8a23` | 2026-12-18 | feat(release): check pinned desktop wheels offline by target | Codex (AgentRun, GPT-6.3 Astra) |
+| `b985d78` | 2026-12-18 | docs(release): record reproducible multi-branch review and remaining gates | Codex (AgentRun, GPT-6.3 Astra) |
+| `21756ca` | 2026-12-18 | test(native): isolate JSON receipts and reject mixed failure evidence on current main | Codex (AgentRun, GPT-6.3 Astra) |
 | `424013c` | 2026-12-18 | docs: refresh README card for cycle 78 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `3757692` | 2026-12-18 | docs: refresh evidence and cycle 78 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9313877` | 2026-12-18 | bench: expand third-party external detection corpus samples | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `316d830` | 2026-12-18 | fix(release): check copied platform headers before signing and upload | Codex (AgentRun, GPT-6.3 Astra) |
+| `7e6cef7` | 2026-12-18 | test(scan): pin JAR prefix and damaged class accounting | Codex (AgentRun, GPT-6.3 Astra) |
 | `1ebd7db` | 2026-12-18 | docs: refresh README card for cycle 77 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7e7393d` | 2026-12-18 | docs: refresh evidence and cycle 77 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f361377` | 2026-12-18 | bench: run third-party external detection corpus provenance sample | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `627ae66` | 2026-12-18 | test(integrity): exercise signed inventory wire compatibility and mutations | Codex (AgentRun, GPT-6.3 Astra) |
+| `c561e72` | 2026-12-18 | test(native): reject a different publisher before running checkout builds | Codex (AgentRun, GPT-6.3 Astra) |
 | `cceeda8` | 2026-12-18 | docs: refresh README card for cycle 76 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `4f36abd` | 2026-12-18 | docs: refresh evidence and cycle 76 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `dfba1b6` | 2026-12-18 | feat(detection): ingest caller-supplied external labeled corpora | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3fc783e` | 2026-12-18 | feat(release): pin a ledger snapshot and verify the latest artifact pair together | Codex (AgentRun, GPT-6.3 Astra) |
 | `852dec2` | 2026-12-18 | docs: refresh README card for cycle 75 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `805f338` | 2026-12-18 | docs: refresh evidence and cycle 75 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b495fd1` | 2026-12-18 | bench: expand repository-derived detection corpus to 37 real files | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `838c9b2` | 2026-12-18 | test(install): exercise publisher rollover with a separate revocation authority | Codex (AgentRun, GPT-6.3 Astra) |
+| `ffba50b` | 2026-12-18 | chore(install): sync main for desktop activation and ledger validation | Codex (AgentRun, GPT-6.3 Astra) |
+| `8856c76` | 2026-12-18 | fix(metadata): preserve exact-tag checks alongside single-read policy reporting | Codex (AgentRun, GPT-6.3 Astra) |
+| `50082d4` | 2026-12-18 | fix(release): reconcile shared and independent signer policies with main | Codex (AgentRun, GPT-6.3 Astra) |
+| `2d76677` | 2026-12-18 | test(release): report complete offline replay results as JSON | Codex (AgentRun, GPT-6.3 Astra) |
 | `a53bedd` | 2026-12-18 | docs: refresh README card for cycle 74 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d9b05fc` | 2026-12-18 | docs: refresh evidence and cycle 74 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e56e1b8` | 2026-12-18 | bench: add repository-derived real-code detection corpus | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `60465ae` | 2026-12-18 | docs: refresh README card for cycle 73 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7ea56bd` | 2026-12-18 | docs: refresh evidence and cycle 73 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `bf29977` | 2026-12-18 | feat(release): add local signed append-only transparency ledger | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `655b3b0` | 2026-12-18 | fix(install): distinguish activation from a failed metadata floor update | Codex (AgentRun, GPT-6.3 Astra) |
 | `9a3a357` | 2026-12-18 | docs: refresh README card for cycle 72 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `5ae64fc` | 2026-12-18 | docs: refresh evidence and cycle 72 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f388edf` | 2026-12-18 | feat(release): verify signed metadata, revocation and freshness floor in verify-release.sh | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `97b8d2f` | 2026-12-18 | fix(release): require complete metadata policy inputs and report a single verification | Codex (AgentRun, GPT-6.3 Astra) |
+| `838d144` | 2026-12-18 | feat(release): integrate signed revocation lists and read-only freshness floors before smoke | Codex (AgentRun, GPT-6.3 Astra) |
+| `80dfc2c` | 2026-12-17 | fix(install): integrate signed revocations and freshness floor prerequisites from main | Codex (AgentRun, GPT-6.3 Astra) |
 | `37399b6` | 2026-12-17 | docs: refresh README card for cycle 71 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9e37330` | 2026-12-17 | docs: refresh evidence and cycle 71 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `29d205a` | 2026-12-17 | feat(unity): hash raw v108 payloads and fail closed on windows-runtime tables | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `77f48aa` | 2026-12-17 | feat(release): sign metadata and the installer statement from one inventory | Codex (AgentRun, GPT-6.3 Astra) |
+| `82cdb56` | 2026-12-17 | chore(ci): refresh SDK replay against main after macOS runner cancellation | Codex (AgentRun, GPT-6.3 Astra) |
 | `a36bc9a` | 2026-12-17 | docs: refresh README card for cycle 70 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `bd5041d` | 2026-12-17 | docs: refresh evidence and cycle 70 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `2bb5477` | 2026-12-17 | feat(release): add signed revocation lists and persisted freshness floor | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f0426a2` | 2026-12-17 | test(release): replay workflow signing through offline activation and recovery | Codex (AgentRun, GPT-6.3 Astra) |
+| `194e3e5` | 2026-12-17 | fix(sdk): enforce the supported Java and .NET signature envelope version | Codex (AgentRun, GPT-6.3 Astra) |
+| `704669d` | 2026-12-17 | docs(release): pin the combined publisher and installer replay | Codex (AgentRun, GPT-6.3 Astra) |
 | `0380d93` | 2026-12-17 | docs: refresh README card for cycle 69 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `1404a72` | 2026-12-17 | docs: refresh evidence and cycle 69 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8604e3d` | 2026-12-17 | feat(unity): parse remaining bounded v108 structural metadata tables | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8418bf0` | 2026-12-17 | fix(install): require metadata when a revocation or clock policy is supplied | Codex (AgentRun, GPT-6.3 Astra) |
+| `b019835` | 2026-12-17 | chore(ci): refresh the metadata gate with the upstream release fix | Codex (AgentRun, GPT-6.3 Astra) |
+| `dabd90f` | 2026-12-17 | chore(ci): refresh archive tests with the upstream release fix | Codex (AgentRun, GPT-6.3 Astra) |
+| `20d2fab` | 2026-12-17 | chore(ci): format replay assertions and adopt the release test fix | Codex (AgentRun, GPT-6.3 Astra) |
+| `3832c3b` | 2026-12-17 | chore(ci): keep upstream link handling and exercise it in Bash | Codex (AgentRun, GPT-6.3 Astra) |
 | `178c5e0` | 2026-12-17 | docs: refresh README card for cycle 68 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `d6a1f6d` | 2026-12-17 | docs: refresh evidence and cycle 68 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `4a17044` | 2026-12-17 | feat(unity): parse additional bounded v108 metadata tables | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `999e4f8` | 2026-12-17 | test(cli): reject empty successful SDK test runs | Codex (AgentRun, GPT-6.3 Astra) |
+| `9a1523f` | 2026-12-17 | feat(release): verify signed workflow metadata before Bash smoke tests | Codex (AgentRun, GPT-6.3 Astra) |
 | `6f64894` | 2026-12-17 | docs: refresh README card for cycle 67 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `4561c1d` | 2026-12-17 | docs: refresh evidence and cycle 67 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b70857a` | 2026-12-17 | feat(unity): parse bounded v108 type, method and field records | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f4147c3` | 2026-12-17 | fix(release): reject POSIX symlinks in release asset collection | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9aed6af` | 2026-12-17 | fix(release): retain executable mode on the Bash verification entry point | Codex (AgentRun, GPT-6.3 Astra) |
+| `d6e2dea` | 2026-12-17 | fix(release): classify POSIX symlinks consistently during asset collection | Codex (AgentRun, GPT-6.3 Astra) |
+| `45f1fab` | 2026-12-17 | test(integrity): replay archive publisher rollover with independent pins | Codex (AgentRun, GPT-6.3 Astra) |
 | `a915963` | 2026-12-17 | docs: refresh README card and verification counts for cycle 66 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f97b5e9` | 2026-12-17 | docs: refresh evidence and cycle 66 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `569a936` | 2026-12-17 | fix(dotnet): require a verified publisher for mandatory signatures | Codex (AgentRun, GPT-6.3 Astra) |
 | `e37ed33` | 2026-12-17 | feat(release): wire owner-key-gated signing and allowlisted asset uploads | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3946a87` | 2026-12-17 | test(java): check missing and stale pins with detached signatures | Codex (AgentRun, GPT-6.3 Astra) |
+| `8e3fac5` | 2026-12-17 | test(cli): replay Node and Python signed fixtures with Cargo’s binary | Codex (AgentRun, GPT-6.3 Astra) |
 | `deb5dcb` | 2026-12-17 | docs: refresh README card for cycle 65 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `396a892` | 2026-12-17 | docs: refresh evidence and cycle 65 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `83cee51` | 2026-12-17 | feat(unity): parse v108 image definitions and add revocation lists | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
@@ -91,24 +218,48 @@
 | `32dfb9b` | 2026-12-17 | docs: refresh evidence and cycle 64 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `6432767` | 2026-12-17 | feat(release): support local revocation lists in metadata verification | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ca25f21` | 2026-12-17 | feat(unity): report v108 header-declared table counts | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `40bde96` | 2026-12-17 | docs: sync main and replay publisher trust and SDK examples | Codex (AgentRun, GPT-6.3 Astra) |
 | `079ce3c` | 2026-12-17 | docs: refresh README card for cycle 63 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9474a3d` | 2026-12-17 | docs: refresh evidence and cycle 63 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `eb06656` | 2026-12-17 | bench: measure 10 GiB release tree with capped file-count layout | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `be1195a` | 2026-12-17 | chore: sync verify recovery with main after macOS cancellation | Codex (AgentRun, GPT-6.3 Astra) |
+| `a5da425` | 2026-12-17 | fix(java): require trusted publishers and run verifier interop from Cargo | Codex (AgentRun, GPT-6.3 Astra) |
 | `e511317` | 2026-12-17 | docs: refresh README card for cycle 62 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9e5a003` | 2026-12-17 | docs: refresh evidence and cycle 62 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9e1f4c9` | 2026-12-17 | fix(sdk): require publisher trust for mandatory signatures in Node and Python | Codex (AgentRun, GPT-6.3 Astra) |
 | `73c7e23` | 2026-12-17 | bench: measure 8 GiB release tree with capped file-count layout | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8d3b133` | 2026-12-17 | test(node): verify the publisher check shown in the SDK README | Codex (AgentRun, GPT-6.3 Astra) |
+| `6257600` | 2026-12-17 | test(python): exercise the documented publisher check with standalone fixtures | Codex (AgentRun, GPT-6.3 Astra) |
+| `f30361c` | 2026-12-17 | fix(cli): distinguish embedded signature validity from trusted verification | Codex (AgentRun, GPT-6.3 Astra) |
+| `50d5254` | 2026-12-17 | feat: explain the demo and real release command without creating files | Codex (AgentRun, GPT-6.3 Astra) |
+| `8c6dc13` | 2026-12-17 | docs: record the combined SDK replay and remaining release gates | Codex (AgentRun, GPT-6.3 Astra) |
 | `2046404` | 2026-12-17 | bench: cap generated file count for multi-GiB trees at 4 GiB layout scale | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c3624fc` | 2026-12-17 | test: exercise the Node verifier without compiling Rust | Codex (AgentRun, GPT-6.3 Astra) |
+| `7b7e506` | 2026-12-17 | test: run Python verifier assertions without a local Rust build | Codex (AgentRun, GPT-6.3 Astra) |
+| `ead5543` | 2026-12-17 | chore: sync integrity contracts with main after macOS CI cancellation | Codex (AgentRun, GPT-6.3 Astra) |
+| `b18a395` | 2026-12-17 | feat: add an offline signed verification demo with Node alone | Codex (AgentRun, GPT-6.3 Astra) |
+| `67a4c2f` | 2026-12-17 | fix: report missing SDK option values before opening files | Codex (AgentRun, GPT-6.3 Astra) |
+| `a9d8a4c` | 2026-12-17 | test: distinguish partial pack updates from matching signed releases | Codex (AgentRun, GPT-6.3 Astra) |
+| `0375da4` | 2026-12-17 | test: compare mobile scanner coverage across equivalent ZIP layouts | Codex (AgentRun, GPT-6.3 Astra) |
 | `ccdadb7` | 2026-12-17 | bench: raise large-tree policy file cap for 8 GiB runs | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `c58f849` | 2026-12-17 | docs: refresh README card for cycle 61 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `a4a4404` | 2026-12-17 | docs: refresh evidence and cycle 61 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1328981` | 2026-12-17 | test: pin manifest bytes across filesystem walks and SDK serializers | Codex (AgentRun, GPT-6.3 Astra) |
 | `06f5bca` | 2026-12-17 | bench: measure 4 GiB release tree and document workflow signing plan | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `5952dec` | 2026-12-17 | feat: add a portable signed SDK check without Rust or Java | Codex (AgentRun, GPT-6.3 Astra) |
+| `85dc386` | 2026-12-17 | test: decode JAR entry names via central directory metadata | Codex (AgentRun, GPT-6.3 Astra) |
+| `4625459` | 2026-12-17 | test: distinguish stable JAR findings from byte-level release integrity | Codex (AgentRun, GPT-6.3 Astra) |
+| `f2307d5` | 2026-12-17 | test: exercise equivalent JSON encodings of signed Unicode inventories | Codex (AgentRun, GPT-6.3 Astra) |
 | `f5627bc` | 2026-12-17 | bench: allow benchmark tree sizes up to 10 GiB | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `66b966a` | 2026-12-17 | fix: enforce the signature envelope version across Rust, Node and Python | Codex (AgentRun, GPT-6.3 Astra) |
 | `e4d7b71` | 2026-12-17 | docs: refresh README card for cycle 60 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `65efc1d` | 2026-12-17 | docs: fix BLA LLM plan schema name and refresh cycle 60 evidence | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e085a41` | 2026-12-17 | docs(competitive): prepare spend-gated BLA LLM comparison protocol | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f4ab253` | 2026-12-17 | docs: refresh README card for cycle 59 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `39f0bc0` | 2026-12-17 | docs: refresh evidence and cycle 59 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `430359d` | 2026-12-17 | bench: measure 2 GiB release tree with explicit large-tree policy | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e08f5dd` | 2026-12-17 | chore: sync main installer test fixes into verifier branch | Codex (AgentRun, GPT-6.3 Astra) |
+| `572fb16` | 2026-12-17 | fix: sync with main and fail Bash verification when required tools are missing | Codex (AgentRun, GPT-6.3 Astra) |
 | `ec0677b` | 2026-12-17 | bench: support optional policy for multi-GiB benchmark trees | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `b301e1f` | 2026-12-17 | test: skip POSIX backup-mode assertion in simulated Windows installer tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `4f74c45` | 2026-12-17 | docs: refresh README card for cycle 58 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
@@ -147,6 +298,7 @@
 | `ab12f88` | 2026-12-17 | docs: refresh large-build evidence on clean commit | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8a88006` | 2026-12-17 | docs: record security review round 55 and remediation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e8763c6` | 2026-12-17 | feat(unreal): add bounded pak content checks and harden index/IoStore dispatch | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2c96d2d` | 2026-12-17 | test: isolate Bash verification from host toolchains and cover optional skips | Codex (AgentRun, GPT-6.3 Astra) |
 | `61c3428` | 2026-12-17 | test(unity): add Addressables e2e evidence script | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `ebcf27d` | 2026-12-17 | test(cli): cover benchmark timeout validation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `99c0b8f` | 2026-12-17 | docs: refresh evidence and verification counts after post-release hardening | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

@@ -601,3 +601,61 @@ fn assert_eq_bytes(actual: &[u8], expected: &[u8]) {
     assert_eq!(actual.len(), expected.len(), "byte length mismatch");
     assert_eq!(actual, expected, "byte content mismatch");
 }
+
+#[test]
+fn mixed_pack_updates_require_matching_manifest_and_signature() {
+    use nrea_core::policy::Policy;
+    use nrea_core::METADATA_PREFIX;
+    use nrea_integrity::manifest::default_walk_opts;
+    use nrea_integrity::{
+        build_manifest, generate_keypair, load_signing_key, save_private_key, sign_manifest,
+        verify_directory, write_manifest, write_signature,
+    };
+    use nrea_scan::godot::scan_pck_file;
+
+    let temp = TempDir::new("pack-update");
+    let work = temp.path.canonicalize().unwrap();
+    let release = work.join("release");
+    fs::create_dir(&release).unwrap();
+    let key_path = work.join("signing.json");
+    let pair = generate_keypair();
+    save_private_key(&key_path, &pair).unwrap();
+    let signing = load_signing_key(&key_path).unwrap();
+    fs::remove_file(key_path).unwrap();
+    let pin = Some(pair.public_key.as_str());
+    let options = default_walk_opts();
+    let packs = [
+        fixture_release().join("game.pck"),
+        fixture_release().with_file_name("format4").join("game.pck"),
+    ];
+    let target = release.join("game.pck");
+    let inventories = packs.each_ref().map(|pack| {
+        fs::copy(pack, &target).unwrap();
+        let audit = scan_pck_file("game.pck", &target, &Policy::default()).unwrap();
+        assert!(!audit.incomplete && !audit.truncated);
+        assert_eq!((audit.entries, audit.inspected_entries), (10, 6));
+        let manifest = build_manifest(&release, METADATA_PREFIX, &options).unwrap();
+        let signature = sign_manifest(&manifest, &signing).unwrap();
+        (manifest, signature)
+    });
+    for (payload, pack) in packs.iter().enumerate() {
+        fs::copy(pack, &target).unwrap();
+        for (inventory, (manifest, _)) in inventories.iter().enumerate() {
+            write_manifest(&release, manifest).unwrap();
+            for (envelope, (_, signature)) in inventories.iter().enumerate() {
+                write_signature(&release, signature).unwrap();
+                let report =
+                    verify_directory(&release, METADATA_PREFIX, pin, true, &options).unwrap();
+                let intact = payload == inventory;
+                let signed = inventory == envelope;
+                assert!(report.manifest_ok);
+                assert_eq!(report.files_verified, usize::from(intact));
+                assert_eq!(report.files_modified, usize::from(!intact));
+                assert_eq!(report.signature_ok, Some(signed));
+                assert_eq!(report.signature_trusted == Some(true), signed);
+                let case = format!("{payload}/{inventory}/{envelope}");
+                assert_eq!(report.ok, intact && signed, "{case}");
+            }
+        }
+    }
+}

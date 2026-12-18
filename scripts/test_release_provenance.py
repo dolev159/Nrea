@@ -1,4 +1,5 @@
 """Offline tests for signed release provenance (nrea-release-provenance-v1)."""
+from datetime import datetime, timedelta, timezone
 import hashlib
 import importlib.util
 import json
@@ -7,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as rm
@@ -16,7 +18,6 @@ import release_provenance as prov
 SCRIPT = Path(__file__).with_name('release_provenance.py').resolve()
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'schemas' / 'release-provenance.schema.json'
 ISSUED = '2026-12-01T00:00:00Z'
-EXPIRES = '2027-01-01T00:00:00Z'
 NOW = '2026-12-15T00:00:00Z'
 COMMIT = 'a' * 40
 
@@ -57,8 +58,9 @@ class ReleaseProvenanceTests(unittest.TestCase):
         (self.assets / 'beta.bin').write_bytes(b'BBBB')
         self.private, self.private_path, self.public_path, self.key_id, self.public_raw = keypair(self.root / 'keys')
         self.metadata = self.root / 'metadata.json'
+        self.expiry = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=1)
         self.metadata.write_bytes(rm.serialize_metadata(rm.build_metadata(
-            rm.scan_assets(self.assets), 'v0.9.0', self.private, ISSUED, EXPIRES)))
+            rm.scan_assets(self.assets), 'v0.9.0', self.private, ISSUED, rm.format_utc(self.expiry))))
         self.provenance = self.root / 'provenance.json'
         self.keyring = self.root / 'keyring.json'
         self.keyring.write_text(json.dumps({
@@ -94,6 +96,33 @@ class ReleaseProvenanceTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result
 
+    def replace_after_comparison(self, replacement):
+        compare = rm.compare_assets
+
+        def replace(expected, observed):
+            compare(expected, observed)
+            self.metadata.write_bytes(replacement)
+
+        return mock.patch.object(rm, 'compare_assets', side_effect=replace)
+
+    def test_verification_does_not_match_a_later_metadata_file(self):
+        self.sign()
+        signed = self.metadata.read_bytes()
+        self.metadata.write_bytes(signed + b' ')
+        with self.replace_after_comparison(signed), self.assertRaisesRegex(ValueError, 'metadata_sha256'):
+            prov.verify_provenance_file(self.provenance, self.metadata, self.assets, self.public_path, now=NOW)
+
+    def test_signing_hashes_only_the_verified_snapshot(self):
+        original = self.metadata.read_bytes()
+        args = prov.build_parser().parse_args([
+            'sign', '--assets-dir', str(self.assets), '--tag', 'v0.9.0', '--commit', COMMIT,
+            '--run-id', '12345', '--metadata', str(self.metadata), '--key', str(self.private_path),
+            '--out', str(self.provenance), '--issued-utc', ISSUED])
+        with self.replace_after_comparison(b'unverified replacement'):
+            prov.run_sign(args)
+        record = json.loads(self.provenance.read_bytes())
+        self.assertEqual(record['metadata_sha256'], hashlib.sha256(original).hexdigest())
+
     def test_sign_verify_roundtrip_public_key_and_keyring(self):
         self.sign()
         data = json.loads(self.provenance.read_text(encoding='utf-8'))
@@ -106,11 +135,33 @@ class ReleaseProvenanceTests(unittest.TestCase):
         self.assertEqual(report['tag'], 'v0.9.0')
         self.assertEqual(report['commit'], COMMIT)
         self.assertEqual(report['run_id'], '12345')
+        self.assertIs(report['signed_revocations_checked'], False)
         self.assertEqual(report['metadata_sha256'], hashlib.sha256(self.metadata.read_bytes()).hexdigest())
         result = self.verify(keyring=self.keyring, as_json=True)
         self.assertIs(json.loads(result.stdout)['valid'], True)
         human = self.verify()
         self.assertIn('Verified release provenance for v0.9.0', human.stdout)
+
+    def test_run_pin_with_both_trust_modes(self):
+        self.sign()
+        for trust in ({'key': self.public_path}, {'keyring': self.keyring}):
+            result = self.verify(**trust, extra=('--require-tag', 'v0.9.0', '--require-commit', COMMIT,
+                                                 '--require-run-id', '12345'), as_json=True)
+            self.assertIs(json.loads(result.stdout)['valid'], True)
+            other = self.verify(**trust, extra=('--require-run-id', '12346'), as_json=True, expected=1)
+            self.assertIs(json.loads(other.stdout)['valid'], False)
+            self.assertIn('required release run', json.loads(other.stdout)['error'])
+
+    def test_run_pin_is_exact_and_unambiguous(self):
+        self.sign()
+        for value in ('', '012345', '12345 ', '12345\n', 'x', '9' * 33):
+            with self.subTest(value=value):
+                result = self.verify(extra=('--require-run-id', value), expected=1)
+                self.assertEqual(result.stdout, '')
+        result = self.verify(extra=('--require-run-id', '999', '--require-run-id', '12345'),
+                             as_json=True, expected=1)
+        self.assertIs(json.loads(result.stdout)['valid'], False)
+        self.assertIn('exactly one', json.loads(result.stdout)['error'])
 
     def test_tampered_provenance_fields_and_metadata_fail_closed(self):
         self.sign()
@@ -144,6 +195,34 @@ class ReleaseProvenanceTests(unittest.TestCase):
         result = self.verify(metadata=tampered_metadata, as_json=True, expected=1)
         self.assertIs(json.loads(result.stdout)['valid'], False)
 
+    def test_unknown_fields_do_not_enter_diagnostics(self):
+        self.provenance.write_text(json.dumps({'untrusted-field\nsecond-line': 0}), encoding='utf-8')
+        for structured in (False, True):
+            result = self.verify(as_json=structured, expected=1)
+            self.assertNotIn('untrusted-field', result.stdout + result.stderr)
+            self.assertIn('unknown field', result.stdout + result.stderr)
+            if structured:
+                self.assertFalse(json.loads(result.stdout)['valid'])
+            else:
+                self.assertEqual(len(result.stderr.splitlines()), 1)
+
+    def test_provenance_issue_boundary_is_inclusive(self):
+        self.sign(issued=NOW)
+        for trust in ({'key': self.public_path}, {'keyring': self.keyring}):
+            early = self.verify(**trust, now='2026-12-14T23:59:59Z', as_json=True, expected=1)
+            rejection = json.loads(early.stdout)
+            self.assertIs(rejection['valid'], False)
+            self.assertIn('provenance is not yet valid', rejection['error'])
+            for instant in (NOW, '2026-12-15T00:00:01Z'):
+                result = json.loads(self.verify(**trust, now=instant, as_json=True).stdout)
+                self.assertIs(result['valid'], True)
+                self.assertEqual(result['checked_utc'], instant)
+
+    def test_default_clock_rejects_future_statement(self):
+        self.sign(issued='9999-12-31T23:59:59Z')
+        with self.assertRaisesRegex(ValueError, 'provenance is not yet valid'):
+            prov.verify_provenance_file(self.provenance, self.metadata, self.assets, self.public_path)
+
     def test_wrong_key_trust_anchors_and_requires_fail_closed(self):
         self.sign()
         _, _, other_public, other_id, other_raw = keypair(self.root / 'other')
@@ -160,7 +239,7 @@ class ReleaseProvenanceTests(unittest.TestCase):
         self.assertIn('does not match the required release tag', result.stdout)
         result = self.verify(extra=('--require-commit', 'b' * 40), as_json=True, expected=1)
         self.assertIn('does not match the required commit', result.stdout)
-        result = self.verify(now='2028-01-01T00:00:00Z', as_json=True, expected=1)
+        result = self.verify(now=rm.format_utc(self.expiry + timedelta(days=1)), as_json=True, expected=1)
         self.assertIn('expired', result.stdout)
         result = run_cli('verify', '--provenance', self.provenance, '--metadata', self.metadata,
                          '--assets-dir', self.assets, '--public-key', self.public_path,
@@ -171,6 +250,21 @@ class ReleaseProvenanceTests(unittest.TestCase):
                          '--assets-dir', self.assets, '--json')
         self.assertEqual(result.returncode, 1)
         self.assertIn('public key or keyring is required', result.stdout)
+
+    def test_metadata_expiry_boundary(self):
+        self.sign()
+        before = self.verify(now=rm.format_utc(self.expiry - timedelta(seconds=1)), as_json=True)
+        self.assertIs(json.loads(before.stdout)['valid'], True)
+        expired = self.verify(now=rm.format_utc(self.expiry), as_json=True, expected=1)
+        self.assertIn('metadata has expired', json.loads(expired.stdout)['error'])
+
+    def test_signing_rejects_expired_metadata_without_output(self):
+        expired = rm.build_metadata(rm.scan_assets(self.assets), 'v0.9.0', self.private,
+                                    '2020-01-01T00:00:00Z', '2020-01-02T00:00:00Z')
+        self.metadata.write_bytes(rm.serialize_metadata(expired))
+        result = self.sign(expected=1)
+        self.assertIn('metadata has expired', result.stderr)
+        self.assertFalse(self.provenance.exists())
 
     def test_sign_validation_and_mismatched_metadata_fail_closed(self):
         self.sign(tag='1.2.3', expected=1)
@@ -190,6 +284,62 @@ class ReleaseProvenanceTests(unittest.TestCase):
                          '--public-key', self.public_path, '--json')
         self.assertEqual(result.returncode, 1)
         self.assertIs(json.loads(result.stdout)['valid'], False)
+
+    def test_snapshot_combines_run_pin_and_revocation_policy(self):
+        self.sign()
+        authority, _, public, _, _ = keypair(self.root / 'independent')
+        listing = self.root / 'signed-list.json'
+        options = dict(require_commit=COMMIT, require_run_id='12345', now=NOW,
+                       revocation_list=listing, revocation_public_key=public)
+        inputs = (self.provenance, self.metadata, self.assets, self.public_path)
+        listing.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.0.0'], authority, ISSUED)))
+        report, document = prov.verify_provenance_bundle(*inputs, **options)
+        self.assertTrue(report['signed_revocations_checked'])
+        self.assertEqual(document['key_id'], report['key_id'])
+        with self.assertRaisesRegex(ValueError, 'required release run'):
+            prov.verify_provenance_bundle(*inputs, **{**options, 'require_run_id': '54321'})
+        listing.write_text(json.dumps(rm.build_signed_revocation_list([self.key_id], [], authority, ISSUED)))
+        with self.assertRaisesRegex(ValueError, 'key_id is revoked'):
+            prov.verify_provenance_bundle(*inputs, **options)
+
+    def test_signed_revocations_with_separate_authority(self):
+        self.sign()
+        authority, _, public, identifier, raw = keypair(self.root / 'authority')
+        ring = self.root / 'authority.json'
+        ring.write_text(json.dumps({'schema': rm.KEYRING_SCHEMA,
+                                    'keys': [{'key_id': identifier, 'public_key': raw}]}))
+        listing = self.root / 'revocations.json'
+        for keys, tags, reason in (([], ['v1.0.0'], None), ([self.key_id], [], 'key_id is revoked'),
+                                   ([], ['v0.9.0'], 'tag is revoked')):
+            listing.write_text(json.dumps(rm.build_signed_revocation_list(keys, tags, authority, ISSUED, '2026-12-20T00:00:00Z')))
+            for option, anchor in (('--revocation-public-key', public), ('--revocation-keyring', ring)):
+                result = self.verify(extra=('--revocation-list', listing, option, anchor),
+                                     expected=int(reason is not None), as_json=True)
+                report = json.loads(result.stdout)
+                self.assertIs(report['valid'], reason is None)
+                if reason:
+                    self.assertIn(reason, report['error'])
+                else:
+                    self.assertIs(report['signed_revocations_checked'], True)
+
+    def test_revocation_authority_must_be_explicit_and_unambiguous(self):
+        self.sign()
+        path = self.root / 'revocations.json'
+        listing = ('--revocation-list', path)
+        pem = ('--revocation-public-key', self.public_path)
+        ring = ('--revocation-keyring', self.keyring)
+        for partial in (listing, pem, ring, listing + pem + ring):
+            result = self.verify(extra=partial, as_json=True, expected=1)
+            self.assertIn('exactly one trusted revocation', json.loads(result.stdout)['error'])
+        path.write_text(json.dumps({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': []}))
+        self.assertIn('unsigned revocation', self.verify(extra=listing + pem, expected=1).stderr)
+        for issued, expires, reason in ((ISSUED, NOW, 'expired'), ('2026-12-16T00:00:00Z', None, 'not yet valid')):
+            path.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.0.0'], self.private, issued, expires)))
+            self.assertIn(reason, self.verify(extra=listing + ring, expected=1).stderr)
+        signed = rm.build_signed_revocation_list([], ['v0.9.0'], self.private, ISSUED)
+        signed['revoked_tags'] = ['v1.0.0']
+        path.write_text(json.dumps(signed))
+        self.assertIn('signature mismatch', self.verify(extra=listing + pem, expected=1).stderr)
 
     @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema package required')
     def test_schema_validation(self):

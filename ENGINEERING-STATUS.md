@@ -1,6 +1,49 @@
-# Engineering checkpoint · 2026-12-17
+# Engineering checkpoint · 2026-12-18
 
-## Integration review
+## Native collection review · development only
+
+The [prior combined revision](https://github.com/dolev159/Nrea/actions/runs/50275538338/job/155068375172)
+passed hosted macOS smoke. That is not an Intel installation. The [current replay](EVIDENCE-INDEX.md#collection-inputs)
+checks source bytes before and after building. The Intel wheel, independent lock approval,
+Windows and Intel execution, and signed release comparison remain outstanding.
+AgentRun/OpenAI work is not Nexus usage evidence.
+
+## Desktop follow-up · 2026-12-18
+
+[Development replay](EVIDENCE-INDEX.md#signed-desktop-handoff) on draft `d88c6e3` is not
+an approval of `main` or the published CLI. The [publisher input checks](https://github.com/dolev159/Nrea/pull/101)
+are separate and **not** in that replay. The remaining gate is native evidence, not another
+synthetic pass. Retest the selected changes together on the owner's final revision.
+
+## Signed SDK review · development only
+
+The [combined replay](EVIDENCE-INDEX.md#signed-sdk-integration) used `e511317` plus the listed
+review heads in a disposable checkout. MEASURED: Node and Python accepted matching signed packs
+and rejected partially applied updates. The SDK tests now run without compiling Rust on those
+branches. Both SDKs rejected a signed fixture without an external pin in required mode.
+The [Java branch Linux job](https://github.com/dolev159/Nrea/actions/runs/50141439829/job/154614623877)
+passed the Cargo workspace suite separately, including the Java publisher check.
+This is not a release build, a merge decision or a change to the published CLI.
+
+**Open gate:** the local Rust toolchain download was refused. Individual PR checks do not prove
+that the combined tree passes. Run the workspace gates and full SDK interoperability on the
+selected revision, then verify the downloadable files separately.
+
+
+## Development review, not a release
+
+The [combined Linux replay](EVIDENCE-INDEX.md#release-review-replay) joins the proposed ledger,
+publisher, signed parser, JAR and platform checks on `1ebd7dbb0583eea64be5b7be4396712898830cc4`.
+MEASURED: 69 release tests and 59 installer/checkout tests passed. Branch CI does not qualify
+the combined tree. [Published v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0)
+is separate. Do not promote header validation to native execution or a local pin to public trust.
+
+The [rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit)
+checked 2026-12-18 allow disclosed AI assistance. This replay and the proposals are AgentRun /
+OpenAI Codex work, not Nexus evidence. Judging weights were pending. Owner: confirm registration,
+private proof per builder and a human-narrated demo before 2026-12-21 04:59 UTC. Keep a timestamped copy.
+
+## Earlier integration review
 
 Base `c9e4d830c61be0ae1101478a5d0bdb5f92239818` · [published v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0) · [review records](docs/AI-DISCLOSURE.md).
 Check the final tree before treating any [branch result](EVIDENCE-INDEX.md#development-replays) as shipped.
@@ -13,6 +56,24 @@ The optional end-to-end step was not run. These are step counts, not test counts
 The [first-run](https://github.com/dolev159/Nrea/actions/runs/50074932353) and
 [Unity](https://github.com/dolev159/Nrea/actions/runs/50076011113) initial PR runs passed Rust but
 could not acquire hosted macOS runners. Rerun on the reviewed revision; a cancelled job is not a pass.
+
+## Publisher review
+
+[Combined Linux replay](EVIDENCE-INDEX.md#publisher-and-release-replay) on base `178c5e0`:
+MEASURED 110 offline test executions passed. Individual Linux Rust jobs also passed for
+[Java](https://github.com/dolev159/Nrea/actions/runs/50149626660),
+[Node and Python](https://github.com/dolev159/Nrea/actions/runs/50156366657),
+[.NET](https://github.com/dolev159/Nrea/actions/runs/50150473169) and
+[rollover](https://github.com/dolev159/Nrea/actions/runs/50156725513). The Java, Node, Python
+and .NET Cargo replays are Linux-only. A macOS smoke result is not a desktop installer test.
+Run Rust, SDK and native installer gates on the reviewed combined commit before shipping.
+
+## Desktop and writer review · 2026-12-18
+
+[Combined checks](EVIDENCE-INDEX.md#desktop-and-writer-replay) used base `53539cd`.
+Draft `60f4be8` passed hosted checks but excludes the later ledger and floor writer proposals.
+Review those separately. Windows x64 and Intel Mac test-signed receipts remain **NOT MEASURED**.
+Do not dispatch until the Intel lockfile and runners are reviewed; do not treat this as a release.
 
 ## Native installation · proposal only
 

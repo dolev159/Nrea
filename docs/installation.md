@@ -22,7 +22,7 @@ Download URL pattern:
 https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>
 ```
 
-The examples pin [v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0), the current
+The examples pin [v1.0.0](https://github.com/dolev159/Nrea/releases/tag/v1.0.0), the current
 release. Before installing, choose an approved published tag that meets your minimum version.
 **Do not downgrade** to match an example. Checksum-only installers run the binary and do not
 independently authenticate its publisher; use the opt-in signed metadata and rollback-floor
@@ -30,7 +30,7 @@ checks when an independent key and minimum version are available.
 
 Windows and Linux (WSL2 Ubuntu 24.04) are verified. macOS
 arm64 source builds pass the full `cargo test --workspace` suite and CLI smoke in CI, and the
-release workflow cross-builds and architecture-asserts the x86_64 artifact; the published v0.9.0
+release workflow cross-builds and architecture-asserts the x86_64 artifact; the published v1.0.0
 macOS x86_64 binary has not been executed on an Intel Mac and its historical Mach-O architecture was
 not re-inspected offline (`docs/macos-verification.md`). Prebuilt `arm64`/`aarch64` assets are not
 published; the install scripts reject unsupported platforms with a clear error. On an unsupported
@@ -41,7 +41,7 @@ architecture, build from source instead.
 Run the installer from a PowerShell 5+ prompt in the repository checkout:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v0.9.0
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v1.0.0
 ```
 
 This downloads `nrea-windows-x86_64.exe` and its `.sha256` over TLS 1.2, verifies the SHA-256
@@ -52,7 +52,7 @@ Options:
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `-Version` | `v0.9.0` | Release tag to download (with or without a leading `v`) |
+| `-Version` | `v1.0.0` | Release tag to download (with or without a leading `v`) |
 | `-InstallDir` | `$env:LOCALAPPDATA\Nrea\bin` | Destination directory |
 | `-Force` | off | Replace an existing `nrea.exe` in `-InstallDir` |
 | `-LocalBinary` | none | Install a local `.exe` instead of downloading |
@@ -62,7 +62,7 @@ Examples:
 
 ```powershell
 # Specific version, custom directory, replace an existing install
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v0.9.0 -InstallDir "$env:TEMP\nrea-bin" -Force
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v1.0.0 -InstallDir "$env:TEMP\nrea-bin" -Force
 
 # Offline / from-source install: verifies nrea.exe.sha256 if it sits next to the binary
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -LocalBinary .\target\release\nrea.exe -InstallDir "$env:TEMP\nrea-bin"
@@ -158,11 +158,25 @@ place with the advanced floor and the retained backup, and recovery is either ex
 These controls do not protect against a compromised signer, a malicious local administrator, a
 writer who can restore or delete local state (including both the record and backup), writable
 parent directories, or frozen update feeds. A local backup digest is not a publisher signature.
+**Development replay:** `python scripts/test_signed_desktop.py -k rollover -v` exercises an
+explicit publisher pin change under an independent signed revocation policy. It checks that a
+retired publisher, stale pin, mismatched metadata and wrong revocation authority leave the
+installation and freshness floor unchanged. Only the correctly pinned upgrade advances both.
+This is manual trust replacement, not automatic key discovery. Windows and macOS cases on
+Linux use inert fixtures with modeled host checks; no downloaded program runs.
+
 Retain an external minimum and trusted backups. CI runs the Linux installer tests and simulated
 desktop cases; see [release verification](release-verification.md#signed-installer-backup-and-rollback)
 for platform limits.
 
 ## Desktop signed install (development checkout)
+
+Backup creation checks the installed binary for Windows zone information or macOS quarantine
+before and after copying. Rollback checks the retained backup the same way. A detected mark
+or inspection failure stops that copy before activation. Do not clear the mark: keep the
+private directory stable and obtain a fresh verified release in a separate private directory.
+Keep the accepted minimum version from the original installation. These checks do not
+re-authenticate the backup or prevent changes by a writer who controls the directory.
 
 Windows x64 uses CPython 3.13 with `scripts/signed-desktop-requirements.txt`. The macOS hashes
 resolve on Apple Silicon, not the Intel host required by the installer. Do not bypass hash checks.
@@ -171,12 +185,60 @@ simulated desktop paths; real Windows ACL behavior and Intel macOS runtime behav
 measured in this checkout. See the [native checkout proposal](proposals/native-checkout.md) for
 wheel tests and execution limits.
 
+### Offline desktop wheel selection
+
+After [downloading reviewed wheels](proposals/native-checkout.md#dependency-and-local-controls),
+place the wheels together in a trusted local directory. From the checkout, use Python 3.11 or
+newer with pip. The script selects for CPython 3.13, not the interpreter running the check.
+
+```sh
+python -I scripts/desktop_wheels.py "$wheelhouse" win_amd64 macosx_11_0_arm64 macosx_15_0_x86_64
+```
+
+Request only the targets you need. The command runs pip offline, checks each selected wheel's
+hash against the checkout pins and emits one JSON object. A failed target makes the command
+exit nonzero without discarding the other results. The Windows check requires pywin32 even on
+Linux. This tests selection of the explicit pins, **not** installation, transitive dependency
+resolution, OS support or signed CLI execution. Never substitute an ARM result for Intel.
+
+### Review an Intel Mac pin file before installation
+
+Development checkout only. **No approved Intel lock is supplied here.** An owner must
+independently review the source and digests of Intel-compatible wheels and the exact bytes
+of a proposed lock. Do not select an older cryptography version just because it resolves.
+Do not take a lock digest from the same untrusted download. Keep the wheelhouse and output
+in private, stable directories. Do not mix this environment with the Windows job.
+
+The candidate must contain exactly `cffi`, `cryptography` and `pycparser`, one per line,
+with versions matching the desktop baseline. Use `package==version --hash=sha256:<digest>`
+with lowercase hex. Additional approved hashes on the same line are allowed; no markers,
+includes, URLs, comments or pip options. Run the policy check on the review host:
+
+```sh
+python3 scripts/check_intel_pins.py "${CANDIDATE:?}" \
+  --approved-sha256 "${APPROVED_LOCK_SHA256:?}" --out "${WORK:?}/intel.txt"
+```
+
+Require exit zero and `policy_checked: true`. The new file preserves the approved bytes.
+This checks the lock, **not** wheel architectures, availability, authenticity or native
+execution. Separately on the native Intel Mac, using a fresh CPython 3.13 virtual environment
+and a local directory containing only trusted wheels, check resolution without installing:
+
+```sh
+python3 -m pip --isolated install --dry-run --ignore-installed --no-index --no-cache-dir \
+  --find-links "${WHEELS:?}" --only-binary=:all: --require-hashes -r "${WORK:?}/intel.txt"
+```
+
+Stop on any failure. Only after review, install in that environment with the same command
+without `--dry-run`. Run `python3 -m pip check` before the [native checkout](proposals/native-checkout.md).
+Policy, resolution and installation are distinct; none alone is a signed-install receipt.
+
 ## Linux and macOS
 
 Run the shell installer from the repository checkout:
 
 ```sh
-sh scripts/install.sh --version v0.9.0
+sh scripts/install.sh --version v1.0.0
 ```
 
 It detects Linux x86_64 (`nrea-linux-x86_64`) or macOS x86_64 (`nrea-macos-x86_64`), downloads the
@@ -189,7 +251,7 @@ Options:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--version <tag>` | `v0.9.0` | Release tag to download (with or without a leading `v`) |
+| `--version <tag>` | `v1.0.0` | Release tag to download (with or without a leading `v`) |
 | `--install-dir <dir>` | `$NREA_INSTALL_DIR` or `$HOME/.local/bin` | Destination directory |
 | `--local-binary <path>` | none | Install a local Linux/macOS binary instead of downloading |
 | `--local-checksum <path>` | `<local-binary>.sha256` if present | Explicit `.sha256` file for `--local-binary` |
@@ -199,10 +261,10 @@ Examples:
 
 ```sh
 # Specific version and directory
-sh scripts/install.sh --version v0.9.0 --install-dir /tmp/nrea-install-test
+sh scripts/install.sh --version v1.0.0 --install-dir /tmp/nrea-install-test
 
 # Default directory via environment variable
-NREA_INSTALL_DIR="$HOME/.local/bin" sh scripts/install.sh --version v0.9.0
+NREA_INSTALL_DIR="$HOME/.local/bin" sh scripts/install.sh --version v1.0.0
 
 # Offline / from-source install (verifies <binary>.sha256 if present)
 sh scripts/install.sh --local-binary ./target/release/nrea --install-dir "$HOME/.local/bin"
@@ -223,6 +285,21 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 
 Put that line in your shell profile (for example `~/.bashrc` or `~/.zshrc`) to make it persistent.
+
+### Stage native job artifacts for review
+
+For the [manual receipt proposal](https://github.com/dolev159/Nrea/pull/105), confirm both native jobs ran successfully on the same reviewed revision, run and attempt. Save the job logs and original artifact ZIPs. Obtain each artifact SHA-256 from its trusted upload record, **not** by hashing an untrusted download. These are archive digests, not executable or JSON digests.
+
+From a trusted development checkout, use a private, stable parent and a new output directory:
+
+```sh
+python3 scripts/stage_receipt_pair.py --windows windows.zip --windows-sha256 "${WIN_DIGEST:?}" \
+  --macos macos.zip --macos-sha256 "${MAC_DIGEST:?}" --out "${WORK:?}/pair"
+```
+
+Both pins are checked before parsing either ZIP. The helper copies the original JSON bytes without extraction by member path. It accepts only one host-named record per archive, with a 64 KiB archive and 4 KiB JSON limit. Require exit zero and `staged: true`. On failure discard partial output, not the original artifacts.
+
+Staging checks transport and host labels only. It does **not** qualify the JSON as a receipt, verify a publisher, or attest to a runner. Use the [signed pair checker](https://github.com/dolev159/Nrea/pull/95) with the [approved release build pins](https://github.com/dolev159/Nrea/pull/99) on that directory. Keep the release run ID distinct from the collection run ID. The workflow and review commands are separate proposals.
 
 ## From source
 
@@ -273,8 +350,8 @@ download:
 Linux:
 
 ```sh
-curl -fLO https://github.com/dolev159/Nrea/releases/download/v0.9.0/nrea-linux-x86_64
-curl -fLO https://github.com/dolev159/Nrea/releases/download/v0.9.0/nrea-linux-x86_64.sha256
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v1.0.0/nrea-linux-x86_64
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v1.0.0/nrea-linux-x86_64.sha256
 sha256sum -c nrea-linux-x86_64.sha256
 install -m 0755 nrea-linux-x86_64 "$HOME/.local/bin/nrea"
 ```
@@ -282,8 +359,8 @@ install -m 0755 nrea-linux-x86_64 "$HOME/.local/bin/nrea"
 macOS:
 
 ```sh
-curl -fLO https://github.com/dolev159/Nrea/releases/download/v0.9.0/nrea-macos-x86_64
-curl -fLO https://github.com/dolev159/Nrea/releases/download/v0.9.0/nrea-macos-x86_64.sha256
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v1.0.0/nrea-macos-x86_64
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v1.0.0/nrea-macos-x86_64.sha256
 shasum -a 256 -c nrea-macos-x86_64.sha256
 install -m 0755 nrea-macos-x86_64 "$HOME/.local/bin/nrea"
 ```
@@ -292,7 +369,7 @@ Windows PowerShell:
 
 ```powershell
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$base = "https://github.com/dolev159/Nrea/releases/download/v0.9.0"
+$base = "https://github.com/dolev159/Nrea/releases/download/v1.0.0"
 $asset = "nrea-windows-x86_64.exe"
 Invoke-WebRequest -UseBasicParsing "$base/$asset" -OutFile $asset
 Invoke-WebRequest -UseBasicParsing "$base/$asset.sha256" -OutFile "$asset.sha256"
@@ -356,8 +433,10 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 | `nrea scan` exits with code `1` | Policy findings met the gate (`fail_on`). This is expected for exposed releases; inspect the JSON report. Exit code `2` means a usage or I/O error. |
 | `nrea doctor` or reports show optional tools as `MISSING` / `UNKNOWN` / `SKIPPED` | Optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) are not installed. This is not an error and NREA works without them; missing tools are never reported as clean. |
 | `node` missing when benchmarking the JavaScript fixture | Node.js is only needed to execute the fixture's `app.js` as a benchmark command. NREA itself does not require Node.js. |
-| macOS x86_64 binary / arm64 host | The published v0.9.0 asset is x86_64; its historical Mach-O architecture was not re-inspected offline and it has not been runtime-verified on an Intel Mac. arm64 prebuilt assets are not published. macOS arm64 source builds pass CI tests/smoke, so build from source on arm64, or use Linux/Windows x86_64. |
+| macOS x86_64 binary / arm64 host | The published v1.0.0 asset is x86_64; its historical Mach-O architecture was not re-inspected offline and it has not been runtime-verified on an Intel Mac. arm64 prebuilt assets are not published. macOS arm64 source builds pass CI tests/smoke, so build from source on arm64, or use Linux/Windows x86_64. |
 
 ### Optional signed release metadata gate
 
 The signed offline installer accepts `--metadata <nrea-release-metadata.json>` (and optional `--metadata-keyring <nrea-release-keyring-v1.json>` to trust one of several metadata signing keys, `--metadata-now <UTC>`, `--revocation-list` with `--revocation-public-key` or `--revocation-keyring` for signed `nrea-revocation-list-v2`, and `--metadata-floor <nrea-metadata-floor-v1.json>`, plus optional `--metadata-ledger <ledger.jsonl>` with `--metadata-ledger-public-key` or `--metadata-ledger-keyring` and `--metadata-ledger-require-latest` to require ledger membership) to verify an offline `nrea-release-metadata-v1` document with `--publisher-key` or `--metadata-keyring` before activation; wrong tag, expiry, revocation, freshness-floor regression, tampering or key mismatch fail closed. Supplying metadata/revocation/floor options without `--metadata`, `--revocation-public-key`/`--revocation-keyring` without `--revocation-list`, or both revocation trust anchors fails closed before activation. When a metadata floor is supplied the installer checks it before activation and records the accepted metadata after activation. This is optional and does not mean published releases are signed today.
+
+Supply the detached `--signature` as usual: metadata is an additional check, not a replacement. Reserve the time override for reproducible offline tests.

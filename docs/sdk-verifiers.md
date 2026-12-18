@@ -137,7 +137,12 @@ raw manifest file bytes; see `docs/provenance.md`.)
 ```
 
 - The envelope itself is not signed; its fields are checked against the
-  manifest bytes and the signature.
+  manifest bytes and the signature. On the development branch, Rust, JavaScript and
+  Python require signature `schema_version` to be exactly `"1.0"`. A valid signature
+  does not authorize interpreting an unknown envelope format.
+- Replay the fixed public test vector with `cargo test -p nrea-integrity --test signature_contract`
+  and `python scripts/test_archive_contract.py` (requires Node and Python `cryptography`).
+  The fixture key identifies test data only; never trust it for releases.
 - `nrea keygen --out <private.json> --public-out <public.json>` writes a public
   key JSON `{ "schema_version": "1.0", "algorithm": "ed25519", "public_key": "<64 hex>" }`
   and a private key JSON (never ship or commit it). All verifiers accept either
@@ -146,6 +151,15 @@ raw manifest file bytes; see `docs/provenance.md`.)
   standard X.509 SubjectPublicKeyInfo DER prefix `302a300506032b6570032100`.
 
 ## Trust model
+
+**Migration for Node and Python (development checkout):** `--require-signature`,
+`requireSignature: true` and `require_signature=True` now require an independently
+supplied trusted key, matching Rust. Previously the SDKs accepted a valid embedded
+signature alone in required mode. That case now returns `ok: false`,
+`signature_ok: true`, `signature_trusted: null` and `signature_untrusted` (CLI exit
+`1`). Supply `--public-key` from a trusted channel; do not copy the embedded key.
+For an integrity-only check omit the requirement. This change does not modify
+Java or .NET. Replay the signed and unsigned cases with `python scripts/test_sdk_counts.py`.
 
 - **Integrity only without a trusted key.** A present signature is verified
   against the key embedded in `nrea-manifest.sig.json`. A valid result gives
@@ -377,13 +391,16 @@ Development checkout, Linux: install Node, Python with `python3 -m pip install -
 ```bash
 python3 scripts/test_sdk_counts.py
 NREA_TEST_JAVA=1 python3 scripts/test_sdk_counts.py
+cargo test --locked -p nrea-integrity --test wire_roundtrip
 cargo build --locked --release -p nrea-cli
 bash scripts/sdk-interop.sh
 ```
 
 The first command needs neither Rust nor Java. It feeds the same independently signed inventory to Node and Python. The second includes Java and fails if `javac` is missing. The Bash suite runs the extended check and each SDK's existing tests against the built CLI (`NREA_BIN` overrides `CARGO_TARGET_DIR/release/nrea`). It checks Java fixture cleanup before removing the temporary classes. No .NET or PowerShell coverage is implied.
 
-The signer uses Python `cryptography`, keeping its ephemeral private key in memory. A binary file and an empty file use names starting with U+E000 and U+1F680 to distinguish UTF-8 byte order from UTF-16 code-unit order. The manifest is reversed and compacted after signing. Both unsigned and pinned signed controls must verify. Incrementing either count alone must cause `manifest_invalid`, no trusted verdict and no files reported verified. This measures format handling, not the trustworthiness of a release publisher. [Paired results](benchmark-results.md#portable-sdk-regression).
+The Rust `wire_roundtrip` test and the SDK test vary record order and independently encode the manifest and envelope as compact UTF-8, escaped JSON or indented CRLF. They include unknown extension fields, which are not authenticated and must not drive release decisions. Rust additionally checks byte-for-byte canonicalization and repeat signatures with the same ephemeral key.
+
+The SDK signer uses Python `cryptography`, keeping its ephemeral private key in memory. A binary file and an empty file use names starting with U+E000 and U+1F680 to distinguish UTF-8 byte order from UTF-16 code-unit order. The manifest is reversed and compacted after signing. Both unsigned and pinned signed controls must verify. Incrementing either count alone must cause `manifest_invalid`, no trusted verdict and no files reported verified. This measures format handling, not the trustworthiness of a release publisher. [Paired results](benchmark-results.md#portable-sdk-regression).
 
 ## Reproduction
 

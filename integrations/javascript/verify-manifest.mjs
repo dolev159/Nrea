@@ -49,9 +49,12 @@ const USAGE = `Usage: node verify-manifest.mjs <artifact-dir> [options]
 
 Options:
   --public-key <hex-or-json-file>   Trusted Ed25519 public key (64-char hex or JSON file with "public_key")
-  --require-signature               Fail when nrea-manifest.sig.json is missing
+  --require-signature               Require a valid signature and trusted --public-key
   --json                            Print the verification report as JSON
   -h, --help                        Show this help
+
+For publisher verification, use --require-signature with an independently
+trusted --public-key. Prefix paths starting with a dash with ./ (e.g. ./-key.json).
 
 Exit codes: 0 ok, 1 verification failed, 2 usage or IO error.
 `;
@@ -645,7 +648,7 @@ function makeIssue(kind, filePath, detail) {
  * @param {string} artifactDir Directory containing nrea-manifest.json (and optionally nrea-manifest.sig.json)
  * @param {object} [opts]
  * @param {string|Buffer|Uint8Array} [opts.publicKey] Trusted Ed25519 public key: hex, file path, or 32 bytes
- * @param {boolean} [opts.requireSignature] Fail if the signature file is missing
+ * @param {boolean} [opts.requireSignature] Require a valid signature from a supplied trusted key
  * @returns {object} Verification report
  */
 export function verifyArtifact(artifactDir, opts = {}) {
@@ -807,6 +810,7 @@ export function verifyArtifact(artifactDir, opts = {}) {
     signaturePresent = true;
     const fail = (detail) => {
       signatureOk = false;
+      if (trustedKeyHex) signatureTrusted = false;
       issues.push(makeIssue("signature_invalid", SIGNATURE_FILE, detail));
     };
     if (!manifest || !canonicalBytes) {
@@ -832,6 +836,8 @@ export function verifyArtifact(artifactDir, opts = {}) {
         fail("signature envelope must be a JSON object");
       } else if (typeof env.schema_version !== "string") {
         fail("signature envelope has no schema_version");
+      } else if (env.schema_version !== "1.0") {
+        fail("unsupported signature schema_version");
       } else if (env.algorithm !== "ed25519") {
         fail(`unsupported signature algorithm: ${JSON.stringify(env.algorithm)}`);
       } else if (typeof env.public_key !== "string" || !HEX64.test(env.public_key)) {
@@ -864,6 +870,11 @@ export function verifyArtifact(artifactDir, opts = {}) {
               signatureOk = true;
               if (trustedKeyHex) {
                 signatureTrusted = true;
+              } else if (requireSignature) {
+                issues.push(makeIssue(
+                  "signature_untrusted", SIGNATURE_FILE,
+                  "Signature is valid only against the embedded key. Pass --public-key to establish trust."
+                ));
               } else {
                 signatureTrusted = null;
                 notes.push(
@@ -910,7 +921,7 @@ export function verifyArtifact(artifactDir, opts = {}) {
   const sigFailure =
     signatureOk === false ||
     signatureTrusted === false ||
-    (requireSignature && !signaturePresent);
+    (requireSignature && signatureTrusted !== true);
   const ok =
     manifestPresent &&
     manifestOk &&
@@ -949,9 +960,12 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const takeValue = () => {
-      if (i + 1 >= argv.length) throw new Error(`missing value for ${arg}`);
+      const value = argv[i + 1];
+      if (!value?.trim() || value.startsWith("-")) {
+        throw new Error(`missing value for ${arg}`);
+      }
       i += 1;
-      return argv[i];
+      return value;
     };
     switch (arg) {
       case "-h":

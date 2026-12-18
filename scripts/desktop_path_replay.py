@@ -9,7 +9,7 @@ import struct
 import subprocess
 from tempfile import TemporaryDirectory
 
-from native_path_replay import COMPILER, FIXTURE, SOURCE, compile_in, digest
+from native_path_replay import FIXTURE, SOURCE, compile_in, compiler_path, digest
 
 
 WINDOWS = 'x86_64-windows-gnu'
@@ -97,7 +97,7 @@ def check(rows):
 def main():
     if (platform.system(), platform.machine()) != ('Linux', 'x86_64'):
         raise SystemExit('requires Linux x86-64')
-    version = subprocess.check_output([COMPILER, 'version'], text=True, timeout=10).strip()
+    version = subprocess.check_output([compiler_path(), 'version'], text=True, timeout=10).strip()
     if version != '0.14.1':
         raise SystemExit('use the pinned Zig version for this regression')
     with TemporaryDirectory() as temp:

@@ -45,29 +45,27 @@ def entry_hash_for(entry):
     return hashlib.sha256(body).hexdigest()
 
 
-def sha256_file(path, max_bytes, label):
+def read_artifact(path, max_bytes, label):
     path = Path(path)
     rm.regular_file_info(path, label)
-    hasher = hashlib.sha256()
-    total = 0
     with path.open('rb') as stream:
-        while True:
-            chunk = stream.read(1024 * 1024)
-            if not chunk:
-                break
-            total += len(chunk)
-            if total > max_bytes:
-                raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
-            hasher.update(chunk)
-    return hasher.hexdigest()
+        raw = stream.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
+    return raw
+
+
+def metadata_snapshot(path):
+    raw = read_artifact(path, rm.MAX_METADATA, 'metadata JSON')
+    data = rm.validate_metadata(rm.decode_json_object(raw, rm.MAX_METADATA, 'metadata JSON'))
+    return data, hashlib.sha256(raw).hexdigest()
 
 
 def validate_entry(entry, *, expected_sequence=None, prev_hash=None):
     if not isinstance(entry, dict):
         raise ValueError('ledger entry must be a JSON object')
-    unknown = set(entry) - ALLOWED
-    if unknown:
-        raise ValueError('ledger entry has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in ALLOWED for key in entry):
+        raise ValueError('ledger entry has unknown field(s)')
     missing = sorted(REQUIRED - set(entry))
     if missing:
         raise ValueError('ledger entry is missing field(s): ' + ', '.join(missing))
@@ -138,25 +136,27 @@ def verify_ledger_bytes(raw, keys, *, max_entries=MAX_ENTRIES):
     for bom in (b'\xef\xbb\xbf', b'\xff\xfe', b'\xfe\xff'):
         if raw.startswith(bom):
             raise ValueError('ledger UTF BOM is not allowed')
-    try:
-        text = raw.decode('utf-8')
-    except UnicodeDecodeError as exc:
-        raise ValueError('ledger is not valid UTF-8') from exc
-    if not text:
+    if not raw:
         raise ValueError('ledger is empty')
-    if not text.endswith('\n'):
+    if not raw.endswith(b'\n'):
         raise ValueError('ledger must end with a newline')
-    lines = text[:-1].split('\n')
-    if len(lines) > max_entries:
+    count = raw.count(b'\n')
+    if count > max_entries:
         raise ValueError('ledger exceeds entry limit')
     from cryptography.exceptions import InvalidSignature
     previous_hash = ZERO_HASH
     previous_recorded = None
     entries = []
-    for index, line in enumerate(lines, 1):
+    start = 0
+    for index in range(1, count + 1):
+        end = raw.find(b'\n', start, start + MAX_ENTRY + 1)
+        if end < 0:
+            raise ValueError(f'ledger entry exceeds size limit ({MAX_ENTRY} bytes)')
+        line = raw[start:end]
+        start = end + 1
         if not line or line.strip() != line:
             raise ValueError('ledger contains an empty or padded line')
-        entry = rm.decode_json_object(line.encode('utf-8'), MAX_ENTRY, 'ledger entry')
+        entry = rm.decode_json_object(line, MAX_ENTRY, 'ledger entry')
         recorded = validate_entry(entry, expected_sequence=index, prev_hash=previous_hash)
         if previous_recorded is not None and recorded < previous_recorded:
             raise ValueError('ledger recorded_utc went backwards')
@@ -174,9 +174,11 @@ def verify_ledger_bytes(raw, keys, *, max_entries=MAX_ENTRIES):
 
 
 def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, metadata=None,
-                       revocations=None, require_latest=False):
+                       revocations=None, require_latest=False, expected_head=None):
     if require_latest and metadata is None:
         raise ValueError('--require-latest requires --metadata')
+    if expected_head is not None and (not isinstance(expected_head, str) or not rm.SHA256_RE.fullmatch(expected_head)):
+        raise ValueError('--expected-head must be a lowercase SHA-256 digest')
     keys = load_trusted_keys(public_key_path, keyring_path)
     ledger_path = Path(ledger_path)
     rm.regular_file_info(ledger_path, 'ledger file')
@@ -185,6 +187,8 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
     if len(raw) > MAX_LEDGER:
         raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
     entries, head_hash = verify_ledger_bytes(raw, keys)
+    if expected_head is not None and head_hash != expected_head:
+        raise ValueError('ledger head does not match the trusted checkpoint')
     report = {
         'valid': True,
         'schema': 'nrea-transparency-ledger-report-v1',
@@ -199,8 +203,7 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
     }
     if metadata is not None:
         metadata_path = Path(metadata)
-        metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
-        data = rm.validate_metadata(rm.load_json_object(metadata_path, rm.MAX_METADATA, 'metadata JSON'))
+        data, metadata_hash = metadata_snapshot(metadata_path)
         matches = [entry for entry in entries
                    if entry['kind'] == 'release-metadata'
                    and entry['artifact_sha256'] == metadata_hash
@@ -214,10 +217,12 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
         if require_latest:
             if matches[-1] is not entries[-1]:
                 raise ValueError('metadata artifact is not the latest ledger entry')
+            matches = [entries[-1]]
             report['latest_match'] = True
         if revocations is not None:
             revocations_path = Path(revocations)
-            revocation_hash = sha256_file(revocations_path, rm.MAX_REVOCATION, 'revocation list')
+            raw_list = read_artifact(revocations_path, rm.MAX_REVOCATION, 'revocation list')
+            revocation_hash = hashlib.sha256(raw_list).hexdigest()
             if not any(entry.get('revocation_list_sha256') == revocation_hash for entry in matches):
                 raise ValueError('revocation list is not recorded with this metadata in the ledger')
             report['revocations_recorded'] = True
@@ -261,8 +266,24 @@ def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
     if previous_public_key_path is not None and previous_keyring_path is not None:
         raise ValueError('use either a previous public key or a previous keyring, not both')
     ledger_path = Path(ledger_path)
-    parent = ledger_path.parent if str(ledger_path.parent) else Path('.')
-    rm.real_directory(parent, 'ledger directory')
+    rm.real_directory(ledger_path.parent, 'ledger directory')
+    lock = ledger_path.with_name(f'.{ledger_path.name}.append-lock')
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError as exc:
+        raise ValueError('ledger writer lock exists; check active writers and verify the head before retrying') from exc
+    try:
+        return _append_locked(ledger_path, metadata_path, private_key, revocations=revocations,
+                              revocations_public_key=revocations_public_key, recorded_utc=recorded_utc,
+                              create=create, previous_public_key_path=previous_public_key_path,
+                              previous_keyring_path=previous_keyring_path)
+    finally:
+        lock.rmdir()
+
+
+def _append_locked(ledger_path, metadata_path, private_key, *, revocations, revocations_public_key,
+                   recorded_utc, create, previous_public_key_path, previous_keyring_path):
+    parent = ledger_path.parent
     key_id = rm.key_id_for(private_key.public_key())
     public_key = private_key.public_key()
     recorded = rm.format_utc(datetime.now(timezone.utc)) if recorded_utc is None else recorded_utc
@@ -301,13 +322,14 @@ def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
         raise ValueError('ledger exceeds entry limit')
 
     metadata_path = Path(metadata_path)
-    metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
-    data = rm.validate_metadata(rm.load_json_object(metadata_path, rm.MAX_METADATA, 'metadata JSON'))
+    data, metadata_hash = metadata_snapshot(metadata_path)
     revocation_hash = None
     if revocations is not None:
         revocations_path = Path(revocations)
-        revocation_hash = sha256_file(revocations_path, rm.MAX_REVOCATION, 'revocation list')
-        rm.load_revocation_list(revocations_path, revocations_public_key, recorded)
+        raw_list = read_artifact(revocations_path, rm.MAX_REVOCATION, 'revocation list')
+        document = rm.decode_json_object(raw_list, rm.MAX_REVOCATION, 'revocation list')
+        rm.validate_revocation_document(document, revocations_public_key, recorded)
+        revocation_hash = hashlib.sha256(raw_list).hexdigest()
     entry = build_entry(
         sequence=sequence, prev_hash=prev_hash, recorded_utc=recorded,
         kind='release-metadata', signer_key_id=key_id, subject_key_id=data['key_id'],
@@ -357,7 +379,8 @@ def build_parser():
     verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
     verify.add_argument('--metadata', type=Path)
     verify.add_argument('--revocations', type=Path)
-    verify.add_argument('--require-latest', action='store_true')
+    verify.add_argument('--require-latest', action='store_true', help='require all supplied artifacts at the head')
+    verify.add_argument('--expected-head', help='require an exact, independently trusted head hash')
     verify.add_argument('--json', action='store_true')
     return parser
 
@@ -381,6 +404,7 @@ def main(argv=None):
             report = verify_ledger_file(
                 args.ledger, args.public_key, keyring_path=args.keyring, metadata=args.metadata,
                 revocations=args.revocations, require_latest=args.require_latest,
+                expected_head=args.expected_head,
             )
             if args.json:
                 print(json.dumps(report, sort_keys=True))

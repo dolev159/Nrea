@@ -8,14 +8,15 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-import elftools
-from elftools.elf.elffile import ELFFile
-import ziglang
-
 
 FIXTURE = Path(__file__).resolve().parents[1] / 'fixtures/native-demo'
 SOURCE = FIXTURE / 'src/quote.c'
-COMPILER = Path(ziglang.__file__).resolve().with_name('zig')
+
+
+def compiler_path():
+    import ziglang
+
+    return Path(ziglang.__file__).resolve().with_name('zig')
 
 
 def digest(data):
@@ -24,10 +25,12 @@ def digest(data):
 
 def compile_in(directory, cache, *args):
     env = dict(os.environ, ZIG_GLOBAL_CACHE_DIR=str(cache / 'global'), ZIG_LOCAL_CACHE_DIR=str(cache / 'local'))
-    subprocess.run([COMPILER, 'cc', *args], cwd=directory, env=env, check=True, timeout=180)
+    subprocess.run([compiler_path(), 'cc', *args], cwd=directory, env=env, check=True, timeout=180)
 
 
 def inspect(binary, obj, sources, stages, sdk):
+    from elftools.elf.elffile import ELFFile
+
     data = binary.read_bytes()
     object_data = obj.read_bytes()
     with binary.open('rb') as stream:
@@ -113,7 +116,9 @@ def replay(work, sdk):
 if __name__ == '__main__':
     if (platform.system(), platform.machine()) != ('Linux', 'x86_64'):
         raise SystemExit('requires Linux x86-64')
-    compiler = json.loads(subprocess.check_output([COMPILER, 'env'], timeout=10))
+    import elftools
+
+    compiler = json.loads(subprocess.check_output([compiler_path(), 'env'], timeout=10))
     if compiler['version'] != '0.14.1':
         raise SystemExit('use the pinned Zig version for this regression')
     with TemporaryDirectory() as temp:

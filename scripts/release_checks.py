@@ -1,7 +1,9 @@
 """Offline checks for verify-release.sh. Never execute release contents."""
 import hashlib
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -75,10 +77,25 @@ def stable_version(tag):
 
 
 def binary_digest(path, size):
-    if not path.is_file() or path.is_symlink() or path.stat().st_size != size:
+    def regular(info):
+        return stat.S_ISREG(info.st_mode) and not (
+            getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+    def open_asset(name, flags):
+        return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+
+    before = path.lstat()
+    if not regular(before) or before.st_size != size:
         raise ValueError(f'invalid file or size mismatch: {path.name}')
+
+    def check_identity(info):
+        if (not regular(info) or not os.path.samestat(before, info) or info.st_size != size
+                or info.st_mtime_ns != before.st_mtime_ns):
+            raise ValueError(f'asset changed during verification: {path.name}')
+
     hasher = hashlib.sha256()
-    with path.open('rb') as stream:
+    with open(path, 'rb', opener=open_asset) as stream:
+        check_identity(os.fstat(stream.fileno()))
         remaining = size
         while remaining:
             chunk = stream.read(min(remaining, 1024 * 1024))
@@ -88,6 +105,8 @@ def binary_digest(path, size):
             remaining -= len(chunk)
         if stream.read(1):
             raise ValueError(f'file grew: {path.name}')
+        check_identity(os.fstat(stream.fileno()))
+        check_identity(path.lstat())
     return hasher.hexdigest()
 
 
@@ -109,6 +128,22 @@ def publisher_statement(directory, tag):
     return statement(tag, hashes)
 
 
+def read_policy_file(path, limit, label):
+    path = Path(path)
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode) or getattr(before, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise ValueError(f'expected a regular {label}')
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
+            raise ValueError(f'{label} changed before open')
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError(f'oversized {label}')
+    return raw
+
+
 def authenticate(tag, hashes, public_key, signature, minimum):
     if stable_version(tag) < stable_version(minimum):
         raise ValueError('release below trusted minimum version')
@@ -118,18 +153,11 @@ def authenticate(tag, hashes, public_key, signature, minimum):
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
     except ImportError as exc:
         raise ValueError('signed verification requires Python cryptography') from exc
-    with Path(public_key).open('rb') as stream:
-        pem = stream.read(4097)
-    if len(pem) > 4096:
-        raise ValueError('oversized public key')
+    pem = read_policy_file(public_key, 4096, 'public key')
     key = load_pem_public_key(pem)
     if not isinstance(key, Ed25519PublicKey):
         raise ValueError('expected an Ed25519 public key')
-    signature_path = Path(signature)
-    if not signature_path.is_file() or signature_path.is_symlink():
-        raise ValueError('expected a regular signature file')
-    with signature_path.open('rb') as stream:
-        raw = stream.read(65)
+    raw = read_policy_file(signature, 64, 'signature file')
     if len(raw) != 64:
         raise ValueError('invalid signature length')
     try:
@@ -148,14 +176,22 @@ def verify_assets(directory, assets, pin):
         digest = assets[name].get('digest')
         if digest is not None and digest.lower() != 'sha256:' + hashes[name]:
             raise ValueError(f'API digest mismatch: {name}')
-    for name in BINARIES:
-        line = (directory / (name + '.sha256')).read_bytes()
-        match = re.fullmatch(rb'([a-fA-F0-9]{64})  ' + re.escape(name.encode()) + rb'(?:\r?\n)?', line)
-        if not match or match[1].decode().lower() != hashes[name]:
-            raise ValueError(f'invalid or mismatched checksum: {name}')
+    verify_sidecars(directory, hashes)
     if pin and pin.lower() != hashes[LINUX]:
         raise ValueError('trusted Linux SHA-256 pin mismatch')
     return hashes
+
+
+def verify_sidecars(directory, hashes):
+    for name in BINARIES:
+        sidecar = name + '.sha256'
+        with (directory / sidecar).open('rb') as stream:
+            line = stream.read(257)
+        if len(line) > 256 or hashlib.sha256(line).hexdigest() != hashes[sidecar]:
+            raise ValueError(f'oversized or changed checksum: {name}')
+        match = re.fullmatch(rb'([a-fA-F0-9]{64})  ' + re.escape(name.encode()) + rb'(?:\r?\n)?', line)
+        if not match or match[1].decode().lower() != hashes[name]:
+            raise ValueError(f'invalid or mismatched checksum: {name}')
 
 
 def display(assets, hashes):
