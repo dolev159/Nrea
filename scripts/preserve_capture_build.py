@@ -12,6 +12,7 @@ import tomllib
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import receipt_options
 import release_checks as release
 import release_metadata as metadata
 
@@ -75,12 +76,7 @@ def preserve(args, work):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('host', choices=HOSTS)
-    parser.add_argument('--commit', required=True)
-    parser.add_argument('--wheels', type=Path, required=True)
-    parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--intel-lock', type=Path)
-    parser.add_argument('--approved-sha256')
+    receipt_options.add_capture(parser)
     args = parser.parse_args(argv)
     try:
         with tempfile.TemporaryDirectory() as directory:
