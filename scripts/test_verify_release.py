@@ -277,10 +277,34 @@ class ReleaseChecks(unittest.TestCase):
         self.assertIn('below the persisted freshness floor', out)
         self.assertEqual(self.calls.read_text(), '')
 
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed metadata requires cryptography')
+    def test_metadata_keyring_integration(self):
+        from cryptography.hazmat.primitives import serialization
+
+        policy = self.metadata_policy()
+        raw = policy['private'].public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        key_id = release_metadata.key_id_for(policy['private'].public_key())
+        ring = self.root / 'metadata-keyring.json'
+        ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': key_id, 'public_key': raw}],
+        }, sort_keys=True), encoding='utf-8')
+        args = ['--metadata', str(policy['metadata']), '--metadata-keyring', str(ring),
+                '--metadata-now', '2026-12-15T00:00:00Z', '--revocation-list', str(policy['clean']),
+                '--revocation-public-key', str(policy['public']), '--metadata-floor', str(policy['floor']),
+                '--update-metadata-floor']
+        out = self.verify(*args, '--skip-smoke', success=True)
+        self.assertIn('Signed release metadata verified for v0.9.0', out)
+        self.verify(*args, '--metadata-public-key', str(policy['public']), '--skip-smoke')
+        self.assertEqual(self.downloads.read_text(), '')
+
     def test_metadata_options_require_complete_policy_before_network(self):
-        for args in [('--metadata',), ('--metadata-public-key',), ('--metadata-floor',),
-                     ('--update-metadata-floor',), ('--revocation-public-key',),
-                     ('--metadata', 'x'), ('--revocation-list', 'x', '--revocation-public-key', 'y'),
+        for args in [('--metadata',), ('--metadata-public-key',), ('--metadata-keyring',),
+                     ('--metadata-floor',), ('--update-metadata-floor',), ('--revocation-public-key',),
+                     ('--metadata', 'x'), ('--metadata-keyring', 'x'),
+                     ('--revocation-list', 'x', '--revocation-public-key', 'y'),
+                     ('--metadata', 'x', '--metadata-public-key', 'y', '--metadata-keyring', 'z'),
                      ('--metadata-floor', 'x', '--update-metadata-floor')]:
             with self.subTest(args=args):
                 self.verify(*args)

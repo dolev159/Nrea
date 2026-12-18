@@ -2,15 +2,15 @@
   "benchmark": "nrea-builtin-detection-metrics",
   "claim": "MEASURED on tracked first-party repository files materialized into realistic release paths; not independent third-party real-world precision/recall or protection evidence.",
   "corpus": {
-    "bytes": 225242,
-    "expected_findings": 19,
-    "files": 21,
-    "hard_negative_files": 4,
+    "bytes": 599473,
+    "expected_findings": 33,
+    "files": 37,
+    "hard_negative_files": 5,
     "name": "detection-corpus-real-world-derived",
-    "negative_files": 5,
-    "positive_files": 16,
+    "negative_files": 9,
+    "positive_files": 28,
     "rules_with_support": 8,
-    "sha256": "19e4a12851df7e8bda2d8bc818e1b6a1b2a68e052d2e8cabc89a965830359676"
+    "sha256": "c0a144baa73d6e5608429be8771aee0973e9eed1e6d3885ffd84f3509ff94826"
   },
   "corpus_selection": "real-world-derived",
   "duplicate_builtin_findings": [],
@@ -43,7 +43,7 @@
     "fp": 0,
     "precision": 1.0,
     "recall": 1.0,
-    "tp": 19
+    "tp": 33
   },
   "passed": true,
   "rules": {
@@ -52,10 +52,10 @@
       "fn": 0,
       "fp": 0,
       "precision": 1.0,
-      "predicted": 3,
+      "predicted": 9,
       "recall": 1.0,
-      "support": 3,
-      "tp": 3
+      "support": 9,
+      "tp": 9
     },
     "NREA-ASSET-001": {
       "f1": 1.0,
@@ -72,10 +72,10 @@
       "fn": 0,
       "fp": 0,
       "precision": 1.0,
-      "predicted": 2,
+      "predicted": 3,
       "recall": 1.0,
-      "support": 2,
-      "tp": 2
+      "support": 3,
+      "tp": 3
     },
     "NREA-DBG-001": {
       "f1": 1.0,
@@ -102,10 +102,10 @@
       "fn": 0,
       "fp": 0,
       "precision": 1.0,
-      "predicted": 5,
+      "predicted": 8,
       "recall": 1.0,
-      "support": 5,
-      "tp": 5
+      "support": 8,
+      "tp": 8
     },
     "NREA-META-001": {
       "f1": 1.0,
@@ -172,17 +172,17 @@
       "fn": 0,
       "fp": 0,
       "precision": 1.0,
-      "predicted": 4,
+      "predicted": 8,
       "recall": 1.0,
-      "support": 4,
-      "tp": 4
+      "support": 8,
+      "tp": 8
     }
   },
   "scanner": {
     "binary": "nrea.exe",
     "complete": true,
     "exit_code": 1,
-    "files_scanned": 21,
+    "files_scanned": 37,
     "name": "nrea",
     "profile": "standard",
     "version": "0.9.0"

@@ -362,6 +362,61 @@ class DesktopCases:
         saved = json.loads(floor_path.read_text(encoding='utf-8'))
         self.assertEqual(saved['tag'], 'v0.9.0')
 
+    def test_incomplete_metadata_options_fail_closed(self):
+        before = set(self.output.iterdir())
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_now='2026-12-15T00:00:00Z')
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(revocation_list=self.root / 'revocations.json')
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_floor=self.root / 'floor.json')
+        assets = release_metadata.scan_assets(self.assets)
+        metadata_path = self.root / 'metadata-for-options.json'
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        with self.assertRaisesRegex(ValueError, 'revocation public key requires a revocation list'):
+            self.install(metadata=metadata_path, revocation_public_key=self.public)
+        self.assertEqual(set(self.output.iterdir()), before)
+        self.assertFalse((self.root / 'floor.json').exists())
+
+    def test_metadata_keyring_rotation_gate(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        assets = release_metadata.scan_assets(self.assets)
+        rotated_key = Ed25519PrivateKey.generate()
+        rotated_raw = rotated_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        rotated_id = release_metadata.key_id_for(rotated_key.public_key())
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', rotated_key)
+        metadata_path = self.root / 'rotated-metadata.json'
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        ring_path = self.root / 'metadata-keyring.json'
+        ring_path.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': rotated_id, 'public_key': rotated_raw}],
+        }, sort_keys=True), encoding='utf-8')
+        other_key = Ed25519PrivateKey.generate()
+        other_raw = other_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        other_ring = self.root / 'other-keyring.json'
+        other_ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': release_metadata.key_id_for(other_key.public_key()), 'public_key': other_raw}],
+        }, sort_keys=True), encoding='utf-8')
+        empty_ring = self.root / 'empty-keyring.json'
+        empty_ring.write_text(json.dumps({'schema': release_metadata.KEYRING_SCHEMA, 'keys': []}), encoding='utf-8')
+
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_keyring=ring_path)
+        with self.assertRaisesRegex(ValueError, 'non-empty array'):
+            self.install(metadata=metadata_path, metadata_keyring=empty_ring)
+        with self.assertRaisesRegex(ValueError, 'not trusted by the keyring'):
+            self.install(metadata=metadata_path, metadata_keyring=other_ring)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(metadata=metadata_path, metadata_keyring=ring_path)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
             self.install()
