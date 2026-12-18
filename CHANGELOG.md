@@ -3,7 +3,17 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
-## [Unreleased] - post-v0.9.0 integration
+## [1.0.0] - 2026-12-18
+
+First stable release. Consolidates every open development branch (signed release provenance,
+revocation and keyring rotation, transparency-ledger gates, signed desktop installation for
+Windows x64 and Intel macOS, native checkout receipts, SDK verifier hardening, Unreal/Godot/Unity
+coverage and the offline evaluation path) into one tree that passes the full CI gate set.
+
+### Fixed
+- Windows: accept canonical verbatim (`\\?\C:\...`) paths in the link-component check, and stop the
+  Python manifest verifier, signed installer and native checkout from reporting an unchanged file as
+  "changed" because a path `lstat` and a handle `fstat` disagree on ctime or mode bits.
 
 ### Added
 - Add offline signed release provenance primitive `nrea-release-provenance-v1` (`scripts/release_provenance.py`, `scripts/test_release_provenance.py`, 5 tests, `schemas/release-provenance.schema.json`, `docs/release-provenance.md`): binds repo/tag/commit/run_id/metadata SHA-256/signer key_id with Ed25519, verifies metadata+assets+signature with `--public-key` or `--keyring`, fails closed on tamper/wrong key/trust anchors/requirements; owner-key-gated release workflow now optionally generates, verifies and uploads provenance alongside metadata (no owner key exists; published releases remain unsigned; not OIDC/SLSA or a transparency log; 20 workflow tests).

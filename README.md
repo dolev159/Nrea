@@ -20,7 +20,7 @@ Find accidentally exposed code and sensitive artifacts. Prepare cleaner releases
 [![License: MIT](https://img.shields.io/badge/license-MIT-f97316.svg)](LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built_with-Rust-475569?logo=rust)](Cargo.toml)
 
-**[Download](https://github.com/dolev159/Nrea/releases/latest)** · **[Quick start](#quick-start)** · **[Latest evidence](#latest-verified-evidence)** · **[How NREA compares](#how-nrea-compares)** · **[Testing](#testing-and-reproduction)**
+**[Download v1.0.0](https://github.com/dolev159/Nrea/releases/latest)** · **[60-second tour](#nrea-in-60-seconds)** · **[Quick start](#quick-start)** · **[Latest evidence](#latest-verified-evidence)** · **[How NREA compares](#how-nrea-compares)** · **[Testing](#testing-and-reproduction)**
 
 </div>
 
@@ -36,6 +36,43 @@ Find accidentally exposed code and sensitive artifacts. Prepare cleaner releases
 
 > [!IMPORTANT]
 > **No universal 99% claim.** NREA reduces avoidable release exposure, stages reversible cleanup, verifies integrity and provenance, and measures what a specific AI analyst can recover from first-party synthetic fixtures. Client-side code remains observable and potentially analyzable. Our own measurements show that minification/obfuscation did not stop functional reconstruction of small synthetic logic by a strong reasoning model, and decompiler-assisted .NET reconstruction succeeded after Obfuscar. Keep secrets, licensing authority, game economy and sensitive business decisions server-side. See [capabilities and limitations](docs/support-matrix.md) and [competitive analysis](docs/competitive-analysis.md).
+
+## NREA in 60 seconds
+
+**The problem.** Shipped builds can now be read by AI tools as easily as by people. Source maps,
+debug symbols, internal configs, leftover secrets and unstripped metadata turn a release into a
+blueprint, and most teams only find out after it ships. Obfuscation alone does not answer the real
+questions: *what did we actually ship, is it the build we signed, and what can a model recover from it?*
+
+**The answer.** NREA is one local-first CLI that audits the artifact you actually ship, stages a
+cleaner copy without touching the original, signs and verifies it, and measures what an AI analyst
+can still recover, with every number labelled **MEASURED** or **NOT MEASURED**.
+
+| Step | Command | What you get |
+|---|---|---|
+| 1. Find | `nrea scan ./release --html exposure.html --sarif exposure.sarif` | Exposed sources, maps, symbols, configs and secret patterns across 15+ release formats, as JSON, SARIF and a standalone HTML report |
+| 2. Clean | `nrea protect ./release --output ./protected` | A separate staged copy, an explicit action log and a deterministic SHA-256 manifest; the original is never edited |
+| 3. Prove | `nrea verify ./protected` | Tamper detection, optional Ed25519 signatures, trusted keys and provenance |
+| 4. Measure | `nrea ai scan ./protected` | NREA AI Shield: what a model can still recover from what you ship |
+
+**See it work in one command, no build needed** (Node 24+): `node integrations/javascript/signed-demo.mjs`
+prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered with and restored.
+
+**Why it is different**
+
+- **Audits the release, not the repo.** Scanners read source trees; NREA reads the `.pak`, `.pck`, AssetBundle, APK, IPA, ASAR, wheel, JAR or binary you actually hand to users.
+- **Never edits your build.** Every action is staged, logged and reversible, and `--dry-run` shows the plan first.
+- **Proves integrity end to end.** Signed manifests, signed release metadata, key rotation, revocation lists and a local append-only release ledger, all verifiable offline.
+- **Honest by construction.** No "99% protection" claim. Our own benchmarks show where obfuscation fails, and we publish them.
+- **Agent-ready.** A read-only MCP server lets coding agents scan and verify releases safely.
+
+## Built for the Fireworks Ultra-fast Buildathon
+
+NREA was built during the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fireworks.ai/) (December 14-20, 2026).
+
+- **Fireworks Nexus:** development ran through OpenCode on `nexus-fireworks/auto`. The [session record](docs/evidence/SESSIONS.md), generated from OpenCode's own session store, lists 186 sessions that ran only on Fireworks Nexus. Commits are traced in [COMMITS.md](docs/evidence/COMMITS.md) and the [Nexus log](docs/NEXUS-LOG.md).
+- **Other AI assistance is disclosed**, not mixed in: see the [AI assistance disclosure](docs/AI-DISCLOSURE.md).
+- **Evidence over claims:** the [evidence index](EVIDENCE-INDEX.md), [release gates](RELEASE-GATES.md) and committed raw benchmark data under `benchmarks/raw/` back every figure below.
 
 ## What NREA does and does not do
 
@@ -63,7 +100,7 @@ Find accidentally exposed code and sensitive artifacts. Prepare cleaner releases
 then restores it. Expect **PASS → REJECT → PASS**. The signature stays trusted throughout because the
 manifest never changes. [How the demo works](integrations/javascript/README.md#offline-signed-demo).
 
-**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.9.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
+**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v1.0.0**, the first stable release; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
 
 Maintainers: run the [desktop preflight](docs/desktop-preflight.md) before a signed-install test on a Windows x64 or Intel Mac host (development checkout only).
 
