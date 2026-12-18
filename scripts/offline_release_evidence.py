@@ -1,4 +1,4 @@
-"""Run the offline release CI suites and emit a compact JSON record on stdout."""
+"""Run offline release suites and supplemental checkout controls and emit a compact JSON record on stdout."""
 import contextlib
 import json
 import platform
@@ -9,6 +9,8 @@ SUITES = {
     'test_release_metadata': 'metadata',
     'test_release_workflow': 'workflow fixtures',
     'test_release_ledger': 'local ledger',
+    'test_release_provenance': 'signed release provenance',
+    'test_native_checkout': 'checkout harness controls, not native receipts',
     'test_install_signed': 'Linux installer fixtures',
     'test_signed_desktop': 'modeled desktop fixtures',
     'test_verify_release': 'Bash download double',
@@ -38,6 +40,10 @@ def main():
         'system': platform.system(), 'machine': platform.machine(),
         'python': platform.python_version(), 'complete': complete,
         'suites': rows, 'ran': sum(row['ran'] for row in rows),
+        'incomplete_suites': [row['module'] for row in rows if not row['complete']],
+        'skipped': sum(row['skipped'] for row in rows),
+        'failures': sum(row['failures'] for row in rows),
+        'errors': sum(row['errors'] for row in rows),
     }, sort_keys=True))
     return 0 if complete else 1
 

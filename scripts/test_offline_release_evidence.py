@@ -15,6 +15,30 @@ class EvidenceTests(unittest.TestCase):
                 status = runner.main()
         return status, json.loads(output.getvalue())
 
+    def test_release_and_checkout_coverage(self):
+        required = {'test_release_metadata', 'test_release_workflow', 'test_release_ledger',
+                    'test_release_provenance', 'test_native_checkout', 'test_install_signed',
+                    'test_signed_desktop', 'test_verify_release'}
+        self.assertTrue(required.issubset(runner.SUITES))
+        self.assertIn('not native receipts', runner.SUITES['test_native_checkout'])
+
+    def test_summary_identifies_every_incomplete_suite_in_order(self):
+        modules = [__name__ + '.' + name for name in ('empty', 'passing', 'skipped', 'failing', 'errored')]
+        status, report = self.replay(modules)
+        self.assertEqual(status, 1)
+        self.assertEqual(report['incomplete_suites'], [modules[0], *modules[2:]])
+        self.assertEqual(report['ran'], 4)
+        for field in ('skipped', 'failures', 'errors'):
+            self.assertEqual(report[field], 1)
+
+    def test_summary_keeps_expected_failures_and_unexpected_successes_incomplete(self):
+        modules = [__name__ + '.expectations']
+        status, report = self.replay(modules)
+        self.assertEqual(status, 1)
+        self.assertEqual(report['incomplete_suites'], modules)
+        self.assertEqual(report['suites'][0]['expected_failures'], 1)
+        self.assertEqual(report['suites'][0]['unexpected_successes'], 1)
+
     def test_success_keeps_stdout_machine_readable(self):
         status, report = self.replay([__name__ + '.passing'])
         self.assertEqual(status, 0)
@@ -55,6 +79,25 @@ def skipped():
     def skip():
         raise unittest.SkipTest('fixture')
     return unittest.FunctionTestCase(skip)
+
+
+def errored():
+    def error():
+        raise RuntimeError('fixture')
+    return unittest.FunctionTestCase(error)
+
+
+def expectations():
+    class Cases(unittest.TestCase):
+        @unittest.expectedFailure
+        def test_expected(self):
+            self.fail('fixture')
+
+        @unittest.expectedFailure
+        def test_unexpected(self):
+            self.assertTrue(True)
+
+    return unittest.defaultTestLoader.loadTestsFromTestCase(Cases)
 
 
 def empty():

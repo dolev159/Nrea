@@ -223,6 +223,23 @@ or invalid options exit with status `2`; test failures propagate. Use `--help` f
 Omit `--portable` for the existing full interop suite with a JDK and release CLI.
 `python3 scripts/test_sdk_interop.py` tests the harness using isolated tool stubs.
 
+## Offline release summary
+
+Development checkout on Linux x86-64: use a Python 3.12 virtual environment with the
+[hash-pinned dependencies](../scripts/signed-linux-requirements.txt) and `jsonschema`.
+Run `python scripts/test_offline_release_evidence.py` to check the reporting logic, then
+`python scripts/offline_release_evidence.py > release.json`. Keep stderr for diagnostics.
+The latter includes the signed release CI suites plus release provenance and the native
+checkout **harness tests**. It does not fetch releases, run Windows or Intel Mac binaries
+or produce native receipts.
+
+Require zero exit and `complete: true`. Otherwise inspect `incomplete_suites` in execution
+order and each corresponding `suites` row. A platform skip is a missing observation, not a
+pass; a missing module, empty suite, unexpected success or expected failure also prevents
+completion. Top-level `skipped`, `failures` and `errors` sum their respective row counters;
+they are not mutually exclusive test outcomes. Do not subtract them from `ran` to infer a
+pass count. Resolve missing prerequisites or run on the required native host separately.
+
 ## Running individual suites
 
 ```sh

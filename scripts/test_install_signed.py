@@ -185,6 +185,56 @@ class SignedInstall(SignedFixture):
             path.write_bytes(original)
         self.assertEqual(list(self.output.iterdir()), [])
 
+    def test_detached_policy_refuses_links_even_to_correct_files(self):
+        for path in (self.public, self.signature):
+            original = path.with_suffix('.original')
+            path.rename(original)
+            path.symlink_to(original)
+            with self.subTest(path=path.name), self.assertRaisesRegex(ValueError, 'regular'):
+                self.install()
+            path.unlink()
+            original.rename(path)
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_detached_policy_rejects_pipes_before_opening(self):
+        for path in (self.public, self.signature):
+            original = path.read_bytes()
+            path.unlink()
+            os.mkfifo(path)
+            with self.subTest(path=path.name), mock.patch.object(os, 'open', side_effect=AssertionError('opened FIFO')), \
+                    mock.patch.object(Path, 'open', side_effect=AssertionError('opened FIFO')), \
+                    self.assertRaisesRegex(ValueError, 'regular'):
+                release.read_policy_file(path, 4096, 'policy file')
+            path.unlink()
+            path.write_bytes(original)
+
+    def test_detached_policy_rejects_replacement_before_open(self):
+        original_open = os.open
+        other = self.root / 'replacement'
+        other.write_bytes(self.public.read_bytes())
+
+        def replace(path, flags, *args, **kwargs):
+            if Path(path) == self.public:
+                other.replace(self.public)
+            return original_open(path, flags, *args, **kwargs)
+
+        with mock.patch.object(os, 'open', side_effect=replace), self.assertRaisesRegex(ValueError, 'changed'):
+            release.read_policy_file(self.public, 4096, 'publisher key')
+
+    def test_detached_policy_rejects_reparse_points(self):
+        info = self.public.lstat()
+        reparse = mock.Mock(st_mode=info.st_mode, st_file_attributes=release.stat.FILE_ATTRIBUTE_REPARSE_POINT)
+        with mock.patch.object(Path, 'lstat', return_value=reparse), self.assertRaisesRegex(ValueError, 'regular'):
+            release.read_policy_file(self.public, 4096, 'publisher key')
+
+    def test_detached_policy_size_limit(self):
+        self.public.write_bytes(b'x' * 4096)
+        self.assertEqual(len(release.read_policy_file(self.public, 4096, 'publisher key')), 4096)
+        self.public.write_bytes(b'x' * 4097)
+        with self.assertRaisesRegex(ValueError, 'oversized'):
+            self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
     def test_staged_bytes_are_the_installed_bytes(self):
         original = self.source.read_bytes()
         authenticate = release.authenticate

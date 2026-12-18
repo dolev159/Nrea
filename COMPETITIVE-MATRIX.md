@@ -35,4 +35,4 @@ Use [separate release controls](EVIDENCE-INDEX.md#release-review-replay) for wro
 with correct checksums, an unexpected publisher, and a changed file with a valid signed manifest.
 Report which input was rejected and at which stage. No competing implementation was measured here.
 
-For desktop comparisons, record [which bytes ran](docs/proposals/native-checkout.md). A successful source-build test does not qualify a downloadable binary, and local checksums do not establish publisher identity.
+For desktop comparisons, record [which bytes ran](docs/proposals/native-checkout.md). Score [release identity and native evidence](EVIDENCE-INDEX.md#signed-desktop-handoff) separately: use the same final build, require rejection of an untrusted publisher and report unavailable hosts as NOT MEASURED. A successful source-build test does not qualify a downloadable binary, and local checksums do not establish publisher identity.
