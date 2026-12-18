@@ -1,5 +1,9 @@
 # Engineering resource checkpoint
 
+[Post-release review](EVIDENCE-INDEX.md#post-release-receipt-review) reused local fixtures;
+no native runner was provisioned for that replay. Track real host time separately when
+collecting receipts. Test counts are not a measure of spend or remaining credit.
+
 [Collection inputs](EVIDENCE-INDEX.md#collection-inputs) used local tests, not a paid
 model benchmark. AgentRun billing, remaining allocation and native runner cost are
 **NOT MEASURED**. Retain the verification reserve; do not infer a balance from CI.

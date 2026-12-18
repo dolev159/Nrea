@@ -1,5 +1,20 @@
 # Release evidence: what actually changed?
 
+## Post-release receipt review
+
+**MEASURED** on Linux at `1a0356c` (development): 81 tests passed with
+
+```sh
+PYTHONPATH=scripts python3 -B -m unittest test_receipt_attempt test_receipt_jobs \
+  test_receipt_intake test_stage_receipt_pair test_desktop_preflight test_release_workflow
+```
+
+Compare `git diff v1.0.0 1a0356c -- scripts/receipt_attempt.py scripts/receipt_jobs.py`.
+The [attempt selector](scripts/receipt_attempt.py) checks repository IDs as well as names;
+[job review](scripts/receipt_jobs.py) checks pinned action steps and their order.
+These fixture results do not cover the open proposals, a production signature or
+installation on either native host. The tag points to `0854758`, not the tested tree.
+
 ## Provenance integration
 
 Development only. **MEASURED** on Linux: `PYTHONPATH=scripts python -m unittest test_release_provenance test_release_workflow test_provenance_gate` passed 64 tests, including an authenticated metadata snapshot checked against a pinned release run and an independent signed revocation list. A changed run or a revoked signer was rejected. The [local policy](docs/release-provenance.md#signed-revocation-checks) does not establish list freshness. **NOT MEASURED**: production key handling, PowerShell execution or a signed release.

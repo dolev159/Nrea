@@ -1,5 +1,12 @@
 # Engineering checkpoint · 2026-12-18
 
+## Post-release baseline
+
+[Receipt and signing replay](EVIDENCE-INDEX.md#post-release-receipt-review) is a development
+check, not a retest of the distributed binaries. The collection workflow is still a
+[proposal](docs/proposals/), not an installed workflow. Preserve the selected revision,
+run and attempt alongside both archives before making any desktop claim.
+
 ## Native collection review · development only
 
 The [prior combined revision](https://github.com/dolev159/Nrea/actions/runs/50275538338/job/155068375172)
