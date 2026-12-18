@@ -7,6 +7,10 @@ not independent statistical samples or protection percentages.
 
 ## Development replays
 
+The [expanded offline summary](docs/testing.md#offline-release-summary) adds provenance and checkout harness tests. **MEASURED** on Linux: `python scripts/test_offline_release_evidence.py` passed 7 reporting controls. Do not compare the earlier suite count below as if coverage were unchanged.
+
+**Historical measurement** Linux x86-64, Python 3.12.16 virtual environment on the offline evidence branch: `python scripts/offline_release_evidence.py` ran 110 tests without skips or failures; `python scripts/test_offline_release_evidence.py` passed 4 runner tests. No live release fetched; native desktop execution **NOT MEASURED**.
+
 Use the linked PR head for each command. These are separate development results, **not** release gates passed on one build.
 
 | Review | Reproduce from that checkout | What the result shows |

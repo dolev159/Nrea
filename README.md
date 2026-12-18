@@ -349,6 +349,8 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 ## Testing and reproduction
 
+**Development checkout:** On Linux x86-64 with Bash and an activated Python 3.12 virtual environment containing `cryptography` and `jsonschema`, run `python scripts/offline_release_evidence.py > release.json`. The [runner](scripts/offline_release_evidence.py) sends diagnostics to stderr and returns nonzero for empty, skipped or failing suites. See [incomplete suites](docs/testing.md#offline-release-summary) for provenance, checkout controls and platform skips. Desktop fixtures are modeled, not native installation evidence.
+
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
 ```powershell
