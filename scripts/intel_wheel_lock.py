@@ -14,6 +14,7 @@ import zipfile
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import receipt_options
 import release_metadata as metadata
 
 
@@ -101,8 +102,8 @@ def candidate(wheel, approved):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('wheel', type=Path)
-    parser.add_argument('--approved-sha256', required=True)
-    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--approved-sha256', action=receipt_options.Once, required=True)
+    parser.add_argument('--out', action=receipt_options.Once, type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         lock = candidate(args.wheel, args.approved_sha256)

@@ -12,6 +12,7 @@ import check_intel_pins
 import compare_intel_builds
 import intel_wheel_lock as locks
 import release_metadata as metadata
+import receipt_options
 from stage_windows_wheels import snapshot
 
 
@@ -44,10 +45,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('first', type=Path)
     parser.add_argument('second', type=Path)
-    parser.add_argument('--approved-wheel-sha256', required=True)
-    parser.add_argument('--lock', required=True, type=Path)
-    parser.add_argument('--approved-lock-sha256', required=True)
-    parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--approved-wheel-sha256', action=receipt_options.Once, required=True)
+    parser.add_argument('--lock', action=receipt_options.Once, required=True, type=Path)
+    parser.add_argument('--approved-lock-sha256', action=receipt_options.Once, required=True)
+    parser.add_argument('--out', action=receipt_options.Once, required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         names = stage(args.first, args.second, args.approved_wheel_sha256, args.lock,

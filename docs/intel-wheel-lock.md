@@ -1,5 +1,11 @@
 # Intel Mac: prepare a candidate dependency lock
 
+Supply each approval and output option once, including in wrapper scripts. Source staging,
+payload review, lock creation and checking, detached review and desktop wheel staging reject
+repeated options even when the values match. If a wrapper already supplied a digest or a
+reviewer key, correct the original invocation instead of appending an override.
+
+
 Development checkout only. **Do not dispatch receipt collection yet.** The desktop lock is
 for Windows x64 and Apple Silicon. The [pinned cryptography release](https://pypi.org/pypi/cryptography/51.0.1/json)
 has no Intel Mac wheel. Do not downgrade to the [older universal build](https://pypi.org/pypi/cryptography/48.0.1/json)
