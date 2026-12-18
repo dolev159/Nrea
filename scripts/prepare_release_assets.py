@@ -69,7 +69,8 @@ def same_output(out, original):
 def same_asset(path, original):
     current = rm.regular_file_info(path, 'copied asset')
     return (os.path.samestat(original, current) and current.st_nlink == 1
-            and current.st_size == original.st_size and current.st_mtime_ns == original.st_mtime_ns)
+            and current.st_size == original.st_size and current.st_mtime_ns == original.st_mtime_ns
+            and (os.name != 'posix' or current.st_ctime_ns == original.st_ctime_ns))
 
 
 def rollback(out, original, created):

@@ -254,6 +254,35 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         self.assertEqual(list(out.iterdir()), [sidecar])
         self.assertEqual(sidecar.read_bytes(), b'changed')
 
+    @unittest.skipUnless(os.name == 'posix', 'POSIX inode change time')
+    def test_same_size_edit_with_restored_mtime_is_not_removed(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        sidecar = out / (prep.BINARIES[0] + '.sha256')
+        changed = b'x' * len(sha_line(prep.BINARIES[0], BINARY_BYTES[prep.BINARIES[0]]))
+
+        inspect = rm.regular_file_info
+
+        def changed_ctime(path, label):
+            current = inspect(path, label)
+            if path == sidecar and label == 'copied asset':
+                return mock.Mock(wraps=current, st_dev=current.st_dev, st_ino=current.st_ino,
+                                 st_nlink=current.st_nlink, st_mtime_ns=current.st_mtime_ns,
+                                 st_size=current.st_size, st_ctime_ns=current.st_ctime_ns + 1)
+            return current
+
+        def edit_after_review(path):
+            before = sidecar.stat()
+            sidecar.write_bytes(changed)
+            os.utime(sidecar, ns=(before.st_atime_ns, before.st_mtime_ns))
+            raise OSError('review stopped')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {prep.BINARIES[-1]: edit_after_review}):
+            with mock.patch.object(rm, 'regular_file_info', changed_ctime), self.assertRaisesRegex(OSError, 'review stopped'):
+                prep.collect(dist, out)
+        self.assertTrue(sidecar.exists())
+        self.assertEqual(sidecar.read_bytes(), changed)
+
     def test_late_extra_file_blocks_handoff_without_deleting_it(self):
         dist = write_dist(self.root)
         out = self.root / 'out'
