@@ -6,6 +6,7 @@ SemVer once 1.0 ships.
 ## [Unreleased] - post-v0.9.0 integration
 
 ### Added
+- Add local metadata trusted-key ring `nrea-release-keyring-v1` (`schemas/release-keyring.schema.json`, strict JSON with 1-32 sorted unique Ed25519 public keys by `key_id`) for manual metadata signing-key rotation overlap: `release_metadata.py verify --keyring`, `install_signed.py --metadata-keyring` and `verify-release.sh --metadata-keyring` accept any trusted key while revocation lists still block revoked key IDs and incomplete/both/neither trust-anchor options fail closed; local-only, no network key distribution or automatic rotation (29 metadata tests, 39 desktop tests, 17 verify-release tests in CI).
 - Record bounded header diagnostics (`bytes_read`, `prefix_sha256`, up to 64 `u32_le` words) for
   unsupported Unity IL2CPP metadata versions, keeping fail-closed `NREA-IL2CPP-004` behavior and
   adding version-108 fixture/tests.
