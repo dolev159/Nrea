@@ -32,6 +32,7 @@ METADATA_LEDGER=""
 METADATA_LEDGER_PUBLIC_KEY=""
 METADATA_LEDGER_KEYRING=""
 METADATA_LEDGER_REQUIRE_LATEST=0
+METADATA_LEDGER_EXPECTED_HEAD=""
 UPDATE_METADATA_FLOOR=0
 METADATA_NOW=""
 REPO="dolev159/Nrea"
@@ -39,6 +40,7 @@ REPO="dolev159/Nrea"
 usage() {
     cat <<'EOF'
 Usage: verify-release.sh [options]
+  Specify each option at most once, including aliases.
   --version <tag>     Release tag to verify (default: v1.0.0; use "latest" for latest)
   --work-dir <dir>    Empty/nonexistent directory for downloads (default: unique temp dir)
   --keep-downloads    Keep the work directory after verification
@@ -59,18 +61,33 @@ Usage: verify-release.sh [options]
   --metadata-ledger FILE  Require metadata to be recorded in a local signed transparency ledger
   --metadata-ledger-public-key PEM  Trusted Ed25519 public key for the metadata ledger
   --metadata-ledger-keyring FILE  Trusted nrea-release-keyring-v1 JSON for ledger signer rotation
+  --metadata-ledger-expected-head SHA256  Require an independently approved exact ledger head
   --metadata-ledger-require-latest  Require the metadata to be the latest ledger entry
   --repo <owner/repo> GitHub repository (default: dolev159/Nrea)
   -h, --help          Show this help
 EOF
 }
 
+seen_options=" "
 while [ $# -gt 0 ]; do
     case "$1" in
-        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--minimum-tag|--metadata|--metadata-public-key|--metadata-keyring|--metadata-now|--revocation-list|--revocation-public-key|--revocation-keyring|--metadata-floor|--metadata-ledger|--metadata-ledger-public-key|--metadata-ledger-keyring)
+        -Version) option=--version ;;
+        -WorkDir) option=--work-dir ;;
+        -Repo) option=--repo ;;
+        -SkipSmoke) option=--skip-smoke ;;
+        -KeepDownloads) option=--keep-downloads ;;
+        *) option="$1" ;;
+    esac
+    if [[ "$seen_options" == *" $option "* ]]; then
+        echo "Duplicate option: $option" >&2
+        exit 1
+    fi
+    seen_options+="$option "
+    case "$option" in
+        --version|--work-dir|--repo|--linux-sha256|--publisher-key|--signature|--minimum-tag|--metadata|--metadata-public-key|--metadata-keyring|--metadata-now|--revocation-list|--revocation-public-key|--revocation-keyring|--metadata-floor|--metadata-ledger|--metadata-ledger-public-key|--metadata-ledger-keyring)
             [[ -n "${2:-}" && "$2" != -* ]] || { echo "Missing value for $1" >&2; exit 1; } ;;
     esac
-    case "$1" in
+    case "$option" in
         --publisher-key) PUBLIC_KEY="$2"; shift 2 ;;
         --signature) SIGNATURE="$2"; shift 2 ;;
         --minimum-tag) MINIMUM="$2"; shift 2 ;;
@@ -86,15 +103,21 @@ while [ $# -gt 0 ]; do
         --metadata-ledger) METADATA_LEDGER="$2"; shift 2 ;;
         --metadata-ledger-public-key) METADATA_LEDGER_PUBLIC_KEY="$2"; shift 2 ;;
         --metadata-ledger-keyring) METADATA_LEDGER_KEYRING="$2"; shift 2 ;;
+        --metadata-ledger-expected-head)
+            if [[ -n "$METADATA_LEDGER_EXPECTED_HEAD" || ! "${2:-}" =~ ^[0-9a-f]{64}$ ]]; then
+                echo 'Supply --metadata-ledger-expected-head once with a lowercase SHA-256 digest' >&2
+                exit 1
+            fi
+            METADATA_LEDGER_EXPECTED_HEAD="$2"; shift 2 ;;
         --metadata-ledger-require-latest) METADATA_LEDGER_REQUIRE_LATEST=1; shift ;;
         --linux-sha256)
             [[ "$2" =~ ^[0-9A-Fa-f]{64}$ ]] || { echo 'Invalid SHA-256 pin' >&2; exit 1; }
             LINUX_PIN="$2"; shift 2 ;;
-        --version|-Version) VERSION="${2:-}"; shift 2 ;;
-        --work-dir|-WorkDir) WORK_DIR="${2:-}"; shift 2 ;;
-        --keep-downloads|-KeepDownloads) KEEP_DOWNLOADS=1; shift ;;
-        --skip-smoke|-SkipSmoke) SKIP_SMOKE=1; shift ;;
-        --repo|-Repo) REPO="${2:-}"; shift 2 ;;
+        --version) VERSION="${2:-}"; shift 2 ;;
+        --work-dir) WORK_DIR="${2:-}"; shift 2 ;;
+        --keep-downloads) KEEP_DOWNLOADS=1; shift ;;
+        --skip-smoke) SKIP_SMOKE=1; shift ;;
+        --repo) REPO="${2:-}"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
         *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     esac
@@ -116,6 +139,10 @@ if [[ -n "$PUBLIC_KEY$SIGNATURE$MINIMUM" ]]; then
     fi
 elif [[ -z "$METADATA_FILE" ]]; then
     echo 'WARNING: No publisher signature or rollback policy requested' >&2
+fi
+if [[ -n "$METADATA_LEDGER_EXPECTED_HEAD" && -z "$METADATA_LEDGER" ]]; then
+    echo 'Use --metadata-ledger-expected-head with --metadata-ledger' >&2
+    exit 1
 fi
 if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING" || -n "$METADATA_NOW" || -n "$REVOCATION_LIST" || -n "$REVOCATION_PUBLIC_KEY" || -n "$REVOCATION_KEYRING" || -n "$METADATA_FLOOR" || "$UPDATE_METADATA_FLOOR" -eq 1 || -n "$METADATA_LEDGER" || -n "$METADATA_LEDGER_PUBLIC_KEY" || -n "$METADATA_LEDGER_KEYRING" || "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]]; then
     if [[ "$REPO" != dolev159/Nrea || -z "$METADATA_FILE" ]]; then
@@ -233,6 +260,7 @@ if [ -n "$METADATA_LEDGER" ]; then
     if [ -n "$METADATA_LEDGER_PUBLIC_KEY" ]; then LEDGER_ARGS+=(--public-key "$METADATA_LEDGER_PUBLIC_KEY"); fi
     if [ -n "$METADATA_LEDGER_KEYRING" ]; then LEDGER_ARGS+=(--keyring "$METADATA_LEDGER_KEYRING"); fi
     if [ "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]; then LEDGER_ARGS+=(--require-latest); fi
+    if [ -n "$METADATA_LEDGER_EXPECTED_HEAD" ]; then LEDGER_ARGS+=(--expected-head "$METADATA_LEDGER_EXPECTED_HEAD"); fi
     if ! python3 "$SCRIPT_DIR/verify_recorded_metadata.py" "${LEDGER_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-ledger-verify.json"; then
         cat "$WORK_DIR_ACTIVE/release-ledger-verify.json" >&2 || true
         fail "Release transparency ledger verification failed"

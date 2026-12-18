@@ -123,9 +123,8 @@ def decode_json_object(raw, max_bytes, label='JSON'):
 
 def read_json_bytes(path, max_bytes, label):
     path = Path(path)
-    regular_file_info(path, label)
-    with path.open('rb') as stream:
-        raw = stream.read(max_bytes + 1)
+    before = regular_file_info(path, label)
+    raw = read_checked_input(path, before, max_bytes, label)
     if len(raw) > max_bytes:
         raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
     return raw

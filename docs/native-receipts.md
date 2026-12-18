@@ -34,6 +34,21 @@ native execution independently. Use the normal release verifier for revocation a
 policy. Synthetic controls in `python scripts/test_release_workflow.py` are not evidence
 of an actual Windows or Intel macOS run.
 
+## Signed revocations during matching
+
+Development checkout: add these options to the full review or either desktop pair command:
+
+```sh
+--revocation-list "$WORK/revocations.json" --revocation-public-key "$TRUST/revocations.pem"
+```
+
+Alternatively replace the revocation public key with `--revocation-keyring "$TRUST/revocations.json"`.
+Use an independently trusted authority and a current signed list. Require success, `matched: true`
+and `signed_revocations_checked: true`. The check applies to the **metadata signer and release tag**
+within the same verification that checks the assets. It does not revoke a separate detached key,
+authenticate receipts, guarantee the newest list or maintain a rollback floor. Omitting these
+options leaves `signed_revocations_checked` false. Never retry without a required policy.
+
 ## Windows and Intel Mac handoff
 
 Development only, stacked on the [receipt checker](https://github.com/dolev159/Nrea/pull/93).
@@ -102,3 +117,20 @@ approved `commit`, `run_id` and the raw `metadata_sha256`. Even a whitespace-onl
 to metadata invalidates this binding. Without the build options this field is `null`.
 Do not remove a required pin to retry a failure. This checks a publisher statement, **not**
 a build-platform attestation or a signature on receipts. No native run is inferred.
+
+### Pin the staged receipt bytes
+
+For a pair staged by [offline intake](receipt-intake.md), retain the successful intake
+result separately from the pair directory. Append both options to either signed pair
+command above, using the lowercase `receipt_sha256.windows` and `receipt_sha256.macos`
+values from that retained result, in that order:
+
+```sh
+--windows-receipt-sha256 "${WINDOWS_RECEIPT_SHA256:?}" --macos-receipt-sha256 "${MACOS_RECEIPT_SHA256:?}"
+```
+
+These are JSON byte hashes, **not** ZIP upload or binary hashes. Do not recompute them
+from the files under review. Require `verified_receipt_sha256` to match the retained
+pair; it is `null` without pins. Even newline changes invalidate the comparison.
+This checks continuity from intake, not the identity of the runner. Keep the signed
+release build checks and independent log review.

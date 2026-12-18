@@ -29,6 +29,11 @@ Each statement is strict JSON with exactly:
 
 ## CLI
 
+Development checkout: supply each value option exactly once when used, including trust
+anchors, time, paths and release pins. Repeating one (even with the same value or the
+`--option=value` spelling) fails before signing or verification. Fix the invoking wrapper
+rather than appending an override. With `verify --json`, check the exit status and `valid`.
+
 ```bash
 python scripts/release_provenance.py sign \
   --assets-dir ./release-assets \

@@ -63,6 +63,31 @@ class WindowsWheels(unittest.TestCase):
             self.invoke()
         self.assertFalse(self.output.exists())
 
+    def test_each_pin_belongs_to_its_own_package(self):
+        original = self.pins.read_text()
+        first, *others = staging.WINDOWS.values()
+        for digest in others:
+            with self.subTest(digest=digest[:6]):
+                swapped = original.replace(first, 'TEMP').replace(digest, first).replace('TEMP', digest)
+                self.pins.write_text(swapped)
+                with patch.object(staging, 'snapshot') as snapshot:
+                    self.invoke()
+                    snapshot.assert_not_called()
+                self.assertFalse(self.output.exists())
+
+    def test_source_changes_after_snapshot_do_not_change_transferred_bytes(self):
+        write = staging.metadata.write_exclusive
+
+        def change_source(path, data, mode):
+            (self.source / path.name).write_bytes(b'changed')
+            write(path, data, mode=mode)
+
+        with patch.object(staging.metadata, 'write_exclusive', side_effect=change_source):
+            self.invoke(True)
+        for name, digest in staging.WINDOWS.items():
+            self.assertEqual((self.source / name).read_bytes(), b'changed')
+            self.assertEqual(hashlib.sha256((self.output / name).read_bytes()).hexdigest(), digest)
+
     def test_pin_drift(self):
         original = self.pins.read_text()
         for changed in (original.replace('win32\'', 'other\''), original.replace('51.0.1', '51.0.2'),

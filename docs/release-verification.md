@@ -37,7 +37,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
      - `--version` must exit 0 and print `nrea <version>` (for example `nrea 0.2.0`).
      - `doctor --json <temp file>` must exit 0 and write JSON whose `tool.name` is `nrea` and `tool.version` matches the release version.
      - `scan fixtures/generic-release --json <temp file> --fail-on critical` (read-only against the repo fixture) must exit 0, report the matching tool version, scan at least one file, and contain no absolute local paths (temporary work directory, fixture path, or user profile path). The default policy gate on this fixture exits 1 because it contains 3 high findings; `--fail-on none` is not supported by the CLI (exit 2, unknown severity), so the smoke check uses `--fail-on critical` (0 critical findings) and still validates the parsed report.
-   - **Linux** (bash script on Linux/WSL): the same three checks against the downloaded `nrea-linux-x86_64` binary.
+   - **Linux** (bash script on Linux/WSL): the same three checks against the downloaded `nrea-linux-x86_64` binary. The development Bash verifier also requires `completeness.complete` to be the JSON boolean `true` and `completeness.skipped` to be an empty array. An older CLI without these fields cannot pass this smoke check. `--skip-smoke` checks downloads only, not scan coverage.
    - On any other host the smoke checks are skipped with a clear message and only checksums are verified.
 
 ### Pass/fail rules
@@ -229,6 +229,19 @@ can modify or delete both the record and backup, or frozen update feeds. Local b
 not signed or externally timestamped. Linux x86-64 tests exercise real locking and permissions;
 Windows/macOS paths (including Windows ACL and macOS quarantine checks) are simulated in tests, so
 real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** here.
+
+## Pin the download ledger snapshot (development checkout)
+
+With signed metadata, a [local ledger](release-ledger.md) and its trusted key or keyring,
+add `--metadata-ledger-expected-head "${APPROVED_HEAD:?}"` to `verify-release.sh`, or
+`-MetadataLedgerExpectedHead $ApprovedHead` to `verify-release.ps1`. Obtain the full
+lowercase SHA-256 head hash independently, not from the download. Both older and extended
+chains fail the pin, even when the same metadata appears in each. Downloads may already
+have happened; rejection precedes freshness updates and smoke execution.
+
+Pinning a snapshot still permits historical membership. Add `--metadata-ledger-require-latest`
+(or `-MetadataLedgerRequireLatest`) to require the head entry itself to record the artifact.
+Neither check replaces publisher authentication. Reapprove the pin after a reviewed append.
 
 ## Stable inputs during hashing
 

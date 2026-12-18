@@ -201,6 +201,22 @@ exit nonzero without discarding the other results. The Windows check requires py
 Linux. This tests selection of the explicit pins, **not** installation, transitive dependency
 resolution, OS support or signed CLI execution. Never substitute an ARM result for Intel.
 
+### Check an approved Intel wheelhouse (development only)
+
+After [reviewing the Intel lock](#review-an-intel-mac-pin-file-before-installation), test
+selection on a transfer machine before taking the files to the Intel host:
+
+```sh
+python3 -I -B scripts/desktop_wheels.py "${WHEELS:?}" macosx_15_0_x86_64 \
+  --intel-lock "${CANDIDATE:?}" --approved-sha256 "${APPROVED_LOCK_SHA256:?}"
+```
+
+Supply the independently retained **lock** digest, not the wheel digest. The checker gives pip
+only the policy-checked snapshot. Check `ok` and `lock_sha256` in the Intel result. A bad lock
+fails the target without falling back to the desktop pins. Other targets still use their
+checkout pins. This is filename/tag and hash selection, not proof that a native module loads.
+No Intel wheel, lock approval or native receipt is provided by this command.
+
 ### Review an Intel Mac pin file before installation
 
 Development checkout only. **No approved Intel lock is supplied here.** An owner must
@@ -438,5 +454,13 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 ### Optional signed release metadata gate
 
 The signed offline installer accepts `--metadata <nrea-release-metadata.json>` (and optional `--metadata-keyring <nrea-release-keyring-v1.json>` to trust one of several metadata signing keys, `--metadata-now <UTC>`, `--revocation-list` with `--revocation-public-key` or `--revocation-keyring` for signed `nrea-revocation-list-v2`, and `--metadata-floor <nrea-metadata-floor-v1.json>`, plus optional `--metadata-ledger <ledger.jsonl>` with `--metadata-ledger-public-key` or `--metadata-ledger-keyring` and `--metadata-ledger-require-latest` to require ledger membership) to verify an offline `nrea-release-metadata-v1` document with `--publisher-key` or `--metadata-keyring` before activation; wrong tag, expiry, revocation, freshness-floor regression, tampering or key mismatch fail closed. Supplying metadata/revocation/floor options without `--metadata`, `--revocation-public-key`/`--revocation-keyring` without `--revocation-list`, or both revocation trust anchors fails closed before activation. When a metadata floor is supplied the installer checks it before activation and records the accepted metadata after activation. This is optional and does not mean published releases are signed today.
+
+Development checkout: add `--metadata-ledger-expected-head "${APPROVED_HEAD:?}"` to a
+signed offline install with ledger membership to require the exact [approved ledger
+snapshot](release-ledger.md#check-an-independently-approved-snapshot). Obtain the full
+lowercase digest independently. `--metadata-ledger-require-latest` alone selects the last
+entry in the supplied file, even if the entire ledger is an older valid copy. Use both
+options when the metadata must be latest in that exact snapshot. A mismatch stops before
+activation; do not remove the pin or copy a new digest from the rejected ledger.
 
 Supply the detached `--signature` as usual: metadata is an additional check, not a replacement. Reserve the time override for reproducible offline tests.

@@ -108,6 +108,39 @@ class OfflineCaptureTests(unittest.TestCase):
             self.collect()
         self.run.assert_not_called()
 
+    def test_intel_install_uses_approved_copy_not_mutable_source(self):
+        self.intel_inputs()
+        original = self.args.intel_lock.read_bytes()
+
+        def approve(source, digest, destination):
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), digest)
+            destination.write_bytes(source.read_bytes())
+            source.write_bytes(b'changed')
+
+        policy = mock.Mock()
+        policy.check.side_effect = approve
+        with mock.patch.dict(sys.modules, check_intel_pins=policy), self.assertRaises(FileNotFoundError):
+            self.collect()
+        install = self.run.call_args_list[1].args[0]
+        approved = Path(install[install.index('-r') + 1])
+        self.assertEqual(approved, self.work / 'approved.txt')
+        self.assertEqual(approved.read_bytes(), original)
+        self.assertEqual(self.args.intel_lock.read_bytes(), b'changed')
+        self.assertNotIn(str(self.args.intel_lock), install)
+        self.assertEqual(self.run.call_args_list[3].args[0][-1], 'macos')
+        self.assertIn('macos', self.run.call_args.args[0])
+
+    def test_timeout_stops_each_phase_without_continuing(self):
+        for phase in range(6):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory(dir=self.work) as scratch:
+                self.git.side_effect = self.review * 2
+                self.run.reset_mock()
+                self.run.side_effect = [None] * phase + [subprocess.TimeoutExpired('fixture', 1)]
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    capture.collect(self.args, Path(scratch))
+                self.assertEqual(self.run.call_count, phase + 1)
+                self.assertFalse(any(self.args.out.iterdir()))
+
     def test_failed_windows_copy_blocks_venv(self):
         self.windows.side_effect = ValueError('changed wheel')
         with self.assertRaisesRegex(ValueError, 'changed wheel'):

@@ -185,10 +185,9 @@ def verify_assets(directory, assets, pin):
 def verify_sidecars(directory, hashes):
     for name in BINARIES:
         sidecar = name + '.sha256'
-        with (directory / sidecar).open('rb') as stream:
-            line = stream.read(257)
-        if len(line) > 256 or hashlib.sha256(line).hexdigest() != hashes[sidecar]:
-            raise ValueError(f'oversized or changed checksum: {name}')
+        line = read_policy_file(directory / sidecar, 256, 'checksum')
+        if hashlib.sha256(line).hexdigest() != hashes[sidecar]:
+            raise ValueError(f'changed checksum: {name}')
         match = re.fullmatch(rb'([a-fA-F0-9]{64})  ' + re.escape(name.encode()) + rb'(?:\r?\n)?', line)
         if not match or match[1].decode().lower() != hashes[name]:
             raise ValueError(f'invalid or mismatched checksum: {name}')
@@ -208,6 +207,9 @@ def verify_report(path, version, excluded_paths):
     if excluded_paths:
         if report.get('schema_version') != '1.0':
             raise ValueError('unexpected scan schema')
+        coverage = report.get('completeness')
+        if not isinstance(coverage, dict) or coverage.get('complete') is not True or coverage.get('skipped') != []:
+            raise ValueError('expected a complete fixture scan with no skipped items')
         count = report.get('files_scanned')
         findings = report.get('findings')
         if type(count) is not int or count < 1 or not isinstance(findings, list) or not findings:

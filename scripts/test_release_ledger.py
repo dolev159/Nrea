@@ -183,6 +183,40 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.append(recorded=LATER)
         self.verify(metadata=self.metadata_path, revocations=next_list, latest=True, expected=1)
 
+    def test_pinned_append_extends_only_approved_head_under_lock(self):
+        self.append(create=True)
+        initial = self.ledger_path.read_bytes()
+        first = json.loads(self.verify(json_out=True).stdout)['head_hash']
+        self.append(recorded=LATER, extra=('--expected-head', first))
+        extended = self.ledger_path.read_bytes()
+        self.assertEqual(json.loads(extended.splitlines()[-1])['prev_hash'], first)
+        second = json.loads(self.verify(json_out=True).stdout)['head_hash']
+        for snapshot, wrong in [(extended, first), (initial, second)]:
+            self.ledger_path.write_bytes(snapshot)
+            with self.subTest(pin=wrong), mock.patch.object(ledger, 'build_entry') as sign:
+                with self.assertRaisesRegex(ValueError, 'trusted checkpoint'):
+                    ledger.append_entry(self.ledger_path, self.metadata_path, self.private,
+                                        recorded_utc=LATER, expected_head=wrong)
+                sign.assert_not_called()
+                self.assertEqual(self.ledger_path.read_bytes(), snapshot)
+                self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
+        self.assertIn('trusted checkpoint', self.append(extra=('--expected-head', second), expected=1).stderr)
+
+    def test_append_checkpoint_cannot_create_or_override_trust(self):
+        self.append(create=True, extra=('--expected-head', 'a' * 64), expected=1)
+        self.assertFalse(self.ledger_path.exists())
+        self.append(create=True)
+        original = self.ledger_path.read_bytes()
+        head = json.loads(original)['entry_hash']
+        for invalid in ('', 'A' * 64, 'a' * 63, 'g' * 64):
+            self.append(extra=('--expected-head', invalid), expected=1)
+        self.append(extra=('--expected-head', '0' * 64, '--expected-head', head), expected=1)
+        _, rotated, _, _ = key_files(self.root / 'rotated')
+        self.append(key=rotated, extra=('--expected-head', head), expected=1)
+        self.assertEqual(self.ledger_path.read_bytes(), original)
+        self.append(key=rotated, extra=('--expected-head', head, '--previous-public-key', self.public_path))
+        self.assertEqual(json.loads(self.ledger_path.read_bytes().splitlines()[-1])['prev_hash'], head)
+
     def test_append_validation_errors(self):
         result = self.append(expected=1)
         self.assertIn('--create', result.stderr)
@@ -358,6 +392,32 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertEqual(original, self.ledger_path.read_bytes())
         self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
         self.append(recorded=LATER)
+
+    def test_interrupted_sync_cleans_staging_and_permits_retry(self):
+        for create in (True, False):
+            original = None if create else self.ledger_path.read_bytes()
+            with self.subTest(create=create), mock.patch.object(ledger.os, 'fsync', side_effect=KeyboardInterrupt):
+                with mock.patch.object(ledger.os, 'replace') as publish, self.assertRaises(KeyboardInterrupt):
+                    ledger.append_entry(self.ledger_path, self.metadata_path, self.private,
+                                        recorded_utc=NOW, create=create)
+                publish.assert_not_called()
+                self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
+                if create:
+                    self.assertFalse(self.ledger_path.exists())
+                else:
+                    self.assertEqual(self.ledger_path.read_bytes(), original)
+            self.append(create=create)
+            self.assertEqual(json.loads(self.verify(json_out=True).stdout)['entries'], 1 if create else 2)
+
+    def test_append_size_overflow_preserves_verified_head(self):
+        self.append(create=True)
+        original = self.ledger_path.read_bytes()
+        with mock.patch.object(ledger, 'MAX_LEDGER', len(original)), self.assertRaisesRegex(
+                ValueError, 'would exceed size limit'):
+            ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER)
+        self.assertEqual(self.ledger_path.read_bytes(), original)
+        self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
+        self.verify(metadata=self.metadata_path, latest=True)
 
     def test_keyring_verify_and_signer_rotation(self):
         self.append(create=True)

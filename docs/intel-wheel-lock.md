@@ -41,3 +41,25 @@ hosted job by default. Do not commit wheels or treat a lock as a native receipt.
 `pip download --only-binary=:all: --no-deps --implementation cp --python-version 313 --platform macosx_15_0_x86_64 cffi==2.1.1 pycparser==3.12` and `sha256sum *.whl` matched the candidate pins in a clean directory;
 the same selector with `cryptography==51.0.1` found no match. **NOT MEASURED:** native build,
 installation, execution or receipt collection. AgentRun / OpenAI assistance, not Nexus evidence.
+
+## Stage the independently approved inputs (development only)
+
+After [rebuild comparison](compare-intel-builds.md) and independent review of the actual
+wheel **and** the exact candidate lock, keep both digests separately from the inputs.
+Place the Intel cffi and portable pycparser wheels beside the first untouched rebuild.
+Use trusted, stable private directories and a fresh output outside the checkout.
+
+```sh
+python3 -I -B scripts/stage_intel_wheels.py "${FIRST_WHEEL:?}" "${SECOND_WHEEL:?}" \
+  --approved-wheel-sha256 "${APPROVED_WHEEL_SHA256:?}" --lock "${LOCK:?}" \
+  --approved-lock-sha256 "${APPROVED_LOCK_SHA256:?}" --out "${WHEELS:?}"
+```
+
+This checks both rebuilds, replays candidate generation and requires byte equality with
+the separately pinned lock. Extra hashes or changed line endings require fresh review.
+Only the verified wheel files are copied, never HTML indexes. Discard partial output on
+any failure. The tool cannot establish builder independence or grant approval. Keep pip
+hash checks enabled and supply the same lock and lock digest to [offline capture](offline-desktop-capture.md).
+
+MEASURED: `python3 scripts/test_stage_intel_wheels.py` uses inert fixtures on Linux.
+NOT MEASURED: genuine Intel rebuild, approval, installation or receipt. AgentRun/OpenAI, not Nexus.

@@ -85,6 +85,34 @@ class StagingTests(unittest.TestCase):
             self.inputs['macos'] = path, hashlib.sha256(data).hexdigest()
             self.denied()
 
+    def test_exact_receipt_limit_and_uppercase_bare_pins_preserve_padding(self):
+        for host, marker in self.markers.items():
+            self.pack(host, host + '.json', marker.ljust(transport.MAX_RECEIPT, b' '))
+            path, digest = self.inputs[host]
+            self.inputs[host] = path, digest.removeprefix('sha256:').upper()
+        digests = transport.stage(self.inputs, self.output)
+        for host, marker in self.markers.items():
+            expected = marker.ljust(transport.MAX_RECEIPT, b' ')
+            self.assertEqual((self.output / (host + '.json')).read_bytes(), expected)
+            self.assertEqual(digests[host], hashlib.sha256(expected).hexdigest())
+
+    def test_replacement_after_stat_rejected_even_with_identical_bytes(self):
+        path, _ = self.inputs['macos']
+        replacement = self.root / 'replacement.zip'
+        replacement.write_bytes(path.read_bytes())
+        inspect = transport.metadata.regular_file_info
+
+        def replace_after_stat(candidate, label):
+            info = inspect(candidate, label)
+            if candidate == path:
+                replacement.replace(path)
+            return info
+
+        with mock.patch.object(transport.metadata, 'regular_file_info', side_effect=replace_after_stat):
+            with self.assertRaisesRegex(ValueError, 'artifact changed before open'):
+                transport.stage(self.inputs, self.output)
+        self.assertFalse(self.output.exists())
+
     def test_second_write_failure_cleans_partial_pair(self):
         write = transport.metadata.write_exclusive
 
