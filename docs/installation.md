@@ -201,6 +201,22 @@ exit nonzero without discarding the other results. The Windows check requires py
 Linux. This tests selection of the explicit pins, **not** installation, transitive dependency
 resolution, OS support or signed CLI execution. Never substitute an ARM result for Intel.
 
+### Check an approved Intel wheelhouse (development only)
+
+After [reviewing the Intel lock](#review-an-intel-mac-pin-file-before-installation), test
+selection on a transfer machine before taking the files to the Intel host:
+
+```sh
+python3 -I -B scripts/desktop_wheels.py "${WHEELS:?}" macosx_15_0_x86_64 \
+  --intel-lock "${CANDIDATE:?}" --approved-sha256 "${APPROVED_LOCK_SHA256:?}"
+```
+
+Supply the independently retained **lock** digest, not the wheel digest. The checker gives pip
+only the policy-checked snapshot. Check `ok` and `lock_sha256` in the Intel result. A bad lock
+fails the target without falling back to the desktop pins. Other targets still use their
+checkout pins. This is filename/tag and hash selection, not proof that a native module loads.
+No Intel wheel, lock approval or native receipt is provided by this command.
+
 ### Review an Intel Mac pin file before installation
 
 Development checkout only. **No approved Intel lock is supplied here.** An owner must
