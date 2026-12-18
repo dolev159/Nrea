@@ -173,6 +173,8 @@ Development checkout: [release provenance](docs/release-provenance.md#metadata-s
 
 Development checkout: [ledger rejection memory](docs/release-ledger.md#rejection-memory-control) measures malformed inputs separately from successful signature verification.
 
+Development checkout: [Python manifest rejection cost](EVIDENCE-INDEX.md#python-verifier-rejection-cost) compares diagnostic allocation before and after enforcing the file limit on the decoded array.
+
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
 
 ### 256 MiB deterministic release-tree benchmark - MEASURED (synthetic, single machine)
@@ -367,6 +369,8 @@ Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/
 
 Development checkout: the [local release ledger](docs/release-ledger.md#artifact-snapshots) records digests from the same bytes it validates. Ledger membership alone does not establish publisher trust.
 
+Development checkout: the [Python verifier](integrations/python-verifier/README.md#input-stability) checks for file replacement while loading trusted keys, manifests, signatures and payloads. Verify in a private, stable directory.
+
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
 - No malware concealment, antivirus/EDR evasion, or defense against security products.
@@ -439,6 +443,8 @@ python tools/secret_scan.py --all
 Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmarks.ps1), [`scripts/run-harden-benchmarks.ps1`](scripts/run-harden-benchmarks.ps1), [`scripts/unity-e2e.ps1`](scripts/unity-e2e.ps1), [`scripts/unity-il2cpp-e2e.ps1`](scripts/unity-il2cpp-e2e.ps1), [`scripts/unity-il2cpp-real-e2e.ps1`](scripts/unity-il2cpp-real-e2e.ps1), [`scripts/unity-assetbundle-real-e2e.ps1`](scripts/unity-assetbundle-real-e2e.ps1), [`scripts/verify-release.ps1`](scripts/verify-release.ps1). The optional LLM harness [`scripts/run-ai-benchmark.py`](scripts/run-ai-benchmark.py) requires `--confirm-spend` and is not run by `verify-all`. See [testing and verification](docs/testing.md) for every suite, CI mapping and release qualification checklist.
 
 ## Limitations
+
+Development checkout: an unreadable directory or exhausted entry budget now fails the [Python inventory check](integrations/python-verifier/README.md#inventory-completeness). A partial walk cannot establish file integrity.
 
 - **Synthetic fixtures only for benchmarks.** All benchmark fixtures are first-party and synthetic; no customer or third-party software is used. Results are not independent statistical samples or protection percentages.
 - **Single-machine timings are noisy.** Wall-clock numbers include process startup and harness overhead, samples are small (3–10 runs), and memory peaks are sampled every 5 ms. Treat them as indicative, not statistically rigorous. **256 MiB–10 GiB are NOT MEASURED.**

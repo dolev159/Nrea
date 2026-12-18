@@ -23,6 +23,7 @@ Exit codes: 0 ok, 1 verification failed, 2 usage/error.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -40,6 +41,7 @@ MAX_SIGNATURE_BYTES = 1024 * 1024
 MAX_KEY_FILE_BYTES = 1024 * 1024
 MAX_DEPTH = 32
 MAX_FILES = 20_000
+MAX_WALK_ENTRIES = 100_000
 MAX_TOTAL_BYTES = 4 * 1024 * 1024 * 1024
 MAX_PATH_LENGTH = 4096
 MAX_ISSUES = 10_000
@@ -94,7 +96,7 @@ def _reject_duplicate_keys(pairs):
     out = {}
     for key, value in pairs:
         if key in out:
-            raise ValueError(f"duplicate JSON object key: {key}")
+            raise ValueError("duplicate JSON object key")
         out[key] = value
     return out
 
@@ -178,7 +180,7 @@ def is_safe_manifest_path(p) -> bool:
         return False
     if p.startswith("/"):
         return False
-    if any(ord(ch) < 0x20 or 0x7F <= ord(ch) <= 0x9F for ch in p):
+    if any(ord(ch) < 0x20 or 0x7F <= ord(ch) <= 0x9F or 0xD800 <= ord(ch) <= 0xDFFF for ch in p):
         return False
     for seg in p.split("/"):
         if not seg or seg in (".", ".."):
@@ -195,16 +197,34 @@ def is_metadata_file(rel_path: str) -> bool:
     return "/" not in rel_path and rel_path.startswith(METADATA_PREFIX)
 
 
-def _read_regular_bounded(path: Path, max_bytes: int, label: str) -> bytes:
-    try:
-        st = os.lstat(path)
-    except OSError as exc:
-        raise OSError(f"cannot stat {label}: {exc}") from exc
-    if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+@contextmanager
+def _open_regular(path: Path, label: str):
+    before = os.lstat(path)
+    if not stat.S_ISREG(before.st_mode):
         raise OSError(f"{label} is not a regular file")
-    if st.st_size > max_bytes:
-        raise OSError(f"{label} exceeds size limit ({max_bytes} bytes)")
-    with open(path, "rb") as handle:
+
+    def check(current):
+        if (not stat.S_ISREG(current.st_mode)
+                or not os.path.samestat(before, current)
+                or before.st_size != current.st_size
+                or before.st_mtime_ns != current.st_mtime_ns
+                or before.st_ctime_ns != current.st_ctime_ns):
+            raise OSError(f"{label} changed during verification")
+
+    def opener(name, flags):
+        return os.open(name, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+
+    with open(path, "rb", opener=opener) as handle:
+        check(os.fstat(handle.fileno()))
+        yield handle, before.st_size
+        check(os.fstat(handle.fileno()))
+        check(os.lstat(path))
+
+
+def _read_regular_bounded(path: Path, max_bytes: int, label: str) -> bytes:
+    with _open_regular(path, label) as (handle, size):
+        if size > max_bytes:
+            raise OSError(f"{label} exceeds size limit ({max_bytes} bytes)")
         data = handle.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise OSError(f"{label} exceeds size limit ({max_bytes} bytes)")
@@ -265,7 +285,7 @@ def _parse_manifest(data: bytes, issues: list):
             {
                 "kind": "manifest_invalid",
                 "path": MANIFEST_FILE,
-                "detail": f"unsupported manifest schema_version {json.dumps(schema)}",
+                "detail": "unsupported manifest schema_version",
             }
         )
     algorithm = parsed.get("algorithm")
@@ -274,7 +294,7 @@ def _parse_manifest(data: bytes, issues: list):
             {
                 "kind": "manifest_invalid",
                 "path": MANIFEST_FILE,
-                "detail": f"unsupported manifest algorithm {json.dumps(algorithm)}",
+                "detail": "unsupported manifest algorithm",
             }
         )
     try:
@@ -287,9 +307,14 @@ def _parse_manifest(data: bytes, issues: list):
     if not isinstance(files, list):
         issues.append({"kind": "manifest_invalid", "path": MANIFEST_FILE, "detail": "manifest files must be an array"})
         return None
+    if len(files) > MAX_FILES:
+        _add_issue(issues, "manifest_invalid", MANIFEST_FILE, f"manifest exceeds file limit {MAX_FILES}")
+        return None
     records = []
     seen = set()
     for index, rec in enumerate(files):
+        if len(issues) >= MAX_ISSUES:
+            return None
         if not isinstance(rec, dict):
             issues.append(
                 {"kind": "manifest_invalid", "path": MANIFEST_FILE, "detail": f"files[{index}] is not an object"}
@@ -317,7 +342,7 @@ def _parse_manifest(data: bytes, issues: list):
             )
             continue
         sha = rec.get("sha256")
-        if not isinstance(sha, str) or not HEX64.match(sha):
+        if not isinstance(sha, str) or not HEX64.fullmatch(sha):
             issues.append(
                 {
                     "kind": "manifest_invalid",
@@ -376,15 +401,32 @@ def _add_issue(issues: list, kind: str, path: str, detail: str) -> None:
 def _walk_files(root_real: Path, issues: list) -> tuple[list[str], bool]:
     rel_paths: list[str] = []
     truncated = False
+    remaining = MAX_WALK_ENTRIES
+
+    def incomplete(path: str, detail: str) -> None:
+        nonlocal truncated
+        truncated = True
+        _add_issue(issues, "verification_incomplete", path or ".", detail)
 
     def visit(directory: Path, rel_prefix: str, depth: int) -> None:
-        nonlocal truncated
-        if truncated:
-            return
+        nonlocal remaining
+        entries = []
         try:
-            entries = sorted(os.scandir(directory), key=lambda e: e.name)
-        except OSError:
+            with os.scandir(directory) as iterator:
+                for entry in iterator:
+                    if not remaining:
+                        incomplete(rel_prefix, f"artifact walk exceeded max entries {MAX_WALK_ENTRIES}")
+                        return
+                    remaining -= 1
+                    entry.name.encode("utf-8")
+                    entries.append(entry)
+        except UnicodeEncodeError:
+            incomplete(rel_prefix, "directory contains a non-UTF-8 entry name")
             return
+        except OSError:
+            incomplete(rel_prefix, "cannot enumerate directory")
+            return
+        entries.sort(key=lambda entry: entry.name)
         for entry in entries:
             if truncated:
                 return
@@ -398,51 +440,34 @@ def _walk_files(root_real: Path, issues: list) -> tuple[list[str], bool]:
                         continue
                     next_depth = depth + 1
                     if next_depth > MAX_DEPTH:
-                        truncated = True
-                        _add_issue(
-                            issues,
-                            "verification_incomplete",
-                            ".",
-                            f"artifact walk exceeded max depth {MAX_DEPTH}",
-                        )
+                        incomplete(".", f"artifact walk exceeded max depth {MAX_DEPTH}")
                         return
                     visit(Path(entry.path), rel, next_depth)
                 elif entry.is_file(follow_symlinks=False):
                     if is_metadata_file(rel):
                         continue
                     if len(rel_paths) >= MAX_FILES:
-                        truncated = True
-                        _add_issue(
-                            issues,
-                            "verification_incomplete",
-                            ".",
-                            f"artifact walk exceeded max files {MAX_FILES}",
-                        )
+                        incomplete(".", f"artifact walk exceeded max files {MAX_FILES}")
                         return
                     real = Path(os.path.realpath(entry.path))
                     if root_real != real and root_real not in real.parents:
-                        continue
+                        incomplete(rel, "entry resolved outside the artifact")
+                        return
                     rel_paths.append(rel)
             except OSError:
-                continue
+                incomplete(rel, "cannot inspect directory entry")
+                return
 
     visit(root_real, "", 0)
     return rel_paths, truncated
 
 
 def _hash_file(path: Path, remaining_total: int) -> tuple[int, str]:
-    try:
-        st = os.lstat(path)
-    except OSError as exc:
-        raise OSError(f"cannot stat: {exc}") from exc
-    if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
-        raise OSError("not a regular file")
     digest = hashlib.sha256()
     counted = 0
-    with open(path, "rb") as handle:
-        fst = os.fstat(handle.fileno())
-        if not stat.S_ISREG(fst.st_mode):
-            raise OSError("not a regular file")
+    with _open_regular(path, "artifact file") as (handle, size):
+        if size > remaining_total:
+            raise OverflowError("artifact exceeds max total bytes")
         while True:
             chunk = handle.read(64 * 1024)
             if not chunk:
@@ -652,7 +677,7 @@ def verify_artifact(
         rel_paths, walk_truncated = _walk_files(root_real, issues)
         if walk_truncated:
             notes.append(
-                "Verification walk was truncated by policy limits; result is INCOMPLETE (not verified)."
+                "Verification walk did not finish; result is INCOMPLETE (not verified)."
             )
         present = {}
         total_bytes = 0
@@ -670,6 +695,7 @@ def verify_artifact(
                 )
                 break
             except OSError as exc:
+                walk_truncated = True
                 _add_issue(issues, "missing", rel, f"unreadable file: {exc}")
                 continue
             total_bytes += size

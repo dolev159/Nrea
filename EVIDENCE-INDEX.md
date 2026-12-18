@@ -43,6 +43,29 @@ links. These are regression counts, not independent samples or a protection scor
 **NOT MEASURED together:** Rust, Java, .NET, native desktop installation, signing a public release
 or downloading live release binaries. See [separate branch CI](ENGINEERING-STATUS.md#publisher-review).
 
+
+## Python verifier rejection cost
+
+Development replay, 2026-12-18 · Linux x86-64, CPython 3.12.16 · AgentRun/OpenAI, not Nexus.
+**MEASURED** once per checkout: on `53539cd` the oversized malformed array below produced
+50,000 issues and 13,569,429 peak traced bytes. With the array limit it produced one issue
+and 746,900 peak traced bytes. This measures Python allocations during parsing after input
+construction, not RSS, valid-manifest throughput or a worst-case memory bound. The JSON
+decoder still materializes the array. Run from each checkout in a fresh interpreter:
+
+```sh
+python - <<'PY'
+import sys,tracemalloc,json
+sys.path.insert(0,'integrations/python-verifier')
+import verify_manifest as verifier
+raw=json.dumps(dict(schema_version='1.0',algorithm='sha256',files=[None]*50000,file_count=50000,total_bytes=0)).encode()
+issues=[]
+tracemalloc.start()
+verifier._parse_manifest(raw,issues)
+print('peak',tracemalloc.get_traced_memory()[1], 'issues', len(issues))
+PY
+```
+
 ## Development replays
 
 The [expanded offline summary](docs/testing.md#offline-release-summary) adds provenance and checkout harness tests. **MEASURED** on Linux: `python scripts/test_offline_release_evidence.py` passed 7 reporting controls. Do not compare the earlier suite count below as if coverage were unchanged.
