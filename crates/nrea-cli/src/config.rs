@@ -23,6 +23,8 @@ pub struct Config {
     pub policy: Option<PathBuf>,
     #[serde(default)]
     pub fail_on: Option<String>,
+    #[serde(default)]
+    pub fail_on_incomplete: Option<bool>,
     #[serde(skip)]
     base_dir: PathBuf,
 }
@@ -149,6 +151,10 @@ impl Config {
 
     pub fn fail_on_name(&self) -> Option<&str> {
         self.fail_on.as_deref()
+    }
+
+    pub fn fail_on_incomplete(&self) -> Option<bool> {
+        self.fail_on_incomplete
     }
 }
 

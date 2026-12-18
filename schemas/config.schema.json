@@ -22,6 +22,10 @@
     "fail_on": {
       "enum": ["info", "low", "medium", "high", "critical"],
       "description": "Default severity gate for nrea scan and nrea ai scan when --fail-on is omitted."
+    },
+    "fail_on_incomplete": {
+      "type": "boolean",
+      "description": "When true, nrea scan exits 3 if any input was skipped or only partially inspected (same as --fail-on-incomplete)."
     }
   }
 }

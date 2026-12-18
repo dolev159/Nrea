@@ -300,9 +300,9 @@ pub fn build_asset_manifest(
         exclude_dirs: policy.scan.excluded_dirs.clone(),
     };
     let walked = walk(root, &opts)?;
-    if walked.truncated {
+    if walked.is_partial() {
         return Err(
-            "refusing to build asset manifest from a truncated walk; increase policy limits".into(),
+            "refusing to build asset manifest from a truncated or partially unreadable walk; increase policy limits and fix unreadable files".into(),
         );
     }
     let mut assets: Vec<AssetEntry> = Vec::new();
@@ -472,9 +472,9 @@ pub fn verify_asset_manifest(
         ..WalkOptions::default()
     };
     let walked = walk(root, &walk_opts)?;
-    if walked.truncated {
+    if walked.is_partial() {
         issues.push(
-            "[verification_incomplete] .: verification walk was truncated by policy limits; result is incomplete and cannot be treated as verified".into(),
+            "[verification_incomplete] .: verification walk was truncated by policy limits or hit unreadable entries; result is incomplete and cannot be treated as verified".into(),
         );
         notes.push(
             "Verification walk was truncated by policy limits; result is INCOMPLETE (not verified)."
@@ -800,7 +800,7 @@ pub fn verify_asset_manifest(
         || (require_signature && !signature_present)
         || (require_signature && signature_ok != Some(true))
         || (require_signature && signature_trusted != Some(true));
-    let valid = !walked.truncated && issues.is_empty() && !sig_failure;
+    let valid = !walked.is_partial() && issues.is_empty() && !sig_failure;
 
     Ok(AssetVerification {
         present: true,

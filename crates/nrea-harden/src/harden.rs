@@ -353,8 +353,8 @@ fn copy_tree(
         exclude_dirs: policy.scan.excluded_dirs.clone(),
     };
     let walked = walk(source_canon, &opts)?;
-    if walked.truncated {
-        return Err("refusing to harden from a truncated walk; increase policy limits".into());
+    if walked.is_partial() {
+        return Err("refusing to harden from a truncated or partially unreadable walk; increase policy limits and fix unreadable files".into());
     }
     let mut files = 0usize;
     let mut bytes = 0u64;

@@ -226,7 +226,15 @@ fn bounded_content_read_ignores_marker_beyond_limit() {
         out.status.code()
     );
     let report = load_json(&scan_json);
-    assert_eq!(report["completeness"]["complete"], true);
+    // The content past the read limit was never inspected, so the scan must not
+    // claim to be complete (it used to, which hid uninspected content).
+    assert_eq!(report["completeness"]["complete"], false);
+    let skipped = report["completeness"]["skipped"].as_array().unwrap();
+    assert!(skipped.iter().any(|s| s["path"] == "runtime.txt"
+        && s["reason"]
+            .as_str()
+            .unwrap_or("")
+            .contains("exceeds max_file_read_bytes")));
     assert_eq!(report["files_scanned"], 1);
     let findings = report["findings"].as_array().unwrap();
     assert!(

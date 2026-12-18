@@ -171,6 +171,18 @@ pub struct WalkResult {
     pub directories: usize,
     pub total_bytes: u64,
     pub truncated: bool,
+    /// Entries that exist but could not be stat'ed or read (permission errors,
+    /// files removed or locked mid-walk). They are listed in `skipped` and are
+    /// never counted as inspected.
+    pub unreadable: usize,
+}
+
+impl WalkResult {
+    /// True when the walk did not cover every regular file under the root:
+    /// a limit was hit or an entry could not be read.
+    pub fn is_partial(&self) -> bool {
+        self.truncated || self.unreadable > 0
+    }
 }
 
 pub fn normalize_rel(path: &Path) -> String {
@@ -242,6 +254,7 @@ pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
                         path: rel,
                         reason: format!("stat failed: {e}"),
                     });
+                    result.unreadable += 1;
                     continue;
                 }
             };
@@ -302,8 +315,9 @@ pub fn walk(root: &Path, opts: &WalkOptions) -> NreaResult<WalkResult> {
                         Err(e) => {
                             result.skipped.push(SkippedEntry {
                                 path: rel,
-                                reason: e,
+                                reason: format!("unreadable: {e}"),
                             });
+                            result.unreadable += 1;
                             continue;
                         }
                     }

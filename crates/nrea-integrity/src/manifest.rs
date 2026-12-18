@@ -224,9 +224,9 @@ pub fn build_manifest(
     opts: &WalkOptions,
 ) -> Result<Manifest, String> {
     let walked = walk(root, opts)?;
-    if walked.truncated {
+    if walked.is_partial() {
         return Err(
-            "refusing to build manifest from a truncated walk; increase policy limits".into(),
+            "refusing to build manifest from a truncated or partially unreadable walk; increase policy limits and fix unreadable files".into(),
         );
     }
     let mut files = Vec::new();

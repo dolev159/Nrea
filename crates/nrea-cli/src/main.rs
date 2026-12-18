@@ -43,6 +43,8 @@ use config::Config;
 const EXIT_OK: u8 = 0;
 const EXIT_GATE: u8 = 1;
 const EXIT_ERROR: u8 = 2;
+/// The scan did not inspect every input and strict completeness was requested.
+const EXIT_INCOMPLETE: u8 = 3;
 
 #[derive(Parser)]
 #[command(
@@ -115,6 +117,9 @@ enum Commands {
         html: Option<PathBuf>,
         #[arg(long)]
         fail_on: Option<String>,
+        /// Exit 3 when the scan is incomplete (skipped, unreadable or partially inspected inputs)
+        #[arg(long, default_value_t = false)]
+        fail_on_incomplete: bool,
     },
     /// Build a deterministic, read-only protection plan from a scan report
     Plan {
@@ -487,6 +492,20 @@ fn resolve_policy_file_or_default(
     Ok(Policy::for_profile(Profile::Standard))
 }
 
+/// Print the machine-readable completeness reasons to stderr, bounded.
+fn report_incomplete(report: &ScanReport) {
+    const SHOWN: usize = 20;
+    for item in report.completeness.skipped.iter().take(SHOWN) {
+        eprintln!("  [incomplete] {}: {}", item.path, item.reason);
+    }
+    let more = report.completeness.skipped.len().saturating_sub(SHOWN);
+    if more > 0 {
+        eprintln!(
+            "  [incomplete] ... and {more} more (see completeness.skipped in the JSON report)"
+        );
+    }
+}
+
 fn effective_fail_on(
     cli_value: &Option<String>,
     config: Option<&Config>,
@@ -559,9 +578,13 @@ fn cmd_scan(
     sarif_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
     fail_on: &Option<String>,
+    fail_on_incomplete: bool,
     config: Option<&Config>,
 ) -> Result<u8, String> {
     let policy = resolve_policy(profile, policy_path, config)?;
+    let strict_incomplete = fail_on_incomplete
+        || config.and_then(Config::fail_on_incomplete).unwrap_or(false)
+        || policy.verification.fail_on_incomplete;
     let mut report = scan_directory(dir, &policy)?;
     if let Some(path) = baseline_path {
         let baseline = load_baseline_report(path)?;
@@ -604,10 +627,17 @@ fn cmd_scan(
     );
     if !report.completeness.complete {
         println!("WARNING: scan was incomplete; see completeness in the JSON report.");
+        report_incomplete(&report);
     }
     let threshold = effective_fail_on(fail_on, config, policy.verification.fail_on)?;
     let failing = report.findings_at_or_above(threshold);
-    if failing > 0 {
+    if strict_incomplete && !report.completeness.complete {
+        eprintln!(
+            "incomplete scan: {} input(s) not fully inspected; strict completeness is on, so this result is not a verified release (exit {EXIT_INCOMPLETE})",
+            report.completeness.skipped.len()
+        );
+        Ok(EXIT_INCOMPLETE)
+    } else if failing > 0 {
         eprintln!("policy gate: {failing} finding(s) at or above '{threshold}'");
         Ok(EXIT_GATE)
     } else {
@@ -754,6 +784,19 @@ fn cmd_protect(
         r.after_findings.low,
         r.after_findings.info
     );
+    let incomplete_scans = std::iter::once(&outcome.before_scan)
+        .chain(outcome.after_scan.as_ref())
+        .filter(|s| !s.completeness.complete)
+        .count();
+    if incomplete_scans > 0 {
+        println!("WARNING: a protect scan was incomplete; see completeness in the JSON report.");
+        if policy.verification.fail_on_incomplete {
+            eprintln!(
+                "incomplete scan: the policy requires complete inspection, so this staged output is not a verified release (exit {EXIT_INCOMPLETE})"
+            );
+            return Ok(EXIT_INCOMPLETE);
+        }
+    }
     let remaining = outcome
         .after_scan
         .as_ref()
@@ -1394,8 +1437,8 @@ fn cmd_sbom(
         exclude_dirs: policy.scan.excluded_dirs.clone(),
     };
     let walked = walk(dir, &opts)?;
-    if walked.truncated {
-        return Err("SBOM walk truncated by policy limits".into());
+    if walked.is_partial() {
+        return Err("SBOM walk truncated by policy limits or hit unreadable entries".into());
     }
     let mut components = Vec::new();
     for f in &walked.files {
@@ -2008,6 +2051,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             sarif,
             html,
             fail_on,
+            fail_on_incomplete,
         } => cmd_scan(
             &dir,
             profile.as_deref(),
@@ -2017,6 +2061,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             &sarif,
             &html,
             &fail_on,
+            fail_on_incomplete,
             config_ref,
         ),
         Commands::Plan {
