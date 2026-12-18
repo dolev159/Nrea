@@ -5,6 +5,19 @@ append-only JSONL ledger of release metadata (and optional revocation-list diges
 hash chain and per-entry Ed25519 signatures. It is not a public transparency log, timestamp
 authority or network service; the ledger and signer key are operator-controlled local files.
 
+## Artifact snapshots
+
+Development checkout: append takes one bounded read per input. It derives metadata fields
+and the raw digest from that same buffer. For a signed revocation list it validates the
+signature and time against the bytes being recorded. Membership checks likewise compare
+metadata fields and digest from one read. Preserve original files; even JSON reformatting
+changes their hashes.
+
+A ledger signature does **not** verify the metadata publisher or the contents of a release.
+Verify those separately against independent trust anchors. Use stable private directories
+and serialize writers: snapshots do not lock paths or prevent replacement after a check.
+Run `python scripts/test_release_ledger.py` for replacement and size-limit regressions.
+
 ## Entry format
 
 Each line is one strict compact JSON object (`nrea-transparency-ledger-entry-v1`) with:

@@ -74,3 +74,31 @@ The publisher signature authenticates release bytes, **not** test jobs. `receipt
 remains false. Test signing does not establish a production installation, Authenticode or
 notarization. Do not substitute a new build, infer a missing Linux result or downgrade to
 checksum mode. A later binary signing step that changes bytes requires fresh native evidence.
+
+### Pin the release build
+
+On a checkout with [direct receipt capture](https://github.com/dolev159/Nrea/pull/97),
+use `--receipt-dir receipts` instead of stdout redirection on each native host. Keep
+`windows.json` and `macos.json` unmodified. Check the original runner logs, architecture,
+checkout revision and job identity separately. Transfer only these files into `pair/`.
+
+If signed [release provenance](release-provenance.md) exists, require the approved
+commit **and** release workflow run. Obtain both independently from the reviewed release
+record, not by copying the values out of the file being verified. This is the release
+run ID, not either native job ID. On the review host use:
+
+```sh
+python3 scripts/check_native_receipts.py --signed-desktop-pair \
+  --tag "${TAG:?}" --minimum-tag "${MINIMUM:?}" \
+  --assets-dir "${WORK:?}/release-assets" --receipts-dir "$WORK/pair" \
+  --metadata "$WORK/nrea-release-metadata.json" --public-key "${TRUST:?}/metadata.pem" \
+  --signature "$WORK/release.sig" --publisher-key "$TRUST/publisher.pem" \
+  --provenance "$WORK/nrea-release-provenance.json" \
+  --require-commit "${APPROVED_COMMIT:?}" --require-run-id "${APPROVED_RUN_ID:?}"
+```
+
+Require all the pair checks above and a non-null `verified_release_build` containing the
+approved `commit`, `run_id` and the raw `metadata_sha256`. Even a whitespace-only change
+to metadata invalidates this binding. Without the build options this field is `null`.
+Do not remove a required pin to retry a failure. This checks a publisher statement, **not**
+a build-platform attestation or a signature on receipts. No native run is inferred.

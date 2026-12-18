@@ -8,6 +8,7 @@ import sys
 from prepare_release_assets import parse_sha_file
 import release_checks as release
 import release_metadata as metadata
+import release_provenance as provenance
 
 
 HOSTS = {'linux': release.LINUX, 'macos': release.MACOS, 'windows': release.WINDOWS}
@@ -48,8 +49,21 @@ def check(args):
             raise ReceiptError('desktop pair requires --signature, --publisher-key and --minimum-tag')
     elif any(value is not None for value in policy):
         raise ReceiptError('detached policy requires --signed-desktop-pair')
-    document = metadata.verify_metadata_file(args.metadata, args.assets_dir, args.public_key,
-                                             require_tag=args.tag)
+    build_policy = (args.provenance, args.require_commit, args.require_run_id)
+    build = None
+    if any(value is not None for value in build_policy):
+        if not args.signed_desktop_pair or not all(build_policy):
+            raise ReceiptError('build pin requires --signed-desktop-pair, --provenance, --require-commit and --require-run-id')
+        try:
+            report, document = provenance.verify_provenance_bundle(
+                args.provenance, args.metadata, args.assets_dir, args.public_key, require_tag=args.tag,
+                require_commit=args.require_commit, require_run_id=args.require_run_id)
+        except (OSError, ValueError) as exc:
+            raise ReceiptError('release provenance or signed metadata rejected') from exc
+        build = {field: report[field] for field in ('commit', 'run_id', 'metadata_sha256')}
+    else:
+        document = metadata.verify_metadata_file(args.metadata, args.assets_dir, args.public_key,
+                                                 require_tag=args.tag)
     hashes = {item['name']: item['sha256'] for item in document['assets']}
     if set(hashes) != set(release.ASSETS):
         raise ValueError('expected the full desktop asset set')
@@ -73,7 +87,7 @@ def check(args):
             raise ReceiptError(f'{host} receipt rejected') from exc
     return {'tag': document['tag'], 'key_id': document['key_id'], 'matched': True,
             'detached_signature_verified': args.signed_desktop_pair,
-            'receipts_authenticated': False, 'hosts': results}
+            'receipts_authenticated': False, 'hosts': results, 'verified_release_build': build}
 
 
 def main(argv=None):
@@ -89,6 +103,9 @@ def main(argv=None):
     parser.add_argument('--signature', type=Path)
     parser.add_argument('--publisher-key', type=Path)
     parser.add_argument('--minimum-tag')
+    parser.add_argument('--provenance', type=Path, help='signed release provenance for a pinned desktop pair')
+    parser.add_argument('--require-commit', help='independently approved full release commit SHA')
+    parser.add_argument('--require-run-id', help='independently approved release workflow run ID')
     args = parser.parse_args(argv)
     try:
         result = check(args)

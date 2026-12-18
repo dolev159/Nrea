@@ -352,6 +352,64 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(self.call()[0], 0)
         self.assertIn('checksum differs', self.match_receipts(1, *options)['error'])
 
+    def pinned_pair(self):
+        options = self.desktop_policy()
+        (self.root / 'receipts' / 'linux.json').unlink()
+        self.out.unlink()
+        proof = self.root / 'provenance.json'
+        self.assertEqual(self.call(provenance_out=proof)[0], 0)
+        return options, ['--provenance', str(proof), '--require-commit', 'a' * 40, '--require-run-id', '12345']
+
+    def test_pair_returns_verified_release_build_without_reopening_metadata(self):
+        options, pin = self.pinned_pair()
+        self.assertIsNone(self.match_receipts(0, *options)['verified_release_build'])
+        with mock.patch.object(rm, 'scan_assets', wraps=rm.scan_assets) as scan, \
+                mock.patch.object(rm, 'read_json_bytes', wraps=rm.read_json_bytes) as read:
+            result = self.match_receipts(0, *options, *pin)
+        scan.assert_called_once()
+        self.assertEqual(sum(call.args[0] == self.out for call in read.call_args_list), 1)
+        self.assertIs(result['receipts_authenticated'], False)
+        self.assertIs(result['detached_signature_verified'], True)
+        self.assertEqual(result['verified_release_build'], {
+            'commit': 'a' * 40, 'run_id': '12345', 'metadata_sha256': hashlib.sha256(self.out.read_bytes()).hexdigest()})
+
+    def test_build_pin_requires_all_fields_and_pair_mode(self):
+        options, pin = self.pinned_pair()
+        for index in (0, 2, 4):
+            with self.subTest(missing=pin[index]):
+                result = self.match_receipts(1, *options, *pin[:index], *pin[index + 2:])
+                self.assertIn('build pin requires', result['error'])
+        self.assertIn('build pin requires', self.match_receipts(1, *pin)['error'])
+
+    def test_build_pin_rejects_wrong_run_commit_or_provenance_signature(self):
+        options, pin = self.pinned_pair()
+        for index, value in [(3, 'b' * 40), (3, 'A' * 40), (5, '54321'), (5, '012345'), (5, 'invalid')]:
+            with self.subTest(value=value):
+                changed = pin.copy()
+                changed[index] = value
+                self.match_receipts(1, *options, *changed)
+        path = Path(pin[1])
+        record = json.loads(path.read_bytes())
+        record['signature'] = '0' * 128
+        path.write_text(json.dumps(record), encoding='ascii')
+        self.match_receipts(1, *options, *pin)
+
+    def test_build_pin_cannot_replace_receipt_or_detached_checks(self):
+        options, pin = self.pinned_pair()
+        receipt = self.root / 'receipts' / 'macos.json'
+        original = receipt.read_bytes()
+        receipt.write_bytes(b'{}')
+        self.assertIn('macos receipt rejected', self.match_receipts(1, *options, *pin)['error'])
+        receipt.write_bytes(original)
+        Path(options[2]).write_bytes(bytes(64))
+        self.match_receipts(1, *options, *pin)
+
+    def test_build_pin_rejects_equivalent_but_different_metadata_bytes(self):
+        options, pin = self.pinned_pair()
+        self.out.write_bytes(self.out.read_bytes() + b' ')
+        self.match_receipts(0, *options)
+        self.match_receipts(1, *options, *pin)
+
     def test_receipt_publisher_control_and_legacy_mode(self):
         folder = self.build_receipts()
         result = self.match_receipts(0, '--require-publisher-control')
@@ -414,6 +472,20 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual([a['name'] for a in metadata['assets']],
                          ['nrea-linux-x86_64', 'nrea-linux-x86_64.sha256'])
         self.assertIn('Signed and verified', stdout)
+
+    def test_changed_serialization_before_workflow_verification_is_rejected(self):
+        write = rm.write_exclusive
+        provenance = self.root / 'provenance.json'
+
+        def change(path, payload):
+            write(path, payload + b' ' if path == self.out else payload)
+
+        with mock.patch.object(rm, 'write_exclusive', side_effect=change):
+            code, _, error = self.call(provenance_out=provenance)
+        self.assertEqual(code, 1)
+        self.assertIn('metadata changed after signing', error)
+        self.assertFalse(self.out.exists())
+        self.assertFalse(provenance.exists())
 
     def test_wrong_public_key_fails_and_removes_metadata(self):
         _, wrong_public = keypair()

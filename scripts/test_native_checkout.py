@@ -106,6 +106,80 @@ class CheckoutTests(unittest.TestCase):
                 self.assertEqual(receipt['installer'], 'test-signed' if signed else 'local-checksum')
                 self.assertIn('installation diagnostic', diagnostics.getvalue())
 
+    def capture(self, host, exercise, *, directory=None):
+        _, _, asset, name = smoke.HOSTS[host]
+        build = self.root / 'build'
+        build.mkdir(exist_ok=True)
+        source = build / name
+        source.write_bytes(b'fixture')
+        args = ['smoke', host, str(build), '--receipt-dir', str(directory or self.root)]
+
+        def stage(source, root, asset, tag, *, require_publisher):
+            self.assertTrue(require_publisher)
+            installed = root / name
+            shutil.copyfile(source, installed)
+            return installed, smoke.release.binary_digest(source, source.stat().st_size)
+
+        with mock.patch.object(sys, 'argv', args), mock.patch.object(smoke, 'check_host', return_value=(asset, name)), \
+                mock.patch.object(smoke, 'install_build', side_effect=stage), \
+                mock.patch.object(smoke, 'exercise', side_effect=exercise), \
+                redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()):
+            smoke.main()
+            return output.getvalue()
+
+    def test_saved_receipt_matches_signed_stdout_without_shell_encoding(self):
+        for host in ('windows', 'macos'):
+            with self.subTest(host=host):
+                output = self.capture(host, lambda *args: 2)
+                path = self.root / (host + '.json')
+                self.assertEqual(path.read_bytes(), output.encode('ascii'))
+                record = json.loads(output)
+                self.assertEqual(record['host'], host)
+                self.assertIs(record['wrong_publisher_rejected'], True)
+                self.assertEqual(record['installer'], 'test-signed')
+                self.assertEqual(record['verified'], 2)
+                if sys.platform != 'win32':
+                    self.assertEqual(path.stat().st_mode & 0o077, 0)
+
+    def test_capture_refuses_existing_or_racing_file(self):
+        path = self.root / 'windows.json'
+
+        def race(*args):
+            path.write_bytes(b'preserve')
+            return 1
+
+        with self.assertRaisesRegex(ValueError, 'overwrite'):
+            self.capture('windows', race)
+        with self.assertRaises(SystemExit):
+            self.capture('windows', lambda *args: self.fail('unexpected exercise'))
+        self.assertEqual(path.read_bytes(), b'preserve')
+
+    def test_capture_rejects_build_directory(self):
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            self.capture('macos', lambda *args: self.fail('unexpected exercise'), directory=self.root / 'build')
+
+    def test_capture_rechecks_source_and_installed_bytes(self):
+        for replace_source in (True, False):
+            def change(installed, *args):
+                target = self.root / 'build' / 'nrea' if replace_source else installed
+                target.write_bytes(b'changed')
+                return 1
+
+            with self.subTest(source=replace_source), self.assertRaisesRegex(RuntimeError, 'bytes changed'):
+                self.capture('macos', change)
+            self.assertFalse((self.root / 'macos.json').exists())
+
+    def test_capture_never_saves_failed_or_invalid_exercise(self):
+        for outcome in (RuntimeError('failed'), True, 0):
+            def exercise(*args):
+                if isinstance(outcome, Exception):
+                    raise outcome
+                return outcome
+
+            with self.subTest(outcome=outcome), self.assertRaises(RuntimeError):
+                self.capture('windows', exercise)
+            self.assertFalse((self.root / 'windows.json').exists())
+
     def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64', **changes):
         def respond(args, **kwargs):
             command = args[2]

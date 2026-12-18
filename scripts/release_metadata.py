@@ -121,12 +121,18 @@ def decode_json_object(raw, max_bytes, label='JSON'):
     return data
 
 
-def load_json_object(path, max_bytes=MAX_METADATA, label='JSON'):
+def read_json_bytes(path, max_bytes, label):
     path = Path(path)
     regular_file_info(path, label)
     with path.open('rb') as stream:
         raw = stream.read(max_bytes + 1)
-    return decode_json_object(raw, max_bytes, label)
+    if len(raw) > max_bytes:
+        raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
+    return raw
+
+
+def load_json_object(path, max_bytes=MAX_METADATA, label='JSON'):
+    return decode_json_object(read_json_bytes(path, max_bytes, label), max_bytes, label)
 
 
 def validate_asset_name(name):
@@ -487,6 +493,10 @@ def canonical_revocation_bytes(data):
 
 def load_revocation_list(path, public_key_path=None, now=None, keyring_path=None):
     data = load_json_object(path, MAX_REVOCATION, 'revocation list')
+    return validate_revocation_document(data, public_key_path, now, keyring_path)
+
+
+def validate_revocation_document(data, public_key_path=None, now=None, keyring_path=None):
     if not isinstance(data, dict):
         raise ValueError('revocation list must be a JSON object')
     schema = data.get('schema')
@@ -653,6 +663,19 @@ def record_metadata_floor(floor_path, data):
 
 
 def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True, require_tag=None, keyring_path=None, revocation_keyring_path=None):
+    document, _ = verify_metadata_snapshot(
+        metadata_path, assets_dir, public_key_path, now=now, min_tag=min_tag,
+        revocation_list=revocation_list, revocation_public_key=revocation_public_key,
+        floor_file=floor_file, floor_require_exists=floor_require_exists, require_tag=require_tag,
+        keyring_path=keyring_path, revocation_keyring_path=revocation_keyring_path)
+    return document
+
+
+def verify_metadata_snapshot(metadata_path, assets_dir, public_key_path, *, now=None, min_tag=None,
+                             revocation_list=None, revocation_public_key=None, floor_file=None,
+                             floor_require_exists=True, require_tag=None, keyring_path=None,
+                             revocation_keyring_path=None):
+    """Return the verified document and the digest of the exact bytes decoded."""
     if revocation_public_key is not None and revocation_list is None:
         raise ValueError('revocation public key requires a revocation list')
     if revocation_keyring_path is not None and revocation_list is None:
@@ -663,7 +686,8 @@ def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, m
         raise ValueError('use either a trusted public key or a keyring, not both')
     if public_key_path is None and keyring_path is None:
         raise ValueError('trusted public key or keyring is required')
-    data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
+    raw = read_json_bytes(metadata_path, MAX_METADATA, 'metadata JSON')
+    data = validate_metadata(decode_json_object(raw, MAX_METADATA, 'metadata JSON'))
     if keyring_path is not None:
         keyring = load_keyring(keyring_path)
         fingerprint = data['key_id']
@@ -712,7 +736,7 @@ def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, m
     if floor_file is not None:
         check_metadata_floor(floor_file, data, require_exists=floor_require_exists)
     compare_assets(data['assets'], scan_assets(assets_dir))
-    return data
+    return data, hashlib.sha256(raw).hexdigest()
 
 
 def verify_report(data, now=None, min_tag=None, revocation_checked=False, revocation_signed=False, floor_checked=False, floor_updated=False):

@@ -12,6 +12,7 @@ import tomllib
 
 import install_signed
 import release_checks as release
+import release_metadata as metadata
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -114,20 +115,41 @@ def main():
     parser.add_argument('release_dir', type=Path)
     parser.add_argument('--require-publisher', action='store_true',
                         help='require the signed installer even on Intel macOS; never fall back to checksums')
+    parser.add_argument('--receipt-dir', type=Path,
+                        help='require publisher controls and save a new HOST.json in an existing private directory')
     args = parser.parse_args()
-    signed = args.require_publisher or args.host != 'macos'
+    signed = args.receipt_dir is not None or args.require_publisher or args.host != 'macos'
     asset, name = check_host(args.host)
     version = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['workspace']['package']['version']
+    source = args.release_dir.resolve() / name
+    if args.receipt_dir is not None:
+        metadata.real_directory(args.receipt_dir, 'receipt directory')
+        destination = args.receipt_dir / (args.host + '.json')
+        metadata.ensure_outside_assets(destination, args.release_dir)
+        if destination.exists() or destination.is_symlink():
+            parser.error('receipt already exists; use a fresh directory')
+        size = metadata.regular_file_info(source, 'checkout binary').st_size
+        if not 0 < size <= release.MAX_BINARY:
+            parser.error('invalid checkout binary size')
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp).resolve()
         with redirect_stdout(sys.stderr):
-            binary, digest = install_build(args.release_dir.resolve() / name, root, asset, 'v' + version,
-                                           require_publisher=signed)
+            binary, digest = install_build(source, root, asset, 'v' + version, require_publisher=signed)
         count = exercise(binary, root, args.host, version)
-        print(json.dumps({'host': args.host, 'arch': 'x86_64', 'version': version,
-                          'checkout_sha256': digest, 'verified': count, 'modified_rejected': True,
-                          'installer': 'test-signed' if signed else 'local-checksum',
-                          'wrong_publisher_rejected': True if signed else None}))
+        if args.receipt_dir is not None:
+            if type(count) is not int or count <= 0:
+                raise RuntimeError('invalid verified inventory count')
+            for path in (source, binary):
+                metadata.regular_file_info(path, 'tested binary')
+                if release.binary_digest(path, size) != digest:
+                    raise RuntimeError('tested bytes changed during checkout')
+    record = json.dumps({'host': args.host, 'arch': 'x86_64', 'version': version,
+                         'checkout_sha256': digest, 'verified': count, 'modified_rejected': True,
+                         'installer': 'test-signed' if signed else 'local-checksum',
+                         'wrong_publisher_rejected': True if signed else None})
+    if args.receipt_dir is not None:
+        metadata.write_exclusive(destination, (record + '\n').encode('ascii'), mode=0o600)
+    print(record)
 
 
 if __name__ == '__main__':

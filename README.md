@@ -167,6 +167,8 @@ can require an expiry and cap the signed lifetime of [offline release metadata](
 This is an optional verifier policy, not a default installer check.
 
 
+Development checkout: [release provenance](docs/release-provenance.md#metadata-snapshot) binds the exact metadata bytes verified against the assets.
+
 ## Latest verified evidence
 
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
@@ -353,6 +355,8 @@ Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/
 
 **Development checkout:** The [local release ledger](docs/release-ledger.md#check-an-independently-approved-snapshot) accepts `verify --expected-head` for an independently approved snapshot. This checks a local handoff, not public transparency or publisher identity.
 
+Development checkout: the [local release ledger](docs/release-ledger.md#artifact-snapshots) records digests from the same bytes it validates. Ledger membership alone does not establish publisher trust.
+
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
 - No malware concealment, antivirus/EDR evasion, or defense against security products.
@@ -371,7 +375,7 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 **Development checkout:** On Linux x86-64 with Bash and an activated Python 3.12 virtual environment containing `cryptography` and `jsonschema`, run `python scripts/offline_release_evidence.py > release.json`. The [runner](scripts/offline_release_evidence.py) sends diagnostics to stderr and returns nonzero for empty, skipped or failing suites. Desktop fixtures are modeled, not native installation evidence.
 
-Development checkout: the [native installation smoke test](docs/proposals/native-checkout.md#publisher-control-before-execution) checks rejection of a different publisher before executing a signed test build. Intel macOS requires `--require-publisher` for this control; checksum-only results do not count.
+Development checkout: the [native installation smoke test](docs/proposals/native-checkout.md#publisher-control-before-execution) checks rejection of a different publisher before executing a signed test build. Intel macOS requires `--require-publisher` for this control; checksum-only results do not count. Use [direct receipt capture](docs/proposals/native-checkout.md#capture-signed-install-evidence) to avoid shell redirection and preserve an existing result.
 
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
@@ -395,7 +399,7 @@ bash scripts/verify-all.sh --run-e2e
 `-RunE2E` / `--run-e2e` is intentionally opt-in: e2e scripts rewrite evidence under `benchmarks/raw/` and `benchmarks/results/`, may rebuild fixtures, and the Electron e2e script may run `npm ci` under `tools/electron-asar/`. Review `git status` and commit regenerated evidence only when intended.
 
 Development checkout: [match native test receipts to signed release binaries](docs/native-receipts.md)
-without executing the artifacts. For Windows x64 and Intel macOS alone, use the [signed pair check](docs/native-receipts.md#windows-and-intel-mac-handoff). Receipts still require independent review.
+without executing the artifacts. For Windows x64 and Intel macOS alone, use the [signed pair check](docs/native-receipts.md#windows-and-intel-mac-handoff). [Pin the release commit and run](docs/native-receipts.md#pin-the-release-build) when signed provenance is available. Receipts still require independent review.
 
 For a [read-only Java benchmark replay](docs/java-reconstruction.md#jdk-replay-gate) on a development checkout, run `python scripts/jdk_fixture_contract.py` with a full JDK.
 

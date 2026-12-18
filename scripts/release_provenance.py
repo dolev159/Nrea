@@ -6,7 +6,6 @@ and raw release-metadata SHA-256 to an Ed25519 signature. This is a local signed
 statement, not an OIDC/SLSA build-platform attestation or a transparency log.
 """
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -111,16 +110,6 @@ def serialize_provenance(data):
     return (json.dumps(data, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
 
 
-def sha256_file(path, max_bytes, label):
-    path = Path(path)
-    rm.regular_file_info(path, label)
-    with path.open('rb') as stream:
-        raw = stream.read(max_bytes + 1)
-    if len(raw) > max_bytes:
-        raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
-    return hashlib.sha256(raw).hexdigest()
-
-
 def load_trusted_key(public_key_path=None, keyring_path=None, key_id=None):
     if public_key_path is not None and keyring_path is not None:
         raise ValueError('use either a trusted public key or a keyring, not both')
@@ -140,6 +129,15 @@ def load_trusted_key(public_key_path=None, keyring_path=None, key_id=None):
 
 def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_key_path=None,
                            keyring_path=None, require_tag=None, require_commit=None, now=None):
+    report, _ = verify_provenance_bundle(
+        provenance_path, metadata_path, assets_dir, public_key_path, keyring_path=keyring_path,
+        require_tag=require_tag, require_commit=require_commit, now=now)
+    return report
+
+
+def verify_provenance_bundle(provenance_path, metadata_path, assets_dir, public_key_path=None, *,
+                             keyring_path=None, require_tag=None, require_commit=None, require_run_id=None, now=None):
+    """Return a provenance report and its verified metadata from one asset scan."""
     data = validate_provenance(rm.load_json_object(provenance_path, MAX_PROVENANCE, 'provenance JSON'))
     public_key = load_trusted_key(public_key_path, keyring_path, data['key_id'])
     from cryptography.exceptions import InvalidSignature
@@ -155,13 +153,16 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         validate_commit(require_commit)
         if data['commit'] != require_commit:
             raise ValueError('provenance commit does not match the required commit')
-    metadata = rm.verify_metadata_file(
+    if require_run_id is not None:
+        validate_run_id(require_run_id)
+        if data['run_id'] != require_run_id:
+            raise ValueError('provenance run_id does not match the required run')
+    metadata, metadata_hash = rm.verify_metadata_snapshot(
         metadata_path, assets_dir, None if keyring_path is not None else public_key_path,
         now=now, require_tag=data['tag'], keyring_path=keyring_path,
     )
     if metadata['key_id'] != data['key_id']:
         raise ValueError('provenance key_id does not match metadata key_id')
-    metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
     if metadata_hash != data['metadata_sha256']:
         raise ValueError('provenance metadata_sha256 does not match metadata file')
     return {
@@ -175,7 +176,7 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         'metadata_sha256': data['metadata_sha256'],
         'issued_utc': data['issued_utc'],
         'checked_utc': rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0)) if now is None else now,
-    }
+    }, metadata
 
 
 def run_sign(args):
@@ -192,9 +193,8 @@ def run_sign(args):
     with tempfile.TemporaryDirectory(prefix='nrea-release-provenance-') as temp:
         public_path = Path(temp) / 'public.pem'
         public_path.write_bytes(public_pem)
-        rm.verify_metadata_file(
+        _, metadata_hash = rm.verify_metadata_snapshot(
             args.metadata, args.assets_dir, public_path, now=None, require_tag=args.tag)
-    metadata_hash = sha256_file(args.metadata, rm.MAX_METADATA, 'metadata JSON')
     data = build_provenance(args.tag, args.commit, args.run_id, metadata_hash, private_key, args.issued_utc)
     rm.write_exclusive(args.out, serialize_provenance(data))
     print(f'Signed release provenance for {data["tag"]} commit {data["commit"][:12]} '

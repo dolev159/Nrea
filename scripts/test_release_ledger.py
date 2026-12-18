@@ -1,10 +1,12 @@
 """Tests for the local signed append-only release transparency ledger."""
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_ledger as ledger
@@ -329,6 +331,53 @@ class ReleaseLedgerTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn('signer_key_id', result.stdout)
                 self.assertIs(json.loads(result.stdout)['valid'], False)
+
+    def replace_after_read(self, target, first, later):
+        original = Path.open
+        responses = iter([first, later])
+
+        def opened(path, *args, **kwargs):
+            if path == target:
+                return io.BytesIO(next(responses))
+            return original(path, *args, **kwargs)
+
+        return mock.patch.object(Path, 'open', opened)
+
+    def test_append_rejects_malformed_metadata_even_if_replaced(self):
+        with self.replace_after_read(self.metadata_path, b'{}', self.metadata_path.read_bytes()):
+            with self.assertRaises(ValueError):
+                ledger.append_entry(self.ledger_path, self.metadata_path, self.private, create=True, recorded_utc=NOW)
+        self.assertFalse(self.ledger_path.exists())
+
+    def test_append_rejects_bad_revocation_signature_even_if_replaced(self):
+        self.append(create=True)
+        original = self.ledger_path.read_bytes()
+        good = self.revocations_path.read_bytes()
+        invalid = json.loads(good)
+        invalid['signature'] = '0' * 128
+        with self.replace_after_read(self.revocations_path, json.dumps(invalid).encode(), good):
+            with self.assertRaisesRegex(ValueError, 'signature mismatch'):
+                ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER,
+                                    revocations=self.revocations_path, revocations_public_key=self.public_path)
+        self.assertEqual(self.ledger_path.read_bytes(), original)
+
+    def test_artifact_size_limits_precede_parsing_and_recording(self):
+        for path, limit in [(self.metadata_path, rm.MAX_METADATA), (self.revocations_path, rm.MAX_REVOCATION)]:
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                path.write_bytes(original.ljust(limit + 1, b' '))
+                with self.assertRaisesRegex(ValueError, 'exceeds size limit'):
+                    ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=NOW,
+                                        revocations=self.revocations_path, revocations_public_key=self.public_path,
+                                        create=True)
+                self.assertFalse(self.ledger_path.exists())
+                path.write_bytes(original)
+
+    def test_membership_checks_fields_from_the_recorded_bytes(self):
+        self.append(create=True)
+        with self.replace_after_read(self.metadata_path, self.metadata_path.read_bytes(), b'{}'):
+            report = ledger.verify_ledger_file(self.ledger_path, self.public_path, metadata=self.metadata_path)
+        self.assertIs(report['metadata_recorded'], True)
 
     def test_previous_trust_options_fail_closed(self):
         missing = self.root / 'missing-ledger.jsonl'

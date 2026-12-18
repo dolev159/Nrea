@@ -77,12 +77,14 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
         public_path = write_private_file(temp, 'public.pem', public_pem.encode('utf-8'))
         private_key = rm.load_private_key(key_path)
         metadata = rm.build_metadata(assets, tag, private_key, issued, expires_utc)
-        rm.write_exclusive(out_path, rm.serialize_metadata(metadata))
+        serialized = rm.serialize_metadata(metadata)
+        rm.write_exclusive(out_path, serialized)
         written.append(Path(out_path))
         try:
-            verified = rm.verify_metadata_file(out_path, assets_dir, public_path, now=None)
+            verified, metadata_hash = rm.verify_metadata_snapshot(out_path, assets_dir, public_path, require_tag=tag)
+            if metadata_hash != hashlib.sha256(serialized).hexdigest():
+                raise ValueError('metadata changed after signing')
             if provenance_out is not None:
-                metadata_hash = hashlib.sha256(Path(out_path).read_bytes()).hexdigest()
                 prov_data = provenance.build_provenance(
                     tag, commit, run_id, metadata_hash, private_key, issued)
                 rm.write_exclusive(provenance_out, provenance.serialize_provenance(prov_data))
