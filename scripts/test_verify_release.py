@@ -56,7 +56,8 @@ class ReleaseChecks(unittest.TestCase):
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
         tool = {'name': 'nrea', 'version': '0.9.0'}
         (self.root / 'doctor.json').write_text(json.dumps({'tool': tool}))
-        self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}]}
+        self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}],
+                     'completeness': {'complete': True, 'skipped': [], 'notes': []}}
         for name, content in [('curl', FAKE_CURL), ('uname', '#!/bin/sh\nif [ "$1" = -s ]; then echo Linux; else echo x86_64; fi\n')]:
             path = self.root / name
             path.write_text(content, newline='\n')
@@ -155,6 +156,17 @@ class ReleaseChecks(unittest.TestCase):
                        {'tool': {}, 'other': valid['tool']}]:
             self.scan = {**valid, **change}
             self.verify(calls=['--version', 'doctor', 'scan'])
+
+    def test_scan_smoke_requires_explicit_complete_coverage(self):
+        del self.scan['completeness']
+        for coverage in (None, [], {}, {'complete': True}, {'complete': 1, 'skipped': []},
+                         {'complete': False, 'skipped': []}, {'complete': True, 'skipped': None},
+                         {'complete': True, 'skipped': [{'path': 'unreadable'}]}):
+            with self.subTest(coverage=coverage):
+                if coverage is not None:
+                    self.scan['completeness'] = coverage
+                result = self.verify(calls=['--version', 'doctor', 'scan'])
+                self.assertIn('expected a complete fixture scan', result)
 
     def test_incomplete_policy_rejected_before_network(self):
         for option in ('--publisher-key', '--signature', '--minimum-tag', '--metadata', '--revocation-list',

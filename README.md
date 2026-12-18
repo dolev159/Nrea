@@ -216,6 +216,8 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 **Verify downloads before execution:** Use [regular files for the publisher key and signature](docs/release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. Both development verifiers default to the installer tag `v1.0.0`. `bash scripts/verify-release.sh --version v1.0.0 --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
 
+The development Linux smoke check rejects incomplete fixture scans, including reports that claim completion but list skipped items.
+
 ## Latest verified evidence
 
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
