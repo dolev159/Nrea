@@ -396,7 +396,7 @@ These are **experimental, opt-in, Node.js standard-library-only integrations** t
 
 Core context: NREA's existing **AES-256-GCM** chunked asset encryption at rest uses 256-bit symmetric keys, which retain roughly **128-bit post-quantum confidentiality** under Grover's algorithm; **Ed25519** signatures are **not** post-quantum secure. The experimental additions do not make the whole system post-quantum secure and do not provide absolute protection.
 
-Maintainers: [check an Intel dependency proposal](docs/installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
+Maintainers: [check an Intel dependency proposal](docs/installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval. In a development checkout, [verify a detached reviewer signature](docs/compare-intel-builds.md#verify-a-detached-review-development-checkout) against both rebuilds, the commit and the lock.
 
 ## Unity, Unreal and Godot coverage
 
