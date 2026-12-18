@@ -8,7 +8,7 @@ with published advisories. Do not retag an ARM binary or let pip build during in
 For an offline, reviewed CPython 3.13 Intel environment:
 
 1. Obtain an independently reviewed, thin x86_64 ABI3 wheel built for Intel macOS from the
-   pinned cryptography source. Verify its provenance, build toolchain, deployment target and
+   [pinned cryptography source](https://github.com/dolev159/Nrea/pull/132). Verify its provenance, build toolchain, deployment target and
    linked libraries separately. Retain the approved **wheel** SHA-256 outside the wheelhouse.
    The source archive hash is not the wheel hash. Stop if no reviewed build exists.
 2. In a private, stable directory place that wheel alongside the Intel [cffi](https://pypi.org/pypi/cffi/2.1.1/json)
@@ -20,7 +20,10 @@ python3 -I scripts/intel_wheel_lock.py "${REVIEWED_WHEEL:?}" \
 ```
 
 This binds the candidate to the approved bytes, checks the expected filename and extension
-header, and retains desktop versions. A matching header does not prove loadability or trust.
+header, and retains desktop versions. It rejects ambiguous member paths, inconsistent
+package and wheel metadata, a truncated header or out-of-bounds command region, and reads
+the bounded extension through its ZIP checksum. It does not validate each load command,
+linked libraries, deployment target, RECORD or every archive payload. A matching header does not prove loadability or trust.
 Review the entire lock independently; do not use the reported hash as its own approval.
 Apply the [lock policy](https://github.com/dolev159/Nrea/pull/114) before use. On native Intel
 macOS in a fresh CPython 3.13 environment, point `LOCK` at the approved snapshot:

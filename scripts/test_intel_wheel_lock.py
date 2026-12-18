@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 from unittest import mock
@@ -19,9 +20,17 @@ class IntelWheelLock(unittest.TestCase):
         self.output = root / 'requirements.txt'
         self.make_wheel()
 
-    def make_wheel(self, header='cffaedfe07000001', extra=False):
+    def make_wheel(self, header='cffaedfe07000001', extra=False, version='51.0.1', tag='cp311-abi3-macosx_13_0_x86_64',
+                   kind=6, length=8, member=None, metadata=True, header_only=False):
         with zipfile.ZipFile(self.wheel, 'w', zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr('cryptography/hazmat/bindings/_rust.abi3.so', bytes.fromhex(header))
+            data = bytes.fromhex(header) + struct.pack('<8I', 3, kind, 1, length, 0, 0, 1, 8)
+            archive.writestr('cryptography/hazmat/bindings/_rust.abi3.so', data[:8] if header_only else data)
+            dist = 'cryptography-51.0.1.dist-info/'
+            if metadata:
+                archive.writestr(dist + 'METADATA', f'Name: cryptography\nVersion: {version}\n')
+                archive.writestr(dist + 'WHEEL', f'Wheel-Version: 1.0\nRoot-Is-Purelib: false\nTag: {tag}\n')
+            if member:
+                archive.writestr(member, b'duplicate or ambiguous')
             if extra:
                 archive.writestr('other.so', b'')
         self.digest = hashlib.sha256(self.wheel.read_bytes()).hexdigest()
@@ -50,6 +59,29 @@ class IntelWheelLock(unittest.TestCase):
             self.run_cli()
         self.make_wheel(extra=True)
         self.run_cli()
+        self.assertFalse(self.output.exists())
+
+    def test_missing_duplicate_or_mismatched_metadata(self):
+        for options in (dict(metadata=False), dict(version='0'), dict(version='51.0.1\nVersion: 51.0.1'),
+                        dict(tag='cp311-abi3-macosx_13_0_arm64'), dict(tag='a' * 65536)):
+            with self.subTest(fields=list(options)):
+                self.make_wheel(**options)
+                self.run_cli()
+        self.assertFalse(self.output.exists())
+
+    def test_wrong_file_type_or_invalid_load_command_bounds(self):
+        for options in (dict(header_only=True), dict(kind=2), dict(length=0), dict(length=16)):
+            self.make_wheel(**options)
+            self.run_cli()
+        self.make_wheel(kind=8)
+        self.run_cli(True)
+
+    def test_ambiguous_paths(self):
+        for member in ('other.dist-info/WHEEL', 'cryptography-51.0.1.dist-info/wheel',
+                       '../other', '/other', 'extra.SO', 'extra/./name'):
+            with self.subTest(member=member):
+                self.make_wheel(member=member)
+                self.run_cli()
         self.assertFalse(self.output.exists())
 
     def test_version_architecture_and_interpreter(self):
