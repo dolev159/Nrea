@@ -112,6 +112,27 @@ class ReleaseProvenanceTests(unittest.TestCase):
         human = self.verify()
         self.assertIn('Verified release provenance for v0.9.0', human.stdout)
 
+    def test_run_pin_with_both_trust_modes(self):
+        self.sign()
+        for trust in ({'key': self.public_path}, {'keyring': self.keyring}):
+            result = self.verify(**trust, extra=('--require-tag', 'v0.9.0', '--require-commit', COMMIT,
+                                                 '--require-run-id', '12345'), as_json=True)
+            self.assertIs(json.loads(result.stdout)['valid'], True)
+            other = self.verify(**trust, extra=('--require-run-id', '12346'), as_json=True, expected=1)
+            self.assertIs(json.loads(other.stdout)['valid'], False)
+            self.assertIn('required release run', json.loads(other.stdout)['error'])
+
+    def test_run_pin_is_exact_and_unambiguous(self):
+        self.sign()
+        for value in ('', '012345', '12345 ', '12345\n', 'x', '9' * 33):
+            with self.subTest(value=value):
+                result = self.verify(extra=('--require-run-id', value), expected=1)
+                self.assertEqual(result.stdout, '')
+        result = self.verify(extra=('--require-run-id', '999', '--require-run-id', '12345'),
+                             as_json=True, expected=1)
+        self.assertIs(json.loads(result.stdout)['valid'], False)
+        self.assertIn('exactly one', json.loads(result.stdout)['error'])
+
     def test_tampered_provenance_fields_and_metadata_fail_closed(self):
         self.sign()
         original = json.loads(self.provenance.read_text(encoding='utf-8'))

@@ -38,7 +38,7 @@ python scripts/release_provenance.py verify \
   --assets-dir ./release-assets \
   --public-key ./public.pem \
   --require-tag v0.9.0 --require-commit 0123456789abcdef0123456789abcdef01234567 \
-  --now 2026-12-15T00:00:00Z --json
+  --require-run-id 12345 --now 2026-12-15T00:00:00Z --json
 ```
 
 - `sign` verifies the metadata against the assets and tag with the key derived from `--key`
@@ -48,6 +48,12 @@ python scripts/release_provenance.py verify \
   `nrea-release-keyring-v1` `--keyring` (not both).
 - Incomplete/both/neither trust anchors, tampered fields, wrong key, expired metadata or metadata
   hash mismatch fail closed.
+
+In development checkouts, `--require-run-id` compares one exact decimal string with the
+signed **release** workflow run ID. Obtain the value independently, not from the document being
+checked or a separate receipt collection job. Omission retains the previous report-only behavior.
+The run ID does not distinguish reruns of that workflow run or prove builder identity. Use the
+real current time in production; the fixed time above is for fixture replay only.
 
 ## Release workflow integration
 

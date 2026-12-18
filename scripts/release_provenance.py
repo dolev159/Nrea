@@ -207,6 +207,11 @@ def run_verify(args):
         keyring_path=args.keyring, require_tag=args.require_tag,
         require_commit=args.require_commit, now=args.now,
     )
+    if args.require_run_id is not None:
+        if len(args.require_run_id) != 1:
+            raise ValueError('provide exactly one required release run ID')
+        if report['run_id'] != validate_run_id(args.require_run_id[0]):
+            raise ValueError('provenance run_id does not match the required release run')
     if args.json:
         print(json.dumps(report, sort_keys=True))
     else:
@@ -234,6 +239,8 @@ def build_parser():
     verify.add_argument('--keyring', type=Path)
     verify.add_argument('--require-tag')
     verify.add_argument('--require-commit')
+    verify.add_argument('--require-run-id', action='append', metavar='ID',
+                        help='require the exact independently approved release workflow run ID')
     verify.add_argument('--now')
     verify.add_argument('--json', action='store_true')
     return parser
