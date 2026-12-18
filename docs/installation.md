@@ -171,6 +171,22 @@ simulated desktop paths; real Windows ACL behavior and Intel macOS runtime behav
 measured in this checkout. See the [native checkout proposal](proposals/native-checkout.md) for
 wheel tests and execution limits.
 
+### Offline desktop wheel selection
+
+After [downloading reviewed wheels](proposals/native-checkout.md#dependency-and-local-controls),
+place the wheels together in a trusted local directory. From the checkout, use Python 3.11 or
+newer with pip. The script selects for CPython 3.13, not the interpreter running the check.
+
+```sh
+python -I scripts/desktop_wheels.py "$wheelhouse" win_amd64 macosx_11_0_arm64 macosx_15_0_x86_64
+```
+
+Request only the targets you need. The command runs pip offline, checks each selected wheel's
+hash against the checkout pins and emits one JSON object. A failed target makes the command
+exit nonzero without discarding the other results. The Windows check requires pywin32 even on
+Linux. This tests selection of the explicit pins, **not** installation, transitive dependency
+resolution, OS support or signed CLI execution. Never substitute an ARM result for Intel.
+
 ## Linux and macOS
 
 Run the shell installer from the repository checkout:
