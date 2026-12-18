@@ -205,6 +205,32 @@ class ReleaseLedgerTests(unittest.TestCase):
                 finally:
                     link.unlink()
 
+    def test_rejection_limits_precede_full_input_decode(self):
+        class BoundedBytes(bytes):
+            def decode(self, *args, **kwargs):
+                raise AssertionError('whole ledger decoded before checking limits')
+
+        cases = [(b'\n' * (ledger.MAX_ENTRIES + 1), 'entry limit'),
+                 (b'x' * (ledger.MAX_ENTRY + 1) + b'\n', 'ledger entry exceeds size limit'),
+                 (b'\xc3\xa9' * (ledger.MAX_ENTRY // 2 + 1) + b'\n', 'ledger entry exceeds size limit')]
+        for raw, message in cases:
+            with self.subTest(size=len(raw)), self.assertRaisesRegex(ValueError, message):
+                ledger.verify_ledger_bytes(BoundedBytes(raw), {self.key_id: self.private.public_key()})
+
+    def test_ledger_boundaries_preserve_signed_records_and_strict_format(self):
+        self.append(create=True)
+        keys = {self.key_id: self.private.public_key()}
+        raw = self.ledger_path.read_bytes()
+        exact = b'{' + b' ' * (ledger.MAX_ENTRY - len(raw) + 1) + raw[1:]
+        self.assertEqual(len(exact), ledger.MAX_ENTRY + 1)
+        self.assertEqual(ledger.verify_ledger_bytes(exact, keys, max_entries=1), ledger.verify_ledger_bytes(raw, keys))
+        for suffix, message in [(b'\xff\n', 'not valid UTF-8'), (b'\n', 'empty or padded'),
+                                (b'x', 'end with a newline'), (b'{}\r\n', 'empty or padded')]:
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, message):
+                ledger.verify_ledger_bytes(raw + suffix, keys)
+        with self.assertRaisesRegex(ValueError, 'entry limit'):
+            ledger.verify_ledger_bytes(raw, keys, max_entries=0)
+
     def test_metadata_membership_mismatch_and_revocation_requires_metadata(self):
         self.append(create=True)
         other = rm.build_metadata(rm.scan_assets(self.assets), 'v0.9.0', self.private, LATER, EXPIRES)

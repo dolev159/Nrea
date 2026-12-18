@@ -96,3 +96,38 @@ revocation key requirement), tampered fields/hash/signature/prev_hash/sequence, 
 JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting, symlink rejection,
 keyring verification, signer rotation with previous trust, and incomplete option combinations
 failing closed.
+
+## Rejection memory control
+
+The development verifier counts record delimiters before parsing and looks for each newline
+within the byte limit. It no longer decodes and splits the full ledger to reject too many
+entries. This does not remove the input buffer or the verified entries returned to callers.
+
+**MEASURED** on Linux, CPython 3.12.16, one invocation per malformed 1 MiB input, same
+interpreter environment. Peak additional bytes traced by `tracemalloc` during rejection:
+
+| Input | Base `53539cd` | Bounded reader |
+|---|---:|---:|
+| Newlines only, entry count rejected | 10,562,161 | 748 |
+| Single oversized line, byte limit rejected | 3,146,902 | 613 |
+
+Input construction and imports precede tracing. These are not process RSS, throughput or
+valid-ledger measurements; exact allocations can vary. No signature verification is reached.
+Reproduce separately in each checkout with the signed-test Python environment active:
+
+```bash
+PYTHONPATH=scripts python - <<'PY'
+import tracemalloc, release_ledger as ledger
+from cryptography.exceptions import InvalidSignature
+for raw in (b'\n' * 1048576, b'x' * 1048575 + b'\n'):
+    tracemalloc.start()
+    try:
+        ledger.verify_ledger_bytes(raw, {'unused': None})
+    except ValueError as error:
+        print(str(error), tracemalloc.get_traced_memory()[1])
+    else:
+        raise AssertionError('malformed input accepted')
+    finally:
+        tracemalloc.stop()
+PY
+```
