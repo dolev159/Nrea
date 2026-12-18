@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-498 of 506 commits carry a `Coding-Agent:` trailer.
+501 of 509 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `568f3b3` | 2026-12-18 | feat: wire transparency ledger gates into install and verify | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0a477d8` | 2026-12-18 | docs: refresh README card for cycle 89 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0f8d267` | 2026-12-18 | docs: refresh evidence and cycle 89 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f750a2b` | 2026-12-18 | feat: add revocation keyring rotation support | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `c08216e` | 2026-12-18 | docs: refresh README card for cycle 88 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `acb4745` | 2026-12-18 | docs: refresh evidence and cycle 88 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
