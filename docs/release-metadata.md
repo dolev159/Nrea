@@ -7,6 +7,13 @@ signed today.
 
 ## Status and scope
 
+In development, supply each value-bearing option once, including signing keys, paths,
+verification time, version bounds, revocation inputs and the freshness floor. Repeating
+an option, even with the same value or using `--option=value`, fails before the command
+reads inputs or writes outputs. `verify --json` reports `valid: false` for duplicates
+with well-formed values. Use `keyring --key first.pem --key second.pem` for rotation:
+only that command accepts multiple `--key` values. Boolean switches are unchanged.
+
 In the development checkout the shared JSON reader compares the opened file with the
 regular file it inspected before reading metadata, keyrings or revocation lists. If a
 rotation replaces a file between inspection and open, restart verification with the

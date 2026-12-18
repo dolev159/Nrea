@@ -15,6 +15,7 @@ import re
 import stat
 import sys
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1001,56 +1002,69 @@ def write_outputs(out_dir, files):
     return written
 
 
+class SingleValue(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            namespace.repeated_option = option_string
+        else:
+            setattr(namespace, self.dest, values)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog='release_metadata.py', description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest='command', required=True)
 
     sign = commands.add_parser('sign', help='sign release asset metadata', allow_abbrev=False)
-    sign.add_argument('--assets-dir', required=True, type=Path)
-    sign.add_argument('--tag', required=True)
-    sign.add_argument('--key', required=True, type=Path)
-    sign.add_argument('--issued-utc')
-    sign.add_argument('--expires-utc')
+    sign_option = partial(sign.add_argument, action=SingleValue)
+    sign_option('--assets-dir', required=True, type=Path)
+    sign_option('--tag', required=True)
+    sign_option('--key', required=True, type=Path)
+    sign_option('--issued-utc')
+    sign_option('--expires-utc')
     output = sign.add_mutually_exclusive_group(required=True)
-    output.add_argument('--out', type=Path)
-    output.add_argument('--bundle-dir', type=Path, help='empty output directory for metadata and release.sig')
+    output.add_argument('--out', action=SingleValue, type=Path)
+    output.add_argument('--bundle-dir', action=SingleValue, type=Path, help='empty output directory for metadata and release.sig')
 
     verify = commands.add_parser('verify', help='verify release asset metadata offline', allow_abbrev=False)
-    verify.add_argument('--metadata', required=True, type=Path)
-    verify.add_argument('--assets-dir', required=True, type=Path)
-    verify.add_argument('--public-key', type=Path)
-    verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON with one or more metadata public keys')
-    verify.add_argument('--now')
-    verify.add_argument('--max-validity-days', type=validity_days, metavar='DAYS',
+    verify_option = partial(verify.add_argument, action=SingleValue)
+    verify_option('--metadata', required=True, type=Path)
+    verify_option('--assets-dir', required=True, type=Path)
+    verify_option('--public-key', type=Path)
+    verify_option('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON with one or more metadata public keys')
+    verify_option('--now')
+    verify_option('--max-validity-days', type=validity_days, metavar='DAYS',
                         help='require expiry and cap the signed metadata lifetime in whole days')
-    verify.add_argument('--min-tag')
-    verify.add_argument('--require-tag')
-    verify.add_argument('--revocation-list', type=Path)
-    verify.add_argument('--revocation-public-key', type=Path)
-    verify.add_argument('--revocation-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for signed revocation list signer rotation')
-    verify.add_argument('--floor-file', type=Path)
+    verify_option('--min-tag')
+    verify_option('--require-tag')
+    verify_option('--revocation-list', type=Path)
+    verify_option('--revocation-public-key', type=Path)
+    verify_option('--revocation-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for signed revocation list signer rotation')
+    verify_option('--floor-file', type=Path)
     verify.add_argument('--update-floor', action='store_true')
     verify.add_argument('--json', action='store_true')
 
     sign_rev = commands.add_parser('sign-revocations', help='sign a revocation list (nrea-revocation-list-v2)', allow_abbrev=False)
-    sign_rev.add_argument('--revocations', required=True, type=Path)
-    sign_rev.add_argument('--key', required=True, type=Path)
-    sign_rev.add_argument('--issued-utc')
-    sign_rev.add_argument('--expires-utc')
-    sign_rev.add_argument('--out', required=True, type=Path)
+    sign_rev_option = partial(sign_rev.add_argument, action=SingleValue)
+    sign_rev_option('--revocations', required=True, type=Path)
+    sign_rev_option('--key', required=True, type=Path)
+    sign_rev_option('--issued-utc')
+    sign_rev_option('--expires-utc')
+    sign_rev_option('--out', required=True, type=Path)
 
     keyring = commands.add_parser('keyring', help='build a canonical nrea-release-keyring-v1 JSON from public keys', allow_abbrev=False)
     keyring.add_argument('--key', action='append', required=True, type=Path)
-    keyring.add_argument('--out', required=True, type=Path)
+    keyring.add_argument('--out', action=SingleValue, required=True, type=Path)
 
     keygen = commands.add_parser('keygen', help='generate a synthetic Ed25519 test key pair', allow_abbrev=False)
-    keygen.add_argument('--out-dir', required=True, type=Path)
+    keygen.add_argument('--out-dir', action=SingleValue, required=True, type=Path)
     return parser
 
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
+        if hasattr(args, 'repeated_option'):
+            raise ValueError(f'provide exactly one value for {args.repeated_option}')
         if args.command == 'sign':
             run_sign(args)
             return 0

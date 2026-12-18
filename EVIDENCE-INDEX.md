@@ -1,5 +1,11 @@
 # Release evidence: what actually changed?
 
+## Metadata argument regression
+
+**MEASURED** on Linux, development checkout: `python scripts/test_release_metadata.py SingleValueTests`
+passed both tests. The controls cover repeated signing and verification inputs before dispatch,
+including a requested floor update and JSON failure reporting. No release assets were signed.
+
 ## Post-release receipt review
 
 **MEASURED** on Linux at `1a0356c` (development): 81 tests passed with

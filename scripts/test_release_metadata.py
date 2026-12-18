@@ -158,6 +158,48 @@ class BundleSigningTests(unittest.TestCase):
         self.assertEqual(existing.read_bytes(), b'keep')
 
 
+class SingleValueTests(unittest.TestCase):
+    def test_repeated_policy_fails_as_json_before_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            floor = Path(directory) / 'floor.json'
+            options = ['--metadata', '--assets-dir', '--public-key', '--keyring', '--now',
+                       '--min-tag', '--require-tag', '--revocation-list', '--revocation-public-key',
+                       '--revocation-keyring', '--floor-file', '--max-validity-days']
+            for option in options:
+                with self.subTest(option=option), patch.object(rm, 'run_verify') as verify:
+                    args = ['verify', '--json', '--update-floor', '--floor-file', str(floor),
+                            '--metadata', 'approved', '--assets-dir', 'assets']
+                    if option not in args:
+                        args.extend([option, '1'])
+                    output = io.StringIO()
+                    with redirect_stdout(output):
+                        status = rm.main([*args, option + '=2'])
+                    verify.assert_not_called()
+                    self.assertEqual(status, 1)
+                    self.assertEqual(json.loads(output.getvalue()),
+                                     {'valid': False, 'error': f'provide exactly one value for {option}'})
+                    self.assertFalse(floor.exists())
+
+    def test_publisher_and_key_outputs_cannot_be_redirected(self):
+        cases = [(['sign', '--assets-dir', 'assets', '--key', 'key', '--tag', 'v1.0.0', '--out', 'out'],
+                  ['--assets-dir', '--key', '--tag', '--out', '--issued-utc', '--expires-utc']),
+                 (['sign', '--assets-dir', 'assets', '--key', 'key', '--tag', 'v1.0.0', '--bundle-dir', 'out'],
+                  ['--bundle-dir']),
+                 (['sign-revocations', '--revocations', 'list', '--key', 'key', '--out', 'out'],
+                  ['--revocations', '--key', '--out', '--issued-utc', '--expires-utc']),
+                 (['keyring', '--key', 'one', '--key', 'two', '--out', 'out'], ['--out']),
+                 (['keygen', '--out-dir', 'out'], ['--out-dir'])]
+        for command, options in cases:
+            for option in options:
+                with self.subTest(command=command[0], option=option), patch('sys.stderr', new_callable=io.StringIO) as error:
+                    args = command if option in command else [*command, option, ISSUED]
+                    with patch.object(rm, 'run_' + command[0].replace('-', '_')) as handler:
+                        status = rm.main([*args, option, args[args.index(option) + 1]])
+                    handler.assert_not_called()
+                    self.assertEqual(status, 1)
+                    self.assertIn(f'provide exactly one value for {option}', error.getvalue())
+
+
 class PolicyInputTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
