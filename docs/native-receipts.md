@@ -34,6 +34,26 @@ native execution independently. Use the normal release verifier for revocation a
 policy. Synthetic controls in `python scripts/test_release_workflow.py` are not evidence
 of an actual Windows or Intel macOS run.
 
+## Require evidence in automation
+
+Development checkout only. Keep these flags **in the trusted command**, not in the
+optional argument group that supplies the files. Otherwise a wrapper that drops an
+entire group can silently request a less strict review.
+
+| Fixed flag | Inputs that must still be supplied and verified |
+| --- | --- |
+| `--require-signed-revocations` | Signed list and one trusted revocation key or keyring, in either mode |
+| `--require-release-build` | Signed desktop pair, provenance, approved release commit and release run ID |
+| `--require-receipt-pins` | Signed desktop pair and both retained JSON digests from intake |
+
+For a strict pair review, use the [pinned build command](#pin-the-release-build),
+add the [revocation inputs](#signed-revocations-during-matching) and
+[receipt digests](#pin-the-staged-receipt-bytes), and keep all three flags above.
+A missing group must fail even when the other groups verify. Stop on nonzero exit;
+check the returned build, digests and revocation status against the approved policy.
+These flags do not authenticate the runner. Without them, complete groups remain
+optional, and incomplete or invalid groups still fail.
+
 ## Signed revocations during matching
 
 Development checkout: add these options to the full review or either desktop pair command:
