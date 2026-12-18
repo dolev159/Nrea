@@ -403,6 +403,8 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 ## Testing and reproduction
 
+Development [provenance commands](docs/release-provenance.md#cli) reject repeated value options instead of silently using the last release pin or key.
+
 Maintainers: development-checkout and release-engineering procedures (signed desktop installs, native receipts, ledger and provenance tooling) are collected in [maintainer notes](docs/maintainer-notes.md). When extending an existing ledger, [pin the approved head during append](docs/release-ledger.md#extend-only-an-approved-head).
 
 Development only: [check Intel wheel payloads](docs/intel-payload-review.md) before independent approval.
