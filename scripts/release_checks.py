@@ -207,6 +207,9 @@ def verify_report(path, version, excluded_paths):
     if excluded_paths:
         if report.get('schema_version') != '1.0':
             raise ValueError('unexpected scan schema')
+        coverage = report.get('completeness')
+        if not isinstance(coverage, dict) or coverage.get('complete') is not True or coverage.get('skipped') != []:
+            raise ValueError('expected a complete fixture scan with no skipped items')
         count = report.get('files_scanned')
         findings = report.get('findings')
         if type(count) is not int or count < 1 or not isinstance(findings, list) or not findings:
