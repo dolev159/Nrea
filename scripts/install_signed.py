@@ -1,6 +1,7 @@
 """Install a local signed NREA release on x86-64 Linux, macOS or Windows without execution."""
 import argparse
 from contextlib import contextmanager
+from functools import partial
 import hashlib
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from receipt_options import Once
 import release_checks as release
 import release_metadata
 import release_ledger
@@ -520,30 +522,33 @@ def rollback(output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('assets', type=Path, nargs='?')
-    parser.add_argument('--install-dir', type=Path, required=True)
-    parser.add_argument('--version')
-    parser.add_argument('--minimum-tag')
-    parser.add_argument('--publisher-key', type=Path)
-    parser.add_argument('--signature', type=Path)
-    parser.add_argument('--metadata', type=Path, help='optional signed release metadata JSON to verify')
-    parser.add_argument('--metadata-now', help='UTC timestamp for validity checks (requires --metadata)')
-    parser.add_argument('--revocation-list', type=Path, help='revocation list JSON (v1 unsigned or v2 signed; requires --metadata)')
-    parser.add_argument('--revocation-public-key', type=Path, help='trusted Ed25519 public key (requires --metadata and --revocation-list v2)')
-    parser.add_argument('--metadata-floor', type=Path, help='persisted freshness floor file (requires --metadata)')
-    parser.add_argument('--metadata-keyring', type=Path, help='nrea-release-keyring-v1 JSON (requires --metadata)')
-    parser.add_argument('--revocation-keyring', type=Path, help='trusted keyring for signer rotation (requires --metadata and --revocation-list v2)')
-    parser.add_argument('--metadata-ledger', type=Path, help='optional local signed transparency ledger JSONL requiring metadata membership')
-    parser.add_argument('--metadata-ledger-public-key', type=Path, help='trusted Ed25519 public key for the metadata ledger')
-    parser.add_argument('--metadata-ledger-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
+    option = partial(parser.add_argument, action=Once)
+    option('--install-dir', type=Path, required=True)
+    option('--version')
+    option('--minimum-tag')
+    option('--publisher-key', type=Path)
+    option('--signature', type=Path)
+    option('--metadata', type=Path, help='optional signed release metadata JSON to verify')
+    option('--metadata-now', help='UTC timestamp for validity checks (requires --metadata)')
+    option('--revocation-list', type=Path, help='revocation list JSON (v1 unsigned or v2 signed; requires --metadata)')
+    option('--revocation-public-key', type=Path, help='trusted Ed25519 public key (requires --metadata and --revocation-list v2)')
+    option('--metadata-floor', type=Path, help='persisted freshness floor file (requires --metadata)')
+    option('--metadata-keyring', type=Path, help='nrea-release-keyring-v1 JSON (requires --metadata)')
+    option('--revocation-keyring', type=Path, help='trusted keyring for signer rotation (requires --metadata and --revocation-list v2)')
+    option('--metadata-ledger', type=Path, help='optional local signed transparency ledger JSONL requiring metadata membership')
+    option('--metadata-ledger-public-key', type=Path, help='trusted Ed25519 public key for the metadata ledger')
+    option('--metadata-ledger-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
     parser.add_argument('--metadata-ledger-require-latest', action='store_true', help='require the metadata to be the latest ledger entry')
-    parser.add_argument('--metadata-ledger-expected-head', action='append', metavar='SHA256',
-                        help='require an independently trusted exact ledger head before activation')
+    option('--metadata-ledger-expected-head', metavar='SHA256',
+           help='require an independently trusted exact ledger head before activation')
     parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
-    if args.metadata_ledger_expected_head is not None and len(args.metadata_ledger_expected_head) != 1:
-        parser.error('supply --metadata-ledger-expected-head only once')
     if args.rollback:
-        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key, args.metadata_floor, args.metadata_keyring, args.revocation_keyring, args.metadata_ledger, args.metadata_ledger_public_key, args.metadata_ledger_keyring, args.metadata_ledger_require_latest, args.metadata_ledger_expected_head)):
+        if args.metadata_ledger_require_latest or any(value is not None for value in (
+                args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature,
+                args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key,
+                args.metadata_floor, args.metadata_keyring, args.revocation_keyring, args.metadata_ledger,
+                args.metadata_ledger_public_key, args.metadata_ledger_keyring, args.metadata_ledger_expected_head)):
             parser.error('--rollback does not accept release inputs')
         try:
             tag = rollback(args.install_dir)
@@ -567,7 +572,7 @@ if __name__ == '__main__':
                     metadata_ledger_public_key=args.metadata_ledger_public_key,
                     metadata_ledger_keyring=args.metadata_ledger_keyring,
                     metadata_ledger_require_latest=args.metadata_ledger_require_latest,
-                    metadata_ledger_expected_head=(args.metadata_ledger_expected_head or [None])[0])
+                    metadata_ledger_expected_head=args.metadata_ledger_expected_head)
         except MetadataFloorUpdateError as error:
             sys.exit(str(error))
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
