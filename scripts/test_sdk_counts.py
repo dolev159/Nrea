@@ -11,6 +11,8 @@ import unittest
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from test_toolchains import require_tools
+
 
 INTEGRATIONS = Path(__file__).resolve().parents[1] / "integrations"
 VERIFIERS = {
@@ -26,6 +28,7 @@ class SignedCounts(unittest.TestCase):
             root.mkdir()
             verifiers = VERIFIERS.copy()
             if os.environ.get("NREA_TEST_JAVA") == "1":
+                require_tools("JDK", "java", "javac")
                 source = INTEGRATIONS / "java" / "NreaManifestVerifier.java"
                 subprocess.run(["javac", "-d", work, source], check=True, timeout=60)
                 verifiers["java"] = ["java", "-cp", work, "NreaManifestVerifier"]

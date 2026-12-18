@@ -10,10 +10,11 @@ import importlib.util
 import io
 import json
 import re
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
+
+from test_toolchains import require_jdk
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "java-reconstruct-prep.py"
@@ -180,12 +181,6 @@ class JarClassListTests(unittest.TestCase):
             classes,
             ["demo.Entitlements", "demo.Main", "demo.PricingEngine"],
         )
-
-
-def require_jdk():
-    missing = [tool for tool in ("java", "javac", "javap") if not shutil.which(tool)]
-    if missing:
-        raise AssertionError("Full JDK required on PATH; missing: " + ", ".join(missing))
 
 
 class FullPipelineTests(unittest.TestCase):

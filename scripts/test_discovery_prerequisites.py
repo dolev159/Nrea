@@ -5,7 +5,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from test_java_reconstruct_prep import require_jdk
+from test_toolchains import require_jdk, require_tools
 
 
 class DiscoveryPrerequisites(unittest.TestCase):
@@ -27,4 +27,14 @@ class DiscoveryPrerequisites(unittest.TestCase):
         with patch('shutil.which', side_effect=lambda tool: tool == 'java'), self.assertRaisesRegex(
             AssertionError, 'missing: javac, javap$'
         ):
+            require_jdk()
+
+    def test_managed_suite_reports_all_missing_sdks(self):
+        with patch('shutil.which', return_value=None), self.assertRaisesRegex(
+            AssertionError, 'JDK and .NET SDK required on PATH; missing: java, javac, dotnet$'
+        ):
+            require_tools('JDK and .NET SDK', 'java', 'javac', 'dotnet')
+
+    def test_present_tools_are_accepted(self):
+        with patch('shutil.which', return_value='available'):
             require_jdk()
