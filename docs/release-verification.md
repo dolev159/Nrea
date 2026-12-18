@@ -13,6 +13,10 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 ## What the scripts verify
 
 1. **Release metadata** - fetches the release for the requested tag (default `v1.0.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
+   In the development Bash verifier, `--version latest` also requires the API to return
+   `prerelease: false` and a canonical stable tag before downloading any assets. For a
+   deliberate preview checksum check, name the exact tag instead. This channel check
+   does not authenticate the publisher or establish a rollback floor.
 2. **Asset set** - requires all six expected assets to be present with nonzero metadata size:
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`

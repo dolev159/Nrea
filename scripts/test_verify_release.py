@@ -50,7 +50,7 @@ class ReleaseChecks(unittest.TestCase):
         self.root = Path(workspace.name)
         self.calls = self.root / 'calls'
         self.downloads = self.root / 'downloads'
-        self.metadata = {'tag_name': 'v0.9.0', 'draft': False, 'assets': []}
+        self.metadata = {'tag_name': 'v0.9.0', 'draft': False, 'prerelease': False, 'assets': []}
         for name, data in [(LINUX, FAKE_CLI), (WINDOWS, b'win'), (MACOS, b'mac')]:
             self.add_asset(name, data)
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
@@ -110,6 +110,26 @@ class ReleaseChecks(unittest.TestCase):
             item.pop('digest')
         self.metadata['assets'][0]['digest'] = None
         self.verify('--version', 'latest', '--skip-smoke', success=True)
+
+    def test_latest_requires_explicit_stable_channel_before_asset_download(self):
+        for marker in (True, None, 0, 'false', 'missing'):
+            with self.subTest(marker=marker):
+                if marker == 'missing':
+                    self.metadata.pop('prerelease')
+                else:
+                    self.metadata['prerelease'] = marker
+                self.verify('--version', 'latest', '--skip-smoke')
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+
+    def test_latest_requires_canonical_stable_tag_but_explicit_preview_is_allowed(self):
+        for tag in ('v00.9.0', 'v0.9.0+build', 'v0.9.0-rc.1'):
+            with self.subTest(tag=tag):
+                self.metadata['tag_name'] = tag
+                (self.root / 'curl').write_text(FAKE_CURL.replace('/v0.9.0/', f'/{tag}/'), newline='\n')
+                self.verify('--version', 'latest', '--skip-smoke')
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+        self.metadata['prerelease'] = True
+        self.verify('--version', 'v0.9.0-rc.1', '--skip-smoke', success=True)
 
     def test_reject_missing_values_and_invalid_pins_before_network(self):
         for args in [('--repo',), ('--version',), ('--work-dir',), ('--linux-sha256',),
