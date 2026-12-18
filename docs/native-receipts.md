@@ -84,6 +84,10 @@ python3 scripts/check_native_receipts.py --signed-desktop-pair \
 
 The command checks the complete signed release set, including Linux, parses every checksum,
 requires both test installers to have rejected the wrong publisher, and emits one JSON result.
+The pair checker compares the raw bytes it parses for each checksum with the signed
+metadata digest before checking the binary hash. Even a line-ending change after the
+signed asset scan invalidates the match. Keep the directory stable throughout review;
+this is not a lock on subsequent changes.
 Require zero exit, `matched: true`, `detached_signature_verified: true` and both host entries.
 The publisher signature authenticates release bytes, **not** test jobs. `receipts_authenticated`
 remains false. Test signing does not establish a production installation, Authenticode or
