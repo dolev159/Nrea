@@ -133,15 +133,15 @@ def read_policy_file(path, limit, label):
     if before.st_size > limit:
         raise ValueError(f'oversized {label}')
 
-    def check_identity(info):
+    def check_identity(info, phase='during read'):
         if (not stat.S_ISREG(info.st_mode) or not os.path.samestat(before, info)
                 or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
                 or info.st_size != before.st_size or info.st_mtime_ns != before.st_mtime_ns):
-            raise ValueError(f'{label} changed during read')
+            raise ValueError(f'{label} changed {phase}')
 
     flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
     with os.fdopen(os.open(path, flags), 'rb') as stream:
-        check_identity(os.fstat(stream.fileno()))
+        check_identity(os.fstat(stream.fileno()), 'before open')
         raw = stream.read(before.st_size + 1)
         check_identity(os.fstat(stream.fileno()))
         check_identity(path.lstat())
