@@ -26,12 +26,24 @@ repository, so published releases remain unsigned until the owner configures the
   explicit asset allowlist plus `nrea-release-metadata.json` and `nrea-release-provenance.json`
   only when signing produced them, and no longer uses `--clobber` or `find dist ... cp` wildcard
   collection.
-- `scripts/test_release_workflow.py` (20 tests) covers asset allowlisting/checksum checks, the
+- `scripts/test_release_workflow.py` covers asset allowlisting/checksum checks, the
   signing helper's skip/fail-closed/sign/verify/provenance paths and static workflow policy;
-  `scripts/test_release_provenance.py` (5 tests) covers the provenance primitive. CI runs it in
-  `schemas-and-secrets` with the other signed-release tests.
+  `scripts/test_release_provenance.py` covers the provenance primitive separately. Run both locally;
+  the current `schemas-and-secrets` job runs the workflow suite, not the standalone provenance suite.
 - No publisher private key exists in the repository, and no key may ever be committed. Published
   releases must not be described as signed until the owner completes the steps below.
+
+## Require signing in a development checkout
+
+Add `--require-signing` to the existing `scripts/release_workflow_sign.py` command when
+an unsigned result must block publication. Missing or empty signing material fails before
+writing either output. The default still permits an explicit unsigned skip. Continue to
+supply `--provenance-out`, `--commit` and `--run-id` for a provenance statement; requiring
+metadata signing alone does not request one. Stop on any nonzero exit and use fresh paths.
+
+The [owner proposal](proposals/require-release-signing.patch) only illustrates enabling
+this after provisioning and testing signing and recovery. It does not change live CI,
+configure keys or sign a release. Validate with `git apply --check docs/proposals/require-release-signing.patch`.
 
 ## Owner steps (one-time, outside the repository)
 

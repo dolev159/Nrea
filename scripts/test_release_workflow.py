@@ -162,7 +162,8 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.public_path = self.root / 'public.pem'
         self.public_path.write_text(self.public_pem, encoding='ascii')
 
-    def call(self, env=None, tag='v1.2.3', out=None, provenance_out=None, commit='a' * 40, run_id='12345'):
+    def call(self, env=None, tag='v1.2.3', out=None, provenance_out=None, commit='a' * 40, run_id='12345',
+             require_signing=False):
         stdout = io.StringIO()
         stderr = io.StringIO()
         args = [
@@ -171,6 +172,8 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
             '--out', str(self.out if out is None else out),
             '--issued-utc', '2020-01-01T00:00:00Z',
         ]
+        if require_signing:
+            args.append('--require-signing')
         if provenance_out is not None:
             args += ['--provenance-out', str(provenance_out), '--commit', commit, '--run-id', run_id]
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
@@ -183,6 +186,29 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertIn('release remains unsigned', stdout)
         self.assertEqual(stderr, '')
         self.assertFalse(self.out.exists())
+
+    def test_required_signing_refuses_missing_key_without_output(self):
+        provenance = self.root / 'required-provenance.json'
+        for config in ({}, {signer.PRIVATE_ENV: ''}, {signer.PUBLIC_ENV: self.public_pem}):
+            for destination in (None, provenance):
+                code, stdout, stderr = self.call(env=config, provenance_out=destination, require_signing=True)
+                self.assertEqual(code, 1)
+                self.assertEqual(stdout, '')
+                self.assertIn('signing is required', stderr)
+                self.assertNotIn(self.public_pem, stderr)
+                self.assertFalse(self.out.exists())
+                self.assertFalse(provenance.exists())
+
+    def test_required_signing_checks_both_outputs(self):
+        import release_provenance as provenance
+        destination = self.root / 'required-provenance.json'
+        code, stdout, stderr = self.call(provenance_out=destination, require_signing=True)
+        self.assertEqual(code, 0, stderr)
+        self.assertNotIn(self.private_pem, stdout + stderr)
+        report = provenance.verify_provenance_file(destination, self.out, self.assets, self.public_path,
+                                                   require_tag='v1.2.3', require_commit='a' * 40)
+        self.assertIs(report['valid'], True)
+        self.assertEqual(report['run_id'], '12345')
 
     def test_private_key_without_public_key_fails_closed(self):
         code, stdout, stderr = self.call(env={signer.PRIVATE_ENV: self.private_pem})
