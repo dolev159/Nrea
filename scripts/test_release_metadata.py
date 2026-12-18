@@ -166,6 +166,24 @@ class PolicyInputTests(unittest.TestCase):
         with self.swap_after_inspection(replacement), self.assertRaisesRegex(ValueError, 'key file changed'):
             rm.read_key_bytes(self.path)
 
+    def test_replaced_json_rejected_before_decoding(self):
+        for label in ('keyring JSON', 'revocation list', 'metadata JSON'):
+            with self.subTest(label=label):
+                self.path.write_bytes(b'{"original":true}')
+                replacement = self.root / 'replacement'
+                replacement.write_bytes(self.path.read_bytes())
+                with self.swap_after_inspection(replacement), mock.patch.object(rm, 'decode_json_object') as decode:
+                    with self.assertRaisesRegex(ValueError, label + ' changed before open'):
+                        rm.load_json_object(self.path, 128, label)
+                    decode.assert_not_called()
+
+    def test_checked_json_preserves_exact_byte_limit(self):
+        data = b'{"ok":true}\r\n'
+        self.path.write_bytes(data)
+        self.assertEqual(rm.read_json_bytes(str(self.path), len(data), 'JSON'), data)
+        with self.assertRaisesRegex(ValueError, 'exceeds size limit'):
+            rm.load_json_object(self.path, len(data) - 1)
+
     def test_replaced_floor_cannot_relax_policy(self):
         document = {'schema': rm.FLOOR_SCHEMA, 'repo': rm.REPO, 'tag': 'v1.0.0',
                     'issued_utc': ISSUED, 'key_id': 'a' * 16}
