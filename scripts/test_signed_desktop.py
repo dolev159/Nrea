@@ -1,4 +1,5 @@
 """Exercise desktop installation with signed, inert files. Linux models desktop host selection."""
+from datetime import timedelta
 import hashlib
 import json
 import os
@@ -323,8 +324,10 @@ class DesktopCases:
         self.assertFalse(self.binary.exists())
         self.assertTrue(assets)
         # Signed v2 revocation list requires the trusted revocation public key.
+        issued = metadata['issued_utc']
+        expires = release_metadata.format_utc(release_metadata.parse_utc(issued) + timedelta(days=1))
         signed_revoked = release_metadata.build_signed_revocation_list(
-            [], ['v0.9.0'], self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2030-01-01T00:00:00Z'
+            [], ['v0.9.0'], self.key, issued_utc=issued, expires_utc=expires
         )
         signed_revoked_path = self.root / 'signed-revocations.json'
         signed_revoked_path.write_text(json.dumps(signed_revoked, sort_keys=True), encoding='utf-8')
@@ -338,10 +341,14 @@ class DesktopCases:
                          revocation_public_key=self.public)
         self.assertFalse(self.binary.exists())
         clean_signed = release_metadata.build_signed_revocation_list(
-            [], ['v1.0.0'], self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2030-01-01T00:00:00Z'
+            [], ['v1.0.0'], self.key, issued_utc=issued, expires_utc=expires
         )
         clean_signed_path = self.root / 'clean-signed-revocations.json'
         clean_signed_path.write_text(json.dumps(clean_signed, sort_keys=True), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'revocation list has expired'):
+            self.install(metadata=metadata_path, metadata_now=expires, revocation_list=clean_signed_path,
+                         revocation_public_key=self.public)
+        self.assertFalse(self.binary.exists())
         self.install(metadata=metadata_path, revocation_list=clean_signed_path,
                      revocation_public_key=self.public)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
