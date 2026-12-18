@@ -115,6 +115,8 @@ powershell -ExecutionPolicy Bypass -File scripts/demo.ps1
 
 Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Contributors can run the mandatory gates with `powershell -ExecutionPolicy Bypass -File scripts/verify-all.ps1` (or `bash scripts/verify-all.sh`). See [testing and reproduction](#testing-and-reproduction) and [docs/testing.md](docs/testing.md).
 
+For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required.
+
 ## Pipeline
 
 ```text

@@ -1,0 +1,79 @@
+--- /dev/null
++++ b/.github/workflows/desktop-receipts.yml
+@@ -0,0 +1,76 @@
++name: Desktop receipt collection
++on:
++  workflow_dispatch:
++    inputs:
++      approved_commit:
++        description: Reviewed full commit of the selected ref
++        required: true
++        type: string
++permissions:
++  contents: read
++jobs:
++  collect:
++    strategy:
++      fail-fast: false
++      matrix:
++        include:
++          - host: windows
++            os: windows-2025
++            pins: scripts/signed-desktop-requirements.txt
++          - host: macos
++            os: macos-15-intel
++            pins: scripts/signed-intel-requirements.txt
++    runs-on: ${{ matrix.os }}
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
++        with:
++          ref: ${{ github.sha }}
++          persist-credentials: false
++      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
++        with:
++          python-version: '3.13'
++          architecture: x64
++      - name: Require approved revision and native process
++        env:
++          APPROVED: ${{ inputs.approved_commit }}
++          HOST: ${{ matrix.host }}
++          PINS: ${{ matrix.pins }}
++        shell: python {0}
++        run: |
++          import os, pathlib, re, subprocess, sys
++          approved = os.environ['APPROVED']
++          current = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
++          if not re.fullmatch('[a-f0-9]{40}', approved) or approved != current or current != os.environ['GITHUB_SHA']:
++              sys.exit('Select the reviewed revision and enter its exact commit')
++          pins = pathlib.Path(os.environ['PINS'])
++          if not pins.is_file() or pins.is_symlink() or not pins.stat().st_size:
++              sys.exit('Missing reviewed platform pins; no fallback')
++          sys.path.insert(0, 'scripts')
++          from native_checkout import check_host, check_intel_process, check_windows_process
++          check_host(os.environ['HOST'])
++          env = pathlib.Path(os.environ['RUNNER_TEMP']) / 'receipt-env'
++          subprocess.run([sys.executable, '-m', 'venv', str(env)], check=True)
++          python = env / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
++          subprocess.run([str(python), '-m', 'pip', '--isolated', 'install',
++                          '--require-hashes', '--only-binary=:all:', '-r', str(pins)], check=True)
++      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
++      - name: Build local CLI and collect a test-signed receipt
++        env:
++          HOST: ${{ matrix.host }}
++          CARGO_TARGET_DIR: ${{ runner.temp }}/nrea-target
++        shell: python {0}
++        run: |
++          import os, pathlib, subprocess, sys
++          build = pathlib.Path(os.environ['CARGO_TARGET_DIR'])
++          output = pathlib.Path(os.environ['RUNNER_TEMP']) / 'native-receipts'
++          output.mkdir(mode=0o700)
++          subprocess.run(['cargo', 'build', '--locked', '--release', '-p', 'nrea-cli'], check=True)
++          python = output.parent / 'receipt-env' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
++          subprocess.run([str(python), 'scripts/native_checkout.py', os.environ['HOST'],
++                          str(build / 'release'), '--require-publisher', '--receipt-dir', str(output)], check=True)
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
++        with:
++          name: native-${{ matrix.host }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
++          path: ${{ runner.temp }}/native-receipts/${{ matrix.host }}.json
++          if-no-files-found: error
