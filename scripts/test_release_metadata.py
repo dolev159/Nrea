@@ -851,7 +851,6 @@ class RevocationListTests(ReleaseMetadataTests):
                 with self.assertRaisesRegex(ValueError, pattern):
                     rm.load_keyring(path)
 
-    @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema package required')
     def test_unknown_fields_do_not_enter_diagnostics(self):
         marker = 'untrusted-field\nsecond-line' + 'x' * 2048
         self.metadata_path.write_text(json.dumps({marker: 0}), encoding='utf-8')
@@ -877,6 +876,7 @@ class RevocationListTests(ReleaseMetadataTests):
         self.assertNotIn('untrusted-field', result.stderr + result.stdout)
         self.assertFalse(output.exists())
 
+    @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema package required')
     def test_keyring_schema_validation(self):
         import jsonschema
 
