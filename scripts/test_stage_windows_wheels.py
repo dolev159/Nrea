@@ -1,0 +1,76 @@
+from contextlib import redirect_stderr, redirect_stdout
+import hashlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import stage_windows_wheels as staging
+
+
+class WindowsWheels(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.source = root / 'incoming'
+        self.source.mkdir()
+        self.output = root / 'offline'
+        self.pins = root / 'pins'
+        baseline = staging.BASELINE.read_text()
+        staging.validate_pins()
+        for name, digest in list(staging.WINDOWS.items()):
+            raw = name.encode('ascii')
+            (self.source / name).write_bytes(raw)
+            replacement = hashlib.sha256(raw).hexdigest()
+            self.enterContext(patch.dict(staging.WINDOWS, {name: replacement}))
+            baseline = baseline.replace(digest, replacement)
+        self.pins.write_text(baseline)
+        self.enterContext(patch.object(staging, 'BASELINE', self.pins))
+
+    def invoke(self, success=False):
+        with redirect_stderr(io.StringIO()) as errors, redirect_stdout(io.StringIO()) as result:
+            code = staging.main([str(self.source), '--out', str(self.output)])
+        self.assertEqual(code, 0 if success else 1)
+        self.assertNotIn(str(self.source), errors.getvalue())
+        if success:
+            self.assertEqual(json.loads(result.getvalue()), {'staged': sorted(staging.WINDOWS), 'installed': False,
+                                                            'receipt_created': False})
+        else:
+            self.assertFalse(result.getvalue())
+
+    def test_projects_exact_set_and_refuses_existing_output(self):
+        (self.source / 'untrusted.html').touch()
+        self.invoke(True)
+        self.invoke()
+        self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()},
+                         {name: name.encode() for name in staging.WINDOWS})
+
+    def test_each_input_required_and_checked_before_output(self):
+        for name in staging.WINDOWS:
+            path = self.source / name
+            path.unlink()
+            self.invoke()
+            path.write_bytes(b'x' * len(name))
+            self.invoke()
+            self.assertFalse(self.output.exists())
+            path.write_bytes(name.encode())
+
+    def test_size_and_open_identity(self):
+        with patch.object(staging, 'MAX_BYTES', 1):
+            self.invoke()
+        with patch('os.path.samestat', return_value=False):
+            self.invoke()
+        self.assertFalse(self.output.exists())
+
+    def test_pin_drift(self):
+        original = self.pins.read_text()
+        for changed in (original.replace('win32\'', 'other\''), original.replace('51.0.1', '51.0.2'),
+                        original + 'extra==1\n', original.replace('--hash=', '')):
+            self.pins.write_text(changed)
+            self.invoke()
+        self.assertFalse(self.output.exists())
+
+
+if __name__ == '__main__':
+    unittest.main()
