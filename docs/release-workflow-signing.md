@@ -85,9 +85,15 @@ python3 -I scripts/prepare_release_assets.py --dist "$work/dist" --out-dir "$wor
 
 The publish job runs `scripts/release_workflow_sign.py --require-signing-for-stable`. For a
 canonical stable tag, missing or empty signing material fails before writing either output, so
-the release is never created. For a pre-release tag the helper prints an explicit unsigned skip
+the release is never created. In the development checkout, only a canonical version with a
+nonempty hyphenated pre-release suffix (such as `v1.2.3-rc.1`) qualifies for an unsigned skip.
+Identifiers use ASCII letters, digits or hyphens, separated by dots. Numeric pre-release
+identifiers cannot have leading zeros. A `+build` suffix alone is not a pre-release.
+Supply each value option once: a second tag cannot replace the tag under review.
+With no signing key, an eligible pre-release prints an explicit unsigned skip
 and the workflow creates the release with `--prerelease` and an "UNSIGNED DEVELOPMENT BUILD"
-note. `--require-signing` still forces signing for every tag. Tests:
+note. Configuring signing material does not enable signing pre-releases: the signed format
+requires a stable tag. `--require-signing` never permits an unsigned skip. Tests:
 `python scripts/test_release_workflow.py` (`test_stable_tag_policy_requires_signing_only_for_stable_tags`,
 `test_stable_releases_fail_closed_without_signing`).
 

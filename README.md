@@ -81,7 +81,7 @@ prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered 
 **New since v1.0.0 (on `main`, next release)**
 
 - **Fail-closed scans.** `--fail-on-incomplete` (or `fail_on_incomplete = true` in config, on by default in the hardened profile) makes `scan` and `protect` exit with code **3** when any file was unreadable, too large to inspect or cut off by walk limits, so CI never treats a partial scan as clean. See [strict completeness](docs/cli-reference.md).
-- **Signed stable releases.** The release workflow refuses to publish a stable `vX.Y.Z` tag without signed metadata; unsigned builds are published only as prereleases marked *UNSIGNED DEVELOPMENT BUILD*. See [release signing](docs/release-workflow-signing.md).
+- **Signed stable releases.** The release workflow refuses to publish a stable `vX.Y.Z` tag without signed metadata; unsigned builds are published only as prereleases marked *UNSIGNED DEVELOPMENT BUILD*. In the development checkout, malformed tags and build metadata alone do not qualify for the unsigned exception. See [release signing](docs/release-workflow-signing.md).
 
 ## Built for the Fireworks Ultra-fast Buildathon
 

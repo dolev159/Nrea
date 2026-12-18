@@ -599,6 +599,41 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(code, 0, stderr)
         self.assertTrue(self.out.exists())
 
+    def test_unsigned_exception_requires_a_canonical_prerelease(self):
+        invalid = ('version', 'v1.2', 'v1.02.3', 'v1.2.3+build.7', 'v1.2.3+build-rc',
+                   'v1.2.3-', 'v1.2.3-rc..1', 'v1.2.3-rc.01', 'v1.2.3-rc+build+',
+                   'v1.2.3-rc.', 'v1.2.3-rc/1', 'v1.2.3-rc\n', 'v1000000000.0.0-rc')
+        for tag in invalid:
+            with self.subTest(tag=tag), mock.patch.object(signer, 'sign_release') as sign:
+                code, stdout, stderr = self.call_stable_policy(tag, {})
+                self.assertEqual(code, 1)
+                self.assertIn('invalid release tag', stderr)
+                self.assertEqual(stdout, '')
+                sign.assert_not_called()
+        for tag in ('v0.0.0-0', 'v1.2.3-alpha-beta.1+build.001', 'v1.2.3-preview.0'):
+            with self.subTest(tag=tag):
+                code, stdout, stderr = self.call_stable_policy(tag, {})
+                self.assertEqual(code, 0, stderr)
+                self.assertIn('release remains unsigned', stdout)
+                self.assertFalse(self.out.exists())
+        self.assertEqual(self.call_stable_policy('v1.2.3-rc.1', self.env)[0], 1)
+        self.assertEqual(self.call(tag='v1.2.3-rc.1', env={}, require_signing=True)[0], 1)
+
+    def test_repeated_signing_inputs_stop_before_key_or_file_access(self):
+        options = {'--tag': 'v1.2.3', '--assets-dir': 'input-folder', '--out': 'output.json',
+                   '--issued-utc': '2026-01-01T00:00:00Z', '--expires-utc': '2027-01-01T00:00:00Z',
+                   '--provenance-out': 'statement.json', '--commit': 'a' * 40, '--run-id': '123'}
+        args = ['--require-signing-for-stable', *(item for pair in options.items() for item in pair)]
+        for flag, first in options.items():
+            for second in (first, 'v1.2.3-rc.1'):
+                with self.subTest(flag=flag, second=second), mock.patch.object(signer, 'sign_release') as sign:
+                    with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as exit_code:
+                        signer.main([*args, f'{flag}={second}'], env={})
+                    self.assertEqual(exit_code.exception.code, 2)
+                    self.assertIn(flag + ' only once', errors.getvalue())
+                    self.assertNotIn(second, errors.getvalue())
+                    sign.assert_not_called()
+
     def test_required_signing_checks_both_outputs(self):
         import release_provenance as provenance
         destination = self.root / 'required-provenance.json'
