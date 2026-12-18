@@ -7,6 +7,12 @@ signed today.
 
 ## Status and scope
 
+In the development checkout the shared JSON reader compares the opened file with the
+regular file it inspected before reading metadata, keyrings or revocation lists. If a
+rotation replaces a file between inspection and open, restart verification with the
+reviewed inputs. Keep parent directories trusted and files stationary: this check
+does not detect every in-place edit or authenticate a replacement made before inspection.
+
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json) and local
   trusted-key ring schema [`schemas/release-keyring.schema.json`](../schemas/release-keyring.schema.json).
