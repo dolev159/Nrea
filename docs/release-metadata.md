@@ -212,6 +212,19 @@ signature mismatch fail closed. Unsigned v1 lists remain accepted only when no r
 key is supplied (local caller-supplied mode). This is a local file primitive, not a network
 revocation service or transparency log.
 
+### Concurrent floor updates
+
+Development checkout: before publishing a freshness floor, the writer takes an exclusive
+sibling directory lock named `.<floor-name>.update-lock` and checks the latest state again.
+A competing writer fails rather than replacing a newer decision with a stale one. Use one
+canonical local path and a private parent. This coordinates cooperating writers only and
+does not make installing a binary and recording the floor a single transaction.
+
+If an update fails, check the installed binary and persisted floor before retrying. After
+an interruption, stop all writers and confirm the trusted state independently. Only then
+remove an empty stale lock with `rmdir`. Never delete the floor to clear a lock.
+Run `python scripts/test_release_metadata.py -k floor_writer` for the concurrency controls.
+
 ### Persisted freshness floor
 
 ```bash

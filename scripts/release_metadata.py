@@ -617,9 +617,21 @@ def check_metadata_floor(floor_path, data, require_exists=True):
 
 def record_metadata_floor(floor_path, data):
     floor_path = Path(floor_path)
-    check_metadata_floor(floor_path, data, require_exists=False)
-    parent = floor_path.parent if str(floor_path.parent) else Path('.')
-    real_directory(parent, 'freshness floor directory')
+    real_directory(floor_path.parent, 'freshness floor directory')
+    lock = floor_path.with_name(f'.{floor_path.name}.update-lock')
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError as exc:
+        raise ValueError('freshness floor writer lock exists; check active writers and persisted state') from exc
+    try:
+        check_metadata_floor(floor_path, data, require_exists=False)
+        return _publish_floor(floor_path, data)
+    finally:
+        lock.rmdir()
+
+
+def _publish_floor(floor_path, data):
+    parent = floor_path.parent
     try:
         existing = floor_path.lstat()
     except FileNotFoundError:

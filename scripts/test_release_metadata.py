@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import unittest.mock
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -828,6 +829,46 @@ class RevocationListTests(ReleaseMetadataTests):
         with self.assertRaisesRegex(ValueError, 'key_id is revoked'):
             rm.verify_metadata_file(rotated, self.assets, None, now=NOW,
                                     revocation_list=revoked, keyring_path=ring)
+
+    def test_floor_writer_rechecks_under_lock(self):
+        floor = self.root / 'floor.json'
+        _, older = self.signed_metadata(tag='v1.0.0')
+        newer_path, _ = self.sign(tag='v2.0.0', out=self.root / 'newer.json')
+        original = os.replace
+        competing = []
+
+        def interleave(source, destination):
+            competing.append(self.verify(metadata=newer_path, extra=('--floor-file', floor, '--update-floor')))
+            original(source, destination)
+
+        with unittest.mock.patch.object(os, 'replace', side_effect=interleave):
+            rm.record_metadata_floor(floor, older)
+        self.assertEqual(len(competing), 1)
+        self.assertEqual(competing[0].returncode, 1)
+        self.assertIn('writer lock', competing[0].stderr)
+        retry = self.verify(metadata=newer_path, extra=('--floor-file', floor, '--update-floor'))
+        self.assertEqual(retry.returncode, 0, retry.stderr)
+        with self.assertRaisesRegex(ValueError, 'below the persisted'):
+            rm.record_metadata_floor(floor, older)
+        self.assertEqual(json.loads(floor.read_bytes())['tag'], 'v2.0.0')
+        self.assertFalse(list(self.root.glob('.floor.json.*')))
+
+    def test_floor_writer_preserves_lock_and_recovers_after_io_error(self):
+        floor = self.root / 'floor.json'
+        lock = self.root / '.floor.json.update-lock'
+        _, data = self.signed_metadata()
+        lock.mkdir()
+        with self.assertRaisesRegex(ValueError, 'writer lock'):
+            rm.record_metadata_floor(floor, data)
+        self.assertFalse(floor.exists())
+        lock.rmdir()
+        with unittest.mock.patch.object(os, 'replace', side_effect=OSError('write failed')):
+            with self.assertRaisesRegex(OSError, 'write failed'):
+                rm.record_metadata_floor(floor, data)
+        self.assertFalse(list(self.root.glob('.floor.json.*')))
+        self.assertFalse(floor.exists())
+        rm.record_metadata_floor(floor, data)
+        self.assertEqual(rm.check_metadata_floor(floor, data)['tag'], data['tag'])
 
     def test_malformed_keyring_fails_closed(self):
         key2_id, keys2 = write_key_files(self.root / 'keys2', name='second')

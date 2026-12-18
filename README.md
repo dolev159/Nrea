@@ -268,6 +268,8 @@ Preliminary local artifact comparison (no LLM runs): [BLA on two synthetic JS fi
 
 **BLA update (2026-12-17, public sources only):** BLA advertises 31 MCP defense tools, 26 artifact formats and `bla-agents` v3.10.13. Its own README acknowledges most analyzer budgets are caller-raisable, its 16-target numbers are modeled token amplification (105.6x–4,817.7x, not recorded sessions), and a shell-capable agent still reconstructed all 12/12 checks in its live study. NREA does not copy BLA's decoy/honey-token, resource-exhaustion, prompt-directive, debugger/CDP/Frida-detection or anti-VM techniques because they conflict with NREA's defensive boundaries. See [`docs/competitive-analysis.md`](docs/competitive-analysis.md) §6 for sources and the full NREA response table.
 
+Development checkout: overlapping [freshness floor updates](docs/release-metadata.md#concurrent-floor-updates) fail instead of overwriting a newer rollback decision.
+
 ## Agent and MCP usage
 
 NREA includes an **experimental, local-only stdio MCP server** at [`integrations/mcp/nrea-mcp.mjs`](integrations/mcp/nrea-mcp.mjs). It exposes **4 read-only tools** (`nrea_scan`, `nrea_verify`, `nrea_plan`, `nrea_doctor`) over newline-delimited JSON-RPC 2.0 using Node.js standard-library modules only: no npm dependencies, no network calls, no shell execution.
