@@ -84,6 +84,14 @@ pub fn reject_link_components(path: &Path) -> NreaResult<()> {
     let mut current = PathBuf::new();
     for component in path.components() {
         current.push(component.as_os_str());
+        // A drive prefix (including verbatim `\\?\C:`) or the root cannot be
+        // a link and cannot always be stat'ed on its own.
+        if matches!(
+            component,
+            std::path::Component::Prefix(_) | std::path::Component::RootDir
+        ) {
+            continue;
+        }
         match fs::symlink_metadata(&current) {
             Ok(meta) => {
                 if is_link_or_reparse(&meta) {
@@ -580,6 +588,15 @@ pub fn write_atomic_private(path: &Path, bytes: &[u8]) -> NreaResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn link_check_accepts_canonical_paths() {
+        // On Windows canonicalize() returns a verbatim `\\?\C:\...` path whose
+        // prefix component cannot be stat'ed on its own.
+        let dir = std::env::temp_dir().canonicalize().unwrap();
+        reject_link_components(&dir).unwrap();
+        reject_link_components(&dir.join("nrea-missing-child")).unwrap();
+    }
 
     #[test]
     fn utc_epoch_and_date() {

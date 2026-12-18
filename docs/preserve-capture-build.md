@@ -4,8 +4,8 @@ Development only. The [offline collector](https://github.com/dolev159/Nrea/pull/
 removes its temporary build tree on exit. Rebuilding later may yield a different digest.
 Use this wrapper **instead** when the release reviewer needs the original tested bytes.
 It requires a reviewed integration of the collector, its native prerequisites and
-[checkout byte checks](https://github.com/dolev159/Nrea/pull/133). Standalone main lacks
-these prerequisites and must fail closed. Never run on an unreviewed checkout.
+[checkout byte checks](https://github.com/dolev159/Nrea/pull/133). Checkouts lacking
+these prerequisites must fail closed. Never run on an unreviewed checkout.
 
 Use the same disconnected, trusted hosts and offline inputs as the collector. Set `OUT`
 to a **nonexistent** directory in a stable private parent outside the pristine checkout,
