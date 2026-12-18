@@ -1,9 +1,24 @@
 # Commits made with the coding agent
 
-486 of 494 commits carry a `Coding-Agent:` trailer.
+501 of 509 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `568f3b3` | 2026-12-18 | feat: wire transparency ledger gates into install and verify | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0a477d8` | 2026-12-18 | docs: refresh README card for cycle 89 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0f8d267` | 2026-12-18 | docs: refresh evidence and cycle 89 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f750a2b` | 2026-12-18 | feat: add revocation keyring rotation support | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c08216e` | 2026-12-18 | docs: refresh README card for cycle 88 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `acb4745` | 2026-12-18 | docs: refresh evidence and cycle 88 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `baffc6e` | 2026-12-18 | feat: add signed metadata gate to PowerShell verifier | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f33a169` | 2026-12-18 | docs: refresh README card for cycle 87 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `005afc3` | 2026-12-18 | docs: refresh evidence and cycle 87 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9c5e911` | 2026-12-18 | feat: add metadata keyring builder CLI | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3793b22` | 2026-12-18 | docs: refresh README card for cycle 86 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6bdb951` | 2026-12-18 | docs: refresh evidence and cycle 86 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `fb43e1e` | 2026-12-18 | feat: add ledger keyring verification and signer rotation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2947049` | 2026-12-18 | docs: refresh README card for cycle 85 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3ea00cb` | 2026-12-18 | docs: refresh evidence and cycle 85 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `aea062c` | 2026-12-18 | test: isolate Unity v108 raw payload limits | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e7f7639` | 2026-12-18 | docs: refresh README card for cycle 84 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8503e3b` | 2026-12-18 | docs: refresh evidence and cycle 84 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
