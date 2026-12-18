@@ -1,5 +1,10 @@
 # Release review: trust boundaries
 
+**Ledger input identity.** A path can change between inspection and open. Compare the
+opened regular file with the inspected object for both verification and append. This
+[check](docs/release-ledger.md#artifact-snapshots) does not serialize unrelated writers;
+keep parent directories private and retain an independent head checkpoint.
+
 **Hosted job identity.** Match the source and head repository IDs on both the run and
 artifact records. Review the ordered job steps separately: the right repository can still
 run a different recipe. [Offline checks](EVIDENCE-INDEX.md#post-release-receipt-review)

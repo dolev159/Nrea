@@ -47,9 +47,8 @@ def entry_hash_for(entry):
 
 def read_artifact(path, max_bytes, label):
     path = Path(path)
-    rm.regular_file_info(path, label)
-    with path.open('rb') as stream:
-        raw = stream.read(max_bytes + 1)
+    info = rm.regular_file_info(path, label)
+    raw = rm.read_checked_input(path, info, max_bytes, label)
     if len(raw) > max_bytes:
         raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
     return raw
@@ -185,11 +184,7 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
     validate_checkpoint(expected_head)
     keys = load_trusted_keys(public_key_path, keyring_path)
     ledger_path = Path(ledger_path)
-    rm.regular_file_info(ledger_path, 'ledger file')
-    with ledger_path.open('rb') as stream:
-        raw = stream.read(MAX_LEDGER + 1)
-    if len(raw) > MAX_LEDGER:
-        raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
+    raw = read_artifact(ledger_path, MAX_LEDGER, 'ledger')
     entries, head_hash = verify_ledger_bytes(raw, keys)
     if expected_head is not None and head_hash != expected_head:
         raise ValueError('ledger head does not match the trusted checkpoint')
@@ -304,8 +299,7 @@ def _append_locked(ledger_path, metadata_path, private_key, *, revocations, revo
             raise ValueError('ledger already exists; omit --create to append')
         if rm.is_reparse(info) or not stat.S_ISREG(info.st_mode):
             raise ValueError('ledger must be a regular file')
-        with ledger_path.open('rb') as stream:
-            old_raw = stream.read(MAX_LEDGER + 1)
+        old_raw = rm.read_checked_input(ledger_path, info, MAX_LEDGER, 'ledger')
         if len(old_raw) > MAX_LEDGER:
             raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
         if previous_public_key_path is not None or previous_keyring_path is not None:
