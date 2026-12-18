@@ -1,0 +1,82 @@
+"""Match local checkout receipts to signed release assets without executing them."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import release_checks as release
+import release_metadata as metadata
+
+
+HOSTS = {'linux': release.LINUX, 'macos': release.MACOS, 'windows': release.WINDOWS}
+FIELDS = {'host', 'arch', 'version', 'checkout_sha256', 'verified', 'modified_rejected', 'installer'}
+
+
+class ReceiptError(ValueError):
+    pass
+
+
+def check_receipt(path, host, version, digest, require_publisher_control):
+    receipt = metadata.load_json_object(path, 4096, 'native receipt')
+    if set(receipt) not in (FIELDS, FIELDS | {'wrong_publisher_rejected'}):
+        raise ValueError('unexpected receipt fields')
+    if (receipt['host'], receipt['arch'], receipt['version']) != (host, 'x86_64', version):
+        raise ValueError('wrong platform or version')
+    if receipt['checkout_sha256'] != digest:
+        raise ValueError('binary digest differs from signed metadata')
+    if type(receipt['verified']) is not int or receipt['verified'] <= 0 or receipt['modified_rejected'] is not True:
+        raise ValueError('missing inventory or modification control')
+    signed = receipt['installer'] == 'test-signed'
+    control = receipt.get('wrong_publisher_rejected')
+    if signed:
+        if 'wrong_publisher_rejected' in receipt and control is not True:
+            raise ValueError('publisher control did not pass')
+    elif host != 'macos' or receipt['installer'] != 'local-checksum' or control is not None:
+        raise ValueError('inconsistent installation evidence')
+    if require_publisher_control and control is not True:
+        raise ValueError('publisher control required')
+    return {'sha256': digest, 'verified': receipt['verified'], 'installer': receipt['installer'],
+            'wrong_publisher_rejected': control}
+
+
+def check(args):
+    document = metadata.verify_metadata_file(args.metadata, args.assets_dir, args.public_key,
+                                             require_tag=args.tag)
+    hashes = {item['name']: item['sha256'] for item in document['assets']}
+    if set(hashes) != set(release.ASSETS):
+        raise ValueError('expected the full desktop asset set')
+    metadata.real_directory(args.receipts_dir, 'receipts directory')
+    if {path.name for path in args.receipts_dir.iterdir()} != {host + '.json' for host in HOSTS}:
+        raise ValueError('expected exactly linux.json, macos.json and windows.json')
+    results = {}
+    for host, name in HOSTS.items():
+        try:
+            results[host] = check_receipt(args.receipts_dir / (host + '.json'), host, document['version'],
+                                          hashes[name], args.require_publisher_control)
+        except (ValueError, OSError) as exc:
+            raise ReceiptError(f'{host} receipt rejected') from exc
+    return {'tag': document['tag'], 'key_id': document['key_id'], 'matched': True,
+            'receipts_authenticated': False, 'hosts': results}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('--tag', required=True)
+    parser.add_argument('--metadata', required=True, type=Path)
+    parser.add_argument('--assets-dir', required=True, type=Path)
+    parser.add_argument('--public-key', required=True, type=Path)
+    parser.add_argument('--receipts-dir', required=True, type=Path)
+    parser.add_argument('--require-publisher-control', action='store_true')
+    args = parser.parse_args(argv)
+    try:
+        result = check(args)
+    except (OSError, ValueError) as exc:
+        reason = str(exc) if isinstance(exc, ReceiptError) else 'release inputs rejected'
+        print(json.dumps({'matched': False, 'error': reason}))
+        return 1
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
