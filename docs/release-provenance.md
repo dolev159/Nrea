@@ -60,6 +60,12 @@ releases remain unsigned today.
 
 ## Tests
 
+Development: both `verify-all` entry points require the standalone provenance suite.
+Install `cryptography` and `jsonschema` before replay. Run `python scripts/test_provenance_gate.py`
+for the harness contract. Review the [fixture clock fix](https://github.com/dolev159/Nrea/pull/137)
+together with this change. The [CI proposal](proposals/provenance-tests.patch) is not active;
+its signed-tests environment runs signature tests but skips schema coverage without `jsonschema`.
+
 `python scripts/test_release_provenance.py` covers sign/verify roundtrips with PEM and keyring,
 tampered fields/metadata, wrong key/trust anchors/requirements, sign validation failures, CLI
 failure JSON and optional JSON Schema validation.
