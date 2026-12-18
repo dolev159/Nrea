@@ -61,7 +61,7 @@ Development checkout: [release ledger writers](release-ledger.md#concurrent-writ
 
 ## Testing and reproduction
 
-Development integration: [require release signing](release-workflow-signing.md#require-signing-in-a-development-checkout) and [verify the approved run with signed revocations](release-provenance.md#signed-revocation-checks). Neither proposal changes the hosted workflows.
+Release signing: stable tags now [require signed metadata](release-workflow-signing.md#signing-policy-in-the-workflow) in the hosted workflow. Development integration: [verify the approved run with signed revocations](release-provenance.md#signed-revocation-checks); that proposal does not change the hosted workflows.
 
 Development checkout: [offline native capture](offline-desktop-capture.md) requires approved dependencies ([Intel lock](intel-wheel-lock.md)). For hosted results instead, use [receipt intake](receipt-intake.md). Neither path qualifies a release by itself.
 
