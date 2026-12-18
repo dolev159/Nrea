@@ -9,8 +9,13 @@ import sys
 import tempfile
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_intel_pins
+
+
 PINS = Path(__file__).with_name('signed-desktop-requirements.txt')
-TARGETS = ('win_amd64', 'macosx_15_0_x86_64', 'macosx_11_0_arm64')
+INTEL = 'macosx_15_0_x86_64'
+TARGETS = ('win_amd64', INTEL, 'macosx_11_0_arm64')
 COMMON = {'cffi', 'cryptography', 'pycparser'}
 PIN = re.compile(r"([a-z0-9]+)==([0-9.]+)( ; sys_platform == 'win32')?((?: --hash=sha256:[a-f0-9]{64})+)")
 
@@ -33,12 +38,18 @@ def requirements(text, target):
     return selected
 
 
-def check(wheelhouse, target):
-    selected = requirements(PINS.read_text(encoding='ascii'), target)
+def check(wheelhouse, target, *, intel_lock=None, approved_sha256=None):
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         pins = root / 'requirements.txt'
-        pins.write_text('\n'.join(selected.values()) + '\n', encoding='ascii')
+        if intel_lock is not None or approved_sha256 is not None:
+            if target != INTEL or intel_lock is None or not approved_sha256:
+                raise ValueError('require both Intel lock and digest for the Intel target')
+            check_intel_pins.check(intel_lock, approved_sha256, pins)
+            selected = {line.split('==', 1)[0]: line for line in pins.read_text(encoding='ascii').splitlines()}
+        else:
+            selected = requirements(PINS.read_text(encoding='ascii'), target)
+            pins.write_text('\n'.join(selected.values()) + '\n', encoding='ascii')
         output = root / 'selected'
         command = [sys.executable, '-I', '-m', 'pip', '--isolated', '--disable-pip-version-check',
                    'download', '--no-index', '--no-cache-dir', '--find-links', str(wheelhouse),
@@ -61,17 +72,27 @@ def check(wheelhouse, target):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('wheelhouse', type=Path)
     parser.add_argument('targets', nargs='+', choices=TARGETS)
+    parser.add_argument('--intel-lock', type=Path, action='append', help='reviewed Intel requirements file')
+    parser.add_argument('--approved-sha256', action='append', help='independently approved Intel lock SHA-256')
     args = parser.parse_args()
+    intel = {}
+    if args.intel_lock or args.approved_sha256:
+        if INTEL not in args.targets or len(args.intel_lock or []) != 1 or len(args.approved_sha256 or []) != 1:
+            parser.error('select the Intel target and supply one --intel-lock and one --approved-sha256')
+        intel = {'intel_lock': args.intel_lock[0], 'approved_sha256': args.approved_sha256[0]}
     root = args.wheelhouse.resolve()
     if not root.is_dir():
         parser.error('expected a local wheel directory')
     results = {}
     for target in dict.fromkeys(args.targets):
         try:
-            results[target] = {'ok': True, 'files': check(root, target)}
+            options = intel if target == INTEL else {}
+            results[target] = {'ok': True, 'files': check(root, target, **options)}
+            if options:
+                results[target]['lock_sha256'] = options['approved_sha256']
         except (OSError, subprocess.TimeoutExpired, ValueError) as error:
             message = str(error) if isinstance(error, ValueError) else 'local wheel check could not finish'
             results[target] = {'ok': False, 'error': message}
