@@ -16,6 +16,15 @@
     },
     {
       "expected": [
+        "NREA-SEC-004"
+      ],
+      "kind": "positive",
+      "note": "Third-party source with fake-api-key assignment",
+      "path": "lib/fetchWebSetup.js",
+      "sha256": "1faed3c5f717c31b1aecaeee9a07b4bc41ae39cbc180ebace32ab485b278cb78"
+    },
+    {
+      "expected": [
         "NREA-SRC-001"
       ],
       "kind": "positive",
@@ -69,6 +78,26 @@
       "sha256": "e0ccc4d38217c00a21153eedbabb307ff9cecc6bfd63c3ccdd7887b541a429aa"
     },
     {
+      "expected": [
+        "NREA-SEC-001",
+        "NREA-SEC-004"
+      ],
+      "kind": "positive",
+      "note": "Third-party README example PEM header and apiKey assignment (fake placeholders)",
+      "path": "node_modules/gtoken/README.md",
+      "sha256": "9fa01d5857ddf1c44e258d456f8898a49262330cba90c983c07e428696f66957"
+    },
+    {
+      "expected": [
+        "NREA-SEC-005",
+        "NREA-SRC-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party test source with fake JWT example under src/",
+      "path": "node_modules/zod/src/v4/mini/tests/string.test.ts",
+      "sha256": "eafed7b0fd4bb6d72ea105a71b99f3fbe6138d585748b5bbb93cf83238ae7c5a"
+    },
+    {
       "expected": [],
       "kind": "hard-negative",
       "note": "Third-party package manifest",
@@ -96,7 +125,7 @@
   ],
   "license": "MIT",
   "name": "firebase-tools-15.9.1-pglite-templates",
-  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; tsconfig.dev.json -> NREA-CFG-001; src source file -> NREA-SRC-001; JS/package/LICENSE -> no expected built-in finding).",
+  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; tsconfig.dev.json -> NREA-CFG-001; src source files -> NREA-SRC-001; fake PEM/apiKey/JWT examples in docs/tests -> NREA-SEC-001/004/005; other JS/package/LICENSE -> no expected built-in finding).",
   "schema": "nrea-detection-external-manifest-v1",
   "source": "npm:firebase-tools@15.9.1 (MIT), https://www.npmjs.com/package/firebase-tools/v/15.9.1; files under node_modules/@electric-sql/pglite/dist and templates plus lib/bin/firebase.js/package.json/LICENSE"
 }

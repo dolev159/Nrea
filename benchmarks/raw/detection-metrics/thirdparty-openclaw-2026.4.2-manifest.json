@@ -198,12 +198,31 @@
     },
     {
       "expected": [
+        "NREA-SEC-002",
+        "NREA-SRC-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party type declaration with fake AKIA example under .ts path",
+      "path": "node_modules/@aws-sdk/nested-clients/dist-types/submodules/sts/commands/AssumeRoleCommand.d.ts",
+      "sha256": "5a7cd4f6df30b5179a2b5a6fbc3cb061feae1196e6c46fcda791b5a55e4769c9"
+    },
+    {
+      "expected": [
         "NREA-DBG-001"
       ],
       "kind": "positive",
       "note": "Third-party package debug symbol file",
       "path": "node_modules/@lydell/node-pty-win32-x64/prebuilds/win32-x64/pty.pdb",
       "sha256": "56b22565c78ffca1cdd563b560f6fcbb85d5db80b9b92f85a3bd6d7072171825"
+    },
+    {
+      "expected": [
+        "NREA-SEC-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party README example PEM header",
+      "path": "node_modules/dotenv/README.md",
+      "sha256": "b3a884f976e5f1d30a977e31621f41a4cc5a51c7d756a9427309431314362582"
     },
     {
       "expected": [
@@ -224,7 +243,7 @@
   ],
   "license": "MIT",
   "name": "openclaw-2026.4.2-agentclientprotocol-sdk",
-  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; .env/tsconfig.dev.json -> NREA-CFG-001; .pdb -> NREA-DBG-001; src source files -> NREA-SRC-001; internal README -> NREA-DOC-001; architecture keyword -> NREA-ARCH-001; secret-named file -> NREA-ASSET-001; other bundled JS/package/LICENSE -> no expected built-in finding).",
+  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; .env/tsconfig.dev.json -> NREA-CFG-001; .pdb -> NREA-DBG-001; src source files -> NREA-SRC-001; internal README -> NREA-DOC-001; architecture keyword -> NREA-ARCH-001; secret-named file -> NREA-ASSET-001; fake cloud/PEM examples -> NREA-SEC-001/002; other bundled JS/package/LICENSE -> no expected built-in finding).",
   "schema": "nrea-detection-external-manifest-v1",
   "source": "npm:openclaw@2026.4.2 (MIT), https://www.npmjs.com/package/openclaw/v/2026.4.2; files under node_modules/@agentclientprotocol/sdk/dist plus package.json and LICENSE"
 }
