@@ -1,6 +1,7 @@
 """Exercise command sequencing without running installers or producing receipts."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -20,6 +21,7 @@ class OfflineCaptureTests(unittest.TestCase):
                                        commit='a' * 40, intel_lock=None, approved_sha256=None)
         self.args.out.mkdir()
         self.args.wheels.mkdir()
+        self.windows = self.enterContext(mock.patch.object(capture.stage_windows_wheels, 'stage'))
         self.host = self.enterContext(mock.patch.object(capture, 'require_host'))
         self.git = self.enterContext(mock.patch.object(subprocess, 'check_output'))
         self.checkout = root / 'src'
@@ -42,8 +44,13 @@ class OfflineCaptureTests(unittest.TestCase):
         create, install, check, probe, build, capture_command = [call.args[0] for call in calls]
         self.assertIn('venv', create)
         for option in ('--isolated', '--no-index', '--no-cache-dir', '--no-deps', '--only-binary=:all:',
-                       '--require-hashes', str(self.args.wheels)):
+                       '--require-hashes', str(self.work / 'wheels')):
             self.assertIn(option, install)
+        self.windows.assert_called_once_with(self.args.wheels, self.work / 'wheels')
+        self.assertNotIn(str(self.args.wheels), install)
+        self.assertEqual(install[install.index('--find-links') + 1], str(self.work / 'wheels'))
+        for call in calls[:3]:
+            self.assertEqual(call.kwargs['env']['PIP_CONFIG_FILE'], os.devnull)
         self.assertEqual(Path(install[-1]).read_bytes(), (capture.HERE / 'signed-desktop-requirements.txt').read_bytes())
         self.assertEqual(check[-1], 'check')
         self.assertEqual(probe[-2:], [str(capture.HERE / 'desktop_preflight.py'), 'windows'])
@@ -100,6 +107,64 @@ class OfflineCaptureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'empty'):
             self.collect()
         self.run.assert_not_called()
+
+    def test_failed_windows_copy_blocks_venv(self):
+        self.windows.side_effect = ValueError('changed wheel')
+        with self.assertRaisesRegex(ValueError, 'changed wheel'):
+            self.collect()
+        self.run.assert_not_called()
+
+    def intel_inputs(self):
+        self.args.host = 'macos'
+        names = ['cryptography-51.0.1-cp311-abi3-macosx_13_0_x86_64.whl',
+                 'cffi-2.1.1-cp313-cp313-macosx_10_15_x86_64.whl', 'pycparser-3.12-py3-none-any.whl']
+        self.args.intel_lock = self.work / 'candidate.txt'
+        lines = []
+        for name in names:
+            package, version, _ = name.split('-', 2)
+            raw = name.encode('ascii')
+            (self.args.wheels / name).write_bytes(raw)
+            lines.append(f'{package}=={version} --hash=sha256:{hashlib.sha256(raw).hexdigest()}')
+        self.args.intel_lock.write_text('\n'.join(lines), encoding='ascii')
+        self.args.approved_sha256 = hashlib.sha256(self.args.intel_lock.read_bytes()).hexdigest()
+        return names
+
+    def test_intel_private_copy_excludes_index_and_preserves_approved_bytes(self):
+        names = self.intel_inputs()
+        (self.args.wheels / 'index.html').touch()
+        (self.args.wheels / 'other.whl').touch()
+        with self.assertRaises(FileNotFoundError):
+            self.collect()
+        install = self.run.call_args_list[1].args[0]
+        directory = Path(install[install.index('--find-links') + 1])
+        self.assertEqual(directory, self.work / 'wheels')
+        (self.args.wheels / names[0]).write_bytes(b'changed')
+        self.assertEqual({item.name: item.read_bytes() for item in directory.iterdir()},
+                         {name: name.encode('ascii') for name in names})
+
+    def test_intel_changed_input_blocks_venv(self):
+        names = self.intel_inputs()
+        (self.args.wheels / names[1]).write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'digest'):
+            self.collect()
+        self.run.assert_not_called()
+
+    def test_intel_missing_or_ambiguous_dependencies(self):
+        names = self.intel_inputs()
+        source = self.args.wheels
+        lock = self.args.intel_lock
+        def reject(reason):
+            with self.assertRaisesRegex(ValueError, reason):
+                capture.isolate_wheels('macos', source, lock, self.work / 'unused')
+        other = source / names[0].replace('13_0', '14_0')
+        other.touch()
+        reject('ambiguous')
+        other.unlink()
+        (source / names[0]).unlink()
+        reject('missing')
+        with lock.open('a') as stream:
+            stream.write(' --hash=sha256:' + 'a' * 64)
+        reject('one approved digest')
 
     def test_preflight_failure_blocks_build(self):
         self.run.side_effect = [None, None, None, subprocess.CalledProcessError(1, 'preflight')]

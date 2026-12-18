@@ -33,6 +33,15 @@ python3 -I -B scripts/offline_desktop_capture.py macos --commit "${APPROVED_COMM
   --approved-sha256 "${APPROVED_LOCK_SHA256:?}"
 ```
 
+Before creating the environment, capture now copies only the required, digest-checked
+wheels to a private temporary directory. Pip sees that copy, not transfer media, HTML
+indexes or unrelated packages. Pip configuration files are disabled for the subprocesses.
+Use the [Windows staging set](windows-wheel-staging.md) or the [Intel candidate lock](intel-wheel-lock.md)
+with one approved digest per package, the matching Intel cffi and portable pycparser
+wheels, and exactly one matching thin Intel cryptography wheel. Extra Intel builds must
+be reviewed separately. A matching digest does not make a wheel trustworthy. Keep the
+host offline; this is not network isolation.
+
 The command installs only explicitly pinned local wheels into a temporary environment, checks
 installed dependencies with `pip check`, runs preflight, builds with `cargo build --frozen` and
 rechecks the checkout before invoking the signed installer exercise. Only the native exercise
