@@ -347,6 +347,8 @@ NREA is **defensive only** and is designed to be safe to ship in mainstream deve
 
 See the [threat model](docs/threat-model.md), [support matrix](docs/support-matrix.md) and [security self-review record](docs/security-review.md) (internal maintainer self-review; not an independent third-party audit).
 
+Development checkout: [release ledger writers](docs/release-ledger.md#concurrent-writers) now reject overlapping appends. Verify the recorded head before retrying an interrupted write.
+
 ## Testing and reproduction
 
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.

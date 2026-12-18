@@ -72,6 +72,21 @@ metadata artifact is recorded in a local ledger before activation or smoke:
 Incomplete ledger option combinations fail closed before activation/network; a ledger that does
 not contain the exact metadata artifact or whose signer is not trusted fails closed.
 
+## Concurrent writers
+
+Use a stable private local directory and one canonical path per ledger. Development
+`append` creates an exclusive sibling directory named `.<ledger-name>.append-lock`
+before reading the ledger and removes it after publication or a handled failure.
+A competing command fails rather than committing against a stale head. This also
+covers `--create`; readers do not need the lock.
+
+If interrupted, stop all writers first. Check the ledger signature, head and last
+artifact against independent records before retrying: a write might already have
+completed. Only after confirming no writer is active, remove the **empty** stale
+lock directory with `rmdir`. Investigate unexpected contents instead of deleting them.
+This coordinates cooperating writers only, not older clients, path aliases, hostile
+directory changes or distributed filesystems.
+
 ## Honest limits
 
 This ledger proves local consistency and that an artifact was recorded under a trusted ledger
@@ -85,6 +100,9 @@ bound by SHA-256 digest; ledger entries record release metadata and optional rev
 not standalone revocation events.
 
 ## Tests
+
+Additional writer controls exercise interleaved CLI writers on create and append,
+preservation of a pre-existing lock, and cleanup after a failed publish.
 
 ```bash
 python scripts/test_release_ledger.py

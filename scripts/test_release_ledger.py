@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_ledger as ledger
@@ -233,6 +234,48 @@ class ReleaseLedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '--require-latest requires --metadata'):
             ledger.verify_ledger_file(self.ledger_path, self.public_path, require_latest=True)
 
+
+    def test_concurrent_writer_cannot_publish_from_same_head(self):
+        original = ledger.build_entry
+        for create in (True, False):
+            competing = []
+
+            def interleave(**kwargs):
+                args = ['append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                        '--key', self.private_path, '--recorded-utc', LATER]
+                if create:
+                    args.append('--create')
+                competing.append(run_cli(*args))
+                return original(**kwargs)
+
+            with self.subTest(create=create), mock.patch.object(ledger, 'build_entry', side_effect=interleave):
+                entry = ledger.append_entry(self.ledger_path, self.metadata_path, self.private,
+                                            recorded_utc=NOW, create=create)
+                self.assertEqual(len(competing), 1)
+                self.assertEqual(competing[0].returncode, 1)
+                self.assertIn('writer lock', competing[0].stderr)
+                report = json.loads(self.verify(json_out=True).stdout)
+                self.assertEqual(report['head_hash'], entry['entry_hash'])
+                self.assertEqual(report['entries'], 1 if create else 2)
+        self.append(recorded=LATER)
+        self.assertEqual(json.loads(self.verify(json_out=True).stdout)['entries'], 3)
+
+    def test_existing_lock_is_never_removed_by_contender(self):
+        lock = self.root / '.ledger.jsonl.append-lock'
+        lock.mkdir()
+        self.assertIn('writer lock', self.append(create=True, expected=1).stderr)
+        self.assertTrue(lock.is_dir())
+        self.assertFalse(self.ledger_path.exists())
+
+    def test_failed_publish_releases_writer_lock_and_preserves_chain(self):
+        self.append(create=True)
+        original = self.ledger_path.read_bytes()
+        with mock.patch.object(ledger.os, 'replace', side_effect=OSError('publish failed')):
+            with self.assertRaisesRegex(OSError, 'publish failed'):
+                ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER)
+        self.assertEqual(original, self.ledger_path.read_bytes())
+        self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
+        self.append(recorded=LATER)
 
     def test_keyring_verify_and_signer_rotation(self):
         self.append(create=True)

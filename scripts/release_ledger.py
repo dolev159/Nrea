@@ -261,8 +261,24 @@ def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
     if previous_public_key_path is not None and previous_keyring_path is not None:
         raise ValueError('use either a previous public key or a previous keyring, not both')
     ledger_path = Path(ledger_path)
-    parent = ledger_path.parent if str(ledger_path.parent) else Path('.')
-    rm.real_directory(parent, 'ledger directory')
+    rm.real_directory(ledger_path.parent, 'ledger directory')
+    lock = ledger_path.with_name(f'.{ledger_path.name}.append-lock')
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError as exc:
+        raise ValueError('ledger writer lock exists; check active writers and verify the head before retrying') from exc
+    try:
+        return _append_locked(ledger_path, metadata_path, private_key, revocations=revocations,
+                              revocations_public_key=revocations_public_key, recorded_utc=recorded_utc,
+                              create=create, previous_public_key_path=previous_public_key_path,
+                              previous_keyring_path=previous_keyring_path)
+    finally:
+        lock.rmdir()
+
+
+def _append_locked(ledger_path, metadata_path, private_key, *, revocations, revocations_public_key,
+                   recorded_utc, create, previous_public_key_path, previous_keyring_path):
+    parent = ledger_path.parent
     key_id = rm.key_id_for(private_key.public_key())
     public_key = private_key.public_key()
     recorded = rm.format_utc(datetime.now(timezone.utc)) if recorded_utc is None else recorded_utc
