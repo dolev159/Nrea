@@ -400,6 +400,7 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 ## Testing and reproduction
 
 Maintainers: development-checkout and release-engineering procedures (signed desktop installs, native receipts, ledger and provenance tooling) are collected in [maintainer notes](docs/maintainer-notes.md).
+Development [provenance commands](docs/release-provenance.md#cli) reject repeated value options instead of silently using the last release pin or key.
 
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
