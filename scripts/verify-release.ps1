@@ -179,8 +179,21 @@ function Invoke-MetadataVerification {
     $python = Get-Command python -ErrorAction SilentlyContinue
     if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
     if (-not $python) { Fail "Signed metadata verification requires Python 3 with the cryptography package." }
+    $verifiedInput = $Metadata
+    if ($MetadataLedger) {
+        $ledgerScript = Join-Path $PSScriptRoot "verify_recorded_metadata.py"
+        $verifiedInput = Join-Path $workDirPath "recorded.json"
+        $ledgerArgs = @($ledgerScript, "--ledger", $MetadataLedger, "--metadata", $Metadata, "--out", $verifiedInput)
+        if ($MetadataLedgerPublicKey) { $ledgerArgs += @("--public-key", $MetadataLedgerPublicKey) }
+        if ($MetadataLedgerKeyring) { $ledgerArgs += @("--keyring", $MetadataLedgerKeyring) }
+        if ($MetadataLedgerRequireLatest) { $ledgerArgs += @("--require-latest") }
+        $ledgerOut = (& $python.Source @ledgerArgs 2>&1 | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0) {
+            Fail "Release transparency ledger verification failed: $ledgerOut"
+        }
+    }
     $metaScript = Join-Path $PSScriptRoot "release_metadata.py"
-    $metaArgs = @($metaScript, "verify", "--metadata", $Metadata, "--assets-dir", $downloadDir,
+    $metaArgs = @($metaScript, "verify", "--metadata", $verifiedInput, "--assets-dir", $downloadDir,
         "--require-tag", $Tag, "--min-tag", $Tag, "--json")
     if ($MetadataPublicKey) { $metaArgs += @("--public-key", $MetadataPublicKey) }
     if ($MetadataKeyring) { $metaArgs += @("--keyring", $MetadataKeyring) }
@@ -195,18 +208,7 @@ function Invoke-MetadataVerification {
         Fail "Signed release metadata verification failed: $metaOut"
     }
     Write-Host "Signed release metadata verified for $Tag"
-    if ($MetadataLedger) {
-        $ledgerScript = Join-Path $PSScriptRoot "release_ledger.py"
-        $ledgerArgs = @($ledgerScript, "verify", "--ledger", $MetadataLedger, "--metadata", $Metadata, "--json")
-        if ($MetadataLedgerPublicKey) { $ledgerArgs += @("--public-key", $MetadataLedgerPublicKey) }
-        if ($MetadataLedgerKeyring) { $ledgerArgs += @("--keyring", $MetadataLedgerKeyring) }
-        if ($MetadataLedgerRequireLatest) { $ledgerArgs += @("--require-latest") }
-        $ledgerOut = (& $python.Source @ledgerArgs 2>&1 | Out-String).Trim()
-        if ($LASTEXITCODE -ne 0) {
-            Fail "Release transparency ledger verification failed: $ledgerOut"
-        }
-        Write-Host "Release metadata recorded in transparency ledger for $Tag"
-    }
+    if ($MetadataLedger) { Write-Host "Release metadata recorded in transparency ledger for $Tag" }
 }
 
 $exitCode = 0

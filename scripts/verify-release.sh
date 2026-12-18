@@ -220,6 +220,18 @@ python3 -I "$CHECKS" plan "$META_FILE" "$VERSION" > "$PLAN" || fail "Invalid rel
 } < "$PLAN"
 python3 -I "$CHECKS" verify "$META_FILE" "$TAG" "$DOWNLOAD_DIR" "$LINUX_PIN" "$@" || fail "Asset verification failed"
 
+if [ -n "$METADATA_LEDGER" ]; then
+    LEDGER_ARGS=(--ledger "$METADATA_LEDGER" --metadata "$METADATA_FILE" --out "$WORK_DIR_ACTIVE/recorded.json")
+    if [ -n "$METADATA_LEDGER_PUBLIC_KEY" ]; then LEDGER_ARGS+=(--public-key "$METADATA_LEDGER_PUBLIC_KEY"); fi
+    if [ -n "$METADATA_LEDGER_KEYRING" ]; then LEDGER_ARGS+=(--keyring "$METADATA_LEDGER_KEYRING"); fi
+    if [ "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]; then LEDGER_ARGS+=(--require-latest); fi
+    if ! python3 "$SCRIPT_DIR/verify_recorded_metadata.py" "${LEDGER_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-ledger-verify.json"; then
+        cat "$WORK_DIR_ACTIVE/release-ledger-verify.json" >&2 || true
+        fail "Release transparency ledger verification failed"
+    fi
+    METADATA_FILE="$WORK_DIR_ACTIVE/recorded.json"
+fi
+
 if [ -n "$METADATA_FILE" ]; then
     META_ARGS=(verify --metadata "$METADATA_FILE" --assets-dir "$DOWNLOAD_DIR" --require-tag "$TAG" --min-tag "$TAG" --json)
     if [[ -n "$METADATA_PUBLIC_KEY" ]]; then META_ARGS+=(--public-key "$METADATA_PUBLIC_KEY"); fi
@@ -235,17 +247,7 @@ if [ -n "$METADATA_FILE" ]; then
         fail "Signed release metadata verification failed"
     fi
     echo "Signed release metadata verified for $TAG"
-    if [ -n "$METADATA_LEDGER" ]; then
-        LEDGER_ARGS=(verify --ledger "$METADATA_LEDGER" --metadata "$METADATA_FILE" --json)
-        if [ -n "$METADATA_LEDGER_PUBLIC_KEY" ]; then LEDGER_ARGS+=(--public-key "$METADATA_LEDGER_PUBLIC_KEY"); fi
-        if [ -n "$METADATA_LEDGER_KEYRING" ]; then LEDGER_ARGS+=(--keyring "$METADATA_LEDGER_KEYRING"); fi
-        if [ "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]; then LEDGER_ARGS+=(--require-latest); fi
-        if ! python3 "$SCRIPT_DIR/release_ledger.py" "${LEDGER_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-ledger-verify.json"; then
-            cat "$WORK_DIR_ACTIVE/release-ledger-verify.json" >&2 || true
-            fail "Release transparency ledger verification failed"
-        fi
-        echo "Release metadata recorded in transparency ledger for $TAG"
-    fi
+    if [ -n "$METADATA_LEDGER" ]; then echo "Release metadata recorded in transparency ledger for $TAG"; fi
 fi
 
 if [ "$SKIP_SMOKE" -eq 1 ]; then

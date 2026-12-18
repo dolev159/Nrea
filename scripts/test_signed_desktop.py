@@ -740,6 +740,20 @@ class PowerShellVerifyRelease(unittest.TestCase):
         self.assertIn('Release transparency ledger verification failed', result.stdout)
         self.assertNotIn('Windows smoke checks', result.stdout)
 
+    def test_ledger_failure_cannot_initialize_floor(self):
+        floor = self.root / 'new-floor.json'
+        args = ['-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+                '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+                '-MetadataLedger', str(self.ledger), '-MetadataFloor', str(floor), '-UpdateMetadataFloor',
+                '-MetadataLedgerPublicKey']
+        rejected = self.run_ps(*args, str(self.other_ledger_public))
+        self.assertEqual(rejected.returncode, 1)
+        self.assertIn('Release transparency ledger verification failed', rejected.stdout)
+        self.assertFalse(floor.exists())
+        accepted = self.run_ps(*args, str(self.ledger_public))
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+        self.assertEqual(json.loads(floor.read_bytes())['tag'], 'v0.9.0')
+
     def test_incomplete_metadata_options_fail_before_network(self):
         for args, message in [
             (('-Metadata', str(self.metadata)), 'MetadataPublicKey or -MetadataKeyring'),

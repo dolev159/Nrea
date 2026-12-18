@@ -147,6 +147,8 @@ Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Contributors can run 
                 JSON · SARIF · HTML
 ```
 
+Development checkout: [release verification](docs/release-verification.md) checks a requested transparency ledger before updating the local freshness floor.
+
 Everything runs **locally by default**. NREA does not need a cloud account for its core scan/protect/verify workflow. LLM calls are **optional** and may incur provider charges; `scripts/run-ai-benchmark.py` requires explicit `--confirm-spend`. The project is **MIT licensed** and developed in Rust.
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
