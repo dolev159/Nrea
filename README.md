@@ -398,6 +398,8 @@ Core context: NREA's existing **AES-256-GCM** chunked asset encryption at rest u
 
 Maintainers: [check an Intel dependency proposal](docs/installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
 
+Development only: [stage the independently approved Intel wheelhouse](docs/intel-wheel-lock.md#stage-the-independently-approved-inputs-development-only) before offline capture.
+
 ## Unity, Unreal and Godot coverage
 
 | Platform | Status | What is verified | Limits / not verified |
