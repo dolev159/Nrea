@@ -41,15 +41,36 @@ python scripts/release_ledger.py verify \
 - `append` verifies the existing chain with the same ledger key before appending (requires
   `--create` when the ledger does not exist; refuses `--create` on an existing ledger), validates
   metadata structure, hashes raw metadata/revocation bytes and (when a revocation list is
-  supplied) verifies it with `--revocations-public-key` for signed v2 lists. Writes atomically
-  (temp file + fsync + replace) and preserves all previous bytes.
-- `verify` checks the full chain and signatures, then optionally proves the supplied metadata
+  supplied) verifies it with `--revocations-public-key` for signed v2 lists. For manual signer
+  rotation, `--previous-public-key` or `--previous-keyring` supplies the trusted previous signer
+  key(s) when the new `--key` differs; the new entry records the new `signer_key_id`. Writes
+  atomically (temp file + fsync + replace) and preserves all previous bytes.
+- `verify` checks the full chain and signatures against either `--public-key` or a local
+  `nrea-release-keyring-v1` `--keyring` (not both), then optionally proves the supplied metadata
   file (and revocation list digest) is recorded; `--require-latest` additionally requires that
-  matching entry to be the ledger head. `--json` emits
+  matching entry to be the ledger head. The report includes the head `ledger_signer_key_id` and
+  sorted `ledger_signer_key_ids` used across entries. `--json` emits
   `nrea-transparency-ledger-report-v1` or `{"valid": false, "error": ...}`. Incomplete option
-  combinations fail closed: `--require-latest` without `--metadata` and
-  `--revocations-public-key` without `--revocations` are rejected.
+  combinations fail closed: `--require-latest` without `--metadata`,
+  `--revocations-public-key` without `--revocations`, both/neither trust anchors and previous
+  trust options without an existing ledger are rejected.
 - Exit codes: `0` success, `1` any validation/signature/IO failure, `2` CLI usage.
+
+## Integration with installer and release verifiers
+
+The signed offline installer and both release verifiers can optionally require that the verified
+metadata artifact is recorded in a local ledger before activation or smoke:
+
+- `install_signed.py --metadata-ledger <file> --metadata-ledger-public-key <PEM>` (or
+  `--metadata-ledger-keyring <nrea-release-keyring-v1.json>`, not both), optional
+  `--metadata-ledger-require-latest`;
+- `verify-release.sh --metadata-ledger <file> --metadata-ledger-public-key <PEM>` (or
+  `--metadata-ledger-keyring <file>`), optional `--metadata-ledger-require-latest`;
+- `verify-release.ps1 -MetadataLedger <file> -MetadataLedgerPublicKey <PEM>` (or
+  `-MetadataLedgerKeyring <file>`), optional `-MetadataLedgerRequireLatest`.
+
+Incomplete ledger option combinations fail closed before activation/network; a ledger that does
+not contain the exact metadata artifact or whose signer is not trusted fails closed.
 
 ## Honest limits
 
@@ -57,7 +78,9 @@ This ledger proves local consistency and that an artifact was recorded under a t
 key; it does not prevent a compromised operator from deleting the whole file, maintaining a
 forked ledger, rolling back the file together with the clock, or withholding newer entries.
 There is no gossip, witness cosigning, public append-only service, timestamp authority,
-revocation publication, key rotation or transparency-log inclusion proof. Revocation lists are
+revocation publication, network key distribution or automatic rotation, or transparency-log
+inclusion proof. Local metadata/ledger keyrings and `--previous-*` allow manual signer rotation
+overlap, but the operator must distribute the new key and retire/revoke the old key out of band. Revocation lists are
 bound by SHA-256 digest; ledger entries record release metadata and optional revocation digests,
 not standalone revocation events.
 
@@ -67,8 +90,9 @@ not standalone revocation events.
 python scripts/test_release_ledger.py
 ```
 
-Five tests cover append/verify chain and membership/latest checks, tampered revocation digests,
+Seven tests cover append/verify chain and membership/latest checks, tampered revocation digests,
 append validation (missing `--create`, existing `--create`, clock rollback, wrong key, v2
 revocation key requirement), tampered fields/hash/signature/prev_hash/sequence, malformed
-JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting, symlink rejection and
-incomplete option combinations failing closed.
+JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting, symlink rejection,
+keyring verification, signer rotation with previous trust, and incomplete option combinations
+failing closed.

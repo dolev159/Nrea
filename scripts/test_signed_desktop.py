@@ -6,13 +6,16 @@ from pathlib import Path
 import platform
 import stat
 import struct
+import subprocess
 import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
 
 import install_signed as installer
 import release_checks as release
+import release_ledger
 import release_metadata
 from test_install_signed import SignedFixture
 
@@ -433,6 +436,103 @@ class DesktopCases:
         self.install(metadata=metadata_path, metadata_keyring=ring_path)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
+    def test_revocation_keyring_rotation_gate(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        assets = release_metadata.scan_assets(self.assets)
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        metadata_path = self.root / 'metadata-revkeyring.json'
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        rev_key = Ed25519PrivateKey.generate()
+        rev_raw = rev_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        rev_id = release_metadata.key_id_for(rev_key.public_key())
+        rev_list = self.root / 'rotated-revocations.json'
+        rev_list.write_text(json.dumps(release_metadata.build_signed_revocation_list(
+            [], ['v1.0.0'], rev_key, issued_utc='2026-12-01T00:00:00Z',
+            expires_utc='2027-01-01T00:00:00Z'), sort_keys=True), encoding='utf-8')
+        rev_ring = self.root / 'revocation-keyring.json'
+        rev_ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': rev_id, 'public_key': rev_raw}],
+        }, sort_keys=True), encoding='utf-8')
+        old_ring = self.root / 'old-revocation-keyring.json'
+        old_ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': release_metadata.key_id_for(self.key.public_key()),
+                      'public_key': self.key.public_key().public_bytes(
+                          serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()}],
+        }, sort_keys=True), encoding='utf-8')
+
+        with self.assertRaisesRegex(ValueError, 'requires a revocation list'):
+            self.install(metadata=metadata_path, revocation_keyring=rev_ring)
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            self.install(metadata=metadata_path, revocation_list=rev_list,
+                         revocation_public_key=self.public, revocation_keyring=rev_ring)
+        with self.assertRaisesRegex(ValueError, 'not trusted by the keyring'):
+            self.install(metadata=metadata_path, revocation_list=rev_list,
+                         revocation_keyring=old_ring)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(metadata=metadata_path, revocation_list=rev_list,
+                     revocation_keyring=rev_ring)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
+    def test_metadata_ledger_gate(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        assets = release_metadata.scan_assets(self.assets)
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        metadata_path = self.root / 'metadata-ledger.json'
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        ledger_key = Ed25519PrivateKey.generate()
+        ledger_public = self.root / 'ledger-public.pem'
+        ledger_public.write_bytes(ledger_key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        ledger_path = self.root / 'ledger.jsonl'
+        release_ledger.append_entry(
+            ledger_path, metadata_path, ledger_key, recorded_utc='2026-12-10T00:00:00Z', create=True)
+        ledger_raw = ledger_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        ledger_ring = self.root / 'ledger-keyring.json'
+        ledger_ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': release_metadata.key_id_for(ledger_key.public_key()),
+                      'public_key': ledger_raw}],
+        }, sort_keys=True), encoding='utf-8')
+        other_key = Ed25519PrivateKey.generate()
+        other_public = self.root / 'other-ledger-public.pem'
+        other_public.write_bytes(other_key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        unrecorded = release_metadata.build_metadata(
+            assets, 'v0.9.0', self.key, issued_utc='2026-12-11T00:00:00Z',
+            expires_utc='2027-01-01T00:00:00Z')
+        unrecorded_path = self.root / 'unrecorded-metadata.json'
+        unrecorded_path.write_bytes(release_metadata.serialize_metadata(unrecorded))
+
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_ledger=ledger_path)
+        with self.assertRaisesRegex(ValueError, 'requires a trusted public key or keyring|requires a trusted public key or keyring'):
+            self.install(metadata=metadata_path, metadata_ledger=ledger_path)
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+                         metadata_ledger_public_key=ledger_public, metadata_ledger_keyring=ledger_ring)
+        with self.assertRaisesRegex(ValueError, 'trust options require --metadata-ledger'):
+            self.install(metadata=metadata_path, metadata_ledger_public_key=ledger_public)
+        with self.assertRaisesRegex(ValueError, 'require-latest requires --metadata-ledger'):
+            self.install(metadata=metadata_path, metadata_ledger_require_latest=True)
+        with self.assertRaisesRegex(ValueError, 'signer_key_id'):
+            self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+                         metadata_ledger_public_key=other_public)
+        with self.assertRaisesRegex(ValueError, 'not recorded in the ledger'):
+            self.install(metadata=unrecorded_path, metadata_ledger=ledger_path,
+                         metadata_ledger_public_key=ledger_public)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+                     metadata_ledger_keyring=ledger_ring, metadata_ledger_require_latest=True)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
             self.install()
@@ -515,6 +615,181 @@ class WindowsControls(unittest.TestCase):
             descriptor.GetSecurityDescriptorDacl.return_value = None
             with self.assertRaisesRegex(ValueError, 'private'):
                 installer.check_windows_acl(Path('synthetic'))
+
+
+@unittest.skipUnless(os.name == 'nt', 'Windows PowerShell verifier parity tests')
+class PowerShellVerifyRelease(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        self.assets = self.root / 'release-assets'
+        self.assets.mkdir()
+        self.names = [
+            'nrea-windows-x86_64.exe', 'nrea-linux-x86_64', 'nrea-macos-x86_64',
+        ]
+        self.expected = []
+        for name in self.names:
+            data = b'fake-' + name.encode('ascii')
+            (self.assets / name).write_bytes(data)
+            (self.assets / (name + '.sha256')).write_text(
+                f'{hashlib.sha256(data).hexdigest()}  {name}\n', encoding='utf-8', newline='\n')
+            self.expected += [name, name + '.sha256']
+        view = {
+            'tagName': 'v0.9.0', 'isDraft': False, 'url': 'https://example.invalid/release',
+            'assets': [
+                {'name': name, 'size': (self.assets / name).stat().st_size,
+                 'url': 'https://example.invalid/' + name, 'digest': ''}
+                for name in self.expected
+            ],
+        }
+        (self.root / 'view.json').write_text(json.dumps(view), encoding='utf-8')
+        self.calls = self.root / 'calls.txt'
+        self.fake = self.root / 'fake_gh.py'
+        self.fake.write_text(
+            'import shutil, sys\n'
+            'from pathlib import Path\n'
+            'root = Path(__file__).resolve().parent\n'
+            'args = sys.argv[1:]\n'
+            'with (root / "calls.txt").open("a", encoding="utf-8") as log:\n'
+            '    log.write(" ".join(args) + "\\n")\n'
+            'if args[:2] == ["release", "view"]:\n'
+            '    print((root / "view.json").read_text(encoding="utf-8"))\n'
+            '    sys.exit(0)\n'
+            'if args[:2] == ["release", "download"]:\n'
+            '    pattern = args[args.index("--pattern") + 1]\n'
+            '    dest = Path(args[args.index("--dir") + 1])\n'
+            '    shutil.copyfile(root / "release-assets" / pattern, dest / pattern)\n'
+            '    sys.exit(0)\n'
+            'sys.exit(1)\n', encoding='utf-8')
+        (self.root / 'gh.cmd').write_text(
+            f'@echo off\r\n"{sys.executable}" "{self.fake}" %*\r\nexit /b %ERRORLEVEL%\r\n',
+            encoding='ascii')
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        self.private = Ed25519PrivateKey.generate()
+        self.public = self.root / 'public.pem'
+        self.public.write_bytes(self.private.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        self.metadata = self.root / 'metadata.json'
+        self.metadata.write_bytes(release_metadata.serialize_metadata(release_metadata.build_metadata(
+            release_metadata.scan_assets(self.assets), 'v0.9.0', self.private,
+            issued_utc='2026-12-01T00:00:00Z', expires_utc='2027-01-01T00:00:00Z')))
+        raw = self.private.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        self.keyring = self.root / 'keyring.json'
+        self.keyring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': release_metadata.key_id_for(self.private.public_key()), 'public_key': raw}],
+        }, sort_keys=True), encoding='utf-8')
+        self.clean = self.root / 'clean-revocations.json'
+        self.clean.write_text(json.dumps(release_metadata.build_signed_revocation_list(
+            [], ['v1.0.0'], self.private, issued_utc='2026-12-01T00:00:00Z',
+            expires_utc='2027-01-01T00:00:00Z'), sort_keys=True), encoding='utf-8')
+        self.revoked = self.root / 'revoked-revocations.json'
+        self.revoked.write_text(json.dumps(release_metadata.build_signed_revocation_list(
+            [], ['v0.9.0'], self.private, issued_utc='2026-12-01T00:00:00Z',
+            expires_utc='2027-01-01T00:00:00Z'), sort_keys=True), encoding='utf-8')
+        self.script = Path(__file__).with_name('verify-release.ps1').resolve()
+        ledger_key = Ed25519PrivateKey.generate()
+        self.ledger_public = self.root / 'ledger-public.pem'
+        self.ledger_public.write_bytes(ledger_key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        self.ledger = self.root / 'ledger.jsonl'
+        release_ledger.append_entry(
+            self.ledger, self.metadata, ledger_key, recorded_utc='2026-12-10T00:00:00Z', create=True)
+        other = Ed25519PrivateKey.generate()
+        self.other_ledger_public = self.root / 'other-ledger-public.pem'
+        self.other_ledger_public.write_bytes(other.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+
+    def run_ps(self, *args):
+        env = dict(os.environ)
+        env['PATH'] = str(self.root) + os.pathsep + env.get('PATH', '')
+        return subprocess.run(
+            ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(self.script), *args],
+            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60, env=env)
+
+    def test_metadata_keyring_and_pem_gates(self):
+        floor = self.root / 'floor.json'
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+            '-MetadataKeyring', str(self.keyring), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-RevocationList', str(self.clean), '-RevocationPublicKey', str(self.public),
+            '-MetadataFloor', str(floor), '-UpdateMetadataFloor')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Signed release metadata verified for v0.9.0', result.stdout)
+        self.assertIn('RESULT: PASS', result.stdout)
+        self.assertTrue(floor.is_file())
+
+        floor2 = self.root / 'floor2.json'
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+            '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-RevocationList', str(self.clean), '-RevocationKeyring', str(self.keyring),
+            '-MetadataFloor', str(floor2), '-UpdateMetadataFloor')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Signed release metadata verified for v0.9.0', result.stdout)
+        self.assertTrue(floor2.is_file())
+
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-Metadata', str(self.metadata),
+            '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-RevocationList', str(self.revoked), '-RevocationPublicKey', str(self.public))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Signed release metadata verification failed', result.stdout)
+        self.assertNotIn('Windows smoke checks', result.stdout)
+
+    def test_metadata_ledger_gate(self):
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+            '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-MetadataLedger', str(self.ledger),
+            '-MetadataLedgerPublicKey', str(self.ledger_public),
+            '-MetadataLedgerRequireLatest')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Release metadata recorded in transparency ledger for v0.9.0', result.stdout)
+        self.assertIn('RESULT: PASS', result.stdout)
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-Metadata', str(self.metadata),
+            '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-MetadataLedger', str(self.ledger),
+            '-MetadataLedgerPublicKey', str(self.other_ledger_public))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Release transparency ledger verification failed', result.stdout)
+        self.assertNotIn('Windows smoke checks', result.stdout)
+
+    def test_incomplete_metadata_options_fail_before_network(self):
+        for args, message in [
+            (('-Metadata', str(self.metadata)), 'MetadataPublicKey or -MetadataKeyring'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataKeyring', str(self.keyring)), 'not both'),
+            (('-MetadataPublicKey', str(self.public)), 'Use -Metadata'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-RevocationPublicKey', str(self.public)), 'Use -RevocationPublicKey with -RevocationList'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-RevocationKeyring', str(self.keyring)), 'Use -RevocationKeyring with -RevocationList'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-RevocationList', str(self.clean), '-RevocationPublicKey', str(self.public),
+              '-RevocationKeyring', str(self.keyring)), 'not both'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-UpdateMetadataFloor'), 'Use -UpdateMetadataFloor with -MetadataFloor'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataLedger', str(self.ledger)), 'with -MetadataLedgerPublicKey'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataLedgerPublicKey', str(self.ledger_public)), 'trust options with -MetadataLedger'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataLedger', str(self.ledger), '-MetadataLedgerPublicKey', str(self.ledger_public),
+              '-MetadataLedgerKeyring', str(self.keyring)), 'not both'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataLedgerRequireLatest'), 'with -MetadataLedger'),
+        ]:
+            with self.subTest(args=args):
+                self.calls.write_text('', encoding='utf-8')
+                result = self.run_ps('-Version', 'v0.9.0', '-SkipSmoke', *args)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(message, result.stdout)
+                self.assertEqual(self.calls.read_text(encoding='utf-8'), '')
 
 
 if __name__ == '__main__':

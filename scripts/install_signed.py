@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_checks as release
 import release_metadata
+import release_ledger
 
 
 STATE = '.nrea-accepted'
@@ -349,11 +350,23 @@ def select_target():
     return targets[host]
 
 
-def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None, metadata_keyring=None):
-    if metadata is None and any(value is not None for value in (metadata_now, revocation_list, revocation_public_key, metadata_floor, metadata_keyring)):
+def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None, metadata_keyring=None, revocation_keyring=None, metadata_ledger=None, metadata_ledger_public_key=None, metadata_ledger_keyring=None, metadata_ledger_require_latest=False):
+    if metadata is None and (any(value is not None for value in (metadata_now, revocation_list, revocation_public_key, metadata_floor, metadata_keyring, revocation_keyring, metadata_ledger, metadata_ledger_public_key, metadata_ledger_keyring)) or metadata_ledger_require_latest):
         raise ValueError('metadata, revocation and freshness floor options require release metadata')
     if revocation_public_key is not None and revocation_list is None:
         raise ValueError('revocation public key requires a revocation list')
+    if revocation_keyring is not None and revocation_list is None:
+        raise ValueError('revocation keyring requires a revocation list')
+    if revocation_public_key is not None and revocation_keyring is not None:
+        raise ValueError('use either a revocation public key or a keyring, not both')
+    if metadata_ledger_public_key is not None and metadata_ledger_keyring is not None:
+        raise ValueError('use either a metadata ledger public key or a metadata ledger keyring, not both')
+    if (metadata_ledger_public_key is not None or metadata_ledger_keyring is not None) and metadata_ledger is None:
+        raise ValueError('metadata ledger trust options require --metadata-ledger')
+    if metadata_ledger_require_latest and metadata_ledger is None:
+        raise ValueError('metadata ledger require-latest requires --metadata-ledger')
+    if metadata_ledger is not None and metadata_ledger_public_key is None and metadata_ledger_keyring is None:
+        raise ValueError('metadata ledger requires a trusted public key or keyring')
     selected, name, check_header = select_target()
     windows = selected == release.WINDOWS
     release.stable_version(tag)
@@ -371,10 +384,16 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                     now=metadata_now, min_tag=minimum,
                     revocation_list=revocation_list, revocation_public_key=revocation_public_key,
                     floor_file=metadata_floor, floor_require_exists=True,
-                    keyring_path=metadata_keyring,
+                    keyring_path=metadata_keyring, revocation_keyring_path=revocation_keyring,
                 )
                 if metadata_doc['tag'] != tag:
                     raise ValueError('release metadata tag does not match requested release tag')
+                if metadata_ledger is not None:
+                    release_ledger.verify_ledger_file(
+                        metadata_ledger, metadata_ledger_public_key,
+                        keyring_path=metadata_ledger_keyring, metadata=metadata,
+                        require_latest=metadata_ledger_require_latest,
+                    )
             check_header(staged)
             fingerprint = hashlib.sha256(release.statement(tag, hashes)).hexdigest()
             binary = output / name
@@ -447,10 +466,15 @@ if __name__ == '__main__':
     parser.add_argument('--revocation-public-key', type=Path, help='trusted Ed25519 public key (requires --metadata and --revocation-list v2)')
     parser.add_argument('--metadata-floor', type=Path, help='persisted freshness floor file (requires --metadata)')
     parser.add_argument('--metadata-keyring', type=Path, help='nrea-release-keyring-v1 JSON (requires --metadata)')
+    parser.add_argument('--revocation-keyring', type=Path, help='trusted keyring for signer rotation (requires --metadata and --revocation-list v2)')
+    parser.add_argument('--metadata-ledger', type=Path, help='optional local signed transparency ledger JSONL requiring metadata membership')
+    parser.add_argument('--metadata-ledger-public-key', type=Path, help='trusted Ed25519 public key for the metadata ledger')
+    parser.add_argument('--metadata-ledger-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
+    parser.add_argument('--metadata-ledger-require-latest', action='store_true', help='require the metadata to be the latest ledger entry')
     parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
     if args.rollback:
-        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key, args.metadata_floor, args.metadata_keyring)):
+        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key, args.metadata_floor, args.metadata_keyring, args.revocation_keyring, args.metadata_ledger, args.metadata_ledger_public_key, args.metadata_ledger_keyring, args.metadata_ledger_require_latest)):
             parser.error('--rollback does not accept release inputs')
         try:
             tag = rollback(args.install_dir)
@@ -469,7 +493,11 @@ if __name__ == '__main__':
                     args.publisher_key, args.signature, metadata=args.metadata,
                     metadata_now=args.metadata_now, revocation_list=args.revocation_list,
                     revocation_public_key=args.revocation_public_key, metadata_floor=args.metadata_floor,
-                    metadata_keyring=args.metadata_keyring)
+                    metadata_keyring=args.metadata_keyring, revocation_keyring=args.revocation_keyring,
+                    metadata_ledger=args.metadata_ledger,
+                    metadata_ledger_public_key=args.metadata_ledger_public_key,
+                    metadata_ledger_keyring=args.metadata_ledger_keyring,
+                    metadata_ledger_require_latest=args.metadata_ledger_require_latest)
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             sys.exit(f'Installation failed: {error}')
         print(f'Installed NREA {args.version}; binary not executed')
