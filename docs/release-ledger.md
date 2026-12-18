@@ -88,6 +88,23 @@ Combine this option with `--metadata`, `--revocations` and `--require-latest` fo
 artifact pair. Membership is not publisher authentication: verify the metadata signature,
 asset bytes and revocation policy separately with [release metadata](release-metadata.md).
 
+### Extend only an approved head
+
+Development checkout: a separate verify command can become stale before a writer gets
+the lock. Pass the independently approved current head to the append itself:
+
+```bash
+python scripts/release_ledger.py append --ledger ./transparency.jsonl \
+  --metadata ./nrea-release-metadata.json --key ./ledger-private.pem \
+  --expected-head "${APPROVED_HEAD:?}"
+```
+
+The writer verifies the existing chain and compares its head under the writer lock
+before signing. A mismatch leaves the ledger unchanged. Stop and reconcile the history;
+do not retry without the pin. This is for an existing ledger only, not `--create`.
+Signer rotation still requires trust in the previous signer. Keep the ledger directory
+private: the lock coordinates cooperating writers, not arbitrary filesystem changes.
+
 ## Integration with installer and release verifiers
 
 The signed offline installer and both release verifiers can optionally require that the verified

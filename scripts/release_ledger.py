@@ -173,12 +173,16 @@ def verify_ledger_bytes(raw, keys, *, max_entries=MAX_ENTRIES):
     return entries, previous_hash
 
 
+def validate_checkpoint(expected_head):
+    if expected_head is not None and (not isinstance(expected_head, str) or not rm.SHA256_RE.fullmatch(expected_head)):
+        raise ValueError('--expected-head must be a lowercase SHA-256 digest')
+
+
 def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, metadata=None,
                        revocations=None, require_latest=False, expected_head=None):
     if require_latest and metadata is None:
         raise ValueError('--require-latest requires --metadata')
-    if expected_head is not None and (not isinstance(expected_head, str) or not rm.SHA256_RE.fullmatch(expected_head)):
-        raise ValueError('--expected-head must be a lowercase SHA-256 digest')
+    validate_checkpoint(expected_head)
     keys = load_trusted_keys(public_key_path, keyring_path)
     ledger_path = Path(ledger_path)
     rm.regular_file_info(ledger_path, 'ledger file')
@@ -260,7 +264,10 @@ def build_entry(*, sequence, prev_hash, recorded_utc, kind, signer_key_id,
 
 def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
                  revocations_public_key=None, recorded_utc=None, create=False,
-                 previous_public_key_path=None, previous_keyring_path=None):
+                 previous_public_key_path=None, previous_keyring_path=None, expected_head=None):
+    validate_checkpoint(expected_head)
+    if expected_head is not None and create:
+        raise ValueError('--expected-head requires an existing ledger, not --create')
     if revocations_public_key is not None and revocations is None:
         raise ValueError('revocation public key requires a revocation list')
     if previous_public_key_path is not None and previous_keyring_path is not None:
@@ -276,13 +283,13 @@ def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
         return _append_locked(ledger_path, metadata_path, private_key, revocations=revocations,
                               revocations_public_key=revocations_public_key, recorded_utc=recorded_utc,
                               create=create, previous_public_key_path=previous_public_key_path,
-                              previous_keyring_path=previous_keyring_path)
+                              previous_keyring_path=previous_keyring_path, expected_head=expected_head)
     finally:
         lock.rmdir()
 
 
 def _append_locked(ledger_path, metadata_path, private_key, *, revocations, revocations_public_key,
-                   recorded_utc, create, previous_public_key_path, previous_keyring_path):
+                   recorded_utc, create, previous_public_key_path, previous_keyring_path, expected_head):
     parent = ledger_path.parent
     key_id = rm.key_id_for(private_key.public_key())
     public_key = private_key.public_key()
@@ -306,6 +313,8 @@ def _append_locked(ledger_path, metadata_path, private_key, *, revocations, revo
         else:
             previous_keys = {key_id: public_key}
         entries, prev_hash = verify_ledger_bytes(old_raw, previous_keys)
+        if expected_head is not None and prev_hash != expected_head:
+            raise ValueError('ledger head does not match the trusted checkpoint')
         previous_recorded = rm.parse_utc(entries[-1]['recorded_utc'], 'ledger recorded_utc')
         if recorded_dt < previous_recorded:
             raise ValueError('recorded_utc is older than the last ledger entry')
@@ -370,6 +379,8 @@ def build_parser():
     append.add_argument('--key', required=True, type=Path)
     append.add_argument('--recorded-utc')
     append.add_argument('--create', action='store_true')
+    append.add_argument('--expected-head', action='append', metavar='SHA256',
+                        help='extend only the exact independently approved existing head')
     append.add_argument('--previous-public-key', type=Path, help='previous trusted Ed25519 public key when rotating the ledger signer')
     append.add_argument('--previous-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON of previous ledger signer keys')
 
@@ -389,6 +400,8 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         if args.command == 'append':
+            if args.expected_head is not None and len(args.expected_head) != 1:
+                raise ValueError('supply --expected-head only once')
             private_key = rm.load_private_key(args.key)
             entry = append_entry(
                 args.ledger, args.metadata, private_key, revocations=args.revocations,
@@ -396,6 +409,7 @@ def main(argv=None):
                 recorded_utc=args.recorded_utc, create=args.create,
                 previous_public_key_path=args.previous_public_key,
                 previous_keyring_path=args.previous_keyring,
+                expected_head=args.expected_head[0] if args.expected_head else None,
             )
             print(f'Appended ledger entry {entry["sequence"]} ({entry["kind"]}, '
                   f'hash {entry["entry_hash"][:16]}...)')
