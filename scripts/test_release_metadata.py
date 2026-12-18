@@ -758,5 +758,25 @@ class RevocationListTests(ReleaseMetadataTests):
         self.assertIn('freshness floor', result.stdout + result.stderr)
 
 
+    def test_incomplete_security_options_fail_closed(self):
+        self.sign()
+        result = self.verify(extra=('--revocation-public-key', self.keys['public_pem']))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('revocation public key requires a revocation list', result.stdout + result.stderr)
+        result = self.verify(as_json=True, extra=('--revocation-public-key', self.keys['public_pem']))
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+        result = self.verify(extra=('--update-floor',))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('--update-floor requires --floor-file', result.stdout + result.stderr)
+        result = self.verify(as_json=True, extra=('--update-floor',))
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+        with self.assertRaisesRegex(ValueError, 'revocation public key requires a revocation list'):
+            rm.verify_metadata_file(
+                self.metadata_path, self.assets, self.keys['public_pem'], NOW, None, None, self.keys['public_pem']
+            )
+
+
 if __name__ == '__main__':
     unittest.main()

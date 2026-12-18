@@ -603,6 +603,8 @@ def record_metadata_floor(floor_path, data):
 
 
 def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True, require_tag=None):
+    if revocation_public_key is not None and revocation_list is None:
+        raise ValueError('revocation public key requires a revocation list')
     data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
     public_key, fingerprint = load_public_key(public_key_path)
     if data['key_id'] != fingerprint:
@@ -718,6 +720,8 @@ def run_sign(args):
 
 def run_verify(args):
     try:
+        if args.update_floor and args.floor_file is None:
+            raise ValueError('--update-floor requires --floor-file')
         data = verify_metadata_file(
             args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag,
             args.revocation_list, args.revocation_public_key, args.floor_file,

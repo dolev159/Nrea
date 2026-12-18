@@ -30,8 +30,10 @@ signed today.
   window, sorted revoked key IDs/tags); verification requires a trusted `--revocation-public-key`,
   checks key ID/freshness/signature and fails closed. `--floor-file <nrea-metadata-floor-v1.json>`
   persists the highest accepted `(tag, issued_utc, key_id)`; verification rejects metadata below
-  the floor and `--update-floor` advances it atomically. The installer checks `--metadata-floor`
-  before activation and records it after activation.
+  the floor and `--update-floor` advances it atomically. Incomplete option combinations fail
+  closed: `--revocation-public-key` without `--revocation-list` and `--update-floor` without
+  `--floor-file` are rejected. The installer checks `--metadata-floor` before activation and
+  records it after activation, and rejects metadata/revocation/floor options without `--metadata`.
 - **No owner key is provisioned or committed.** `keygen` exists only to create synthetic test
   keys. Real key generation, custody, protected-environment secrets/approval and publishing a
   signed release remain an owner action; until then published releases must not be described as

@@ -359,6 +359,23 @@ class DesktopCases:
         saved = json.loads(floor_path.read_text(encoding='utf-8'))
         self.assertEqual(saved['tag'], 'v0.9.0')
 
+    def test_incomplete_metadata_options_fail_closed(self):
+        before = set(self.output.iterdir())
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_now='2026-12-15T00:00:00Z')
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(revocation_list=self.root / 'revocations.json')
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_floor=self.root / 'floor.json')
+        assets = release_metadata.scan_assets(self.assets)
+        metadata_path = self.root / 'metadata-for-options.json'
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        with self.assertRaisesRegex(ValueError, 'revocation public key requires a revocation list'):
+            self.install(metadata=metadata_path, revocation_public_key=self.public)
+        self.assertEqual(set(self.output.iterdir()), before)
+        self.assertFalse((self.root / 'floor.json').exists())
+
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
             self.install()
