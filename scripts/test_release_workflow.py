@@ -336,6 +336,56 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
                 self.assertEqual(self.match_receipts(1, *options)['error'], host + ' receipt rejected')
             path.write_bytes(original)
 
+    def test_receipt_revocation_policy_is_unambiguous(self):
+        listing = ['--revocation-list', 'private-list']
+        key = ['--revocation-public-key', 'private-key-path']
+        ring = ['--revocation-keyring', 'private-keyring']
+        for options in (listing, key, ring, listing + key + ring, listing * 2 + key,
+                        listing + key * 2, listing + ring * 2):
+            with self.subTest(options=options):
+                result = self.match_receipts(1, *options)
+                self.assertIn('one signed revocation list', result['error'])
+                self.assertNotIn('private', str(result))
+
+    def test_signed_revocations_cover_each_receipt_mode(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        pair, pin = self.pinned_pair()
+        authority = Ed25519PrivateKey.generate()
+        public = authority.public_key()
+        pem = self.root / 'authority.pem'
+        pem.write_bytes(public.public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        ring = self.root / 'authority.json'
+        ring.write_text(json.dumps({'schema': rm.KEYRING_SCHEMA, 'keys': [
+            {'key_id': rm.key_id_for(public), 'public_key': public.public_bytes_raw().hex()}]}))
+        listing = self.root / 'list.json'
+        signer_id = json.loads(self.out.read_bytes())['key_id']
+        for mode in (pair + pin, pair, []):
+            if not mode:
+                linux = self.root / 'receipts' / 'linux.json'
+                record = json.loads(linux.with_name('windows.json').read_bytes())
+                linux.write_text(json.dumps(dict(record, host='linux', checkout_sha256=hashlib.sha256(
+                    BINARY_BYTES[receipts.HOSTS['linux']]).hexdigest())))
+            self.assertIs(self.match_receipts(0, *mode)['signed_revocations_checked'], False)
+            for option, path in (('--revocation-public-key', pem), ('--revocation-keyring', ring)):
+                args = [*mode, '--revocation-list', str(listing), option, str(path)]
+                with self.subTest(mode=mode, option=option):
+                    listing.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.0.0'], authority)))
+                    with mock.patch.object(rm, 'scan_assets', wraps=rm.scan_assets) as scan:
+                        report = self.match_receipts(0, *args)
+                    scan.assert_called_once()
+                    self.assertIs(report['signed_revocations_checked'], True)
+                    self.assertIs(report['receipts_authenticated'], False)
+                    for rejected in (rm.build_signed_revocation_list([signer_id], [], authority),
+                                     rm.build_signed_revocation_list([], ['v1.2.3'], authority),
+                                     rm.build_signed_revocation_list([], ['v1.0.0'], Ed25519PrivateKey.generate()),
+                                     {'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': []}):
+                        listing.write_text(json.dumps(rejected))
+                        with mock.patch.object(receipts, 'check_receipt') as review:
+                            self.match_receipts(1, *args)
+                        review.assert_not_called()
+
     def test_desktop_pair_checks_detached_policy_and_sidecars(self):
         options = self.desktop_policy()
         self.match_receipts(1, *options[1:])

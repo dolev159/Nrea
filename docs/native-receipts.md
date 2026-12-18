@@ -34,6 +34,21 @@ native execution independently. Use the normal release verifier for revocation a
 policy. Synthetic controls in `python scripts/test_release_workflow.py` are not evidence
 of an actual Windows or Intel macOS run.
 
+## Signed revocations during matching
+
+Development checkout: add these options to the full review or either desktop pair command:
+
+```sh
+--revocation-list "$WORK/revocations.json" --revocation-public-key "$TRUST/revocations.pem"
+```
+
+Alternatively replace the revocation public key with `--revocation-keyring "$TRUST/revocations.json"`.
+Use an independently trusted authority and a current signed list. Require success, `matched: true`
+and `signed_revocations_checked: true`. The check applies to the **metadata signer and release tag**
+within the same verification that checks the assets. It does not revoke a separate detached key,
+authenticate receipts, guarantee the newest list or maintain a rollback floor. Omitting these
+options leaves `signed_revocations_checked` false. Never retry without a required policy.
+
 ## Windows and Intel Mac handoff
 
 Development only, stacked on the [receipt checker](https://github.com/dolev159/Nrea/pull/93).
