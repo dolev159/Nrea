@@ -1,0 +1,209 @@
+{
+  "benchmark": "nrea-builtin-detection-metrics",
+  "claim": "MEASURED on caller-supplied externally labeled corpus 'firebase-tools-15.9.1-pglite-templates'; labels and provenance are caller-attested, not independently verified by NREA.",
+  "corpus": {
+    "bytes": 212866,
+    "expected_findings": 13,
+    "files": 14,
+    "hard_negative_files": 2,
+    "name": "firebase-tools-15.9.1-pglite-templates",
+    "negative_files": 3,
+    "positive_files": 11,
+    "rules_with_support": 6,
+    "sha256": "f8dd220237cd169e6375dd62f9213e86cb7d266f2ab200d19644064343ee7be5"
+  },
+  "corpus_selection": "external",
+  "duplicate_builtin_findings": [],
+  "external_manifest": {
+    "license": "MIT",
+    "manifest_sha256": "4af5a70e06195727e3bb9b372df370197b1d4de06f4d584468c099763766bf6a",
+    "name": "firebase-tools-15.9.1-pglite-templates",
+    "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; tsconfig.dev.json -> NREA-CFG-001; src source files -> NREA-SRC-001; fake PEM/apiKey/JWT examples in docs/tests -> NREA-SEC-001/004/005; other JS/package/LICENSE -> no expected built-in finding).",
+    "schema": "nrea-detection-external-manifest-v1",
+    "source": "npm:firebase-tools@15.9.1 (MIT), https://www.npmjs.com/package/firebase-tools/v/15.9.1; files under node_modules/@electric-sql/pglite/dist and templates plus lib/bin/firebase.js/package.json/LICENSE"
+  },
+  "false_negatives": [],
+  "false_positives": [],
+  "ignored_builtin_findings": [
+    {
+      "path": ".",
+      "rule_id": "NREA-INT-001"
+    }
+  ],
+  "limitations": [
+    "MEASURED on a caller-supplied externally labeled corpus; labels, provenance and independence are caller-attested and not independently verified by NREA.",
+    "Only built-in scanner findings for SCORED_RULES are scored; external adapter findings and NREA-INT-001 are excluded.",
+    "Rules without labels/predictions are skipped by per-rule thresholds; passing thresholds on a small corpus is not evidence of universal 99% precision or recall."
+  ],
+  "macro": {
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "rules_with_f1": 6,
+    "rules_with_precision": 6,
+    "rules_with_recall": 6
+  },
+  "measurement": "MEASURED",
+  "micro": {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 13
+  },
+  "passed": true,
+  "rules": {
+    "NREA-ARCH-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-ASSET-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-CFG-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 1.0,
+      "support": 2,
+      "tp": 2
+    },
+    "NREA-DBG-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-DOC-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-MAP-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 5,
+      "recall": 1.0,
+      "support": 5,
+      "tp": 5
+    },
+    "NREA-META-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 1,
+      "recall": 1.0,
+      "support": 1,
+      "tp": 1
+    },
+    "NREA-SEC-002": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-003": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-004": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 1.0,
+      "support": 2,
+      "tp": 2
+    },
+    "NREA-SEC-005": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 1,
+      "recall": 1.0,
+      "support": 1,
+      "tp": 1
+    },
+    "NREA-SRC-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 1.0,
+      "support": 2,
+      "tp": 2
+    }
+  },
+  "scanner": {
+    "binary": "nrea.exe",
+    "complete": true,
+    "exit_code": 1,
+    "files_scanned": 14,
+    "name": "nrea",
+    "profile": "standard",
+    "version": "0.9.0"
+  },
+  "schema_version": "1.0",
+  "scope": "external-labeled-corpus",
+  "threshold_failures": [],
+  "thresholds": {
+    "macro_precision": 0.9,
+    "macro_recall": 0.9,
+    "micro_precision": 0.9,
+    "micro_recall": 0.9,
+    "rule_precision": 0.9,
+    "rule_recall": 0.9
+  },
+  "unexpected_builtin_findings": []
+}

@@ -76,7 +76,7 @@ class SignedInstall(SignedFixture):
                     '--signature', self.signature, option, value,
                 ], cwd=self.root, capture_output=True, timeout=10)
                 self.assertEqual(result.returncode, 1)
-                self.assertIn(b'require --metadata', result.stderr)
+                self.assertIn(b'require release metadata', result.stderr)
                 self.assertEqual(list(self.output.iterdir()), [])
 
     def test_even_signed_assets_must_match_the_linux_header(self):

@@ -234,9 +234,15 @@ def collect_evidence() -> dict:
         "method_specs": meta["method_spec_records_parsed"],
         "rgctx_values": meta["rgctx_value_records_parsed"],
         "attribute_ranges": meta["attribute_data_range_records_parsed"],
+        "attribute_data_sha256": meta["attribute_data_sha256"],
+        "default_value_data_sha256": meta["default_value_data_sha256"],
+        "windows_runtime_tables_empty": meta["windows_runtime_tables_empty"],
     }
     if unity["version"] != 108 or not unity["partial"] or unity["complete"]:
         fail("Unity IL2CPP metadata is not the documented partial v108 observation")
+    if (len(unity["attribute_data_sha256"]), len(unity["default_value_data_sha256"]),
+            unity["windows_runtime_tables_empty"]) != (64, 64, True):
+        fail("unexpected Unity IL2CPP raw-data/windows-runtime checks")
     if (
         unity["header_size"],
         unity["sections"],
@@ -298,7 +304,7 @@ def collect_evidence() -> dict:
     if not matches:
         fail("no verify-all step record found in docs/NEXUS-LOG.md")
     steps, passed, skipped = (int(v) for v in matches[-1])
-    if (steps, passed, skipped) != (59, 58, 1):
+    if (steps, passed, skipped) != (60, 59, 1):
         fail(f"unexpected verify-all record: {steps}/{passed}/{skipped}")
     verify_all = {"steps": steps, "passed": passed, "skipped": skipped}
 
@@ -503,7 +509,7 @@ def render(ev: dict) -> str:
                 f"{verify_all['skipped']} skip (opt-in E2E suites)"
             ),
             line2="Rust fmt/clippy/tests/build · schemas · docs links · secret scan · adapters",
-            source="docs/NEXUS-LOG.md (cycle 70) · docs/testing.md",
+            source="docs/NEXUS-LOG.md (cycle 85) · docs/testing.md",
         ),
         card(
             608,

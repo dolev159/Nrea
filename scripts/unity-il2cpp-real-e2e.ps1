@@ -406,8 +406,21 @@ try {
             if (-not $dirMeta.type_definition_record_size -or -not $dirMeta.method_record_size -or -not $dirMeta.field_record_size) {
                 throw "real v108 definition record sizes were not reported"
             }
+            if ($dirMeta.attribute_data_bytes -lt 1) {
+                throw "real v108 attribute_data raw bytes were not read"
+            }
+            if ($dirMeta.default_value_data_bytes -lt 1) {
+                throw "real v108 default-value raw bytes were not read"
+            }
+            if (-not $dirMeta.attribute_data_sha256 -or $dirMeta.attribute_data_sha256.Length -ne 64 -or
+                -not $dirMeta.default_value_data_sha256 -or $dirMeta.default_value_data_sha256.Length -ne 64) {
+                throw "real v108 raw-data SHA-256 digests were not reported"
+            }
+            if ($dirMeta.windows_runtime_tables_empty -ne $true) {
+                throw "real v108 windows-runtime tables were expected empty or were not reported"
+            }
         }
-        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample, image definitions and bounded structural metadata records including definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx records; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images, $($dirMeta.type_definition_records_parsed) types, $($dirMeta.method_records_parsed) methods, $($dirMeta.field_records_parsed) fields, $($dirMeta.parameter_records_parsed) parameters, $($dirMeta.event_records_parsed) events, $($dirMeta.property_records_parsed) properties, $($dirMeta.assembly_records_parsed) assemblies; remaining tables were not decoded)"
+        Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) was observed partially (header/sections, bounded string table, string-literal sample, image definitions and bounded structural metadata records including definition/parameter/event/property/generic/nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx records; raw attribute/default-value bytes read and hashed, windows-runtime tables empty; $($dirMeta.string_count) strings, $($dirMeta.string_literal_count) literals, $($dirMeta.image_count) images, $($dirMeta.type_definition_records_parsed) types, $($dirMeta.method_records_parsed) methods, $($dirMeta.field_records_parsed) fields, $($dirMeta.parameter_records_parsed) parameters, $($dirMeta.event_records_parsed) events, $($dirMeta.property_records_parsed) properties, $($dirMeta.assembly_records_parsed) assemblies; remaining tables were not decoded)"
     } elseif (-not $metadataAudited) {
         Write-Host "  honest result: real metadata version $($dirMeta.metadata_version) could not be audited; fail-closed NREA-IL2CPP-004, no metadata counts/samples parsed"
     }
@@ -541,6 +554,11 @@ try {
             rgctx_range_records_parsed = $dirMeta.rgctx_range_records_parsed
             rgctx_value_records_parsed = $dirMeta.rgctx_value_records_parsed
             method_spec_index_widths = $dirMeta.method_spec_index_widths
+            attribute_data_bytes = $dirMeta.attribute_data_bytes
+            attribute_data_sha256 = $dirMeta.attribute_data_sha256
+            default_value_data_bytes = $dirMeta.default_value_data_bytes
+            default_value_data_sha256 = $dirMeta.default_value_data_sha256
+            windows_runtime_tables_empty = $dirMeta.windows_runtime_tables_empty
         }
         adapter_real_build_scan = [ordered]@{
             tool = $dirReport.tool.name
