@@ -27,10 +27,7 @@ def unique_object(pairs):
 
 
 def load_object(path):
-    with path.open('rb') as stream:
-        raw = stream.read(MAX_JSON + 1)
-    if len(raw) > MAX_JSON:
-        raise ValueError('JSON exceeds size limit')
+    raw = read_policy_file(path, MAX_JSON, 'JSON')
     data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
     if not isinstance(data, dict):
         raise ValueError('expected a JSON object')
@@ -133,14 +130,23 @@ def read_policy_file(path, limit, label):
     before = path.lstat()
     if not stat.S_ISREG(before.st_mode) or getattr(before, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
         raise ValueError(f'expected a regular {label}')
+    if before.st_size > limit:
+        raise ValueError(f'oversized {label}')
+
+    def check_identity(info):
+        if (not stat.S_ISREG(info.st_mode) or not os.path.samestat(before, info)
+                or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                or info.st_size != before.st_size or info.st_mtime_ns != before.st_mtime_ns):
+            raise ValueError(f'{label} changed during read')
+
     flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
     with os.fdopen(os.open(path, flags), 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
-            raise ValueError(f'{label} changed before open')
-        raw = stream.read(limit + 1)
-    if len(raw) > limit:
-        raise ValueError(f'oversized {label}')
+        check_identity(os.fstat(stream.fileno()))
+        raw = stream.read(before.st_size + 1)
+        check_identity(os.fstat(stream.fileno()))
+        check_identity(path.lstat())
+    if len(raw) != before.st_size:
+        raise ValueError(f'{label} changed during read')
     return raw
 
 

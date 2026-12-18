@@ -31,6 +31,41 @@ class AssetDigestTests(unittest.TestCase):
         self.other = self.root / 'other'
         self.other.write_bytes(b'later')
 
+    @unittest.skipUnless(os.name == 'posix', 'FIFO and symlink controls')
+    def test_json_rejects_links_and_pipes_before_open(self):
+        self.asset.write_bytes(b'{}')
+        link = self.root / 'link'
+        link.symlink_to(self.asset)
+        pipe = self.root / 'pipe'
+        os.mkfifo(pipe)
+        for path in (link, pipe):
+            with self.subTest(name=path.name), mock.patch.object(os, 'open', side_effect=AssertionError), \
+                    mock.patch.object(Path, 'open', side_effect=AssertionError), self.assertRaisesRegex(ValueError, 'regular'):
+                release.load_object(path)
+
+    @unittest.skipUnless(os.name == 'posix', 'renaming an open file')
+    def test_json_rejects_same_bytes_replaced_during_read(self):
+        self.asset.write_bytes(b'{}')
+        self.other.write_bytes(b'{}')
+        original = os.fstat
+
+        def inspect(descriptor):
+            info = original(descriptor)
+            if self.other.exists():
+                self.other.replace(self.asset)
+            return info
+
+        with mock.patch.object(os, 'fstat', inspect), self.assertRaisesRegex(ValueError, 'changed'):
+            release.load_object(self.asset)
+
+    def test_json_exact_bound_and_oversize(self):
+        with mock.patch.object(release, 'MAX_JSON', 8):
+            self.asset.write_bytes(b'{}      ')
+            self.assertEqual(release.load_object(self.asset), {})
+            self.asset.write_bytes(b'{}       ')
+            with self.assertRaisesRegex(ValueError, 'oversized'):
+                release.load_object(self.asset)
+
     def test_same_size_substitution_before_open(self):
         original = Path.stat
 
