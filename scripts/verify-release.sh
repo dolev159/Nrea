@@ -32,6 +32,7 @@ METADATA_LEDGER=""
 METADATA_LEDGER_PUBLIC_KEY=""
 METADATA_LEDGER_KEYRING=""
 METADATA_LEDGER_REQUIRE_LATEST=0
+METADATA_LEDGER_EXPECTED_HEAD=""
 UPDATE_METADATA_FLOOR=0
 METADATA_NOW=""
 REPO="dolev159/Nrea"
@@ -59,6 +60,7 @@ Usage: verify-release.sh [options]
   --metadata-ledger FILE  Require metadata to be recorded in a local signed transparency ledger
   --metadata-ledger-public-key PEM  Trusted Ed25519 public key for the metadata ledger
   --metadata-ledger-keyring FILE  Trusted nrea-release-keyring-v1 JSON for ledger signer rotation
+  --metadata-ledger-expected-head SHA256  Require an independently approved exact ledger head
   --metadata-ledger-require-latest  Require the metadata to be the latest ledger entry
   --repo <owner/repo> GitHub repository (default: dolev159/Nrea)
   -h, --help          Show this help
@@ -86,6 +88,12 @@ while [ $# -gt 0 ]; do
         --metadata-ledger) METADATA_LEDGER="$2"; shift 2 ;;
         --metadata-ledger-public-key) METADATA_LEDGER_PUBLIC_KEY="$2"; shift 2 ;;
         --metadata-ledger-keyring) METADATA_LEDGER_KEYRING="$2"; shift 2 ;;
+        --metadata-ledger-expected-head)
+            if [[ -n "$METADATA_LEDGER_EXPECTED_HEAD" || ! "${2:-}" =~ ^[0-9a-f]{64}$ ]]; then
+                echo 'Supply --metadata-ledger-expected-head once with a lowercase SHA-256 digest' >&2
+                exit 1
+            fi
+            METADATA_LEDGER_EXPECTED_HEAD="$2"; shift 2 ;;
         --metadata-ledger-require-latest) METADATA_LEDGER_REQUIRE_LATEST=1; shift ;;
         --linux-sha256)
             [[ "$2" =~ ^[0-9A-Fa-f]{64}$ ]] || { echo 'Invalid SHA-256 pin' >&2; exit 1; }
@@ -116,6 +124,10 @@ if [[ -n "$PUBLIC_KEY$SIGNATURE$MINIMUM" ]]; then
     fi
 elif [[ -z "$METADATA_FILE" ]]; then
     echo 'WARNING: No publisher signature or rollback policy requested' >&2
+fi
+if [[ -n "$METADATA_LEDGER_EXPECTED_HEAD" && -z "$METADATA_LEDGER" ]]; then
+    echo 'Use --metadata-ledger-expected-head with --metadata-ledger' >&2
+    exit 1
 fi
 if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING" || -n "$METADATA_NOW" || -n "$REVOCATION_LIST" || -n "$REVOCATION_PUBLIC_KEY" || -n "$REVOCATION_KEYRING" || -n "$METADATA_FLOOR" || "$UPDATE_METADATA_FLOOR" -eq 1 || -n "$METADATA_LEDGER" || -n "$METADATA_LEDGER_PUBLIC_KEY" || -n "$METADATA_LEDGER_KEYRING" || "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]]; then
     if [[ "$REPO" != dolev159/Nrea || -z "$METADATA_FILE" ]]; then
@@ -233,6 +245,7 @@ if [ -n "$METADATA_LEDGER" ]; then
     if [ -n "$METADATA_LEDGER_PUBLIC_KEY" ]; then LEDGER_ARGS+=(--public-key "$METADATA_LEDGER_PUBLIC_KEY"); fi
     if [ -n "$METADATA_LEDGER_KEYRING" ]; then LEDGER_ARGS+=(--keyring "$METADATA_LEDGER_KEYRING"); fi
     if [ "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]; then LEDGER_ARGS+=(--require-latest); fi
+    if [ -n "$METADATA_LEDGER_EXPECTED_HEAD" ]; then LEDGER_ARGS+=(--expected-head "$METADATA_LEDGER_EXPECTED_HEAD"); fi
     if ! python3 "$SCRIPT_DIR/verify_recorded_metadata.py" "${LEDGER_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-ledger-verify.json"; then
         cat "$WORK_DIR_ACTIVE/release-ledger-verify.json" >&2 || true
         fail "Release transparency ledger verification failed"

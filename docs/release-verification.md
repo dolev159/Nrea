@@ -230,6 +230,19 @@ not signed or externally timestamped. Linux x86-64 tests exercise real locking a
 Windows/macOS paths (including Windows ACL and macOS quarantine checks) are simulated in tests, so
 real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** here.
 
+## Pin the download ledger snapshot (development checkout)
+
+With signed metadata, a [local ledger](release-ledger.md) and its trusted key or keyring,
+add `--metadata-ledger-expected-head "${APPROVED_HEAD:?}"` to `verify-release.sh`, or
+`-MetadataLedgerExpectedHead $ApprovedHead` to `verify-release.ps1`. Obtain the full
+lowercase SHA-256 head hash independently, not from the download. Both older and extended
+chains fail the pin, even when the same metadata appears in each. Downloads may already
+have happened; rejection precedes freshness updates and smoke execution.
+
+Pinning a snapshot still permits historical membership. Add `--metadata-ledger-require-latest`
+(or `-MetadataLedgerRequireLatest`) to require the head entry itself to record the artifact.
+Neither check replaces publisher authentication. Reapprove the pin after a reviewed append.
+
 ## Stable inputs during hashing
 
 The development Python release verifier compares the opened file with the inspected regular
