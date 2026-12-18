@@ -45,21 +45,20 @@ def entry_hash_for(entry):
     return hashlib.sha256(body).hexdigest()
 
 
-def sha256_file(path, max_bytes, label):
+def read_artifact(path, max_bytes, label):
     path = Path(path)
     rm.regular_file_info(path, label)
-    hasher = hashlib.sha256()
-    total = 0
     with path.open('rb') as stream:
-        while True:
-            chunk = stream.read(1024 * 1024)
-            if not chunk:
-                break
-            total += len(chunk)
-            if total > max_bytes:
-                raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
-            hasher.update(chunk)
-    return hasher.hexdigest()
+        raw = stream.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
+    return raw
+
+
+def metadata_snapshot(path):
+    raw = read_artifact(path, rm.MAX_METADATA, 'metadata JSON')
+    data = rm.validate_metadata(rm.decode_json_object(raw, rm.MAX_METADATA, 'metadata JSON'))
+    return data, hashlib.sha256(raw).hexdigest()
 
 
 def validate_entry(entry, *, expected_sequence=None, prev_hash=None):
@@ -199,8 +198,7 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
     }
     if metadata is not None:
         metadata_path = Path(metadata)
-        metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
-        data = rm.validate_metadata(rm.load_json_object(metadata_path, rm.MAX_METADATA, 'metadata JSON'))
+        data, metadata_hash = metadata_snapshot(metadata_path)
         matches = [entry for entry in entries
                    if entry['kind'] == 'release-metadata'
                    and entry['artifact_sha256'] == metadata_hash
@@ -217,7 +215,8 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
             report['latest_match'] = True
         if revocations is not None:
             revocations_path = Path(revocations)
-            revocation_hash = sha256_file(revocations_path, rm.MAX_REVOCATION, 'revocation list')
+            raw_list = read_artifact(revocations_path, rm.MAX_REVOCATION, 'revocation list')
+            revocation_hash = hashlib.sha256(raw_list).hexdigest()
             if not any(entry.get('revocation_list_sha256') == revocation_hash for entry in matches):
                 raise ValueError('revocation list is not recorded with this metadata in the ledger')
             report['revocations_recorded'] = True
@@ -301,13 +300,14 @@ def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
         raise ValueError('ledger exceeds entry limit')
 
     metadata_path = Path(metadata_path)
-    metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
-    data = rm.validate_metadata(rm.load_json_object(metadata_path, rm.MAX_METADATA, 'metadata JSON'))
+    data, metadata_hash = metadata_snapshot(metadata_path)
     revocation_hash = None
     if revocations is not None:
         revocations_path = Path(revocations)
-        revocation_hash = sha256_file(revocations_path, rm.MAX_REVOCATION, 'revocation list')
-        rm.load_revocation_list(revocations_path, revocations_public_key, recorded)
+        raw_list = read_artifact(revocations_path, rm.MAX_REVOCATION, 'revocation list')
+        document = rm.decode_json_object(raw_list, rm.MAX_REVOCATION, 'revocation list')
+        rm.validate_revocation_document(document, revocations_public_key, recorded)
+        revocation_hash = hashlib.sha256(raw_list).hexdigest()
     entry = build_entry(
         sequence=sequence, prev_hash=prev_hash, recorded_utc=recorded,
         kind='release-metadata', signer_key_id=key_id, subject_key_id=data['key_id'],

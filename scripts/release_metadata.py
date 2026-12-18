@@ -487,6 +487,10 @@ def canonical_revocation_bytes(data):
 
 def load_revocation_list(path, public_key_path=None, now=None, keyring_path=None):
     data = load_json_object(path, MAX_REVOCATION, 'revocation list')
+    return validate_revocation_document(data, public_key_path, now, keyring_path)
+
+
+def validate_revocation_document(data, public_key_path=None, now=None, keyring_path=None):
     if not isinstance(data, dict):
         raise ValueError('revocation list must be a JSON object')
     schema = data.get('schema')

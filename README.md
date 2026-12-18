@@ -335,6 +335,8 @@ Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/
 
 ## Security boundaries and non-goals
 
+Development checkout: the [local release ledger](docs/release-ledger.md#artifact-snapshots) records digests from the same bytes it validates. Ledger membership alone does not establish publisher trust.
+
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
 - No malware concealment, antivirus/EDR evasion, or defense against security products.
