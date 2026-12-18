@@ -149,6 +149,8 @@ Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Contributors can run 
 
 Everything runs **locally by default**. NREA does not need a cloud account for its core scan/protect/verify workflow. LLM calls are **optional** and may incur provider charges; `scripts/run-ai-benchmark.py` requires explicit `--confirm-spend`. The project is **MIT licensed** and developed in Rust.
 
+**Development checkout:** The signed offline installer requires [optional release metadata](docs/release-metadata.md) to cover the same binary digests as the detached publisher signature.
+
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
 **Verify downloads before execution:** `bash scripts/verify-release.sh --version latest --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. With an independently provisioned key, signature and minimum version, verify the complete binary set before smoke tests. This opt-in check does not mean published releases are signed.

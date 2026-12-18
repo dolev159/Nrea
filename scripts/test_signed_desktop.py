@@ -70,6 +70,41 @@ class DesktopCases:
         self.assertEqual(before, self.record.read_bytes())
         self.assertEqual(self.binary.read_bytes(), self.header + b'second')
 
+    def test_metadata_must_bind_every_authenticated_binary(self):
+        authenticate = release.authenticate
+        metadata = self.root / 'metadata.json'
+        for name in release.BINARIES:
+            with self.subTest(name=name):
+                path = self.assets / name
+                original = path.read_bytes()
+                changed = original[:-1] + b'!'
+                path.write_bytes(changed)
+                manifest = release_metadata.build_metadata(
+                    release_metadata.scan_assets(self.assets), 'v0.9.0', self.key)
+                metadata.write_bytes(release_metadata.serialize_metadata(manifest))
+                path.write_bytes(original)
+
+                def switch_set(*args):
+                    authenticate(*args)
+                    path.write_bytes(changed)
+
+                try:
+                    with mock.patch.object(release, 'authenticate', switch_set):
+                        with self.assertRaisesRegex(ValueError, 'authenticated binary set'):
+                            self.install(metadata=metadata)
+                    self.assertEqual(list(self.output.iterdir()), [])
+                finally:
+                    path.write_bytes(original)
+
+    def test_metadata_can_include_signed_sidecars(self):
+        digest = hashlib.sha256(self.source.read_bytes()).hexdigest()
+        (self.assets / (self.asset + '.sha256')).write_bytes(f'{digest}  {self.asset}\n'.encode('ascii'))
+        metadata = self.root / 'metadata.json'
+        manifest = release_metadata.build_metadata(release_metadata.scan_assets(self.assets), 'v0.9.0', self.key)
+        metadata.write_bytes(release_metadata.serialize_metadata(manifest))
+        self.install(metadata=metadata)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
     def test_wrong_signed_header_or_truncation(self):
         for bad in [self.header[:length] for length in range(1, len(self.header))] + self.invalid:
             self.source.write_bytes(bad)

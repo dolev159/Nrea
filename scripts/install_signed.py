@@ -388,6 +388,9 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                 )
                 if metadata_doc['tag'] != tag:
                     raise ValueError('release metadata tag does not match requested release tag')
+                covered = {item['name']: item['sha256'] for item in metadata_doc['assets']}
+                if any(covered.get(name) != digest for name, digest in hashes.items()):
+                    raise ValueError('release metadata does not match the authenticated binary set')
                 if metadata_ledger is not None:
                     release_ledger.verify_ledger_file(
                         metadata_ledger, metadata_ledger_public_key,
