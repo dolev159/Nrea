@@ -416,6 +416,48 @@ class DesktopCases:
         self.install(metadata=metadata_path, metadata_keyring=ring_path)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
+    def test_revocation_keyring_rotation_gate(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        assets = release_metadata.scan_assets(self.assets)
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        metadata_path = self.root / 'metadata-revkeyring.json'
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        rev_key = Ed25519PrivateKey.generate()
+        rev_raw = rev_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        rev_id = release_metadata.key_id_for(rev_key.public_key())
+        rev_list = self.root / 'rotated-revocations.json'
+        rev_list.write_text(json.dumps(release_metadata.build_signed_revocation_list(
+            [], ['v1.0.0'], rev_key, issued_utc='2026-12-01T00:00:00Z',
+            expires_utc='2027-01-01T00:00:00Z'), sort_keys=True), encoding='utf-8')
+        rev_ring = self.root / 'revocation-keyring.json'
+        rev_ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': rev_id, 'public_key': rev_raw}],
+        }, sort_keys=True), encoding='utf-8')
+        old_ring = self.root / 'old-revocation-keyring.json'
+        old_ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': release_metadata.key_id_for(self.key.public_key()),
+                      'public_key': self.key.public_key().public_bytes(
+                          serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()}],
+        }, sort_keys=True), encoding='utf-8')
+
+        with self.assertRaisesRegex(ValueError, 'requires a revocation list'):
+            self.install(metadata=metadata_path, revocation_keyring=rev_ring)
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            self.install(metadata=metadata_path, revocation_list=rev_list,
+                         revocation_public_key=self.public, revocation_keyring=rev_ring)
+        with self.assertRaisesRegex(ValueError, 'not trusted by the keyring'):
+            self.install(metadata=metadata_path, revocation_list=rev_list,
+                         revocation_keyring=old_ring)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(metadata=metadata_path, revocation_list=rev_list,
+                     revocation_keyring=rev_ring)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
             self.install()
@@ -598,6 +640,7 @@ class PowerShellVerifyRelease(unittest.TestCase):
         result = self.run_ps(
             '-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
             '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-RevocationList', str(self.clean), '-RevocationKeyring', str(self.keyring),
             '-MetadataFloor', str(floor2), '-UpdateMetadataFloor')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('Signed release metadata verified for v0.9.0', result.stdout)
@@ -619,6 +662,11 @@ class PowerShellVerifyRelease(unittest.TestCase):
             (('-MetadataPublicKey', str(self.public)), 'Use -Metadata'),
             (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
               '-RevocationPublicKey', str(self.public)), 'Use -RevocationPublicKey with -RevocationList'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-RevocationKeyring', str(self.keyring)), 'Use -RevocationKeyring with -RevocationList'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-RevocationList', str(self.clean), '-RevocationPublicKey', str(self.public),
+              '-RevocationKeyring', str(self.keyring)), 'not both'),
             (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
               '-UpdateMetadataFloor'), 'Use -UpdateMetadataFloor with -MetadataFloor'),
         ]:

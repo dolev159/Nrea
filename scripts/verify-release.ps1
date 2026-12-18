@@ -24,6 +24,7 @@ param(
     [string]$MetadataNow = "",
     [string]$RevocationList = "",
     [string]$RevocationPublicKey = "",
+    [string]$RevocationKeyring = "",
     [string]$MetadataFloor = "",
     [switch]$UpdateMetadataFloor
 )
@@ -182,6 +183,7 @@ function Invoke-MetadataVerification {
     if ($MetadataNow) { $metaArgs += @("--now", $MetadataNow) }
     if ($RevocationList) { $metaArgs += @("--revocation-list", $RevocationList) }
     if ($RevocationPublicKey) { $metaArgs += @("--revocation-public-key", $RevocationPublicKey) }
+    if ($RevocationKeyring) { $metaArgs += @("--revocation-keyring", $RevocationKeyring) }
     if ($MetadataFloor) { $metaArgs += @("--floor-file", $MetadataFloor) }
     if ($UpdateMetadataFloor) { $metaArgs += @("--update-floor") }
     $metaOut = (& $python.Source @metaArgs 2>&1 | Out-String).Trim()
@@ -197,7 +199,7 @@ $downloadDir = $null
 
 try {
     $metadataRequested = [bool]($Metadata -or $MetadataPublicKey -or $MetadataKeyring -or $MetadataNow -or
-        $RevocationList -or $RevocationPublicKey -or $MetadataFloor -or $UpdateMetadataFloor)
+        $RevocationList -or $RevocationPublicKey -or $RevocationKeyring -or $MetadataFloor -or $UpdateMetadataFloor)
     if ($metadataRequested) {
         if (-not $Metadata) {
             Fail "Use -Metadata with -MetadataPublicKey or -MetadataKeyring for signed metadata checks."
@@ -210,6 +212,12 @@ try {
         }
         if ($RevocationPublicKey -and -not $RevocationList) {
             Fail "Use -RevocationPublicKey with -RevocationList."
+        }
+        if ($RevocationKeyring -and -not $RevocationList) {
+            Fail "Use -RevocationKeyring with -RevocationList."
+        }
+        if ($RevocationPublicKey -and $RevocationKeyring) {
+            Fail "Use either -RevocationPublicKey or -RevocationKeyring, not both."
         }
         if ($UpdateMetadataFloor -and -not $MetadataFloor) {
             Fail "Use -UpdateMetadataFloor with -MetadataFloor."

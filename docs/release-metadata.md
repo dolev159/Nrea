@@ -10,12 +10,13 @@ signed today.
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json) and local
   trusted-key ring schema [`schemas/release-keyring.schema.json`](../schemas/release-keyring.schema.json).
-- **Local metadata keyring for rotation.** `verify --keyring <nrea-release-keyring-v1.json>`
-  accepts a strict local JSON file with 1-32 trusted Ed25519 public keys sorted by `key_id`;
-  metadata is accepted only if its `key_id` matches a trusted entry, and revoking that key ID via
-  a revocation list still blocks it. This supports local overlap/rotation of metadata signing
-  keys; it is not a network key-distribution, active/retired validity-window or automatic
-  rotation service.
+- **Local keyring for rotation.** `verify --keyring <nrea-release-keyring-v1.json>` accepts a
+  strict local JSON file with 1-32 trusted Ed25519 public keys sorted by `key_id`; metadata is
+  accepted only if its `key_id` matches a trusted entry, and revoking that key ID via a revocation
+  list still blocks it. `--revocation-keyring <nrea-release-keyring-v1.json>` similarly verifies
+  signed `nrea-revocation-list-v2` lists whose signer key rotates. This supports local
+  overlap/rotation of metadata and revocation signing keys; it is not a network key-distribution,
+  active/retired validity-window or automatic rotation service.
 - **Optional gate in the signed offline installer only.** `scripts/install_signed.py --metadata <file>`
   verifies this metadata (with `--publisher-key` or `--metadata-keyring`, optional `--metadata-now`,
   `--revocation-list` plus `--revocation-public-key` for signed v2 lists, and optional
@@ -34,8 +35,8 @@ signed today.
   explicit asset allowlist with no `--clobber`. Tests: `scripts/test_release_workflow.py`.
 - **Signed revocation list and persisted freshness floor primitives.** `sign-revocations`
   produces a strict Ed25519-signed `nrea-revocation-list-v2` JSON (repo, signer key ID, issue/expiry
-  window, sorted revoked key IDs/tags); verification requires a trusted `--revocation-public-key`,
-  checks key ID/freshness/signature and fails closed. `--floor-file <nrea-metadata-floor-v1.json>`
+  window, sorted revoked key IDs/tags); verification requires a trusted `--revocation-public-key`
+  or `--revocation-keyring` (not both), checks key ID/freshness/signature and fails closed. `--floor-file <nrea-metadata-floor-v1.json>`
   persists the highest accepted `(tag, issued_utc, key_id)`; verification rejects metadata below
   the floor and `--update-floor` advances it atomically. Incomplete option combinations fail
   closed: `--revocation-public-key` without `--revocation-list` and `--update-floor` without
@@ -172,6 +173,7 @@ python scripts/release_metadata.py verify \
 
 - `--public-key` accepts an Ed25519 SubjectPublicKeyInfo PEM or a `keygen` public JSON file;
   alternatively `--keyring <nrea-release-keyring-v1.json>` trusts any listed `key_id` (not both).
+  For signed revocation lists, use `--revocation-public-key` or `--revocation-keyring` (not both).
 - `--now` is optional (defaults to the current UTC clock) and is intended for deterministic
   tests; it must use the same strict UTC form.
 - `--min-tag` is optional. When supplied it must be a canonical stable tag and the metadata
@@ -264,8 +266,8 @@ This is an offline metadata primitive, not a complete release-security system:
 - **Local revocation and local metadata keyring only, no key rotation service.** Signed `nrea-revocation-list-v2` and unsigned
   v1 lists are caller-supplied local files; there is no network revocation service, transparency
   log, automatic rotation or network key distribution. The local `nrea-release-keyring-v1` file
-  lists trusted metadata keys for manual rotation overlap; it has no active/retired validity
-  windows or online update. Key custody (passphrase/KMS/HSM, OS permissions)
+  lists trusted metadata/revocation keys for manual rotation overlap; it has no active/retired
+  validity windows or online update. Key custody (passphrase/KMS/HSM, OS permissions)
   remains an operator responsibility. `key_id` is only a 16-hex-character fingerprint prefix for
   identification and mismatch detection.
 - **Replay/rollback protection is local and caller-controlled.** `--min-tag` is caller-supplied;
@@ -288,11 +290,11 @@ This is an offline metadata primitive, not a complete release-security system:
 python -m unittest scripts.test_release_metadata -v
 ```
 
-The tests use synthetic keys and temporary directories only; 30 tests cover canonical
+The tests use synthetic keys and temporary directories only; 31 tests cover canonical
 determinism, sign/verify roundtrips (PEM and JSON keys), tampered assets/tag/size/hash, wrong
 key and `key_id` mismatch, expiry/future-issued windows, malformed/duplicate/BOM/oversized
 JSON, missing/extra assets, `--min-tag` floor, signed v2 revocation signing/freshness/tamper
-checks, persisted freshness-floor rollback/update checks, local keyring rotation/validation/builder,
+checks, persisted freshness-floor rollback/update checks, local keyring rotation/validation/builder, revocation keyring rotation,
 CLI exit codes, path/name hygiene, and optional JSON Schema validation. See also the G2 release-security audit notes in
 [`docs/release-security-audit.md`](release-security-audit.md) and the existing signed
 verification path in [`docs/release-verification.md`](release-verification.md).

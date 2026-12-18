@@ -26,6 +26,7 @@ METADATA_PUBLIC_KEY=""
 METADATA_KEYRING=""
 REVOCATION_LIST=""
 REVOCATION_PUBLIC_KEY=""
+REVOCATION_KEYRING=""
 METADATA_FLOOR=""
 UPDATE_METADATA_FLOOR=0
 METADATA_NOW=""
@@ -48,6 +49,7 @@ Usage: verify-release.sh [options]
   --metadata-now UTC  Deterministic UTC timestamp for metadata/revocation checks
   --revocation-list FILE  Optional v1 unsigned or v2 signed revocation list for metadata checks
   --revocation-public-key PEM  Trusted Ed25519 public key for signed v2 revocation lists
+  --revocation-keyring FILE  Trusted nrea-release-keyring-v1 JSON for signed v2 revocation signer rotation
   --metadata-floor FILE  Persisted nrea-metadata-floor-v1 file for metadata checks/update
   --update-metadata-floor  Advance --metadata-floor after successful metadata verification
   --repo <owner/repo> GitHub repository (default: dolev159/Nrea)
@@ -57,7 +59,7 @@ EOF
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--minimum-tag|--metadata|--metadata-public-key|--metadata-keyring|--metadata-now|--revocation-list|--revocation-public-key|--metadata-floor)
+        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--minimum-tag|--metadata|--metadata-public-key|--metadata-keyring|--metadata-now|--revocation-list|--revocation-public-key|--revocation-keyring|--metadata-floor)
             [[ -n "${2:-}" && "$2" != -* ]] || { echo "Missing value for $1" >&2; exit 1; } ;;
     esac
     case "$1" in
@@ -70,6 +72,7 @@ while [ $# -gt 0 ]; do
         --metadata-now) METADATA_NOW="$2"; shift 2 ;;
         --revocation-list) REVOCATION_LIST="$2"; shift 2 ;;
         --revocation-public-key) REVOCATION_PUBLIC_KEY="$2"; shift 2 ;;
+        --revocation-keyring) REVOCATION_KEYRING="$2"; shift 2 ;;
         --metadata-floor) METADATA_FLOOR="$2"; shift 2 ;;
         --update-metadata-floor) UPDATE_METADATA_FLOOR=1; shift ;;
         --linux-sha256)
@@ -94,7 +97,7 @@ if [[ -n "$PUBLIC_KEY$SIGNATURE$MINIMUM" ]]; then
 else
     echo 'WARNING: No publisher signature or rollback policy requested' >&2
 fi
-if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING" || -n "$METADATA_NOW" || -n "$REVOCATION_LIST" || -n "$REVOCATION_PUBLIC_KEY" || -n "$METADATA_FLOOR" || "$UPDATE_METADATA_FLOOR" -eq 1 ]]; then
+if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING" || -n "$METADATA_NOW" || -n "$REVOCATION_LIST" || -n "$REVOCATION_PUBLIC_KEY" || -n "$REVOCATION_KEYRING" || -n "$METADATA_FLOOR" || "$UPDATE_METADATA_FLOOR" -eq 1 ]]; then
     if [[ -z "$METADATA_FILE" ]]; then
         echo 'Use --metadata with --metadata-public-key or --metadata-keyring for signed metadata checks' >&2
         exit 1
@@ -109,6 +112,14 @@ if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING"
     fi
     if [[ -n "$REVOCATION_PUBLIC_KEY" && -z "$REVOCATION_LIST" ]]; then
         echo 'Use --revocation-public-key with --revocation-list' >&2
+        exit 1
+    fi
+    if [[ -n "$REVOCATION_KEYRING" && -z "$REVOCATION_LIST" ]]; then
+        echo 'Use --revocation-keyring with --revocation-list' >&2
+        exit 1
+    fi
+    if [[ -n "$REVOCATION_PUBLIC_KEY" && -n "$REVOCATION_KEYRING" ]]; then
+        echo 'Use either --revocation-public-key or --revocation-keyring, not both' >&2
         exit 1
     fi
     if [[ "$UPDATE_METADATA_FLOOR" -eq 1 && -z "$METADATA_FLOOR" ]]; then
@@ -188,6 +199,7 @@ if [ -n "$METADATA_FILE" ]; then
     if [ -n "$METADATA_NOW" ]; then META_ARGS+=(--now "$METADATA_NOW"); fi
     if [ -n "$REVOCATION_LIST" ]; then META_ARGS+=(--revocation-list "$REVOCATION_LIST"); fi
     if [ -n "$REVOCATION_PUBLIC_KEY" ]; then META_ARGS+=(--revocation-public-key "$REVOCATION_PUBLIC_KEY"); fi
+    if [ -n "$REVOCATION_KEYRING" ]; then META_ARGS+=(--revocation-keyring "$REVOCATION_KEYRING"); fi
     if [ -n "$METADATA_FLOOR" ]; then META_ARGS+=(--floor-file "$METADATA_FLOOR"); fi
     if [ "$UPDATE_METADATA_FLOOR" -eq 1 ]; then META_ARGS+=(--update-floor); fi
     if ! python3 "$SCRIPT_DIR/release_metadata.py" "${META_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-metadata-verify.json"; then

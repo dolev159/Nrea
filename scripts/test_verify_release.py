@@ -299,11 +299,27 @@ class ReleaseChecks(unittest.TestCase):
         self.verify(*args, '--metadata-public-key', str(policy['public']), '--skip-smoke')
         self.assertEqual(self.downloads.read_text(), '')
 
+        floor2 = self.root / 'metadata-floor-keyring-rev.json'
+        keyring_rev_args = ['--metadata', str(policy['metadata']), '--metadata-keyring', str(ring),
+                            '--metadata-now', '2026-12-15T00:00:00Z',
+                            '--revocation-list', str(policy['clean']),
+                            '--revocation-keyring', str(ring),
+                            '--metadata-floor', str(floor2), '--update-metadata-floor']
+        out = self.verify(*keyring_rev_args, '--skip-smoke', success=True)
+        self.assertIn('Signed release metadata verified for v0.9.0', out)
+        self.verify(*keyring_rev_args, '--revocation-public-key', str(policy['public']),
+                    '--skip-smoke')
+        self.assertEqual(self.downloads.read_text(), '')
+
     def test_metadata_options_require_complete_policy_before_network(self):
         for args in [('--metadata',), ('--metadata-public-key',), ('--metadata-keyring',),
                      ('--metadata-floor',), ('--update-metadata-floor',), ('--revocation-public-key',),
                      ('--metadata', 'x'), ('--metadata-keyring', 'x'),
+                     ('--revocation-keyring',), ('--revocation-keyring', 'x'),
                      ('--revocation-list', 'x', '--revocation-public-key', 'y'),
+                     ('--revocation-list', 'x', '--revocation-keyring', 'y'),
+                     ('--revocation-list', 'x', '--revocation-public-key', 'y',
+                      '--revocation-keyring', 'z'),
                      ('--metadata', 'x', '--metadata-public-key', 'y', '--metadata-keyring', 'z'),
                      ('--metadata-floor', 'x', '--update-metadata-floor')]:
             with self.subTest(args=args):
