@@ -13,6 +13,10 @@ The [release and regression work](docs/AI-DISCLOSURE.md) used local fixtures, no
 benchmarks. Its total engineering cost remains **NOT MEASURED**. Do not count offline test
 results as a billing receipt or Nexus usage proof.
 
+The [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay) used existing PR
+checks and local tests. The manual receipt workflow was not activated. **NOT MEASURED**:
+AgentRun charges, remaining credit and runner cost. No new paid model benchmark was requested.
+
 The [desktop replay](EVIDENCE-INDEX.md#desktop-path-replay) cross-compiles locally without model calls. Infrastructure cost is **NOT MEASURED**.
 
 The [development replays](EVIDENCE-INDEX.md#development-replays) ran locally without paid model benchmarks.

@@ -251,6 +251,8 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 </div>
 
+For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt.
+
 ## How NREA compares
 
 **Public-source analysis only.** The comparison below uses facts already recorded in [`docs/competitive-analysis.md`](docs/competitive-analysis.md). Public repositories, README files and license metadata were checked on **2026-12-16 (UTC)**, with a public BLA re-check on **2026-12-17 (UTC)**. Private source of commercial products was **not** inspected; vendor claims were **not independently reproduced** here. Modeled estimates are labeled as modeled; measured results are labeled with their source. **This is not a victory claim; NREA's gaps are stated explicitly.**

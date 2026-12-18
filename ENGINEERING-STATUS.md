@@ -1,6 +1,6 @@
-# Engineering checkpoint · 2026-12-17
+# Engineering checkpoint · 2026-12-18
 
-## Integration review
+## Integration review · 2026-12-17
 
 Base `c9e4d830c61be0ae1101478a5d0bdb5f92239818` · [published v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0) · [review records](docs/AI-DISCLOSURE.md).
 Check the final tree before treating any [branch result](EVIDENCE-INDEX.md#development-replays) as shipped.
@@ -13,6 +13,13 @@ The optional end-to-end step was not run. These are step counts, not test counts
 The [first-run](https://github.com/dolev159/Nrea/actions/runs/50074932353) and
 [Unity](https://github.com/dolev159/Nrea/actions/runs/50076011113) initial PR runs passed Rust but
 could not acquire hosted macOS runners. Rerun on the reviewed revision; a cancelled job is not a pass.
+
+## Desktop and writer review · 2026-12-18
+
+[Combined checks](EVIDENCE-INDEX.md#desktop-and-writer-replay) used base `53539cd`.
+Draft `60f4be8` passed hosted checks but excludes the later ledger and floor writer proposals.
+Review those separately. Windows x64 and Intel Mac test-signed receipts remain **NOT MEASURED**.
+Do not dispatch until the Intel lockfile and runners are reviewed; do not treat this as a release.
 
 ## Native installation · proposal only
 
