@@ -291,14 +291,12 @@ Raw evidence under `benchmarks/raw/`, harness `scripts/run-ai-benchmark.py`, sco
 - Synthetic controlled corpus (`fixtures/detection-corpus/`): 135 files, 53 positive labels, 67 hard
   negatives, 13 scored built-in rules; measured TP 53 / FP 0 / FN 0, micro/macro precision and recall
   1.0.
-- Repository-derived real-code corpus (`--corpus real-world-derived`): 21 tracked first-party
-  repository files (source, configs, docs, manifests, source maps), 16 positive files / 19 expected
-  findings across 8 exercised rules, 4 hard negatives + 1 negative; measured TP 19 / FP 0 / FN 0,
+- Repository-derived real-code corpus (`--corpus real-world-derived`): 37 tracked first-party
+  repository files (source, configs, docs, manifests, source maps), 28 positive files / 33 expected
+  findings across 8 exercised rules, 5 hard negatives + 4 negatives; measured TP 33 / FP 0 / FN 0,
   micro/macro precision and recall 1.0.
 
-Threshold-gated JSON output fails closed on incomplete scans or unexpected rules. **MEASURED on
-first-party corpora only** ? explicitly not independent third-party real-world ground truth and not
-evidence of protection (`docs/support-matrix.md`, `benchmarks/raw/detection-metrics/`).
+Threshold-gated JSON output fails closed on incomplete scans or unexpected rules. **MEASURED on first-party corpora only** (an external manifest ingestion workflow exists; four third-party provenance samples from MIT packages cover 45 files / 35 expected findings across all 13 scored rules with TP 35/FP 0/FN 0, but the third-party files are not vendored and labels are caller-attested; independent human-labeled real-world precision/recall is NOT MEASURED); explicitly not independent third-party real-world ground truth and not evidence of protection (`docs/support-matrix.md`, `benchmarks/raw/detection-metrics/`).
 
 ### 4.8 Large-release scale benchmarks (64 MiB and 128 MiB)
 

@@ -44,8 +44,9 @@ python scripts/release_ledger.py verify \
   supplied) verifies it with `--revocations-public-key` for signed v2 lists. Writes atomically
   (temp file + fsync + replace) and preserves all previous bytes.
 - `verify` checks the full chain and signatures, then optionally proves the supplied metadata
-  file (and revocation list digest) is recorded; `--require-latest` additionally requires that
-  `--metadata` and requires the head to match **both** files if revocations are supplied.
+  file (and revocation list digest) is recorded; `--require-latest` additionally requires
+  `--metadata` and a head matching **both** files if revocations are supplied.
+  On append, `--revocations-public-key` requires `--revocations`.
   Without `--require-latest`, a historical entry containing the pair is sufficient. `--json` emits
   `nrea-transparency-ledger-report-v1` or `{"valid": false, "error": ...}`.
 - Exit codes: `0` success, `1` any validation/signature/IO failure, `2` CLI usage.
@@ -89,4 +90,5 @@ Tests cover exact checkpoint matching, repeated metadata with different revocati
 latest-mode prerequisites, append/verify chain and membership/latest checks, tampered revocation digests,
 append validation (missing `--create`, existing `--create`, clock rollback, wrong key, v2
 revocation key requirement), tampered fields/hash/signature/prev_hash/sequence, malformed
-JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting and symlink rejection.
+JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting, symlink rejection and
+incomplete option combinations failing closed.

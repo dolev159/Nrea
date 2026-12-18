@@ -245,6 +245,8 @@ def build_entry(*, sequence, prev_hash, recorded_utc, kind, signer_key_id,
 
 def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
                  revocations_public_key=None, recorded_utc=None, create=False):
+    if revocations_public_key is not None and revocations is None:
+        raise ValueError('revocation public key requires a revocation list')
     ledger_path = Path(ledger_path)
     parent = ledger_path.parent if str(ledger_path.parent) else Path('.')
     rm.real_directory(parent, 'ledger directory')

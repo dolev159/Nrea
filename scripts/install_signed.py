@@ -350,6 +350,10 @@ def select_target():
 
 
 def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None):
+    if metadata is None and any(value is not None for value in (metadata_now, revocation_list, revocation_public_key, metadata_floor)):
+        raise ValueError('metadata, revocation and freshness floor options require release metadata')
+    if revocation_public_key is not None and revocation_list is None:
+        raise ValueError('revocation public key requires a revocation list')
     selected, name, check_header = select_target()
     windows = selected == release.WINDOWS
     release.stable_version(tag)

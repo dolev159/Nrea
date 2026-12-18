@@ -245,5 +245,23 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertIn('requires metadata', result.stdout + result.stderr)
 
 
+    def test_incomplete_option_combinations_fail_closed(self):
+        self.append(create=True)
+        result = self.verify(latest=True, expected=1)
+        self.assertIn('--require-latest requires --metadata', result.stdout + result.stderr)
+        result = self.verify(latest=True, json_out=True, expected=1)
+        self.assertIs(json.loads(result.stdout)['valid'], False)
+        result = run_cli('append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                         '--revocations-public-key', self.public_path, '--key', self.private_path,
+                         '--recorded-utc', LATER)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('revocation public key requires a revocation list', result.stderr)
+        with self.assertRaisesRegex(ValueError, 'revocation public key requires a revocation list'):
+            ledger.append_entry(self.ledger_path, self.metadata_path, self.private,
+                                revocations_public_key=self.public_path, recorded_utc=LATER)
+        with self.assertRaisesRegex(ValueError, '--require-latest requires --metadata'):
+            ledger.verify_ledger_file(self.ledger_path, self.public_path, require_latest=True)
+
+
 if __name__ == '__main__':
     unittest.main()
