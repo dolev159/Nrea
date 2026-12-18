@@ -1,5 +1,10 @@
 # Compare release tasks, not protection percentages
 
+**Development comparison boundary:** [checkout verification](docs/checkout-bytes.md)
+compares Git blob bytes, not build reproducibility or reverse-engineering resistance.
+Compare that control only against the same hidden-change cases on the same checkout.
+No competitor result was measured in this replay.
+
 2026-12-17 · Public descriptions only. No competitor was installed or benchmarked. Cost, setup time,
 runtime overhead, compatibility and relative security outcomes are **NOT MEASURED**. A missing
 entry means unknown, not absent. See the [earlier research](docs/competitor-comparison.md) and

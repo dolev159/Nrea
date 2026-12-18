@@ -1,5 +1,9 @@
 # Engineering resource checkpoint
 
+[Collection inputs](EVIDENCE-INDEX.md#collection-inputs) used local tests, not a paid
+model benchmark. AgentRun billing, remaining allocation and native runner cost are
+**NOT MEASURED**. Retain the verification reserve; do not infer a balance from CI.
+
 Owner authorization is a ceiling, not a balance. Keep billing details and screenshots private.
 
 | Item | Status |

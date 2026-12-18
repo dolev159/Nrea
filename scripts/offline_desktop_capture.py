@@ -2,7 +2,6 @@
 import argparse
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -11,17 +10,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import check_checkout_bytes
 import release_metadata as metadata
-
-
-def require_checkout(commit):
-    if not re.fullmatch('[0-9a-f]{40}', commit):
-        raise ValueError('supply the full approved commit')
-    head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, timeout=30).strip()
-    dirty = subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=all', '--ignored'],
-                                    cwd=ROOT, timeout=30)
-    if head != commit.encode('ascii') or dirty:
-        raise ValueError('use a pristine checkout of the approved commit, including ignored files')
 
 
 def require_host(host):
@@ -49,7 +39,7 @@ def snapshot_lock(args, lock):
 
 
 def collect(args, work):
-    require_checkout(args.commit)
+    check_checkout_bytes.compare(ROOT, args.commit)
     require_host(args.host)
     metadata.real_directory(args.wheels, 'wheelhouse')
     metadata.real_directory(args.out, 'private output directory')
@@ -72,7 +62,7 @@ def collect(args, work):
     run([*pip, 'check'])
     run([*isolated, str(HERE / 'desktop_preflight.py'), args.host])
     run(['cargo', 'build', '--frozen', '--release', '--target-dir', str(target), '-p', 'nrea-cli'], 1200)
-    require_checkout(args.commit)
+    check_checkout_bytes.compare(ROOT, args.commit)
     run([str(python), '-E', '-s', '-B', str(HERE / 'native_checkout.py'),
          args.host, str(target / 'release'), '--require-publisher', '--receipt-dir', str(args.out.absolute())], 600)
     metadata.regular_file_info(args.out / (args.host + '.json'), 'new receipt')

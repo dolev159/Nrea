@@ -1,5 +1,6 @@
 """Exercise command sequencing without running installers or producing receipts."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import sys
@@ -21,7 +22,14 @@ class OfflineCaptureTests(unittest.TestCase):
         self.args.wheels.mkdir()
         self.host = self.enterContext(mock.patch.object(capture, 'require_host'))
         self.git = self.enterContext(mock.patch.object(subprocess, 'check_output'))
-        self.git.side_effect = [self.args.commit.encode(), b''] * 2
+        self.checkout = root / 'src'
+        self.checkout.mkdir()
+        self.enterContext(mock.patch.object(capture, 'ROOT', self.checkout))
+        (self.checkout / 'source').write_bytes(b'abc')
+        digest = hashlib.sha1(b'blob 3\0abc', usedforsecurity=False).hexdigest().encode()
+        self.clean = [b'', self.args.commit.encode(), b'']
+        self.review = self.clean + [b'100644 blob ' + digest + b' 3\tsource\0'] + self.clean
+        self.git.side_effect = self.review * 2
         self.run = self.enterContext(mock.patch.object(subprocess, 'run'))
 
     def collect(self):
@@ -44,20 +52,31 @@ class OfflineCaptureTests(unittest.TestCase):
                                                '--receipt-dir', str(self.args.out)])
         self.assertEqual(install[0], capture_command[0])
         self.assertTrue(all(call.kwargs['check'] and call.kwargs['timeout'] for call in calls))
-        self.assertEqual(self.git.call_count, 4)
+        self.assertEqual(self.git.call_count, 2 * len(self.review))
 
     def test_bad_revision_and_ignored_files_block_venv(self):
         for head, dirty in [(b'b' * 40, b''), (b'a' * 40, b'!! scripts/cache')]:
-            self.git.side_effect = [head, dirty]
+            self.git.side_effect = [b'', head, dirty]
             with self.assertRaises(ValueError):
                 self.collect()
         self.run.assert_not_called()
 
     def test_build_drift_never_runs_capture(self):
-        self.git.side_effect = [b'a' * 40, b'', b'b' * 40, b'']
+        self.git.side_effect = self.review + [b'', b'b' * 40, b'']
         with self.assertRaises(ValueError):
             self.collect()
         self.assertEqual(self.run.call_args.args[0][0], 'cargo')
+
+    def test_clean_status_cannot_hide_bytes_changed_during_build(self):
+        def change_input(command, **kwargs):
+            if command[0] == 'cargo':
+                (self.checkout / 'source').write_bytes(b'ABC')
+
+        self.run.side_effect = change_input
+        with self.assertRaisesRegex(ValueError, 'tracked bytes'):
+            self.collect()
+        self.assertEqual(self.run.call_args.args[0][0], 'cargo')
+        self.assertFalse(any(self.args.out.iterdir()))
 
     def test_macos_requires_checked_snapshot(self):
         self.args.host = 'macos'

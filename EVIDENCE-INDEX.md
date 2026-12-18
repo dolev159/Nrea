@@ -1,5 +1,21 @@
 # Release evidence: what actually changed?
 
+## Collection inputs
+
+Development draft, 2026-12-18. **MEASURED** on Linux: 88 tests passed:
+
+```sh
+PYTHONPATH=scripts python3 -B -m unittest test_receipt_intake test_intel_wheel_lock \
+  test_offline_desktop_capture test_receipt_attempt test_receipt_jobs test_stage_receipt_pair \
+  test_desktop_preflight test_check_intel_pins test_native_checkout test_check_checkout_bytes test_intel_build_input
+```
+
+The command exercises modeled host and API controls. It is not a collection run. See the
+[tracked file replay](docs/checkout-bytes.md) and [PyPI source comparison](docs/intel-build-input.md)
+for real inputs. **NOT MEASURED:** native installation, wheel loadability or final signed parity.
+
+## Earlier fixture evidence
+
 Development checkout, 2026-12-17. All inputs below are first-party synthetic fixtures.
 Run from the repository root on Linux x86-64. Numbers are **MEASURED** unless marked otherwise.
 No model calls, external samples or live customer inputs. These are regression comparisons,

@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 import zipfile
 import zlib
@@ -16,7 +17,7 @@ HOSTS = ('windows', 'macos')
 MAX_EXPORT = 1024 * 1024
 
 
-def intake(directory, output, commit, run_id, attempt):
+def intake(directory, output, commit, run_id, attempt, approved):
     for name in ('receipt_attempt', 'receipt_jobs', 'stage_receipt_pair'):
         if not (HERE / (name + '.py')).is_file():
             raise ImportError('missing desktop review helpers')
@@ -31,6 +32,10 @@ def intake(directory, output, commit, run_id, attempt):
     reviewed = receipt_jobs.review(jobs, commit, run_id, attempt)
     selection = receipt_attempt.select(run, listing, commit, run_id, attempt)
     artifacts = selection['artifacts']
+    for host in HOSTS:
+        digest = approved[host].removeprefix('sha256:')
+        if not re.fullmatch('[a-f0-9]{64}', digest) or artifacts[host]['digest'] != 'sha256:' + digest:
+            raise ValueError('original upload digest mismatch')
     inputs = {host: (directory / f"{artifacts[host]['id']}.zip", artifacts[host]['digest'])
               for host in HOSTS}
     digests = stage_receipt_pair.stage(inputs, output)
@@ -46,15 +51,18 @@ def main(argv=None):
     parser.add_argument('--commit', required=True)
     parser.add_argument('--run-id', required=True, type=int)
     parser.add_argument('--attempt', required=True, type=int)
+    for host in HOSTS:
+        parser.add_argument(f'--{host}-sha256', required=True, help='independently retained upload digest')
     args = parser.parse_args(argv)
     try:
-        result = intake(args.directory, args.out, args.commit, args.run_id, args.attempt)
+        result = intake(args.directory, args.out, args.commit, args.run_id, args.attempt,
+                        {host: getattr(args, host + '_sha256') for host in HOSTS})
     except ImportError:
         print('Integrate the attempt, jobs and ZIP staging helpers first. See docs/receipt-intake.md.',
               file=sys.stderr)
         return 1
     except (OSError, ValueError, TypeError, KeyError, RuntimeError, zipfile.BadZipFile, EOFError, zlib.error):
-        print('Intake failed: review the attempt, complete exports, original ID.zip files and new output path.',
+        print('Intake failed: review the attempt, complete exports, upload hashes, original ID.zip files and new output path.',
               file=sys.stderr)
         return 1
     print(json.dumps(result, sort_keys=True))

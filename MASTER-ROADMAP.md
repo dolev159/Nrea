@@ -1,5 +1,10 @@
 # Release engineering priorities
 
+Next desktop gate: [review the source](docs/intel-build-input.md), build and independently
+approve the Intel wheel, then run [local capture](docs/offline-desktop-capture.md) on both
+hosts. For hosted collection instead, preserve both upload digests separately for
+[intake](docs/receipt-intake.md). Do not substitute hosted smoke for either path.
+
 Use [TASKS](TASKS.md) for historical work and [engineering status](ENGINEERING-STATUS.md) for current evidence. No row is a release approval.
 
 | Priority | Next deliverable | Acceptance gate |

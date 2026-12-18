@@ -1,5 +1,13 @@
 # Engineering checkpoint · 2026-12-18
 
+## Native collection review · development only
+
+The [prior combined revision](https://github.com/dolev159/Nrea/actions/runs/50275538338/job/155068375172)
+passed hosted macOS smoke. That is not an Intel installation. The [current replay](EVIDENCE-INDEX.md#collection-inputs)
+checks source bytes before and after building. The Intel wheel, independent lock approval,
+Windows and Intel execution, and signed release comparison remain outstanding.
+AgentRun/OpenAI work is not Nexus usage evidence.
+
 ## Desktop follow-up · 2026-12-18
 
 [Development replay](EVIDENCE-INDEX.md#signed-desktop-handoff) on draft `d88c6e3` is not

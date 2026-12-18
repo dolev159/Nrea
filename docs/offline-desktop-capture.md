@@ -7,6 +7,7 @@ receipt into the hosted attempt selector. Native execution: **NOT MEASURED** in 
 Use a pristine, independently reviewed checkout containing the [process checks](https://github.com/dolev159/Nrea/pull/104),
 [preflight](https://github.com/dolev159/Nrea/pull/125), [direct capture](https://github.com/dolev159/Nrea/pull/97),
 [build snapshot](https://github.com/dolev159/Nrea/pull/118) and [inventory checks](https://github.com/dolev159/Nrea/pull/119).
+The integration draft also requires [exact checkout bytes](checkout-bytes.md) before and after building.
 Review the source **before** running it: checking Git state cannot make untrusted code safe.
 Use trusted tools, local configuration and a prepopulated Cargo cache matching `Cargo.lock`.
 Disconnect network access for an offline trial. Cargo frozen mode is not a sandbox for build scripts.

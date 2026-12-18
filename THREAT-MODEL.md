@@ -1,5 +1,11 @@
 # Release review: trust boundaries
 
+**Native evidence inputs.** Clean Git status can omit tracked changes under index flags.
+[Compare raw bytes](docs/checkout-bytes.md) against the reviewed tree in a stationary checkout.
+Trust the Git object store and builder separately. For hosted evidence retain each host's
+upload digest outside the API export; [stage only matching ZIPs](docs/receipt-intake.md).
+Neither digest equality nor artifact names authenticate the job or the final publisher.
+
 Use the [full model](docs/threat-model.md) for threat IDs. For a release, make these decisions in order:
 
 | Boundary | Required evidence | Stop if |
