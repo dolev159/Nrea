@@ -1,6 +1,8 @@
 """CI only: install and exercise a trusted NREA checkout build, never a download."""
 import argparse
 import json
+import ctypes
+import errno
 from pathlib import Path
 import platform
 import shutil
@@ -20,10 +22,42 @@ HOSTS = {
 }
 
 
+def check_intel_process():
+    probe = ctypes.CDLL(None, use_errno=True).sysctlbyname
+    probe.argtypes = (ctypes.c_char_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_size_t),
+                      ctypes.c_void_p, ctypes.c_size_t)
+    probe.restype = ctypes.c_int
+    translated = ctypes.c_int(-1)
+    size = ctypes.c_size_t(ctypes.sizeof(translated))
+    if probe(b'sysctl.proc_translated', ctypes.byref(translated), ctypes.byref(size), None, 0):
+        if ctypes.get_errno() == errno.ENOENT:
+            return
+        raise RuntimeError('could not determine macOS translation status')
+    if size.value != ctypes.sizeof(translated) or translated.value != 0:
+        raise RuntimeError('expected native Intel macOS, not a translated process')
+
+
+def check_windows_process():
+    probe = ctypes.WinDLL('kernel32').IsWow64Process2
+    probe.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_ushort), ctypes.POINTER(ctypes.c_ushort))
+    probe.restype = ctypes.c_int
+    process = ctypes.c_ushort()
+    native = ctypes.c_ushort()
+    if not probe(ctypes.c_void_p(-1), ctypes.byref(process), ctypes.byref(native)):
+        raise RuntimeError('could not determine native Windows architecture')
+    image_file_machine_amd64 = 0x8664
+    if process.value != 0 or native.value != image_file_machine_amd64:
+        raise RuntimeError('expected native Windows x64, not an emulated process')
+
+
 def check_host(expected):
     system, machine, asset, name = HOSTS[expected]
     if (platform.system(), platform.machine().lower()) != (system, machine):
         raise RuntimeError(f'expected {system} {machine}, not a cross-build')
+    if expected == 'macos':
+        check_intel_process()
+    elif expected == 'windows':
+        check_windows_process()
     return asset, name
 
 
