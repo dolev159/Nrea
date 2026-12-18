@@ -183,6 +183,7 @@ impl Default for ScanRules {
                 "**/config/settings.Development.json".into(),
                 "**/.env".into(),
                 "**/.env.*".into(),
+                "**/.envrc".into(),
                 "**/*.dev.json".into(),
             ],
             internal_doc_globs: vec![
@@ -192,6 +193,11 @@ impl Default for ScanRules {
                 "**/design-notes.md".into(),
                 "**/*-internal.md".into(),
                 "**/internal/**".into(),
+                "**/writeup.md".into(),
+                "**/writeup-*.md".into(),
+                "**/writeups/**".into(),
+                "**/solution.md".into(),
+                "**/walkthrough.md".into(),
             ],
             sensitive_metadata_globs: vec![
                 "**/.DS_Store".into(),

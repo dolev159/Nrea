@@ -1,0 +1,225 @@
+{
+ "targetPath": "<work>\\release",
+ "detectedFormat": "directory",
+ "detectedFormats": [
+  "apple-plist",
+  "javascript",
+  "native-elf",
+  "native-macho"
+ ],
+ "sha256": "251f633ff73d37ac4fd4c764bf4680536ba64f5c62bdcfd978a4354b7c8b0056",
+ "byteSize": 1379,
+ "timestamp": "2026-12-18T17:20:44.485Z",
+ "exposureScore": 98,
+ "protectionStatus": "UNPROTECTED",
+ "reaSimulation": {
+  "parseStatus": "complete",
+  "examinationStatus": "complete",
+  "triggeredResourceLimits": [],
+  "semanticUncertainties": [],
+  "visitedAstNodes": 69,
+  "totalFunctions": 27,
+  "decoyFunctionsDetectedAsReal": 0,
+  "staticStringsResolved": 2,
+  "staticStringsOpaque": 0,
+  "ipcChannelsTotal": 0,
+  "ipcChannelsPairedUniquely": 0,
+  "ipcChannelsAmbiguousOrDynamic": 0,
+  "routesDiscovered": 0,
+  "decoyRoutesHarvested": 0,
+  "obligationLedgerNodes": 31,
+  "architecturalChaffPayloads": 0
+ },
+ "exposedItems": [
+  {
+   "id": "fn_a_1",
+   "name": "a",
+   "kind": "function",
+   "location": "dist/app.js:1",
+   "riskLevel": "critical",
+   "reaToolUsed": "analyze_javascript_application -> trace_application_feature",
+   "estimatedTokensToReconstruct": 850,
+   "estimatedCostUsd": 0.04,
+   "reason": "Plaintext function body and control flow directly readable by REA"
+  },
+  {
+   "id": "sourcemap_dist/app.js",
+   "name": "sourceMappingURL",
+   "kind": "sourcemap-source",
+   "location": "dist/app.js",
+   "riskLevel": "critical",
+   "reaToolUsed": "recover_javascript_sources / trace_web_source_location",
+   "estimatedTokensToReconstruct": 320,
+   "estimatedCostUsd": 0.01,
+   "reason": "Source map directive allows REA to recover original unminified sources directly"
+  },
+  {
+   "id": "fn_add_1",
+   "name": "add",
+   "kind": "function",
+   "location": "dist/clean.js:1",
+   "riskLevel": "critical",
+   "reaToolUsed": "analyze_javascript_application -> trace_application_feature",
+   "estimatedTokensToReconstruct": 850,
+   "estimatedCostUsd": 0.04,
+   "reason": "Plaintext function body and control flow directly readable by REA"
+  },
+  {
+   "id": "fn_b_1",
+   "name": "b",
+   "kind": "function",
+   "location": "dist/inline.js:1",
+   "riskLevel": "critical",
+   "reaToolUsed": "analyze_javascript_application -> trace_application_feature",
+   "estimatedTokensToReconstruct": 850,
+   "estimatedCostUsd": 0.04,
+   "reason": "Plaintext function body and control flow directly readable by REA"
+  },
+  {
+   "id": "sourcemap_dist/inline.js",
+   "name": "sourceMappingURL",
+   "kind": "sourcemap-source",
+   "location": "dist/inline.js",
+   "riskLevel": "critical",
+   "reaToolUsed": "recover_javascript_sources / trace_web_source_location",
+   "estimatedTokensToReconstruct": 320,
+   "estimatedCostUsd": 0.01,
+   "reason": "Source map directive allows REA to recover original unminified sources directly"
+  },
+  {
+   "id": "sourcemap_dist/strings.js",
+   "name": "sourceMappingURL",
+   "kind": "sourcemap-source",
+   "location": "dist/strings.js",
+   "riskLevel": "critical",
+   "reaToolUsed": "recover_javascript_sources / trace_web_source_location",
+   "estimatedTokensToReconstruct": 320,
+   "estimatedCostUsd": 0.01,
+   "reason": "Source map directive allows REA to recover original unminified sources directly"
+  },
+  {
+   "id": "native_App",
+   "name": "App (macho-darwin 64-bit)",
+   "kind": "native-symbol",
+   "location": "App",
+   "riskLevel": "critical",
+   "reaToolUsed": "open_binary / inspect_rust_binary / inspect_electron_fuses / identify_flutter_build",
+   "estimatedTokensToReconstruct": 1450,
+   "estimatedCostUsd": 0.08,
+   "reason": "Native binary metadata, sections, and strings directly inspectable by REA"
+  },
+  {
+   "id": "native_libcore.so.debug",
+   "name": "libcore.so.debug (elf-machine-0 64-bit)",
+   "kind": "native-symbol",
+   "location": "libcore.so.debug",
+   "riskLevel": "critical",
+   "reaToolUsed": "open_binary / inspect_rust_binary / inspect_electron_fuses / identify_flutter_build",
+   "estimatedTokensToReconstruct": 1450,
+   "estimatedCostUsd": 0.08,
+   "reason": "Native binary metadata, sections, and strings directly inspectable by REA"
+  },
+  {
+   "id": "plist_App.entitlements",
+   "name": "App.entitlements",
+   "kind": "metadata-section",
+   "location": "App.entitlements",
+   "riskLevel": "high",
+   "reaToolUsed": "inspect_apple_bundle / preflightPropertyListDecode",
+   "estimatedTokensToReconstruct": 650,
+   "estimatedCostUsd": 0.03,
+   "reason": "Apple PropertyList keys and entitlements directly readable"
+  },
+  {
+   "id": "plist_Release.entitlements",
+   "name": "Release.entitlements",
+   "kind": "metadata-section",
+   "location": "Release.entitlements",
+   "riskLevel": "high",
+   "reaToolUsed": "inspect_apple_bundle / preflightPropertyListDecode",
+   "estimatedTokensToReconstruct": 650,
+   "estimatedCostUsd": 0.03,
+   "reason": "Apple PropertyList keys and entitlements directly readable"
+  }
+ ],
+ "vulnerableReaVectors": [
+  "js-static-semantics",
+  "sourcemap-recovery",
+  "call-graph-tracing",
+  "obligation-ledger-cloning",
+  "native-decompiler-pseudocode",
+  "native-rust-auditable",
+  "native-go-buildinfo",
+  "electron-fuses-inspection",
+  "flutter-dart-aot-snapshot",
+  "apple-plist-budget"
+ ],
+ "agentEstimates": [
+  {
+   "modelName": "Claude Opus 4 / Claude Code (Deep REA Loop)",
+   "estimatedInputTokens": 8926,
+   "estimatedOutputTokens": 2750,
+   "estimatedMcpToolCalls": 10,
+   "estimatedWallClockSeconds": 75,
+   "estimatedCostUsd": 0.34,
+   "contextWindowOverflowProbability": 0.01,
+   "outcomeVerdict": "TRIVIAL_CLONE"
+  },
+  {
+   "modelName": "Claude Sonnet 4 / Cursor Agent",
+   "estimatedInputTokens": 8926,
+   "estimatedOutputTokens": 2750,
+   "estimatedMcpToolCalls": 10,
+   "estimatedWallClockSeconds": 48,
+   "estimatedCostUsd": 0.07,
+   "contextWindowOverflowProbability": 0.01,
+   "outcomeVerdict": "TRIVIAL_CLONE"
+  },
+  {
+   "modelName": "OpenAI o3 / Codex CLI",
+   "estimatedInputTokens": 8926,
+   "estimatedOutputTokens": 2750,
+   "estimatedMcpToolCalls": 10,
+   "estimatedWallClockSeconds": 62,
+   "estimatedCostUsd": 0.2,
+   "contextWindowOverflowProbability": 0.01,
+   "outcomeVerdict": "TRIVIAL_CLONE"
+  }
+ ],
+ "headlineWarning": "DANGER: Module \"a\" in release is exposed to REA (98/100 exposure). Estimated Claude Code time: 75s, cost: $0.34 to reconstruct. Run \"npx bla-agents protect <work>\\release\" to inject AI Tarpit & Semantic Shield.",
+ "recommendedCommand": "npx bla-agents protect <work>\\release",
+ "coverageContract": {
+  "clientArtifact": {
+   "status": "not-protected",
+   "scope": "static-reverse-engineering-and-automated-inspection-friction",
+   "guaranteesConfidentialityOfShippedData": false,
+   "enforcesAccessControl": false
+  },
+  "serverAuthorization": {
+   "status": "not-assessed/external-control-required",
+   "responsibility": "external-application-backend",
+   "summary": "Server-side authentication, object/tenant authorization, session invalidation, and CSRF/replay controls are outside BLA client-artifact scope and must be enforced by the backend service."
+  },
+  "threatPremises": [
+   {
+    "id": "authenticated-low-privilege-session",
+    "coveredByClientArtifactShield": false,
+    "authoritativeControlLocation": "server-side-application",
+    "explanation": "An active browser scenario (e.g., Playwright same-origin fetch) can reuse an existing low-privilege session cookie/token. Hiding UI buttons or obfuscating client bundles does not prevent direct API requests; the server must authorize every request against the session's tenant and role."
+   },
+   {
+    "id": "controlled-client-same-origin-fetch",
+    "coveredByClientArtifactShield": false,
+    "authoritativeControlLocation": "server-side-application",
+    "explanation": "BLA runtime globals and AST shields execute inside the untrusted client context and carry no server identity or resource authorization authority."
+   },
+   {
+    "id": "authorized-user-response-observation",
+    "coveredByClientArtifactShield": false,
+    "authoritativeControlLocation": "server-side-application",
+    "explanation": "BLA cannot prevent a user from recording network responses or data that their session is legitimately permitted to receive. Sensitive fields that the client does not strictly need must be omitted by the server before serialization (data minimization)."
+   }
+  ]
+ },
+ "schemaVersion": "bla-agents-report/v1"
+}
