@@ -705,24 +705,28 @@ class RevocationListTests(ReleaseMetadataTests):
 
     def test_report_uses_one_revocation_read_and_distinct_authority(self):
         self.sign()
-        _, authority = write_key_files(self.root / 'policy authority')
+        authority_id, authority = write_key_files(self.root / 'policy authority')
         signed = self.signed_revocations(key=authority['private_pem'])
         unsigned = self.write_list({'schema': rm.REVOCATION_SCHEMA})
-        for document, key in [(unsigned, None), (signed, authority['public_pem'])]:
+        ring = self.write_keyring([self.key_entry(authority_id, authority)])
+        for document, key, keyring in [(unsigned, None, None), (signed, authority['public_pem'], None),
+                                       (signed, None, ring)]:
             with self.subTest(document=document.name):
                 args = ['verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
                         '--public-key', self.keys['public_pem'], '--now', NOW, '--json',
                         '--revocation-list', document]
                 if key is not None:
                     args.extend(['--revocation-public-key', key])
+                if keyring is not None:
+                    args.extend(['--revocation-keyring', keyring])
                 output = io.StringIO()
                 with patch.object(rm, 'load_revocation_list', wraps=rm.load_revocation_list) as load:
                     with redirect_stdout(output):
                         self.assertEqual(rm.main(list(map(str, args))), 0)
-                    load.assert_called_once_with(document, key, NOW)
+                    load.assert_called_once_with(document, key, NOW, keyring_path=keyring)
                 report = json.loads(output.getvalue())
                 self.assertIs(report['revocation_checked'], True)
-                self.assertIs(report['revocation_signed'], key is not None)
+                self.assertIs(report['revocation_signed'], document == signed)
                 self.assertEqual(report['checked_utc'], NOW)
 
     def test_cli_revocation_list(self):
@@ -942,6 +946,9 @@ class RevocationListTests(ReleaseMetadataTests):
         result = self.verify(extra=('--revocation-public-key', self.keys['public_pem']))
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('revocation public key requires a revocation list', result.stdout + result.stderr)
+        result = self.verify(extra=('--revocation-keyring', self.keys['public_json']))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('revocation keyring requires a revocation list', result.stdout + result.stderr)
         result = self.verify(as_json=True, extra=('--revocation-public-key', self.keys['public_pem']))
         self.assertEqual(result.returncode, 1)
         self.assertFalse(json.loads(result.stdout)['valid'])
@@ -1069,6 +1076,64 @@ class RevocationListTests(ReleaseMetadataTests):
                          '--keyring', out, '--now', NOW, '--json')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIs(json.loads(result.stdout)['valid'], True)
+
+
+    def test_revocation_keyring_rotation_and_fail_closed(self):
+        self.sign()
+        key2_id, keys2 = write_key_files(self.root / 'keys2', name='second')
+        rotated_rev = self.root / 'rotated-revocations.json'
+        rotated_rev.write_text(json.dumps(rm.build_signed_revocation_list(
+            [], ['v1.0.0'], rm.load_private_key(keys2['private_pem']),
+            issued_utc=ISSUED, expires_utc=EXPIRES), sort_keys=True), encoding='utf-8')
+        entries = sorted([self.key_entry(self.key_id, self.keys), self.key_entry(key2_id, keys2)],
+                         key=lambda item: item['key_id'])
+        ring = self.write_keyring(entries)
+        old_ring = self.write_keyring([self.key_entry(self.key_id, self.keys)], 'old-rev-keyring.json')
+
+        data = rm.verify_metadata_file(
+            self.metadata_path, self.assets, self.keys['public_pem'], NOW,
+            revocation_list=rotated_rev, revocation_keyring_path=ring)
+        self.assertEqual(data['tag'], 'v0.9.0')
+        result = run_cli('verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
+                         '--public-key', self.keys['public_pem'], '--now', NOW,
+                         '--revocation-list', rotated_rev, '--revocation-keyring', ring, '--json')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIs(report['revocation_checked'], True)
+        self.assertIs(report['revocation_signed'], True)
+
+        with self.assertRaisesRegex(ValueError, 'not trusted by the keyring'):
+            rm.verify_metadata_file(
+                self.metadata_path, self.assets, self.keys['public_pem'], NOW,
+                revocation_list=rotated_rev, revocation_keyring_path=old_ring)
+        result = run_cli('verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
+                         '--public-key', self.keys['public_pem'], '--now', NOW,
+                         '--revocation-list', rotated_rev, '--revocation-keyring', old_ring, '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            rm.verify_metadata_file(
+                self.metadata_path, self.assets, self.keys['public_pem'], NOW,
+                revocation_list=rotated_rev, revocation_public_key=self.keys['public_pem'],
+                revocation_keyring_path=ring)
+        with self.assertRaisesRegex(ValueError, 'requires a revocation list'):
+            rm.verify_metadata_file(
+                self.metadata_path, self.assets, self.keys['public_pem'], NOW,
+                revocation_keyring_path=ring)
+        result = run_cli('verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
+                         '--public-key', self.keys['public_pem'], '--now', NOW,
+                         '--revocation-keyring', ring, '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+
+        v1 = self.root / 'v1-revocations.json'
+        v1.write_text(json.dumps({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['v1.0.0']}),
+                      encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'unsigned revocation list v1'):
+            rm.verify_metadata_file(
+                self.metadata_path, self.assets, self.keys['public_pem'], NOW,
+                revocation_list=v1, revocation_keyring_path=ring)
 
 
 if __name__ == '__main__':

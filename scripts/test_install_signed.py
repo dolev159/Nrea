@@ -133,6 +133,8 @@ class SignedInstall(SignedFixture):
         for option, value in [('--metadata-now', '2020-01-01T00:00:00Z'),
                               ('--metadata-floor', str(self.root / 'floor.json')),
                               ('--revocation-public-key', str(self.public)),
+                              ('--metadata-keyring', str(self.root / 'metadata-keys.json')),
+                              ('--revocation-keyring', str(self.root / 'revocation-keys.json')),
                               ('--revocation-list', str(self.root / 'local policy.json'))]:
             with self.subTest(option=option):
                 result = subprocess.run([

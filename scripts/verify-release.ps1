@@ -24,8 +24,13 @@ param(
     [string]$MetadataNow = "",
     [string]$RevocationList = "",
     [string]$RevocationPublicKey = "",
+    [string]$RevocationKeyring = "",
     [string]$MetadataFloor = "",
-    [switch]$UpdateMetadataFloor
+    [switch]$UpdateMetadataFloor,
+    [string]$MetadataLedger = "",
+    [string]$MetadataLedgerPublicKey = "",
+    [string]$MetadataLedgerKeyring = "",
+    [switch]$MetadataLedgerRequireLatest
 )
 
 $ErrorActionPreference = "Stop"
@@ -182,6 +187,7 @@ function Invoke-MetadataVerification {
     if ($MetadataNow) { $metaArgs += @("--now", $MetadataNow) }
     if ($RevocationList) { $metaArgs += @("--revocation-list", $RevocationList) }
     if ($RevocationPublicKey) { $metaArgs += @("--revocation-public-key", $RevocationPublicKey) }
+    if ($RevocationKeyring) { $metaArgs += @("--revocation-keyring", $RevocationKeyring) }
     if ($MetadataFloor) { $metaArgs += @("--floor-file", $MetadataFloor) }
     if ($UpdateMetadataFloor) { $metaArgs += @("--update-floor") }
     $metaOut = (& $python.Source @metaArgs 2>&1 | Out-String).Trim()
@@ -189,6 +195,18 @@ function Invoke-MetadataVerification {
         Fail "Signed release metadata verification failed: $metaOut"
     }
     Write-Host "Signed release metadata verified for $Tag"
+    if ($MetadataLedger) {
+        $ledgerScript = Join-Path $PSScriptRoot "release_ledger.py"
+        $ledgerArgs = @($ledgerScript, "verify", "--ledger", $MetadataLedger, "--metadata", $Metadata, "--json")
+        if ($MetadataLedgerPublicKey) { $ledgerArgs += @("--public-key", $MetadataLedgerPublicKey) }
+        if ($MetadataLedgerKeyring) { $ledgerArgs += @("--keyring", $MetadataLedgerKeyring) }
+        if ($MetadataLedgerRequireLatest) { $ledgerArgs += @("--require-latest") }
+        $ledgerOut = (& $python.Source @ledgerArgs 2>&1 | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0) {
+            Fail "Release transparency ledger verification failed: $ledgerOut"
+        }
+        Write-Host "Release metadata recorded in transparency ledger for $Tag"
+    }
 }
 
 $exitCode = 0
@@ -197,7 +215,8 @@ $downloadDir = $null
 
 try {
     $metadataRequested = [bool]($Metadata -or $MetadataPublicKey -or $MetadataKeyring -or $MetadataNow -or
-        $RevocationList -or $RevocationPublicKey -or $MetadataFloor -or $UpdateMetadataFloor)
+        $RevocationList -or $RevocationPublicKey -or $RevocationKeyring -or $MetadataFloor -or $UpdateMetadataFloor -or
+        $MetadataLedger -or $MetadataLedgerPublicKey -or $MetadataLedgerKeyring -or $MetadataLedgerRequireLatest)
     if ($metadataRequested) {
         if (-not $Metadata) {
             Fail "Use -Metadata with -MetadataPublicKey or -MetadataKeyring for signed metadata checks."
@@ -211,8 +230,26 @@ try {
         if ($RevocationPublicKey -and -not $RevocationList) {
             Fail "Use -RevocationPublicKey with -RevocationList."
         }
+        if ($RevocationKeyring -and -not $RevocationList) {
+            Fail "Use -RevocationKeyring with -RevocationList."
+        }
+        if ($RevocationPublicKey -and $RevocationKeyring) {
+            Fail "Use either -RevocationPublicKey or -RevocationKeyring, not both."
+        }
         if ($UpdateMetadataFloor -and -not $MetadataFloor) {
             Fail "Use -UpdateMetadataFloor with -MetadataFloor."
+        }
+        if ($MetadataLedgerPublicKey -and $MetadataLedgerKeyring) {
+            Fail "Use either -MetadataLedgerPublicKey or -MetadataLedgerKeyring, not both."
+        }
+        if (($MetadataLedgerPublicKey -or $MetadataLedgerKeyring) -and -not $MetadataLedger) {
+            Fail "Use metadata ledger trust options with -MetadataLedger."
+        }
+        if ($MetadataLedgerRequireLatest -and -not $MetadataLedger) {
+            Fail "Use -MetadataLedgerRequireLatest with -MetadataLedger."
+        }
+        if ($MetadataLedger -and -not $MetadataLedgerPublicKey -and -not $MetadataLedgerKeyring) {
+            Fail "Use -MetadataLedger with -MetadataLedgerPublicKey or -MetadataLedgerKeyring."
         }
     }
     if ($WorkDir) {
