@@ -32,17 +32,34 @@ def is_reparse(info):
     return bool(getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
+class DownloadMarkedError(ValueError):
+    """The platform reported a download mark, not an inspection failure."""
+
+
 def check_download_mark(path):
     if sys.platform == 'darwin':
         result = subprocess.run(['/usr/bin/xattr', path.absolute()], capture_output=True, timeout=10)
-        if result.returncode or b'com.apple.quarantine' in result.stdout.splitlines():
+        if result.returncode:
             raise ValueError('cannot rule out a quarantined asset')
+        if b'com.apple.quarantine' in result.stdout.splitlines():
+            raise DownloadMarkedError('refusing to copy a quarantined asset')
     if sys.platform == 'win32':
         try:
             with open(str(path) + ':Zone.Identifier', 'rb'):
-                raise ValueError('refusing to copy a zone-marked asset')
+                raise DownloadMarkedError('refusing to copy a zone-marked asset')
         except FileNotFoundError:
             return
+
+
+def check_staging_source(before, current, times=True):
+    # Compare timestamps only between snapshots of the same kind (path-to-path or
+    # handle-to-handle): on Windows a path lstat and a handle fstat of the same
+    # unchanged file can disagree on ctime and on the extension-derived mode bits.
+    if (not os.path.samestat(before, current) or is_reparse(current)
+            or not stat.S_ISREG(current.st_mode) or current.st_size != before.st_size
+            or (times and (current.st_mtime_ns != before.st_mtime_ns
+                           or current.st_ctime_ns != before.st_ctime_ns))):
+        raise ValueError('selected asset changed during staging')
 
 
 def stage_release(assets, staged, selected):
@@ -57,7 +74,11 @@ def stage_release(assets, staged, selected):
             raise ValueError(f'invalid binary size: {name}')
         if name == selected:
             check_download_mark(path)
-            with path.open('rb') as source, staged.open('xb') as target:
+            flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                     | getattr(os, 'O_NONBLOCK', 0))
+            with os.fdopen(os.open(path, flags), 'rb') as source, staged.open('xb') as target:
+                opened = os.fstat(source.fileno())
+                check_staging_source(info, opened, times=False)
                 remaining = size
                 while remaining:
                     chunk = source.read(min(remaining, 1024 * 1024))
@@ -69,6 +90,10 @@ def stage_release(assets, staged, selected):
                     raise ValueError('binary grew during staging')
                 target.flush()
                 os.fsync(target.fileno())
+                check_staging_source(opened, os.fstat(source.fileno()))
+                check_staging_source(info, path.lstat())
+                check_download_mark(path)
+                check_staging_source(info, path.lstat())
             path = staged
         hashes[name] = release.binary_digest(path, size)
     return hashes
@@ -232,6 +257,7 @@ def verify_backup_payload(path, offset, payload, expected_hash):
 
 def extract_backup_payload(path, offset, payload, expected_hash, target):
     hasher = hashlib.sha256()
+    check_download_mark(path)
     with path.open('rb') as source, target.open('xb') as out:
         source.seek(offset)
         remaining = payload
@@ -248,6 +274,7 @@ def extract_backup_payload(path, offset, payload, expected_hash, target):
             raise ValueError('previous backup digest mismatch')
         out.flush()
         os.fsync(out.fileno())
+    check_download_mark(path)
 
 
 def validate_backup(directory, accepted):
@@ -266,6 +293,7 @@ def validate_backup(directory, accepted):
 def write_backup(temp, tag, fingerprint, binary_hash, source, size, windows):
     target = Path(temp) / BACKUP
     hasher = hashlib.sha256()
+    check_download_mark(source)
     with source.open('rb') as origin, target.open('xb') as stream:
         stream.write(BACKUP_MAGIC)
         stream.write(f'{tag} {fingerprint} {binary_hash}\n'.encode('ascii'))
@@ -283,6 +311,7 @@ def write_backup(temp, tag, fingerprint, binary_hash, source, size, windows):
             raise ValueError('installed binary changed while backing up')
         stream.flush()
         os.fsync(stream.fileno())
+    check_download_mark(source)
     if not windows:
         target.chmod(0o600)
     else:
@@ -338,6 +367,25 @@ def locked_directory(output, windows):
         os.close(directory)
 
 
+def snapshot_metadata(source, directory):
+    source = Path(source)
+    before = release_metadata.regular_file_info(source, 'metadata JSON')
+    limit = release_metadata.MAX_METADATA
+    if before.st_size > limit:
+        raise ValueError('metadata JSON exceeds size limit')
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(source, flags), 'rb') as stream:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
+            raise ValueError('metadata changed before staging')
+        raw = stream.read(limit + 1)
+    if len(raw) != before.st_size:
+        raise ValueError('metadata size changed during staging')
+    snapshot = Path(directory) / 'metadata.json'
+    release_metadata.write_exclusive(snapshot, raw, mode=0o600)
+    return snapshot
+
+
 def select_target():
     targets = {
         ('Linux', 'x86_64'): (release.LINUX, 'nrea', check_elf),
@@ -348,6 +396,10 @@ def select_target():
     if host not in targets:
         raise ValueError('signed installer requires x86-64 Linux, macOS or Windows')
     return targets[host]
+
+
+class MetadataFloorUpdateError(ValueError):
+    """Activation completed but the separately stored metadata floor was not confirmed."""
 
 
 def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None, metadata_keyring=None, revocation_keyring=None, metadata_ledger=None, metadata_ledger_public_key=None, metadata_ledger_keyring=None, metadata_ledger_require_latest=False):
@@ -379,6 +431,8 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
             hashes = stage_release(assets, staged, selected)
             release.authenticate(tag, hashes, public_key, signature, minimum)
             if metadata is not None:
+                if metadata_ledger is not None:
+                    metadata = snapshot_metadata(metadata, temp)
                 metadata_doc = release_metadata.verify_metadata_file(
                     metadata, assets, None if metadata_keyring is not None else public_key,
                     now=metadata_now, min_tag=minimum,
@@ -388,6 +442,9 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                 )
                 if metadata_doc['tag'] != tag:
                     raise ValueError('release metadata tag does not match requested release tag')
+                covered = {item['name']: item['sha256'] for item in metadata_doc['assets']}
+                if any(covered.get(name) != digest for name, digest in hashes.items()):
+                    raise ValueError('release metadata does not match the authenticated binary set')
                 if metadata_ledger is not None:
                     release_ledger.verify_ledger_file(
                         metadata_ledger, metadata_ledger_public_key,
@@ -418,7 +475,13 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                 if directory is not None:
                     os.fsync(directory)
             if metadata is not None and metadata_floor is not None:
-                release_metadata.record_metadata_floor(metadata_floor, metadata_doc)
+                try:
+                    release_metadata.record_metadata_floor(metadata_floor, metadata_doc)
+                except (ValueError, OSError) as error:
+                    raise MetadataFloorUpdateError(
+                        f'NREA {tag} activated but metadata freshness floor update failed: {error}. '
+                        'Do not run the binary. Check the floor and retry the same verified release.'
+                    ) from error
 
 
 def rollback(output):
@@ -461,12 +524,12 @@ if __name__ == '__main__':
     parser.add_argument('--publisher-key', type=Path)
     parser.add_argument('--signature', type=Path)
     parser.add_argument('--metadata', type=Path, help='optional signed release metadata JSON to verify')
-    parser.add_argument('--metadata-now', help='optional UTC timestamp for metadata validity checks')
-    parser.add_argument('--revocation-list', type=Path, help='optional revocation list JSON (v1 unsigned or v2 signed)')
-    parser.add_argument('--revocation-public-key', type=Path, help='trusted Ed25519 public key for signed v2 revocation lists')
-    parser.add_argument('--revocation-keyring', type=Path, help='optional nrea-release-keyring-v1 JSON for signed v2 revocation list signer rotation')
-    parser.add_argument('--metadata-floor', type=Path, help='optional persisted freshness floor file for metadata checks/update')
-    parser.add_argument('--metadata-keyring', type=Path, help='optional nrea-release-keyring-v1 JSON for metadata verification')
+    parser.add_argument('--metadata-now', help='UTC timestamp for validity checks (requires --metadata)')
+    parser.add_argument('--revocation-list', type=Path, help='revocation list JSON (v1 unsigned or v2 signed; requires --metadata)')
+    parser.add_argument('--revocation-public-key', type=Path, help='trusted Ed25519 public key (requires --metadata and --revocation-list v2)')
+    parser.add_argument('--metadata-floor', type=Path, help='persisted freshness floor file (requires --metadata)')
+    parser.add_argument('--metadata-keyring', type=Path, help='nrea-release-keyring-v1 JSON (requires --metadata)')
+    parser.add_argument('--revocation-keyring', type=Path, help='trusted keyring for signer rotation (requires --metadata and --revocation-list v2)')
     parser.add_argument('--metadata-ledger', type=Path, help='optional local signed transparency ledger JSONL requiring metadata membership')
     parser.add_argument('--metadata-ledger-public-key', type=Path, help='trusted Ed25519 public key for the metadata ledger')
     parser.add_argument('--metadata-ledger-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
@@ -498,6 +561,8 @@ if __name__ == '__main__':
                     metadata_ledger_public_key=args.metadata_ledger_public_key,
                     metadata_ledger_keyring=args.metadata_ledger_keyring,
                     metadata_ledger_require_latest=args.metadata_ledger_require_latest)
+        except MetadataFloorUpdateError as error:
+            sys.exit(str(error))
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             sys.exit(f'Installation failed: {error}')
         print(f'Installed NREA {args.version}; binary not executed')

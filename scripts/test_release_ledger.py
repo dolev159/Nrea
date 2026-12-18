@@ -1,10 +1,12 @@
 """Tests for the local signed append-only release transparency ledger."""
+import io
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_ledger as ledger
@@ -92,7 +94,7 @@ class ReleaseLedgerTests(unittest.TestCase):
         return result
 
     def verify(self, *, ledger_path=None, public_key=None, metadata=None, revocations=None,
-               latest=False, json_out=False, expected=0):
+               latest=False, json_out=False, expected=0, expected_head=None):
         args = ['verify', '--ledger', ledger_path or self.ledger_path,
                 '--public-key', public_key or self.public_path]
         if metadata is not None:
@@ -101,6 +103,8 @@ class ReleaseLedgerTests(unittest.TestCase):
             args += ['--revocations', revocations]
         if latest:
             args.append('--require-latest')
+        if expected_head is not None:
+            args.extend(['--expected-head', expected_head])
         if json_out:
             args.append('--json')
         result = run_cli(*args)
@@ -137,6 +141,48 @@ class ReleaseLedgerTests(unittest.TestCase):
         result = self.verify(metadata=self.metadata_path, revocations=self.revocations_path, expected=1)
         self.assertIn('revocation list is not recorded', result.stdout + result.stderr)
 
+    def test_exact_checkpoint_distinguishes_signed_snapshots(self):
+        self.append(create=True)
+        first = json.loads(self.verify(json_out=True).stdout)['head_hash']
+        saved = self.root / 'saved.jsonl'
+        saved.write_bytes(self.ledger_path.read_bytes())
+        self.append(recorded=LATER)
+        second = json.loads(self.verify(json_out=True).stdout)['head_hash']
+        self.assertNotEqual(first, second)
+        self.verify(ledger_path=saved, expected_head=first)
+        self.verify(expected_head=second, metadata=self.metadata_path, latest=True)
+        for path, pin in [(saved, second), (self.ledger_path, first)]:
+            with self.subTest(snapshot=path.name):
+                result = self.verify(ledger_path=path, expected_head=pin, json_out=True, expected=1)
+                self.assertEqual(json.loads(result.stdout), {
+                    'valid': False, 'error': 'ledger head does not match the trusted checkpoint'})
+                self.assertEqual(result.stderr, '')
+        _, _, wrong_public, _ = key_files(self.root / 'wrong')
+        self.verify(public_key=wrong_public, expected_head=second, expected=1)
+
+    def test_checkpoint_and_latest_prerequisites(self):
+        self.append(create=True)
+        for pin in ('', 'a' * 63, 'A' * 64, 'g' * 64, 'a' * 64 + '\n'):
+            with self.subTest(pin=pin):
+                with self.assertRaisesRegex(ValueError, '--expected-head'):
+                    ledger.verify_ledger_file(self.ledger_path, self.public_path, expected_head=pin)
+        result = self.verify(latest=True, json_out=True, expected=1)
+        self.assertEqual(json.loads(result.stdout)['error'], '--require-latest requires --metadata')
+
+    def test_latest_requires_metadata_and_revocations_together(self):
+        self.append(create=True, revocations=self.revocations_path)
+        next_list = self.root / 'next.json'
+        changed = rm.build_signed_revocation_list([], ['v1.1.0'], self.private, LATER, EXPIRES)
+        next_list.write_text(json.dumps(changed), encoding='utf-8')
+        self.append(recorded=LATER, revocations=next_list)
+        self.verify(metadata=self.metadata_path, revocations=self.revocations_path)
+        self.verify(metadata=self.metadata_path, revocations=next_list, latest=True)
+        result = self.verify(metadata=self.metadata_path, revocations=self.revocations_path,
+                             latest=True, expected=1)
+        self.assertIn('revocation list is not recorded', result.stderr)
+        self.append(recorded=LATER)
+        self.verify(metadata=self.metadata_path, revocations=next_list, latest=True, expected=1)
+
     def test_append_validation_errors(self):
         result = self.append(expected=1)
         self.assertIn('--create', result.stderr)
@@ -154,6 +200,17 @@ class ReleaseLedgerTests(unittest.TestCase):
                          '--recorded-utc', LATER)
         self.assertEqual(result.returncode, 1)
         self.assertIn('requires a trusted revocation public key', result.stderr)
+
+    def test_unknown_fields_do_not_enter_diagnostics(self):
+        self.ledger_path.write_bytes((json.dumps({'untrusted-field\nsecond-line': 0}) + '\n').encode('utf-8'))
+        for structured in (False, True):
+            result = self.verify(json_out=structured, expected=1)
+            self.assertNotIn('untrusted-field', result.stdout + result.stderr)
+            self.assertIn('unknown field', result.stdout + result.stderr)
+            if structured:
+                self.assertFalse(json.loads(result.stdout)['valid'])
+            else:
+                self.assertEqual(len(result.stderr.splitlines()), 1)
 
     def test_tamper_malformed_and_wrong_key_fail_closed(self):
         self.append(create=True)
@@ -205,6 +262,32 @@ class ReleaseLedgerTests(unittest.TestCase):
                 finally:
                     link.unlink()
 
+    def test_rejection_limits_precede_full_input_decode(self):
+        class BoundedBytes(bytes):
+            def decode(self, *args, **kwargs):
+                raise AssertionError('whole ledger decoded before checking limits')
+
+        cases = [(b'\n' * (ledger.MAX_ENTRIES + 1), 'entry limit'),
+                 (b'x' * (ledger.MAX_ENTRY + 1) + b'\n', 'ledger entry exceeds size limit'),
+                 (b'\xc3\xa9' * (ledger.MAX_ENTRY // 2 + 1) + b'\n', 'ledger entry exceeds size limit')]
+        for raw, message in cases:
+            with self.subTest(size=len(raw)), self.assertRaisesRegex(ValueError, message):
+                ledger.verify_ledger_bytes(BoundedBytes(raw), {self.key_id: self.private.public_key()})
+
+    def test_ledger_boundaries_preserve_signed_records_and_strict_format(self):
+        self.append(create=True)
+        keys = {self.key_id: self.private.public_key()}
+        raw = self.ledger_path.read_bytes()
+        exact = b'{' + b' ' * (ledger.MAX_ENTRY - len(raw) + 1) + raw[1:]
+        self.assertEqual(len(exact), ledger.MAX_ENTRY + 1)
+        self.assertEqual(ledger.verify_ledger_bytes(exact, keys, max_entries=1), ledger.verify_ledger_bytes(raw, keys))
+        for suffix, message in [(b'\xff\n', 'not valid UTF-8'), (b'\n', 'empty or padded'),
+                                (b'x', 'end with a newline'), (b'{}\r\n', 'empty or padded')]:
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, message):
+                ledger.verify_ledger_bytes(raw + suffix, keys)
+        with self.assertRaisesRegex(ValueError, 'entry limit'):
+            ledger.verify_ledger_bytes(raw, keys, max_entries=0)
+
     def test_metadata_membership_mismatch_and_revocation_requires_metadata(self):
         self.append(create=True)
         other = rm.build_metadata(rm.scan_assets(self.assets), 'v0.9.0', self.private, LATER, EXPIRES)
@@ -234,6 +317,48 @@ class ReleaseLedgerTests(unittest.TestCase):
             ledger.verify_ledger_file(self.ledger_path, self.public_path, require_latest=True)
 
 
+    def test_concurrent_writer_cannot_publish_from_same_head(self):
+        original = ledger.build_entry
+        for create in (True, False):
+            competing = []
+
+            def interleave(**kwargs):
+                args = ['append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                        '--key', self.private_path, '--recorded-utc', LATER]
+                if create:
+                    args.append('--create')
+                competing.append(run_cli(*args))
+                return original(**kwargs)
+
+            with self.subTest(create=create), mock.patch.object(ledger, 'build_entry', side_effect=interleave):
+                entry = ledger.append_entry(self.ledger_path, self.metadata_path, self.private,
+                                            recorded_utc=NOW, create=create)
+                self.assertEqual(len(competing), 1)
+                self.assertEqual(competing[0].returncode, 1)
+                self.assertIn('writer lock', competing[0].stderr)
+                report = json.loads(self.verify(json_out=True).stdout)
+                self.assertEqual(report['head_hash'], entry['entry_hash'])
+                self.assertEqual(report['entries'], 1 if create else 2)
+        self.append(recorded=LATER)
+        self.assertEqual(json.loads(self.verify(json_out=True).stdout)['entries'], 3)
+
+    def test_existing_lock_is_never_removed_by_contender(self):
+        lock = self.root / '.ledger.jsonl.append-lock'
+        lock.mkdir()
+        self.assertIn('writer lock', self.append(create=True, expected=1).stderr)
+        self.assertTrue(lock.is_dir())
+        self.assertFalse(self.ledger_path.exists())
+
+    def test_failed_publish_releases_writer_lock_and_preserves_chain(self):
+        self.append(create=True)
+        original = self.ledger_path.read_bytes()
+        with mock.patch.object(ledger.os, 'replace', side_effect=OSError('publish failed')):
+            with self.assertRaisesRegex(OSError, 'publish failed'):
+                ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER)
+        self.assertEqual(original, self.ledger_path.read_bytes())
+        self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
+        self.append(recorded=LATER)
+
     def test_keyring_verify_and_signer_rotation(self):
         self.append(create=True)
         old_key = (self.private, self.private_path, self.public_path, self.key_id)
@@ -247,6 +372,7 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertEqual(report['entries'], 1)
         self.assertEqual(report['ledger_signer_key_id'], self.key_id)
         self.assertEqual(report['ledger_signer_key_ids'], [self.key_id])
+        previous_head = report['head_hash']
 
         # A new signer key cannot append until previous chain trust is supplied.
         result = run_cli('append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
@@ -270,6 +396,13 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertIs(report['metadata_recorded'], True)
         self.assertIs(report['latest_match'], True)
 
+        for checkpoint, expected in [(previous_head, 1), (report['head_hash'], 0)]:
+            pinned = run_cli('verify', '--ledger', self.ledger_path, '--keyring', both_ring,
+                             '--metadata', self.metadata_path, '--require-latest', '--json',
+                             '--expected-head', checkpoint)
+            self.assertEqual(pinned.returncode, expected, pinned.stdout + pinned.stderr)
+            self.assertIs(json.loads(pinned.stdout)['valid'], expected == 0)
+
         for name, ring in [('old-only', old_ring),
                            ('new-only', self.write_keyring([new_key], 'new-keyring.json'))]:
             with self.subTest(ring=name):
@@ -277,6 +410,53 @@ class ReleaseLedgerTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn('signer_key_id', result.stdout)
                 self.assertIs(json.loads(result.stdout)['valid'], False)
+
+    def replace_after_read(self, target, first, later):
+        original = Path.open
+        responses = iter([first, later])
+
+        def opened(path, *args, **kwargs):
+            if path == target:
+                return io.BytesIO(next(responses))
+            return original(path, *args, **kwargs)
+
+        return mock.patch.object(Path, 'open', opened)
+
+    def test_append_rejects_malformed_metadata_even_if_replaced(self):
+        with self.replace_after_read(self.metadata_path, b'{}', self.metadata_path.read_bytes()):
+            with self.assertRaises(ValueError):
+                ledger.append_entry(self.ledger_path, self.metadata_path, self.private, create=True, recorded_utc=NOW)
+        self.assertFalse(self.ledger_path.exists())
+
+    def test_append_rejects_bad_revocation_signature_even_if_replaced(self):
+        self.append(create=True)
+        original = self.ledger_path.read_bytes()
+        good = self.revocations_path.read_bytes()
+        invalid = json.loads(good)
+        invalid['signature'] = '0' * 128
+        with self.replace_after_read(self.revocations_path, json.dumps(invalid).encode(), good):
+            with self.assertRaisesRegex(ValueError, 'signature mismatch'):
+                ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER,
+                                    revocations=self.revocations_path, revocations_public_key=self.public_path)
+        self.assertEqual(self.ledger_path.read_bytes(), original)
+
+    def test_artifact_size_limits_precede_parsing_and_recording(self):
+        for path, limit in [(self.metadata_path, rm.MAX_METADATA), (self.revocations_path, rm.MAX_REVOCATION)]:
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                path.write_bytes(original.ljust(limit + 1, b' '))
+                with self.assertRaisesRegex(ValueError, 'exceeds size limit'):
+                    ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=NOW,
+                                        revocations=self.revocations_path, revocations_public_key=self.public_path,
+                                        create=True)
+                self.assertFalse(self.ledger_path.exists())
+                path.write_bytes(original)
+
+    def test_membership_checks_fields_from_the_recorded_bytes(self):
+        self.append(create=True)
+        with self.replace_after_read(self.metadata_path, self.metadata_path.read_bytes(), b'{}'):
+            report = ledger.verify_ledger_file(self.ledger_path, self.public_path, metadata=self.metadata_path)
+        self.assertIs(report['metadata_recorded'], True)
 
     def test_previous_trust_options_fail_closed(self):
         missing = self.root / 'missing-ledger.jsonl'

@@ -67,7 +67,7 @@ python integrations/python-verifier/verify_manifest.py <artifact-dir> \
 | `--signature <path>` | Detached signature envelope (default: `<artifact-dir>/nrea-manifest.sig.json`) |
 | `--public-key <spec>` | Trusted Ed25519 public key: 64-char hex, or path to a hex or JSON (`public_key`) key file |
 | `--public-key-hex <hex>` | Trusted Ed25519 public key as 64-char hex |
-| `--require-signature` | Fail when the signature envelope is missing |
+| `--require-signature` | Require a valid signature and a trusted public key (development checkout) |
 | `--json` | Print the verification report as JSON |
 | `-h`, `--help` | Show help |
 
@@ -77,19 +77,35 @@ a valid signature is reported as `signature_ok: true` but
 `signature_trusted: null` (integrity, not authenticity). Pass
 `--require-signature` together with a pinned trusted key for authenticity.
 
+## Manifest input policy
+
+The development verifier rejects a decoded `files` array longer than 20,000 entries
+before validating individual records. Invalid record diagnostics stop at the issue
+budget of 10,000. Paths must be representable in UTF-8; a digest cannot end with a
+newline. Duplicate JSON field names and unsupported header values are not echoed into
+errors. Diagnostics can still contain artifact paths; review before sharing.
+Run `python integrations/python-verifier/test_manifest_limits.py` without the Rust CLI.
+
 ## Programmatic use
 
+Save this as `check_release.py` beside `verify_manifest.py`. Run
+`python check_release.py ./staged ./public.json` with a public key you obtained
+independently of the artifact. This example requires publisher authentication,
+not just a signature from the key embedded in the release.
+
 ```python
+import sys
 from verify_manifest import verify_artifact
 
-report = verify_artifact(
-    "dist/release",
-    public_key=os.environ.get("NREA_PUBLIC_KEY_HEX"),  # hex or path to JSON key file
-    require_signature=True,
-)
-if not report["ok"]:
+if len(sys.argv) != 3 or not sys.argv[2].strip():
+    print("usage: check_release.py ARTIFACT PUBLIC_KEY", file=sys.stderr)
+    raise SystemExit(2)
+
+report = verify_artifact(sys.argv[1], public_key=sys.argv[2], require_signature=True)
+if not report["ok"] or report["signature_trusted"] is not True:
     for issue in report["issues"]:
-        print(issue["kind"], issue["path"], issue["detail"])
+        print(issue["kind"], issue["path"], issue["detail"], file=sys.stderr)
+    raise SystemExit(1)
 ```
 
 Report fields mirror `nrea verify` / the JavaScript verifier: `ok`,
@@ -98,15 +114,37 @@ Report fields mirror `nrea verify` / the JavaScript verifier: `ok`,
 `files_modified`, `files_unexpected`, `issues` (`kind`, `path`, `detail`) and
 `notes`.
 
+## Inventory completeness
+
+The development verifier counts every directory entry it enumerates, including directories
+and ignored metadata, before sorting. The entire walk allows 100,000 entries in addition
+to the existing policy of at most 20,000 payload files. Both limits must hold. Unreadable
+directories, failed entry inspection, filenames not representable as UTF-8 and regular files
+resolving outside the tree produce `verification_incomplete` and `ok: false`. Restore read
+access or stage a smaller, stable UTF-8 tree and regenerate the manifest before retrying.
+
+Run `python integrations/python-verifier/test_inventory.py` from the project root to
+exercise these paths without the Rust CLI. The existing exclusions still apply; an
+inventory result does not certify the contents of ignored directories or symlinks.
+
 ## Tests
 
 ```sh
 python -m unittest -v integrations/python-verifier/test_verify_manifest.py
 ```
 
-The tests use the real release `nrea` binary (`target/release/nrea.exe`,
-`target/release/nrea`, or `$NREA_BIN`) to build throwaway signed fixtures in a
-temp directory and skip if the binary is not built. They cover: valid signed
+Install `integrations/python-verifier/requirements.txt` first. With no built
+CLI, the tests sign a small fixture in memory using `cryptography`, `hashlib`
+and the standard JSON encoder, independently of the verifier's serializer.
+Only the two Rust interoperability checks need a binary. They are reported as
+skips, not passes. This mode checks the Python SDK, not the Rust producer.
+
+For the full suite, build `target/release/nrea` (`nrea.exe` on Windows) or set
+`NREA_BIN` to the executable. The suite then uses the real CLI to generate
+keys, stage and sign the fixture, and cross-check verification. An explicit
+`NREA_BIN` that does not name a file is an error, not a fallback.
+
+They cover: valid signed
 artifact (including non-ASCII paths), canonical manifest bytes equal the
 written manifest, untrusted key note, modified/missing/unexpected files,
 ignored root `nrea-*` metadata, wrong key, tampered signature, reformatted
@@ -115,6 +153,18 @@ manifest still verifying over canonical bytes (cross-checked with
 malformed manifest/signature, unsupported algorithm, invalid trusted key,
 detached overrides, missing `cryptography` dependency error (API and CLI), and
 CLI exit codes `0`/`1`/`2`.
+
+## Input stability
+
+Run `python integrations/python-verifier/test_input_identity.py` from the repository root.
+These standalone tests need neither a Rust build nor a signing key. The development verifier
+checks the identity, size and timestamps of each opened regular file before and after reading,
+then rechecks its path. It requests nonblocking and no-follow opens where available. A file
+that cannot be hashed fails verification even if it was not listed in the manifest.
+
+Use a private, quiescent directory and pin the expected key independently. These checks do
+not freeze parent directories, detect every in-place edit or prevent changes after verification.
+On failure, discard the result and verify a fresh, trusted snapshot before use.
 
 ## Trust model and limitations
 
@@ -126,4 +176,4 @@ CLI exit codes `0`/`1`/`2`.
   the client; use NREA as tamper evidence, not as a substitute for server-side
   authority or secrets.
 - The verifier reads the whole manifest/signature bounded in memory (16 MiB /
-  1 MiB) and streams file hashes; it does not follow symlinks.
+  1 MiB) and streams file hashes; it rejects symlink file inputs and skips symlinks during traversal.

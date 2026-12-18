@@ -120,6 +120,7 @@ namespace NreaVerifierSelfTest
                 ("RFC 8032 Ed25519 test vector verifies with the test verifier", TestEd25519Vector),
                 ("valid signed artifact verifies and is trusted", TestValidSignedArtifact),
                 ("valid signature without trusted key is cryptographically ok but untrusted", TestValidSignatureWithoutTrustedKey),
+                ("mandatory signatures require verified publisher trust", TestRequiredPublisher),
                 ("trusted key without callback fails closed", TestTrustedKeyWithoutCallbackFailsClosed),
                 ("reformatted and reordered manifest verifies over canonical bytes", TestReformattedManifest),
                 ("canonical field tampering fails signature verification", TestTamperedCanonicalField),
@@ -199,6 +200,24 @@ namespace NreaVerifierSelfTest
             Check(result.SignaturePresent && result.SignatureVerified == true, "signature must be cryptographically verified");
             Check(result.SignatureTrusted == null, "signature must be untrusted when no trusted key is supplied");
             Check(result.Notes.Any(n => n.Contains("no trusted", StringComparison.Ordinal)), "expected note about missing trusted key");
+        }
+
+        private static void TestRequiredPublisher()
+        {
+            var unverified = NreaVerifier.VerifyManifest(_fixtureDir, null, true, null);
+            Check(!unverified.Ok && unverified.SignaturePresent, "presence does not verify a signature");
+            Check(unverified.SignatureVerified == null && unverified.SignatureTrusted == null, "no verification or pin");
+            Check(unverified.Issues.Any(issue => issue.Kind == "signature_unverifiable"), "missing verifier issue");
+
+            var embedded = NreaVerifier.VerifyManifest(_fixtureDir, null, true, TestEd25519.Verify);
+            Check(!embedded.Ok && embedded.SignatureVerified == true, "embedded key alone cannot establish trust");
+            Check(embedded.SignatureTrusted == null, "absent pin is not a mismatched pin");
+            Check(embedded.Issues.Any(issue => issue.Kind == "signature_untrusted" &&
+                issue.Path == NreaVerifier.SignatureFileName), "missing publisher issue");
+
+            var invalid = NreaVerifier.VerifyManifest(_fixtureDir, "invalid", true, TestEd25519.Verify);
+            Check(!invalid.Ok && invalid.SignatureTrusted == false, "invalid pin is not an absent pin");
+            Check(!invalid.Issues.Any(issue => issue.Kind == "signature_untrusted"), "do not mask invalid pin");
         }
 
         private static void TestTrustedKeyWithoutCallbackFailsClosed()

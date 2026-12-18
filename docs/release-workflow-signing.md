@@ -13,7 +13,9 @@ repository, so published releases remain unsigned until the owner configures the
   before activation; wrong tag, expiry, revocation, tampering and key mismatch fail closed.
 - `scripts/prepare_release_assets.py` collects exactly the six allowlisted release assets from
   downloaded artifacts, rejects missing/extra/duplicate/link entries, verifies each binary against
-  its `.sha256` sidecar and copies only the verified set into a fresh directory.
+  its `.sha256` sidecar and copies only the verified set into a fresh directory. In this development
+  checkout it also applies the [installer](../scripts/install_signed.py) header checks to each
+  copied binary. Mislabeled assets fail collection even if their sidecars match.
 - `scripts/release_workflow_sign.py` reads `NREA_RELEASE_METADATA_KEY_PEM` and
   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
   verifies the metadata against the pinned public key and writes it outside the assets directory.
@@ -26,12 +28,65 @@ repository, so published releases remain unsigned until the owner configures the
   explicit asset allowlist plus `nrea-release-metadata.json` and `nrea-release-provenance.json`
   only when signing produced them, and no longer uses `--clobber` or `find dist ... cp` wildcard
   collection.
-- `scripts/test_release_workflow.py` (20 tests) covers asset allowlisting/checksum checks, the
+- `scripts/test_release_workflow.py` covers asset allowlisting, header and checksum checks, the
   signing helper's skip/fail-closed/sign/verify/provenance paths and static workflow policy;
-  `scripts/test_release_provenance.py` (5 tests) covers the provenance primitive. CI runs it in
+  `scripts/test_release_provenance.py` covers the provenance primitive. CI runs the workflow suite in
   `schemas-and-secrets` with the other signed-release tests.
 - No publisher private key exists in the repository, and no key may ever be committed. Published
   releases must not be described as signed until the owner completes the steps below.
+
+## Offline handoff replay (development)
+
+MEASURED: `python scripts/test_release_workflow.py ReleaseHandoffTests -v` passed on Linux
+with the pinned signing dependencies. The test prepares inert binaries and CRLF checksum
+sidecars, signs metadata with a disposable test key, and separately signs the binary
+statement required by `install_signed.py`. The real workflow does **not** generate that
+second signature. No production keys, release downloads or binary execution are involved.
+
+The same revocation list applies throughout: install an approved set, refuse a revoked update
+without changing the destination, accept a newer set, restore the previous binary and check
+that the higher accepted version still blocks downgrade. Host selection is simulated for Linux,
+macOS and Windows. This exercises header and installer logic, not native execution, Windows
+ACLs, download marks, quarantine or OS code signing.
+
+## Cross-platform packaging replay (development checkout)
+
+**MEASURED** on Linux: `python scripts/test_release_workflow.py` passed 21 tests. The new controls
+rejected all six wrong source/destination combinations plus a macOS library in the executable slot;
+each had a matching checksum. The committed Mach-O fixture is synthetic. The collector checks
+header fields, not complete executable semantics, OS signatures, runtime behavior or ownership.
+
+A separate **MEASURED** replay collected all three cross-linked first-party C programs and their
+sidecars with Zig 0.13.0. No executable was run. Reproduce from a trusted checkout with Bash and
+GNU `sha256sum` in a temporary directory. Never upload these test programs as CLI releases.
+
+```bash
+set -eu
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export ZIG_GLOBAL_CACHE_DIR="$work/global" ZIG_LOCAL_CACHE_DIR="$work/local"
+mkdir "$work/dist"
+for target in linux-gnu macos windows-gnu; do
+  name=nrea-${target%-gnu}-x86_64
+  if [ "$target" = windows-gnu ]; then name=$name.exe; fi
+  zig cc -target "x86_64-$target" -Os -s fixtures/native-audit-demo/src/native_audit_demo.c -o "$work/dist/$name"
+  (cd "$work/dist" && sha256sum "$name" > "$name.sha256")
+done
+python3 -I scripts/prepare_release_assets.py --dist "$work/dist" --out-dir "$work/checked"
+(cd "$work/checked" && sha256sum -c *.sha256)
+```
+
+## Require signing in a development checkout
+
+Add `--require-signing` to the existing `scripts/release_workflow_sign.py` command when
+an unsigned result must block publication. Missing or empty signing material fails before
+writing either output. The default still permits an explicit unsigned skip. Continue to
+supply `--provenance-out`, `--commit` and `--run-id` for a provenance statement; requiring
+metadata signing alone does not request one. Stop on any nonzero exit and use fresh paths.
+
+The [owner proposal](proposals/require-release-signing.patch) only illustrates enabling
+this after provisioning and testing signing and recovery. It does not change live CI,
+configure keys or sign a release. Validate with `git apply --check docs/proposals/require-release-signing.patch`.
 
 ## Owner steps (one-time, outside the repository)
 
@@ -46,6 +101,12 @@ repository, so published releases remain unsigned until the owner configures the
    publish job.
 4. Approve the first signed release explicitly; do not rewrite or force-push tags.
 
+## Development checkout: Linux link controls
+
+MEASURED on Linux: `python scripts/test_release_workflow.py` passed 20 tests, including
+file, nested directory and dangling link refusals. Bash `verify-all.sh` runs this suite too.
+This replay did not measure Windows link handling.
+
 ## Verification performed locally
 
 - `python scripts/test_release_workflow.py` passes (20 tests, 1 symlink test skipped on Windows).
@@ -54,6 +115,16 @@ repository, so published releases remain unsigned until the owner configures the
 - `python scripts/test_signed_desktop.py` passes (46 tests, 19 skipped on this host).
 - Workflow YAML parses and keeps pinned action SHAs, `persist-credentials: false`, least-privilege
   permissions and the green-CI `preflight` gate.
+
+## Bounded collection (development checkout)
+
+The collector applies the metadata verifier's binary size limit before hashing, even when signing
+is disabled. Empty binaries are rejected. Each copy stops at the measured length and checks for
+an early end or additional data. A length change fails the attempt and triggers cleanup; use a
+fresh output directory for retries. The collector still rechecks copied hashes and checksum files.
+Keep both directories private and stable: this is not a filesystem snapshot or a lock against
+other writers. Run `python scripts/test_release_workflow.py PrepareReleaseAssetsTests` for the
+boundary, changing-length and cleanup controls.
 
 ## Honest limits
 

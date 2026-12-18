@@ -1,4 +1,5 @@
 """Exercise desktop installation with signed, inert files. Linux models desktop host selection."""
+from datetime import timedelta
 import hashlib
 import json
 import os
@@ -25,7 +26,81 @@ PE = (b'MZ' + bytes(58) + struct.pack('<I', 64)
       + struct.pack('<4sHH12xHHH', b'PE\0\0', 0x8664, 1, 240, 2, 0x20b) + bytes(278))
 
 
-class DesktopCases:
+class PublisherRollover:
+    def test_publisher_rollover_with_independent_revocation_authority(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        def pin(key, path):
+            path.write_bytes(key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+
+        metadata = self.root / 'metadata.json'
+        floor = self.root / 'accepted.json'
+        revocations = self.root / 'revocations.json'
+        authority = Ed25519PrivateKey.generate()
+        trusted_authority = self.root / 'authority.pem'
+        pin(authority, trusted_authority)
+        policy = dict(metadata=metadata, metadata_floor=floor, metadata_now='2026-12-15T00:00:00Z',
+                      revocation_list=revocations, revocation_public_key=trusted_authority)
+
+        def publish(tag, issued):
+            self.sign(tag)
+            document = release_metadata.build_metadata(
+                release_metadata.scan_assets(self.assets), tag, self.key, issued)
+            metadata.write_bytes(release_metadata.serialize_metadata(document))
+            return document
+
+        def revoke(key_ids):
+            policy_list = release_metadata.build_signed_revocation_list(
+                key_ids, [], authority, issued_utc='2026-12-10T00:00:00Z', expires_utc='2026-12-20T00:00:00Z')
+            revocations.write_text(json.dumps(policy_list), encoding='ascii')
+
+        def snapshot():
+            return floor.read_bytes(), {path.name: path.read_bytes() for path in self.output.iterdir()}
+
+        old = publish('v0.9.0', '2026-12-01T00:00:00Z')
+        release_metadata.record_metadata_floor(floor, old)
+        revoke([])
+        self.install(**policy)
+        before = snapshot()
+        revoke([old['key_id']])
+        self.source.write_bytes(self.source.read_bytes() + b'upgrade')
+        tag = 'v0.10.0'
+        issued = '2026-12-12T00:00:00Z'
+        retired = publish(tag, issued)
+        with self.assertRaisesRegex(ValueError, 'signing key_id is revoked'):
+            self.install(tag, **policy)
+        self.assertEqual(snapshot(), before)
+
+        self.key = Ed25519PrivateKey.generate()
+        current = publish(tag, issued)
+        with self.assertRaisesRegex(ValueError, 'release signature mismatch'):
+            self.install(tag, **policy)
+        self.assertEqual(snapshot(), before)
+        pin(self.key, self.public)
+        metadata.write_bytes(release_metadata.serialize_metadata(retired))
+        with self.assertRaisesRegex(ValueError, 'metadata key_id does not match'):
+            self.install(tag, **policy)
+        self.assertEqual(snapshot(), before)
+        metadata.write_bytes(release_metadata.serialize_metadata(current))
+        with self.assertRaisesRegex(ValueError, 'revocation list key_id does not match'):
+            self.install(tag, **{**policy, 'revocation_public_key': self.public})
+        self.assertEqual(snapshot(), before)
+
+        self.install(tag, **policy)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        self.assertEqual(installer.load_state(self.output)[0], tag)
+        accepted = json.loads(floor.read_bytes())
+        for field in ('key_id', 'issued_utc', 'tag'):
+            self.assertEqual(accepted[field], current[field])
+
+
+@unittest.skipUnless((platform.system(), platform.machine()) == ('Linux', 'x86_64'), 'Linux x86-64 only')
+class LinuxRollover(PublisherRollover, SignedFixture):
+    pass
+
+
+class DesktopCases(PublisherRollover):
     def setUp(self):
         super().setUp()
         self.source = self.assets / self.asset
@@ -70,6 +145,41 @@ class DesktopCases:
         self.assertEqual(before, self.record.read_bytes())
         self.assertEqual(self.binary.read_bytes(), self.header + b'second')
 
+    def test_metadata_must_bind_every_authenticated_binary(self):
+        authenticate = release.authenticate
+        metadata = self.root / 'metadata.json'
+        for name in release.BINARIES:
+            with self.subTest(name=name):
+                path = self.assets / name
+                original = path.read_bytes()
+                changed = original[:-1] + b'!'
+                path.write_bytes(changed)
+                manifest = release_metadata.build_metadata(
+                    release_metadata.scan_assets(self.assets), 'v0.9.0', self.key)
+                metadata.write_bytes(release_metadata.serialize_metadata(manifest))
+                path.write_bytes(original)
+
+                def switch_set(*args):
+                    authenticate(*args)
+                    path.write_bytes(changed)
+
+                try:
+                    with mock.patch.object(release, 'authenticate', switch_set):
+                        with self.assertRaisesRegex(ValueError, 'authenticated binary set'):
+                            self.install(metadata=metadata)
+                    self.assertEqual(list(self.output.iterdir()), [])
+                finally:
+                    path.write_bytes(original)
+
+    def test_metadata_can_include_signed_sidecars(self):
+        digest = hashlib.sha256(self.source.read_bytes()).hexdigest()
+        (self.assets / (self.asset + '.sha256')).write_bytes(f'{digest}  {self.asset}\n'.encode('ascii'))
+        metadata = self.root / 'metadata.json'
+        manifest = release_metadata.build_metadata(release_metadata.scan_assets(self.assets), 'v0.9.0', self.key)
+        metadata.write_bytes(release_metadata.serialize_metadata(manifest))
+        self.install(metadata=metadata)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
     def test_wrong_signed_header_or_truncation(self):
         for bad in [self.header[:length] for length in range(1, len(self.header))] + self.invalid:
             self.source.write_bytes(bad)
@@ -90,6 +200,25 @@ class DesktopCases:
             path.write_bytes(original)
         self.assertEqual(list(self.output.iterdir()), [])
 
+    def test_replacement_after_download_mark_check_is_rejected(self):
+        replacement = self.assets / 'replacement'
+        replacement.write_bytes(self.source.read_bytes())
+
+        def swap(path):
+            self.assertEqual(path, self.source)
+            replacement.replace(path)
+
+        with mock.patch.object(installer, 'check_download_mark', side_effect=swap):
+            with self.assertRaisesRegex(ValueError, 'changed during staging'):
+                self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_download_mark_must_still_be_clear_after_copy(self):
+        with mock.patch.object(installer, 'check_download_mark', side_effect=[None, ValueError('marked')]):
+            with self.assertRaisesRegex(ValueError, 'marked'):
+                self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
     def test_source_changes_after_authentication(self):
         authenticate = release.authenticate
 
@@ -100,6 +229,9 @@ class DesktopCases:
         with mock.patch.object(release, 'authenticate', replace_source):
             self.install()
         self.assertEqual(self.binary.read_bytes(), self.header + b'first')
+
+    def test_interrupted_metadata_floor_update_and_retry(self):
+        self.check_floor_recovery()
 
     def test_activation_failure_advances_floor(self):
         self.install()
@@ -171,6 +303,39 @@ class DesktopCases:
         self.assertEqual(installer.rollback(self.output), 'v0.10.0')
         self.assertEqual(self.binary.read_bytes(), self.header + b'second')
         self.assertEqual(self.record.read_bytes().split()[0], b'v0.11.0')
+
+    def reject_copy_mark(self, source, reject_at, operation):
+        before = {path.name: path.read_bytes() for path in self.output.iterdir()}
+        checks = []
+
+        def inspect(path):
+            if path == source:
+                checks.append(path)
+                if len(checks) == reject_at:
+                    raise ValueError('download mark detected')
+
+        with mock.patch.object(installer, 'check_download_mark', side_effect=inspect):
+            with self.assertRaisesRegex(ValueError, 'download mark detected'):
+                operation()
+        self.assertEqual(len(checks), reject_at)
+        self.assertEqual(before, {path.name: path.read_bytes() for path in self.output.iterdir()})
+
+    def test_backup_refuses_marked_installed_binary(self):
+        self.install()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        for reject_at in (1, 2):
+            with self.subTest(reject_at=reject_at):
+                self.reject_copy_mark(self.binary, reject_at, lambda: self.install('v0.10.0'))
+
+    def test_rollback_refuses_marked_backup(self):
+        self.install()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        for reject_at in (1, 2):
+            with self.subTest(reject_at=reject_at):
+                self.reject_copy_mark(self.backup, reject_at, lambda: installer.rollback(self.output))
 
     def test_repair_keeps_existing_last_known_good_backup(self):
         self.install()
@@ -279,6 +444,25 @@ class DesktopCases:
         self.assertEqual(installer.rollback(self.output), 'v0.9.0')
         self.assertEqual(self.binary.read_bytes(), first)
 
+    def test_metadata_options_require_a_document_before_upgrade(self):
+        self.install()
+        previous = {path.name: path.read_bytes() for path in self.output.iterdir()}
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        for options in ({'metadata_now': '2020-01-01T00:00:00Z'},
+                        {'metadata_floor': self.root / 'floor.json'},
+                        {'revocation_public_key': self.root / 'policy.pub'},
+                        {'revocation_list': self.root / 'revocations.json'}):
+            with self.subTest(option=list(options)):
+                with self.assertRaisesRegex(ValueError, 'require release metadata'):
+                    self.install('v0.10.0', **options)
+                self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, previous)
+
+        with self.assertRaisesRegex(ValueError, 'requires a revocation list'):
+            self.install('v0.10.0', metadata=self.root / 'release-metadata.json',
+                         revocation_public_key=self.root / 'policy.pub')
+        self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, previous)
+
     def test_optional_signed_release_metadata_gate(self):
         assets = release_metadata.scan_assets(self.assets)
         metadata_path = self.root / 'release-metadata.json'
@@ -323,8 +507,10 @@ class DesktopCases:
         self.assertFalse(self.binary.exists())
         self.assertTrue(assets)
         # Signed v2 revocation list requires the trusted revocation public key.
+        issued = metadata['issued_utc']
+        expires = release_metadata.format_utc(release_metadata.parse_utc(issued) + timedelta(days=1))
         signed_revoked = release_metadata.build_signed_revocation_list(
-            [], ['v0.9.0'], self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2030-01-01T00:00:00Z'
+            [], ['v0.9.0'], self.key, issued_utc=issued, expires_utc=expires
         )
         signed_revoked_path = self.root / 'signed-revocations.json'
         signed_revoked_path.write_text(json.dumps(signed_revoked, sort_keys=True), encoding='utf-8')
@@ -338,10 +524,14 @@ class DesktopCases:
                          revocation_public_key=self.public)
         self.assertFalse(self.binary.exists())
         clean_signed = release_metadata.build_signed_revocation_list(
-            [], ['v1.0.0'], self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2030-01-01T00:00:00Z'
+            [], ['v1.0.0'], self.key, issued_utc=issued, expires_utc=expires
         )
         clean_signed_path = self.root / 'clean-signed-revocations.json'
         clean_signed_path.write_text(json.dumps(clean_signed, sort_keys=True), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'revocation list has expired'):
+            self.install(metadata=metadata_path, metadata_now=expires, revocation_list=clean_signed_path,
+                         revocation_public_key=self.public)
+        self.assertFalse(self.binary.exists())
         self.install(metadata=metadata_path, revocation_list=clean_signed_path,
                      revocation_public_key=self.public)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
@@ -422,7 +612,8 @@ class DesktopCases:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
         assets = release_metadata.scan_assets(self.assets)
-        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        check_time = '2026-12-15T00:00:00Z'
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key, issued_utc='2026-12-01T00:00:00Z')
         metadata_path = self.root / 'metadata-revkeyring.json'
         metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
         rev_key = Ed25519PrivateKey.generate()
@@ -447,15 +638,18 @@ class DesktopCases:
         }, sort_keys=True), encoding='utf-8')
 
         with self.assertRaisesRegex(ValueError, 'requires a revocation list'):
-            self.install(metadata=metadata_path, revocation_keyring=rev_ring)
+            self.install(metadata=metadata_path, metadata_now=check_time, revocation_keyring=rev_ring)
         with self.assertRaisesRegex(ValueError, 'not both'):
-            self.install(metadata=metadata_path, revocation_list=rev_list,
+            self.install(metadata=metadata_path, metadata_now=check_time, revocation_list=rev_list,
                          revocation_public_key=self.public, revocation_keyring=rev_ring)
         with self.assertRaisesRegex(ValueError, 'not trusted by the keyring'):
-            self.install(metadata=metadata_path, revocation_list=rev_list,
+            self.install(metadata=metadata_path, metadata_now=check_time, revocation_list=rev_list,
                          revocation_keyring=old_ring)
+        with self.assertRaisesRegex(ValueError, 'revocation list has expired'):
+            self.install(metadata=metadata_path, metadata_now='2027-01-02T00:00:00Z',
+                         revocation_list=rev_list, revocation_keyring=rev_ring)
         self.assertEqual(list(self.output.iterdir()), [])
-        self.install(metadata=metadata_path, revocation_list=rev_list,
+        self.install(metadata=metadata_path, metadata_now=check_time, revocation_list=rev_list,
                      revocation_keyring=rev_ring)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
@@ -464,7 +658,8 @@ class DesktopCases:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
         assets = release_metadata.scan_assets(self.assets)
-        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        check_time = '2026-12-15T00:00:00Z'
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key, issued_utc='2026-12-01T00:00:00Z')
         metadata_path = self.root / 'metadata-ledger.json'
         metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
         ledger_key = Ed25519PrivateKey.generate()
@@ -495,24 +690,61 @@ class DesktopCases:
         with self.assertRaisesRegex(ValueError, 'require release metadata'):
             self.install(metadata_ledger=ledger_path)
         with self.assertRaisesRegex(ValueError, 'requires a trusted public key or keyring|requires a trusted public key or keyring'):
-            self.install(metadata=metadata_path, metadata_ledger=ledger_path)
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger=ledger_path)
         with self.assertRaisesRegex(ValueError, 'not both'):
-            self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger=ledger_path,
                          metadata_ledger_public_key=ledger_public, metadata_ledger_keyring=ledger_ring)
         with self.assertRaisesRegex(ValueError, 'trust options require --metadata-ledger'):
-            self.install(metadata=metadata_path, metadata_ledger_public_key=ledger_public)
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger_public_key=ledger_public)
         with self.assertRaisesRegex(ValueError, 'require-latest requires --metadata-ledger'):
-            self.install(metadata=metadata_path, metadata_ledger_require_latest=True)
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger_require_latest=True)
         with self.assertRaisesRegex(ValueError, 'signer_key_id'):
-            self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger=ledger_path,
                          metadata_ledger_public_key=other_public)
+        with self.assertRaisesRegex(ValueError, 'metadata has expired'):
+            self.install(metadata=unrecorded_path, metadata_now='2027-01-02T00:00:00Z',
+                         metadata_ledger=ledger_path, metadata_ledger_public_key=ledger_public)
         with self.assertRaisesRegex(ValueError, 'not recorded in the ledger'):
-            self.install(metadata=unrecorded_path, metadata_ledger=ledger_path,
+            self.install(metadata=unrecorded_path, metadata_now=check_time, metadata_ledger=ledger_path,
                          metadata_ledger_public_key=ledger_public)
         self.assertEqual(list(self.output.iterdir()), [])
-        self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+        self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger=ledger_path,
                      metadata_ledger_keyring=ledger_ring, metadata_ledger_require_latest=True)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
+    def test_ledger_cannot_substitute_recorded_bytes_after_verification(self):
+        assets = release_metadata.scan_assets(self.assets)
+        doc = release_metadata.build_metadata(assets, 'v0.9.0', self.key, issued_utc='2026-12-01T00:00:00Z')
+        recorded = release_metadata.serialize_metadata(doc)
+        metadata = self.root / 'metadata.json'
+        metadata.write_bytes(recorded)
+        ledger = self.root / 'ledger.jsonl'
+        release_ledger.append_entry(ledger, metadata, self.key, recorded_utc='2026-12-02T00:00:00Z', create=True)
+        metadata.write_bytes(recorded + b' ')
+        verify = release_metadata.verify_metadata_file
+
+        def replace_after_verification(*args, **kwargs):
+            verified = verify(*args, **kwargs)
+            metadata.write_bytes(recorded)
+            return verified
+
+        options = dict(metadata=metadata, metadata_now='2026-12-03T00:00:00Z', metadata_ledger=ledger,
+                       metadata_ledger_public_key=self.public, metadata_ledger_require_latest=True)
+        with mock.patch.object(release_metadata, 'verify_metadata_file', replace_after_verification):
+            with self.assertRaisesRegex(ValueError, 'not recorded in the ledger'):
+                self.install(**options)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(**options)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        self.assertEqual(set(self.output.iterdir()), {self.record, self.binary})
+
+    def test_ledger_metadata_size_limit(self):
+        metadata = self.root / 'metadata.json'
+        metadata.write_bytes(b' ' * (release_metadata.MAX_METADATA + 1))
+        with self.assertRaisesRegex(ValueError, 'size limit'):
+            self.install(metadata=metadata, metadata_ledger=self.root / 'unused',
+                         metadata_ledger_public_key=self.public)
+        self.assertEqual(list(self.output.iterdir()), [])
 
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
@@ -739,6 +971,20 @@ class PowerShellVerifyRelease(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('Release transparency ledger verification failed', result.stdout)
         self.assertNotIn('Windows smoke checks', result.stdout)
+
+    def test_ledger_failure_cannot_initialize_floor(self):
+        floor = self.root / 'new-floor.json'
+        args = ['-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+                '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+                '-MetadataLedger', str(self.ledger), '-MetadataFloor', str(floor), '-UpdateMetadataFloor',
+                '-MetadataLedgerPublicKey']
+        rejected = self.run_ps(*args, str(self.other_ledger_public))
+        self.assertEqual(rejected.returncode, 1)
+        self.assertIn('Release transparency ledger verification failed', rejected.stdout)
+        self.assertFalse(floor.exists())
+        accepted = self.run_ps(*args, str(self.ledger_public))
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+        self.assertEqual(json.loads(floor.read_bytes())['tag'], 'v0.9.0')
 
     def test_incomplete_metadata_options_fail_before_network(self):
         for args, message in [

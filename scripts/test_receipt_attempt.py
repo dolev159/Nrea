@@ -1,0 +1,76 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import receipt_attempt as review
+
+
+class Attempt(unittest.TestCase):
+    def setUp(self):
+        self.commit = 'a' * 40
+        self.run = dict(id=123, run_attempt=2, head_sha=self.commit, event='workflow_dispatch',
+                        repository={'full_name': 'dolev159/Nrea'}, head_repository={'full_name': 'dolev159/Nrea'},
+                        path='.github/workflows/desktop-receipts.yml', status='completed', conclusion='success')
+        self.items = [dict(id=index, name=f'native-{host}-{self.commit}-123-2', expired=False,
+                           digest='sha256:' + str(index) * 64, workflow_run=dict(id=123, head_sha=self.commit))
+                      for index, host in enumerate(('windows', 'macos'), 1)]
+        self.listing = dict(total_count=2, artifacts=self.items)
+
+    def select(self):
+        return review.select(self.run, self.listing, self.commit, 123, 2)
+
+    def test_prior_attempt_ignored(self):
+        self.items.append(dict(name=self.items[0]['name'][:-1] + '1'))
+        self.listing['total_count'] += 1
+        result = self.select()
+        self.assertEqual(result['artifacts']['windows']['id'], 1)
+        self.assertEqual(result['artifacts']['macos']['digest'], self.items[1]['digest'])
+        self.assertFalse(result['receipts_authenticated'])
+        self.assertFalse(result['release_verified'])
+
+    def test_wrong_run_or_authority(self):
+        for field, value in dict(id=124, run_attempt=1, head_sha='b' * 40, event='push', path='other',
+                                 repository={'full_name': 'other'}, head_repository={'full_name': 'other'},
+                                 status='queued', conclusion='failure').items():
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                review.select({**self.run, field: value}, self.listing, self.commit, 123, 2)
+
+    def test_artifact_binding(self):
+        original = self.items[0].copy()
+        for field, value in [('name', original['name'][:-1] + '1'), ('expired', True), ('expired', 0),
+                             ('id', True), ('id', 2), ('digest', self.items[1]['digest']), ('digest', 'x'),
+                             ('workflow_run', dict(id=124, head_sha=self.commit)),
+                             ('workflow_run', dict(id=123, head_sha='b' * 40))]:
+            self.items[0] = {**original, field: value}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.select()
+
+    def test_duplicate_and_truncated(self):
+        self.listing['total_count'] = 3
+        with self.assertRaises(ValueError):
+            self.select()
+        self.items.append(self.items[0])
+        with self.assertRaises(ValueError):
+            self.select()
+
+    def test_cli_rejects_duplicate_json_without_printing_private_input(self):
+        with tempfile.TemporaryDirectory() as temp:
+            run, listing = Path(temp) / 'run', Path(temp) / 'listing'
+            run.write_text(json.dumps(self.run))
+            listing.write_text(json.dumps(self.listing))
+            args = [str(run), str(listing), '--commit', self.commit, '--run-id', '123', '--attempt', '2']
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(review.main(args), 0)
+                self.assertEqual(json.loads(output.getvalue()), self.select())
+            run.write_text('{"private":1,"private":2}')
+            with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()) as error:
+                self.assertEqual(review.main(args), 1)
+                self.assertEqual(output.getvalue(), '')
+                self.assertNotIn('private', error.getvalue())
+
+
+if __name__ == '__main__':
+    unittest.main()

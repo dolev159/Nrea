@@ -48,3 +48,28 @@ hashes, and prints `PASS 15/15 checks`.
 `nrea protect` removes the loose source/config/docs from the staged release
 but does not rewrite `game.pck`; the `NREA-PCK-*` findings remain and are
 reported honestly. See `docs/godot-auditing.md`.
+
+## Check a partially applied pack update
+
+Run from the repository root:
+
+```sh
+cargo test -p nrea-cli --test godot_audit mixed_pack_updates
+python3 scripts/test_pack_update.py -v
+```
+
+The Rust test parses both first-party packs. Each test independently signs an
+inventory per pack using a single disposable signer, then varies the pack,
+manifest and detached signature independently. The Python test needs Python
+with `cryptography` and Node on PATH; it runs both verifier CLIs.
+
+| Installed state | Expected result with the trusted public key |
+| --- | --- |
+| All components from the same build | Pass |
+| Pack changed before metadata | Modified file, signature still trusted, overall failure |
+| Manifest matches pack but envelope is stale | File verified, signature invalid, overall failure |
+| Only the manifest changed | Both checks fail |
+
+Stage and verify a complete update before switching the live directory. These
+checks establish consistency, not freshness: a complete older signed release
+also passes. Apply version policy separately. This does not run the game.

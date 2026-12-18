@@ -1,0 +1,14 @@
+# Select both native artifacts from one attempt
+
+Development only. This is an offline consistency check for the [proposed manual workflow](https://github.com/dolev159/Nrea/pull/105), not a deployment or an attestation. Do not use a release run ID. Review both native job logs, runner images and the exact workflow revision first. Require both jobs to have succeeded on the same attempt. If only a failed job was rerun, rerun the whole matrix instead of mixing artifacts.
+
+In a private directory use the GitHub CLI to save fresh API exports. Keep them private; they may contain account information. Supply the approved commit, collection run ID and attempt independently. Use a shell that preserves UTF-8 bytes:
+
+```sh
+gh api "repos/dolev159/Nrea/actions/runs/${RUN_ID:?}" > run.json &&
+gh api "repos/dolev159/Nrea/actions/runs/$RUN_ID/artifacts?per_page=100" > artifacts.json &&
+python3 "${CHECKOUT:?}/scripts/receipt_attempt.py" run.json artifacts.json \
+  --commit "${APPROVED_COMMIT:?}" --run-id "$RUN_ID" --attempt "${ATTEMPT:?}"
+```
+
+Require exit zero. The listing must fit one page. Use each returned ID to download the original ZIP from that run and its `digest` as the corresponding ZIP pin in [pair staging](https://github.com/dolev159/Nrea/pull/108). Do not repackage or edit either file. Compare against retained upload digests separately. Stop if any differ. The script trusts the exports; it cannot verify a job, a ZIP or a release. Follow the [signed release handoff](https://github.com/dolev159/Nrea/pull/99) separately. No approved Intel wheels or native run means **NOT MEASURED**.
