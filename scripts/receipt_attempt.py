@@ -8,6 +8,7 @@ import release_metadata as metadata
 
 
 REPO = 'dolev159/Nrea'
+REPO_ID = 1499273379
 WORKFLOW = '.github/workflows/desktop-receipts.yml'
 
 
@@ -15,11 +16,17 @@ def positive(value):
     return type(value) is int and value > 0
 
 
+def expected_repository(value):
+    return type(value) is int and value == REPO_ID
+
+
 def select(run, listing, commit, run_id, attempt):
     if (not re.fullmatch('[0-9a-f]{40}', commit) or not positive(run_id) or not positive(attempt)
             or not positive(run['id']) or run['id'] != run_id or not positive(run['run_attempt'])
             or run['run_attempt'] != attempt or run['head_sha'] != commit
             or run['repository']['full_name'] != REPO or run['head_repository']['full_name'] != REPO
+            or not expected_repository(run['repository'].get('id'))
+            or not expected_repository(run['head_repository'].get('id'))
             or run['event'] != 'workflow_dispatch' or run['path'] != WORKFLOW
             or run['status'] != 'completed' or run['conclusion'] != 'success'):
         raise ValueError('require the approved successful desktop workflow attempt')
@@ -37,6 +44,8 @@ def select(run, listing, commit, run_id, attempt):
         parent = item['workflow_run']
         if (not positive(item['id']) or item['expired'] is not False
                 or not positive(parent['id']) or parent['id'] != run_id or parent['head_sha'] != commit
+                or not expected_repository(parent.get('repository_id'))
+                or not expected_repository(parent.get('head_repository_id'))
                 or not re.fullmatch('sha256:[a-f0-9]{64}', item['digest'])):
             raise ValueError('invalid or expired artifact')
         selected[host] = {'id': item['id'], 'digest': item['digest']}

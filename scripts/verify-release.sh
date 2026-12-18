@@ -6,14 +6,14 @@
 #
 # Usage:
 #   bash scripts/verify-release.sh
-#   bash scripts/verify-release.sh --version v0.9.0
+#   bash scripts/verify-release.sh --version v1.0.0
 #   bash scripts/verify-release.sh --keep-downloads
 #   bash scripts/verify-release.sh --skip-smoke
 #
 # Exit codes: 0 all checks passed, 1 any check failed.
 set -eu
 
-VERSION="v0.9.0"
+VERSION="v1.0.0"
 WORK_DIR=""
 KEEP_DOWNLOADS=0
 SKIP_SMOKE=0
@@ -39,14 +39,14 @@ REPO="dolev159/Nrea"
 usage() {
     cat <<'EOF'
 Usage: verify-release.sh [options]
-  --version <tag>     Release tag to verify (default: v0.9.0; use "latest" for latest)
+  --version <tag>     Release tag to verify (default: v1.0.0; use "latest" for latest)
   --work-dir <dir>    Empty/nonexistent directory for downloads (default: unique temp dir)
   --keep-downloads    Keep the work directory after verification
   --skip-smoke        Verify downloads without executing the Linux binary
   --linux-sha256 HEX  Also require a trusted Linux digest for an explicit tag
   --publisher-key PEM Trusted Ed25519 key for --signature or --metadata; requires --minimum-tag
   --signature FILE    Detached release signature; verify before smoke
-  --minimum-tag TAG   Trusted inclusive stable version floor, e.g. v0.9.0
+  --minimum-tag TAG   Trusted inclusive stable version floor, e.g. v1.0.0
   --metadata FILE     Verify offline nrea-release-metadata-v1 JSON against downloaded assets
   --metadata-public-key PEM  Metadata signer (defaults to --publisher-key when supplied)
   --metadata-keyring FILE  Trusted nrea-release-keyring-v1 JSON for --metadata (requires --metadata)
