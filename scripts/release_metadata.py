@@ -26,7 +26,11 @@ REPO = 'dolev159/Nrea'
 DOMAIN = b'nrea-release-metadata-v1\n'
 MAX_METADATA = release.MAX_JSON
 REVOCATION_SCHEMA = 'nrea-revocation-list-v1'
+REVOCATION_SCHEMA_V2 = 'nrea-revocation-list-v2'
+REVOCATION_DOMAIN = b'nrea-revocation-list-v2\n'
+FLOOR_SCHEMA = 'nrea-metadata-floor-v1'
 MAX_REVOCATION = 1024 * 1024
+MAX_FLOOR = 4096
 MAX_ASSET = release.MAX_BINARY
 MAX_ASSETS = 64
 MAX_KEY_FILE = 16 * 1024
@@ -53,6 +57,9 @@ METADATA_KEYS = frozenset(
 REQUIRED_METADATA_KEYS = METADATA_KEYS - {'expires_utc'}
 PRIVATE_KEY_SCHEMA = 'nrea-ed25519-private-key-v1'
 PUBLIC_KEY_SCHEMA = 'nrea-ed25519-public-key-v1'
+KEYRING_SCHEMA = 'nrea-release-keyring-v1'
+MAX_KEYRING = 64 * 1024
+MAX_KEYRING_KEYS = 32
 
 
 def is_reparse(info):
@@ -187,6 +194,45 @@ def load_public_key(path):
     if declared_key_id is not None and declared_key_id != fingerprint:
         raise ValueError('public key key_id mismatch')
     return key, fingerprint
+
+
+def load_keyring(path):
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    except ImportError as exc:
+        raise ValueError('release metadata verification requires Python cryptography') from exc
+    data = load_json_object(path, MAX_KEYRING, 'keyring JSON')
+    if set(data) != {'schema', 'keys'}:
+        raise ValueError('keyring JSON must contain exactly schema and keys')
+    if data['schema'] != KEYRING_SCHEMA:
+        raise ValueError('unsupported keyring schema')
+    entries = data['keys']
+    if not isinstance(entries, list) or not entries:
+        raise ValueError('keyring keys must be a non-empty array')
+    if len(entries) > MAX_KEYRING_KEYS:
+        raise ValueError(f'keyring has too many keys (maximum {MAX_KEYRING_KEYS})')
+    keys = {}
+    previous = None
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {'key_id', 'public_key'}:
+            raise ValueError('keyring entry must contain exactly key_id and public_key')
+        key_id = entry['key_id']
+        raw_hex = entry['public_key']
+        if not isinstance(key_id, str) or not KEY_ID_RE.fullmatch(key_id):
+            raise ValueError('invalid keyring key_id')
+        if not isinstance(raw_hex, str) or not SHA256_RE.fullmatch(raw_hex):
+            raise ValueError('invalid keyring public_key encoding')
+        if previous is not None and key_id <= previous:
+            raise ValueError('keyring keys must be strictly sorted by key_id without duplicates')
+        previous = key_id
+        try:
+            key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(raw_hex))
+        except Exception as exc:  # noqa: BLE001 - fail closed on invalid key bytes
+            raise ValueError('invalid keyring Ed25519 public key bytes') from exc
+        if key_id_for(key) != key_id:
+            raise ValueError('keyring key_id mismatch')
+        keys[key_id] = key
+    return keys
 
 
 def load_private_key(path):
@@ -394,16 +440,7 @@ def compare_assets(expected, actual):
             raise ValueError(f'asset sha256 mismatch: {name}')
 
 
-def load_revocation_list(path):
-    data = load_json_object(path, MAX_REVOCATION, 'revocation list')
-    if not isinstance(data, dict):
-        raise ValueError('revocation list must be a JSON object')
-    allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
-    unknown = set(data) - allowed
-    if unknown:
-        raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
-    if data.get('schema') != REVOCATION_SCHEMA:
-        raise ValueError('unsupported revocation list schema')
+def validate_revocation_entries(data, *, require_sorted=False):
     key_ids = data.get('revoked_key_ids', [])
     tags = data.get('revoked_tags', [])
     if not isinstance(key_ids, list) or not isinstance(tags, list):
@@ -425,14 +462,206 @@ def load_revocation_list(path):
         if value in checked_tags:
             raise ValueError('duplicate revoked tag')
         checked_tags.add(value)
-    return {'revoked_key_ids': checked_ids, 'revoked_tags': checked_tags}
+    if require_sorted:
+        if key_ids != sorted(key_ids):
+            raise ValueError('revoked_key_ids must be sorted ascending')
+        if tags != sorted(tags):
+            raise ValueError('revoked_tags must be sorted ascending')
+    return checked_ids, checked_tags
 
 
-def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None):
-    data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
+def canonical_revocation_bytes(data):
+    payload = {
+        'schema': data['schema'],
+        'repo': data['repo'],
+        'key_id': data['key_id'],
+        'issued_utc': data['issued_utc'],
+        'revoked_key_ids': data['revoked_key_ids'],
+        'revoked_tags': data['revoked_tags'],
+    }
+    if 'expires_utc' in data:
+        payload['expires_utc'] = data['expires_utc']
+    body = json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('ascii')
+    return REVOCATION_DOMAIN + body
+
+
+def load_revocation_list(path, public_key_path=None, now=None):
+    data = load_json_object(path, MAX_REVOCATION, 'revocation list')
+    if not isinstance(data, dict):
+        raise ValueError('revocation list must be a JSON object')
+    schema = data.get('schema')
+    if schema == REVOCATION_SCHEMA:
+        if public_key_path is not None:
+            raise ValueError('unsigned revocation list v1 cannot satisfy a revocation public key requirement; use nrea-revocation-list-v2')
+        allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
+        unknown = set(data) - allowed
+        if unknown:
+            raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+        checked_ids, checked_tags = validate_revocation_entries(data)
+        return {'revoked_key_ids': checked_ids, 'revoked_tags': checked_tags,
+                'signed': False, 'key_id': None, 'issued_utc': None, 'expires_utc': None}
+    if schema != REVOCATION_SCHEMA_V2:
+        raise ValueError('unsupported revocation list schema')
+    allowed = {'schema', 'repo', 'key_id', 'issued_utc', 'expires_utc',
+               'revoked_key_ids', 'revoked_tags', 'signature'}
+    required = allowed - {'expires_utc'}
+    unknown = set(data) - allowed
+    if unknown:
+        raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+    missing = sorted(required - set(data))
+    if missing:
+        raise ValueError('revocation list is missing field(s): ' + ', '.join(missing))
+    if data['repo'] != REPO:
+        raise ValueError('unexpected repository')
+    if not isinstance(data['key_id'], str) or not KEY_ID_RE.fullmatch(data['key_id']):
+        raise ValueError('invalid revocation key_id')
+    issued_dt = parse_utc(data['issued_utc'], 'revocation issued_utc')
+    expires_dt = None
+    if 'expires_utc' in data:
+        expires_dt = parse_utc(data['expires_utc'], 'revocation expires_utc')
+        if expires_dt <= issued_dt:
+            raise ValueError('revocation expires_utc must be later than issued_utc')
+    if not isinstance(data['signature'], str) or not SIGNATURE_RE.fullmatch(data['signature']):
+        raise ValueError('invalid revocation list signature encoding')
+    checked_ids, checked_tags = validate_revocation_entries(data, require_sorted=True)
+    if public_key_path is None:
+        raise ValueError('signed revocation list requires a trusted revocation public key')
     public_key, fingerprint = load_public_key(public_key_path)
     if data['key_id'] != fingerprint:
-        raise ValueError('metadata key_id does not match the trusted public key')
+        raise ValueError('revocation list key_id does not match the trusted public key')
+    now_dt = parse_utc(now, 'now') if now is not None else datetime.now(timezone.utc).replace(microsecond=0)
+    if now_dt < issued_dt:
+        raise ValueError('revocation list is not yet valid (issued_utc is in the future)')
+    if expires_dt is not None and now_dt >= expires_dt:
+        raise ValueError('revocation list has expired')
+    from cryptography.exceptions import InvalidSignature
+    try:
+        public_key.verify(bytes.fromhex(data['signature']), canonical_revocation_bytes(data))
+    except InvalidSignature as exc:
+        raise ValueError('revocation list signature mismatch') from exc
+    return {'revoked_key_ids': checked_ids, 'revoked_tags': checked_tags,
+            'signed': True, 'key_id': data['key_id'], 'issued_utc': data['issued_utc'],
+            'expires_utc': data.get('expires_utc')}
+
+
+def build_signed_revocation_list(revoked_key_ids, revoked_tags, private_key,
+                                 issued_utc=None, expires_utc=None):
+    key_ids = sorted(set(revoked_key_ids))
+    tags = sorted(set(revoked_tags))
+    validate_revocation_entries({'revoked_key_ids': key_ids, 'revoked_tags': tags}, require_sorted=True)
+    issued = format_utc(datetime.now(timezone.utc)) if issued_utc is None else issued_utc
+    issued_dt = parse_utc(issued, 'revocation issued_utc')
+    data = {
+        'schema': REVOCATION_SCHEMA_V2,
+        'repo': REPO,
+        'key_id': key_id_for(private_key.public_key()),
+        'issued_utc': issued,
+        'revoked_key_ids': key_ids,
+        'revoked_tags': tags,
+    }
+    if expires_utc is not None:
+        expires_dt = parse_utc(expires_utc, 'revocation expires_utc')
+        if expires_dt <= issued_dt:
+            raise ValueError('revocation expires_utc must be later than issued_utc')
+        data['expires_utc'] = expires_utc
+    data['signature'] = private_key.sign(canonical_revocation_bytes(data)).hex()
+    return data
+
+
+def check_metadata_floor(floor_path, data, require_exists=True):
+    floor_path = Path(floor_path)
+    try:
+        info = floor_path.lstat()
+    except FileNotFoundError as exc:
+        if require_exists:
+            raise ValueError('freshness floor file is missing') from exc
+        return None
+    if is_reparse(info) or not stat.S_ISREG(info.st_mode):
+        raise ValueError('freshness floor must be a regular file')
+    with floor_path.open('rb') as stream:
+        raw = stream.read(MAX_FLOOR + 1)
+    floor = decode_json_object(raw, MAX_FLOOR, 'freshness floor')
+    allowed = {'schema', 'repo', 'tag', 'issued_utc', 'key_id'}
+    if set(floor) != allowed:
+        raise ValueError('freshness floor must contain exactly schema, repo, tag, issued_utc and key_id')
+    if floor['schema'] != FLOOR_SCHEMA:
+        raise ValueError('unsupported freshness floor schema')
+    if floor['repo'] != REPO:
+        raise ValueError('unexpected freshness floor repository')
+    if not isinstance(floor['tag'], str):
+        raise ValueError('invalid freshness floor tag')
+    try:
+        release.stable_version(floor['tag'])
+    except ValueError as exc:
+        raise ValueError('invalid freshness floor tag') from exc
+    floor_issued = parse_utc(floor['issued_utc'], 'freshness floor issued_utc')
+    if not isinstance(floor['key_id'], str) or not KEY_ID_RE.fullmatch(floor['key_id']):
+        raise ValueError('invalid freshness floor key_id')
+    data_issued = parse_utc(data['issued_utc'], 'issued_utc')
+    if release.stable_version(data['tag']) < release.stable_version(floor['tag']):
+        raise ValueError('metadata tag is below the persisted freshness floor')
+    if data_issued < floor_issued:
+        raise ValueError('metadata issued_utc is older than the persisted freshness floor')
+    if data['tag'] == floor['tag'] and data['issued_utc'] == floor['issued_utc'] and data['key_id'] != floor['key_id']:
+        raise ValueError('metadata key_id differs from the persisted freshness floor')
+    return floor
+
+
+def record_metadata_floor(floor_path, data):
+    floor_path = Path(floor_path)
+    check_metadata_floor(floor_path, data, require_exists=False)
+    parent = floor_path.parent if str(floor_path.parent) else Path('.')
+    real_directory(parent, 'freshness floor directory')
+    try:
+        existing = floor_path.lstat()
+    except FileNotFoundError:
+        existing = None
+    if existing is not None and (is_reparse(existing) or not stat.S_ISREG(existing.st_mode)):
+        raise ValueError('freshness floor must be a regular file')
+    floor = {
+        'schema': FLOOR_SCHEMA,
+        'repo': REPO,
+        'tag': data['tag'],
+        'issued_utc': data['issued_utc'],
+        'key_id': data['key_id'],
+    }
+    payload = (json.dumps(floor, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+    temp = parent / f'.{floor_path.name}.tmp-{os.getpid()}-{os.urandom(8).hex()}'
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
+    fd = os.open(temp, flags, 0o600)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp, floor_path)
+    except BaseException:
+        try:
+            temp.unlink()
+        except OSError:
+            pass
+        raise
+    return floor
+
+
+def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True, require_tag=None, keyring_path=None):
+    if revocation_public_key is not None and revocation_list is None:
+        raise ValueError('revocation public key requires a revocation list')
+    if public_key_path is not None and keyring_path is not None:
+        raise ValueError('use either a trusted public key or a keyring, not both')
+    if public_key_path is None and keyring_path is None:
+        raise ValueError('trusted public key or keyring is required')
+    data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
+    if keyring_path is not None:
+        keyring = load_keyring(keyring_path)
+        fingerprint = data['key_id']
+        if fingerprint not in keyring:
+            raise ValueError('metadata key_id is not trusted by the keyring')
+        public_key = keyring[fingerprint]
+    else:
+        public_key, fingerprint = load_public_key(public_key_path)
+        if data['key_id'] != fingerprint:
+            raise ValueError('metadata key_id does not match the trusted public key')
     now_dt = parse_utc(now, 'now') if now is not None else datetime.now(timezone.utc).replace(microsecond=0)
     issued_dt = parse_utc(data['issued_utc'], 'issued_utc')
     if now_dt < issued_dt:
@@ -450,21 +679,35 @@ def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, m
             raise ValueError('invalid minimum tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
         if release.stable_version(data['tag']) < release.stable_version(min_tag):
             raise ValueError('release below trusted minimum version')
+    if require_tag is not None:
+        if not isinstance(require_tag, str):
+            raise ValueError('invalid required tag')
+        try:
+            release.stable_version(require_tag)
+        except ValueError as exc:
+            raise ValueError('invalid required tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
+        if data['tag'] != require_tag:
+            raise ValueError('metadata tag does not match the required release tag')
     _verify_signature(public_key, data)
     if revocation_list is not None:
-        revoked = load_revocation_list(revocation_list)
+        revoked = load_revocation_list(revocation_list, revocation_public_key, format_utc(now_dt))
         if data['key_id'] in revoked['revoked_key_ids']:
             raise ValueError('metadata signing key_id is revoked')
         if data['tag'] in revoked['revoked_tags']:
             raise ValueError('release tag is revoked')
+    if floor_file is not None:
+        check_metadata_floor(floor_file, data, require_exists=floor_require_exists)
     compare_assets(data['assets'], scan_assets(assets_dir))
     return data
 
 
-def verify_report(data, now=None, min_tag=None, revocation_checked=False):
+def verify_report(data, now=None, min_tag=None, revocation_checked=False, revocation_signed=False, floor_checked=False, floor_updated=False):
     report = {
         'valid': True,
         'revocation_checked': bool(revocation_checked),
+        'revocation_signed': bool(revocation_signed),
+        'floor_checked': bool(floor_checked),
+        'floor_updated': bool(floor_updated),
         'schema': data['schema'],
         'repo': data['repo'],
         'tag': data['tag'],
@@ -530,19 +773,56 @@ def run_sign(args):
 
 def run_verify(args):
     try:
-        data = verify_metadata_file(args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag, args.revocation_list)
+        if args.update_floor and args.floor_file is None:
+            raise ValueError('--update-floor requires --floor-file')
+        data = verify_metadata_file(
+            args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag,
+            args.revocation_list, args.revocation_public_key, args.floor_file,
+            floor_require_exists=not args.update_floor, require_tag=args.require_tag,
+            keyring_path=args.keyring,
+        )
+        revocation_signed = False
+        if args.revocation_list is not None:
+            revocation_signed = bool(load_revocation_list(
+                args.revocation_list, args.revocation_public_key, args.now
+            )['signed'])
+        floor_updated = False
+        if args.floor_file is not None and args.update_floor:
+            record_metadata_floor(args.floor_file, data)
+            floor_updated = True
     except (ValueError, OSError, RecursionError) as exc:
         if args.json:
             print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
             return 1
         raise
-    report = verify_report(data, args.now, args.min_tag, revocation_checked=args.revocation_list is not None)
+    report = verify_report(data, args.now, args.min_tag,
+                           revocation_checked=args.revocation_list is not None,
+                           revocation_signed=revocation_signed,
+                           floor_checked=args.floor_file is not None,
+                           floor_updated=floor_updated)
     if args.json:
         print(json.dumps(report, sort_keys=True))
     else:
         print(f'Verified {data["tag"]} release metadata with key_id {data["key_id"]} '
               f'({len(data["assets"])} assets)')
     return 0
+
+
+def run_sign_revocations(args):
+    data = load_json_object(args.revocations, MAX_REVOCATION, 'revocation list')
+    if data.get('schema') != REVOCATION_SCHEMA:
+        raise ValueError('sign-revocations input must be an nrea-revocation-list-v1 JSON object')
+    allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
+    unknown = set(data) - allowed
+    if unknown:
+        raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+    key_ids, tags = validate_revocation_entries(data)
+    private_key = load_private_key(args.key)
+    signed = build_signed_revocation_list(key_ids, tags, private_key, args.issued_utc, args.expires_utc)
+    payload = (json.dumps(signed, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+    write_exclusive(args.out, payload)
+    print(f'Signed revocation list with key_id {signed["key_id"]} '
+          f'({len(signed["revoked_key_ids"])} key id(s), {len(signed["revoked_tags"])} tag(s))')
 
 
 def prepare_out_dir(out_dir):
@@ -629,11 +909,23 @@ def build_parser():
     verify = commands.add_parser('verify', help='verify release asset metadata offline', allow_abbrev=False)
     verify.add_argument('--metadata', required=True, type=Path)
     verify.add_argument('--assets-dir', required=True, type=Path)
-    verify.add_argument('--public-key', required=True, type=Path)
+    verify.add_argument('--public-key', type=Path)
+    verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON with one or more metadata public keys')
     verify.add_argument('--now')
     verify.add_argument('--min-tag')
+    verify.add_argument('--require-tag')
     verify.add_argument('--revocation-list', type=Path)
+    verify.add_argument('--revocation-public-key', type=Path)
+    verify.add_argument('--floor-file', type=Path)
+    verify.add_argument('--update-floor', action='store_true')
     verify.add_argument('--json', action='store_true')
+
+    sign_rev = commands.add_parser('sign-revocations', help='sign a revocation list (nrea-revocation-list-v2)', allow_abbrev=False)
+    sign_rev.add_argument('--revocations', required=True, type=Path)
+    sign_rev.add_argument('--key', required=True, type=Path)
+    sign_rev.add_argument('--issued-utc')
+    sign_rev.add_argument('--expires-utc')
+    sign_rev.add_argument('--out', required=True, type=Path)
 
     keygen = commands.add_parser('keygen', help='generate a synthetic Ed25519 test key pair', allow_abbrev=False)
     keygen.add_argument('--out-dir', required=True, type=Path)
@@ -648,6 +940,9 @@ def main(argv=None):
             return 0
         if args.command == 'verify':
             return run_verify(args)
+        if args.command == 'sign-revocations':
+            run_sign_revocations(args)
+            return 0
         if args.command == 'keygen':
             run_keygen(args)
             return 0

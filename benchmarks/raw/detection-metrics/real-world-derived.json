@@ -1,0 +1,202 @@
+{
+  "benchmark": "nrea-builtin-detection-metrics",
+  "claim": "MEASURED on tracked first-party repository files materialized into realistic release paths; not independent third-party real-world precision/recall or protection evidence.",
+  "corpus": {
+    "bytes": 599473,
+    "expected_findings": 33,
+    "files": 37,
+    "hard_negative_files": 5,
+    "name": "detection-corpus-real-world-derived",
+    "negative_files": 9,
+    "positive_files": 28,
+    "rules_with_support": 8,
+    "sha256": "c0a144baa73d6e5608429be8771aee0973e9eed1e6d3885ffd84f3509ff94826"
+  },
+  "corpus_selection": "real-world-derived",
+  "duplicate_builtin_findings": [],
+  "false_negatives": [],
+  "false_positives": [],
+  "ignored_builtin_findings": [
+    {
+      "path": ".",
+      "rule_id": "NREA-INT-001"
+    }
+  ],
+  "limitations": [
+    "MEASURED on real tracked repository source/config/doc/map files copied into a temporary corpus; not an independent third-party or random real-world sample.",
+    "Labels encode the intended behavior of the stock standard profile on these repository files; they are not independent ground truth.",
+    "Only built-in scanner findings for SCORED_RULES are scored; external adapter findings (for example gitleaks) and NREA-INT-001 are excluded.",
+    "This complements the synthetic corpus with real-code regression inputs but does not establish production-wide precision or recall."
+  ],
+  "macro": {
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "rules_with_f1": 8,
+    "rules_with_precision": 8,
+    "rules_with_recall": 8
+  },
+  "measurement": "MEASURED",
+  "micro": {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 33
+  },
+  "passed": true,
+  "rules": {
+    "NREA-ARCH-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 9,
+      "recall": 1.0,
+      "support": 9,
+      "tp": 9
+    },
+    "NREA-ASSET-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 1,
+      "recall": 1.0,
+      "support": 1,
+      "tp": 1
+    },
+    "NREA-CFG-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 3,
+      "recall": 1.0,
+      "support": 3,
+      "tp": 3
+    },
+    "NREA-DBG-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 1,
+      "recall": 1.0,
+      "support": 1,
+      "tp": 1
+    },
+    "NREA-DOC-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 1.0,
+      "support": 2,
+      "tp": 2
+    },
+    "NREA-MAP-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 8,
+      "recall": 1.0,
+      "support": 8,
+      "tp": 8
+    },
+    "NREA-META-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 1,
+      "recall": 1.0,
+      "support": 1,
+      "tp": 1
+    },
+    "NREA-SEC-001": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-002": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-003": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-004": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SEC-005": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "support": 0,
+      "tp": 0
+    },
+    "NREA-SRC-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 8,
+      "recall": 1.0,
+      "support": 8,
+      "tp": 8
+    }
+  },
+  "scanner": {
+    "binary": "nrea.exe",
+    "complete": true,
+    "exit_code": 1,
+    "files_scanned": 37,
+    "name": "nrea",
+    "profile": "standard",
+    "version": "0.9.0"
+  },
+  "schema_version": "1.0",
+  "scope": "repository-derived-real-code-corpus",
+  "threshold_failures": [],
+  "thresholds": {
+    "macro_precision": 0.9,
+    "macro_recall": 0.9,
+    "micro_precision": 0.9,
+    "micro_recall": 0.9,
+    "rule_precision": 0.9,
+    "rule_recall": 0.9
+  },
+  "unexpected_builtin_findings": []
+}

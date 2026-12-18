@@ -47,8 +47,8 @@ repository, so published releases remain unsigned until the owner configures the
 - MEASURED on Linux (development): `python scripts/test_release_workflow.py` passed 20 tests,
   including file, nested directory and dangling link refusals. Bash `verify-all.sh` now runs
   this suite too. Windows link handling was not measured in this replay.
-- `python scripts/test_release_metadata.py` passes (21 tests).
-- `python scripts/test_signed_desktop.py` passes (35 tests, 15 skipped on this host).
+- `python scripts/test_release_metadata.py` passes (29 tests).
+- `python scripts/test_signed_desktop.py` passes (39 tests, 17 skipped on this host).
 - Workflow YAML parses and keeps pinned action SHAs, `persist-credentials: false`, least-privilege
   permissions and the green-CI `preflight` gate.
 

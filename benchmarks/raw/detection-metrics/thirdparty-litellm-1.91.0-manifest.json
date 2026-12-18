@@ -1,0 +1,18 @@
+{
+  "files": [
+    {
+      "expected": [
+        "NREA-META-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party package .gitignore metadata file",
+      "path": "proxy/.gitignore",
+      "sha256": "bf6668714a69a55b957d8261d417752698e96122f189f25d0a5304a34a0e753d"
+    }
+  ],
+  "license": "MIT",
+  "name": "litellm-1.91.0-proxy-gitignore",
+  "notes": "Third-party file is not vendored; the manifest records its relative path and SHA-256 hash. Label is a caller-attested rule-semantic label for the stock standard profile (.gitignore -> NREA-META-001).",
+  "schema": "nrea-detection-external-manifest-v1",
+  "source": "PyPI:litellm==1.91.0 (MIT), https://pypi.org/project/litellm/1.91.0/; file proxy/.gitignore"
+}

@@ -319,6 +319,100 @@ class DesktopCases:
             self.install(metadata=metadata_path, revocation_list=revocation_path)
         self.assertFalse(self.binary.exists())
         self.assertTrue(assets)
+        # Signed v2 revocation list requires the trusted revocation public key.
+        signed_revoked = release_metadata.build_signed_revocation_list(
+            [], ['v0.9.0'], self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2030-01-01T00:00:00Z'
+        )
+        signed_revoked_path = self.root / 'signed-revocations.json'
+        signed_revoked_path.write_text(json.dumps(signed_revoked, sort_keys=True), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'tag is revoked'):
+            self.install(metadata=metadata_path, revocation_list=signed_revoked_path,
+                         revocation_public_key=self.public)
+        with self.assertRaisesRegex(ValueError, 'requires a trusted revocation public key'):
+            self.install(metadata=metadata_path, revocation_list=signed_revoked_path)
+        with self.assertRaisesRegex(ValueError, 'unsigned revocation list v1'):
+            self.install(metadata=metadata_path, revocation_list=revocation_path,
+                         revocation_public_key=self.public)
+        self.assertFalse(self.binary.exists())
+        clean_signed = release_metadata.build_signed_revocation_list(
+            [], ['v1.0.0'], self.key, issued_utc='2020-01-01T00:00:00Z', expires_utc='2030-01-01T00:00:00Z'
+        )
+        clean_signed_path = self.root / 'clean-signed-revocations.json'
+        clean_signed_path.write_text(json.dumps(clean_signed, sort_keys=True), encoding='utf-8')
+        self.install(metadata=metadata_path, revocation_list=clean_signed_path,
+                     revocation_public_key=self.public)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        # Persisted metadata freshness floor is enforced and advanced on activation.
+        floor_path = self.root / 'metadata-floor.json'
+        with self.assertRaisesRegex(ValueError, 'freshness floor file is missing'):
+            self.install(metadata=metadata_path, metadata_floor=floor_path)
+        release_metadata.record_metadata_floor(floor_path, metadata)
+        future_floor = self.root / 'future-floor.json'
+        future_metadata = release_metadata.build_metadata(assets, 'v1.0.0', self.key)
+        release_metadata.record_metadata_floor(future_floor, future_metadata)
+        self.binary.unlink()
+        with self.assertRaisesRegex(ValueError, 'below the persisted freshness floor'):
+            self.install(metadata=metadata_path, metadata_floor=future_floor)
+        self.assertFalse(self.binary.exists())
+        self.install(metadata=metadata_path, metadata_floor=floor_path)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        saved = json.loads(floor_path.read_text(encoding='utf-8'))
+        self.assertEqual(saved['tag'], 'v0.9.0')
+
+    def test_incomplete_metadata_options_fail_closed(self):
+        before = set(self.output.iterdir())
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_now='2026-12-15T00:00:00Z')
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(revocation_list=self.root / 'revocations.json')
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_floor=self.root / 'floor.json')
+        assets = release_metadata.scan_assets(self.assets)
+        metadata_path = self.root / 'metadata-for-options.json'
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        with self.assertRaisesRegex(ValueError, 'revocation public key requires a revocation list'):
+            self.install(metadata=metadata_path, revocation_public_key=self.public)
+        self.assertEqual(set(self.output.iterdir()), before)
+        self.assertFalse((self.root / 'floor.json').exists())
+
+    def test_metadata_keyring_rotation_gate(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        assets = release_metadata.scan_assets(self.assets)
+        rotated_key = Ed25519PrivateKey.generate()
+        rotated_raw = rotated_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        rotated_id = release_metadata.key_id_for(rotated_key.public_key())
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', rotated_key)
+        metadata_path = self.root / 'rotated-metadata.json'
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        ring_path = self.root / 'metadata-keyring.json'
+        ring_path.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': rotated_id, 'public_key': rotated_raw}],
+        }, sort_keys=True), encoding='utf-8')
+        other_key = Ed25519PrivateKey.generate()
+        other_raw = other_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        other_ring = self.root / 'other-keyring.json'
+        other_ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': release_metadata.key_id_for(other_key.public_key()), 'public_key': other_raw}],
+        }, sort_keys=True), encoding='utf-8')
+        empty_ring = self.root / 'empty-keyring.json'
+        empty_ring.write_text(json.dumps({'schema': release_metadata.KEYRING_SCHEMA, 'keys': []}), encoding='utf-8')
+
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_keyring=ring_path)
+        with self.assertRaisesRegex(ValueError, 'non-empty array'):
+            self.install(metadata=metadata_path, metadata_keyring=empty_ring)
+        with self.assertRaisesRegex(ValueError, 'not trusted by the keyring'):
+            self.install(metadata=metadata_path, metadata_keyring=other_ring)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(metadata=metadata_path, metadata_keyring=ring_path)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):

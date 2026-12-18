@@ -15,6 +15,7 @@ import release_metadata as rm
 
 SCRIPT = Path(__file__).with_name('release_metadata.py').resolve()
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'schemas' / 'release-metadata.schema.json'
+KEYRING_SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'schemas' / 'release-keyring.schema.json'
 ISSUED = '2026-12-01T00:00:00Z'
 EXPIRES = '2027-01-01T00:00:00Z'
 NOW = '2026-12-15T00:00:00Z'
@@ -121,6 +122,13 @@ class ReleaseMetadataTests(unittest.TestCase):
         path = self.root / name
         path.write_text(json.dumps(data, sort_keys=True, indent=2), encoding='utf-8')
         return path
+
+    def key_entry(self, key_id, keys):
+        data = json.loads(keys['public_json'].read_text(encoding='utf-8'))
+        return {'key_id': key_id, 'public_key': data['public_key']}
+
+    def write_keyring(self, entries, name='keyring.json'):
+        return self.write_tampered({'schema': rm.KEYRING_SCHEMA, 'keys': entries}, name)
 
     def assert_verify_fails(self, *, contains=None, **kwargs):
         result = self.verify(**kwargs)
@@ -618,6 +626,248 @@ class RevocationListTests(ReleaseMetadataTests):
                          '--revocation-list', revoked, '--json')
         self.assertEqual(result.returncode, 1)
         self.assertFalse(json.loads(result.stdout)['valid'])
+
+    def signed_revocations(self, key_ids=None, tags=None, issued=ISSUED, expires=EXPIRES,
+                           name='signed-revocations.json', key=None):
+        private_key = rm.load_private_key(key or self.keys['private_pem'])
+        data = rm.build_signed_revocation_list(key_ids or [], tags or [], private_key, issued, expires)
+        return self.write_list(data, name)
+
+    def test_signed_revocation_roundtrip_freshness_and_tamper(self):
+        self.sign()
+        revoked = self.signed_revocations(tags=['v0.9.0'])
+        with self.assertRaisesRegex(ValueError, 'tag is revoked'):
+            rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW, None,
+                                    revoked, self.keys['public_pem'])
+        clean = self.signed_revocations(tags=['v1.0.0'], name='clean-signed.json')
+        data = rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW, None,
+                                       clean, self.keys['public_pem'])
+        self.assertEqual(data['tag'], 'v0.9.0')
+        loaded = rm.load_revocation_list(clean, self.keys['public_pem'], NOW)
+        self.assertIs(loaded['signed'], True)
+        self.assertEqual(loaded['key_id'], self.key_id)
+
+        result = run_cli('verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
+                         '--public-key', self.keys['public_pem'], '--now', NOW,
+                         '--revocation-list', clean, '--revocation-public-key', self.keys['public_pem'], '--json')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIs(report['revocation_signed'], True)
+        self.assertIs(report['revocation_checked'], True)
+
+        other_key_id, other_keys = write_key_files(self.root / 'other-keys')
+        with self.assertRaisesRegex(ValueError, 'key_id does not match'):
+            rm.load_revocation_list(clean, other_keys['public_pem'], NOW)
+        with self.assertRaisesRegex(ValueError, 'requires a trusted revocation public key'):
+            rm.load_revocation_list(clean, None, NOW)
+        v1 = self.write_list({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['v0.9.0']}, 'v1.json')
+        with self.assertRaisesRegex(ValueError, 'unsigned revocation list v1'):
+            rm.load_revocation_list(v1, self.keys['public_pem'], NOW)
+
+        expired = self.signed_revocations(issued=ISSUED, expires='2026-12-10T00:00:00Z', name='expired.json')
+        with self.assertRaisesRegex(ValueError, 'revocation list has expired'):
+            rm.load_revocation_list(expired, self.keys['public_pem'], NOW)
+        future = self.signed_revocations(issued='2027-01-01T00:00:00Z', expires='2027-02-01T00:00:00Z', name='future.json')
+        with self.assertRaisesRegex(ValueError, 'not yet valid'):
+            rm.load_revocation_list(future, self.keys['public_pem'], NOW)
+
+        tampered = json.loads(clean.read_text(encoding='utf-8'))
+        tampered['signature'] = ('0' if tampered['signature'][0] != '0' else '1') + tampered['signature'][1:]
+        tampered_path = self.write_list(tampered, 'tampered-signed.json')
+        with self.assertRaisesRegex(ValueError, 'signature mismatch'):
+            rm.load_revocation_list(tampered_path, self.keys['public_pem'], NOW)
+
+        unsorted = json.loads(clean.read_text(encoding='utf-8'))
+        unsorted['revoked_tags'] = ['v1.0.0', 'v0.9.0']
+        unsorted_path = self.write_list(unsorted, 'unsorted-signed.json')
+        with self.assertRaisesRegex(ValueError, 'sorted ascending'):
+            rm.load_revocation_list(unsorted_path, self.keys['public_pem'], NOW)
+
+    def test_sign_revocations_cli(self):
+        v1 = self.write_list({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['v0.9.0']}, 'input-v1.json')
+        signed = self.root / 'signed-cli.json'
+        result = run_cli('sign-revocations', '--revocations', v1, '--key', self.keys['private_pem'],
+                         '--issued-utc', ISSUED, '--expires-utc', EXPIRES, '--out', signed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        data = json.loads(signed.read_text(encoding='utf-8'))
+        self.assertEqual(data['schema'], rm.REVOCATION_SCHEMA_V2)
+        self.assertEqual(data['key_id'], self.key_id)
+        self.assertEqual(data['revoked_tags'], ['v0.9.0'])
+        result = run_cli('sign-revocations', '--revocations', v1, '--key', self.keys['private_pem'],
+                         '--issued-utc', ISSUED, '--out', signed)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('refusing to overwrite', result.stderr)
+        result = run_cli('sign-revocations', '--revocations', signed, '--key', self.keys['private_pem'],
+                         '--issued-utc', ISSUED, '--out', self.root / 'from-v2.json')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('input must be an nrea-revocation-list-v1', result.stderr)
+
+        self.sign()
+        result = run_cli('verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
+                         '--public-key', self.keys['public_pem'], '--now', NOW,
+                         '--revocation-list', signed, '--revocation-public-key', self.keys['public_pem'], '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+
+    def test_require_tag_exact_match(self):
+        self.sign(tag='v1.2.3')
+        result = self.verify(extra=('--require-tag', 'v1.2.3'))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.verify(extra=('--require-tag', 'v1.2.4'))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('does not match the required release tag', result.stdout + result.stderr)
+        result = self.verify(extra=('--require-tag', '1.2.3'))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('invalid required tag', result.stdout + result.stderr)
+
+    def test_freshness_floor_roundtrip_and_rollback(self):
+        self.sign(tag='v1.2.3', issued=ISSUED, expires=EXPIRES)
+        floor = self.root / 'floor.json'
+        result = self.verify(extra=('--floor-file', floor))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('freshness floor file is missing', result.stdout + result.stderr)
+        result = self.verify(as_json=True, extra=('--floor-file', floor, '--update-floor'))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIs(report['floor_checked'], True)
+        self.assertIs(report['floor_updated'], True)
+        saved = json.loads(floor.read_text(encoding='utf-8'))
+        self.assertEqual(saved, {'schema': rm.FLOOR_SCHEMA, 'repo': rm.REPO, 'tag': 'v1.2.3',
+                                 'issued_utc': ISSUED, 'key_id': self.key_id})
+        self.assertEqual(self.verify(extra=('--floor-file', floor)).returncode, 0)
+
+        older_tag = self.root / 'older-tag.json'
+        self.sign(tag='v1.2.2', issued=ISSUED, expires=EXPIRES, out=older_tag)
+        result = self.verify(metadata=older_tag, extra=('--floor-file', floor))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('below the persisted freshness floor', result.stdout + result.stderr)
+
+        older_issued = self.root / 'older-issued.json'
+        self.sign(tag='v1.2.3', issued='2026-11-01T00:00:00Z', expires=EXPIRES, out=older_issued)
+        result = self.verify(metadata=older_issued, extra=('--floor-file', floor))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('older than the persisted freshness floor', result.stdout + result.stderr)
+
+        newer = self.root / 'newer.json'
+        self.sign(tag='v1.3.0', issued='2026-12-10T00:00:00Z', expires=EXPIRES, out=newer)
+        result = self.verify(metadata=newer, extra=('--floor-file', floor, '--update-floor'))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        saved = json.loads(floor.read_text(encoding='utf-8'))
+        self.assertEqual(saved['tag'], 'v1.3.0')
+        self.assertEqual(saved['issued_utc'], '2026-12-10T00:00:00Z')
+        result = self.verify(metadata=self.metadata_path, extra=('--floor-file', floor))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('below the persisted freshness floor', result.stdout + result.stderr)
+
+        malformed = self.root / 'bad-floor.json'
+        malformed.write_text(json.dumps({'schema': rm.FLOOR_SCHEMA, 'extra': True}), encoding='utf-8')
+        result = self.verify(metadata=newer, extra=('--floor-file', malformed))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('freshness floor', result.stdout + result.stderr)
+
+
+    def test_incomplete_security_options_fail_closed(self):
+        self.sign()
+        result = self.verify(extra=('--revocation-public-key', self.keys['public_pem']))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('revocation public key requires a revocation list', result.stdout + result.stderr)
+        result = self.verify(as_json=True, extra=('--revocation-public-key', self.keys['public_pem']))
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+        result = self.verify(extra=('--update-floor',))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('--update-floor requires --floor-file', result.stdout + result.stderr)
+        result = self.verify(as_json=True, extra=('--update-floor',))
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+        with self.assertRaisesRegex(ValueError, 'revocation public key requires a revocation list'):
+            rm.verify_metadata_file(
+                self.metadata_path, self.assets, self.keys['public_pem'], NOW, None, None, self.keys['public_pem']
+            )
+
+
+    def test_keyring_rotation_and_trust_fail_closed(self):
+        key2_id, keys2 = write_key_files(self.root / 'keys2', name='second')
+        rotated = self.root / 'rotated.json'
+        self.sign(key=keys2['private_pem'], out=rotated)
+        entries = sorted([self.key_entry(self.key_id, self.keys), self.key_entry(key2_id, keys2)],
+                         key=lambda item: item['key_id'])
+        ring = self.write_keyring(entries)
+        data = rm.verify_metadata_file(rotated, self.assets, None, NOW, keyring_path=ring)
+        self.assertEqual(data['key_id'], key2_id)
+        result = run_cli('verify', '--metadata', rotated, '--assets-dir', self.assets,
+                         '--keyring', ring, '--now', NOW, '--json')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIs(report['valid'], True)
+        self.assertEqual(report['key_id'], key2_id)
+
+        old_ring = self.write_keyring([self.key_entry(self.key_id, self.keys)], 'old-keyring.json')
+        with self.assertRaisesRegex(ValueError, 'not trusted by the keyring'):
+            rm.verify_metadata_file(rotated, self.assets, None, NOW, keyring_path=old_ring)
+        result = run_cli('verify', '--metadata', rotated, '--assets-dir', self.assets,
+                         '--keyring', old_ring, '--now', NOW, '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            rm.verify_metadata_file(rotated, self.assets, self.keys['public_pem'], NOW, keyring_path=ring)
+        with self.assertRaisesRegex(ValueError, 'public key or keyring is required'):
+            rm.verify_metadata_file(rotated, self.assets, None, NOW)
+        result = run_cli('verify', '--metadata', rotated, '--assets-dir', self.assets,
+                         '--now', NOW, '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(json.loads(result.stdout)['valid'])
+
+        revoked = self.root / 'revoked-key2.json'
+        revoked.write_text(json.dumps({'schema': rm.REVOCATION_SCHEMA, 'revoked_key_ids': [key2_id]}),
+                           encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'key_id is revoked'):
+            rm.verify_metadata_file(rotated, self.assets, None, now=NOW,
+                                    revocation_list=revoked, keyring_path=ring)
+
+    def test_malformed_keyring_fails_closed(self):
+        key2_id, keys2 = write_key_files(self.root / 'keys2', name='second')
+        entries = sorted([self.key_entry(self.key_id, self.keys), self.key_entry(key2_id, keys2)],
+                         key=lambda item: item['key_id'])
+        cases = [
+            ('extra', {'schema': rm.KEYRING_SCHEMA, 'keys': entries, 'extra': True}, 'exactly schema and keys'),
+            ('schema', {'schema': 'other', 'keys': entries}, 'unsupported keyring schema'),
+            ('empty', {'schema': rm.KEYRING_SCHEMA, 'keys': []}, 'non-empty array'),
+            ('not-array', {'schema': rm.KEYRING_SCHEMA, 'keys': {}}, 'non-empty array'),
+            ('entry-extra', {'schema': rm.KEYRING_SCHEMA, 'keys': [{**entries[0], 'x': 1}]}, 'exactly key_id and public_key'),
+            ('unsorted', {'schema': rm.KEYRING_SCHEMA, 'keys': list(reversed(entries))}, 'strictly sorted'),
+            ('duplicate', {'schema': rm.KEYRING_SCHEMA, 'keys': [entries[0], entries[0]]}, 'strictly sorted'),
+            ('bad-key-id', {'schema': rm.KEYRING_SCHEMA, 'keys': [{**entries[0], 'key_id': '0' * 16}]}, 'key_id mismatch'),
+            ('bad-encoding', {'schema': rm.KEYRING_SCHEMA, 'keys': [{**entries[0], 'public_key': 'A' * 64}]}, 'invalid keyring public_key encoding'),
+            ('too-many', {'schema': rm.KEYRING_SCHEMA, 'keys': entries * 17}, 'too many keys'),
+        ]
+        for name, payload, pattern in cases:
+            with self.subTest(case=name):
+                path = self.write_tampered(payload, f'bad-keyring-{name}.json')
+                with self.assertRaisesRegex(ValueError, pattern):
+                    rm.load_keyring(path)
+
+    @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema package required')
+    def test_keyring_schema_validation(self):
+        import jsonschema
+
+        schema = json.loads(KEYRING_SCHEMA_PATH.read_text(encoding='utf-8'))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
+        key2_id, keys2 = write_key_files(self.root / 'keys2', name='second')
+        entries = sorted([self.key_entry(self.key_id, self.keys), self.key_entry(key2_id, keys2)],
+                         key=lambda item: item['key_id'])
+        self.assertTrue(validator.is_valid({'schema': rm.KEYRING_SCHEMA, 'keys': entries}))
+        for payload in [
+            {'schema': rm.KEYRING_SCHEMA, 'keys': []},
+            {'schema': 'other', 'keys': entries},
+            {'schema': rm.KEYRING_SCHEMA, 'keys': entries, 'extra': True},
+            {'schema': rm.KEYRING_SCHEMA, 'keys': [{**entries[0], 'key_id': 'XYZ'}]},
+            {'schema': rm.KEYRING_SCHEMA, 'keys': [{**entries[0], 'public_key': 'A' * 64}]},
+            {'schema': rm.KEYRING_SCHEMA, 'keys': [{**entries[0], 'extra': 1}]},
+        ]:
+            self.assertFalse(validator.is_valid(payload))
 
 
 if __name__ == '__main__':

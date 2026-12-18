@@ -8,7 +8,10 @@ import subprocess
 import tempfile
 import unittest
 
+import release_metadata
+
 SCRIPT = Path(__file__).with_name('verify-release.sh').resolve()
+BASH = os.environ.get('NREA_TEST_BASH', 'bash')
 LINUX = 'nrea-linux-x86_64'
 WINDOWS = 'nrea-windows-x86_64.exe'
 MACOS = 'nrea-macos-x86_64'
@@ -55,7 +58,7 @@ class ReleaseChecks(unittest.TestCase):
         self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}]}
         for name, content in [('curl', FAKE_CURL), ('uname', '#!/bin/sh\nif [ "$1" = -s ]; then echo Linux; else echo x86_64; fi\n')]:
             path = self.root / name
-            path.write_text(content)
+            path.write_text(content, newline='\n')
             path.chmod(0o700)
 
     def add_asset(self, name, data):
@@ -68,7 +71,7 @@ class ReleaseChecks(unittest.TestCase):
         self.calls.write_text('')
         self.downloads.write_text('')
         result = subprocess.run(
-            ['bash', str(SCRIPT), *args], cwd=self.root, text=True, timeout=10,
+            [BASH, str(SCRIPT), *args], cwd=self.root, text=True, timeout=10,
             env={'PATH': str(self.root) + os.pathsep + os.environ['PATH'], 'STUB': str(self.root), **settings},
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         )
@@ -202,6 +205,110 @@ class ReleaseChecks(unittest.TestCase):
             curl.write_text(FAKE_CURL.replace('/v0.9.0/', '/' + tag + '/'))
             self.metadata['tag_name'] = tag
             self.verify(*policy, '--version', 'latest')
+
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed metadata requires cryptography')
+    def metadata_policy(self, tags=None, expires='2027-01-01T00:00:00Z', name='signed-metadata.json'):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        private = Ed25519PrivateKey.generate()
+        public = self.root / 'metadata-public.pem'
+        public.write_bytes(private.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        signing_dir = self.root / 'metadata-assets'
+        signing_dir.mkdir(exist_ok=True)
+        for asset in (LINUX, WINDOWS, MACOS):
+            for suffix in ('', '.sha256'):
+                source = self.root / (asset + suffix)
+                (signing_dir / (asset + suffix)).write_bytes(source.read_bytes())
+        assets = release_metadata.scan_assets(signing_dir)
+        metadata = release_metadata.build_metadata(
+            assets, 'v0.9.0', private, issued_utc='2026-12-01T00:00:00Z', expires_utc=expires)
+        metadata_path = self.root / name
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        clean = release_metadata.build_signed_revocation_list(
+            [], tags or ['v1.0.0'], private,
+            issued_utc='2026-12-01T00:00:00Z', expires_utc='2027-01-01T00:00:00Z')
+        clean_path = self.root / 'signed-revocations.json'
+        clean_path.write_text(json.dumps(clean, sort_keys=True), encoding='utf-8')
+        revoked = release_metadata.build_signed_revocation_list(
+            [], ['v0.9.0'], private,
+            issued_utc='2026-12-01T00:00:00Z', expires_utc='2027-01-01T00:00:00Z')
+        revoked_path = self.root / 'revoked-signed-revocations.json'
+        revoked_path.write_text(json.dumps(revoked, sort_keys=True), encoding='utf-8')
+        floor = self.root / 'metadata-floor.json'
+        return {
+            'private': private,
+            'public': public,
+            'metadata': metadata_path,
+            'clean': clean_path,
+            'revoked': revoked_path,
+            'floor': floor,
+        }
+
+    def metadata_args(self, policy, *, revocation=None, update=True, now='2026-12-15T00:00:00Z'):
+        args = ['--metadata', str(policy['metadata']), '--metadata-public-key', str(policy['public']),
+                '--metadata-now', now, '--revocation-list', str(revocation or policy['clean']),
+                '--revocation-public-key', str(policy['public']),
+                '--metadata-floor', str(policy['floor'])]
+        if update:
+            args.append('--update-metadata-floor')
+        return args
+
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed metadata requires cryptography')
+    def test_signed_metadata_revocation_and_freshness_integration(self):
+        policy = self.metadata_policy()
+        out = self.verify(*self.metadata_args(policy), '--skip-smoke', success=True)
+        self.assertIn('Signed release metadata verified for v0.9.0', out)
+        self.assertTrue(policy['floor'].is_file())
+        self.verify(*self.metadata_args(policy, update=False), '--skip-smoke', success=True)
+        # Revoked tag fails before any smoke execution.
+        out = self.verify(*self.metadata_args(policy, revocation=policy['revoked']), '--skip-smoke')
+        self.assertIn('Signed release metadata verification failed', out)
+        # Expired/future metadata windows fail closed.
+        self.verify(*self.metadata_args(policy, update=False, now='2020-01-01T00:00:00Z'), '--skip-smoke')
+        # A floor from a newer release rejects the older metadata.
+        signing_dir = self.root / 'metadata-assets'
+        assets = release_metadata.scan_assets(signing_dir)
+        newer = release_metadata.build_metadata(
+            assets, 'v1.0.0', policy['private'], issued_utc='2026-12-10T00:00:00Z', expires_utc='2027-01-01T00:00:00Z')
+        release_metadata.record_metadata_floor(policy['floor'], newer)
+        out = self.verify(*self.metadata_args(policy, update=False), '--skip-smoke')
+        self.assertIn('below the persisted freshness floor', out)
+        self.assertEqual(self.calls.read_text(), '')
+
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed metadata requires cryptography')
+    def test_metadata_keyring_integration(self):
+        from cryptography.hazmat.primitives import serialization
+
+        policy = self.metadata_policy()
+        raw = policy['private'].public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        key_id = release_metadata.key_id_for(policy['private'].public_key())
+        ring = self.root / 'metadata-keyring.json'
+        ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': key_id, 'public_key': raw}],
+        }, sort_keys=True), encoding='utf-8')
+        args = ['--metadata', str(policy['metadata']), '--metadata-keyring', str(ring),
+                '--metadata-now', '2026-12-15T00:00:00Z', '--revocation-list', str(policy['clean']),
+                '--revocation-public-key', str(policy['public']), '--metadata-floor', str(policy['floor']),
+                '--update-metadata-floor']
+        out = self.verify(*args, '--skip-smoke', success=True)
+        self.assertIn('Signed release metadata verified for v0.9.0', out)
+        self.verify(*args, '--metadata-public-key', str(policy['public']), '--skip-smoke')
+        self.assertEqual(self.downloads.read_text(), '')
+
+    def test_metadata_options_require_complete_policy_before_network(self):
+        for args in [('--metadata',), ('--metadata-public-key',), ('--metadata-keyring',),
+                     ('--metadata-floor',), ('--update-metadata-floor',), ('--revocation-public-key',),
+                     ('--metadata', 'x'), ('--metadata-keyring', 'x'),
+                     ('--revocation-list', 'x', '--revocation-public-key', 'y'),
+                     ('--metadata', 'x', '--metadata-public-key', 'y', '--metadata-keyring', 'z'),
+                     ('--metadata-floor', 'x', '--update-metadata-floor')]:
+            with self.subTest(args=args):
+                self.verify(*args)
+                self.assertEqual(self.downloads.read_text(), '')
 
     def test_work_dir_is_preserved(self):
         directory = self.root / 'empty work dir'
