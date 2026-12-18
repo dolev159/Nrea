@@ -20,7 +20,7 @@ Find accidentally exposed code and sensitive artifacts. Prepare cleaner releases
 [![License: MIT](https://img.shields.io/badge/license-MIT-f97316.svg)](LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built_with-Rust-475569?logo=rust)](Cargo.toml)
 
-**[Download v1.0.0](https://github.com/dolev159/Nrea/releases/latest)** · **[60-second tour](#nrea-in-60-seconds)** · **[Quick start](#quick-start)** · **[Latest evidence](#latest-verified-evidence)** · **[How NREA compares](#how-nrea-compares)** · **[Testing](#testing-and-reproduction)**
+**[Download v1.0.0](https://github.com/dolev159/Nrea/releases/tag/v1.0.0)** · **[60-second tour](#nrea-in-60-seconds)** · **[Quick start](#quick-start)** · **[Latest evidence](#latest-verified-evidence)** · **[How NREA compares](#how-nrea-compares)** · **[Testing](#testing-and-reproduction)**
 
 </div>
 
@@ -45,15 +45,19 @@ blueprint, and most teams only find out after it ships. Obfuscation alone does n
 questions: *what did we actually ship, is it the build we signed, and what can a model recover from it?*
 
 **The answer.** NREA is one local-first CLI that audits the artifact you actually ship, stages a
-cleaner copy without touching the original, signs and verifies it, and measures what an AI analyst
-can still recover, with every number labelled **MEASURED** or **NOT MEASURED**.
+cleaner copy without touching the original, and checks the copy against its manifest.
+Signing and model-based reconstruction experiments are separate, opt-in steps.
 
 | Step | Command | What you get |
 |---|---|---|
-| 1. Find | `nrea scan ./release --html exposure.html --sarif exposure.sarif` | Exposed sources, maps, symbols, configs and secret patterns across 15+ release formats, as JSON, SARIF and a standalone HTML report |
+| 1. Find | `nrea scan ./release --json exposure.json --html exposure.html --sarif exposure.sarif` | Findings about sources, maps, symbols, configs and secret patterns in JSON, HTML and SARIF |
 | 2. Clean | `nrea protect ./release --output ./protected` | A separate staged copy, an explicit action log and a deterministic SHA-256 manifest; the original is never edited |
-| 3. Prove | `nrea verify ./protected` | Tamper detection, optional Ed25519 signatures, trusted keys and provenance |
-| 4. Measure | `nrea ai scan ./protected` | NREA AI Shield: what a model can still recover from what you ship |
+| 3. Check | `nrea verify ./protected` | File changes relative to the unsigned manifest, not proof of who published it |
+| 4. Assess | `nrea ai scan ./protected` | Deterministic exposure findings, not an LLM run or a reconstruction success rate |
+
+For publisher verification, [sign the staged copy and require a signature](docs/first-run.md)
+using an independently trusted public key. Without that trust anchor, someone who replaces
+both the files and their manifest can make them agree.
 
 **See it work in one command, no build needed** (Node 24+): `node integrations/javascript/signed-demo.mjs`
 prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered with and restored.
@@ -100,7 +104,9 @@ NREA was built during the [Fireworks Ultra-fast Buildathon](https://ultra-fast-b
 then restores it. Expect **PASS → REJECT → PASS**. The signature stays trusted throughout because the
 manifest never changes. [How the demo works](integrations/javascript/README.md#offline-signed-demo).
 
-**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v1.0.0**, the first stable release; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
+**Download the standalone CLI** from the [v1.0.0 release](https://github.com/dolev159/Nrea/releases/tag/v1.0.0). Prebuilt binaries target x86-64 Windows, Linux and macOS. The macOS download is an Intel cross-build, not evidence of execution on an Intel Mac. For other architectures, build from source and check [validation coverage](docs/support-matrix.md).
+
+The CLI does not bundle the repository's Python installers or SDK demos. The [installation guide](docs/installation.md) explains their prerequisites. A matching checksum alone does not authenticate the publisher.
 
 Or build from source with stable Rust and Cargo:
 
