@@ -1,5 +1,6 @@
 """Unambiguous approval inputs shared by the offline receipt commands."""
 import argparse
+import re
 
 
 class Once(argparse.Action):
@@ -9,7 +10,13 @@ class Once(argparse.Action):
         setattr(namespace, self.dest, values)
 
 
+def positive_decimal(value):
+    if not re.fullmatch(r'[1-9][0-9]{0,31}', value):
+        raise argparse.ArgumentTypeError('expected a positive decimal ID (up to 32 ASCII digits, no leading zeros)')
+    return int(value)
+
+
 def add_attempt(parser):
     parser.add_argument('--commit', action=Once, required=True)
-    parser.add_argument('--run-id', action=Once, type=int, required=True)
-    parser.add_argument('--attempt', action=Once, type=int, required=True)
+    parser.add_argument('--run-id', action=Once, type=positive_decimal, required=True)
+    parser.add_argument('--attempt', action=Once, type=positive_decimal, required=True)
