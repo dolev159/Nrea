@@ -15,6 +15,10 @@ signing keys. It neither downloads nor publishes a release. It does not prove wh
   **Intel is blocked** until an independently reviewed `scripts/signed-intel-requirements.txt`
   exists on that revision with exact versions and approved hashes for all dependencies, available
   as Intel-compatible wheels. Never substitute Apple Silicon pins or remove `--require-hashes`.
+- The proposed job now runs `pip check` and [desktop preflight](../desktop-preflight.md)
+  in the pinned virtual environment before Rust setup. Confirm both succeeded in each job log.
+  A failed dependency check, signature self-test, lock, permission or download-mark probe must
+  stop that job. Preflight uses disposable data and cannot stand in for the install receipt.
 - Owner only: inspect the patch, run `git apply --check docs/proposals/desktop-receipts.patch`
   and `python scripts/test_receipt_dispatch.py` before adopting it in a separate workflow review.
   The manual workflow must be available on the default branch and selected ref. Confirm runner
