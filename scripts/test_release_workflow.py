@@ -167,6 +167,72 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
                     prep.collect(dist, out)
                 self.assertFalse(out.exists())
 
+    def test_rollback_preserves_foreign_files_and_exclusive_create_collisions(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        original = Path.mkdir
+        collision = out / prep.EXPECTED_ASSETS[-1]
+
+        def populate(path, *args, **kwargs):
+            original(path, *args, **kwargs)
+            if path == out:
+                (out / 'unrelated').write_bytes(b'keep')
+                collision.write_bytes(b'not ours')
+
+        with mock.patch.object(Path, 'mkdir', populate), self.assertRaises(FileExistsError):
+            prep.collect(dist, out)
+        self.assertTrue(out.is_dir())
+        self.assertEqual({entry.name for entry in out.iterdir()}, {'unrelated', collision.name})
+        self.assertEqual(collision.read_bytes(), b'not ours')
+        self.assertEqual((out / 'unrelated').read_bytes(), b'keep')
+
+    def test_rollback_preserves_replaced_asset_and_original_failure(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        replacement = self.root / 'replacement'
+        replacement.write_bytes(b'keep')
+        binary = prep.BINARIES[0]
+
+        def replace_then_fail(path):
+            replacement.replace(path)
+            raise OSError('header read failed')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {binary: replace_then_fail}):
+            with self.assertRaisesRegex(OSError, 'header read failed'):
+                prep.collect(dist, out)
+        self.assertTrue(out.is_dir())
+        self.assertEqual(list(out.iterdir()), [out / binary])
+        self.assertEqual((out / binary).read_bytes(), b'keep')
+
+    def test_rollback_does_not_enter_substituted_output_directory(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        binary = prep.BINARIES[0]
+
+        def swap_directory(path):
+            out.rename(self.root / 'moved')
+            out.mkdir()
+            path.write_bytes(b'keep')
+            raise KeyboardInterrupt
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {binary: swap_directory}), self.assertRaises(KeyboardInterrupt):
+            prep.collect(dist, out)
+        self.assertTrue((out / binary).is_file())
+        self.assertEqual((out / binary).read_bytes(), b'keep')
+
+    def test_late_extra_file_blocks_handoff_without_deleting_it(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+
+        def add_extra(path):
+            (path.parent / 'extra').write_bytes(b'keep')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {prep.BINARIES[-1]: add_extra}):
+            with self.assertRaisesRegex(ValueError, 'output changed'):
+                prep.collect(dist, out)
+        self.assertEqual(list(out.iterdir()), [out / 'extra'])
+        self.assertEqual((out / 'extra').read_bytes(), b'keep')
+
     def test_missing_asset_fails(self):
         dist = write_dist(self.root)
         (dist / 'nrea-windows-x86_64.exe' / 'nrea-windows-x86_64.exe.sha256').unlink()
