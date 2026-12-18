@@ -58,6 +58,12 @@ an explicit local pin, not OS code signing, actual publisher identity or product
 
 ## Inventory consistency
 
+The development harness requires the doctor, protection and both verification reports
+to identify `nrea`, the expected workspace version and report schema `1.0`. A dry run,
+missing manifest, unsigned output or empty copy cannot qualify. The number of copied
+fixture files must match the clean signed inventory before the tamper test starts.
+These are consistency checks on local reports, not independent proof of a native run.
+
 The development harness checks the [Rust verification report](../../crates/nrea-core/src/model.rs)
 before and after changing the staged file. Both reports must show a present, valid manifest and
 a present, valid, trusted signature. Inventory counts must be nonnegative JSON integers, not
