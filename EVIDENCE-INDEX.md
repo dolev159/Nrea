@@ -5,7 +5,47 @@ Run from the repository root on Linux x86-64. Numbers are **MEASURED** unless ma
 No model calls, external samples or live customer inputs. These are regression comparisons,
 not independent statistical samples or protection percentages.
 
+## Publisher and release replay
+
+**MEASURED · Linux x86-64 · development patches only.** Start in a clean disposable checkout
+with the listed review commits available. This combines patches, not PR merges. Use Bash,
+Node (observed v24.22.3) and an isolated Python environment (observed 3.12.16) with
+`scripts/signed-linux-requirements.txt` installed using `--require-hashes` plus `jsonschema`.
+Check that `python -I` can load `cryptography` (observed 51.0.1).
+
+```bash
+set -euo pipefail
+base=178c5e0260d52e3fe95985bc2f8005f127d680de
+test "$(git rev-parse HEAD)" = "$base"
+test -z "$(git status --porcelain)"
+for head in 3946a87 20d2fab 569a936 dabd90f 3832c3b b019835 8418bf0; do
+  git diff --binary "$base...$head" | git apply --3way --index
+done
+test "$(git write-tree)" = a800691cd0ec3ca2b93655881c3de810298463c5
+for suite in archive_contract release_workflow install_signed signed_desktop verify_release release_metadata; do
+  python "scripts/test_${suite}.py"
+done
+python scripts/check-docs-links.py
+python scripts/validate-schemas.py
+```
+
+| Offline suite | MEASURED tests passed | Scope |
+|---|---:|---|
+| `archive_contract` | 4 | Same inventory, different signer, embedded key and publisher pin |
+| `release_workflow` | 20 | Asset allowlist, link refusals, optional signing and workflow policy |
+| `install_signed` | 12 | Linux installer controls, no execution of installed files |
+| `signed_desktop` | 37 | Simulated desktop branches and filesystem controls on Linux |
+| `verify_release` | 16 | Local curl double, metadata and detached policies before smoke |
+| `release_metadata` | 21 | Offline signed metadata, time window, version and revocation |
+
+MEASURED: 110 test executions, zero skips; 193 schema checks, zero failures; no broken local
+links. These are regression counts, not independent samples or a protection score.
+**NOT MEASURED together:** Rust, Java, .NET, native desktop installation, signing a public release
+or downloading live release binaries. See [separate branch CI](ENGINEERING-STATUS.md#publisher-review).
+
 ## Development replays
+
+**MEASURED** Linux x86-64, Python 3.12.16 virtual environment on the offline evidence branch: `python scripts/offline_release_evidence.py` ran 110 tests without skips or failures; `python scripts/test_offline_release_evidence.py` passed 4 runner tests. No live release fetched; native desktop execution **NOT MEASURED**.
 
 Use the linked PR head for each command. These are separate development results, **not** release gates passed on one build.
 
@@ -17,6 +57,74 @@ Use the linked PR head for each command. These are separate development results,
 
 For CLI behavior review the [first-run test](https://github.com/dolev159/Nrea/pull/42) and
 [config example](https://github.com/dolev159/Nrea/pull/44). After integration, rerun `cargo test --workspace` on the combined tree.
+
+## Signed SDK integration
+
+MEASURED on Linux in a disposable checkout, **not a merge or a release**. Start at
+`e5113177446182e793bfd290c4271cbc6377e1ff`. The [review list](docs/AI-DISCLOSURE.md#signed-sdk-review)
+records the PR heads in application order. These commands reconstruct the tested tree in a clean
+checkout with those commits and their merge bases available. Stop if a revision is missing or
+the resulting tree differs. Do not run in a working directory containing local changes.
+
+```bash
+set -euo pipefail
+base=e5113177446182e793bfd290c4271cbc6377e1ff
+test "$(git rev-parse HEAD)" = "$base"
+test -z "$(git status --porcelain)"
+for head in e08f5dd ead5543 f2307d5 85dc386 5952dec 1328981 0375da4 a9d8a4c 67a4c2f 50d5254 6257600 8d3b133 be1195a 9e1f4c9 a5da425; do
+  git diff --binary "$base...$head" | git apply --3way --index
+done
+test "$(git write-tree)" = 96e9ec6e053b075bf4ffe2ec491cc298f40caed1
+```
+
+Use Bash, Node, Python with `cryptography` and `jsonschema`, and no built CLI for this replay.
+Run the following commands from the repository root. Counts are test cases, not trial samples.
+
+| Command | MEASURED result |
+|---|---|
+| `bash scripts/sdk-interop.sh --portable` | Signed inventory (including required-mode rejection without a pin) and five archive tests passed. |
+| `python3 scripts/test_verify_all.py` and `python3 scripts/test_sdk_interop.py` | Five and six harness tests passed, respectively. |
+| `python3 scripts/test_manifest_bytes.py` | Both SDK serializers matched the empty and nested snapshots. |
+| `python3 scripts/test_mobile_archive_contract.py` | Both mobile adapters retained coverage and findings across all tested ZIP layouts. |
+| `python3 scripts/test_pack_update.py` | Only matching pack, inventory and signature combinations passed for each SDK. |
+| `python3 scripts/test_verifier_options.py` | Two argument-handling tests passed. |
+| `node integrations/javascript/signed-demo.mjs` | PASS → REJECT → PASS. |
+| `node --test integrations/javascript/{signed-demo,verify-manifest}.test.mjs` | 23 passed, 2 Rust comparisons skipped. |
+| `python3 -m unittest integrations/python-verifier/test_verify_manifest.py` | 18 passed, 2 Rust comparisons skipped. |
+| `python3 scripts/validate-schemas.py` | 191 checked, zero failures. |
+
+**NOT MEASURED on this combined tree:** Rust and JDK interoperability, macOS, real devices,
+production signing and update freshness. Do not treat skipped checks or a signature alone as approval.
+
+## Release review replay
+
+**MEASURED** on Linux, 2026-12-18. Base `1ebd7dbb0583eea64be5b7be4396712898830cc4`.
+Apply the following branch diffs in order to a disposable checkout of that base, not a release.
+Each CI link covers **only** the named PR. No PR was merged to produce this replay.
+
+| Review | Head | Hosted check |
+|---|---|---|
+| [Ledger checkpoint](https://github.com/dolev159/Nrea/pull/81) | `3fc783e4bcfc8cc4098a23d768b71b9a9b090f80` | [Python](https://github.com/dolev159/Nrea/actions/runs/50182679576/job/154759395699) |
+| [Publisher control](https://github.com/dolev159/Nrea/pull/82) | `21756cafd1c689ba416a6717a018a6ab3064c172` | [macOS smoke](https://github.com/dolev159/Nrea/actions/runs/50189391993/job/154782484285), not the proposed Intel job |
+| [Signed parser](https://github.com/dolev159/Nrea/pull/83) | `627ae6602806d479fd56442d4c6c342cbed8aa6f` | [Rust](https://github.com/dolev159/Nrea/actions/runs/50185773705/job/154770003924) |
+| [JAR read accounting](https://github.com/dolev159/Nrea/pull/84) | `7e6cef75c24623b41d2dd5b0be68a99c64faf2ea` | [Rust](https://github.com/dolev159/Nrea/actions/runs/50186584714/job/154772792933) |
+| [Platform headers](https://github.com/dolev159/Nrea/pull/85) | `316d8304f38cab12b5b55b07f5fdf10ccd4aba47` | [Python](https://github.com/dolev159/Nrea/actions/runs/50187999023/job/154777688389) |
+
+With those objects fetched, use `git diff "HEAD...$head" | git apply --3way --index` per row,
+keeping HEAD fixed at the base. Use an activated CPython 3.12 virtual environment with
+`jsonschema` and [pinned dependencies](scripts/signed-linux-requirements.txt). From the root:
+
+```sh
+python -m unittest discover -s scripts -p 'test_*release*.py'
+(cd scripts && python -m unittest test_signed_desktop test_install_signed test_native_checkout)
+python scripts/check-docs-links.py
+git apply --check docs/proposals/native-checkout.patch
+```
+
+The suites passed 69 and 59 tests respectively, with no skips. Links and proposal applicability
+passed. **MODELED:** desktop selection. **NOT MEASURED:** combined Rust checks (local toolchain
+unavailable), Intel Mac or Windows runtime, real publisher authentication or a live release. Rerun
+all gates on the owner's reviewed integration commit; do not sum CI runs as additional test cases.
 
 ## Native checkout controls
 

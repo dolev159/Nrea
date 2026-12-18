@@ -223,6 +223,12 @@ public final class NreaVerifierSelfTest {
         check(untrusted.notes.stream().anyMatch(n -> n.contains("no trusted")), "untrusted note");
         pass("valid signature without trusted key is cryptographically ok but untrusted");
 
+        NreaManifestVerifier.Result required = NreaManifestVerifier.verifyArtifact(fixtureDir, null, true);
+        check(!required.ok && Boolean.TRUE.equals(required.signatureOk), "valid but untrusted signature");
+        check(required.signatureTrusted == null, "missing trust pin");
+        check(hasIssue(required, "signature_untrusted", "nrea-manifest.sig.json"), "untrusted issue");
+        pass("mandatory signature requires a trusted publisher");
+
         // 3. Modified file.
         Path modDir = copyFixture("modified");
         Files.writeString(modDir.resolve("app.txt"), "tampered nrea\n", StandardCharsets.UTF_8);
@@ -401,7 +407,16 @@ public final class NreaVerifierSelfTest {
         NreaManifestVerifier.Result detached = NreaManifestVerifier.verifyArtifact(
                 detachedDir, extManifest, extSig, publicKeyHex, true);
         check(detached.ok && Boolean.TRUE.equals(detached.signatureTrusted), "detached override verifies");
-        pass("--manifest/--signature detached overrides work");
+        NreaManifestVerifier.Result embedded = NreaManifestVerifier.verifyArtifact(
+                detachedDir, extManifest, extSig, null, true);
+        check(!embedded.ok && Boolean.TRUE.equals(embedded.signatureOk), "detached signature without pin");
+        check(embedded.signatureTrusted == null && hasIssue(embedded, "signature_untrusted",
+                "nrea-manifest.sig.json"), "detached signature needs independent trust");
+        NreaManifestVerifier.Result stale = NreaManifestVerifier.verifyArtifact(
+                detachedDir, extManifest, extSig, otherPublicKeyHex, true);
+        check(!stale.ok && Boolean.FALSE.equals(stale.signatureTrusted), "detached signature with stale pin");
+        check(hasIssue(stale, "signature_invalid", "nrea-manifest.sig.json"), "detached key mismatch");
+        pass("--manifest/--signature detached overrides enforce publisher trust");
 
         // 13. CLI exit codes and JSON output.
         String javaBin = Paths.get(System.getProperty("java.home"), "bin", "java").toString();
@@ -411,6 +426,12 @@ public final class NreaVerifierSelfTest {
         check(cliOk.exitCode() == 0, "CLI valid exit 0, got " + cliOk.exitCode() + ": " + cliOk.stderr());
         check(cliOk.stdout().contains("\"ok\": true"), "CLI JSON ok true");
         check(cliOk.stdout().contains("\"signature_trusted\": true"), "CLI JSON trusted true");
+
+        RunResult cliUntrusted = runProcess(List.of(javaBin, "-cp", cp, "NreaManifestVerifier",
+                fixtureDir.toString(), "--require-signature", "--json"));
+        check(cliUntrusted.exitCode() == 1, "CLI untrusted exit 1");
+        check(cliUntrusted.stdout().contains("\"signature_untrusted\""), "CLI untrusted issue");
+        check(cliUntrusted.stdout().contains("--public-key"), "CLI public key hint");
 
         Path cliBadDir = copyFixture("cli-bad");
         Files.writeString(cliBadDir.resolve("app.txt"), "changed", StandardCharsets.UTF_8);

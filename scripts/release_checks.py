@@ -148,14 +148,22 @@ def verify_assets(directory, assets, pin):
         digest = assets[name].get('digest')
         if digest is not None and digest.lower() != 'sha256:' + hashes[name]:
             raise ValueError(f'API digest mismatch: {name}')
-    for name in BINARIES:
-        line = (directory / (name + '.sha256')).read_bytes()
-        match = re.fullmatch(rb'([a-fA-F0-9]{64})  ' + re.escape(name.encode()) + rb'(?:\r?\n)?', line)
-        if not match or match[1].decode().lower() != hashes[name]:
-            raise ValueError(f'invalid or mismatched checksum: {name}')
+    verify_sidecars(directory, hashes)
     if pin and pin.lower() != hashes[LINUX]:
         raise ValueError('trusted Linux SHA-256 pin mismatch')
     return hashes
+
+
+def verify_sidecars(directory, hashes):
+    for name in BINARIES:
+        sidecar = name + '.sha256'
+        with (directory / sidecar).open('rb') as stream:
+            line = stream.read(257)
+        if len(line) > 256 or hashlib.sha256(line).hexdigest() != hashes[sidecar]:
+            raise ValueError(f'oversized or changed checksum: {name}')
+        match = re.fullmatch(rb'([a-fA-F0-9]{64})  ' + re.escape(name.encode()) + rb'(?:\r?\n)?', line)
+        if not match or match[1].decode().lower() != hashes[name]:
+            raise ValueError(f'invalid or mismatched checksum: {name}')
 
 
 def display(assets, hashes):

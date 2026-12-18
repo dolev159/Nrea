@@ -328,6 +328,9 @@ fn protect_verify_roundtrip_original_unchanged_and_manifest_deterministic() {
     assert_eq!(v["files_modified"], 0);
     assert_eq!(v["files_unexpected"], 0);
     assert!(v["signature_present"].as_bool() == Some(false));
+    let summary = String::from_utf8_lossy(&out.stdout);
+    assert!(summary.contains("signature: none"));
+    assert!(summary.contains("integrity only"));
 }
 
 #[test]
@@ -510,6 +513,7 @@ fn signatures_and_trusted_keys() {
     let v = load_json(&vj);
     assert_eq!(v["signature_ok"], true);
     assert_eq!(v["signature_trusted"], true);
+    assert!(String::from_utf8_lossy(&out.stdout).contains("signature: valid, trusted"));
     // --require-signature without a trusted public key fails closed: the
     // embedded-key signature is integrity evidence, not publisher authenticity.
     let out = run(&[
@@ -529,6 +533,8 @@ fn signatures_and_trusted_keys() {
     assert_eq!(v["ok"], false);
     assert_eq!(v["signature_ok"], true);
     assert!(v["signature_trusted"].is_null());
+    let summary = String::from_utf8_lossy(&out.stdout);
+    assert!(summary.contains("signature: valid, publisher not trusted"));
     assert!(v["issues"].as_array().unwrap().iter().any(|i| {
         i["kind"] == "signature_untrusted" && i["detail"].as_str().unwrap().contains("embedded key")
     }));
@@ -543,6 +549,9 @@ fn signatures_and_trusted_keys() {
     let v = load_json(&vj);
     assert_eq!(v["ok"], true);
     assert!(v["signature_trusted"].is_null());
+    let summary = String::from_utf8_lossy(&out.stdout);
+    assert!(summary.contains("signature: valid, publisher not trusted"));
+    assert!(summary.contains("Pass --public-key"));
     // Wrong trusted key fails.
     let out = run(&[
         "verify",
@@ -555,6 +564,7 @@ fn signatures_and_trusted_keys() {
     assert_eq!(out.status.code(), Some(1));
     let v = load_json(&vj);
     assert_eq!(v["ok"], false);
+    assert!(String::from_utf8_lossy(&out.stdout).contains("signature: INVALID"));
     // Signature file tampering fails.
     let sig_path = out_dir.join("nrea-manifest.sig.json");
     let sig_original = fs::read(&sig_path).unwrap();
@@ -627,6 +637,9 @@ fn missing_manifest_is_reported() {
     assert_eq!(out.status.code(), Some(1));
     let v = load_json(&vj);
     assert_eq!(v["manifest_present"], false);
+    assert!(String::from_utf8_lossy(&out.stdout).contains("signature: not checked"));
+    let error = String::from_utf8_lossy(&out.stderr);
+    assert!(error.contains("staged output containing nrea-manifest.json"));
     assert_eq!(v["ok"], false);
 }
 

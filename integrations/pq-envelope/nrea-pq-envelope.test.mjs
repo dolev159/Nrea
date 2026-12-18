@@ -51,8 +51,13 @@ function writeKeyFiles(dir, pair) {
   return { pubPath, privPath };
 }
 
-function runCli(args) {
-  return spawnSync(process.execPath, [SCRIPT, ...args], {
+function runCli(args, mask) {
+  const command = [process.execPath, SCRIPT, ...args];
+  if (mask !== undefined && process.platform !== "win32") {
+    command.unshift("/bin/sh", "-c", 'umask "$1" || exit 1; shift; exec "$@"', "nrea-test", mask);
+  }
+  const [program, ...argv] = command;
+  return spawnSync(program, argv, {
     encoding: "utf8",
     windowsHide: true,
     timeout: 30000
@@ -303,10 +308,36 @@ test("keygen preflights both destinations and avoids partial pairs", (t) => {
   assert.equal(readFileSync(path.join(out, "nrea-pq-kem-private.json"), "utf8"), "existing-private-placeholder");
 });
 
+test("POSIX key and envelope modes respect permissive and restrictive masks", { skip: process.platform === "win32" }, (t) => {
+  const dir = makeTemp(t);
+  const input = path.join(dir, "fixture input.bin");
+  writeFileSync(input, "synthetic");
+  for (const [mask, publicMode] of [["000", 0o644], ["027", 0o640], ["077", 0o600]]) {
+    const keys = path.join(dir, `key set ${mask}`);
+    const pub = path.join(keys, "nrea-pq-kem-public.json");
+    const priv = path.join(keys, "nrea-pq-kem-private.json");
+    const sealed = path.join(dir, `${mask}.nreapq`);
+    const opened = path.join(dir, `${mask}.bin`);
+    for (const args of [
+      ["keygen", "--out-dir", keys],
+      ["seal", input, "--public-key", pub, "--out", sealed],
+      ["open", sealed, "--private-key", priv, "--out", opened]
+    ]) {
+      const result = runCli(args, mask);
+      assert.equal(result.status, 0, result.stderr);
+    }
+    assert.equal(statSync(pub).mode & 0o777, publicMode);
+    assert.equal(statSync(sealed).mode & 0o777, publicMode);
+    assert.equal(statSync(priv).mode & 0o777, 0o600);
+    assert.equal(statSync(opened).mode & 0o777, 0o600);
+    assert.equal(readFileSync(opened, "utf8"), "synthetic");
+  }
+});
+
 test("keygen creates private key with restrictive POSIX permissions and refuses symlink destinations", (t) => {
   const dir = makeTemp(t);
   const out = path.join(dir, "keys");
-  const run = runCli(["keygen", "--out-dir", out, "--json"]);
+  const run = runCli(["keygen", "--out-dir", out, "--json"], "022");
   assert.equal(run.status, 0, run.stderr);
   if (process.platform !== "win32") {
     const mode = statSync(path.join(out, "nrea-pq-kem-private.json")).mode & 0o777;
@@ -318,7 +349,7 @@ test("keygen creates private key with restrictive POSIX permissions and refuses 
   const envPath = path.join(dir, "out.nreapq");
   writeFileSync(inputPath, "synthetic");
   const pubPath = path.join(out, "nrea-pq-kem-public.json");
-  assert.equal(runCli(["seal", inputPath, "--public-key", pubPath, "--out", envPath]).status, 0);
+  assert.equal(runCli(["seal", inputPath, "--public-key", pubPath, "--out", envPath], "022").status, 0);
   if (process.platform !== "win32") {
     assert.equal(statSync(envPath).mode & 0o777, 0o644);
   }

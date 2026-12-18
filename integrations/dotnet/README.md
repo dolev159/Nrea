@@ -112,7 +112,8 @@ build time without shelling out to the `nrea` CLI. It uses only
   replaced by a link is reported missing). Link checks run before opening/reading
   (there is no OS-level no-follow open), so a concurrent path swap between check
   and open remains a TOCTOU limitation.
-- When `nrea-manifest.sig.json` is present: the envelope is parsed strictly
+- When `nrea-manifest.sig.json` is present: the development verifier requires the exact
+  `schema_version` string `"1.0"`, even in integrity-only mode. The envelope is parsed strictly
   (duplicate keys/malformed JSON rejected, unknown fields ignored) and its
   `manifest_sha256` must match the **canonical manifest bytes** — the same
   bytes `nrea verify` checks and signs: `serde_json::to_string_pretty` of the
@@ -147,6 +148,10 @@ signature verification.
   `nrea-manifest.json` file bytes; see above). If a trusted key is supplied
   without a callback, verification fails closed with a `signature_unverifiable`
   issue (`Ok = false`, `SignatureTrusted = false`).
+- **Development migration:** `requireSignature: true` requires `SignatureTrusted == true`.
+  An embedded-only valid signature reports `signature_untrusted`; no callback reports
+  `signature_unverifiable`. Neither case passes. Pin the publisher independently
+  and supply a verifier. For file integrity alone, omit the requirement and pin.
 - **No callback available?** Verify signatures with the `nrea` CLI
   (`nrea verify <dir> --public-key <pub.json> --require-signature`) or with the
   JavaScript verifier (`integrations/javascript/verify-manifest.mjs`), which
@@ -187,7 +192,7 @@ byte[] canonical = NreaVerifier.CanonicalManifestBytes(
 | `SignatureVerified` | `null` when not evaluated, otherwise callback result |
 | `SignatureTrusted` | `null` when no trusted key was supplied; `true` only when the signature was verified with the callback and the embedded key matches the trusted key; `false` on mismatch, invalid signature, or unavailable verification |
 | `FilesExpected`, `FilesVerified`, `FilesMissing`, `FilesModified`, `FilesUnexpected` | File counters |
-| `Issues` | List of `{ Kind, Path, Detail }` (`manifest_invalid`, `missing`, `modified`, `unexpected`, `signature_invalid`, `unsigned`, `signature_unverifiable`, `verification_incomplete`; capped at 10,000) |
+| `Issues` | List of `{ Kind, Path, Detail }` (`manifest_invalid`, `missing`, `modified`, `unexpected`, `signature_invalid`, `unsigned`, `signature_unverifiable`, `signature_untrusted`, `verification_incomplete`; capped at 10,000) |
 | `Notes` | Informational notes (for example, signature present but not verified, or an INCOMPLETE walk) |
 
 IO/usage errors (missing artifact directory, empty path, symlinked/reparse-point
@@ -226,14 +231,16 @@ skips if `target/release/nrea.exe` is not built):
 powershell -ExecutionPolicy Bypass -File integrations/dotnet/NreaVerifierDemo/test-demo.ps1
 ```
 
-It checks six cases: valid signed artifact passes (exit `0`), reformatted /
+The demo has no Ed25519 callback. It rejects `--require-signature` even for
+an intact or reformatted signed artifact. In integrity-only mode the smoke test
+checks that a valid signed artifact passes (exit `0`), reformatted /
 reordered manifest still passes over canonical bytes (exit `0`), tampered
 canonical manifest field fails (exit `1`), modified file fails (exit `1`),
 unexpected file fails (exit `1`), and a trusted public key without an Ed25519
 callback fails closed with `signature_unverifiable` (exit `1`).
 
 `NreaVerifierSelfTest/` is a separate console self-test that links
-`../NreaVerifier.cs` and runs 23 end-to-end checks against real `nrea keygen` /
+`../NreaVerifier.cs` and runs end-to-end checks against real `nrea keygen` /
 `nrea protect` output (including non-ASCII paths and UTF-8 byte sort order,
 canonical bytes matching written manifest bytes, reformatted manifests
 cross-checked with `nrea verify` (mismatched counts/totals rejected), canonical field tampering, wrong key, tampered
@@ -259,15 +266,17 @@ self-test.
 
 ### Optional MSBuild target for the app-side verifier
 
-The existing `NreaScan` / `NreaVerify` targets call the CLI. If you want a build
-gate that uses the app-side C# verifier instead, add a target in your own
-project (not required by this integration):
+For a publisher gate, run the CLI on an already signed publish directory.
+Set `NreaPublisherKey` to an independently provisioned public key file. The
+callback-free demo cannot provide this gate.
 
 ```xml
 <Target Name="NreaVerifyApp" AfterTargets="Publish">
-  <Exec Command="dotnet run --project &quot;$(MSBuildThisFileDirectory)integrations/dotnet/NreaVerifierDemo&quot; -c Release -- &quot;$(PublishDir).&quot; --require-signature"
+  <Error Condition="'$(NreaPublisherKey)' == ''" Text="Set NreaPublisherKey to a trusted public key file." />
+  <Exec Command="nrea verify &quot;$(PublishDir).&quot; --public-key &quot;$(NreaPublisherKey)&quot; --require-signature"
         IgnoreExitCode="false" />
 </Target>
 ```
 
-Adjust the project path and `IgnoreExitCode` to your needs.
+On Linux with the .NET 10 SDK, run `cargo test -p nrea-cli --test dotnet_verifier -- --nocapture`
+to build the self-test in temporary storage and replay it against Cargo's binary.

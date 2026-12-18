@@ -48,13 +48,32 @@ python scripts/release_ledger.py verify \
 - `verify` checks the full chain and signatures against either `--public-key` or a local
   `nrea-release-keyring-v1` `--keyring` (not both), then optionally proves the supplied metadata
   file (and revocation list digest) is recorded; `--require-latest` additionally requires that
-  matching entry to be the ledger head. The report includes the head `ledger_signer_key_id` and
+  matching entry to be the ledger head for **both** supplied files. The report includes the head `ledger_signer_key_id` and
   sorted `ledger_signer_key_ids` used across entries. `--json` emits
   `nrea-transparency-ledger-report-v1` or `{"valid": false, "error": ...}`. Incomplete option
   combinations fail closed: `--require-latest` without `--metadata`,
   `--revocations-public-key` without `--revocations`, both/neither trust anchors and previous
   trust options without an existing ledger are rejected.
 - Exit codes: `0` success, `1` any validation/signature/IO failure, `2` CLI usage.
+
+## Check an independently approved snapshot
+
+For an exact handoff, obtain the full `head_hash` from the approving operator over a trusted
+channel, separate from the transferred ledger. Use the complete lowercase digest, not the
+abbreviated append output. The verifier checks the chain and signatures as usual, then compares
+the head against the pin:
+
+```bash
+python scripts/release_ledger.py verify \
+  --ledger ./transparency.jsonl --public-key ./ledger-public.pem \
+  --expected-head "${APPROVED_HEAD:?}" --json
+```
+
+A valid earlier snapshot **and** an extended chain fail this exact comparison. Approve a new
+pin after reviewing an append. Never derive the expected value from the file being checked.
+Combine this option with `--metadata`, `--revocations` and `--require-latest` for a specific
+artifact pair. Membership is not publisher authentication: verify the metadata signature,
+asset bytes and revocation policy separately with [release metadata](release-metadata.md).
 
 ## Honest limits
 
@@ -74,7 +93,8 @@ not standalone revocation events.
 python scripts/test_release_ledger.py
 ```
 
-Seven tests cover append/verify chain and membership/latest checks, tampered revocation digests,
+Tests cover exact checkpoint matching, repeated metadata with different revocation lists,
+latest-mode prerequisites, append/verify chain and membership/latest checks, tampered revocation digests,
 append validation (missing `--create`, existing `--create`, clock rollback, wrong key, v2
 revocation key requirement), tampered fields/hash/signature/prev_hash/sequence, malformed
 JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting, symlink rejection,

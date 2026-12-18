@@ -16,7 +16,7 @@ signed today.
   a revocation list still blocks it. This supports local overlap/rotation of metadata signing
   keys; it is not a network key-distribution, active/retired validity-window or automatic
   rotation service.
-- **Optional gate in the signed offline installer only.** `scripts/install_signed.py --metadata <file>`
+- **Optional gate in the signed offline installer.** `scripts/install_signed.py --metadata <file>`
   verifies this metadata (with `--publisher-key` or `--metadata-keyring`, optional `--metadata-now`,
   `--revocation-list` plus `--revocation-public-key` for signed v2 lists, and optional
   `--metadata-floor`) before activation; tests cover valid/tampered/expired/wrong-tag metadata,
@@ -47,9 +47,14 @@ signed today.
   signed.
 - No network access and no execution of assets: `sign` hashes regular files, `verify` hashes
   regular files and checks signatures. Nothing is downloaded, run, installed or released.
-- The schema is validated by the tests when the optional `jsonschema` package is available.
-  `python scripts/validate-schemas.py` still passes, but that script does not auto-load this
-  new schema file; wiring it into that script is a separate change.
+- In a development checkout, `python scripts/validate-schemas.py` checks the schema itself.
+  To check a document, run `python scripts/validate-schemas.py "$WORK/release-metadata.json"`
+  with `jsonschema` installed. The recognized filenames are `release-metadata.json` and
+  `nrea-release-metadata.json`. Both use the bounded JSON reader, schema and structural
+  checks (including calendar dates, asset order and tag/version agreement). Missing or
+  invalid inputs with these names count as failures. A renamed file may not be selected:
+  check the `checked` count. This does **not** verify a signature, publisher, current
+  validity or asset contents. Use `release_metadata.py verify` for those checks.
 
 ## Format
 
@@ -158,6 +163,26 @@ python scripts/release_metadata.py sign \
 - `--issued-utc` defaults to the current UTC time; `--expires-utc` is optional.
 - Output JSON is written deterministically with sorted keys and sorted assets.
 
+### Sign both offline installer inputs (development)
+
+On an approved, immutable local release set, use `--bundle-dir` **instead of** `--out`.
+The asset directory must contain exactly the Linux, macOS and Windows binaries and their
+matching checksum files. The same digest inventory feeds both signing formats. Keep the
+key and the new or empty output directory outside the asset directory and repository.
+
+```bash
+python3 -I scripts/release_metadata.py sign --assets-dir "${APPROVED_DIR:?}" \
+  --tag "${APPROVED_TAG:?}" --key "${SIGNING_KEY_FILE:?}" --bundle-dir "${PAIR_DIR:?}"
+```
+
+Supply `release.sig` to `install_signed.py --signature` and `nrea-release-metadata.json`
+to `--metadata`, along with an independently trusted public PEM, release tag and minimum
+version. The detached statement covers the binaries; JSON additionally covers the exact
+sidecar bytes and validity window. Only use both outputs after success. Creation is exclusive
+with best-effort cleanup, not an atomic transaction across files. This command does not
+publish anything or change the release workflow. Test with
+`python scripts/test_release_metadata.py BundleSigningTests -v`.
+
 ### Verify metadata
 
 ```bash
@@ -174,6 +199,14 @@ python scripts/release_metadata.py verify \
   alternatively `--keyring <nrea-release-keyring-v1.json>` trusts any listed `key_id` (not both).
 - `--now` is optional (defaults to the current UTC clock) and is intended for deterministic
   tests; it must use the same strict UTC form.
+- `--max-validity-days 31` (example policy) requires a signed `expires_utc` and limits
+  **the entire interval from issuance to expiry**, not just the time remaining. Exactly
+  the requested number of UTC days is allowed; verification at expiry still fails.
+  Use a positive decimal integer without leading zeros (at most seven digits). On success
+  the JSON receipt includes `max_validity_days`. Policy failure leaves the floor untouched.
+  This applies only to the offline `verify` command and its release metadata, not to
+  revocation lists or installers. Without the option, expiry remains optional. The cap
+  does not replace a trusted clock, a minimum tag or rollback protection.
 - `--min-tag` is optional. When supplied it must be a canonical stable tag and the metadata
   tag must be greater than or equal to it (numeric `(major, minor, patch)` comparison).
 - `--json` prints a JSON report (`valid`, `schema`, `repo`, `tag`, `version`, `key_id`,
@@ -184,10 +217,19 @@ python scripts/release_metadata.py verify \
 
 ### Signed revocation list (v2)
 
+Use a separate test authority in a fresh scratch directory. Never replace a real policy
+with this empty example. In the development CLI, `--revocation-public-key` requires
+`--revocation-list`, and `--update-floor` requires `--floor-file`. An incomplete policy
+returns an error before writing the floor. The JSON fields `revocation_checked`,
+`revocation_signed` and `checked_utc` describe the same verification, without reopening
+the policy file to produce the report.
+
 ```bash
+python scripts/release_metadata.py keygen --out-dir "$WORK/revocation-key"
+printf '%s\n' '{"schema":"nrea-revocation-list-v1","revoked_tags":[]}' > "$WORK/revocations-v1.json"
 python scripts/release_metadata.py sign-revocations \
   --revocations "$WORK/revocations-v1.json" \
-  --key "$WORK/test-key/private.pem" \
+  --key "$WORK/revocation-key/private.pem" \
   --issued-utc 2026-12-01T00:00:00Z \
   --expires-utc 2027-01-01T00:00:00Z \
   --out "$WORK/revocations-v2.json"
@@ -228,6 +270,18 @@ floor first and writes the new floor atomically (regular file, no symlink/repars
 caller must protect the floor file and clock; this is a local rollback/freeze control, not an
 independent trusted timestamp or append-only transparency ledger.
 
+### Recovering an interrupted installer floor update
+
+The development signed installer writes its accepted-version record and activates the
+binary **before** updating the separate `--metadata-floor` file. These writes are not
+one transaction. If the installer reports activation followed by a freshness floor
+error, it exits unsuccessfully but the new binary is already in place. Do not run it.
+Check the protected floor location and its permissions. Do not delete or lower either
+record. Retry the same release with all original checks and a current trusted revocation
+policy. If the release is now revoked or the floor has advanced past it, stop and obtain
+a valid update. A local backup restore does not lower the accepted version or metadata
+floor and is not a fresh publisher verification.
+
 ## Fail-closed checks
 
 `verify` rejects (exit 1) on:
@@ -259,7 +313,7 @@ This is an offline metadata primitive, not a complete release-security system:
 - **Owner-key-gated workflow only; default installers do not consume it.** The release workflow
   has an optional owner-key-gated signing step, but no owner key/secrets exist and no published
   release is signed with it yet. `verify-release.sh` and `verify-release.ps1` optionally consume signed metadata/revocation/floor/keyring
-  files when explicitly passed; default installers still do not consume metadata. No transparency log, append-only ledger or external timestamping is included.
+  files when explicitly passed; default installers still do not consume metadata. No public transparency log or external timestamping is included.
 - **Local ledger only, no public transparency log.** `scripts/release_ledger.py` provides a local signed append-only hash-chained ledger for metadata/revocation digests (see `docs/release-ledger.md`); there is no gossip, witness cosigning, public append-only service or inclusion proof.
 - **Local revocation and local metadata keyring only, no key rotation service.** Signed `nrea-revocation-list-v2` and unsigned
   v1 lists are caller-supplied local files; there is no network revocation service, transparency

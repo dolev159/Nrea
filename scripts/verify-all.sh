@@ -3,8 +3,8 @@
 #
 # Equivalent core steps to scripts/verify-all.ps1: Rust fmt/clippy/tests/release
 # build, secret scan, schema validation, docs link check, Python tests, Node
-# adapter/fixture tests, and opt-in end-to-end suites. Missing tools are skipped with a clear SKIP note
-# (run scripts/verify-all.ps1 on Windows for the primary harness). Any executed
+# adapter/fixture tests, and opt-in end-to-end suites. Cargo and Python are required.
+# Node is optional; --run-e2e requires pwsh. Any executed
 # step that fails makes the script exit 1; all steps run and a summary is printed.
 #
 # Usage (from the repository root):
@@ -148,15 +148,15 @@ if command -v pwsh >/dev/null 2>&1; then HAVE_PWSH=1; fi
 # 1-4) Rust quality gates and release build
 # ------------------------------------------------------------------
 echo
-echo "=== Core quality gates (mandatory when tools are present) ==="
+echo "=== Core quality gates (mandatory) ==="
 if [ "$HAVE_CARGO" -ne 1 ]; then
-  record_skip "cargo fmt --all -- --check" "cargo not found on PATH"
-  record_skip "cargo clippy --workspace --all-targets -- -D warnings" "cargo not found on PATH"
-  record_skip "cargo test --workspace" "cargo not found on PATH"
+  record_fail "cargo fmt --all -- --check" "cargo not found on PATH"
+  record_fail "cargo clippy --workspace --all-targets -- -D warnings" "cargo not found on PATH"
+  record_fail "cargo test --workspace" "cargo not found on PATH"
   if [ "$SKIP_BUILD" -eq 1 ]; then
     record_skip "cargo build --release -p nrea-cli" "skipped by --skip-build"
   else
-    record_skip "cargo build --release -p nrea-cli" "cargo not found on PATH"
+    record_fail "cargo build --release -p nrea-cli" "cargo not found on PATH"
   fi
 else
   run_step "cargo fmt --all -- --check" cargo fmt --all -- --check
@@ -173,11 +173,11 @@ fi
 # 5-6) Secret scan and schema validation
 # ------------------------------------------------------------------
 echo
-echo "=== Repository hygiene, schema validation and docs links (mandatory when python is present) ==="
+echo "=== Repository hygiene, schema validation and docs links (mandatory) ==="
 if [ -z "$PYTHON_CMD" ]; then
-  record_skip "secret scan (tools/secret_scan.py --all)" "python not found on PATH"
-  record_skip "schema validation (scripts/validate-schemas.py)" "python not found on PATH"
-  record_skip "docs link check (scripts/check-docs-links.py)" "python not found on PATH"
+  record_fail "secret scan (tools/secret_scan.py --all)" "python not found on PATH"
+  record_fail "schema validation (scripts/validate-schemas.py)" "python not found on PATH"
+  record_fail "docs link check (scripts/check-docs-links.py)" "python not found on PATH"
 else
   if [ -f tools/secret_scan.py ]; then
     run_step "secret scan (tools/secret_scan.py --all)" "$PYTHON_CMD" tools/secret_scan.py --all
@@ -213,21 +213,29 @@ run_python_file() {
     return
   fi
   if [ -z "$PYTHON_CMD" ]; then
-    record_skip "$name" "python not found on PATH"
+    if [ "$optional" = "1" ]; then
+      record_skip "$name" "python not found on PATH"
+    else
+      record_fail "$name" "python not found on PATH"
+    fi
     return
   fi
   run_step "$name" "$PYTHON_CMD" "$script" "$@"
 }
 
 run_python_file "python test: integrations/electron/test_verify_asar.py" "integrations/electron/test_verify_asar.py" 0
+run_python_file "Bash verifier prerequisites" "scripts/test_verify_all.py" 0
 run_python_file "release verifier: offline Bash checks" "scripts/test_verify_release.py" 0
 run_python_file "python test: scripts/test_run_ai_benchmark.py" "scripts/test_run_ai_benchmark.py" 0
 run_python_file "python test: scripts/test_summarize_ai_runs.py" "scripts/test_summarize_ai_runs.py" 1
 run_python_file "python test: scripts/test_offline_eval.py" "scripts/test_offline_eval.py" 1
 run_python_file "python test: scripts/test_detection_metrics.py" "scripts/test_detection_metrics.py" 1
-run_python_file "python test: scripts/test_release_metadata.py" "scripts/test_release_metadata.py" 1
-run_python_file "python test: scripts/test_signed_desktop.py" "scripts/test_signed_desktop.py" 1
-run_python_file "python test: scripts/test_install_signed.py" "scripts/test_install_signed.py" 1
+run_python_file "python test: scripts/test_release_metadata.py" "scripts/test_release_metadata.py" 0
+run_python_file "python test: scripts/test_release_ledger.py" "scripts/test_release_ledger.py" 0
+run_python_file "python test: scripts/test_release_workflow.py" "scripts/test_release_workflow.py" 0
+run_python_file "python test: scripts/test_native_checkout.py" "scripts/test_native_checkout.py" 0
+run_python_file "python test: scripts/test_signed_desktop.py" "scripts/test_signed_desktop.py" 0
+run_python_file "python test: scripts/test_install_signed.py" "scripts/test_install_signed.py" 0
 run_python_file "README evidence card check" "scripts/render-readme-card.py" 1 --check
 run_python_file "python test: integrations/react-native/test_check_hermes.py" "integrations/react-native/test_check_hermes.py" 0
 run_python_file "python test: scripts/test_check_docs_links.py" "scripts/test_check_docs_links.py" 1
@@ -332,14 +340,12 @@ echo "=== End-to-end suites (optional, opt-in) ==="
 E2E_SCRIPTS="scripts/electron-e2e.ps1 scripts/unreal-e2e.ps1 scripts/android-e2e.ps1 scripts/python-e2e.ps1 scripts/godot-e2e.ps1 scripts/server-isolation-e2e.ps1 scripts/ios-e2e.ps1 scripts/web-e2e.ps1 scripts/architecture-e2e.ps1 scripts/native-audit-e2e.ps1 scripts/macho-audit-e2e.ps1 scripts/native-exports-e2e.ps1 scripts/unity-assetbundle-e2e.ps1 scripts/unity-il2cpp-audit-e2e.ps1 scripts/tauri-e2e.ps1 scripts/verifier-sdk-tests.ps1"
 if [ "$RUN_E2E" -ne 1 ]; then
   record_skip "e2e suites" "not run by default; pass --run-e2e to run sequentially: $E2E_SCRIPTS"
+elif [ "$HAVE_PWSH" -ne 1 ]; then
+  record_fail "e2e suites" "pwsh not found on PATH (required by --run-e2e)"
 else
   for rel in $E2E_SCRIPTS; do
     if [ ! -f "$rel" ]; then
       record_skip "e2e: $rel" "script not present (optional)"
-      continue
-    fi
-    if [ "$HAVE_PWSH" -ne 1 ]; then
-      record_skip "e2e: $rel" "pwsh not found on PATH (e2e scripts are PowerShell; use scripts/verify-all.ps1 on Windows)"
       continue
     fi
     run_step "e2e: $rel" pwsh -NoProfile -File "$rel"

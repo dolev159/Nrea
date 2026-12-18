@@ -1,8 +1,8 @@
 --- a/.github/workflows/ci.yml
 +++ b/.github/workflows/ci.yml
 @@ -108,3 +108,40 @@
-           python scripts/test_install_signed.py
-           python scripts/test_signed_desktop.py
+           python scripts/test_release_workflow.py
+           python scripts/test_release_ledger.py
            python scripts/test_verify_release.py
 +          python scripts/test_native_checkout.py
 +  native-checkout:

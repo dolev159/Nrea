@@ -1,9 +1,11 @@
 """Offline first-party installation controls; keys are ephemeral and only public data is written."""
 import contextlib
 import io
+import json
 import os
 from pathlib import Path
 import platform
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -15,6 +17,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 import install_signed as installer
 import release_checks as release
+import release_metadata
 
 
 HEADER = b'\x7fELF\x02\x01\x01' + bytes(9) + b'\x03\0\x3e\0' + bytes(44)
@@ -49,6 +52,68 @@ class SignedFixture(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             installer.install(self.assets, self.output, tag, minimum, self.public, self.signature, **kwargs)
 
+    def check_floor_recovery(self):
+        issued = '2026-12-01T00:00:00Z'
+        now = '2026-12-15T00:00:00Z'
+        floor = self.root / 'accepted metadata.json'
+        document = self.root / 'metadata.json'
+        authority = Ed25519PrivateKey.generate()
+        public = self.root / 'policy authority.pem'
+        public.write_bytes(authority.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+        revocations = self.root / 'signed revocations.json'
+        policy = dict(metadata=document, metadata_now=now, metadata_floor=floor,
+                      revocation_list=revocations, revocation_public_key=public)
+
+        def prepare(tag, timestamp):
+            self.sign(tag)
+            data = release_metadata.build_metadata(release_metadata.scan_assets(self.assets), tag,
+                                                   self.key, timestamp, None)
+            document.write_bytes(release_metadata.serialize_metadata(data))
+            return data
+
+        def publish_policy(tags):
+            signed = release_metadata.build_signed_revocation_list([], tags, authority, issued)
+            revocations.write_text(json.dumps(signed), encoding='utf-8')
+
+        publish_policy([])
+        original = prepare('v0.9.0', issued)
+        release_metadata.record_metadata_floor(floor, original)
+        self.install(**policy)
+        first = self.binary.read_bytes()
+        initial_floor = floor.read_bytes()
+        self.source.write_bytes(first + b' update')
+        upgrade = prepare('v0.10.0', '2026-12-10T00:00:00Z')
+        replace = os.replace
+
+        def interrupt(source, destination):
+            if destination == floor:
+                raise OSError('simulated floor write failure')
+            replace(source, destination)
+
+        with mock.patch.object(os, 'replace', interrupt):
+            with self.assertRaisesRegex(installer.MetadataFloorUpdateError, 'activated.*freshness floor'):
+                self.install(upgrade['tag'], **policy)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        self.assertEqual(installer.load_state(self.output)[0], upgrade['tag'])
+        self.assertEqual(floor.read_bytes(), initial_floor)
+        self.assertFalse(list(self.root.glob('.accepted metadata.json.tmp-*')))
+        accepted = {path.name: path.read_bytes() for path in self.output.iterdir()}
+        publish_policy([upgrade['tag']])
+        with self.assertRaisesRegex(ValueError, 'release tag is revoked'):
+            self.install(upgrade['tag'], **policy)
+        self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, accepted)
+        self.assertEqual(floor.read_bytes(), initial_floor)
+        publish_policy([])
+        self.install(upgrade['tag'], **policy)
+        advanced = floor.read_bytes()
+        self.assertEqual(json.loads(advanced)['tag'], upgrade['tag'])
+        self.assertEqual(json.loads(advanced)['issued_utc'], upgrade['issued_utc'])
+        self.assertEqual(self.backup.read_bytes(), accepted[self.backup.name])
+        self.assertEqual(installer.rollback(self.output), original['tag'])
+        self.assertEqual(self.binary.read_bytes(), first)
+        self.assertEqual(self.record.read_bytes(), accepted[self.record.name])
+        self.assertEqual(floor.read_bytes(), advanced)
+
 
 @unittest.skipUnless((platform.system(), platform.machine()) == ('Linux', 'x86_64'), 'Linux x86-64 only')
 class SignedInstall(SignedFixture):
@@ -63,6 +128,21 @@ class SignedInstall(SignedFixture):
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
         self.assertEqual(self.binary.stat().st_mode & 0o777, 0o700)
         self.assertEqual(set(self.output.iterdir()), {self.record, self.binary})
+
+    def test_cli_requires_metadata_for_policy_options(self):
+        for option, value in [('--metadata-now', '2020-01-01T00:00:00Z'),
+                              ('--metadata-floor', str(self.root / 'floor.json')),
+                              ('--revocation-public-key', str(self.public)),
+                              ('--revocation-list', str(self.root / 'local policy.json'))]:
+            with self.subTest(option=option):
+                result = subprocess.run([
+                    sys.executable, '-I', installer.__file__, self.assets, '--install-dir', self.output,
+                    '--version', 'v0.9.0', '--minimum-tag', 'v0.9.0', '--publisher-key', self.public,
+                    '--signature', self.signature, option, value,
+                ], cwd=self.root, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(b'require release metadata', result.stderr)
+                self.assertEqual(list(self.output.iterdir()), [])
 
     def test_even_signed_assets_must_match_the_linux_header(self):
         for bad in [b'short', bytes(64), HEADER[:18] + b'\xb7\0' + HEADER[20:],
@@ -147,6 +227,29 @@ class SignedInstall(SignedFixture):
         with self.assertRaises(BlockingIOError):
             self.install()
         self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_cli_distinguishes_post_activation_failure(self):
+        metadata = self.root / 'metadata.json'
+        floor = self.root / 'floor.json'
+        document = release_metadata.build_metadata(release_metadata.scan_assets(self.assets), 'v0.9.0',
+                                                   self.key, '2026-12-01T00:00:00Z', None)
+        metadata.write_bytes(release_metadata.serialize_metadata(document))
+        release_metadata.record_metadata_floor(floor, document)
+        args = [installer.__file__, self.assets, '--install-dir', self.output, '--version', 'v0.9.0',
+                '--minimum-tag', 'v0.9.0', '--publisher-key', self.public, '--signature', self.signature,
+                '--metadata', metadata, '--metadata-floor', floor, '--metadata-now', '2026-12-15T00:00:00Z']
+        output = io.StringIO()
+        with mock.patch.object(sys, 'argv', list(map(str, args))), mock.patch.object(sys, 'path', sys.path.copy()):
+            with mock.patch.object(release_metadata, 'record_metadata_floor', side_effect=ValueError('floor changed')):
+                with contextlib.redirect_stdout(output), self.assertRaises(SystemExit) as exit_info:
+                    runpy.run_path(installer.__file__, run_name='__main__')
+        self.assertTrue(str(exit_info.exception.code).startswith('NREA v0.9.0 activated but'))
+        self.assertIn('Do not run the binary', str(exit_info.exception.code))
+        self.assertNotIn('Installed NREA', output.getvalue())
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
+    def test_interrupted_metadata_floor_update_and_retry(self):
+        self.check_floor_recovery()
 
     def test_interrupted_activation_cannot_lower_floor(self):
         self.install()

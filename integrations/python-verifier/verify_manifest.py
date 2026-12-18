@@ -55,9 +55,12 @@ Options:
   --signature <path>         Detached signature envelope (default: <artifact-dir>/nrea-manifest.sig.json)
   --public-key <spec>        Trusted Ed25519 public key: 64-char hex or path to hex/JSON key file
   --public-key-hex <hex>     Trusted Ed25519 public key as 64-char hex
-  --require-signature        Fail when the signature envelope is missing
+  --require-signature        Require a valid signature and trusted public key
   --json                     Print the verification report as JSON
   -h, --help                 Show this help
+
+For publisher verification, use --require-signature with an independently
+trusted --public-key. Prefix paths starting with a dash with ./ (e.g. ./-key.json).
 
 Exit codes: 0 ok, 1 verification failed, 2 usage or IO error.
 """
@@ -511,6 +514,9 @@ def _verify_signature(
     if not isinstance(env.get("schema_version"), str):
         fail("signature envelope has no schema_version")
         return
+    if env["schema_version"] != "1.0":
+        fail("unsupported signature schema_version")
+        return
     if env.get("algorithm") != "ed25519":
         fail("unsupported signature algorithm")
         return
@@ -559,6 +565,11 @@ def _verify_signature(
     result["signature_ok"] = True
     if trusted_hex is not None:
         result["signature_trusted"] = True
+    elif trusted_key_error is None and require_signature:
+        _add_issue(
+            issues, "signature_untrusted", SIGNATURE_FILE,
+            "Signature is valid only against the embedded key. Pass --public-key to establish trust.",
+        )
     elif trusted_key_error is None:
         result["signature_trusted"] = None
         notes.append(
@@ -701,7 +712,7 @@ def verify_artifact(
     sig_failure = (
         result["signature_ok"] is False
         or result["signature_trusted"] is False
-        or (require_signature and not result["signature_present"])
+        or (require_signature and result["signature_trusted"] is not True)
         or trusted_key_error is not None
     )
     result["ok"] = bool(
@@ -743,10 +754,10 @@ def main(argv: list[str]) -> int:
             if arg in ("-h", "--help"):
                 help_requested = True
             elif arg in ("--manifest", "--signature", "--public-key", "--public-key-hex"):
-                if i + 1 >= len(argv):
+                value = argv[i + 1] if i + 1 < len(argv) else ""
+                if not value.strip() or value.startswith("-"):
                     raise ValueError(f"missing value for {arg}")
                 i += 1
-                value = argv[i]
                 if arg == "--manifest":
                     manifest_override = value
                 elif arg == "--signature":

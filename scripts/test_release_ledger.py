@@ -92,7 +92,7 @@ class ReleaseLedgerTests(unittest.TestCase):
         return result
 
     def verify(self, *, ledger_path=None, public_key=None, metadata=None, revocations=None,
-               latest=False, json_out=False, expected=0):
+               latest=False, json_out=False, expected=0, expected_head=None):
         args = ['verify', '--ledger', ledger_path or self.ledger_path,
                 '--public-key', public_key or self.public_path]
         if metadata is not None:
@@ -101,6 +101,8 @@ class ReleaseLedgerTests(unittest.TestCase):
             args += ['--revocations', revocations]
         if latest:
             args.append('--require-latest')
+        if expected_head is not None:
+            args.extend(['--expected-head', expected_head])
         if json_out:
             args.append('--json')
         result = run_cli(*args)
@@ -136,6 +138,48 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.revocations_path.write_text('{}', encoding='utf-8')
         result = self.verify(metadata=self.metadata_path, revocations=self.revocations_path, expected=1)
         self.assertIn('revocation list is not recorded', result.stdout + result.stderr)
+
+    def test_exact_checkpoint_distinguishes_signed_snapshots(self):
+        self.append(create=True)
+        first = json.loads(self.verify(json_out=True).stdout)['head_hash']
+        saved = self.root / 'saved.jsonl'
+        saved.write_bytes(self.ledger_path.read_bytes())
+        self.append(recorded=LATER)
+        second = json.loads(self.verify(json_out=True).stdout)['head_hash']
+        self.assertNotEqual(first, second)
+        self.verify(ledger_path=saved, expected_head=first)
+        self.verify(expected_head=second, metadata=self.metadata_path, latest=True)
+        for path, pin in [(saved, second), (self.ledger_path, first)]:
+            with self.subTest(snapshot=path.name):
+                result = self.verify(ledger_path=path, expected_head=pin, json_out=True, expected=1)
+                self.assertEqual(json.loads(result.stdout), {
+                    'valid': False, 'error': 'ledger head does not match the trusted checkpoint'})
+                self.assertEqual(result.stderr, '')
+        _, _, wrong_public, _ = key_files(self.root / 'wrong')
+        self.verify(public_key=wrong_public, expected_head=second, expected=1)
+
+    def test_checkpoint_and_latest_prerequisites(self):
+        self.append(create=True)
+        for pin in ('', 'a' * 63, 'A' * 64, 'g' * 64, 'a' * 64 + '\n'):
+            with self.subTest(pin=pin):
+                with self.assertRaisesRegex(ValueError, '--expected-head'):
+                    ledger.verify_ledger_file(self.ledger_path, self.public_path, expected_head=pin)
+        result = self.verify(latest=True, json_out=True, expected=1)
+        self.assertEqual(json.loads(result.stdout)['error'], '--require-latest requires --metadata')
+
+    def test_latest_requires_metadata_and_revocations_together(self):
+        self.append(create=True, revocations=self.revocations_path)
+        next_list = self.root / 'next.json'
+        changed = rm.build_signed_revocation_list([], ['v1.1.0'], self.private, LATER, EXPIRES)
+        next_list.write_text(json.dumps(changed), encoding='utf-8')
+        self.append(recorded=LATER, revocations=next_list)
+        self.verify(metadata=self.metadata_path, revocations=self.revocations_path)
+        self.verify(metadata=self.metadata_path, revocations=next_list, latest=True)
+        result = self.verify(metadata=self.metadata_path, revocations=self.revocations_path,
+                             latest=True, expected=1)
+        self.assertIn('revocation list is not recorded', result.stderr)
+        self.append(recorded=LATER)
+        self.verify(metadata=self.metadata_path, revocations=next_list, latest=True, expected=1)
 
     def test_append_validation_errors(self):
         result = self.append(expected=1)
@@ -247,6 +291,7 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertEqual(report['entries'], 1)
         self.assertEqual(report['ledger_signer_key_id'], self.key_id)
         self.assertEqual(report['ledger_signer_key_ids'], [self.key_id])
+        previous_head = report['head_hash']
 
         # A new signer key cannot append until previous chain trust is supplied.
         result = run_cli('append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
@@ -269,6 +314,13 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertEqual(report['ledger_signer_key_ids'], sorted([self.key_id, new_key_id]))
         self.assertIs(report['metadata_recorded'], True)
         self.assertIs(report['latest_match'], True)
+
+        for checkpoint, expected in [(previous_head, 1), (report['head_hash'], 0)]:
+            pinned = run_cli('verify', '--ledger', self.ledger_path, '--keyring', both_ring,
+                             '--metadata', self.metadata_path, '--require-latest', '--json',
+                             '--expected-head', checkpoint)
+            self.assertEqual(pinned.returncode, expected, pinned.stdout + pinned.stderr)
+            self.assertIs(json.loads(pinned.stdout)['valid'], expected == 0)
 
         for name, ring in [('old-only', old_ring),
                            ('new-only', self.write_keyring([new_key], 'new-keyring.json'))]:

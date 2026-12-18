@@ -58,6 +58,11 @@ Find accidentally exposed code and sensitive artifacts. Prepare cleaner releases
 
 ## Quick start
 
+**Try signed verification without building the CLI.** From a development checkout with Node 24+, run
+`node integrations/javascript/signed-demo.mjs`. The demo signs a temporary inventory, changes a file,
+then restores it. Expect **PASS → REJECT → PASS**. The signature stays trusted throughout because the
+manifest never changes. [How the demo works](integrations/javascript/README.md#offline-signed-demo).
+
 **Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.9.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
 
 Or build from source with stable Rust and Cargo:
@@ -115,6 +120,8 @@ powershell -ExecutionPolicy Bypass -File scripts/demo.ps1
 
 Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Contributors can run the mandatory gates with `powershell -ExecutionPolicy Bypass -File scripts/verify-all.ps1` (or `bash scripts/verify-all.sh`). See [testing and reproduction](#testing-and-reproduction) and [docs/testing.md](docs/testing.md).
 
+**Check signed inventories without compiling Rust:** from a development checkout with Node and Python `cryptography`, run `bash scripts/sdk-interop.sh --portable`. This checks the Node and Python verifiers against first-party fixtures, not the Rust CLI or a production release. See [SDK prerequisites](docs/testing.md#portable-sdk-checks).
+
 ## Pipeline
 
 ```text
@@ -151,7 +158,14 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
-**Verify downloads before execution:** `bash scripts/verify-release.sh --version latest --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. With an independently provisioned key, signature and minimum version, verify the complete binary set before smoke tests. This opt-in check does not mean published releases are signed.
+**Verify downloads before execution:** `bash scripts/verify-release.sh --version latest --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
+
+Development checkout: [release preparation](docs/release-workflow-signing.md#cross-platform-packaging-replay-development-checkout) checks each copied Linux, Windows and macOS header against its destination name. Matching checksums alone cannot detect swapped platform labels. This does not authenticate a publisher.
+
+**Development checkout:** `python scripts/release_metadata.py verify --max-validity-days DAYS`
+can require an expiry and cap the signed lifetime of [offline release metadata](docs/release-metadata.md#verify-metadata).
+This is an optional verifier policy, not a default installer check.
+
 
 ## Latest verified evidence
 
@@ -335,6 +349,10 @@ Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/
 
 ## Security boundaries and non-goals
 
+**Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages.
+
+**Development checkout:** The [local release ledger](docs/release-ledger.md#check-an-independently-approved-snapshot) accepts `verify --expected-head` for an independently approved snapshot. This checks a local handoff, not public transparency or publisher identity.
+
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
 - No malware concealment, antivirus/EDR evasion, or defense against security products.
@@ -349,7 +367,16 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 ## Testing and reproduction
 
+**Development · Linux SDK replay:** `cargo test -p nrea-cli --test sdk_rust_replay -- --nocapture` runs the [Node and Python verifiers](docs/sdk-verifiers.md) against Cargo's own CLI, without a separate release build. Install Node and Python with `cryptography` first. Missing prerequisites are reported as unmeasured locally and fail the Linux GitHub Actions gate. A skipped SDK suite is not a successful replay.
+
+**Development checkout:** On Linux x86-64 with Bash and an activated Python 3.12 virtual environment containing `cryptography` and `jsonschema`, run `python scripts/offline_release_evidence.py > release.json`. The [runner](scripts/offline_release_evidence.py) sends diagnostics to stderr and returns nonzero for empty, skipped or failing suites. Desktop fixtures are modeled, not native installation evidence.
+
+Development checkout: the [native installation smoke test](docs/proposals/native-checkout.md#publisher-control-before-execution) checks rejection of a different publisher before executing a signed test build. Intel macOS requires `--require-publisher` for this control; checksum-only results do not count.
+
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
+
+Development checkout: `python scripts/validate-schemas.py nrea-release-metadata.json`
+checks [release metadata structure](docs/release-metadata.md#status-and-scope), not publisher trust.
 
 ```powershell
 # Windows PowerShell (primary)
@@ -366,6 +393,9 @@ bash scripts/verify-all.sh --run-e2e
 ```
 
 `-RunE2E` / `--run-e2e` is intentionally opt-in: e2e scripts rewrite evidence under `benchmarks/raw/` and `benchmarks/results/`, may rebuild fixtures, and the Electron e2e script may run `npm ci` under `tools/electron-asar/`. Review `git status` and commit regenerated evidence only when intended.
+
+Development checkout: [match native test receipts to signed release binaries](docs/native-receipts.md)
+without executing the artifacts. The receipts themselves still require independent review.
 
 **Reproduce specific evidence:**
 

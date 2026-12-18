@@ -174,9 +174,11 @@ def verify_ledger_bytes(raw, keys, *, max_entries=MAX_ENTRIES):
 
 
 def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, metadata=None,
-                       revocations=None, require_latest=False):
+                       revocations=None, require_latest=False, expected_head=None):
     if require_latest and metadata is None:
         raise ValueError('--require-latest requires --metadata')
+    if expected_head is not None and (not isinstance(expected_head, str) or not rm.SHA256_RE.fullmatch(expected_head)):
+        raise ValueError('--expected-head must be a lowercase SHA-256 digest')
     keys = load_trusted_keys(public_key_path, keyring_path)
     ledger_path = Path(ledger_path)
     rm.regular_file_info(ledger_path, 'ledger file')
@@ -185,6 +187,8 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
     if len(raw) > MAX_LEDGER:
         raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
     entries, head_hash = verify_ledger_bytes(raw, keys)
+    if expected_head is not None and head_hash != expected_head:
+        raise ValueError('ledger head does not match the trusted checkpoint')
     report = {
         'valid': True,
         'schema': 'nrea-transparency-ledger-report-v1',
@@ -214,6 +218,7 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
         if require_latest:
             if matches[-1] is not entries[-1]:
                 raise ValueError('metadata artifact is not the latest ledger entry')
+            matches = [entries[-1]]
             report['latest_match'] = True
         if revocations is not None:
             revocations_path = Path(revocations)
@@ -357,7 +362,8 @@ def build_parser():
     verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
     verify.add_argument('--metadata', type=Path)
     verify.add_argument('--revocations', type=Path)
-    verify.add_argument('--require-latest', action='store_true')
+    verify.add_argument('--require-latest', action='store_true', help='require all supplied artifacts at the head')
+    verify.add_argument('--expected-head', help='require an exact, independently trusted head hash')
     verify.add_argument('--json', action='store_true')
     return parser
 
@@ -381,6 +387,7 @@ def main(argv=None):
             report = verify_ledger_file(
                 args.ledger, args.public_key, keyring_path=args.keyring, metadata=args.metadata,
                 revocations=args.revocations, require_latest=args.require_latest,
+                expected_head=args.expected_head,
             )
             if args.json:
                 print(json.dumps(report, sort_keys=True))

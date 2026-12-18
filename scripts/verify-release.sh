@@ -39,11 +39,11 @@ Usage: verify-release.sh [options]
   --keep-downloads    Keep the work directory after verification
   --skip-smoke        Verify downloads without executing the Linux binary
   --linux-sha256 HEX  Also require a trusted Linux digest for an explicit tag
-  --publisher-key PEM Trusted Ed25519 public key (requires both options below)
+  --publisher-key PEM Trusted Ed25519 key for --signature or --metadata; requires --minimum-tag
   --signature FILE    Detached release signature; verify before smoke
   --minimum-tag TAG   Trusted inclusive stable version floor, e.g. v0.9.0
   --metadata FILE     Verify offline nrea-release-metadata-v1 JSON against downloaded assets
-  --metadata-public-key PEM  Trusted Ed25519 public key for --metadata (requires --metadata)
+  --metadata-public-key PEM  Metadata signer (defaults to --publisher-key when supplied)
   --metadata-keyring FILE  Trusted nrea-release-keyring-v1 JSON for --metadata (requires --metadata)
   --metadata-now UTC  Deterministic UTC timestamp for metadata/revocation checks
   --revocation-list FILE  Optional v1 unsigned or v2 signed revocation list for metadata checks
@@ -86,16 +86,24 @@ while [ $# -gt 0 ]; do
 done
 
 if [[ -n "$PUBLIC_KEY$SIGNATURE$MINIMUM" ]]; then
-    if [[ -z "$PUBLIC_KEY" || -z "$SIGNATURE" || -z "$MINIMUM" || "$REPO" != dolev159/Nrea ]]; then
-        echo 'Use --publisher-key, --signature and --minimum-tag together for dolev159/Nrea' >&2
+    if [[ -z "$PUBLIC_KEY" || -z "$SIGNATURE$METADATA_FILE" || -z "$MINIMUM" || "$REPO" != dolev159/Nrea ]]; then
+        echo 'Use --publisher-key, --minimum-tag and --signature or --metadata for dolev159/Nrea' >&2
         exit 1
     fi
-    set -- "$PUBLIC_KEY" "$SIGNATURE" "$MINIMUM"
-else
+    if [[ -n "$SIGNATURE" ]]; then
+        set -- "$PUBLIC_KEY" "$SIGNATURE" "$MINIMUM"
+    elif [[ -n "$METADATA_PUBLIC_KEY$METADATA_KEYRING" ]]; then
+        echo 'Use only one trusted key for metadata without a detached signature' >&2
+        exit 1
+    fi
+    if [[ -n "$METADATA_FILE" && -z "$METADATA_PUBLIC_KEY$METADATA_KEYRING" ]]; then
+        METADATA_PUBLIC_KEY="$PUBLIC_KEY"
+    fi
+elif [[ -z "$METADATA_FILE" ]]; then
     echo 'WARNING: No publisher signature or rollback policy requested' >&2
 fi
 if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING" || -n "$METADATA_NOW" || -n "$REVOCATION_LIST" || -n "$REVOCATION_PUBLIC_KEY" || -n "$METADATA_FLOOR" || "$UPDATE_METADATA_FLOOR" -eq 1 ]]; then
-    if [[ -z "$METADATA_FILE" ]]; then
+    if [[ "$REPO" != dolev159/Nrea || -z "$METADATA_FILE" ]]; then
         echo 'Use --metadata with --metadata-public-key or --metadata-keyring for signed metadata checks' >&2
         exit 1
     fi
@@ -182,7 +190,7 @@ python3 -I "$CHECKS" plan "$META_FILE" "$VERSION" > "$PLAN" || fail "Invalid rel
 python3 -I "$CHECKS" verify "$META_FILE" "$TAG" "$DOWNLOAD_DIR" "$LINUX_PIN" "$@" || fail "Asset verification failed"
 
 if [ -n "$METADATA_FILE" ]; then
-    META_ARGS=(verify --metadata "$METADATA_FILE" --assets-dir "$DOWNLOAD_DIR" --require-tag "$TAG" --min-tag "$TAG" --json)
+    META_ARGS=(verify --metadata "$METADATA_FILE" --assets-dir "$DOWNLOAD_DIR" --require-tag "$TAG" --min-tag "${MINIMUM:-$TAG}" --json)
     if [[ -n "$METADATA_PUBLIC_KEY" ]]; then META_ARGS+=(--public-key "$METADATA_PUBLIC_KEY"); fi
     if [[ -n "$METADATA_KEYRING" ]]; then META_ARGS+=(--keyring "$METADATA_KEYRING"); fi
     if [ -n "$METADATA_NOW" ]; then META_ARGS+=(--now "$METADATA_NOW"); fi

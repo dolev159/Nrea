@@ -13,6 +13,20 @@ step's elapsed time, capture output to a temporary log, show only a tail on fail
 if any executed step failed. Temporary logs are created under `$env:TEMP` (PowerShell) or
 `${TMPDIR:-/tmp}` (bash) and removed when the script exits.
 
+## Signed parser compatibility
+
+Run `cargo test -p nrea-integrity --test signed_parser` or the workspace suite. The input is the
+[archive inventory](../fixtures/archive-contract/nrea-manifest.json), signed as committed (including
+the final LF) using Python cryptography with a disposable Ed25519 key. Only the public
+[verification vector](../crates/nrea-integrity/tests/data/archive-signature.json) is retained.
+This pin is a fixture, **not** a release authority. Do not regenerate it for routine test runs.
+
+The suite checks every strict prefix of each compact document, invalid UTF-8 at each byte,
+escaped duplicate names, allowed trailing whitespace versus extra JSON, per-record size changes
+and every hex position in the pin, digest and signature. A valid signature is the positive control;
+the changed hex fields must parse before verification rejects them. This is bounded deterministic
+coverage, not a fuzzing campaign or a claim about arbitrary inputs.
+
 ## Quick start
 
 Run from the repository root.
@@ -71,14 +85,15 @@ afterward and commit regenerated evidence only when it is the intended update.
 | Schema validation | `python scripts/validate-schemas.py` |
 | Docs link check | `python scripts/check-docs-links.py` (local Markdown links and heading/HTML anchors across README/CONTRIBUTING/SECURITY/`docs/**/*.md`; external URLs skipped) |
 
-On Windows these steps **fail** if `cargo` or `python` is missing, or if a mandatory script/test
-file is absent. On bash, missing tools are skipped with a clear `SKIP` note; a step that runs and
-fails still exits non-zero.
+Both harnesses **fail** if Cargo, Python or a mandatory script is missing. On Bash, `--skip-build`
+waives only the release build, not formatting, linting or workspace tests. Independent checks
+continue after a missing prerequisite; review the summary for all failures.
 
 ### 2. Python tests
 
 | Test | Command |
 |---|---|
+| Bash prerequisites (Bash harness only) | `python scripts/test_verify_all.py` |
 | AI benchmark harness | `python scripts/test_run_ai_benchmark.py` |
 | AI run summary (optional path) | `python scripts/test_summarize_ai_runs.py` |
 | AI Shield offline evaluation (optional path) | `python scripts/test_offline_eval.py` |
@@ -97,6 +112,25 @@ regressions (expected artifact files only, no provenance/metrics inside `source/
 `javap/`, sizes/hashes matching `metrics.json` and `docs/java-reconstruction.md`, no
 personal/temp paths or secret literals, documented self-test literal `48804` overlap
 asserted present and disclosed, and a temporary deterministic prep re-run).
+
+### Signed release checks in Bash
+
+`bash scripts/verify-all.sh` also requires the release verifier, metadata, ledger, workflow,
+desktop, Linux installer and native checkout **test files**. Missing files fail the harness.
+Each suite runs separately, so a failing ledger check does not suppress later results. These
+suites use local fixtures. They do not install a release or exercise production signing keys.
+
+On Linux x86-64 activate a CPython 3.12 virtual environment and install `jsonschema` and
+`python -m pip install --only-binary=:all: --require-hashes -r scripts/signed-linux-requirements.txt`.
+Child CLIs use isolated mode and may not see user-site packages. Reproduce only the release group:
+
+```sh
+(cd scripts && python -m unittest test_verify_release test_release_metadata test_release_ledger \
+  test_release_workflow test_native_checkout test_signed_desktop test_install_signed)
+```
+
+Inspect unittest skips separately. A passing step does not imply every platform-specific case ran.
+The native checkout suite uses test doubles; it is not evidence of Windows or Intel Mac execution.
 
 ### 3. Node adapter and fixture tests (optional toolchain)
 
@@ -155,8 +189,8 @@ runs each script below that exists in the tree, sequentially, in this order:
 16. `scripts/verifier-sdk-tests.ps1` (if present)
 
 Missing scripts are skipped with a note. The e2e scripts are PowerShell scripts written for Windows
-(`target\release\nrea.exe`); the bash harness runs them only when `pwsh` is available and otherwise
-skips them with a note. For full e2e coverage run `scripts\verify-all.ps1 -RunE2E` on Windows.
+(`target\release\nrea.exe`); requesting `--run-e2e` without `pwsh` fails the Bash harness
+with a single prerequisite error. For full e2e coverage run `scripts\verify-all.ps1 -RunE2E` on Windows.
 
 ## Platform notes
 
@@ -166,12 +200,28 @@ skips them with a note. For full e2e coverage run `scripts\verify-all.ps1 -RunE2
   failure. `$ErrorActionPreference` stays `Continue` around commands. PowerShell 7 (`pwsh`) works
   the same way.
 - **Linux / macOS / WSL bash:** `scripts/verify-all.sh` uses `python3` when available, otherwise
-  `python`. Missing `cargo`, Python, `node`, or `pwsh` is reported as `SKIP`; if a tool is present,
-  its checks must pass. The script is plain bash (no bash 4-only features) and cleans its temp
+  `python`. Missing `node` is reported as `SKIP`; `pwsh` is required only for `--run-e2e`.
+  Any check that runs must pass. The script is plain bash (no bash 4-only features) and cleans its temp
   directory on exit via `trap`.
 - **Evidence:** e2e scripts write raw JSON/text under `benchmarks/raw/<name>/` and dashboards under
   `benchmarks/results/`. `docs/evidence/*` is generated by `python tools/evidence.py` and must not
   be edited by hand.
+
+## Portable SDK checks
+
+For a checkout without a built CLI or JDK, use Bash, Node and Python 3.10 or later.
+Install the verifier dependency in an isolated environment before going offline:
+
+```bash
+python3 -m pip install -r integrations/python-verifier/requirements.txt
+bash scripts/sdk-interop.sh --portable
+```
+
+This runs the signed Unicode inventory and archive contract suites. It never builds or
+runs an application, and does not require a private signing key. Missing prerequisites
+or invalid options exit with status `2`; test failures propagate. Use `--help` for modes.
+Omit `--portable` for the existing full interop suite with a JDK and release CLI.
+`python3 scripts/test_sdk_interop.py` tests the harness using isolated tool stubs.
 
 ## Running individual suites
 

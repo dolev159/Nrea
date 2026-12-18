@@ -14,6 +14,10 @@ entry means unknown, not absent. See the [earlier research](docs/competitor-comp
 | Managed and mobile suites | Prior survey: Dotfuscator, Obfuscar, Promon and Unity tools. Eazfuscator.NET and AppSealing need verified primary sources. | Record licensing, CLI/CI friction, app signing, asset handling and failure behavior before scoring. |
 | BLA | The prior survey identifies a candidate, Blind LLM Agents. Current identity and scope were not independently verified here. | No ranking. Compare only authorized, reproducible release checks without disrupting inspection. |
 
+For publisher comparisons, hold the release bytes fixed and change the signer and pin separately.
+Score file verification, publisher authentication and update freshness independently. The
+[offline release replay](EVIDENCE-INDEX.md#publisher-and-release-replay) covers NREA only.
+
 NREA's demonstrable use case is an inspectable, local before/after experiment with raw evidence
 and explicit residual exposure. [Reproduce it](EVIDENCE-INDEX.md). For a fair comparison, pin
 versions and inputs, publish the commands and failure counts, and disclose license restrictions.
@@ -21,5 +25,14 @@ versions and inputs, publish the commands and failure counts, and disclose licen
 For an integrity comparison, keep the signed inventory fixed and swap two package contents
 in a disposable copy. Score manifest authenticity separately from file verification. The
 [first-party replay](https://github.com/dolev159/Nrea/pull/45) is an NREA control, not a vendor result.
+
+For mobile comparisons, hold member bytes constant and change container layout. Compare coverage
+and repeated findings by rule, path, severity and category separately from the digest of the
+shipped file. The [APK and IPA control](EVIDENCE-INDEX.md#signed-sdk-integration) uses synthetic
+packages; it does not establish platform signing, device compatibility or a vendor ranking.
+
+Use [separate release controls](EVIDENCE-INDEX.md#release-review-replay) for wrong-platform files
+with correct checksums, an unexpected publisher, and a changed file with a valid signed manifest.
+Report which input was rejected and at which stage. No competing implementation was measured here.
 
 For desktop comparisons, record [which bytes ran](docs/proposals/native-checkout.md). A successful source-build test does not qualify a downloadable binary, and local checksums do not establish publisher identity.

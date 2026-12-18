@@ -68,7 +68,7 @@ public final class NreaManifestVerifier {
               --signature <path>         Detached signature envelope (default: <artifact-dir>/nrea-manifest.sig.json)
               --public-key <spec>        Trusted Ed25519 public key: 64-char hex or path to hex/JSON key file
               --public-key-hex <hex>     Trusted Ed25519 public key as 64-char hex
-              --require-signature        Fail when the signature envelope is missing
+              --require-signature        Require a valid signature and trusted public key
               --json                     Print the verification report as JSON
               -h, --help                 Show this help
 
@@ -1053,7 +1053,7 @@ public final class NreaManifestVerifier {
 
         boolean sigFailure = Boolean.FALSE.equals(result.signatureOk)
                 || Boolean.FALSE.equals(result.signatureTrusted)
-                || (requireSignature && !result.signaturePresent)
+                || (requireSignature && !Boolean.TRUE.equals(result.signatureTrusted))
                 || trustedKeyError != null;
         boolean hasManifestInvalid = result.issues.stream().anyMatch(i -> i.kind.equals("manifest_invalid"));
         result.ok = result.manifestPresent
@@ -1125,9 +1125,8 @@ public final class NreaManifestVerifier {
         }
         @SuppressWarnings("unchecked")
         Map<String, Object> env = (Map<String, Object>) rawEnv;
-        Object sv = env.get("schema_version");
-        if (!(sv instanceof String)) {
-            failSignature(result, trustedHex, "signature envelope has no schema_version");
+        if (!"1.0".equals(env.get("schema_version"))) {
+            failSignature(result, trustedHex, "missing or unsupported signature schema_version");
             return;
         }
         Object alg = env.get("algorithm");
@@ -1184,6 +1183,9 @@ public final class NreaManifestVerifier {
                 result.signatureOk = Boolean.TRUE;
                 if (trustedHex != null) {
                     result.signatureTrusted = Boolean.TRUE;
+                } else if (trustedKeyError == null && requireSignature) {
+                    addIssue(result, "signature_untrusted", SIGNATURE_FILE,
+                            "Signature is valid only against the embedded key. Pass --public-key to establish trust.");
                 } else if (trustedKeyError == null) {
                     result.signatureTrusted = null;
                     result.notes.add(

@@ -55,9 +55,13 @@ try {
     & $nrea protect $src --output $artifact --sign-key $key | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "protect failed" }
 
+    $code = Invoke-Demo @($artifact)
+    if ($code -ne 0) { throw "expected valid artifact to pass integrity checks, got exit $code" }
+    Write-Host "PASS: valid artifact verified for integrity"
+
     $code = Invoke-Demo @($artifact, "--require-signature")
-    if ($code -ne 0) { throw "expected valid artifact to pass, got exit $code" }
-    Write-Host "PASS: valid artifact verified"
+    if ($code -ne 1) { throw "expected mandatory verification without callback to fail, got exit $code" }
+    Write-Host "PASS: signature presence alone cannot authenticate a publisher"
 
     # Reformat the manifest (compact JSON, reordered keys/files, consistent counts, unknown field):
     # canonical bytes are unchanged, so the signature hash check must still pass.
@@ -68,6 +72,8 @@ try {
     $compact = '{"files":[{"sha256":"' + $rec.sha256 + '","size":' + $rec.size + ',"path":"' + $rec.path + '"}],"extra_unknown_field":true,"total_bytes":' + $manifest.total_bytes + ',"file_count":' + $manifest.file_count + ',"algorithm":"sha256","schema_version":"1.0"}'
     [IO.File]::WriteAllText($manifestPath, $compact, $utf8NoBom)
     $code = Invoke-Demo @($reformatted, "--require-signature")
+    if ($code -ne 1) { throw "expected mandatory verification of reformatted manifest without callback to fail, got exit $code" }
+    $code = Invoke-Demo @($reformatted)
     if ($code -ne 0) { throw "expected reformatted manifest to verify over canonical bytes, got exit $code" }
     Write-Host "PASS: reformatted manifest verified over canonical bytes"
 

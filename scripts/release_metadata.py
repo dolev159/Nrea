@@ -758,34 +758,61 @@ def run_sign(args):
         release.stable_version(args.tag)
     except ValueError as exc:
         raise ValueError('invalid release tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
-    ensure_outside_assets(args.out, args.assets_dir)
+    ensure_outside_assets(args.bundle_dir if args.bundle_dir is not None else args.out, args.assets_dir)
     assets_root = Path(args.assets_dir).resolve()
     key_path = Path(args.key).resolve()
     if key_path == assets_root or assets_root in key_path.parents:
         raise ValueError('private key must be outside the assets directory')
     assets = scan_assets(args.assets_dir)
+    if args.bundle_dir is not None:
+        hashes = {item['name']: item['sha256'] for item in assets}
+        if set(hashes) != set(release.ASSETS):
+            raise ValueError('bundle signing requires exactly the release binaries and their checksum files')
+        release.verify_sidecars(args.assets_dir, hashes)
+        statement = release.statement(args.tag, hashes)
     private_key = load_private_key(args.key)
     metadata = build_metadata(assets, args.tag, private_key, args.issued_utc, args.expires_utc)
-    write_exclusive(args.out, serialize_metadata(metadata))
+    if args.bundle_dir is not None:
+        outputs = [('nrea-release-metadata.json', serialize_metadata(metadata), 0o644),
+                   ('release.sig', private_key.sign(statement), 0o644)]
+        write_outputs(prepare_out_dir(args.bundle_dir), outputs)
+        print('Wrote nrea-release-metadata.json and release.sig')
+    else:
+        write_exclusive(args.out, serialize_metadata(metadata))
     print(f'Signed release metadata for {metadata["tag"]} '
           f'({len(metadata["assets"])} assets, key_id {metadata["key_id"]})')
+
+
+def validity_days(value):
+    if not re.fullmatch(r'[1-9][0-9]{0,6}', value):
+        raise argparse.ArgumentTypeError('expected a positive whole number of days (up to seven digits)')
+    return int(value)
+
+
+def check_validity_window(data, max_days):
+    if 'expires_utc' not in data:
+        raise ValueError('--max-validity-days requires signed metadata with expires_utc')
+    lifetime = parse_utc(data['expires_utc']) - parse_utc(data['issued_utc'])
+    if lifetime.total_seconds() > max_days * 86400:
+        raise ValueError('metadata lifetime exceeds --max-validity-days')
 
 
 def run_verify(args):
     try:
         if args.update_floor and args.floor_file is None:
             raise ValueError('--update-floor requires --floor-file')
+        checked_utc = args.now if args.now is not None else format_utc(datetime.now(timezone.utc))
         data = verify_metadata_file(
-            args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag,
+            args.metadata, args.assets_dir, args.public_key, checked_utc, args.min_tag,
             args.revocation_list, args.revocation_public_key, args.floor_file,
             floor_require_exists=not args.update_floor, require_tag=args.require_tag,
             keyring_path=args.keyring,
         )
+        if args.max_validity_days is not None:
+            check_validity_window(data, args.max_validity_days)
         revocation_signed = False
         if args.revocation_list is not None:
-            revocation_signed = bool(load_revocation_list(
-                args.revocation_list, args.revocation_public_key, args.now
-            )['signed'])
+            revocation_signed = args.revocation_public_key is not None
         floor_updated = False
         if args.floor_file is not None and args.update_floor:
             record_metadata_floor(args.floor_file, data)
@@ -795,11 +822,13 @@ def run_verify(args):
             print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
             return 1
         raise
-    report = verify_report(data, args.now, args.min_tag,
+    report = verify_report(data, checked_utc, args.min_tag,
                            revocation_checked=args.revocation_list is not None,
                            revocation_signed=revocation_signed,
                            floor_checked=args.floor_file is not None,
                            floor_updated=floor_updated)
+    if args.max_validity_days is not None:
+        report['max_validity_days'] = args.max_validity_days
     if args.json:
         print(json.dumps(report, sort_keys=True))
     else:
@@ -898,6 +927,11 @@ def run_keygen(args):
         ('public.pem', public_pem, 0o644),
         ('public.json', (json.dumps(public_json, sort_keys=True, indent=2) + '\n').encode('ascii'), 0o644),
     ]
+    written = write_outputs(out_dir, files)
+    print(json.dumps({'key_id': key_id, 'files': sorted(written)}, sort_keys=True))
+
+
+def write_outputs(out_dir, files):
     written = []
     try:
         for name, data, mode in files:
@@ -910,7 +944,7 @@ def run_keygen(args):
             except OSError:
                 pass
         raise
-    print(json.dumps({'key_id': key_id, 'files': sorted(written)}, sort_keys=True))
+    return written
 
 
 def build_parser():
@@ -923,7 +957,9 @@ def build_parser():
     sign.add_argument('--key', required=True, type=Path)
     sign.add_argument('--issued-utc')
     sign.add_argument('--expires-utc')
-    sign.add_argument('--out', required=True, type=Path)
+    output = sign.add_mutually_exclusive_group(required=True)
+    output.add_argument('--out', type=Path)
+    output.add_argument('--bundle-dir', type=Path, help='empty output directory for metadata and release.sig')
 
     verify = commands.add_parser('verify', help='verify release asset metadata offline', allow_abbrev=False)
     verify.add_argument('--metadata', required=True, type=Path)
@@ -931,6 +967,8 @@ def build_parser():
     verify.add_argument('--public-key', type=Path)
     verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON with one or more metadata public keys')
     verify.add_argument('--now')
+    verify.add_argument('--max-validity-days', type=validity_days, metavar='DAYS',
+                        help='require expiry and cap the signed metadata lifetime in whole days')
     verify.add_argument('--min-tag')
     verify.add_argument('--require-tag')
     verify.add_argument('--revocation-list', type=Path)

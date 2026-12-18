@@ -1,5 +1,7 @@
 """Offline tests for the nrea-release-metadata-v1 signed metadata primitive."""
+from contextlib import redirect_stdout
 import hashlib
+import io
 import importlib.util
 import json
 import os
@@ -8,8 +10,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_checks as release
 import release_metadata as rm
 
 
@@ -72,6 +76,69 @@ def write_key_files(directory, name='key'):
         'public_key': public_raw.hex(),
     }, sort_keys=True), encoding='utf-8')
     return key_id, paths
+
+
+class BundleSigningTests(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        self.assets = self.root / 'release assets'
+        self.assets.mkdir()
+        for name in release.BINARIES:
+            data = name.encode('ascii')
+            (self.assets / name).write_bytes(data)
+            line = f'{hashlib.sha256(data).hexdigest()}  {name}\r\n'
+            (self.assets / (name + '.sha256')).write_bytes(line.encode('ascii'))
+        _, self.keys = write_key_files(self.root / 'keys')
+        self.out = self.root / 'signed pair'
+
+    def sign(self, *extra):
+        return run_cli('sign', '--tag', 'v0.9.0', '--assets-dir', self.assets,
+                       '--key', self.keys['private_pem'], '--issued-utc', ISSUED,
+                       '--bundle-dir', self.out, *extra)
+
+    def test_pair_matches_both_existing_consumers(self):
+        result = self.sign()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(path.name for path in self.out.iterdir()), ['nrea-release-metadata.json', 'release.sig'])
+        metadata = rm.verify_metadata_file(self.out / 'nrea-release-metadata.json', self.assets,
+                                           self.keys['public_pem'], now=NOW, min_tag='v0.9.0')
+        hashes = {item['name']: item['sha256'] for item in metadata['assets']}
+        self.assertEqual(set(hashes), set(release.ASSETS))
+        signature = self.out / 'release.sig'
+        release.authenticate(metadata['tag'], hashes, self.keys['public_pem'], signature, 'v0.9.0')
+        public, _ = rm.load_public_key(self.keys['public_pem'])
+        public.verify(signature.read_bytes(), release.publisher_statement(self.assets, 'v0.9.0'))
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        self.assertEqual(self.sign().returncode, 1)
+        self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
+
+    def test_incomplete_extra_and_inconsistent_sets_produce_no_pair(self):
+        extra = self.assets / 'unapproved.txt'
+        extra.write_bytes(b'extra')
+        self.assertEqual(self.sign().returncode, 1)
+        extra.unlink()
+        sidecar = self.assets / (release.WINDOWS + '.sha256')
+        sidecar.unlink()
+        self.assertEqual(self.sign().returncode, 1)
+        sidecar.write_bytes((self.assets / (release.MACOS + '.sha256')).read_bytes())
+        self.assertIn('mismatched checksum', self.sign().stderr)
+        sidecar.write_bytes(b'x' * 257)
+        self.assertIn('oversized', self.sign().stderr)
+        self.assertFalse(self.out.exists())
+
+    def test_output_policy_and_cleanup(self):
+        self.assertEqual(self.sign('--out', self.root / 'metadata.json').returncode, 2)
+        self.out = self.assets / 'nested'
+        self.assertEqual(self.sign().returncode, 1)
+        self.assertFalse(self.out.exists())
+        existing = self.root / 'release.sig'
+        existing.write_bytes(b'keep')
+        with self.assertRaisesRegex(ValueError, 'overwrite'):
+            rm.write_outputs(self.root, [('first.json', b'first', 0o644), ('release.sig', b'new', 0o644)])
+        self.assertFalse((self.root / 'first.json').exists())
+        self.assertEqual(existing.read_bytes(), b'keep')
 
 
 class ReleaseMetadataTests(unittest.TestCase):
@@ -618,6 +685,46 @@ class RevocationListTests(ReleaseMetadataTests):
             with self.assertRaises(ValueError):
                 rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW, None, path)
 
+    def test_policy_options_require_their_inputs(self):
+        self.sign()
+        floor = self.root / 'not-created.json'
+        for options, message in [
+            (['--update-floor'], '--update-floor requires --floor-file'),
+            (['--revocation-public-key', self.keys['public_pem'], '--floor-file', floor, '--update-floor'],
+             'revocation public key requires a revocation list'),
+        ]:
+            with self.subTest(message=message):
+                result = self.verify(extra=options, as_json=True)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout), {'valid': False, 'error': message})
+                self.assertEqual(result.stderr, '')
+                self.assertFalse(floor.exists())
+        with self.assertRaisesRegex(ValueError, 'requires a revocation list'):
+            rm.verify_metadata_file(self.metadata_path, self.assets, self.keys['public_pem'], NOW,
+                                    revocation_public_key=self.keys['public_pem'])
+
+    def test_report_uses_one_revocation_read_and_distinct_authority(self):
+        self.sign()
+        _, authority = write_key_files(self.root / 'policy authority')
+        signed = self.signed_revocations(key=authority['private_pem'])
+        unsigned = self.write_list({'schema': rm.REVOCATION_SCHEMA})
+        for document, key in [(unsigned, None), (signed, authority['public_pem'])]:
+            with self.subTest(document=document.name):
+                args = ['verify', '--metadata', self.metadata_path, '--assets-dir', self.assets,
+                        '--public-key', self.keys['public_pem'], '--now', NOW, '--json',
+                        '--revocation-list', document]
+                if key is not None:
+                    args.extend(['--revocation-public-key', key])
+                output = io.StringIO()
+                with patch.object(rm, 'load_revocation_list', wraps=rm.load_revocation_list) as load:
+                    with redirect_stdout(output):
+                        self.assertEqual(rm.main(list(map(str, args))), 0)
+                    load.assert_called_once_with(document, key, NOW)
+                report = json.loads(output.getvalue())
+                self.assertIs(report['revocation_checked'], True)
+                self.assertIs(report['revocation_signed'], key is not None)
+                self.assertEqual(report['checked_utc'], NOW)
+
     def test_cli_revocation_list(self):
         self.sign()
         revoked = self.write_list({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': ['v0.9.0']})
@@ -709,6 +816,35 @@ class RevocationListTests(ReleaseMetadataTests):
         self.assertEqual(result.returncode, 1)
         self.assertFalse(json.loads(result.stdout)['valid'])
 
+    def test_validity_limit_checks_full_signed_interval_before_floor_write(self):
+        floor = self.root / 'floor.json'
+        options = ['--max-validity-days', '31', '--floor-file', floor, '--update-floor']
+        for expires, reason in [(None, 'requires signed metadata with expires_utc'),
+                                ('2027-01-01T00:00:01Z', 'lifetime exceeds')]:
+            with self.subTest(expires=expires):
+                document, _ = self.sign(expires=expires, out=self.root / f'{reason}.json')
+                result = self.verify(metadata=document, as_json=True, extra=options)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                report = json.loads(result.stdout)
+                self.assertIs(report['valid'], False)
+                self.assertIn(reason, report['error'])
+                self.assertFalse(floor.exists())
+        self.sign()
+        accepted = self.verify(as_json=True, extra=options)
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+        self.assertEqual(json.loads(accepted.stdout)['max_validity_days'], 31)
+        original = floor.read_bytes()
+        self.assert_verify_fails(now=EXPIRES, extra=options, contains='expired')
+        self.assertEqual(floor.read_bytes(), original)
+        self.assertNotIn('max_validity_days', json.loads(self.verify(as_json=True).stdout))
+
+    def test_validity_limit_rejects_invalid_cli_values(self):
+        for value in ('0', '-1', '1.5', '01', '1_0', '9' * 100):
+            with self.subTest(value=value):
+                result = self.verify(extra=['--max-validity-days', value])
+                self.assertEqual(result.returncode, 2)
+                self.assertIn('positive whole number', result.stderr)
+
     def test_require_tag_exact_match(self):
         self.sign(tag='v1.2.3')
         result = self.verify(extra=('--require-tag', 'v1.2.3'))
@@ -719,6 +855,41 @@ class RevocationListTests(ReleaseMetadataTests):
         result = self.verify(extra=('--require-tag', '1.2.3'))
         self.assertEqual(result.returncode, 1)
         self.assertIn('invalid required tag', result.stdout + result.stderr)
+
+    @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema not installed')
+    def test_schema_runner_validates_both_release_names_and_counts_failures(self):
+        def validate(*paths):
+            return subprocess.run(
+                [sys.executable, str(SCRIPT.with_name('validate-schemas.py')), *map(str, paths)],
+                capture_output=True, text=True, encoding='utf-8', timeout=30,
+            )
+
+        published, document = self.signed_metadata(out=self.root / 'nrea-release-metadata.json')
+        local, _ = self.sign(out=self.root / 'release-metadata.json', expires=None)
+        result = validate(published, local)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('checked=2 failed=0', result.stdout)
+
+        invalid = [self.root / 'absent' / published.name]
+        for label, raw in [
+            ('syntax', b'{'),
+            ('duplicate', b'{"repo":"duplicate",' + published.read_bytes()[1:]),
+            ('schema', json.dumps(dict(document, extra='untrusted-marker')).encode()),
+            ('contract', json.dumps(dict(document, version='9.9.9')).encode()),
+            ('limit', b' ' * (rm.MAX_METADATA + 1)),
+        ]:
+            folder = self.root / label
+            folder.mkdir()
+            path = folder / local.name
+            path.write_bytes(raw)
+            invalid.append(path)
+        result = validate(published, *invalid)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f'checked=1 failed={len(invalid)}', result.stdout)
+        for path in invalid:
+            self.assertIn(f'FAIL {path}: invalid release metadata', result.stdout)
+        self.assertNotIn('untrusted-marker', result.stdout + result.stderr)
+        self.assertEqual(result.stderr, '')
 
     def test_freshness_floor_roundtrip_and_rollback(self):
         self.sign(tag='v1.2.3', issued=ISSUED, expires=EXPIRES)

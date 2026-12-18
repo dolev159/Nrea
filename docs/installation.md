@@ -158,6 +158,13 @@ place with the advanced floor and the retained backup, and recovery is either ex
 These controls do not protect against a compromised signer, a malicious local administrator, a
 writer who can restore or delete local state (including both the record and backup), writable
 parent directories, or frozen update feeds. A local backup digest is not a publisher signature.
+**Development replay:** `python scripts/test_signed_desktop.py -k rollover -v` exercises an
+explicit publisher pin change under an independent signed revocation policy. It checks that a
+retired publisher, stale pin, mismatched metadata and wrong revocation authority leave the
+installation and freshness floor unchanged. Only the correctly pinned upgrade advances both.
+This is manual trust replacement, not automatic key discovery. Windows and macOS cases on
+Linux use inert fixtures with modeled host checks; no downloaded program runs.
+
 Retain an external minimum and trusted backups. CI runs the Linux installer tests and simulated
 desktop cases; see [release verification](release-verification.md#signed-installer-backup-and-rollback)
 for platform limits.
@@ -170,6 +177,22 @@ The same `.nrea-previous` backup and explicit `--rollback` recovery semantics ap
 simulated desktop paths; real Windows ACL behavior and Intel macOS runtime behavior are not
 measured in this checkout. See the [native checkout proposal](proposals/native-checkout.md) for
 wheel tests and execution limits.
+
+### Offline desktop wheel selection
+
+After [downloading reviewed wheels](proposals/native-checkout.md#dependency-and-local-controls),
+place the wheels together in a trusted local directory. From the checkout, use Python 3.11 or
+newer with pip. The script selects for CPython 3.13, not the interpreter running the check.
+
+```sh
+python -I scripts/desktop_wheels.py "$wheelhouse" win_amd64 macosx_11_0_arm64 macosx_15_0_x86_64
+```
+
+Request only the targets you need. The command runs pip offline, checks each selected wheel's
+hash against the checkout pins and emits one JSON object. A failed target makes the command
+exit nonzero without discarding the other results. The Windows check requires pywin32 even on
+Linux. This tests selection of the explicit pins, **not** installation, transitive dependency
+resolution, OS support or signed CLI execution. Never substitute an ARM result for Intel.
 
 ## Linux and macOS
 
@@ -361,3 +384,5 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 ### Optional signed release metadata gate
 
 The signed offline installer accepts `--metadata <nrea-release-metadata.json>` (and optional `--metadata-keyring <nrea-release-keyring-v1.json>` to trust one of several metadata signing keys, `--metadata-now <UTC>`, `--revocation-list` with `--revocation-public-key` for signed `nrea-revocation-list-v2`, and `--metadata-floor <nrea-metadata-floor-v1.json>`) to verify an offline `nrea-release-metadata-v1` document with `--publisher-key` or `--metadata-keyring` before activation; wrong tag, expiry, revocation, freshness-floor regression, tampering or key mismatch fail closed. Supplying metadata/revocation/floor options without `--metadata`, or `--revocation-public-key` without `--revocation-list`, fails closed before activation. When a metadata floor is supplied the installer checks it before activation and records the accepted metadata after activation. This is optional and does not mean published releases are signed today.
+
+Supply the detached `--signature` as usual: metadata is an additional check, not a replacement. Reserve the time override for reproducible offline tests.

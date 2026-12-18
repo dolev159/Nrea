@@ -349,6 +349,10 @@ def select_target():
     return targets[host]
 
 
+class MetadataFloorUpdateError(ValueError):
+    """Activation completed but the separately stored metadata floor was not confirmed."""
+
+
 def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None, metadata_keyring=None):
     if metadata is None and any(value is not None for value in (metadata_now, revocation_list, revocation_public_key, metadata_floor, metadata_keyring)):
         raise ValueError('metadata, revocation and freshness floor options require release metadata')
@@ -399,7 +403,13 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                 if directory is not None:
                     os.fsync(directory)
             if metadata is not None and metadata_floor is not None:
-                release_metadata.record_metadata_floor(metadata_floor, metadata_doc)
+                try:
+                    release_metadata.record_metadata_floor(metadata_floor, metadata_doc)
+                except (ValueError, OSError) as error:
+                    raise MetadataFloorUpdateError(
+                        f'NREA {tag} activated but metadata freshness floor update failed: {error}. '
+                        'Do not run the binary. Check the floor and retry the same verified release.'
+                    ) from error
 
 
 def rollback(output):
@@ -442,11 +452,11 @@ if __name__ == '__main__':
     parser.add_argument('--publisher-key', type=Path)
     parser.add_argument('--signature', type=Path)
     parser.add_argument('--metadata', type=Path, help='optional signed release metadata JSON to verify')
-    parser.add_argument('--metadata-now', help='optional UTC timestamp for metadata validity checks')
-    parser.add_argument('--revocation-list', type=Path, help='optional revocation list JSON (v1 unsigned or v2 signed)')
-    parser.add_argument('--revocation-public-key', type=Path, help='trusted Ed25519 public key for signed v2 revocation lists')
-    parser.add_argument('--metadata-floor', type=Path, help='optional persisted freshness floor file for metadata checks/update')
-    parser.add_argument('--metadata-keyring', type=Path, help='optional nrea-release-keyring-v1 JSON for metadata verification')
+    parser.add_argument('--metadata-now', help='UTC timestamp for validity checks (requires --metadata)')
+    parser.add_argument('--revocation-list', type=Path, help='revocation list JSON (v1 unsigned or v2 signed; requires --metadata)')
+    parser.add_argument('--revocation-public-key', type=Path, help='trusted Ed25519 public key (requires --metadata and --revocation-list v2)')
+    parser.add_argument('--metadata-floor', type=Path, help='persisted freshness floor file (requires --metadata)')
+    parser.add_argument('--metadata-keyring', type=Path, help='nrea-release-keyring-v1 JSON (requires --metadata)')
     parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
     if args.rollback:
@@ -470,6 +480,8 @@ if __name__ == '__main__':
                     metadata_now=args.metadata_now, revocation_list=args.revocation_list,
                     revocation_public_key=args.revocation_public_key, metadata_floor=args.metadata_floor,
                     metadata_keyring=args.metadata_keyring)
+        except MetadataFloorUpdateError as error:
+            sys.exit(str(error))
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             sys.exit(f'Installation failed: {error}')
         print(f'Installed NREA {args.version}; binary not executed')
