@@ -10,6 +10,7 @@ built Rust binary.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -681,7 +682,8 @@ class MetricsTests(unittest.TestCase):
                 "license": "MIT",
                 "notes": "caller-attested labels",
                 "files": [
-                    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "dev config"},
+                    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "dev config",
+                     "sha256": hashlib.sha256((root / "config" / "dev.json").read_bytes()).hexdigest()},
                     {"path": "src/app.js", "expected": ["NREA-SRC-001"], "kind": "positive"},
                     {"path": "docs/guide.md", "expected": [], "kind": "hard-negative"},
                 ],
@@ -762,10 +764,15 @@ class MetricsTests(unittest.TestCase):
                     {"path": "a.txt", "expected": [], "kind": "negative"},
                     {"path": "a.txt", "expected": [], "kind": "negative"},
                 ]},
+                {**base, "files": [{"path": "a.txt", "expected": [], "kind": "negative", "sha256": "XYZ"}]},
             ]:
                 code, stdout, stderr = run_with(data=bad)
                 self.assertEqual(code, 2, bad)
                 self.assertEqual(stdout, "")
+            mismatch = {**base, "files": [{"path": "a.txt", "expected": [], "kind": "negative", "sha256": "0" * 64}]}
+            code, _, stderr = run_with(data=mismatch)
+            self.assertEqual(code, 2)
+            self.assertIn("sha256 mismatch", stderr)
             code, _, stderr = run_with(raw='{"schema":1,"schema":2}')
             self.assertEqual(code, 2)
             self.assertIn("duplicate JSON key", stderr)

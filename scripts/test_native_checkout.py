@@ -1,4 +1,6 @@
 """Native checkout smoke controls. Never execute a downloaded asset."""
+from contextlib import redirect_stderr, redirect_stdout
+import io
 import json
 from pathlib import Path
 import platform
@@ -83,7 +85,28 @@ class CheckoutTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'left installation state'):
                 smoke.install_build(source, self.root, smoke.release.LINUX, 'v1.0.0')
 
-    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64'):
+    def test_cli_emits_one_receipt_and_distinguishes_unmeasured_controls(self):
+        def stage(source, root, asset, tag, *, require_publisher):
+            print('installation diagnostic')
+            self.assertEqual(require_publisher, signed)
+            return source, 'a' * 64
+
+        for host, flags in [('macos', []), ('macos', ['--require-publisher']), ('windows', [])]:
+            signed = host != 'macos' or bool(flags)
+            args = ['smoke', host, str(self.root), *flags]
+            output, diagnostics = io.StringIO(), io.StringIO()
+            with self.subTest(host=host, flags=flags), mock.patch.object(sys, 'argv', args), \
+                    mock.patch.object(smoke, 'check_host', return_value=('asset', 'nrea')), \
+                    mock.patch.object(smoke, 'install_build', side_effect=stage), \
+                    mock.patch.object(smoke, 'exercise', return_value=2), \
+                    redirect_stdout(output), redirect_stderr(diagnostics):
+                smoke.main()
+                receipt = json.loads(output.getvalue())
+                self.assertIs(receipt['wrong_publisher_rejected'], True if signed else None)
+                self.assertEqual(receipt['installer'], 'test-signed' if signed else 'local-checksum')
+                self.assertIn('installation diagnostic', diagnostics.getvalue())
+
+    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64', **changes):
         def respond(args, **kwargs):
             command = args[2]
             code = 0
@@ -102,7 +125,10 @@ class CheckoutTests(unittest.TestCase):
                     data = {'ok': True, 'signature_trusted': trusted, 'files_verified': 1, 'files_expected': 1}
                 else:
                     code = status
-                    data = {'ok': False, 'files_modified': 1, 'issues': [{'kind': 'modified', 'path': modified}]}
+                    data = {'ok': False, 'files_modified': 1, 'files_missing': 0, 'files_unexpected': 0,
+                            'files_verified': 0, 'files_expected': 1, 'signature_trusted': True,
+                            'issues': [{'kind': 'modified', 'path': modified}]}
+                    data.update(changes)
             else:
                 self.fail(command)
             args[-1].write_text(json.dumps(data), encoding='utf-8')
@@ -125,6 +151,14 @@ class CheckoutTests(unittest.TestCase):
     def test_wrong_path_is_not_tamper_evidence(self):
         with self.assertRaisesRegex(RuntimeError, 'app.js'):
             self.replay(modified='other.js')
+
+    def test_mixed_failures_do_not_prove_isolated_file_tampering(self):
+        issues = [{'kind': 'modified', 'path': 'app.js'}, {'kind': 'unsigned', 'path': 'manifest'}]
+        for change in [{'files_missing': 1}, {'files_unexpected': 1}, {'files_verified': 1},
+                       {'files_expected': 2}, {'signature_trusted': False}, {'issues': issues}]:
+            with self.subTest(change=change), self.assertRaisesRegex(RuntimeError, 'app.js'):
+                self.replay(**change)
+            shutil.rmtree(self.root / 'staged copy')
 
     def test_wrong_binary_architecture(self):
         with self.assertRaisesRegex(RuntimeError, 'platform'):

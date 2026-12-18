@@ -1,10 +1,12 @@
 """CI only: install and exercise a trusted NREA checkout build, never a download."""
 import argparse
+from contextlib import redirect_stdout
 import json
 from pathlib import Path
 import platform
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 
@@ -96,8 +98,12 @@ def exercise(binary, root, host, version):
     with (stage / 'app.js').open('ab') as stream:
         stream.write(b'\n')
     changed = run('verify', *options, expected=1)
-    if (changed['ok'] is not False or changed['files_modified'] != 1
-            or not any(item['kind'] == 'modified' and item['path'] == 'app.js' for item in changed['issues'])):
+    if (changed['ok'] is not False or changed['signature_trusted'] is not True
+            or changed['files_expected'] != clean['files_expected']
+            or changed['files_verified'] != clean['files_verified'] - 1
+            or changed['files_modified'] != 1 or changed['files_missing'] != 0
+            or changed['files_unexpected'] != 0 or len(changed['issues']) != 1
+            or changed['issues'][0]['kind'] != 'modified' or changed['issues'][0]['path'] != 'app.js'):
         raise RuntimeError('expected exactly one changed app.js')
     return clean['files_verified']
 
@@ -114,8 +120,9 @@ def main():
     version = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['workspace']['package']['version']
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp).resolve()
-        binary, digest = install_build(args.release_dir.resolve() / name, root, asset, 'v' + version,
-                                       require_publisher=signed)
+        with redirect_stdout(sys.stderr):
+            binary, digest = install_build(args.release_dir.resolve() / name, root, asset, 'v' + version,
+                                           require_publisher=signed)
         count = exercise(binary, root, args.host, version)
         print(json.dumps({'host': args.host, 'arch': 'x86_64', 'version': version,
                           'checkout_sha256': digest, 'verified': count, 'modified_rejected': True,
