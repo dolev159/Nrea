@@ -49,6 +49,21 @@ python scripts/release_provenance.py verify \
 - Incomplete/both/neither trust anchors, tampered fields, wrong key, expired metadata or metadata
   hash mismatch fail closed.
 
+## Signed revocation checks
+
+Development verification can also enforce the release metadata revocation policy. Append
+`--revocation-list ./revocations.json --revocation-public-key ./revocations.pem` to the
+verify command, or use `--revocation-keyring ./revocation-keys.json` **instead of** that
+revocation PEM. Keep the existing release trust anchor. Provision the revocation authority
+independently and obtain the latest signed list from a trusted channel.
+
+The verifier rejects incomplete trust options, unsigned lists, invalid signatures, lists
+outside their validity period, and a revoked release signer or tag. Both documents bind
+the same release key and tag. In JSON output, require `valid` and `signed_revocations_checked`
+to be true when revocation checking is mandatory. Omitting all revocation options retains
+the prior behavior. A valid list is not proof that it is the latest one. No network lookup,
+rollback protection or automatic refresh is implied.
+
 ## Release workflow integration
 
 The optional owner-key-gated signing step in `.github/workflows/release.yml` passes

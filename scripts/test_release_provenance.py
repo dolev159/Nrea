@@ -106,6 +106,7 @@ class ReleaseProvenanceTests(unittest.TestCase):
         self.assertEqual(report['tag'], 'v0.9.0')
         self.assertEqual(report['commit'], COMMIT)
         self.assertEqual(report['run_id'], '12345')
+        self.assertIs(report['signed_revocations_checked'], False)
         self.assertEqual(report['metadata_sha256'], hashlib.sha256(self.metadata.read_bytes()).hexdigest())
         result = self.verify(keyring=self.keyring, as_json=True)
         self.assertIs(json.loads(result.stdout)['valid'], True)
@@ -190,6 +191,45 @@ class ReleaseProvenanceTests(unittest.TestCase):
                          '--public-key', self.public_path, '--json')
         self.assertEqual(result.returncode, 1)
         self.assertIs(json.loads(result.stdout)['valid'], False)
+
+    def test_signed_revocations_with_separate_authority(self):
+        self.sign()
+        authority, _, public, identifier, raw = keypair(self.root / 'authority')
+        ring = self.root / 'authority.json'
+        ring.write_text(json.dumps({'schema': rm.KEYRING_SCHEMA,
+                                    'keys': [{'key_id': identifier, 'public_key': raw}]}))
+        listing = self.root / 'revocations.json'
+        for keys, tags, reason in (([], ['v1.0.0'], None), ([self.key_id], [], 'key_id is revoked'),
+                                   ([], ['v0.9.0'], 'tag is revoked')):
+            listing.write_text(json.dumps(rm.build_signed_revocation_list(keys, tags, authority, ISSUED, '2026-12-20T00:00:00Z')))
+            for option, anchor in (('--revocation-public-key', public), ('--revocation-keyring', ring)):
+                result = self.verify(extra=('--revocation-list', listing, option, anchor),
+                                     expected=int(reason is not None), as_json=True)
+                report = json.loads(result.stdout)
+                self.assertIs(report['valid'], reason is None)
+                if reason:
+                    self.assertIn(reason, report['error'])
+                else:
+                    self.assertIs(report['signed_revocations_checked'], True)
+
+    def test_revocation_authority_must_be_explicit_and_unambiguous(self):
+        self.sign()
+        path = self.root / 'revocations.json'
+        listing = ('--revocation-list', path)
+        pem = ('--revocation-public-key', self.public_path)
+        ring = ('--revocation-keyring', self.keyring)
+        for partial in (listing, pem, ring, listing + pem + ring):
+            result = self.verify(extra=partial, as_json=True, expected=1)
+            self.assertIn('exactly one trusted revocation', json.loads(result.stdout)['error'])
+        path.write_text(json.dumps({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': []}))
+        self.assertIn('unsigned revocation', self.verify(extra=listing + pem, expected=1).stderr)
+        for issued, expires, reason in ((ISSUED, NOW, 'expired'), ('2026-12-16T00:00:00Z', None, 'not yet valid')):
+            path.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.0.0'], self.private, issued, expires)))
+            self.assertIn(reason, self.verify(extra=listing + ring, expected=1).stderr)
+        signed = rm.build_signed_revocation_list([], ['v0.9.0'], self.private, ISSUED)
+        signed['revoked_tags'] = ['v1.0.0']
+        path.write_text(json.dumps(signed))
+        self.assertIn('signature mismatch', self.verify(extra=listing + pem, expected=1).stderr)
 
     @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema package required')
     def test_schema_validation(self):

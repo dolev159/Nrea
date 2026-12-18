@@ -335,6 +335,8 @@ Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/
 
 ## Security boundaries and non-goals
 
+Development checkout: [check signed revocations during provenance verification](docs/release-provenance.md#signed-revocation-checks) with a separately trusted revocation authority. No automatic lookup.
+
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
 - No malware concealment, antivirus/EDR evasion, or defense against security products.

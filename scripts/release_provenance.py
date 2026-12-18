@@ -139,7 +139,11 @@ def load_trusted_key(public_key_path=None, keyring_path=None, key_id=None):
 
 
 def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_key_path=None,
-                           keyring_path=None, require_tag=None, require_commit=None, now=None):
+                           keyring_path=None, require_tag=None, require_commit=None, now=None, *,
+                           revocation_list=None, revocation_public_key=None, revocation_keyring=None):
+    anchors = (revocation_public_key is not None) + (revocation_keyring is not None)
+    if anchors != int(revocation_list is not None):
+        raise ValueError('require a revocation list and exactly one trusted revocation key or keyring')
     data = validate_provenance(rm.load_json_object(provenance_path, MAX_PROVENANCE, 'provenance JSON'))
     public_key = load_trusted_key(public_key_path, keyring_path, data['key_id'])
     from cryptography.exceptions import InvalidSignature
@@ -158,6 +162,8 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
     metadata = rm.verify_metadata_file(
         metadata_path, assets_dir, None if keyring_path is not None else public_key_path,
         now=now, require_tag=data['tag'], keyring_path=keyring_path,
+        revocation_list=revocation_list, revocation_public_key=revocation_public_key,
+        revocation_keyring_path=revocation_keyring,
     )
     if metadata['key_id'] != data['key_id']:
         raise ValueError('provenance key_id does not match metadata key_id')
@@ -166,6 +172,7 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         raise ValueError('provenance metadata_sha256 does not match metadata file')
     return {
         'valid': True,
+        'signed_revocations_checked': revocation_list is not None,
         'schema': SCHEMA,
         'repo': data['repo'],
         'tag': data['tag'],
@@ -206,6 +213,8 @@ def run_verify(args):
         args.provenance, args.metadata, args.assets_dir, args.public_key,
         keyring_path=args.keyring, require_tag=args.require_tag,
         require_commit=args.require_commit, now=args.now,
+        revocation_list=args.revocation_list, revocation_public_key=args.revocation_public_key,
+        revocation_keyring=args.revocation_keyring,
     )
     if args.json:
         print(json.dumps(report, sort_keys=True))
@@ -232,6 +241,9 @@ def build_parser():
     verify.add_argument('--assets-dir', required=True, type=Path)
     verify.add_argument('--public-key', type=Path)
     verify.add_argument('--keyring', type=Path)
+    verify.add_argument('--revocation-list', type=Path, help='signed revocations for release keys and tags')
+    verify.add_argument('--revocation-public-key', type=Path, help='independently trusted revocation signer')
+    verify.add_argument('--revocation-keyring', type=Path, help='trusted revocation signer keyring')
     verify.add_argument('--require-tag')
     verify.add_argument('--require-commit')
     verify.add_argument('--now')
