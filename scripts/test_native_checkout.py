@@ -1,4 +1,6 @@
 """Native checkout smoke controls. Never execute a downloaded asset."""
+from contextlib import redirect_stderr, redirect_stdout
+import io
 import json
 from pathlib import Path
 import platform
@@ -39,7 +41,146 @@ class CheckoutTests(unittest.TestCase):
         installed, _ = smoke.install_build(source, self.root, smoke.release.MACOS, 'v1.0.0')
         self.assertEqual(source.read_bytes(), installed.read_bytes())
 
-    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64'):
+    def test_signed_desktop_control_checks_both_publishers_without_execution(self):
+        from test_signed_desktop import MACHO, PE
+
+        for host, header in [('macos', MACHO), ('windows', PE)]:
+            system, machine, asset, name = smoke.HOSTS[host]
+            root = self.root / host
+            root.mkdir()
+            source = root / name
+            source.write_bytes(header)
+            installer = smoke.install_signed
+            with self.subTest(host=host), mock.patch.object(platform, 'system', return_value=system), \
+                    mock.patch.object(platform, 'machine', return_value=machine), \
+                    mock.patch.object(installer, 'check_windows_acl'), \
+                    mock.patch.object(installer, 'check_download_mark'), \
+                    mock.patch.object(installer, 'install', wraps=installer.install) as install, \
+                    mock.patch.object(subprocess, 'run', side_effect=AssertionError('unexpected execution')):
+                installed, _ = smoke.install_build(source, root, asset, 'v1.0.0', require_publisher=True)
+                self.assertEqual(install.call_count, 2)
+                self.assertEqual(installed.read_bytes(), header)
+                self.assertTrue((installed.parent / installer.STATE).is_file())
+
+    def test_signed_mode_stops_on_wrong_outcome(self):
+        for outcome, expected in [(None, RuntimeError), (ValueError('unrelated error'), ValueError)]:
+            with self.subTest(outcome=outcome), TemporaryDirectory() as temp, \
+                    mock.patch.object(smoke.install_signed, 'install', side_effect=outcome) as install, \
+                    mock.patch.object(subprocess, 'run', side_effect=AssertionError('checksum fallback')):
+                root = Path(temp)
+                source = root / 'nrea'
+                source.write_bytes(b'inert')
+                with self.assertRaises(expected):
+                    smoke.install_build(source, root, smoke.release.MACOS, 'v1.0.0', require_publisher=True)
+                install.assert_called_once()
+
+    def test_rejected_publisher_must_leave_no_state(self):
+        def reject(assets, output, *args):
+            (output / smoke.install_signed.STATE).touch()
+            raise ValueError('release signature mismatch')
+
+        source = self.root / 'nrea'
+        source.write_bytes(b'inert')
+        with mock.patch.object(smoke.install_signed, 'install', side_effect=reject):
+            with self.assertRaisesRegex(RuntimeError, 'left installation state'):
+                smoke.install_build(source, self.root, smoke.release.LINUX, 'v1.0.0')
+
+    def test_cli_emits_one_receipt_and_distinguishes_unmeasured_controls(self):
+        def stage(source, root, asset, tag, *, require_publisher):
+            print('installation diagnostic')
+            self.assertEqual(require_publisher, signed)
+            return source, 'a' * 64
+
+        for host, flags in [('macos', []), ('macos', ['--require-publisher']), ('windows', [])]:
+            signed = host != 'macos' or bool(flags)
+            args = ['smoke', host, str(self.root), *flags]
+            output, diagnostics = io.StringIO(), io.StringIO()
+            with self.subTest(host=host, flags=flags), mock.patch.object(sys, 'argv', args), \
+                    mock.patch.object(smoke, 'check_host', return_value=('asset', 'nrea')), \
+                    mock.patch.object(smoke, 'install_build', side_effect=stage), \
+                    mock.patch.object(smoke, 'exercise', return_value=2), \
+                    redirect_stdout(output), redirect_stderr(diagnostics):
+                smoke.main()
+                receipt = json.loads(output.getvalue())
+                self.assertIs(receipt['wrong_publisher_rejected'], True if signed else None)
+                self.assertEqual(receipt['installer'], 'test-signed' if signed else 'local-checksum')
+                self.assertIn('installation diagnostic', diagnostics.getvalue())
+
+    def capture(self, host, exercise, *, directory=None):
+        _, _, asset, name = smoke.HOSTS[host]
+        build = self.root / 'build'
+        build.mkdir(exist_ok=True)
+        source = build / name
+        source.write_bytes(b'fixture')
+        args = ['smoke', host, str(build), '--receipt-dir', str(directory or self.root)]
+
+        def stage(source, root, asset, tag, *, require_publisher):
+            self.assertTrue(require_publisher)
+            installed = root / name
+            shutil.copyfile(source, installed)
+            return installed, smoke.release.binary_digest(source, source.stat().st_size)
+
+        with mock.patch.object(sys, 'argv', args), mock.patch.object(smoke, 'check_host', return_value=(asset, name)), \
+                mock.patch.object(smoke, 'install_build', side_effect=stage), \
+                mock.patch.object(smoke, 'exercise', side_effect=exercise), \
+                redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()):
+            smoke.main()
+            return output.getvalue()
+
+    def test_saved_receipt_matches_signed_stdout_without_shell_encoding(self):
+        for host in ('windows', 'macos'):
+            with self.subTest(host=host):
+                output = self.capture(host, lambda *args: 2)
+                path = self.root / (host + '.json')
+                self.assertEqual(path.read_bytes(), output.encode('ascii'))
+                record = json.loads(output)
+                self.assertEqual(record['host'], host)
+                self.assertIs(record['wrong_publisher_rejected'], True)
+                self.assertEqual(record['installer'], 'test-signed')
+                self.assertEqual(record['verified'], 2)
+                if sys.platform != 'win32':
+                    self.assertEqual(path.stat().st_mode & 0o077, 0)
+
+    def test_capture_refuses_existing_or_racing_file(self):
+        path = self.root / 'windows.json'
+
+        def race(*args):
+            path.write_bytes(b'preserve')
+            return 1
+
+        with self.assertRaisesRegex(ValueError, 'overwrite'):
+            self.capture('windows', race)
+        with self.assertRaises(SystemExit):
+            self.capture('windows', lambda *args: self.fail('unexpected exercise'))
+        self.assertEqual(path.read_bytes(), b'preserve')
+
+    def test_capture_rejects_build_directory(self):
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            self.capture('macos', lambda *args: self.fail('unexpected exercise'), directory=self.root / 'build')
+
+    def test_capture_rechecks_source_and_installed_bytes(self):
+        for replace_source in (True, False):
+            def change(installed, *args):
+                target = self.root / 'build' / 'nrea' if replace_source else installed
+                target.write_bytes(b'changed')
+                return 1
+
+            with self.subTest(source=replace_source), self.assertRaisesRegex(RuntimeError, 'bytes changed'):
+                self.capture('macos', change)
+            self.assertFalse((self.root / 'macos.json').exists())
+
+    def test_capture_never_saves_failed_or_invalid_exercise(self):
+        for outcome in (RuntimeError('failed'), True, 0):
+            def exercise(*args):
+                if isinstance(outcome, Exception):
+                    raise outcome
+                return outcome
+
+            with self.subTest(outcome=outcome), self.assertRaises(RuntimeError):
+                self.capture('windows', exercise)
+            self.assertFalse((self.root / 'windows.json').exists())
+
+    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64', **changes):
         def respond(args, **kwargs):
             command = args[2]
             code = 0
@@ -58,7 +199,10 @@ class CheckoutTests(unittest.TestCase):
                     data = {'ok': True, 'signature_trusted': trusted, 'files_verified': 1, 'files_expected': 1}
                 else:
                     code = status
-                    data = {'ok': False, 'files_modified': 1, 'issues': [{'kind': 'modified', 'path': modified}]}
+                    data = {'ok': False, 'files_modified': 1, 'files_missing': 0, 'files_unexpected': 0,
+                            'files_verified': 0, 'files_expected': 1, 'signature_trusted': True,
+                            'issues': [{'kind': 'modified', 'path': modified}]}
+                    data.update(changes)
             else:
                 self.fail(command)
             args[-1].write_text(json.dumps(data), encoding='utf-8')
@@ -81,6 +225,14 @@ class CheckoutTests(unittest.TestCase):
     def test_wrong_path_is_not_tamper_evidence(self):
         with self.assertRaisesRegex(RuntimeError, 'app.js'):
             self.replay(modified='other.js')
+
+    def test_mixed_failures_do_not_prove_isolated_file_tampering(self):
+        issues = [{'kind': 'modified', 'path': 'app.js'}, {'kind': 'unsigned', 'path': 'manifest'}]
+        for change in [{'files_missing': 1}, {'files_unexpected': 1}, {'files_verified': 1},
+                       {'files_expected': 2}, {'signature_trusted': False}, {'issues': issues}]:
+            with self.subTest(change=change), self.assertRaisesRegex(RuntimeError, 'app.js'):
+                self.replay(**change)
+            shutil.rmtree(self.root / 'staged copy')
 
     def test_wrong_binary_architecture(self):
         with self.assertRaisesRegex(RuntimeError, 'platform'):

@@ -349,6 +349,8 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 ## Testing and reproduction
 
+Development checkout: the [native installation smoke test](docs/proposals/native-checkout.md#publisher-control-before-execution) checks rejection of a different publisher before executing a signed test build. Intel macOS requires `--require-publisher` for this control; checksum-only results do not count. Use [direct receipt capture](docs/proposals/native-checkout.md#capture-signed-install-evidence) to avoid shell redirection and preserve an existing result.
+
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
 ```powershell
