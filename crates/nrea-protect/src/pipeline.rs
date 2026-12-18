@@ -38,7 +38,10 @@ pub fn strip_inline_source_map(text: &str) -> Option<String> {
         .iter()
         .filter_map(|m| head.rfind(m).map(|i| (i, m.starts_with("/*"))))
         .max_by_key(|(i, _)| *i)?;
-    if !head[marker_at + 3..].trim().is_empty() {
+    // The comment must start its own line and be the last thing in the file;
+    // anything else (for example the marker inside a string literal) is left
+    // alone rather than risk breaking runtime code.
+    if !head[..marker_at].trim().is_empty() || !head[marker_at + 3..].trim().is_empty() {
         return None;
     }
     let start = line_start + marker_at;
@@ -47,6 +50,9 @@ pub fn strip_inline_source_map(text: &str) -> Option<String> {
     } else {
         text[at..].find('\n').map(|i| at + i).unwrap_or(text.len())
     };
+    if !text[end..].trim().is_empty() {
+        return None;
+    }
     let mut out = String::with_capacity(text.len() - (end - start));
     out.push_str(&text[..start]);
     out.push_str(&text[end..]);
@@ -299,10 +305,19 @@ fn predicted_remaining(
         .filter(|a| a.kind == "remove" || a.kind == "archive")
         .map(|a| a.path.as_str())
         .collect();
+    let stripped: std::collections::BTreeSet<&str> = actions
+        .iter()
+        .filter(|a| a.kind == "strip_inline_map")
+        .map(|a| a.path.as_str())
+        .collect();
     let remaining: Vec<_> = before
         .findings
         .iter()
-        .filter(|f| !removed.contains(f.path.as_str()) && f.rule_id != "NREA-INT-001")
+        .filter(|f| {
+            !removed.contains(f.path.as_str())
+                && !(f.rule_id == "NREA-MAP-002" && stripped.contains(f.path.as_str()))
+                && f.rule_id != "NREA-INT-001"
+        })
         .cloned()
         .collect();
     let mut counts = SeverityCounts::from_findings(&remaining);

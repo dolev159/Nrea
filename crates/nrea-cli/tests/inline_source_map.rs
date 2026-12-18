@@ -58,6 +58,14 @@ fn protect_strips_inline_source_maps_and_verifies() {
     fs::write(rel.join("app.js"), &js).unwrap();
     fs::write(rel.join("css/site.css"), &css).unwrap();
     fs::write(rel.join("plain.js"), "console.log(2);\n").unwrap();
+    // A real inline map that is not the last thing in the file, and a minified
+    // one-liner whose comment marker sits inside a string literal: both must be
+    // reported but shipped byte-for-byte unchanged.
+    let mid = format!("a();\n//# sourceMappingURL=data:application/json;base64,{MAP}\nb();\n");
+    let literal =
+        format!("var c=\"\\n//# sourceMappingURL=data:application/json;base64,{MAP}\";run(c);\n");
+    fs::write(rel.join("mid.js"), &mid).unwrap();
+    fs::write(rel.join("literal.js"), &literal).unwrap();
 
     let scan_json = t.path.join("scan.json");
     let out = run(
@@ -79,7 +87,10 @@ fn protect_strips_inline_source_maps_and_verifies() {
         .map(|f| f["path"].as_str().unwrap().to_string())
         .collect();
     flagged.sort();
-    assert_eq!(flagged, vec!["app.js", "css/site.css"]);
+    assert_eq!(
+        flagged,
+        vec!["app.js", "css/site.css", "literal.js", "mid.js"]
+    );
 
     let staged = t.path.join("out");
     let out = run(
@@ -103,6 +114,11 @@ fn protect_strips_inline_source_maps_and_verifies() {
         fs::read_to_string(staged.join("plain.js")).unwrap(),
         "console.log(2);\n"
     );
+    assert_eq!(fs::read_to_string(staged.join("mid.js")).unwrap(), mid);
+    assert_eq!(
+        fs::read_to_string(staged.join("literal.js")).unwrap(),
+        literal
+    );
     // Originals are untouched and a private copy keeps the map for symbolication.
     assert_eq!(fs::read_to_string(rel.join("app.js")).unwrap(), js);
     let private = t.path.join("out-private");
@@ -120,9 +136,16 @@ fn protect_strips_inline_source_maps_and_verifies() {
         &t.path,
         &["--no-config", "scan", s(&staged), "--json", s(&after)],
     );
-    let text = fs::read_to_string(&after).unwrap();
-    assert!(
-        !text.contains("NREA-MAP-002"),
-        "inline map survived protect"
-    );
+    let after: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&after).unwrap()).unwrap();
+    let mut left: Vec<&str> = after["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["rule_id"] == "NREA-MAP-002")
+        .map(|f| f["path"].as_str().unwrap())
+        .collect();
+    left.sort();
+    // Only the two files that could not be stripped safely still carry a map.
+    assert_eq!(left, vec!["literal.js", "mid.js"]);
 }

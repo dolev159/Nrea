@@ -337,13 +337,15 @@ fn inline_source_map_finding(rel: &str, text: &str) -> Option<Finding> {
     } else {
         Some(payload.as_bytes().to_vec())
     };
-    let content_entries = decoded
+    // Only a payload that really is a source map counts; code that merely
+    // builds such a comment (source-map libraries, loaders) is not exposure.
+    let map = decoded
         .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
-        .and_then(|v| {
-            v.get("sourcesContent")
-                .and_then(|s| s.as_array())
-                .map(|a| a.iter().filter(|x| x.is_string()).count())
-        })
+        .filter(|v| v.is_object() && (v.get("mappings").is_some() || v.get("sources").is_some()))?;
+    let content_entries = map
+        .get("sourcesContent")
+        .and_then(|s| s.as_array())
+        .map(|a| a.iter().filter(|x| x.is_string()).count())
         .unwrap_or(0);
     let embeds_source = content_entries > 0;
     Some(Finding {
@@ -421,11 +423,18 @@ fn debug_posture_findings(rel: &str, text: &str) -> Vec<Finding> {
             ));
         }
     }
-    if text.contains("remote-debugging-port") {
+    let launch_config = file == "package.json" || file == ".npmrc" || lower.ends_with(".env");
+    let switch_call = [
+        "appendSwitch('remote-debugging-port'",
+        "appendSwitch(\"remote-debugging-port\"",
+    ]
+    .iter()
+    .any(|p| text.contains(p));
+    if switch_call || (launch_config && text.contains("--remote-debugging-port")) {
         hits.push((
             "Chromium remote debugging",
             Severity::Medium,
-            "Shipped file references 'remote-debugging-port', which exposes the DevTools protocol."
+            "Shipped code or launch configuration enables 'remote-debugging-port', which exposes the DevTools protocol."
                 .into(),
         ));
     }
@@ -1743,6 +1752,16 @@ mod tests {
         write_file(
             &rel.join("NOTES.md"),
             "use --remote-debugging-port to debug",
+        );
+        // Mentions in code are not exposure: a library that builds the comment,
+        // and an automation tool that passes the flag to another browser.
+        write_file(
+            &rel.join("lib/convert.js"),
+            "return '//# sourceMappingURL=data:application/json;base64,' + b64;\n",
+        );
+        write_file(
+            &rel.join("lib/launch.js"),
+            "args.push(`--remote-debugging-port=${port}`);\n",
         );
         let report = scan_normalized(&rel, &policy, Some(1));
         let hits = |rule: &str| -> Vec<(String, Severity)> {
