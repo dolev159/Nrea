@@ -113,6 +113,61 @@ class StagingTests(unittest.TestCase):
                 transport.stage(self.inputs, self.output)
         self.assertFalse(self.output.exists())
 
+    def test_rollback_preserves_replacement_and_original_failure(self):
+        write = transport.metadata.write_exclusive
+        first = self.output / 'windows.json'
+        replacement = self.root / 'replacement'
+        replacement.write_bytes(b'keep')
+
+        def fail_second(path, data, mode):
+            if path.name == 'macos.json':
+                replacement.replace(first)
+                raise OSError('write failed')
+            return write(path, data, mode)
+
+        with mock.patch.object(transport.metadata, 'write_exclusive', side_effect=fail_second):
+            with self.assertRaisesRegex(OSError, 'write failed'):
+                transport.stage(self.inputs, self.output)
+        self.assertEqual(first.read_bytes(), b'keep')
+
+    def test_rollback_does_not_follow_replaced_directory(self):
+        write = transport.metadata.write_exclusive
+        moved = self.root / 'moved'
+
+        def fail_second(path, data, mode):
+            if path.name == 'macos.json':
+                self.output.rename(moved)
+                self.output.mkdir()
+                (self.output / 'windows.json').hardlink_to(moved / 'windows.json')
+                raise OSError('interrupted')
+            return write(path, data, mode)
+
+        with mock.patch.object(transport.metadata, 'write_exclusive', side_effect=fail_second):
+            with self.assertRaisesRegex(OSError, 'interrupted'):
+                transport.stage(self.inputs, self.output)
+        self.assertTrue((self.output / 'windows.json').samefile(moved / 'windows.json'))
+
+    def test_changed_file_survives_rollback(self):
+        write = transport.metadata.write_exclusive
+        first = self.output / 'windows.json'
+
+        def fail_second(path, data, mode):
+            if path.name == 'macos.json':
+                first.write_bytes(b'changed')
+                raise OSError('interrupted')
+            return write(path, data, mode)
+
+        with mock.patch.object(transport.metadata, 'write_exclusive', side_effect=fail_second):
+            with self.assertRaisesRegex(OSError, 'interrupted'):
+                transport.stage(self.inputs, self.output)
+        self.assertEqual(first.read_bytes(), b'changed')
+
+    def test_shared_writer_requires_single_component_names(self):
+        for name in ('', '.', '..', '../other', 'nested/file'):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                transport.private_stage.write_set(self.output, {name: b'inert'})
+            self.assertFalse(self.output.exists())
+
     def test_second_write_failure_cleans_partial_pair(self):
         write = transport.metadata.write_exclusive
 

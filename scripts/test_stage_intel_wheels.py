@@ -80,6 +80,34 @@ class IntelStage(unittest.TestCase):
         self.invoke()
         self.assertFalse(self.output.exists())
 
+    def test_failed_write_removes_only_staged_wheels(self):
+        write = staging.metadata.write_exclusive
+
+        def interrupt(path, data, mode):
+            if path.name == staging.PARSER:
+                raise OSError('disk full')
+            return write(path, data, mode)
+
+        with patch.object(staging.metadata, 'write_exclusive', side_effect=interrupt):
+            self.invoke()
+        self.assertFalse(self.output.exists())
+        self.invoke(True)
+
+    def test_interrupt_preserves_unrelated_entries(self):
+        write = staging.metadata.write_exclusive
+
+        def interrupt(path, data, mode):
+            if path.name == staging.CFFI:
+                (self.output / 'unrelated').write_bytes(b'keep')
+                raise KeyboardInterrupt
+            return write(path, data, mode)
+
+        with patch.object(staging.metadata, 'write_exclusive', side_effect=interrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.invoke()
+        self.assertEqual(list(self.output.iterdir()), [self.output / 'unrelated'])
+        self.assertEqual((self.output / 'unrelated').read_bytes(), b'keep')
+
     def test_rehash_before_copy(self):
         original = staging.check_intel_pins.check
 

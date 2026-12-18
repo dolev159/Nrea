@@ -313,7 +313,7 @@ python3 scripts/stage_receipt_pair.py --windows windows.zip --windows-sha256 "${
   --macos macos.zip --macos-sha256 "${MAC_DIGEST:?}" --out "${WORK:?}/pair"
 ```
 
-Both pins are checked before parsing either ZIP. The helper copies the original JSON bytes without extraction by member path. It accepts only one host-named record per archive, with a 64 KiB archive and 4 KiB JSON limit. Require exit zero and `staged: true`. On failure discard partial output, not the original artifacts.
+Both pins are checked before parsing either ZIP. The helper copies the original JSON bytes without extraction by member path. It accepts only one host-named record per archive, with a 64 KiB archive and 4 KiB JSON limit. Require exit zero and `staged: true`. On a failed write the helper tries to remove only unchanged files it staged in the original directory. This is not atomic: keep the parent private and stable. On failure inspect leftovers, retain the original artifacts and retry with a fresh output path.
 
 Staging checks transport and host labels only. It does **not** qualify the JSON as a receipt, verify a publisher, or attest to a runner. Use the [signed pair checker](https://github.com/dolev159/Nrea/pull/95) with the [approved release build pins](https://github.com/dolev159/Nrea/pull/99) on that directory. Keep the release run ID distinct from the collection run ID. The workflow and review commands are separate proposals.
 
