@@ -15,7 +15,7 @@ bytes. Do not substitute the hash of a different build to make the check pass.
 3. From the repository root, with Python and `cryptography` available, run:
 
 ```sh
-python scripts/check_native_receipts.py --tag "$TAG" \
+python -I scripts/check_native_receipts.py --tag "$TAG" \
   --metadata "$WORK/nrea-release-metadata.json" --public-key "$TRUST/public.pem" \
   --assets-dir "$WORK/release-assets" --receipts-dir "$WORK/receipts" \
   --require-publisher-control
@@ -75,7 +75,7 @@ python3 scripts/native_checkout.py macos target/release --require-publisher > ma
    separately. From a trusted checkout, on stable local directories, run:
 
 ```sh
-python3 scripts/check_native_receipts.py --signed-desktop-pair \
+python3 -I scripts/check_native_receipts.py --signed-desktop-pair \
   --tag "${TAG:?}" --minimum-tag "${MINIMUM:?}" \
   --assets-dir "${WORK:?}/release-assets" --receipts-dir "$WORK/pair" \
   --metadata "$WORK/nrea-release-metadata.json" --public-key "${TRUST:?}/metadata.pem" \
@@ -103,7 +103,7 @@ record, not by copying the values out of the file being verified. This is the re
 run ID, not either native job ID. On the review host use:
 
 ```sh
-python3 scripts/check_native_receipts.py --signed-desktop-pair \
+python3 -I scripts/check_native_receipts.py --signed-desktop-pair \
   --tag "${TAG:?}" --minimum-tag "${MINIMUM:?}" \
   --assets-dir "${WORK:?}/release-assets" --receipts-dir "$WORK/pair" \
   --metadata "$WORK/nrea-release-metadata.json" --public-key "${TRUST:?}/metadata.pem" \

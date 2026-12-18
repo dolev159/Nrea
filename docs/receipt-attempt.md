@@ -7,7 +7,7 @@ In a private directory use the GitHub CLI to save fresh API exports. Keep them p
 ```sh
 gh api "repos/dolev159/Nrea/actions/runs/${RUN_ID:?}" > run.json &&
 gh api "repos/dolev159/Nrea/actions/runs/$RUN_ID/artifacts?per_page=100" > artifacts.json &&
-python3 "${CHECKOUT:?}/scripts/receipt_attempt.py" run.json artifacts.json \
+python3 -I "${CHECKOUT:?}/scripts/receipt_attempt.py" run.json artifacts.json \
   --commit "${APPROVED_COMMIT:?}" --run-id "$RUN_ID" --attempt "${ATTEMPT:?}"
 ```
 
