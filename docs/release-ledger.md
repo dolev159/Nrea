@@ -38,6 +38,12 @@ non-decreasing and every signature valid under the supplied trusted public key.
 
 ## Commands
 
+Development checkout: supply each value-taking option once. Both commands reject
+repeated paths, keys, timestamps and checkpoints before reading inputs, even for
+identical values or mixed `--option value` and `--option=value` syntax. A wrapper
+must not append overrides. Verification with `--json` reports `valid: false` on
+such a conflict; append leaves the ledger untouched.
+
 ```bash
 python scripts/release_ledger.py append \
   --ledger ./transparency.jsonl --create \

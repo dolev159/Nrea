@@ -111,6 +111,38 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result
 
+    def test_verify_rejects_overridden_checkpoint_even_when_last_pin_matches(self):
+        self.append(create=True)
+        head = json.loads(self.ledger_path.read_bytes())['entry_hash']
+        result = run_cli('verify', '--ledger', self.ledger_path, '--public-key', self.public_path,
+                         '--expected-head', '0' * 64, f'--expected-head={head}', '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout),
+                         {'valid': False, 'error': 'supply --expected-head only once'})
+
+    def test_duplicate_values_stop_before_reading_keys_or_ledger(self):
+        commands = {
+            'append': ('ledger', 'metadata', 'key', 'recorded-utc', 'revocations',
+                       'revocations-public-key', 'previous-public-key', 'previous-keyring', 'expected-head'),
+            'verify': ('ledger', 'metadata', 'public-key', 'keyring', 'revocations', 'expected-head'),
+        }
+        for command, options in commands.items():
+            for option in options:
+                with self.subTest(command=command, option=option), \
+                        mock.patch.object(rm, 'load_private_key') as load, \
+                        mock.patch.object(ledger, 'verify_ledger_file') as verify, \
+                        mock.patch('sys.stderr', new_callable=io.StringIO) as errors:
+                    args = [command, '--ledger', 'ledger']
+                    if command == 'append':
+                        args.extend(['--metadata', 'metadata', '--key', 'key'])
+                    if '--' + option not in args:
+                        args.extend(['--' + option, option])
+                    args.append(f'--{option}={option}')
+                    self.assertEqual(ledger.main(args), 1)
+                    self.assertIn(f'supply --{option} only once', errors.getvalue())
+                    load.assert_not_called()
+                    verify.assert_not_called()
+
     def test_append_verify_chain_membership_and_latest(self):
         result = self.append(revocations=self.revocations_path, create=True)
         self.assertIn('Appended ledger entry 1', result.stdout)
