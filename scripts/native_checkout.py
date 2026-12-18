@@ -60,6 +60,17 @@ def install_build(source, root, asset, tag):
     return installed, digest
 
 
+def signed_inventory(report):
+    flags = ('manifest_present', 'manifest_ok', 'signature_present', 'signature_ok', 'signature_trusted')
+    counts = ('files_expected', 'files_verified', 'files_missing', 'files_modified', 'files_unexpected')
+    return (all(report.get(field) is True for field in flags)
+            and all(type(report.get(field)) is int and report[field] >= 0 for field in counts)
+            and report['files_expected'] > 0
+            and report['files_expected'] == report['files_verified'] + report['files_modified']
+            and report['files_missing'] == report['files_unexpected'] == 0
+            and isinstance(report.get('issues'), list))
+
+
 def exercise(binary, root, host, version):
     def run(command, *args, expected=0):
         report = root / f'{command}-{expected}.json'
@@ -79,14 +90,16 @@ def exercise(binary, root, host, version):
     run('protect', ROOT / 'fixtures/javascript-demo', '--output', stage, '--sign-key', private)
     options = [stage, '--public-key', public, '--require-signature']
     clean = run('verify', *options)
-    if (clean['ok'] is not True or clean['signature_trusted'] is not True
-            or not clean['files_expected'] or clean['files_verified'] != clean['files_expected']):
+    if (clean.get('ok') is not True or not signed_inventory(clean)
+            or clean['files_modified'] or clean['issues']):
         raise RuntimeError('incomplete or untrusted staged inventory')
     with (stage / 'app.js').open('ab') as stream:
         stream.write(b'\n')
     changed = run('verify', *options, expected=1)
-    if (changed['ok'] is not False or changed['files_modified'] != 1
-            or not any(item['kind'] == 'modified' and item['path'] == 'app.js' for item in changed['issues'])):
+    if (changed.get('ok') is not False or not signed_inventory(changed)
+            or changed['files_expected'] != clean['files_expected'] or changed['files_modified'] != 1
+            or len(changed['issues']) != 1 or not isinstance(changed['issues'][0], dict)
+            or changed['issues'][0].get('kind') != 'modified' or changed['issues'][0].get('path') != 'app.js'):
         raise RuntimeError('expected exactly one changed app.js')
     return clean['files_verified']
 

@@ -39,7 +39,7 @@ class CheckoutTests(unittest.TestCase):
         installed, _ = smoke.install_build(source, self.root, smoke.release.MACOS, 'v1.0.0')
         self.assertEqual(source.read_bytes(), installed.read_bytes())
 
-    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64'):
+    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64', clean_changes=None, **changes):
         def respond(args, **kwargs):
             command = args[2]
             code = 0
@@ -54,11 +54,17 @@ class CheckoutTests(unittest.TestCase):
                 data = {}
             elif command == 'verify':
                 self.assertIn('--require-signature', args)
+                data = {'manifest_present': True, 'manifest_ok': True, 'signature_present': True,
+                        'signature_ok': True, 'signature_trusted': True, 'files_expected': 1,
+                        'files_missing': 0, 'files_modified': 0, 'files_unexpected': 0, 'issues': []}
                 if (args[3] / 'app.js').read_bytes() == b'original':
-                    data = {'ok': True, 'signature_trusted': trusted, 'files_verified': 1, 'files_expected': 1}
+                    data.update(ok=True, signature_trusted=trusted, files_verified=1)
+                    data.update(clean_changes or {})
                 else:
                     code = status
-                    data = {'ok': False, 'files_modified': 1, 'issues': [{'kind': 'modified', 'path': modified}]}
+                    data.update(ok=False, files_verified=0, files_modified=1,
+                                issues=[{'kind': 'modified', 'path': modified}])
+                    data.update(changes)
             else:
                 self.fail(command)
             args[-1].write_text(json.dumps(data), encoding='utf-8')
@@ -66,6 +72,27 @@ class CheckoutTests(unittest.TestCase):
 
         with mock.patch.object(subprocess, 'run', side_effect=respond):
             return smoke.exercise(self.root / 'nrea.exe', self.root, 'windows', '1.0.0')
+
+    def test_contradictory_clean_report_stops_before_modification(self):
+        for change in [{'files_modified': 1}, {'files_missing': 1}, {'files_unexpected': 1},
+                       {'issues': [{'kind': 'unexpected'}]}, {'files_verified': 1.0},
+                       {'files_expected': True}, {'files_verified': -1, 'files_expected': -1},
+                       {'signature_ok': None}, {'manifest_present': False}, {'manifest_ok': False},
+                       {'signature_present': False}, {'files_missing': False}]:
+            with self.subTest(change=change):
+                with self.assertRaisesRegex(RuntimeError, 'untrusted'):
+                    self.replay(clean_changes=change)
+                self.assertEqual((self.root / 'staged copy/app.js').read_bytes(), b'original')
+            shutil.rmtree(self.root / 'staged copy')
+
+    def test_tamper_control_requires_typed_counts_and_valid_signature(self):
+        for change in [{'manifest_present': False}, {'manifest_ok': False}, {'signature_ok': 1},
+                       {'signature_present': None}, {'files_modified': True}, {'files_expected': 1.0},
+                       {'files_verified': False}, {'files_unexpected': 0.0}, {'issues': [None]},
+                       {'issues': []}, {'issues': 'invalid'}, {'files_expected': 2, 'files_verified': 1}]:
+            with self.subTest(change=change), self.assertRaisesRegex(RuntimeError, 'app.js'):
+                self.replay(**change)
+            shutil.rmtree(self.root / 'staged copy')
 
     def test_expected_reports(self):
         self.assertEqual(self.replay(), 1)

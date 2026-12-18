@@ -23,6 +23,17 @@ separate disposable key. It requires trusted verification of the full inventory 
 not evidence. Record the exact tested commit, runner image, job URL and final JSON line for each
 successful run. No matching runner or missing dependencies means **NOT MEASURED**, not pass.
 
+## Inventory consistency
+
+The development harness checks the [Rust verification report](../../crates/nrea-core/src/model.rs)
+before and after changing the staged file. Both reports must show a present, valid manifest and
+a present, valid, trusted signature. Inventory counts must be nonnegative JSON integers, not
+booleans or floating-point values. The clean result must have no issues and verify every file
+before the harness changes anything. The modified result must account for the same inventory,
+with only `app.js` modified and all other files verified. Neither result may have missing or
+unexpected files. If the reports conflict, keep the logs and rerun on a trusted build; never
+edit the record. These consistency checks do not authenticate the host or its logs.
+
 ## Dependency and local controls
 
 MEASURED on Linux: `python scripts/test_native_checkout.py` passed 8 tests. These include a
