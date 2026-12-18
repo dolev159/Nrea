@@ -28,6 +28,10 @@ REVOCATION_LIST=""
 REVOCATION_PUBLIC_KEY=""
 REVOCATION_KEYRING=""
 METADATA_FLOOR=""
+METADATA_LEDGER=""
+METADATA_LEDGER_PUBLIC_KEY=""
+METADATA_LEDGER_KEYRING=""
+METADATA_LEDGER_REQUIRE_LATEST=0
 UPDATE_METADATA_FLOOR=0
 METADATA_NOW=""
 REPO="dolev159/Nrea"
@@ -52,6 +56,10 @@ Usage: verify-release.sh [options]
   --revocation-keyring FILE  Trusted nrea-release-keyring-v1 JSON for signed v2 revocation signer rotation
   --metadata-floor FILE  Persisted nrea-metadata-floor-v1 file for metadata checks/update
   --update-metadata-floor  Advance --metadata-floor after successful metadata verification
+  --metadata-ledger FILE  Require metadata to be recorded in a local signed transparency ledger
+  --metadata-ledger-public-key PEM  Trusted Ed25519 public key for the metadata ledger
+  --metadata-ledger-keyring FILE  Trusted nrea-release-keyring-v1 JSON for ledger signer rotation
+  --metadata-ledger-require-latest  Require the metadata to be the latest ledger entry
   --repo <owner/repo> GitHub repository (default: dolev159/Nrea)
   -h, --help          Show this help
 EOF
@@ -59,7 +67,7 @@ EOF
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--minimum-tag|--metadata|--metadata-public-key|--metadata-keyring|--metadata-now|--revocation-list|--revocation-public-key|--revocation-keyring|--metadata-floor)
+        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--minimum-tag|--metadata|--metadata-public-key|--metadata-keyring|--metadata-now|--revocation-list|--revocation-public-key|--revocation-keyring|--metadata-floor|--metadata-ledger|--metadata-ledger-public-key|--metadata-ledger-keyring)
             [[ -n "${2:-}" && "$2" != -* ]] || { echo "Missing value for $1" >&2; exit 1; } ;;
     esac
     case "$1" in
@@ -75,6 +83,10 @@ while [ $# -gt 0 ]; do
         --revocation-keyring) REVOCATION_KEYRING="$2"; shift 2 ;;
         --metadata-floor) METADATA_FLOOR="$2"; shift 2 ;;
         --update-metadata-floor) UPDATE_METADATA_FLOOR=1; shift ;;
+        --metadata-ledger) METADATA_LEDGER="$2"; shift 2 ;;
+        --metadata-ledger-public-key) METADATA_LEDGER_PUBLIC_KEY="$2"; shift 2 ;;
+        --metadata-ledger-keyring) METADATA_LEDGER_KEYRING="$2"; shift 2 ;;
+        --metadata-ledger-require-latest) METADATA_LEDGER_REQUIRE_LATEST=1; shift ;;
         --linux-sha256)
             [[ "$2" =~ ^[0-9A-Fa-f]{64}$ ]] || { echo 'Invalid SHA-256 pin' >&2; exit 1; }
             LINUX_PIN="$2"; shift 2 ;;
@@ -97,7 +109,7 @@ if [[ -n "$PUBLIC_KEY$SIGNATURE$MINIMUM" ]]; then
 else
     echo 'WARNING: No publisher signature or rollback policy requested' >&2
 fi
-if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING" || -n "$METADATA_NOW" || -n "$REVOCATION_LIST" || -n "$REVOCATION_PUBLIC_KEY" || -n "$REVOCATION_KEYRING" || -n "$METADATA_FLOOR" || "$UPDATE_METADATA_FLOOR" -eq 1 ]]; then
+if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING" || -n "$METADATA_NOW" || -n "$REVOCATION_LIST" || -n "$REVOCATION_PUBLIC_KEY" || -n "$REVOCATION_KEYRING" || -n "$METADATA_FLOOR" || "$UPDATE_METADATA_FLOOR" -eq 1 || -n "$METADATA_LEDGER" || -n "$METADATA_LEDGER_PUBLIC_KEY" || -n "$METADATA_LEDGER_KEYRING" || "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]]; then
     if [[ -z "$METADATA_FILE" ]]; then
         echo 'Use --metadata with --metadata-public-key or --metadata-keyring for signed metadata checks' >&2
         exit 1
@@ -124,6 +136,22 @@ if [[ -n "$METADATA_FILE" || -n "$METADATA_PUBLIC_KEY" || -n "$METADATA_KEYRING"
     fi
     if [[ "$UPDATE_METADATA_FLOOR" -eq 1 && -z "$METADATA_FLOOR" ]]; then
         echo 'Use --update-metadata-floor with --metadata-floor' >&2
+        exit 1
+    fi
+    if [[ -n "$METADATA_LEDGER_PUBLIC_KEY" && -n "$METADATA_LEDGER_KEYRING" ]]; then
+        echo 'Use either --metadata-ledger-public-key or --metadata-ledger-keyring, not both' >&2
+        exit 1
+    fi
+    if [[ ( -n "$METADATA_LEDGER_PUBLIC_KEY" || -n "$METADATA_LEDGER_KEYRING" ) && -z "$METADATA_LEDGER" ]]; then
+        echo 'Use metadata ledger trust options with --metadata-ledger' >&2
+        exit 1
+    fi
+    if [[ "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 && -z "$METADATA_LEDGER" ]]; then
+        echo 'Use --metadata-ledger-require-latest with --metadata-ledger' >&2
+        exit 1
+    fi
+    if [[ -n "$METADATA_LEDGER" && -z "$METADATA_LEDGER_PUBLIC_KEY" && -z "$METADATA_LEDGER_KEYRING" ]]; then
+        echo 'Use --metadata-ledger with --metadata-ledger-public-key or --metadata-ledger-keyring' >&2
         exit 1
     fi
 fi
@@ -207,6 +235,17 @@ if [ -n "$METADATA_FILE" ]; then
         fail "Signed release metadata verification failed"
     fi
     echo "Signed release metadata verified for $TAG"
+    if [ -n "$METADATA_LEDGER" ]; then
+        LEDGER_ARGS=(verify --ledger "$METADATA_LEDGER" --metadata "$METADATA_FILE" --json)
+        if [ -n "$METADATA_LEDGER_PUBLIC_KEY" ]; then LEDGER_ARGS+=(--public-key "$METADATA_LEDGER_PUBLIC_KEY"); fi
+        if [ -n "$METADATA_LEDGER_KEYRING" ]; then LEDGER_ARGS+=(--keyring "$METADATA_LEDGER_KEYRING"); fi
+        if [ "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]; then LEDGER_ARGS+=(--require-latest); fi
+        if ! python3 "$SCRIPT_DIR/release_ledger.py" "${LEDGER_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-ledger-verify.json"; then
+            cat "$WORK_DIR_ACTIVE/release-ledger-verify.json" >&2 || true
+            fail "Release transparency ledger verification failed"
+        fi
+        echo "Release metadata recorded in transparency ledger for $TAG"
+    fi
 fi
 
 if [ "$SKIP_SMOKE" -eq 1 ]; then

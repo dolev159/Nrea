@@ -15,6 +15,7 @@ from unittest import mock
 
 import install_signed as installer
 import release_checks as release
+import release_ledger
 import release_metadata
 from test_install_signed import SignedFixture
 
@@ -458,6 +459,61 @@ class DesktopCases:
                      revocation_keyring=rev_ring)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
+    def test_metadata_ledger_gate(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        assets = release_metadata.scan_assets(self.assets)
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        metadata_path = self.root / 'metadata-ledger.json'
+        metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
+        ledger_key = Ed25519PrivateKey.generate()
+        ledger_public = self.root / 'ledger-public.pem'
+        ledger_public.write_bytes(ledger_key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        ledger_path = self.root / 'ledger.jsonl'
+        release_ledger.append_entry(
+            ledger_path, metadata_path, ledger_key, recorded_utc='2026-12-10T00:00:00Z', create=True)
+        ledger_raw = ledger_key.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        ledger_ring = self.root / 'ledger-keyring.json'
+        ledger_ring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': release_metadata.key_id_for(ledger_key.public_key()),
+                      'public_key': ledger_raw}],
+        }, sort_keys=True), encoding='utf-8')
+        other_key = Ed25519PrivateKey.generate()
+        other_public = self.root / 'other-ledger-public.pem'
+        other_public.write_bytes(other_key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        unrecorded = release_metadata.build_metadata(
+            assets, 'v0.9.0', self.key, issued_utc='2026-12-11T00:00:00Z',
+            expires_utc='2027-01-01T00:00:00Z')
+        unrecorded_path = self.root / 'unrecorded-metadata.json'
+        unrecorded_path.write_bytes(release_metadata.serialize_metadata(unrecorded))
+
+        with self.assertRaisesRegex(ValueError, 'require release metadata'):
+            self.install(metadata_ledger=ledger_path)
+        with self.assertRaisesRegex(ValueError, 'requires a trusted public key or keyring|requires a trusted public key or keyring'):
+            self.install(metadata=metadata_path, metadata_ledger=ledger_path)
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+                         metadata_ledger_public_key=ledger_public, metadata_ledger_keyring=ledger_ring)
+        with self.assertRaisesRegex(ValueError, 'trust options require --metadata-ledger'):
+            self.install(metadata=metadata_path, metadata_ledger_public_key=ledger_public)
+        with self.assertRaisesRegex(ValueError, 'require-latest requires --metadata-ledger'):
+            self.install(metadata=metadata_path, metadata_ledger_require_latest=True)
+        with self.assertRaisesRegex(ValueError, 'signer_key_id'):
+            self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+                         metadata_ledger_public_key=other_public)
+        with self.assertRaisesRegex(ValueError, 'not recorded in the ledger'):
+            self.install(metadata=unrecorded_path, metadata_ledger=ledger_path,
+                         metadata_ledger_public_key=ledger_public)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+                     metadata_ledger_keyring=ledger_ring, metadata_ledger_require_latest=True)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
             self.install()
@@ -616,6 +672,17 @@ class PowerShellVerifyRelease(unittest.TestCase):
             [], ['v0.9.0'], self.private, issued_utc='2026-12-01T00:00:00Z',
             expires_utc='2027-01-01T00:00:00Z'), sort_keys=True), encoding='utf-8')
         self.script = Path(__file__).with_name('verify-release.ps1').resolve()
+        ledger_key = Ed25519PrivateKey.generate()
+        self.ledger_public = self.root / 'ledger-public.pem'
+        self.ledger_public.write_bytes(ledger_key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        self.ledger = self.root / 'ledger.jsonl'
+        release_ledger.append_entry(
+            self.ledger, self.metadata, ledger_key, recorded_utc='2026-12-10T00:00:00Z', create=True)
+        other = Ed25519PrivateKey.generate()
+        self.other_ledger_public = self.root / 'other-ledger-public.pem'
+        self.other_ledger_public.write_bytes(other.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
 
     def run_ps(self, *args):
         env = dict(os.environ)
@@ -654,6 +721,25 @@ class PowerShellVerifyRelease(unittest.TestCase):
         self.assertIn('Signed release metadata verification failed', result.stdout)
         self.assertNotIn('Windows smoke checks', result.stdout)
 
+    def test_metadata_ledger_gate(self):
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+            '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-MetadataLedger', str(self.ledger),
+            '-MetadataLedgerPublicKey', str(self.ledger_public),
+            '-MetadataLedgerRequireLatest')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Release metadata recorded in transparency ledger for v0.9.0', result.stdout)
+        self.assertIn('RESULT: PASS', result.stdout)
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-Metadata', str(self.metadata),
+            '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-MetadataLedger', str(self.ledger),
+            '-MetadataLedgerPublicKey', str(self.other_ledger_public))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Release transparency ledger verification failed', result.stdout)
+        self.assertNotIn('Windows smoke checks', result.stdout)
+
     def test_incomplete_metadata_options_fail_before_network(self):
         for args, message in [
             (('-Metadata', str(self.metadata)), 'MetadataPublicKey or -MetadataKeyring'),
@@ -669,6 +755,15 @@ class PowerShellVerifyRelease(unittest.TestCase):
               '-RevocationKeyring', str(self.keyring)), 'not both'),
             (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
               '-UpdateMetadataFloor'), 'Use -UpdateMetadataFloor with -MetadataFloor'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataLedger', str(self.ledger)), 'with -MetadataLedgerPublicKey'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataLedgerPublicKey', str(self.ledger_public)), 'trust options with -MetadataLedger'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataLedger', str(self.ledger), '-MetadataLedgerPublicKey', str(self.ledger_public),
+              '-MetadataLedgerKeyring', str(self.keyring)), 'not both'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataLedgerRequireLatest'), 'with -MetadataLedger'),
         ]:
             with self.subTest(args=args):
                 self.calls.write_text('', encoding='utf-8')

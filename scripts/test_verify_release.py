@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
+import release_ledger
 import release_metadata
 
 SCRIPT = Path(__file__).with_name('verify-release.sh').resolve()
@@ -311,6 +312,35 @@ class ReleaseChecks(unittest.TestCase):
                     '--skip-smoke')
         self.assertEqual(self.downloads.read_text(), '')
 
+    @unittest.skipUnless(importlib.util.find_spec('cryptography'), 'signed metadata requires cryptography')
+    def test_metadata_ledger_integration(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        policy = self.metadata_policy()
+        ledger_key = Ed25519PrivateKey.generate()
+        ledger_public = self.root / 'ledger-public.pem'
+        ledger_public.write_bytes(ledger_key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        ledger = self.root / 'transparency.jsonl'
+        release_ledger.append_entry(
+            ledger, policy['metadata'], ledger_key, recorded_utc='2026-12-10T00:00:00Z', create=True)
+        args = ['--metadata', str(policy['metadata']), '--metadata-public-key', str(policy['public']),
+                '--metadata-now', '2026-12-15T00:00:00Z', '--metadata-ledger', str(ledger),
+                '--metadata-ledger-public-key', str(ledger_public),
+                '--metadata-ledger-require-latest']
+        out = self.verify(*args, '--skip-smoke', success=True)
+        self.assertIn('Release metadata recorded in transparency ledger for v0.9.0', out)
+        other = Ed25519PrivateKey.generate()
+        other_public = self.root / 'other-ledger-public.pem'
+        other_public.write_bytes(other.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        bad_args = ['--metadata', str(policy['metadata']), '--metadata-public-key', str(policy['public']),
+                    '--metadata-now', '2026-12-15T00:00:00Z', '--metadata-ledger', str(ledger),
+                    '--metadata-ledger-public-key', str(other_public)]
+        out = self.verify(*bad_args, '--skip-smoke')
+        self.assertIn('Release transparency ledger verification failed', out)
+
     def test_metadata_options_require_complete_policy_before_network(self):
         for args in [('--metadata',), ('--metadata-public-key',), ('--metadata-keyring',),
                      ('--metadata-floor',), ('--update-metadata-floor',), ('--revocation-public-key',),
@@ -320,6 +350,15 @@ class ReleaseChecks(unittest.TestCase):
                      ('--revocation-list', 'x', '--revocation-keyring', 'y'),
                      ('--revocation-list', 'x', '--revocation-public-key', 'y',
                       '--revocation-keyring', 'z'),
+                     ('--metadata-ledger',), ('--metadata-ledger-public-key',),
+                     ('--metadata-ledger', 'x'),
+                     ('--metadata', 'x', '--metadata-public-key', 'y', '--metadata-ledger', 'z'),
+                     ('--metadata', 'x', '--metadata-public-key', 'y',
+                      '--metadata-ledger-public-key', 'z'),
+                     ('--metadata', 'x', '--metadata-public-key', 'y',
+                      '--metadata-ledger-require-latest'),
+                     ('--metadata', 'x', '--metadata-public-key', 'y', '--metadata-ledger', 'z',
+                      '--metadata-ledger-public-key', 'a', '--metadata-ledger-keyring', 'b'),
                      ('--metadata', 'x', '--metadata-public-key', 'y', '--metadata-keyring', 'z'),
                      ('--metadata-floor', 'x', '--update-metadata-floor')]:
             with self.subTest(args=args):
