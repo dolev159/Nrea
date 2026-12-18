@@ -359,6 +359,32 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
         self.append(recorded=LATER)
 
+    def test_interrupted_sync_cleans_staging_and_permits_retry(self):
+        for create in (True, False):
+            original = None if create else self.ledger_path.read_bytes()
+            with self.subTest(create=create), mock.patch.object(ledger.os, 'fsync', side_effect=KeyboardInterrupt):
+                with mock.patch.object(ledger.os, 'replace') as publish, self.assertRaises(KeyboardInterrupt):
+                    ledger.append_entry(self.ledger_path, self.metadata_path, self.private,
+                                        recorded_utc=NOW, create=create)
+                publish.assert_not_called()
+                self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
+                if create:
+                    self.assertFalse(self.ledger_path.exists())
+                else:
+                    self.assertEqual(self.ledger_path.read_bytes(), original)
+            self.append(create=create)
+            self.assertEqual(json.loads(self.verify(json_out=True).stdout)['entries'], 1 if create else 2)
+
+    def test_append_size_overflow_preserves_verified_head(self):
+        self.append(create=True)
+        original = self.ledger_path.read_bytes()
+        with mock.patch.object(ledger, 'MAX_LEDGER', len(original)), self.assertRaisesRegex(
+                ValueError, 'would exceed size limit'):
+            ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER)
+        self.assertEqual(self.ledger_path.read_bytes(), original)
+        self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
+        self.verify(metadata=self.metadata_path, latest=True)
+
     def test_keyring_verify_and_signer_rotation(self):
         self.append(create=True)
         old_key = (self.private, self.private_path, self.public_path, self.key_id)

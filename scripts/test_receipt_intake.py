@@ -86,6 +86,34 @@ class Intake(unittest.TestCase):
             self.reject()
             self.stage.assert_not_called()
 
+    def test_all_exports_must_be_bounded_strict_objects_before_review(self):
+        for name in ('run', 'jobs', 'artifacts'):
+            path = self.root / (name + '.json')
+            original = path.read_bytes()
+            for data in (b'[]', b'\xef\xbb\xbf{}', b'{"private":NaN}', b'{"nested":{"id":1,"id":2}}',
+                         original.ljust(gate.MAX_EXPORT + 1, b' ')):
+                with self.subTest(export=name, size=len(data)):
+                    path.write_bytes(data)
+                    self.reject()
+                    self.review.assert_not_called()
+                    self.select.assert_not_called()
+                    self.stage.assert_not_called()
+            path.write_bytes(original)
+
+    def test_exact_export_limits_keep_review_and_archive_digests_separate(self):
+        for name in ('run', 'jobs', 'artifacts'):
+            path = self.root / (name + '.json')
+            path.write_bytes(path.read_bytes().ljust(gate.MAX_EXPORT, b' '))
+        self.review.return_value = {'jobs': {'windows': 71, 'macos': 72}}
+        self.stage.return_value = {'windows': 'd' * 64, 'macos': 'e' * 64}
+        self.assertEqual(gate.main(self.args), 0)
+        result = json.loads(self.stdout.getvalue())
+        self.assertEqual(result['jobs'], self.review.return_value['jobs'])
+        self.assertEqual(result['artifacts'], self.select.return_value['artifacts'])
+        self.assertEqual(result['receipt_sha256'], self.stage.return_value)
+        self.assertFalse(result['receipts_authenticated'])
+        self.assertFalse(result['release_verified'])
+
     def test_zip_failure_never_prints_selection(self):
         self.stage.side_effect = zipfile.BadZipFile('private')
         self.reject()
