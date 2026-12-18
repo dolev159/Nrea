@@ -4,6 +4,7 @@ Use [TASKS](TASKS.md) for historical work and [engineering status](ENGINEERING-S
 
 | Priority | Next deliverable | Acceptance gate |
 |---|---|---|
+| P0 | Recheck the [combined branch replay](EVIDENCE-INDEX.md#release-review-replay) | Run the workspace on the combined revision; then run native signed checkout on Windows and Intel macOS. Preserve the JSON receipts and the reviewed revision. No checksum-only fallback for a publisher claim. |
 | P0 | Reproduce first-party release checks from a fresh checkout | Full JDK, locked dependencies, Rust gates and Linux fixtures pass on the exact commit. Review the [ELF](https://github.com/dolev159/Nrea/pull/32) and [client](https://github.com/dolev159/Nrea/pull/33) proposals; apply approved patches separately and verify actual CI results. |
 | P0 | Verify the [integration candidate](EVIDENCE-INDEX.md#development-replays) | Repeat the signed archive checks and first-run guide on one reviewed revision. Require actual macOS job completion, not just Linux results. |
 | P0 | Authenticate the downloadable CLI | Provision a trusted key independently and sign the reviewed final set using the [statement format](docs/release-verification.md#publisher-signature-and-rollback-floor). Test rotation, revocation and [installation recovery](https://github.com/dolev159/Nrea/pull/34) before distribution. |

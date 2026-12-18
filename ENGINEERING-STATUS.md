@@ -1,6 +1,19 @@
-# Engineering checkpoint · 2026-12-17
+# Engineering checkpoint · 2026-12-18
 
-## Integration review
+## Development review, not a release
+
+The [combined Linux replay](EVIDENCE-INDEX.md#release-review-replay) joins the proposed ledger,
+publisher, signed parser, JAR and platform checks on `1ebd7dbb0583eea64be5b7be4396712898830cc4`.
+MEASURED: 69 release tests and 59 installer/checkout tests passed. Branch CI does not qualify
+the combined tree. [Published v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0)
+is separate. Do not promote header validation to native execution or a local pin to public trust.
+
+The [rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit)
+checked 2026-12-18 allow disclosed AI assistance. This replay and the proposals are AgentRun /
+OpenAI Codex work, not Nexus evidence. Judging weights were pending. Owner: confirm registration,
+private proof per builder and a human-narrated demo before 2026-12-21 04:59 UTC. Keep a timestamped copy.
+
+## Earlier integration review
 
 Base `c9e4d830c61be0ae1101478a5d0bdb5f92239818` · [published v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0) · [review records](docs/AI-DISCLOSURE.md).
 Check the final tree before treating any [branch result](EVIDENCE-INDEX.md#development-replays) as shipped.

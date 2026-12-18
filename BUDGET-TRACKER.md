@@ -18,6 +18,10 @@ The [desktop replay](EVIDENCE-INDEX.md#desktop-path-replay) cross-compiles local
 The [development replays](EVIDENCE-INDEX.md#development-replays) ran locally without paid model benchmarks.
 They do not measure AgentRun charges. Record runner costs separately from local fixture work.
 
+The [release review replay](EVIDENCE-INDEX.md#release-review-replay) used disposable local fixtures
+and no paid model benchmarks. Engineering and hosted runner spend remain **NOT MEASURED**;
+the authorization ceiling is not a remaining-credit estimate.
+
 Before paid work, reconcile actual charges privately, confirm the reserve and approve the next
 bounded run. Do not enable new services, publish billing records or infer spend from token counts.
 

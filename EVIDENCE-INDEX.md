@@ -18,6 +18,36 @@ Use the linked PR head for each command. These are separate development results,
 For CLI behavior review the [first-run test](https://github.com/dolev159/Nrea/pull/42) and
 [config example](https://github.com/dolev159/Nrea/pull/44). After integration, rerun `cargo test --workspace` on the combined tree.
 
+## Release review replay
+
+**MEASURED** on Linux, 2026-12-18. Base `1ebd7dbb0583eea64be5b7be4396712898830cc4`.
+Apply the following branch diffs in order to a disposable checkout of that base, not a release.
+Each CI link covers **only** the named PR. No PR was merged to produce this replay.
+
+| Review | Head | Hosted check |
+|---|---|---|
+| [Ledger checkpoint](https://github.com/dolev159/Nrea/pull/81) | `3fc783e4bcfc8cc4098a23d768b71b9a9b090f80` | [Python](https://github.com/dolev159/Nrea/actions/runs/50182679576/job/154759395699) |
+| [Publisher control](https://github.com/dolev159/Nrea/pull/82) | `21756cafd1c689ba416a6717a018a6ab3064c172` | [macOS smoke](https://github.com/dolev159/Nrea/actions/runs/50189391993/job/154782484285), not the proposed Intel job |
+| [Signed parser](https://github.com/dolev159/Nrea/pull/83) | `627ae6602806d479fd56442d4c6c342cbed8aa6f` | [Rust](https://github.com/dolev159/Nrea/actions/runs/50185773705/job/154770003924) |
+| [JAR read accounting](https://github.com/dolev159/Nrea/pull/84) | `7e6cef75c24623b41d2dd5b0be68a99c64faf2ea` | [Rust](https://github.com/dolev159/Nrea/actions/runs/50186584714/job/154772792933) |
+| [Platform headers](https://github.com/dolev159/Nrea/pull/85) | `316d8304f38cab12b5b55b07f5fdf10ccd4aba47` | [Python](https://github.com/dolev159/Nrea/actions/runs/50187999023/job/154777688389) |
+
+With those objects fetched, use `git diff "HEAD...$head" | git apply --3way --index` per row,
+keeping HEAD fixed at the base. Use an activated CPython 3.12 virtual environment with
+`jsonschema` and [pinned dependencies](scripts/signed-linux-requirements.txt). From the root:
+
+```sh
+python -m unittest discover -s scripts -p 'test_*release*.py'
+(cd scripts && python -m unittest test_signed_desktop test_install_signed test_native_checkout)
+python scripts/check-docs-links.py
+git apply --check docs/proposals/native-checkout.patch
+```
+
+The suites passed 69 and 59 tests respectively, with no skips. Links and proposal applicability
+passed. **MODELED:** desktop selection. **NOT MEASURED:** combined Rust checks (local toolchain
+unavailable), Intel Mac or Windows runtime, real publisher authentication or a live release. Rerun
+all gates on the owner's reviewed integration commit; do not sum CI runs as additional test cases.
+
 ## Native checkout controls
 
 [Reproduction and limits](docs/proposals/native-checkout.md): the Linux controls test the smoke
