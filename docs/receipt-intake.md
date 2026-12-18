@@ -10,16 +10,18 @@ in the same reviewed checkout. Without them the command refuses to stage. No wor
    job and attempt instructions linked above. Do not commit exports or use a release run ID.
 2. Use the selector to identify both artifact IDs. Download each **original ZIP** to the same
    directory as `<numeric-id>.zip`. Do not unzip or repackage. Compare with the independently
-   retained upload digests. Supply the approved revision and collection IDs independently.
+   retained upload digests (lowercase hex, optional `sha256:` prefix). Never source
+   the approval values from the listing or the downloaded files. Supply the approved revision and collection IDs independently.
 3. From the reviewed checkout, with a fresh output path under a trusted private parent:
 
 ```sh
 python3 -I scripts/receipt_intake.py "${EXPORTS:?}" --out "${PAIR:?}" \
-  --commit "${APPROVED_COMMIT:?}" --run-id "${RUN_ID:?}" --attempt "${ATTEMPT:?}"
+  --commit "${APPROVED_COMMIT:?}" --run-id "${RUN_ID:?}" --attempt "${ATTEMPT:?}" \
+  --windows-sha256 "${WINDOWS_UPLOAD_SHA256:?}" --macos-sha256 "${MACOS_UPLOAD_SHA256:?}"
 ```
 
 Stop on failure. The command checks both exports against the same pins, selects the original ZIPs
-by ID and passes the selected hashes directly to staging. It prints job links, artifact IDs and
+by ID and requires both selected hashes to match the independent pins before staging. It prints job links, artifact IDs and
 hashes, not raw exports. **Staged does not mean authenticated.** The inputs must be trustworthy.
 Continue with the [signed pair review](https://github.com/dolev159/Nrea/pull/99), independently
 pinning the release build. Native execution and publisher authenticity: **NOT MEASURED** here.

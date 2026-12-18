@@ -17,7 +17,8 @@ class Intake(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.output = self.root / 'pair'
         self.args = [str(self.root), '--out', str(self.output), '--commit', 'a' * 40,
-                     '--run-id', '123', '--attempt', '2']
+                     '--run-id', '123', '--attempt', '2',
+                     '--windows-sha256', 'b' * 64, '--macos-sha256', 'sha256:' + 'c' * 64]
         self.helpers = {name: Mock() for name in ('receipt_attempt', 'receipt_jobs', 'stage_receipt_pair')}
         self.enterContext(patch.dict(sys.modules, self.helpers))
         self.enterContext(patch.object(gate, 'HERE', self.root))
@@ -29,8 +30,8 @@ class Intake(unittest.TestCase):
         self.select = self.helpers['receipt_attempt'].select
         self.stage = self.helpers['stage_receipt_pair'].stage
         self.review.return_value = {'jobs': {}}
-        self.select.return_value = {'artifacts': {'macos': {'id': 73, 'digest': 'mac-pin'},
-                                                   'windows': {'id': 29, 'digest': 'win-pin'}}}
+        self.select.return_value = {'artifacts': {'macos': {'id': 73, 'digest': 'sha256:' + 'c' * 64},
+                                                   'windows': {'id': 29, 'digest': 'sha256:' + 'b' * 64}}}
         self.stage.return_value = {}
         self.stdout = self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.stderr = self.enterContext(contextlib.redirect_stderr(io.StringIO()))
@@ -46,8 +47,8 @@ class Intake(unittest.TestCase):
         pins = ('a' * 40, 123, 2)
         self.review.assert_called_once_with({'private': 'jobs'}, *pins)
         self.select.assert_called_once_with({'private': 'run'}, {'private': 'artifacts'}, *pins)
-        self.stage.assert_called_once_with({'windows': (self.root / '29.zip', 'win-pin'),
-                                            'macos': (self.root / '73.zip', 'mac-pin')}, self.output)
+        self.stage.assert_called_once_with({'windows': (self.root / '29.zip', 'sha256:' + 'b' * 64),
+                                            'macos': (self.root / '73.zip', 'sha256:' + 'c' * 64)}, self.output)
         result = json.loads(self.stdout.getvalue())
         self.assertTrue(result['staged'])
         self.assertFalse(result['receipts_authenticated'])
@@ -71,6 +72,24 @@ class Intake(unittest.TestCase):
                 self.reject()
                 self.stage.assert_not_called()
 
+    def test_swapped_or_changed_upload_pins_never_stage(self):
+        for windows, macos in [('c' * 64, 'b' * 64), ('d' * 64, 'c' * 64), ('b' * 64, 'd' * 64)]:
+            with self.subTest(windows=windows, macos=macos):
+                self.args[-3], self.args[-1] = windows, macos
+                self.reject()
+                self.stage.assert_not_called()
+
+    def test_malformed_pin_rejected_even_if_export_agrees(self):
+        for value in ('', 'z' * 64, 'a' * 63, 'a' * 64 + ' '):
+            self.args[-1] = value
+            self.select.return_value['artifacts']['macos']['digest'] = 'sha256:' + value
+            self.reject()
+            self.stage.assert_not_called()
+
     def test_zip_failure_never_prints_selection(self):
         self.stage.side_effect = zipfile.BadZipFile('private')
         self.reject()
+
+
+if __name__ == '__main__':
+    unittest.main()
