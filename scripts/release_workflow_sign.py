@@ -48,9 +48,16 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
                  provenance_out=None, commit=None, run_id=None, *, require_signing=False):
     private_pem = env.get(PRIVATE_ENV, '')
     public_pem = env.get(PUBLIC_ENV, '')
+    if not private_pem and require_signing:
+        raise ValueError('release signing is required but the signing key is missing')
+    for label, path in (('metadata', out_path), ('provenance', provenance_out)):
+        if path is not None:
+            try:
+                Path(path).lstat()
+            except FileNotFoundError:
+                continue
+            raise ValueError(f'{label} output path already exists')
     if not private_pem:
-        if require_signing:
-            raise ValueError('release signing is required but the signing key is missing')
         print('No release metadata signing key configured; skipping signed metadata '
               '(release remains unsigned).')
         return False
@@ -61,16 +68,12 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
     except ValueError as exc:
         raise ValueError('invalid release tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
     rm.ensure_outside_assets(out_path, assets_dir)
-    if Path(out_path).exists() or Path(out_path).is_symlink():
-        raise ValueError('metadata output path already exists')
     if provenance_out is not None:
         if commit is None or run_id is None:
             raise ValueError('--provenance-out requires --commit and --run-id')
         provenance.validate_commit(commit)
         provenance.validate_run_id(run_id)
         rm.ensure_outside_assets(provenance_out, assets_dir)
-        if Path(provenance_out).exists() or Path(provenance_out).is_symlink():
-            raise ValueError('provenance output path already exists')
         if Path(provenance_out).resolve() == Path(out_path).resolve():
             raise ValueError('metadata and provenance output paths must differ')
     assets = rm.scan_assets(assets_dir)

@@ -91,6 +91,12 @@ note. `--require-signing` still forces signing for every tag. Tests:
 
 **Owner consequence:** the next stable tag will not publish until the steps below are done.
 
+In the development checkout, use fresh metadata and provenance output paths even for an
+unsigned pre-release. The upload step uses file presence to choose the release label and
+attachments. The helper therefore refuses an existing entry at either requested path before
+reporting an unsigned skip. It never deletes stale files. Investigate them and retry in a
+clean, private workspace; this check does not prevent changes after the helper exits.
+
 ## Owner steps (one-time, outside the repository)
 
 1. Generate an Ed25519 release metadata keypair **offline** (for example with
