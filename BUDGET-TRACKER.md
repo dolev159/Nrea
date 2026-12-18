@@ -21,4 +21,4 @@ They do not measure AgentRun charges. Record runner costs separately from local 
 Before paid work, reconcile actual charges privately, confirm the reserve and approve the next
 bounded run. Do not enable new services, publish billing records or infer spend from token counts.
 
-The [native checkout proposal](docs/proposals/native-checkout.md) does not activate hosted jobs. Runner usage and cost are **NOT MEASURED**.
+The [native checkout proposal](docs/proposals/native-checkout.md) does not activate hosted jobs. Runner usage and cost are **NOT MEASURED**. The [combined review](EVIDENCE-INDEX.md#signed-desktop-handoff) used the existing PR checks, not new paid model benchmarks. AgentRun spend, runner charges and available credit remain **NOT MEASURED**; reconcile before any paid evaluation.

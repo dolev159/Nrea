@@ -56,6 +56,9 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Android D8 replay](https://github.com/dolev159/Nrea/pull/48) | D8 metadata checks in APKs and validated bundletool AABs |
 
 AgentRun also checked the submission cutoff, release availability and disclosure wording.
+The [desktop review](../EVIDENCE-INDEX.md#signed-desktop-handoff) and [detached-input hardening](https://github.com/dolev159/Nrea/pull/101)
+are separate AgentRun / OpenAI proposals. Disclose any included changes as non-Nexus work.
+
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs
 and `git log --format='%h %(trailers:key=Coding-Agent,valueonly)'` on that revision. The trailer
 `Coding-Agent: Codex (AgentRun, GPT-6.3 Astra)` identifies separate assistance, not a Fireworks

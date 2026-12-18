@@ -1,6 +1,13 @@
-# Engineering checkpoint · 2026-12-17
+# Engineering checkpoint · 2026-12-18
 
-## Integration review
+## Desktop follow-up · 2026-12-18
+
+[Development replay](EVIDENCE-INDEX.md#signed-desktop-handoff) on draft `d88c6e3` is not
+an approval of `main` or the published CLI. The [publisher input checks](https://github.com/dolev159/Nrea/pull/101)
+are separate and **not** in that replay. The remaining gate is native evidence, not another
+synthetic pass. Retest the selected changes together on the owner's final revision.
+
+## Integration review · 2026-12-17
 
 Base `c9e4d830c61be0ae1101478a5d0bdb5f92239818` · [published v0.9.0](https://github.com/dolev159/Nrea/releases/tag/v0.9.0) · [review records](docs/AI-DISCLOSURE.md).
 Check the final tree before treating any [branch result](EVIDENCE-INDEX.md#development-replays) as shipped.

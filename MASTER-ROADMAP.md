@@ -4,6 +4,7 @@ Use [TASKS](TASKS.md) for historical work and [engineering status](ENGINEERING-S
 
 | Priority | Next deliverable | Acceptance gate |
 |---|---|---|
+| P0 | Qualify the exact [desktop candidate](EVIDENCE-INDEX.md#signed-desktop-handoff) | Resolve Intel dependencies without dropping hashes. Archive both native job logs, compare the signed pair against the approved release commit and run, then verify revocation and floor policy separately. No native claim on mismatch or missing host. |
 | P0 | Reproduce first-party release checks from a fresh checkout | Full JDK, locked dependencies, Rust gates and Linux fixtures pass on the exact commit. Review the [ELF](https://github.com/dolev159/Nrea/pull/32) and [client](https://github.com/dolev159/Nrea/pull/33) proposals; apply approved patches separately and verify actual CI results. |
 | P0 | Verify the [integration candidate](EVIDENCE-INDEX.md#development-replays) | Repeat the signed archive checks and first-run guide on one reviewed revision. Require actual macOS job completion, not just Linux results. |
 | P0 | Authenticate the downloadable CLI | Provision a trusted key independently and sign the reviewed final set using the [statement format](docs/release-verification.md#publisher-signature-and-rollback-floor). Test rotation, revocation and [installation recovery](https://github.com/dolev159/Nrea/pull/34) before distribution. |

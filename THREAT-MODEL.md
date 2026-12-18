@@ -17,6 +17,12 @@ of the actual files **and** a trusted signature, as demonstrated by the
 [Native CI](docs/proposals/native-checkout.md) uses disposable test keys. A checkout digest
 binds the test to local bytes, not a publisher, OS code signature or public release.
 
+[Receipt review](EVIDENCE-INDEX.md#signed-desktop-handoff) has two trust decisions:
+verify release bytes against independent keys and approved build identity; verify who
+produced each receipt against the original job separately. A fabricated receipt can copy
+a public digest. Never promote a matching hash into runner attestation. Use private,
+stable directories and repeat verification if signing or packaging changes any bytes.
+
 Work only on authorized fixtures. No interference with inspection or accessibility tools. A clean
 scan can miss changed syntax; a path-like literal can also be benign. Inspect actual findings and
 completeness before gating. The local provenance envelope is not a hosted builder identity.

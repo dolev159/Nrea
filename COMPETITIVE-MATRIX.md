@@ -22,4 +22,4 @@ For an integrity comparison, keep the signed inventory fixed and swap two packag
 in a disposable copy. Score manifest authenticity separately from file verification. The
 [first-party replay](https://github.com/dolev159/Nrea/pull/45) is an NREA control, not a vendor result.
 
-For desktop comparisons, record [which bytes ran](docs/proposals/native-checkout.md). A successful source-build test does not qualify a downloadable binary, and local checksums do not establish publisher identity.
+For desktop comparisons, record [which bytes ran](docs/proposals/native-checkout.md). Score [release identity and native evidence](EVIDENCE-INDEX.md#signed-desktop-handoff) separately: use the same final build, require rejection of an untrusted publisher and report unavailable hosts as NOT MEASURED. A successful source-build test does not qualify a downloadable binary, and local checksums do not establish publisher identity.

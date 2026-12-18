@@ -23,6 +23,33 @@ For CLI behavior review the [first-run test](https://github.com/dolev159/Nrea/pu
 [Reproduction and limits](docs/proposals/native-checkout.md): the Linux controls test the smoke
 harness, **not** a Windows or Intel Mac runtime. Record native job URLs and binary digests separately.
 
+## Signed desktop handoff
+
+**MEASURED** on Linux x86-64, 2026-12-18, [draft snapshot](https://github.com/dolev159/Nrea/commit/d88c6e3ac8151fc593b56b3b5d00572698a2b77f),
+not the published CLI. From that checkout, activate a Python 3.12 virtual environment with
+`scripts/signed-linux-requirements.txt` installed using `--require-hashes --only-binary=:all:`
+and `jsonschema`. Run these independently:
+
+| Command | Observed result |
+|---|---|
+| `python scripts/offline_release_evidence.py` | 181 passed, 3 Windows-only skips, no failures. `complete: false` is intentional; do not treat this as a passing release gate. |
+| `python scripts/test_native_checkout.py` | 18 passed; desktop collection modeled |
+| `python scripts/test_release_provenance.py` | 7 passed, including metadata replacement |
+| `python scripts/test_jdk_fixture_contract.py` | 5 passed; not a full JDK replay |
+| `python scripts/validate-schemas.py` · `python scripts/check-docs-links.py` | 193 schema checks, no failures; no broken local links |
+
+Hosted evidence on this revision: [Rust](https://github.com/dolev159/Nrea/actions/runs/50229153639/job/154914773020),
+[macOS smoke](https://github.com/dolev159/Nrea/actions/runs/50229153639/job/154914773437),
+[schemas and secrets](https://github.com/dolev159/Nrea/actions/runs/50229153639/job/154914772611).
+Local Rust toolchain unavailable. **NOT MEASURED:** Windows x64 and Intel Mac signed installations.
+
+1. Review [capture](https://github.com/dolev159/Nrea/pull/97) and the native dependency pins.
+   Stop on missing Intel wheels. Use trusted checkout builds only, never downloaded executables.
+2. Save original receipts and independent logs. Follow the [build pin](https://github.com/dolev159/Nrea/pull/99)
+   with the approved commit, release run, keys, floor and exact final files. Keep receipts private.
+3. Check [provenance](https://github.com/dolev159/Nrea/pull/98) and [ledger](https://github.com/dolev159/Nrea/pull/100)
+   boundaries. A ledger match is not release authentication. Verify revocations and freshness independently.
+
 ## Toolchain evidence by release decision
 
 Source snapshot `3da35e1891bad87a96df9eb561641b35eea28d0f`. These are **prior measurements**
