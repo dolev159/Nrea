@@ -353,10 +353,11 @@ the result reports `scope: external-labeled-corpus`, corpus name, manifest SHA-2
 license. Labels/provenance are caller-attested and not independently verified by NREA; rules with
 no labels/predictions are skipped by per-rule thresholds.
 
-Committed third-party provenance samples under `benchmarks/raw/detection-metrics/` record 44
-files from three MIT packages with per-file SHA-256 hashes but **without vendoring the third-party
+Committed third-party provenance samples under `benchmarks/raw/detection-metrics/` record 45
+files from four MIT packages with per-file SHA-256 hashes but **without vendoring the third-party
 files**: `openclaw@2026.4.2` (29 files / 19 expected findings / 9 rules -> TP 19),
-`firebase-tools@15.9.1` (14 files / 13 expected findings / 6 rules -> TP 13) and `litellm@1.91.0`
-(1 file / 1 expected `NREA-META-001` -> TP 1); combined FP 0 / FN 0, micro/macro 1.0, 12 of 13
-scored rules exercised (only `NREA-SEC-003` not represented). Labels are caller-attested;
-independent human-labeled real-world precision/recall remains **NOT MEASURED**.
+`firebase-tools@15.9.1` (14 files / 13 expected findings / 6 rules -> TP 13), `litellm@1.91.0`
+(1 file / 1 expected `NREA-META-001` -> TP 1) and `anthropics/claude-code-action@1fc5034` (1 file /
+2 expected `NREA-SEC-003` + `NREA-SRC-001` -> TP 2); combined FP 0 / FN 0, micro/macro 1.0, all 13
+scored rules exercised. Labels are caller-attested; independent human-labeled real-world
+precision/recall remains **NOT MEASURED**.
