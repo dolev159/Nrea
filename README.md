@@ -124,6 +124,8 @@ Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Contributors can run 
 
 ## Pipeline
 
+Development checkout: the [native test runner](docs/proposals/native-checkout.md#original-build-checks) checks the original build for download marks before staging it. Use a trusted local build, never a downloaded executable.
+
 ```text
                     YOUR RELEASE
                          |
@@ -392,6 +394,8 @@ Development checkout: [release ledger writers](docs/release-ledger.md#concurrent
 **Development checkout:** On Linux x86-64 with Bash and an activated Python 3.12 virtual environment containing `cryptography` and `jsonschema`, run `python scripts/offline_release_evidence.py > release.json`. The [runner](scripts/offline_release_evidence.py) sends diagnostics to stderr and returns nonzero for empty, skipped or failing suites. See [incomplete suites](docs/testing.md#offline-release-summary) for provenance, checkout controls and platform skips. Desktop fixtures are modeled, not native installation evidence.
 
 Development checkout: the [native installation smoke test](docs/proposals/native-checkout.md#publisher-control-before-execution) checks rejection of a different publisher before executing a signed test build. Intel macOS requires `--require-publisher` for this control; checksum-only results do not count. Use [direct receipt capture](docs/proposals/native-checkout.md#capture-signed-install-evidence) to avoid shell redirection and preserve an existing result.
+
+Development checkout: the [native inventory control](docs/proposals/native-checkout.md#inventory-consistency) rejects contradictory file counts and missing signature evidence, even when a report claims success.
 
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 

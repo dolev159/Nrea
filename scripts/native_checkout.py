@@ -1,12 +1,14 @@
 """CI only: install and exercise a trusted NREA checkout build, never a download."""
 import argparse
 from contextlib import redirect_stdout
-import json
 import ctypes
 import errno
+import hashlib
+import json
+import os
 from pathlib import Path
 import platform
-import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -64,14 +66,51 @@ def check_host(expected):
     return asset, name
 
 
+def snapshot_build(source, root):
+    before = source.lstat()
+    if install_signed.is_reparse(before) or not stat.S_ISREG(before.st_mode):
+        raise ValueError('expected a regular checkout binary')
+    if not 0 < before.st_size <= release.MAX_BINARY:
+        raise ValueError('invalid checkout binary size')
+    install_signed.check_download_mark(source)
+
+    def check(current):
+        if (not os.path.samestat(before, current) or install_signed.is_reparse(current)
+                or not stat.S_ISREG(current.st_mode) or current.st_size != before.st_size
+                or current.st_mtime_ns != before.st_mtime_ns or current.st_ctime_ns != before.st_ctime_ns):
+            raise ValueError('checkout binary changed during staging')
+
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    digest = hashlib.sha256()
+    directory = root / 'checkout snapshot'
+    with os.fdopen(os.open(source, flags), 'rb') as stream:
+        check(os.fstat(stream.fileno()))
+        directory.mkdir(mode=0o700)
+        snapshot = directory / source.name
+        with snapshot.open('xb') as target:
+            remaining = before.st_size
+            while remaining:
+                chunk = stream.read(min(remaining, 1024 * 1024))
+                if not chunk:
+                    raise ValueError('checkout binary shrank during staging')
+                remaining -= len(chunk)
+                target.write(chunk)
+                digest.update(chunk)
+            if stream.read(1):
+                raise ValueError('checkout binary grew during staging')
+        check(os.fstat(stream.fileno()))
+        check(source.lstat())
+    return snapshot, digest.hexdigest(), before.st_size
+
+
 def install_build(source, root, asset, tag, *, require_publisher=False):
+    snapshot, digest, size = snapshot_build(source, root)
     output = root / 'private bin'
     output.mkdir(mode=0o700)
-    digest = release.binary_digest(source, source.stat().st_size)
     if asset == release.MACOS and not require_publisher:
         checksum = root / 'local.sha256'
         checksum.write_text(f'{digest}  nrea\n', encoding='ascii')
-        subprocess.run(['sh', ROOT / 'scripts/install.sh', '--local-binary', source,
+        subprocess.run(['sh', ROOT / 'scripts/install.sh', '--local-binary', snapshot,
                         '--local-checksum', checksum, '--install-dir', output],
                        check=True, timeout=60, capture_output=True)
     else:
@@ -82,7 +121,7 @@ def install_build(source, root, asset, tag, *, require_publisher=False):
         assets.mkdir()
         for name in release.BINARIES:
             if name == asset:
-                shutil.copyfile(source, assets / name)
+                snapshot.replace(assets / name)
             else:
                 (assets / name).write_bytes(b'inert fixture')
         key = Ed25519PrivateKey.generate()
@@ -103,9 +142,20 @@ def install_build(source, root, asset, tag, *, require_publisher=False):
         signature.write_bytes(key.sign(statement))
         install_signed.install(assets, output, tag, tag, public, signature)
     installed = output / source.name
-    if release.binary_digest(installed, source.stat().st_size) != digest:
+    if release.binary_digest(installed, size) != digest:
         raise RuntimeError('installed bytes differ from checkout build')
     return installed, digest
+
+
+def signed_inventory(report):
+    flags = ('manifest_present', 'manifest_ok', 'signature_present', 'signature_ok', 'signature_trusted')
+    counts = ('files_expected', 'files_verified', 'files_missing', 'files_modified', 'files_unexpected')
+    return (all(report.get(field) is True for field in flags)
+            and all(type(report.get(field)) is int and report[field] >= 0 for field in counts)
+            and report['files_expected'] > 0
+            and report['files_expected'] == report['files_verified'] + report['files_modified']
+            and report['files_missing'] == report['files_unexpected'] == 0
+            and isinstance(report.get('issues'), list))
 
 
 def exercise(binary, root, host, version):
@@ -127,18 +177,16 @@ def exercise(binary, root, host, version):
     run('protect', ROOT / 'fixtures/javascript-demo', '--output', stage, '--sign-key', private)
     options = [stage, '--public-key', public, '--require-signature']
     clean = run('verify', *options)
-    if (clean['ok'] is not True or clean['signature_trusted'] is not True
-            or not clean['files_expected'] or clean['files_verified'] != clean['files_expected']):
+    if (clean.get('ok') is not True or not signed_inventory(clean)
+            or clean['files_modified'] or clean['issues']):
         raise RuntimeError('incomplete or untrusted staged inventory')
     with (stage / 'app.js').open('ab') as stream:
         stream.write(b'\n')
     changed = run('verify', *options, expected=1)
-    if (changed['ok'] is not False or changed['signature_trusted'] is not True
-            or changed['files_expected'] != clean['files_expected']
-            or changed['files_verified'] != clean['files_verified'] - 1
-            or changed['files_modified'] != 1 or changed['files_missing'] != 0
-            or changed['files_unexpected'] != 0 or len(changed['issues']) != 1
-            or changed['issues'][0]['kind'] != 'modified' or changed['issues'][0]['path'] != 'app.js'):
+    if (changed.get('ok') is not False or not signed_inventory(changed)
+            or changed['files_expected'] != clean['files_expected'] or changed['files_modified'] != 1
+            or len(changed['issues']) != 1 or not isinstance(changed['issues'][0], dict)
+            or changed['issues'][0].get('kind') != 'modified' or changed['issues'][0].get('path') != 'app.js'):
         raise RuntimeError('expected exactly one changed app.js')
     return clean['files_verified']
 

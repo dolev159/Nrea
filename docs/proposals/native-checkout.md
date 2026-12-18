@@ -5,6 +5,20 @@ read-only PR matrix alongside the existing Apple Silicon job. The owner can revi
 `git apply --check docs/proposals/native-checkout.patch` and apply it in a separate workflow
 change. No release download, publishing permission, repository signing key or uploaded workspace.
 
+## Original build checks
+
+The development runner checks the **original** executable for Windows zone or macOS
+quarantine marks before copying. A clean temporary copy alone cannot establish that the
+source was unmarked. Refuse marked inputs or inspection errors. Rebuild from the reviewed
+checkout on a trusted native host; do not clear marks or substitute a downloaded executable.
+
+The runner requires a nonempty regular file within the release size limit. It checks opened
+file identity and metadata while making a bounded private copy, hashes those same bytes,
+and supplies that snapshot to the installer. The final installed digest must agree. Keep
+the build and temporary directories private and stable: this is neither compiler provenance
+nor protection against a hostile host. `python scripts/test_native_checkout.py` exercises
+modeled mark failures and local staging, not native Windows or Intel Mac execution.
+
 ## What each job must show
 
 Build `cargo build --locked --release -p nrea-cli` on the named runner. Run
@@ -41,6 +55,17 @@ For signed runs a different disposable key signs the **same** statement first. O
 mismatch and an empty destination allow the trusted fixture signer to proceed. A successful JSON
 receipt reports `wrong_publisher_rejected: true` after installation and the runtime checks. This tests
 an explicit local pin, not OS code signing, actual publisher identity or production key custody.
+
+## Inventory consistency
+
+The development harness checks the [Rust verification report](../../crates/nrea-core/src/model.rs)
+before and after changing the staged file. Both reports must show a present, valid manifest and
+a present, valid, trusted signature. Inventory counts must be nonnegative JSON integers, not
+booleans or floating-point values. The clean result must have no issues and verify every file
+before the harness changes anything. The modified result must account for the same inventory,
+with only `app.js` modified and all other files verified. Neither result may have missing or
+unexpected files. If the reports conflict, keep the logs and rerun on a trusted build; never
+edit the record. These consistency checks do not authenticate the host or its logs.
 
 ## Dependency and local controls
 

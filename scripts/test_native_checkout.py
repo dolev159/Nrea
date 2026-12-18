@@ -59,6 +59,65 @@ class CheckoutTests(unittest.TestCase):
                         with self.assertRaisesRegex(RuntimeError, 'Windows'):
                             smoke.check_host('windows')
 
+    def test_source_download_mark_stops_both_installers_before_copy(self):
+        for host in ('windows', 'macos'):
+            _, _, asset, name = smoke.HOSTS[host]
+            root = self.root / host
+            root.mkdir()
+            source = root / name
+            source.write_bytes(b'local build')
+            with self.subTest(host=host), mock.patch.object(
+                    smoke.install_signed, 'check_download_mark', side_effect=ValueError('marked')) as mark, \
+                    mock.patch.object(smoke.install_signed, 'install') as install, \
+                    mock.patch.object(subprocess, 'run') as run:
+                with self.assertRaisesRegex(ValueError, 'marked'):
+                    smoke.install_build(source, root, asset, 'v1.0.0')
+                mark.assert_called_once_with(source)
+                install.assert_not_called()
+                run.assert_not_called()
+                self.assertEqual(list(root.iterdir()), [source])
+
+    def test_replaced_source_is_not_staged_or_executed(self):
+        source = self.root / 'nrea'
+        source.write_bytes(b'original')
+        other = self.root / 'other'
+        other.write_bytes(b'replaced')
+        with mock.patch.object(smoke.install_signed, 'check_download_mark', side_effect=other.replace), \
+                mock.patch.object(subprocess, 'run') as run:
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                smoke.install_build(source, self.root, smoke.release.MACOS, 'v1.0.0')
+            run.assert_not_called()
+
+    def test_local_source_size_is_checked_before_hashing(self):
+        for index, data in enumerate((b'', b'too big')):
+            root = self.root / str(index)
+            root.mkdir()
+            source = root / 'nrea'
+            source.write_bytes(data)
+            with self.subTest(size=len(data)), mock.patch.object(smoke.release, 'MAX_BINARY', 6), \
+                    mock.patch.object(smoke.release, 'binary_digest') as digest, \
+                    mock.patch.object(subprocess, 'run') as run:
+                with self.assertRaisesRegex(ValueError, 'size'):
+                    smoke.install_build(source, root, smoke.release.MACOS, 'v1.0.0')
+                digest.assert_not_called()
+                run.assert_not_called()
+
+    def test_snapshot_is_independent_and_preserves_build_bytes(self):
+        source = self.root / 'nrea'
+        data = b'build' * 220000
+        source.write_bytes(data)
+        snapshot, digest, size = smoke.snapshot_build(source, self.root)
+        source.write_bytes(b'rebuilt')
+        self.assertEqual(snapshot.read_bytes(), data)
+        self.assertEqual(size, len(data))
+        self.assertEqual(smoke.release.binary_digest(snapshot, size), digest)
+
+    def test_nonregular_source_never_reaches_mark_check(self):
+        with mock.patch.object(smoke.install_signed, 'check_download_mark') as mark:
+            with self.assertRaisesRegex(ValueError, 'regular'):
+                smoke.snapshot_build(self.root, self.root)
+            mark.assert_not_called()
+
     def test_wrong_runner_fails(self):
         with mock.patch.object(platform, 'system', return_value='Darwin'), mock.patch.object(
                 platform, 'machine', return_value='arm64'):
@@ -221,7 +280,7 @@ class CheckoutTests(unittest.TestCase):
                 self.capture('windows', exercise)
             self.assertFalse((self.root / 'windows.json').exists())
 
-    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64', **changes):
+    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64', clean_changes=None, **changes):
         def respond(args, **kwargs):
             command = args[2]
             code = 0
@@ -236,13 +295,16 @@ class CheckoutTests(unittest.TestCase):
                 data = {}
             elif command == 'verify':
                 self.assertIn('--require-signature', args)
+                data = {'manifest_present': True, 'manifest_ok': True, 'signature_present': True,
+                        'signature_ok': True, 'signature_trusted': True, 'files_expected': 1,
+                        'files_missing': 0, 'files_modified': 0, 'files_unexpected': 0, 'issues': []}
                 if (args[3] / 'app.js').read_bytes() == b'original':
-                    data = {'ok': True, 'signature_trusted': trusted, 'files_verified': 1, 'files_expected': 1}
+                    data.update(ok=True, signature_trusted=trusted, files_verified=1)
+                    data.update(clean_changes or {})
                 else:
                     code = status
-                    data = {'ok': False, 'files_modified': 1, 'files_missing': 0, 'files_unexpected': 0,
-                            'files_verified': 0, 'files_expected': 1, 'signature_trusted': True,
-                            'issues': [{'kind': 'modified', 'path': modified}]}
+                    data.update(ok=False, files_verified=0, files_modified=1,
+                                issues=[{'kind': 'modified', 'path': modified}])
                     data.update(changes)
             else:
                 self.fail(command)
@@ -251,6 +313,27 @@ class CheckoutTests(unittest.TestCase):
 
         with mock.patch.object(subprocess, 'run', side_effect=respond):
             return smoke.exercise(self.root / 'nrea.exe', self.root, 'windows', '1.0.0')
+
+    def test_contradictory_clean_report_stops_before_modification(self):
+        for change in [{'files_modified': 1}, {'files_missing': 1}, {'files_unexpected': 1},
+                       {'issues': [{'kind': 'unexpected'}]}, {'files_verified': 1.0},
+                       {'files_expected': True}, {'files_verified': -1, 'files_expected': -1},
+                       {'signature_ok': None}, {'manifest_present': False}, {'manifest_ok': False},
+                       {'signature_present': False}, {'files_missing': False}]:
+            with self.subTest(change=change):
+                with self.assertRaisesRegex(RuntimeError, 'untrusted'):
+                    self.replay(clean_changes=change)
+                self.assertEqual((self.root / 'staged copy/app.js').read_bytes(), b'original')
+            shutil.rmtree(self.root / 'staged copy')
+
+    def test_tamper_control_requires_typed_counts_and_valid_signature(self):
+        for change in [{'manifest_present': False}, {'manifest_ok': False}, {'signature_ok': 1},
+                       {'signature_present': None}, {'files_modified': True}, {'files_expected': 1.0},
+                       {'files_verified': False}, {'files_unexpected': 0.0}, {'issues': [None]},
+                       {'issues': []}, {'issues': 'invalid'}, {'files_expected': 2, 'files_verified': 1}]:
+            with self.subTest(change=change), self.assertRaisesRegex(RuntimeError, 'app.js'):
+                self.replay(**change)
+            shutil.rmtree(self.root / 'staged copy')
 
     def test_expected_reports(self):
         self.assertEqual(self.replay(), 1)
