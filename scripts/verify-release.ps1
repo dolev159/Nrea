@@ -30,6 +30,7 @@ param(
     [string]$MetadataLedger = "",
     [string]$MetadataLedgerPublicKey = "",
     [string]$MetadataLedgerKeyring = "",
+    [string]$MetadataLedgerExpectedHead = "",
     [switch]$MetadataLedgerRequireLatest
 )
 
@@ -187,6 +188,7 @@ function Invoke-MetadataVerification {
         if ($MetadataLedgerPublicKey) { $ledgerArgs += @("--public-key", $MetadataLedgerPublicKey) }
         if ($MetadataLedgerKeyring) { $ledgerArgs += @("--keyring", $MetadataLedgerKeyring) }
         if ($MetadataLedgerRequireLatest) { $ledgerArgs += @("--require-latest") }
+        if ($MetadataLedgerExpectedHead) { $ledgerArgs += @("--expected-head", $MetadataLedgerExpectedHead) }
         $ledgerOut = (& $python.Source @ledgerArgs 2>&1 | Out-String).Trim()
         if ($LASTEXITCODE -ne 0) {
             Fail "Release transparency ledger verification failed: $ledgerOut"
@@ -216,6 +218,11 @@ $workDirPath = $null
 $downloadDir = $null
 
 try {
+    if ($PSBoundParameters.ContainsKey('MetadataLedgerExpectedHead')) {
+        if (-not $MetadataLedger -or $MetadataLedgerExpectedHead -cnotmatch '\A[0-9a-f]{64}\z') {
+            Fail "Use -MetadataLedgerExpectedHead with a lowercase SHA-256 digest and -MetadataLedger."
+        }
+    }
     $metadataRequested = [bool]($Metadata -or $MetadataPublicKey -or $MetadataKeyring -or $MetadataNow -or
         $RevocationList -or $RevocationPublicKey -or $RevocationKeyring -or $MetadataFloor -or $UpdateMetadataFloor -or
         $MetadataLedger -or $MetadataLedgerPublicKey -or $MetadataLedgerKeyring -or $MetadataLedgerRequireLatest)

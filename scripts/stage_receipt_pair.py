@@ -12,6 +12,7 @@ import zipfile
 import zlib
 
 import release_metadata as metadata
+import receipt_options
 
 
 HOSTS = ('windows', 'macos')
@@ -77,9 +78,9 @@ def stage(inputs, output):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for host in HOSTS:
-        parser.add_argument('--' + host, type=Path, required=True, metavar='ZIP')
-        parser.add_argument('--' + host + '-sha256', required=True, metavar='ARTIFACT_DIGEST')
-    parser.add_argument('--out', required=True, type=Path, help='new directory under a private parent')
+        parser.add_argument('--' + host, type=Path, action=receipt_options.Once, required=True, metavar='ZIP')
+        parser.add_argument('--' + host + '-sha256', action=receipt_options.Once, required=True, metavar='ARTIFACT_DIGEST')
+    parser.add_argument('--out', action=receipt_options.Once, required=True, type=Path, help='new directory under a private parent')
     args = parser.parse_args(argv)
     inputs = {host: (getattr(args, host), getattr(args, host + '_sha256')) for host in HOSTS}
     try:

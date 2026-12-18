@@ -5,6 +5,7 @@ import re
 import sys
 
 import release_metadata as metadata
+import receipt_options
 
 
 RUNNERS = {'windows-2025': 'windows', 'macos-15-intel': 'macos'}
@@ -68,9 +69,7 @@ def review(listing, commit, run_id, attempt):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('jobs')
-    parser.add_argument('--commit', required=True)
-    parser.add_argument('--run-id', type=int, required=True)
-    parser.add_argument('--attempt', type=int, required=True)
+    receipt_options.add_attempt(parser)
     args = parser.parse_args(argv)
     try:
         listing = metadata.load_json_object(args.jobs, 1024 * 1024)

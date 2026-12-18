@@ -101,6 +101,40 @@ class OfflineCaptureTests(unittest.TestCase):
             self.collect()
         self.run.assert_not_called()
 
+    def test_intel_install_uses_approved_copy_not_mutable_source(self):
+        self.args.host = 'macos'
+        self.args.intel_lock = self.work / 'candidate'
+        self.args.intel_lock.write_bytes(b'initial')
+        self.args.approved_sha256 = hashlib.sha256(b'initial').hexdigest()
+
+        def approve(source, digest, destination):
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), digest)
+            destination.write_bytes(source.read_bytes())
+            source.write_bytes(b'changed')
+
+        policy = mock.Mock()
+        policy.check.side_effect = approve
+        with mock.patch.dict(sys.modules, check_intel_pins=policy), self.assertRaises(FileNotFoundError):
+            self.collect()
+        install = self.run.call_args_list[1].args[0]
+        approved = Path(install[install.index('-r') + 1])
+        self.assertEqual(approved, self.work / 'approved.txt')
+        self.assertEqual(approved.read_bytes(), b'initial')
+        self.assertNotIn(str(self.args.intel_lock), install)
+        self.assertEqual(self.run.call_args_list[3].args[0][-1], 'macos')
+        self.assertIn('macos', self.run.call_args.args[0])
+
+    def test_timeout_stops_each_phase_without_continuing(self):
+        for phase in range(6):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory(dir=self.work) as scratch:
+                self.git.side_effect = self.review * 2
+                self.run.reset_mock()
+                self.run.side_effect = [None] * phase + [subprocess.TimeoutExpired('fixture', 1)]
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    capture.collect(self.args, Path(scratch))
+                self.assertEqual(self.run.call_count, phase + 1)
+                self.assertFalse(any(self.args.out.iterdir()))
+
     def test_preflight_failure_blocks_build(self):
         self.run.side_effect = [None, None, None, subprocess.CalledProcessError(1, 'preflight')]
         with self.assertRaises(subprocess.CalledProcessError):

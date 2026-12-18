@@ -214,7 +214,9 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
-**Verify downloads before execution:** Use [regular files for the publisher key and signature](docs/release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. Both development verifiers default to the installer tag `v1.0.0`. `bash scripts/verify-release.sh --version v1.0.0 --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
+**Verify downloads before execution:** Development verifiers can [pin an independently approved ledger snapshot](docs/release-verification.md#pin-the-download-ledger-snapshot-development-checkout). Use [regular files for the publisher key and signature](docs/release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. Both development verifiers default to the installer tag `v1.0.0`. `bash scripts/verify-release.sh --version v1.0.0 --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
+
+The development Linux smoke check rejects incomplete fixture scans, including reports that claim completion but list skipped items.
 
 ## Latest verified evidence
 
@@ -299,7 +301,7 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 </div>
 
-For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt.
+For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt. The development [desktop intake tools](docs/receipt-intake.md) reject repeated approval options before reading exports or staging ZIPs.
 
 ## How NREA compares
 
@@ -314,9 +316,15 @@ For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay)
 | **Commercial products (typical)** — VMProtect, Themida, Enigma Protector, Denuvo, DexGuard, iXGuard, Dotfuscator, Appdome, Promon SHIELD, Easy Anti-Cheat, BattlEye | Public documentation describes code virtualization, mutation, packing, anti-debug/anti-tamper, licensing/RASP and, for anti-cheat, kernel-mode and user-mode components. **Private source not inspected.** | **Public docs only.** Overhead is mostly **unknown / not publicly quantified**; vendor claims were not independently benchmarked here. None of the reviewed public documentation publishes a reproducible fixture-based reconstruction-success benchmark for LLM coding agents. | **NREA fills:** MIT open source, local-first workflow, defensive boundaries (no anti-debug/anti-VM/kernel components) and reproducible measured exposure/reconstruction evidence. **NREA gap:** commercial tools offer stronger runtime/VM/anti-tamper protection; NREA does not virtualize, mutate or pack native binaries and does not add anti-debug/anti-VM/kernel components, so direct resistance to manual reverse engineering on a clean minimal release is lower. |
 | **NREA** (this project, MIT) | Release exposure scan → staged protect/private archive → optional external hardening adapters (Terser/javascript-obfuscator, Obfuscar) → manifest + Ed25519 signing/verification + provenance → AI Shield oracle/LLM benchmark. Also: read-only MCP server (4 tools), experimental ML-DSA-65 signing and ML-KEM-768 envelope. | **Measured:** detection corpus 53 TP / 0 FP / 0 FN on 135 synthetic files plus 33 TP / 0 FP / 0 FN on 37 repository-derived real-code files (first-party, not independent real-world); AI Shield exposure classification baseline 22/22 vs protected 19/22, 0/17 removed recovered, 5/5 residual recovered (classification, not RE resistance); minification/obfuscation did not prevent functional reconstruction of small synthetic functions; 64 MiB-10 GiB synthetic benchmark medians (10 GiB single run: 71,235.682 / 266,115.906 / 9,622.424 ms); Unity v108 bounded partial observation (all non-empty structural metadata tables parsed on real build; 2,929 types/13,454 methods/11,444 fields/16,318 parameters/49 assemblies); 3/3 real AssetBundles parsed; verify-all 60 steps / 59 pass / 1 skip. **NOT MEASURED:** real-world precision/recall, cross-model generalization, human benchmark, full v108 tables, independent audit. | **NREA gap stated plainly:** NREA does not itself implement native string encryption, control-flow flattening, virtualization or packing and does not add anti-debug/anti-VM; it only wraps established JS/.NET obfuscation adapters; against an attacker with a clean minimal release, its direct resistance to manual reverse engineering is lower than Obfuz, BitMono, VMProtect, Themida, DexGuard or iXGuard. NREA's value is exposure elimination, integrity and measured evidence — not making disassembly hard. **No universal 99% claim.** |
 
-Preliminary local artifact comparison (no LLM runs): [BLA on two synthetic JS fixtures](docs/bla-local-comparison.md) ? BLA preserved functional tests, increased `app.js` size 14.7x-89.2x, and its extra shield content triggered optional gitleaks findings; no LLM/human resistance conclusion is drawn.
+Preliminary local artifact comparison (no LLM runs): [BLA on two synthetic JS fixtures](docs/bla-local-comparison.md) — BLA preserved functional tests, increased `app.js` size 14.7x-89.2x, and its extra shield content triggered optional gitleaks findings; no LLM/human resistance conclusion is drawn.
 
 **BLA update (2026-12-17, public sources only):** BLA advertises 31 MCP defense tools, 26 artifact formats and `bla-agents` v3.10.13. Its own README acknowledges most analyzer budgets are caller-raisable, its 16-target numbers are modeled token amplification (105.6x–4,817.7x, not recorded sessions), and a shell-capable agent still reconstructed all 12/12 checks in its live study. NREA does not copy BLA's decoy/honey-token, resource-exhaustion, prompt-directive, debugger/CDP/Frida-detection or anti-VM techniques because they conflict with NREA's defensive boundaries. See [`docs/competitive-analysis.md`](docs/competitive-analysis.md) §6 for sources and the full NREA response table.
+
+### Head-to-head detection run vs BLA — MEASURED (2026-12-18, free, local)
+
+Both tools on the same 29-file labelled release tree (19 exposures, 9 clean decoys): **NREA found 14/19 before this fix and 19/19 after it, with 1 false positive; BLA 3.10.14 found 10/19 from its CLI (13/19 when its library-only debug-posture check is called directly) with 0 false positives.** The corpus was written by the NREA authors and NREA was fixed against it, so the post-fix number is not independent. This covers detection only, not obfuscation or reverse-engineering cost, where BLA does more. Method, a third-party tree run, known false positives and raw data: [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md).
+
+<p align="center"><img src="docs/assets/nrea-vs-bla-detection.png" alt="NREA vs BLA release-exposure detection table" width="820"></p>
 
 ## Agent and MCP usage
 
@@ -371,6 +379,10 @@ These are **experimental, opt-in, Node.js standard-library-only integrations** t
 
 Core context: NREA's existing **AES-256-GCM** chunked asset encryption at rest uses 256-bit symmetric keys, which retain roughly **128-bit post-quantum confidentiality** under Grover's algorithm; **Ed25519** signatures are **not** post-quantum secure. The experimental additions do not make the whole system post-quantum secure and do not provide absolute protection.
 
+Maintainers: [check an Intel dependency proposal](docs/installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
+
+Development only: [stage the independently approved Intel wheelhouse](docs/intel-wheel-lock.md#stage-the-independently-approved-inputs-development-only) before offline capture.
+
 ## Unity, Unreal and Godot coverage
 
 | Platform | Status | What is verified | Limits / not verified |
@@ -383,7 +395,7 @@ Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/
 
 ## Security boundaries and non-goals
 
-**Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages.
+**Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages. The [offline installer](docs/installation.md#optional-signed-release-metadata-gate) can require an independently approved ledger head before activation.
 
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
@@ -399,7 +411,13 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 ## Testing and reproduction
 
-Maintainers: development-checkout and release-engineering procedures (signed desktop installs, native receipts, ledger and provenance tooling) are collected in [maintainer notes](docs/maintainer-notes.md).
+Development [provenance commands](docs/release-provenance.md#cli) reject repeated value options instead of silently using the last release pin or key.
+
+Maintainers: development-checkout and release-engineering procedures (signed desktop installs, native receipts, ledger and provenance tooling) are collected in [maintainer notes](docs/maintainer-notes.md). When extending an existing ledger, [pin the approved head during append](docs/release-ledger.md#extend-only-an-approved-head).
+
+Development only: [check Intel wheel payloads](docs/intel-payload-review.md) before independent approval.
+
+Development only: [retain the exact tested desktop build](docs/preserve-capture-build.md) for offline release review.
 
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
@@ -457,9 +475,11 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 - **No absolute protection.** Client-side programs remain observable and potentially analyzable. Keep secrets, licensing authority, game economy and sensitive business logic server-side. NREA includes no anti-debug, anti-VM, prompt injection, analyzer disruption, DRM bypass or kernel components.
 - **Not independently audited.** Security reviews in this repository are internal maintainer self-reviews; no third-party security or cryptographic audit is claimed.
 
-For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required. The [offline selector](docs/receipt-attempt.md) checks repository IDs on the run and both artifacts before reporting download IDs.
+Before offline desktop capture, [check the reviewed checkout](docs/checkout-bytes.md) for tracked byte changes and, on POSIX, owner execute-bit changes.
 
-During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
+For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required. The [offline selector](docs/receipt-attempt.md) checks repository IDs on the run and both artifacts before reporting download IDs. For signed pair review, [pin both staged JSON digests](docs/native-receipts.md#pin-the-staged-receipt-bytes) separately from the release build.
+
+Development [receipt matching](docs/native-receipts.md#signed-revocations-during-matching) can check signed revocations for the metadata key and tag. During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
 
 For Windows x64 receipt preparation, [offline wheel staging](docs/windows-wheel-staging.md) now attempts cleanup after interrupted writes. Treat any failed output as unusable.
 

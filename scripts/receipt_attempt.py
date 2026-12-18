@@ -5,6 +5,7 @@ import re
 import sys
 
 import release_metadata as metadata
+import receipt_options
 
 
 REPO = 'dolev159/Nrea'
@@ -60,9 +61,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('run')
     parser.add_argument('artifacts')
-    parser.add_argument('--commit', required=True)
-    parser.add_argument('--run-id', required=True, type=int)
-    parser.add_argument('--attempt', required=True, type=int)
+    receipt_options.add_attempt(parser)
     args = parser.parse_args(argv)
     try:
         result = select(metadata.load_json_object(args.run, 1024 * 1024),

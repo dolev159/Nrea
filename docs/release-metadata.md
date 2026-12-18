@@ -7,6 +7,12 @@ signed today.
 
 ## Status and scope
 
+In the development checkout the shared JSON reader compares the opened file with the
+regular file it inspected before reading metadata, keyrings or revocation lists. If a
+rotation replaces a file between inspection and open, restart verification with the
+reviewed inputs. Keep parent directories trusted and files stationary: this check
+does not detect every in-place edit or authenticate a replacement made before inspection.
+
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json) and local
   trusted-key ring schema [`schemas/release-keyring.schema.json`](../schemas/release-keyring.schema.json).
@@ -170,6 +176,10 @@ python scripts/release_metadata.py sign \
 ### Sign both offline installer inputs (development)
 
 On an approved, immutable local release set, use `--bundle-dir` **instead of** `--out`.
+In the development checkout, bundle signing and Bash release verification recheck each
+checksum file when reopening it for parsing. They reject links, non-regular files and
+identity changes between inspection and open, then compare the bytes with the inventory
+digest. This does not lock the directory; keep it private and stable throughout.
 The asset directory must contain exactly the Linux, macOS and Windows binaries and their
 matching checksum files. The same digest inventory feeds both signing formats. Keep the
 key and the new or empty output directory outside the asset directory and repository.

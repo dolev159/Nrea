@@ -61,6 +61,18 @@ pub fn is_text_like(path: &str) -> bool {
     if lower.ends_with(".env") || lower.contains("/.env") || lower.ends_with(".env.local") {
         return true;
     }
+    // Private key files: PEM/OpenSSH text under key-ish names, including the
+    // extension-less OpenSSH defaults (id_rsa, id_ed25519, ...).
+    let name = lower.rsplit('/').next().unwrap_or(&lower);
+    if lower.ends_with(".pem")
+        || lower.ends_with(".key")
+        || lower.ends_with(".ppk")
+        || lower == ".envrc"
+        || name == ".envrc"
+        || matches!(name, "id_rsa" | "id_dsa" | "id_ecdsa" | "id_ed25519")
+    {
+        return true;
+    }
     TEXT_EXTENSIONS.iter().any(|e| lower.ends_with(e))
 }
 
@@ -409,7 +421,11 @@ fn debug_posture_findings(rel: &str, text: &str) -> Vec<Finding> {
             ));
         }
     }
-    if file == "package.json" || file == ".npmrc" || lower.ends_with(".env") {
+    if file == "package.json"
+        || file == ".npmrc"
+        || lower.ends_with(".env")
+        || lower.ends_with(".envrc")
+    {
         if let Some(flag) = ["--inspect-brk", "--inspect"]
             .into_iter()
             .find(|f| text.contains(f))
@@ -423,7 +439,10 @@ fn debug_posture_findings(rel: &str, text: &str) -> Vec<Finding> {
             ));
         }
     }
-    let launch_config = file == "package.json" || file == ".npmrc" || lower.ends_with(".env");
+    let launch_config = file == "package.json"
+        || file == ".npmrc"
+        || lower.ends_with(".env")
+        || lower.ends_with(".envrc");
     let switch_call = [
         "appendSwitch('remote-debugging-port'",
         "appendSwitch(\"remote-debugging-port\"",
@@ -645,6 +664,7 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     // dev config names such as application-dev.properties or config/dev.properties).
     if any_glob(&policy.scan.dev_config_globs, rel)
         || lower.ends_with(".env")
+        || lower.ends_with(".envrc")
         || crate::jar::is_java_dev_config(rel)
     {
         out.findings.push(Finding {
@@ -1787,6 +1807,54 @@ mod tests {
                 "resources/app/main.js",
                 "resources/app/package.json",
             ]
+        );
+        assert!(report.completeness.complete);
+    }
+
+    #[test]
+    fn key_files_envrc_and_writeups_are_reported() {
+        let tmp = TempDir::new("keys");
+        let policy = Policy::for_profile(Profile::Standard);
+        let rel = tmp.path.join("release");
+        let pem = format!(
+            "-----BEGIN {}-----\nAAAA\n-----END {}-----\n",
+            "PRIVATE KEY", "PRIVATE KEY"
+        );
+        let ssh = format!("-----BEGIN {}-----\nAAAA\n", "OPENSSH PRIVATE KEY");
+        write_file(&rel.join("keys/server.key"), &pem);
+        write_file(
+            &rel.join("keys/late.pem"),
+            &format!("{}{pem}", "# pad\n".repeat(900)),
+        );
+        write_file(&rel.join("home/.ssh/id_ed25519"), &ssh);
+        write_file(
+            &rel.join("certs/ca.pem"),
+            &format!("-----BEGIN {}-----\nAAAA\n", "CERTIFICATE"),
+        );
+        write_file(&rel.join(".envrc"), "export NODE_OPTIONS=--inspect\n");
+        write_file(&rel.join("docs/Writeup.md"), "how the check was bypassed\n");
+        write_file(&rel.join("SOLUTION.md"), "step 1\n");
+        write_file(&rel.join("README.md"), "see the writeup for details\n");
+        let report = scan_normalized(&rel, &policy, Some(1));
+        let paths = |rule: &str| -> Vec<String> {
+            let mut v: Vec<_> = report
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == rule)
+                .map(|f| f.path.clone())
+                .collect();
+            v.sort();
+            v
+        };
+        assert_eq!(
+            paths("NREA-SEC-001"),
+            vec!["home/.ssh/id_ed25519", "keys/late.pem", "keys/server.key"]
+        );
+        assert_eq!(paths("NREA-CFG-001"), vec![".envrc"]);
+        assert_eq!(paths("NREA-DBG-002"), vec![".envrc"]);
+        assert_eq!(
+            paths("NREA-DOC-001"),
+            vec!["SOLUTION.md", "docs/Writeup.md"]
         );
         assert!(report.completeness.complete);
     }
