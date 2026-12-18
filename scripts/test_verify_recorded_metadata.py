@@ -1,3 +1,5 @@
+import contextlib
+import io
 from pathlib import Path
 import tempfile
 import unittest
@@ -36,6 +38,18 @@ class RecordedInput(unittest.TestCase):
             recorded.main(args)
         self.assertEqual(error.exception.code, 2)
         self.assertFalse(self.destination.exists())
+
+    def test_duplicate_paths_cannot_redirect_checkpoint_review(self):
+        for trust in ('--keyring', '--public-key'):
+            args = ['--metadata', str(self.source), '--out', str(self.destination), '--ledger', 'log',
+                    trust, 'trusted', '--expected-head', 'a' * 64]
+            for option in ('--metadata', '--out', '--ledger', trust):
+                with self.subTest(option=option), mock.patch.object(recorded, 'stage') as stage:
+                    with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as error:
+                        recorded.main([*args, f'{option}=replacement'])
+                    self.assertEqual(error.exception.code, 2)
+                    self.assertIn(f'supply {option} only once', errors.getvalue())
+                    stage.assert_not_called()
 
     def test_failed_membership_writes_nothing(self):
         with mock.patch.object(recorded.release_ledger, 'verify_ledger_file', side_effect=ValueError('missing')):
