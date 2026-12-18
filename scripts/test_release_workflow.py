@@ -2,6 +2,7 @@
 import contextlib
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import sys
@@ -12,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare_release_assets as prep
 import release_metadata as rm
 import release_workflow_sign as signer
+import check_native_receipts as receipts
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -173,6 +175,122 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
                 '--issued-utc', '2020-01-01T00:00:00Z',
             ], env=self.env if env is None else env)
         return code, stdout.getvalue(), stderr.getvalue()
+
+    def build_receipts(self):
+        folder = self.root / 'receipts'
+        folder.mkdir()
+        for host, name in receipts.HOSTS.items():
+            data = BINARY_BYTES[name]
+            (self.assets / name).write_bytes(data)
+            (self.assets / (name + '.sha256')).write_bytes(sha_line(name, data))
+            receipt = {'host': host, 'arch': 'x86_64', 'version': '1.2.3',
+                       'checkout_sha256': hashlib.sha256(data).hexdigest(), 'verified': 3,
+                       'modified_rejected': True, 'installer': 'test-signed',
+                       'wrong_publisher_rejected': True}
+            (folder / (host + '.json')).write_text(json.dumps(receipt), encoding='ascii')
+        self.assertEqual(self.call()[0], 0)
+        return folder
+
+    def match_receipts(self, expected, *options):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = receipts.main(['--tag', 'v1.2.3', '--metadata', str(self.out),
+                                  '--assets-dir', str(self.assets), '--public-key', str(self.public_path),
+                                  '--receipts-dir', str(self.root / 'receipts'), *options])
+        self.assertEqual(code, expected, output.getvalue())
+        result = json.loads(output.getvalue())
+        self.assertIs(result['matched'], expected == 0)
+        return result
+
+    def desktop_policy(self):
+        from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+        self.build_receipts()
+        private, public = keypair()
+        key = load_pem_private_key(private.encode('ascii'), password=None)
+        proof = self.root / 'release.sig'
+        proof.write_bytes(key.sign(receipts.release.publisher_statement(self.assets, 'v1.2.3')))
+        publisher = self.root / 'publisher.pem'
+        publisher.write_text(public, encoding='ascii')
+        return ['--signed-desktop-pair', '--signature', str(proof), '--publisher-key', str(publisher),
+                '--minimum-tag', 'v1.2.3']
+
+    def test_desktop_pair_requires_exact_hosts_and_signed_installs(self):
+        options = self.desktop_policy()
+        folder = self.root / 'receipts'
+        self.match_receipts(1, *options)
+        (folder / 'linux.json').unlink()
+        self.match_receipts(1)
+        result = self.match_receipts(0, *options)
+        self.assertEqual(set(result['hosts']), {'windows', 'macos'})
+        self.assertIs(result['detached_signature_verified'], True)
+        self.assertIs(result['receipts_authenticated'], False)
+        for host in ('macos', 'windows'):
+            path = folder / (host + '.json')
+            original = path.read_bytes()
+            record = json.loads(original)
+            for changes in [{'installer': 'local-checksum', 'wrong_publisher_rejected': None},
+                            {'wrong_publisher_rejected': False}, {'checkout_sha256': '0' * 64}]:
+                path.write_text(json.dumps({**record, **changes}), encoding='ascii')
+                self.assertEqual(self.match_receipts(1, *options)['error'], host + ' receipt rejected')
+            path.write_bytes(original)
+
+    def test_desktop_pair_checks_detached_policy_and_sidecars(self):
+        options = self.desktop_policy()
+        self.match_receipts(1, *options[1:])
+        (self.root / 'receipts' / 'linux.json').unlink()
+        for index in (1, 3, 5):
+            self.match_receipts(1, *options[:index], *options[index + 2:])
+        self.match_receipts(1, *options[:-1], 'v1.2.4')
+        self.match_receipts(1, *options[:4], str(self.public_path), *options[5:])
+        proof = Path(options[2])
+        original = proof.read_bytes()
+        proof.write_bytes(bytes(64))
+        self.match_receipts(1, *options)
+        proof.write_bytes(original)
+        name = receipts.HOSTS['macos']
+        (self.assets / (name + '.sha256')).write_bytes(sha_line(name, b'different'))
+        self.out.unlink()
+        self.assertEqual(self.call()[0], 0)
+        self.assertIn('checksum differs', self.match_receipts(1, *options)['error'])
+
+    def test_receipt_publisher_control_and_legacy_mode(self):
+        folder = self.build_receipts()
+        result = self.match_receipts(0, '--require-publisher-control')
+        self.assertIs(result['receipts_authenticated'], False)
+        self.assertEqual(set(result['hosts']), {'linux', 'windows', 'macos'})
+        path = folder / 'macos.json'
+        data = json.loads(path.read_bytes())
+        del data['wrong_publisher_rejected']
+        for mode in ('test-signed', 'local-checksum'):
+            path.write_text(json.dumps(dict(data, installer=mode)), encoding='ascii')
+            self.assertIsNone(self.match_receipts(0)['hosts']['macos']['wrong_publisher_rejected'])
+            self.match_receipts(1, '--require-publisher-control')
+
+    def test_receipt_mismatch_or_missing_controls(self):
+        path = self.build_receipts() / 'windows.json'
+        data = json.loads(path.read_bytes())
+        for field, value in [('host', 'linux'), ('version', '1.2.2'), ('arch', 'arm64'),
+                             ('verified', True), ('verified', 0), ('modified_rejected', 1),
+                             ('checkout_sha256', '0' * 64), ('installer', 'local-checksum'),
+                             ('wrong_publisher_rejected', False), ('extra', 'unexpected')]:
+            with self.subTest(field=field):
+                path.write_text(json.dumps({**data, field: value}), encoding='ascii')
+                self.assertEqual(self.match_receipts(1)['error'], 'windows receipt rejected')
+        path.write_text('{"host":"linux",' + json.dumps(data)[1:], encoding='ascii')
+        self.match_receipts(1)
+        path.unlink()
+        self.match_receipts(1)
+
+    def test_receipt_match_requires_original_assets_and_key(self):
+        self.build_receipts()
+        binary = self.assets / 'nrea-linux-x86_64'
+        original = binary.read_bytes()
+        binary.write_bytes(b'changed')
+        self.match_receipts(1)
+        binary.write_bytes(original)
+        self.public_path.write_text(keypair()[1], encoding='ascii')
+        self.match_receipts(1)
 
     def test_no_key_skips_and_leaves_release_unsigned(self):
         code, stdout, stderr = self.call(env={})
