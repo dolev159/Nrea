@@ -36,7 +36,8 @@ try {
     Write-Host "== 6. generate signing key and protect into staging =="
     & $nrea keygen --out $key --public-out $pub
     & $nrea protect $release --output $out --profile standard --sign-key $key --json "$work\protect.json" --html "$work\protect.html"
-    if ($LASTEXITCODE -ne 0) { throw "protect failed" }
+    if ($LASTEXITCODE -gt 1) { throw "protect failed" }
+    Write-Host "(protect exit code $LASTEXITCODE - 1 means high findings remain that need a code change, as reported)"
 
     Write-Host "== 7. protected application still works =="
     & "$out\Nrea.Demo.exe" --self-test

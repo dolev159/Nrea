@@ -102,8 +102,6 @@ manifest never changes. [How the demo works](integrations/javascript/README.md#o
 
 **Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v1.0.0**, the first stable release; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
 
-Maintainers: run the [desktop preflight](docs/desktop-preflight.md) before a signed-install test on a Windows x64 or Intel Mac host (development checkout only).
-
 Or build from source with stable Rust and Cargo:
 
 ```bash
@@ -163,8 +161,6 @@ Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Contributors can run 
 
 ## Pipeline
 
-Development checkout: the [native test runner](docs/proposals/native-checkout.md#original-build-checks) checks the original build for download marks before staging it. Use a trusted local build, never a downloaded executable.
-
 ```text
                     YOUR RELEASE
                          |
@@ -195,36 +191,17 @@ Development checkout: the [native test runner](docs/proposals/native-checkout.md
                 JSON · SARIF · HTML
 ```
 
-Development checkout: [release verification](docs/release-verification.md) checks a requested transparency ledger before updating the local freshness floor.
-
 Everything runs **locally by default**. NREA does not need a cloud account for its core scan/protect/verify workflow. LLM calls are **optional** and may incur provider charges; `scripts/run-ai-benchmark.py` requires explicit `--confirm-spend`. The project is **MIT licensed** and developed in Rust.
-
-**Development checkout:** The signed offline installer requires [optional release metadata](docs/release-metadata.md) to cover the same binary digests as the detached publisher signature.
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
 **Verify downloads before execution:** Use [regular files for the publisher key and signature](docs/release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. `bash scripts/verify-release.sh --version latest --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
 
-Development checkout: [release preparation](docs/release-workflow-signing.md#cross-platform-packaging-replay-development-checkout) checks each copied Linux, Windows and macOS header against its destination name. Matching checksums alone cannot detect swapped platform labels. This does not authenticate a publisher.
-
-**Development checkout:** `python scripts/release_metadata.py verify --max-validity-days DAYS`
-can require an expiry and cap the signed lifetime of [offline release metadata](docs/release-metadata.md#verify-metadata).
-This is an optional verifier policy, not a default installer check.
-
-
-Development checkout: [release provenance](docs/release-provenance.md#metadata-snapshot) binds the exact metadata bytes verified against the assets.
-
-**Development checkout:** [Signed installer recovery](docs/installation.md#desktop-signed-install-development-checkout) checks Windows and macOS download marks when creating or restoring a backup.
-
 ## Latest verified evidence
-
-Development checkout: [ledger rejection memory](docs/release-ledger.md#rejection-memory-control) measures malformed inputs separately from successful signature verification.
-
-Development checkout: [Python manifest rejection cost](EVIDENCE-INDEX.md#python-verifier-rejection-cost) compares diagnostic allocation before and after enforcing the file limit on the decoded array.
 
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
 
-### 256 MiB deterministic release-tree benchmark - MEASURED (synthetic, single machine)
+### 256 MiB to 10 GiB deterministic release-tree benchmark - MEASURED (synthetic, single machine)
 
 Committed evidence: [`docs/large-build-256mb.md`](docs/large-build-256mb.md), [`benchmarks/raw/large-build-256mb/summary.json`](benchmarks/raw/large-build-256mb/summary.json) (clean commit `8428137`, 3 runs, 3,465 files, 268,435,456 bytes; synthetic placeholders, not a real application).
 
@@ -233,26 +210,11 @@ Committed evidence: [`docs/large-build-256mb.md`](docs/large-build-256mb.md), [`
 | `nrea scan` (3,465-file / 256 MiB tree) | **12,860.086 ms** | **14,964 KiB** | 326 findings (258 high, 66 medium, 2 low); exit 1 expected policy gate |
 | `nrea protect` (staged copy) | **26,199.649 ms** | **18,852 KiB** | copied 3,140 files / 223,472,152 bytes; removed 4; archived 321; findings 326 -> 0; manifest written |
 | `nrea verify` (staged copy) | **786.259 ms** | **10,868 KiB** | `ok: true`; expected 3,140, verified 3,140; 0 missing/modified/unexpected |
-| `nrea scan` (6,921-file / 512 MiB tree, clean `1eaf7c8`) | **10,862.296 ms** | **19,960 KiB** | 646 findings; exit 1 expected policy gate |
-| `nrea protect` (512 MiB staged copy) | **21,353.343 ms** | **25,908 KiB** | 646 -> 0 findings; 6,276 files; manifest written |
-| `nrea verify` (512 MiB staged copy) | **609.802 ms** | **14,628 KiB** | 6,276/6,276 verified; 0 missing/modified/unexpected |
-| `nrea scan` (13,833-file / 1 GiB tree, clean `f581059`) | **22,345.987 ms** | **28,036 KiB** | 1,286 findings; exit 1 expected policy gate |
-| `nrea protect` (1 GiB staged copy) | **42,673.346 ms** | **38,592 KiB** | 1,286 -> 0 findings; 12,548 files / 893,889,704 B; manifest written |
-| `nrea verify` (1 GiB staged copy) | **1,334.353 ms** | **27,452 KiB** | 12,548/12,548 verified; 0 missing/modified/unexpected |
-| `nrea scan` (27,657-file / 2 GiB tree, clean `ec0677b`, large-tree policy) | **43,232.108 ms** | **49,172 KiB** | 2,566 findings; exit 1 expected policy gate |
-| `nrea protect` (2 GiB staged copy) | **93,136.272 ms** | **67,932 KiB** | 2,566 -> 0 findings; 25,092 files / 1,787,779,772 B; manifest written |
-| `nrea verify` (2 GiB staged copy) | **2,607.222 ms** | **48,872 KiB** | 25,092/25,092 verified; 0 missing/modified/unexpected |
-| `nrea scan` (55,305-file / 4 GiB tree, clean `f5627bc`, large-tree policy) | **73,684.859 ms** | **80,068 KiB** | 5,126 findings; exit 1 expected policy gate |
-| `nrea protect` (4 GiB staged copy) | **168,297.727 ms** | **123,588 KiB** | 5,126 -> 0 findings; 50,180 files / 3,575,559,909 B; manifest written |
-| `nrea verify` (4 GiB staged copy) | **6,139.413 ms** | **87,044 KiB** | 50,180/50,180 verified; 0 missing/modified/unexpected |
-| `nrea scan` (55,305-file / 8 GiB tree, clean `2046404`, large-tree policy, 1 run) | **106,178.677 ms** | **79,260 KiB** | 5,126 findings; exit 1 expected policy gate |
-| `nrea protect` (8 GiB staged copy, 1 run) | **375,113.439 ms** | **113,928 KiB** | 5,126 -> 0 findings; 50,180 files / 7,151,120,182 B; manifest written |
-| `nrea verify` (8 GiB staged copy, 1 run) | **9,110.332 ms** | **90,348 KiB** | 50,180/50,180 verified; 0 missing/modified/unexpected |
 | `nrea scan` (55,305-file / 10 GiB tree, clean `e511317`, large-tree policy, 1 run) | **71,235.682 ms** | **81,988 KiB** | 5,126 findings; exit 1 expected policy gate |
 | `nrea protect` (10 GiB staged copy, 1 run) | **266,115.906 ms** | **115,080 KiB** | 5,126 -> 0 findings; 50,180 files / 8,938,900,319 B; manifest written |
 | `nrea verify` (10 GiB staged copy, 1 run) | **9,622.424 ms** | **86,544 KiB** | 50,180/50,180 verified; 0 missing/modified/unexpected |
 
-The earlier 64 MiB and 128 MiB synthetic runs are recorded in [large-build-benchmark.md](docs/large-build-benchmark.md) and [raw evidence](benchmarks/raw/). **Limits:** synthetic placeholders, not a real application; wall-clock values are noisy and include process startup/PowerShell overhead; memory is sampled at 5 ms on a separate child run; only 3 runs per operation. **Real applications and file mixes are NOT MEASURED.**
+Intermediate sizes are recorded per run: [512 MiB](docs/large-build-512mb.md), [1 GiB](docs/large-build-1024mb.md), [2 GiB](docs/large-build-2048mb.md), [4 GiB](docs/large-build-4096mb.md), [8 GiB](docs/large-build-8192mb.md) and [10 GiB](docs/large-build-10240mb.md); earlier 64 MiB and 128 MiB runs are in [large-build-benchmark.md](docs/large-build-benchmark.md) and [raw evidence](benchmarks/raw/). **Limits:** synthetic placeholders, not a real application; wall-clock values are noisy and include process startup/PowerShell overhead; memory is sampled at 5 ms on a separate child run; 3 runs per operation up to 4 GiB and 1 run at 8 GiB and 10 GiB. **Real applications and file mixes are NOT MEASURED.**
 
 ### Detection corpus - MEASURED (synthetic + repository-derived real-code inputs; not independent real-world)
 
@@ -337,8 +299,6 @@ Preliminary local artifact comparison (no LLM runs): [BLA on two synthetic JS fi
 
 **BLA update (2026-12-17, public sources only):** BLA advertises 31 MCP defense tools, 26 artifact formats and `bla-agents` v3.10.13. Its own README acknowledges most analyzer budgets are caller-raisable, its 16-target numbers are modeled token amplification (105.6x–4,817.7x, not recorded sessions), and a shell-capable agent still reconstructed all 12/12 checks in its live study. NREA does not copy BLA's decoy/honey-token, resource-exhaustion, prompt-directive, debugger/CDP/Frida-detection or anti-VM techniques because they conflict with NREA's defensive boundaries. See [`docs/competitive-analysis.md`](docs/competitive-analysis.md) §6 for sources and the full NREA response table.
 
-Development checkout: overlapping [freshness floor updates](docs/release-metadata.md#concurrent-floor-updates) fail instead of overwriting a newer rollback decision.
-
 ## Agent and MCP usage
 
 NREA includes an **experimental, local-only stdio MCP server** at [`integrations/mcp/nrea-mcp.mjs`](integrations/mcp/nrea-mcp.mjs). It exposes **4 read-only tools** (`nrea_scan`, `nrea_verify`, `nrea_plan`, `nrea_doctor`) over newline-delimited JSON-RPC 2.0 using Node.js standard-library modules only: no npm dependencies, no network calls, no shell execution.
@@ -381,10 +341,6 @@ python scripts/run-ai-benchmark.py --provider fireworks --model auto \
   --max-tokens 16384 --out baseline.json
 ```
 
-Development checkout, no provider required: `python scripts/summarize-ai-runs.py --input benchmarks/raw --fail-on-skipped --markdown summary.md` separates complete, partial, incorrect and inconclusive reconstructions. A timeout is not evidence that code is protected. See [benchmark methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md) and [human benchmark harness](docs/human-benchmark.md) (human outcomes **NOT MEASURED**).
-
-Development checkout: [release JSON diagnostics](docs/release-metadata.md#unknown-field-diagnostics) reject unknown top-level fields without repeating their names in logs.
-
 ## Post-quantum experimental additions
 
 These are **experimental, opt-in, Node.js standard-library-only integrations** that are separate from the Rust Ed25519/AES-256-GCM core and have **not been independently audited**. They do not change `nrea verify` or existing Ed25519 verification.
@@ -395,8 +351,6 @@ These are **experimental, opt-in, Node.js standard-library-only integrations** t
 | **ML-KEM-768 hybrid file envelope** ([docs/post-quantum-envelope.md](docs/post-quantum-envelope.md), `integrations/pq-envelope/nrea-pq-envelope.mjs`, 9 Node tests) | Encrypts a bounded file (up to **64 MiB**) into a self-contained `.nreapq` binary envelope using ML-KEM-768 + HKDF-SHA256 + AES-256-GCM, with `keygen`/`seal`/`open`/`inspect`/`capabilities`. | Bounded non-streaming whole-file envelope; separate from Rust `nrea assets` chunked streaming format; not runtime secrecy; no independent audit; wrong key/tamper/truncation/bounds fail closed; key distribution is caller responsibility. |
 
 Core context: NREA's existing **AES-256-GCM** chunked asset encryption at rest uses 256-bit symmetric keys, which retain roughly **128-bit post-quantum confidentiality** under Grover's algorithm; **Ed25519** signatures are **not** post-quantum secure. The experimental additions do not make the whole system post-quantum secure and do not provide absolute protection.
-
-Maintainers: [check an Intel dependency proposal](docs/installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
 
 ## Unity, Unreal and Godot coverage
 
@@ -412,12 +366,6 @@ Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/
 
 **Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages.
 
-**Development checkout:** The [local release ledger](docs/release-ledger.md#check-an-independently-approved-snapshot) accepts `verify --expected-head` for an independently approved snapshot. This checks a local handoff, not public transparency or publisher identity.
-
-Development checkout: the [local release ledger](docs/release-ledger.md#artifact-snapshots) records digests from the same bytes it validates. Ledger membership alone does not establish publisher trust.
-
-Development checkout: the [Python verifier](integrations/python-verifier/README.md#input-stability) checks for file replacement while loading trusted keys, manifests, signatures and payloads. Verify in a private, stable directory.
-
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
 - No malware concealment, antivirus/EDR evasion, or defense against security products.
@@ -428,33 +376,13 @@ NREA is **defensive only** and is designed to be safe to ship in mainstream deve
 - No secret-redaction guarantee for scan reports; built-in secret detection is pattern-based and optional external tools (Gitleaks, Syft, OSV-Scanner, Trivy, Cosign) only run when installed. Missing or skipped tools are reported `UNKNOWN`/`SKIPPED`, never clean.
 - No absolute protection claim, no universal 99% claim, and no claim that synthetic benchmark results generalize to arbitrary software, models or attackers.
 
-Development checkout: the signed installer checks [ledger membership](docs/release-ledger.md#integration-with-installer-and-release-verifiers) against the same metadata bytes it verifies.
-
 See the [threat model](docs/threat-model.md), [support matrix](docs/support-matrix.md) and [security self-review record](docs/security-review.md) (internal maintainer self-review; not an independent third-party audit).
-
-Development checkout: [release ledger writers](docs/release-ledger.md#concurrent-writers) now reject overlapping appends. Verify the recorded head before retrying an interrupted write.
-**Signed offline installer (development):** Keep release inputs in a trusted, stable directory. The installer checks the selected file's identity during copying and rechecks download marks before accepting the copy. If staging fails, obtain a fresh verified set; do not clear quarantine or zone information to retry.
 
 ## Testing and reproduction
 
-Development integration: [require release signing](docs/release-workflow-signing.md#require-signing-in-a-development-checkout) and [verify the approved run with signed revocations](docs/release-provenance.md#signed-revocation-checks). Neither proposal changes the hosted workflows.
-
-Development checkout: [offline native capture](docs/offline-desktop-capture.md) requires approved dependencies ([Intel lock](docs/intel-wheel-lock.md)). For hosted results instead, use [receipt intake](docs/receipt-intake.md). Neither path qualifies a release by itself.
-
-**Development · Linux SDK replay:** `cargo test -p nrea-cli --test sdk_rust_replay -- --nocapture` runs the [Node and Python verifiers](docs/sdk-verifiers.md) against Cargo's own CLI, without a separate release build. Install Node and Python with `cryptography` first. Missing prerequisites are reported as unmeasured locally and fail the Linux GitHub Actions gate. A skipped SDK suite is not a successful replay.
-
-**Development checkout:** On Linux x86-64 with Bash and an activated Python 3.12 virtual environment containing `cryptography` and `jsonschema`, run `python scripts/offline_release_evidence.py > release.json`. The [runner](scripts/offline_release_evidence.py) sends diagnostics to stderr and returns nonzero for empty, skipped or failing suites. See [incomplete suites](docs/testing.md#offline-release-summary) for provenance, checkout controls and platform skips. Desktop fixtures are modeled, not native installation evidence.
-
-Development checkout: the [native installation smoke test](docs/proposals/native-checkout.md#publisher-control-before-execution) checks rejection of a different publisher before executing a signed test build. Intel macOS requires `--require-publisher` for this control; checksum-only results do not count. Use [direct receipt capture](docs/proposals/native-checkout.md#capture-signed-install-evidence) to avoid shell redirection and preserve an existing result.
-
-Development checkout: the [native inventory control](docs/proposals/native-checkout.md#inventory-consistency) rejects contradictory file counts and missing signature evidence, even when a report claims success.
-Development only: [select Windows and Intel Mac receipt artifacts from the same workflow attempt](docs/receipt-attempt.md).
-Development only: [prepare offline Windows x64 wheels](docs/windows-wheel-staging.md) before native receipt collection.
+Maintainers: development-checkout and release-engineering procedures (signed desktop installs, native receipts, ledger and provenance tooling) are collected in [maintainer notes](docs/maintainer-notes.md).
 
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
-
-Development checkout: `python scripts/validate-schemas.py nrea-release-metadata.json`
-checks [release metadata structure](docs/release-metadata.md#status-and-scope), not publisher trust.
 
 ```powershell
 # Windows PowerShell (primary)
@@ -471,9 +399,6 @@ bash scripts/verify-all.sh --run-e2e
 ```
 
 `-RunE2E` / `--run-e2e` is intentionally opt-in: e2e scripts rewrite evidence under `benchmarks/raw/` and `benchmarks/results/`, may rebuild fixtures, and the Electron e2e script may run `npm ci` under `tools/electron-asar/`. Review `git status` and commit regenerated evidence only when intended.
-
-Development checkout: [match native test receipts to signed release binaries](docs/native-receipts.md)
-without executing the artifacts. For Windows x64 and Intel macOS alone, use the [signed pair check](docs/native-receipts.md#windows-and-intel-mac-handoff). [Pin the release commit and run](docs/native-receipts.md#pin-the-release-build) when signed provenance is available. Receipts still require independent review.
 
 For a [read-only Java benchmark replay](docs/java-reconstruction.md#jdk-replay-gate) on a development checkout, run `python scripts/jdk_fixture_contract.py` with a full JDK.
 
@@ -502,8 +427,6 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 
 ## Limitations
 
-Development checkout: an unreadable directory or exhausted entry budget now fails the [Python inventory check](integrations/python-verifier/README.md#inventory-completeness). A partial walk cannot establish file integrity.
-
 - **Synthetic fixtures only for benchmarks.** All benchmark fixtures are first-party and synthetic; no customer or third-party software is used. Results are not independent statistical samples or protection percentages.
 - **Single-machine timings are noisy.** Wall-clock numbers include process startup and harness overhead, samples are small (3–10 runs), and memory peaks are sampled every 5 ms. Treat them as indicative, not statistically rigorous. **256 MiB–10 GiB are NOT MEASURED.**
 - **LLM evidence is one route.** Recorded LLM runs used Fireworks Nexus Auto (`model: auto`) on small synthetic fixtures; cross-model/route generalization and 65,536-token runs are **NOT MEASURED**. Human participant outcomes are **NOT MEASURED**.
@@ -515,15 +438,9 @@ Development checkout: an unreadable directory or exhausted entry budget now fail
 - **No absolute protection.** Client-side programs remain observable and potentially analyzable. Keep secrets, licensing authority, game economy and sensitive business logic server-side. NREA includes no anti-debug, anti-VM, prompt injection, analyzer disruption, DRM bypass or kernel components.
 - **Not independently audited.** Security reviews in this repository are internal maintainer self-reviews; no third-party security or cryptographic audit is claimed.
 
-Development checkout: [native installer checks](docs/proposals/native-checkout.md) reject translated Windows and macOS processes before testing a local build. This is not host attestation.
-
 For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required.
 
-Development checkout: [release metadata](docs/release-metadata.md#local-key-and-floor-inputs) rejects a key or freshness floor replaced between inspection and opening. Keep both in trusted directories.
-
 During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
-
-Maintainers can [stage native receipt archives](docs/installation.md#stage-native-job-artifacts-for-review) offline on the development checkout. Matching archive hashes do not establish native execution.
 
 ## License
 

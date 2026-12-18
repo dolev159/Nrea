@@ -20,7 +20,8 @@ PDB symbols, rule file; explain severities and remediation. Point at the HTML da
 ## 1:15–2:00 — Dry-run and staged protection
 Show `nrea protect ... --dry-run` printing the plan and confirming no output directory was created.
 Show real protect with an Ed25519 key: files copied, removed, archived to a private folder outside
-the public output; deterministic manifest + signature; original untouched.
+the public output; deterministic manifest + signature; original untouched. Protect exits 1 here on purpose: two high findings
+remain that need a source change, and NREA reports them instead of hiding them.
 
 ## 2:00–2:45 — Protected app still works, integrity verified, tampering caught
 Run the protected `Nrea.Demo.exe --self-test` → PASS. Run `nrea verify --public-key ...` → OK.
@@ -40,7 +41,7 @@ Mention no prompt injection or analyzer disruption is used.
 
 If including the development experiments, show the [client controls](../EVIDENCE-INDEX.md) and explain: “We checked which declarations shipped, not whether a model could infer the rules.” Credit AgentRun / OpenAI Codex separately from the specific Nexus work shown.
 Show `benchmarks/raw/`, `benchmarks/results/*.html`, `docs/benchmark-results.md`, `RELEASE-GATES.md`,
-`docs/security-review-round11.md` (or round 10) and the GitHub release (`v0.8.0`). Optionally show
+`docs/security-review-round11.md` (or round 10) and the GitHub release (`v1.0.0`). Optionally show
 `nrea harden` on the JS fixture or the Godot/Unreal/Android/Python audit fixtures.
 Say honestly: client-side protection is tamper evidence and defense-in-depth, not an unbreakable
 wall; keep secrets and authoritative logic server-side (server-isolation demo); some platform
