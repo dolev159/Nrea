@@ -493,6 +493,45 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.match_receipts(0, *options)
         self.match_receipts(1, *options, *pin)
 
+    def test_required_evidence_cannot_disappear_with_wrapper_arguments(self):
+        pair, build = self.pinned_pair()
+        self.match_receipts(0, *pair)
+        with mock.patch.object(rm, 'scan_assets') as scan:
+            for gate, reason in (('--require-release-build', 'build pin requires'),
+                                 ('--require-receipt-pins', 'one lowercase'),
+                                 ('--require-signed-revocations', 'one signed revocation list')):
+                for mode in ([], pair):
+                    with self.subTest(gate=gate, mode=mode):
+                        self.assertIn(reason, self.match_receipts(1, *mode, gate)['error'])
+            scan.assert_not_called()
+        self.assertIsNotNone(self.match_receipts(0, *pair, *build, '--require-release-build')['verified_release_build'])
+
+    def test_required_evidence_composes_and_still_verifies_inputs(self):
+        from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+        pair, build = self.pinned_pair()
+        folder = self.root / 'receipts'
+        hashes = {host: hashlib.sha256((folder / (host + '.json')).read_bytes()).hexdigest()
+                  for host in ('windows', 'macos')}
+        private, public = keypair()
+        authority = load_pem_private_key(private.encode('ascii'), password=None)
+        pem = self.root / 'authority.pem'
+        pem.write_text(public, encoding='ascii')
+        listing = self.root / 'revocations.json'
+        listing.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.0.0'], authority)))
+        gates = ['--require-signed-revocations', '--require-release-build', '--require-receipt-pins']
+        options = [*pair, *gates, '--revocation-list', str(listing), '--revocation-public-key', str(pem),
+                   '--windows-receipt-sha256', hashes['windows'], '--macos-receipt-sha256', hashes['macos']]
+        result = self.match_receipts(0, *options, *build)
+        self.assertTrue(result['signed_revocations_checked'])
+        self.assertEqual(result['verified_receipt_sha256'], hashes)
+        self.assertEqual(result['verified_release_build']['run_id'], build[-1])
+        self.assertFalse(result['receipts_authenticated'])
+        self.match_receipts(1, *options, *build[:-1], '54321')
+        self.match_receipts(1, *options[:-1], hashes['windows'], *build)
+        listing.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.2.3'], authority)))
+        self.match_receipts(1, *options, *build)
+
     def test_receipt_publisher_control_and_legacy_mode(self):
         folder = self.build_receipts()
         result = self.match_receipts(0, '--require-publisher-control')

@@ -52,7 +52,8 @@ def check(args):
     lists = args.revocation_list or []
     keys = args.revocation_public_key or []
     rings = args.revocation_keyring or []
-    if (lists or keys or rings) and not (len(lists) == 1 and len(keys) + len(rings) == 1):
+    if (args.require_signed_revocations or lists or keys or rings) and not (
+            len(lists) == 1 and len(keys) + len(rings) == 1):
         raise ReceiptError('require one signed revocation list and one trusted revocation key or keyring')
     listing = lists[0] if lists else None
     authority = keys[0] if keys else None
@@ -65,7 +66,7 @@ def check(args):
         raise ReceiptError('detached policy requires --signed-desktop-pair')
     supplied = {'windows': args.windows_receipt_sha256, 'macos': args.macos_receipt_sha256}
     receipt_pins = {}
-    if any(supplied.values()):
+    if args.require_receipt_pins or any(supplied.values()):
         if not args.signed_desktop_pair or not all(
                 values and len(values) == 1 and re.fullmatch('[0-9a-f]{64}', values[0])
                 for values in supplied.values()):
@@ -73,7 +74,7 @@ def check(args):
         receipt_pins = {host: values[0] for host, values in supplied.items()}
     build_policy = (args.provenance, args.require_commit, args.require_run_id)
     build = None
-    if any(value is not None for value in build_policy):
+    if args.require_release_build or any(value is not None for value in build_policy):
         if not args.signed_desktop_pair or not all(build_policy):
             raise ReceiptError('build pin requires --signed-desktop-pair, --provenance, --require-commit and --require-run-id')
         try:
@@ -128,6 +129,12 @@ def main(argv=None):
     parser.add_argument('--revocation-keyring', type=Path, action='append', help='trusted revocation signer keyring')
     parser.add_argument('--receipts-dir', required=True, type=Path)
     parser.add_argument('--require-publisher-control', action='store_true')
+    parser.add_argument('--require-signed-revocations', action='store_true',
+                        help='fail without a signed revocation list and trusted authority')
+    parser.add_argument('--require-receipt-pins', action='store_true',
+                        help='require signed desktop pair mode and both retained receipt digests')
+    parser.add_argument('--require-release-build', action='store_true',
+                        help='require signed desktop pair mode, provenance, commit and release run ID')
     parser.add_argument('--signed-desktop-pair', action='store_true',
                         help='require only Windows and Intel macOS receipts, publisher controls and detached policy')
     for host in ('windows', 'macos'):
