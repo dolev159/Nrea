@@ -1,7 +1,9 @@
 """Offline checks for verify-release.sh. Never execute release contents."""
 import hashlib
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -75,10 +77,25 @@ def stable_version(tag):
 
 
 def binary_digest(path, size):
-    if not path.is_file() or path.is_symlink() or path.stat().st_size != size:
+    def regular(info):
+        return stat.S_ISREG(info.st_mode) and not (
+            getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+    def open_asset(name, flags):
+        return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+
+    before = path.lstat()
+    if not regular(before) or before.st_size != size:
         raise ValueError(f'invalid file or size mismatch: {path.name}')
+
+    def check_identity(info):
+        if (not regular(info) or not os.path.samestat(before, info) or info.st_size != size
+                or info.st_mtime_ns != before.st_mtime_ns):
+            raise ValueError(f'asset changed during verification: {path.name}')
+
     hasher = hashlib.sha256()
-    with path.open('rb') as stream:
+    with open(path, 'rb', opener=open_asset) as stream:
+        check_identity(os.fstat(stream.fileno()))
         remaining = size
         while remaining:
             chunk = stream.read(min(remaining, 1024 * 1024))
@@ -88,6 +105,8 @@ def binary_digest(path, size):
             remaining -= len(chunk)
         if stream.read(1):
             raise ValueError(f'file grew: {path.name}')
+        check_identity(os.fstat(stream.fileno()))
+        check_identity(path.lstat())
     return hasher.hexdigest()
 
 

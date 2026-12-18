@@ -392,6 +392,8 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 
 ## Limitations
 
+During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
+
 - **Synthetic fixtures only for benchmarks.** All benchmark fixtures are first-party and synthetic; no customer or third-party software is used. Results are not independent statistical samples or protection percentages.
 - **Single-machine timings are noisy.** Wall-clock numbers include process startup and harness overhead, samples are small (3–10 runs), and memory peaks are sampled every 5 ms. Treat them as indicative, not statistically rigorous. **256 MiB–10 GiB are NOT MEASURED.**
 - **LLM evidence is one route.** Recorded LLM runs used Fireworks Nexus Auto (`model: auto`) on small synthetic fixtures; cross-model/route generalization and 65,536-token runs are **NOT MEASURED**. Human participant outcomes are **NOT MEASURED**.
