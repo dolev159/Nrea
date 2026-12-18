@@ -194,6 +194,38 @@ exit nonzero without discarding the other results. The Windows check requires py
 Linux. This tests selection of the explicit pins, **not** installation, transitive dependency
 resolution, OS support or signed CLI execution. Never substitute an ARM result for Intel.
 
+### Review an Intel Mac pin file before installation
+
+Development checkout only. **No approved Intel lock is supplied here.** An owner must
+independently review the source and digests of Intel-compatible wheels and the exact bytes
+of a proposed lock. Do not select an older cryptography version just because it resolves.
+Do not take a lock digest from the same untrusted download. Keep the wheelhouse and output
+in private, stable directories. Do not mix this environment with the Windows job.
+
+The candidate must contain exactly `cffi`, `cryptography` and `pycparser`, one per line,
+with versions matching the desktop baseline. Use `package==version --hash=sha256:<digest>`
+with lowercase hex. Additional approved hashes on the same line are allowed; no markers,
+includes, URLs, comments or pip options. Run the policy check on the review host:
+
+```sh
+python3 scripts/check_intel_pins.py "${CANDIDATE:?}" \
+  --approved-sha256 "${APPROVED_LOCK_SHA256:?}" --out "${WORK:?}/intel.txt"
+```
+
+Require exit zero and `policy_checked: true`. The new file preserves the approved bytes.
+This checks the lock, **not** wheel architectures, availability, authenticity or native
+execution. Separately on the native Intel Mac, using a fresh CPython 3.13 virtual environment
+and a local directory containing only trusted wheels, check resolution without installing:
+
+```sh
+python3 -m pip --isolated install --dry-run --ignore-installed --no-index --no-cache-dir \
+  --find-links "${WHEELS:?}" --only-binary=:all: --require-hashes -r "${WORK:?}/intel.txt"
+```
+
+Stop on any failure. Only after review, install in that environment with the same command
+without `--dry-run`. Run `python3 -m pip check` before the [native checkout](proposals/native-checkout.md).
+Policy, resolution and installation are distinct; none alone is a signed-install receipt.
+
 ## Linux and macOS
 
 Run the shell installer from the repository checkout:

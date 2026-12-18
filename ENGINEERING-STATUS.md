@@ -60,6 +60,13 @@ MEASURED 110 offline test executions passed. Individual Linux Rust jobs also pas
 and .NET Cargo replays are Linux-only. A macOS smoke result is not a desktop installer test.
 Run Rust, SDK and native installer gates on the reviewed combined commit before shipping.
 
+## Desktop and writer review · 2026-12-18
+
+[Combined checks](EVIDENCE-INDEX.md#desktop-and-writer-replay) used base `53539cd`.
+Draft `60f4be8` passed hosted checks but excludes the later ledger and floor writer proposals.
+Review those separately. Windows x64 and Intel Mac test-signed receipts remain **NOT MEASURED**.
+Do not dispatch until the Intel lockfile and runners are reviewed; do not treat this as a release.
+
 ## Native installation · proposal only
 
 [Windows x64 and Intel macOS](docs/proposals/native-checkout.md): **NOT MEASURED** on native runners.

@@ -22,6 +22,11 @@ NREA's demonstrable use case is an inspectable, local before/after experiment wi
 and explicit residual exposure. [Reproduce it](EVIDENCE-INDEX.md). For a fair comparison, pin
 versions and inputs, publish the commands and failure counts, and disclose license restrictions.
 
+For release-state comparisons, interleave two authorized writes to the same record. Count
+acknowledged updates still present and check the highest accepted version after retry. Keep
+crash recovery separate from [local contention](EVIDENCE-INDEX.md#desktop-and-writer-replay).
+No external implementation was evaluated in this control.
+
 For an integrity comparison, keep the signed inventory fixed and swap two package contents
 in a disposable copy. Score manifest authenticity separately from file verification. The
 [first-party replay](https://github.com/dolev159/Nrea/pull/45) is an NREA control, not a vendor result.

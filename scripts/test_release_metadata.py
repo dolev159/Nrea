@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import unittest.mock
 import unittest
 from unittest.mock import patch
 from unittest import mock
@@ -1046,6 +1047,46 @@ class RevocationListTests(ReleaseMetadataTests):
             rm.verify_metadata_file(rotated, self.assets, None, now=NOW,
                                     revocation_list=revoked, keyring_path=ring)
 
+    def test_floor_writer_rechecks_under_lock(self):
+        floor = self.root / 'floor.json'
+        _, older = self.signed_metadata(tag='v1.0.0')
+        newer_path, _ = self.sign(tag='v2.0.0', out=self.root / 'newer.json')
+        original = os.replace
+        competing = []
+
+        def interleave(source, destination):
+            competing.append(self.verify(metadata=newer_path, extra=('--floor-file', floor, '--update-floor')))
+            original(source, destination)
+
+        with unittest.mock.patch.object(os, 'replace', side_effect=interleave):
+            rm.record_metadata_floor(floor, older)
+        self.assertEqual(len(competing), 1)
+        self.assertEqual(competing[0].returncode, 1)
+        self.assertIn('writer lock', competing[0].stderr)
+        retry = self.verify(metadata=newer_path, extra=('--floor-file', floor, '--update-floor'))
+        self.assertEqual(retry.returncode, 0, retry.stderr)
+        with self.assertRaisesRegex(ValueError, 'below the persisted'):
+            rm.record_metadata_floor(floor, older)
+        self.assertEqual(json.loads(floor.read_bytes())['tag'], 'v2.0.0')
+        self.assertFalse(list(self.root.glob('.floor.json.*')))
+
+    def test_floor_writer_preserves_lock_and_recovers_after_io_error(self):
+        floor = self.root / 'floor.json'
+        lock = self.root / '.floor.json.update-lock'
+        _, data = self.signed_metadata()
+        lock.mkdir()
+        with self.assertRaisesRegex(ValueError, 'writer lock'):
+            rm.record_metadata_floor(floor, data)
+        self.assertFalse(floor.exists())
+        lock.rmdir()
+        with unittest.mock.patch.object(os, 'replace', side_effect=OSError('write failed')):
+            with self.assertRaisesRegex(OSError, 'write failed'):
+                rm.record_metadata_floor(floor, data)
+        self.assertFalse(list(self.root.glob('.floor.json.*')))
+        self.assertFalse(floor.exists())
+        rm.record_metadata_floor(floor, data)
+        self.assertEqual(rm.check_metadata_floor(floor, data)['tag'], data['tag'])
+
     def test_malformed_keyring_fails_closed(self):
         key2_id, keys2 = write_key_files(self.root / 'keys2', name='second')
         entries = sorted([self.key_entry(self.key_id, self.keys), self.key_entry(key2_id, keys2)],
@@ -1067,6 +1108,31 @@ class RevocationListTests(ReleaseMetadataTests):
                 path = self.write_tampered(payload, f'bad-keyring-{name}.json')
                 with self.assertRaisesRegex(ValueError, pattern):
                     rm.load_keyring(path)
+
+    def test_unknown_fields_do_not_enter_diagnostics(self):
+        marker = 'untrusted-field\nsecond-line' + 'x' * 2048
+        self.metadata_path.write_text(json.dumps({marker: 0}), encoding='utf-8')
+        for structured in (False, True):
+            result = self.verify(as_json=structured)
+            self.assertEqual(result.returncode, 1)
+            self.assertNotIn('untrusted-field', result.stderr + result.stdout)
+            if structured:
+                self.assertFalse(json.loads(result.stdout)['valid'])
+            else:
+                self.assertEqual(len(result.stderr.splitlines()), 1)
+        for schema in (rm.REVOCATION_SCHEMA, rm.REVOCATION_SCHEMA_V2):
+            path = self.write_list({'schema': schema, marker: True})
+            with self.assertRaisesRegex(ValueError, 'unknown field') as caught:
+                rm.load_revocation_list(path)
+            self.assertNotIn('untrusted-field', str(caught.exception))
+        source = self.write_list({'schema': rm.REVOCATION_SCHEMA, marker: True})
+        output = self.root / 'rejected.json'
+        result = run_cli('sign-revocations', '--revocations', source, '--key', self.keys['private_pem'],
+                         '--out', output)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('unknown field', result.stderr)
+        self.assertNotIn('untrusted-field', result.stderr + result.stdout)
+        self.assertFalse(output.exists())
 
     @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema package required')
     def test_keyring_schema_validation(self):

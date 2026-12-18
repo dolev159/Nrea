@@ -356,3 +356,40 @@ done
 `--fail-on none` collects both variants, including the expected finding. Reject missing reports,
 uninspected files or unexpected rule sets when comparing. Remove temporary directories after review.
 For earlier experiments see [benchmark results](docs/benchmark-results.md) and [methods](docs/benchmark-methodology.md).
+
+## Desktop and writer replay
+
+2026-12-18 · AgentRun / OpenAI Codex, not Nexus. Review only, not a release or approval.
+The [validation draft](https://github.com/dolev159/Nrea/pull/94) included the publisher file,
+review gates and offline summary at `4b2014b`, then the following proposals at `60f4be8`:
+
+- [Native host checks](https://github.com/dolev159/Nrea/pull/104), [manual collection proposal](https://github.com/dolev159/Nrea/pull/105) and [pinned ZIP transport](https://github.com/dolev159/Nrea/pull/108). These do not supply native receipts.
+- [Key and floor identity](https://github.com/dolev159/Nrea/pull/106) and [digest input identity](https://github.com/dolev159/Nrea/pull/107). Use private, stable directories throughout verification.
+
+**MEASURED** on `60f4be8`: hosted [Rust](https://github.com/dolev159/Nrea/actions/runs/50235815830/job/154936443475), [macOS](https://github.com/dolev159/Nrea/actions/runs/50235815830/job/154936444927), [schemas](https://github.com/dolev159/Nrea/actions/runs/50235815830/job/154936443753), [secret scan](https://github.com/dolev159/Nrea/actions/runs/50235815842/job/154936443549) and [dogfood](https://github.com/dolev159/Nrea/actions/runs/50235815863/job/154936442974) passed. The macOS job does not prove native Intel installation.
+
+To reproduce the separate Linux writer replay, start with a clean disposable checkout of
+`60f4be81eedd6f285f3744436b00d01b3eb43fe3` containing the review objects. Use CPython 3.12
+with the signed Linux hash pins and `jsonschema` in an activated virtual environment.
+Apply the [ledger](https://github.com/dolev159/Nrea/pull/109) and [floor](https://github.com/dolev159/Nrea/pull/110) deltas, without changing any published branch:
+
+```bash
+set -eo pipefail
+base=53539cd736c1835c3de7d1fa0f384cd04ce5c893
+for head in 6de48a97684fd05adc952e8e65b2aeae23159ad7 0b700fdc4671e89bb5a8bef18151601d68b9ceab; do
+  git diff "$base...$head" | git apply --3way
+done
+test "$(git write-tree)" = 499b59f1695543b3184440640a68a77988f8c5ac
+python scripts/test_receipt_dispatch.py
+python scripts/test_stage_receipt_pair.py
+python scripts/test_offline_release_evidence.py
+python scripts/validate-schemas.py
+python scripts/offline_release_evidence.py
+```
+
+**MEASURED** Linux x86-64: the last command ran 223 tests on the draft alone and 228 with
+the writer deltas. Both returned exit 1, `complete: false`, 3 Windows PowerShell skips,
+0 failures and 0 errors. Do not add the two runs. Separately on the latter tree the dispatch,
+transport and reporter tests passed 4, 6 and 7 controls respectively; schema validation
+checked 193 with 0 failures. **NOT MEASURED**: hosted CI on this local combination,
+Windows x64 or Intel Mac signed installation, production signatures, protection gains or cost.

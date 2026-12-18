@@ -171,6 +171,8 @@ Development checkout: [release provenance](docs/release-provenance.md#metadata-s
 
 ## Latest verified evidence
 
+Development checkout: [ledger rejection memory](docs/release-ledger.md#rejection-memory-control) measures malformed inputs separately from successful signature verification.
+
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
 
 ### 256 MiB deterministic release-tree benchmark - MEASURED (synthetic, single machine)
@@ -267,6 +269,8 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 </div>
 
+For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt.
+
 ## How NREA compares
 
 **Public-source analysis only.** The comparison below uses facts already recorded in [`docs/competitive-analysis.md`](docs/competitive-analysis.md). Public repositories, README files and license metadata were checked on **2026-12-16 (UTC)**, with a public BLA re-check on **2026-12-17 (UTC)**. Private source of commercial products was **not** inspected; vendor claims were **not independently reproduced** here. Modeled estimates are labeled as modeled; measured results are labeled with their source. **This is not a victory claim; NREA's gaps are stated explicitly.**
@@ -283,6 +287,8 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 Preliminary local artifact comparison (no LLM runs): [BLA on two synthetic JS fixtures](docs/bla-local-comparison.md) ? BLA preserved functional tests, increased `app.js` size 14.7x-89.2x, and its extra shield content triggered optional gitleaks findings; no LLM/human resistance conclusion is drawn.
 
 **BLA update (2026-12-17, public sources only):** BLA advertises 31 MCP defense tools, 26 artifact formats and `bla-agents` v3.10.13. Its own README acknowledges most analyzer budgets are caller-raisable, its 16-target numbers are modeled token amplification (105.6x–4,817.7x, not recorded sessions), and a shell-capable agent still reconstructed all 12/12 checks in its live study. NREA does not copy BLA's decoy/honey-token, resource-exhaustion, prompt-directive, debugger/CDP/Frida-detection or anti-VM techniques because they conflict with NREA's defensive boundaries. See [`docs/competitive-analysis.md`](docs/competitive-analysis.md) §6 for sources and the full NREA response table.
+
+Development checkout: overlapping [freshness floor updates](docs/release-metadata.md#concurrent-floor-updates) fail instead of overwriting a newer rollback decision.
 
 ## Agent and MCP usage
 
@@ -328,6 +334,8 @@ python scripts/run-ai-benchmark.py --provider fireworks --model auto \
 
 Development checkout, no provider required: `python scripts/summarize-ai-runs.py --input benchmarks/raw --fail-on-skipped --markdown summary.md` separates complete, partial, incorrect and inconclusive reconstructions. A timeout is not evidence that code is protected. See [benchmark methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md) and [human benchmark harness](docs/human-benchmark.md) (human outcomes **NOT MEASURED**).
 
+Development checkout: [release JSON diagnostics](docs/release-metadata.md#unknown-field-diagnostics) reject unknown top-level fields without repeating their names in logs.
+
 ## Post-quantum experimental additions
 
 These are **experimental, opt-in, Node.js standard-library-only integrations** that are separate from the Rust Ed25519/AES-256-GCM core and have **not been independently audited**. They do not change `nrea verify` or existing Ed25519 verification.
@@ -338,6 +346,8 @@ These are **experimental, opt-in, Node.js standard-library-only integrations** t
 | **ML-KEM-768 hybrid file envelope** ([docs/post-quantum-envelope.md](docs/post-quantum-envelope.md), `integrations/pq-envelope/nrea-pq-envelope.mjs`, 9 Node tests) | Encrypts a bounded file (up to **64 MiB**) into a self-contained `.nreapq` binary envelope using ML-KEM-768 + HKDF-SHA256 + AES-256-GCM, with `keygen`/`seal`/`open`/`inspect`/`capabilities`. | Bounded non-streaming whole-file envelope; separate from Rust `nrea assets` chunked streaming format; not runtime secrecy; no independent audit; wrong key/tamper/truncation/bounds fail closed; key distribution is caller responsibility. |
 
 Core context: NREA's existing **AES-256-GCM** chunked asset encryption at rest uses 256-bit symmetric keys, which retain roughly **128-bit post-quantum confidentiality** under Grover's algorithm; **Ed25519** signatures are **not** post-quantum secure. The experimental additions do not make the whole system post-quantum secure and do not provide absolute protection.
+
+Maintainers: [check an Intel dependency proposal](docs/installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
 
 ## Unity, Unreal and Godot coverage
 
@@ -368,6 +378,8 @@ NREA is **defensive only** and is designed to be safe to ship in mainstream deve
 - No absolute protection claim, no universal 99% claim, and no claim that synthetic benchmark results generalize to arbitrary software, models or attackers.
 
 See the [threat model](docs/threat-model.md), [support matrix](docs/support-matrix.md) and [security self-review record](docs/security-review.md) (internal maintainer self-review; not an independent third-party audit).
+
+Development checkout: [release ledger writers](docs/release-ledger.md#concurrent-writers) now reject overlapping appends. Verify the recorded head before retrying an interrupted write.
 
 ## Testing and reproduction
 

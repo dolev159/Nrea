@@ -104,6 +104,21 @@ metadata artifact is recorded in a local ledger before activation or smoke:
 Incomplete ledger option combinations fail closed before activation/network; a ledger that does
 not contain the exact metadata artifact or whose signer is not trusted fails closed.
 
+## Concurrent writers
+
+Use a stable private local directory and one canonical path per ledger. Development
+`append` creates an exclusive sibling directory named `.<ledger-name>.append-lock`
+before reading the ledger and removes it after publication or a handled failure.
+A competing command fails rather than committing against a stale head. This also
+covers `--create`; readers do not need the lock.
+
+If interrupted, stop all writers first. Check the ledger signature, head and last
+artifact against independent records before retrying: a write might already have
+completed. Only after confirming no writer is active, remove the **empty** stale
+lock directory with `rmdir`. Investigate unexpected contents instead of deleting them.
+This coordinates cooperating writers only, not older clients, path aliases, hostile
+directory changes or distributed filesystems.
+
 ## Honest limits
 
 This ledger proves local consistency and that an artifact was recorded under a trusted ledger
@@ -118,6 +133,9 @@ not standalone revocation events.
 
 ## Tests
 
+Additional writer controls exercise interleaved CLI writers on create and append,
+preservation of a pre-existing lock, and cleanup after a failed publish.
+
 ```bash
 python scripts/test_release_ledger.py
 ```
@@ -129,3 +147,38 @@ revocation key requirement), tampered fields/hash/signature/prev_hash/sequence, 
 JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting, symlink rejection,
 keyring verification, signer rotation with previous trust, and incomplete option combinations
 failing closed.
+
+## Rejection memory control
+
+The development verifier counts record delimiters before parsing and looks for each newline
+within the byte limit. It no longer decodes and splits the full ledger to reject too many
+entries. This does not remove the input buffer or the verified entries returned to callers.
+
+**MEASURED** on Linux, CPython 3.12.16, one invocation per malformed 1 MiB input, same
+interpreter environment. Peak additional bytes traced by `tracemalloc` during rejection:
+
+| Input | Base `53539cd` | Bounded reader |
+|---|---:|---:|
+| Newlines only, entry count rejected | 10,562,161 | 748 |
+| Single oversized line, byte limit rejected | 3,146,902 | 613 |
+
+Input construction and imports precede tracing. These are not process RSS, throughput or
+valid-ledger measurements; exact allocations can vary. No signature verification is reached.
+Reproduce separately in each checkout with the signed-test Python environment active:
+
+```bash
+PYTHONPATH=scripts python - <<'PY'
+import tracemalloc, release_ledger as ledger
+from cryptography.exceptions import InvalidSignature
+for raw in (b'\n' * 1048576, b'x' * 1048575 + b'\n'):
+    tracemalloc.start()
+    try:
+        ledger.verify_ledger_bytes(raw, {'unused': None})
+    except ValueError as error:
+        print(str(error), tracemalloc.get_traced_memory()[1])
+    else:
+        raise AssertionError('malformed input accepted')
+    finally:
+        tracemalloc.stop()
+PY
+```

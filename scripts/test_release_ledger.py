@@ -201,6 +201,17 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('requires a trusted revocation public key', result.stderr)
 
+    def test_unknown_fields_do_not_enter_diagnostics(self):
+        self.ledger_path.write_text(json.dumps({'untrusted-field\nsecond-line': 0}) + '\n', encoding='utf-8')
+        for structured in (False, True):
+            result = self.verify(json_out=structured, expected=1)
+            self.assertNotIn('untrusted-field', result.stdout + result.stderr)
+            self.assertIn('unknown field', result.stdout + result.stderr)
+            if structured:
+                self.assertFalse(json.loads(result.stdout)['valid'])
+            else:
+                self.assertEqual(len(result.stderr.splitlines()), 1)
+
     def test_tamper_malformed_and_wrong_key_fail_closed(self):
         self.append(create=True)
         original_bytes = self.ledger_path.read_bytes()
@@ -251,6 +262,32 @@ class ReleaseLedgerTests(unittest.TestCase):
                 finally:
                     link.unlink()
 
+    def test_rejection_limits_precede_full_input_decode(self):
+        class BoundedBytes(bytes):
+            def decode(self, *args, **kwargs):
+                raise AssertionError('whole ledger decoded before checking limits')
+
+        cases = [(b'\n' * (ledger.MAX_ENTRIES + 1), 'entry limit'),
+                 (b'x' * (ledger.MAX_ENTRY + 1) + b'\n', 'ledger entry exceeds size limit'),
+                 (b'\xc3\xa9' * (ledger.MAX_ENTRY // 2 + 1) + b'\n', 'ledger entry exceeds size limit')]
+        for raw, message in cases:
+            with self.subTest(size=len(raw)), self.assertRaisesRegex(ValueError, message):
+                ledger.verify_ledger_bytes(BoundedBytes(raw), {self.key_id: self.private.public_key()})
+
+    def test_ledger_boundaries_preserve_signed_records_and_strict_format(self):
+        self.append(create=True)
+        keys = {self.key_id: self.private.public_key()}
+        raw = self.ledger_path.read_bytes()
+        exact = b'{' + b' ' * (ledger.MAX_ENTRY - len(raw) + 1) + raw[1:]
+        self.assertEqual(len(exact), ledger.MAX_ENTRY + 1)
+        self.assertEqual(ledger.verify_ledger_bytes(exact, keys, max_entries=1), ledger.verify_ledger_bytes(raw, keys))
+        for suffix, message in [(b'\xff\n', 'not valid UTF-8'), (b'\n', 'empty or padded'),
+                                (b'x', 'end with a newline'), (b'{}\r\n', 'empty or padded')]:
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, message):
+                ledger.verify_ledger_bytes(raw + suffix, keys)
+        with self.assertRaisesRegex(ValueError, 'entry limit'):
+            ledger.verify_ledger_bytes(raw, keys, max_entries=0)
+
     def test_metadata_membership_mismatch_and_revocation_requires_metadata(self):
         self.append(create=True)
         other = rm.build_metadata(rm.scan_assets(self.assets), 'v0.9.0', self.private, LATER, EXPIRES)
@@ -279,6 +316,48 @@ class ReleaseLedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '--require-latest requires --metadata'):
             ledger.verify_ledger_file(self.ledger_path, self.public_path, require_latest=True)
 
+
+    def test_concurrent_writer_cannot_publish_from_same_head(self):
+        original = ledger.build_entry
+        for create in (True, False):
+            competing = []
+
+            def interleave(**kwargs):
+                args = ['append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                        '--key', self.private_path, '--recorded-utc', LATER]
+                if create:
+                    args.append('--create')
+                competing.append(run_cli(*args))
+                return original(**kwargs)
+
+            with self.subTest(create=create), mock.patch.object(ledger, 'build_entry', side_effect=interleave):
+                entry = ledger.append_entry(self.ledger_path, self.metadata_path, self.private,
+                                            recorded_utc=NOW, create=create)
+                self.assertEqual(len(competing), 1)
+                self.assertEqual(competing[0].returncode, 1)
+                self.assertIn('writer lock', competing[0].stderr)
+                report = json.loads(self.verify(json_out=True).stdout)
+                self.assertEqual(report['head_hash'], entry['entry_hash'])
+                self.assertEqual(report['entries'], 1 if create else 2)
+        self.append(recorded=LATER)
+        self.assertEqual(json.loads(self.verify(json_out=True).stdout)['entries'], 3)
+
+    def test_existing_lock_is_never_removed_by_contender(self):
+        lock = self.root / '.ledger.jsonl.append-lock'
+        lock.mkdir()
+        self.assertIn('writer lock', self.append(create=True, expected=1).stderr)
+        self.assertTrue(lock.is_dir())
+        self.assertFalse(self.ledger_path.exists())
+
+    def test_failed_publish_releases_writer_lock_and_preserves_chain(self):
+        self.append(create=True)
+        original = self.ledger_path.read_bytes()
+        with mock.patch.object(ledger.os, 'replace', side_effect=OSError('publish failed')):
+            with self.assertRaisesRegex(OSError, 'publish failed'):
+                ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER)
+        self.assertEqual(original, self.ledger_path.read_bytes())
+        self.assertFalse(list(self.root.glob('.ledger.jsonl.*')))
+        self.append(recorded=LATER)
 
     def test_keyring_verify_and_signer_rotation(self):
         self.append(create=True)

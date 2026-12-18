@@ -64,9 +64,8 @@ def metadata_snapshot(path):
 def validate_entry(entry, *, expected_sequence=None, prev_hash=None):
     if not isinstance(entry, dict):
         raise ValueError('ledger entry must be a JSON object')
-    unknown = set(entry) - ALLOWED
-    if unknown:
-        raise ValueError('ledger entry has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in ALLOWED for key in entry):
+        raise ValueError('ledger entry has unknown field(s)')
     missing = sorted(REQUIRED - set(entry))
     if missing:
         raise ValueError('ledger entry is missing field(s): ' + ', '.join(missing))
@@ -137,25 +136,27 @@ def verify_ledger_bytes(raw, keys, *, max_entries=MAX_ENTRIES):
     for bom in (b'\xef\xbb\xbf', b'\xff\xfe', b'\xfe\xff'):
         if raw.startswith(bom):
             raise ValueError('ledger UTF BOM is not allowed')
-    try:
-        text = raw.decode('utf-8')
-    except UnicodeDecodeError as exc:
-        raise ValueError('ledger is not valid UTF-8') from exc
-    if not text:
+    if not raw:
         raise ValueError('ledger is empty')
-    if not text.endswith('\n'):
+    if not raw.endswith(b'\n'):
         raise ValueError('ledger must end with a newline')
-    lines = text[:-1].split('\n')
-    if len(lines) > max_entries:
+    count = raw.count(b'\n')
+    if count > max_entries:
         raise ValueError('ledger exceeds entry limit')
     from cryptography.exceptions import InvalidSignature
     previous_hash = ZERO_HASH
     previous_recorded = None
     entries = []
-    for index, line in enumerate(lines, 1):
+    start = 0
+    for index in range(1, count + 1):
+        end = raw.find(b'\n', start, start + MAX_ENTRY + 1)
+        if end < 0:
+            raise ValueError(f'ledger entry exceeds size limit ({MAX_ENTRY} bytes)')
+        line = raw[start:end]
+        start = end + 1
         if not line or line.strip() != line:
             raise ValueError('ledger contains an empty or padded line')
-        entry = rm.decode_json_object(line.encode('utf-8'), MAX_ENTRY, 'ledger entry')
+        entry = rm.decode_json_object(line, MAX_ENTRY, 'ledger entry')
         recorded = validate_entry(entry, expected_sequence=index, prev_hash=previous_hash)
         if previous_recorded is not None and recorded < previous_recorded:
             raise ValueError('ledger recorded_utc went backwards')
@@ -265,8 +266,24 @@ def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
     if previous_public_key_path is not None and previous_keyring_path is not None:
         raise ValueError('use either a previous public key or a previous keyring, not both')
     ledger_path = Path(ledger_path)
-    parent = ledger_path.parent if str(ledger_path.parent) else Path('.')
-    rm.real_directory(parent, 'ledger directory')
+    rm.real_directory(ledger_path.parent, 'ledger directory')
+    lock = ledger_path.with_name(f'.{ledger_path.name}.append-lock')
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError as exc:
+        raise ValueError('ledger writer lock exists; check active writers and verify the head before retrying') from exc
+    try:
+        return _append_locked(ledger_path, metadata_path, private_key, revocations=revocations,
+                              revocations_public_key=revocations_public_key, recorded_utc=recorded_utc,
+                              create=create, previous_public_key_path=previous_public_key_path,
+                              previous_keyring_path=previous_keyring_path)
+    finally:
+        lock.rmdir()
+
+
+def _append_locked(ledger_path, metadata_path, private_key, *, revocations, revocations_public_key,
+                   recorded_utc, create, previous_public_key_path, previous_keyring_path):
+    parent = ledger_path.parent
     key_id = rm.key_id_for(private_key.public_key())
     public_key = private_key.public_key()
     recorded = rm.format_utc(datetime.now(timezone.utc)) if recorded_utc is None else recorded_utc

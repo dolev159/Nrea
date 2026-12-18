@@ -20,6 +20,12 @@ the copied set. This cannot establish the program's identity, its runtime behavi
 trusted release is current. Obtain a [ledger checkpoint](https://github.com/dolev159/Nrea/pull/81)
 independently; accepting a head supplied by the same bundle adds no independent freshness evidence.
 
+**Concurrent writers:** an atomic rename alone does not prevent two decisions based on the
+same old state. [Test local writers](EVIDENCE-INDEX.md#desktop-and-writer-replay) for lost
+ledger entries and rollback of a newer floor. After interruption, stop writers and compare
+both records with independent checkpoints before retrying. A lock is not protection from a
+hostile directory, another client ignoring it, or replacing the whole state directory.
+
 **Packaging control:** swapping two packaged files preserves the total size and file count.
 The signature on the unchanged manifest can still be trusted. Require successful verification
 of the actual files **and** a trusted signature, as demonstrated by the
