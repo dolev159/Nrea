@@ -118,6 +118,26 @@ class ReleaseChecks(unittest.TestCase):
                 self.verify(*args)
                 self.assertEqual(self.downloads.read_text(), '')
 
+    def test_repeated_policy_options_fail_before_download(self):
+        for args in [('--linux-sha256', digest(b'wrong'), '--linux-sha256', digest(FAKE_CLI)),
+                     ('--minimum-tag', 'v1.0.0', '--minimum-tag', 'v0.9.0'),
+                     ('--publisher-key', 'first', '--publisher-key', 'second'),
+                     ('--metadata-floor', 'first', '--metadata-floor', 'second'),
+                     ('--metadata-now', 'first', '--metadata-now', 'second'),
+                     ('-Version', 'v1.0.0', '--version', 'v0.9.0'),
+                     ('--repo', 'other/repo', '-Repo', 'dolev159/Nrea'),
+                     ('-WorkDir', 'first', '--work-dir', 'second'),
+                     ('--skip-smoke', '-SkipSmoke'), ('-KeepDownloads', '--keep-downloads')]:
+            with self.subTest(option=args[0]):
+                output = self.verify(*args)
+                self.assertIn('Duplicate option:', output)
+                self.assertEqual(self.downloads.read_text(), '')
+        self.assertFalse((self.root / 'second').exists())
+
+    def test_distinct_aliases_still_work(self):
+        self.verify('-Version', 'v0.9.0', '-Repo', 'dolev159/Nrea', '-SkipSmoke',
+                    '-WorkDir', 'empty dir', default_tag=True, success=True)
+
     def test_ambiguous_or_unpublished_metadata(self):
         assets = self.metadata['assets']
         for change in [{'assets': assets + assets[:1]}, {'draft': True}, {'draft': 0},
@@ -203,6 +223,8 @@ class ReleaseChecks(unittest.TestCase):
         self.verify(*both, '--skip-smoke', success=True)
         self.verify(*policy, '--linux-sha256', digest(b'other'))
         self.verify(*policy, '--minimum-tag', 'v0.10.0')
+        self.verify(*policy[:3], 'v0.10.0', *policy[4:])
+        self.assertTrue(self.downloads.read_text())
         self.verify(*policy, '--repo', 'other/repo')
         self.assertEqual(self.downloads.read_text(), '')
         self.verify(*both[:6], '--revocation-list', 'local.json')
