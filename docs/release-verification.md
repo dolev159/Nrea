@@ -125,6 +125,13 @@ available to `python3 -I`. Provision an Ed25519 public key in PEM format and the
 acceptable stable tag through an independent trusted channel. A key from the same download
 is not a trust anchor. The detached signature can travel with the binaries.
 
+On the development checkout, the shared Python verifier requires regular files for
+both `--publisher-key` and `--signature`. Provision the trusted PEM directly (not a
+symlink or a pipe). It rejects link-like final entries and checks file identity after
+opening. Keep parent directories trusted and files stable: this is not a directory
+lock or protection against in-place writes. The same rules apply to the signed
+installer. Test locally with `python scripts/test_install_signed.py` on Linux x86-64.
+
 ```bash
 bash scripts/verify-release.sh --version latest --skip-smoke --keep-downloads \
   --publisher-key "${TRUSTED_PEM:?}" --signature release.sig --minimum-tag "${TRUSTED_FLOOR:?}"
