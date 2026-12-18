@@ -25,7 +25,7 @@
     },
     "fail_on_incomplete": {
       "type": "boolean",
-      "description": "When true, nrea scan exits 3 if any input was skipped or only partially inspected (same as --fail-on-incomplete)."
+      "description": "When true, nrea scan and nrea protect exit 3 if any input was skipped or only partially inspected (same as --fail-on-incomplete)."
     }
   }
 }

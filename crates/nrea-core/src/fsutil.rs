@@ -747,4 +747,15 @@ mod tests {
         assert!(res.skipped.iter().any(|s| s.reason.contains("max depth")));
         let _ = fs::remove_dir_all(&base);
     }
+
+    #[test]
+    fn walk_partial_covers_truncation_and_unreadable_entries() {
+        let mut res = WalkResult::default();
+        assert!(!res.is_partial());
+        res.unreadable = 1;
+        assert!(res.is_partial());
+        res.unreadable = 0;
+        res.truncated = true;
+        assert!(res.is_partial());
+    }
 }

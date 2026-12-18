@@ -301,7 +301,9 @@ Top level: `init`, `doctor`, `keygen`, `scan`, `plan`, `protect`, `harden`,
 - `2`: usage or IO error (including unknown completion shell)
 - `3`: incomplete scan under strict completeness (`nrea scan --fail-on-incomplete`, config
   `"fail_on_incomplete": true`, policy `verification.fail_on_incomplete`, or the `hardened`
-  profile; `nrea protect` honors the policy field). Takes precedence over `1`.
+  profile; `nrea protect` accepts the same flag, config and policy field). Takes precedence over `1`.
+  Strict mode can only be turned on: a `false` config value does not override a policy or profile
+  that requires it.
 
 ## Strict completeness (`--fail-on-incomplete`)
 

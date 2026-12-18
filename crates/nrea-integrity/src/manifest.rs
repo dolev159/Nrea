@@ -361,11 +361,11 @@ pub fn verify_directory(
     let mut signature_trusted: Option<bool> = None;
 
     let walked = walk(root, opts)?;
-    if walked.truncated {
+    if walked.is_partial() {
         issues.push(VerificationIssue {
             kind: "verification_incomplete".into(),
             path: ".".into(),
-            detail: "verification walk was truncated by policy limits; result is incomplete and cannot be treated as verified".into(),
+            detail: "verification walk was truncated by policy limits or hit unreadable entries; result is incomplete and cannot be treated as verified".into(),
         });
         notes.push(
             "Verification walk was truncated by policy limits; result is INCOMPLETE (not verified)."
@@ -594,7 +594,7 @@ pub fn verify_directory(
         || issues.iter().any(|i| i.kind == "signature_invalid");
     let ok = manifest_present
         && manifest_ok
-        && !walked.truncated
+        && !walked.is_partial()
         && files_missing == 0
         && files_modified == 0
         && files_unexpected == 0

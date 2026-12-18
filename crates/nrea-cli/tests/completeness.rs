@@ -355,3 +355,67 @@ fn unreadable_file_marks_scan_incomplete() {
         .any(|s| s["path"] == "locked.txt"
             && s["reason"].as_str().unwrap_or("").contains("unreadable")));
 }
+
+#[test]
+fn protect_honors_flag_and_config_strict_completeness() {
+    let t = TempDir::new("protect-flag");
+    let rel = t.path.join("release");
+    make_clean_release(&rel);
+    fs::write(rel.join("bundle.js"), "x".repeat(4096)).unwrap();
+    let policy = t.path.join("policy.json");
+    let mut p = Policy::for_profile(Profile::Standard);
+    p.limits.max_file_read_bytes = 1024;
+    fs::write(&policy, p.to_pretty_json()).unwrap();
+
+    let lenient = run_in(
+        &t.path,
+        &[
+            "--no-config",
+            "protect",
+            s(&rel),
+            "--output",
+            s(&t.path.join("out-lenient")),
+            "--policy",
+            s(&policy),
+        ],
+    );
+    assert_eq!(code(&lenient), EXIT_OK, "{}", stderr(&lenient));
+
+    let flagged = run_in(
+        &t.path,
+        &[
+            "--no-config",
+            "protect",
+            s(&rel),
+            "--output",
+            s(&t.path.join("out-flag")),
+            "--policy",
+            s(&policy),
+            "--fail-on-incomplete",
+        ],
+    );
+    assert_eq!(code(&flagged), EXIT_INCOMPLETE, "{}", stderr(&flagged));
+
+    fs::write(
+        t.path.join("nrea.config.json"),
+        r#"{"schema_version":"1.0","fail_on_incomplete":true}"#,
+    )
+    .unwrap();
+    let configured = run_in(
+        &t.path,
+        &[
+            "protect",
+            s(&rel),
+            "--output",
+            s(&t.path.join("out-config")),
+            "--policy",
+            s(&policy),
+        ],
+    );
+    assert_eq!(
+        code(&configured),
+        EXIT_INCOMPLETE,
+        "{}",
+        stderr(&configured)
+    );
+}

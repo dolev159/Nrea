@@ -157,6 +157,9 @@ enum Commands {
         html: Option<PathBuf>,
         #[arg(long)]
         sarif: Option<PathBuf>,
+        /// Exit 3 when the before or after scan is incomplete
+        #[arg(long, default_value_t = false)]
+        fail_on_incomplete: bool,
     },
     /// Transform actual executable code in a staged copy (JS minify/obfuscate, .NET obfuscate)
     Harden {
@@ -716,9 +719,13 @@ fn cmd_protect(
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
     sarif_out: &Option<PathBuf>,
+    fail_on_incomplete: bool,
     config: Option<&Config>,
 ) -> Result<u8, String> {
     let policy = resolve_policy(profile, policy_path, config)?;
+    let strict_incomplete = fail_on_incomplete
+        || config.and_then(Config::fail_on_incomplete).unwrap_or(false)
+        || policy.verification.fail_on_incomplete;
     let opts = ProtectOptions {
         output: output.to_path_buf(),
         private_dir: private_dir.clone(),
@@ -790,9 +797,9 @@ fn cmd_protect(
         .count();
     if incomplete_scans > 0 {
         println!("WARNING: a protect scan was incomplete; see completeness in the JSON report.");
-        if policy.verification.fail_on_incomplete {
+        if strict_incomplete {
             eprintln!(
-                "incomplete scan: the policy requires complete inspection, so this staged output is not a verified release (exit {EXIT_INCOMPLETE})"
+                "incomplete scan: strict completeness requires complete inspection, so this staged output is not a verified release (exit {EXIT_INCOMPLETE})"
             );
             return Ok(EXIT_INCOMPLETE);
         }
@@ -1962,7 +1969,8 @@ fn cmd_ai_report(input: &Path, scan_path: &Option<PathBuf>, output: &Path) -> Re
                 capabilities: Vec::new(),
                 external_sbom: None,
                 completeness: nrea_core::model::Completeness {
-                    complete: true,
+                    // No artifact was scanned, so this shell must not claim completeness.
+                    complete: false,
                     skipped: Vec::new(),
                     notes: vec![
                         "Minimal scan shell for AI report; pass --scan for full artifact findings."
@@ -2089,6 +2097,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             json,
             html,
             sarif,
+            fail_on_incomplete,
         } => cmd_protect(
             &dir,
             &output,
@@ -2100,6 +2109,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             &json,
             &html,
             &sarif,
+            fail_on_incomplete,
             config_ref,
         ),
         Commands::Harden {
