@@ -4,7 +4,9 @@ Reads the signing key and pinned verification key from environment variables
 (never from the repository), signs the exact release asset directory and
 verifies the resulting metadata before writing it outside the assets directory.
 Without --require-signing, a missing signing key prints a skip notice so the
-release remains explicitly unsigned; a configured signing key without a public
+release remains explicitly unsigned. --require-signing-for-stable makes signing
+mandatory for canonical stable tags (vMAJOR.MINOR.PATCH) while pre-release tags
+such as v1.1.0-rc.1 may still publish as explicitly unsigned development builds; a configured signing key without a public
 verification key fails closed.
 """
 import argparse
@@ -116,6 +118,9 @@ def build_parser():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--require-signing', action='store_true',
                         help='fail instead of skipping when the release signing key is missing')
+    parser.add_argument('--require-signing-for-stable', action='store_true',
+                        help='fail closed when a canonical stable tag has no signing key; '
+                             'pre-release tags may stay unsigned')
     parser.add_argument('--issued-utc')
     parser.add_argument('--expires-utc')
     parser.add_argument('--provenance-out', type=Path)
@@ -124,12 +129,21 @@ def build_parser():
     return parser
 
 
+def is_stable_tag(tag):
+    try:
+        release.stable_version(tag)
+    except ValueError:
+        return False
+    return True
+
+
 def main(argv=None, env=None):
     args = build_parser().parse_args(argv)
+    require = args.require_signing or (args.require_signing_for_stable and is_stable_tag(args.tag))
     try:
         sign_release(args.assets_dir, args.tag, args.out, os.environ if env is None else env,
                      args.issued_utc, args.expires_utc, args.provenance_out,
-                     args.commit, args.run_id, require_signing=args.require_signing)
+                     args.commit, args.run_id, require_signing=require)
     except (ValueError, OSError, RecursionError) as exc:
         print(f'Release metadata signing failed: {exc}', file=sys.stderr)
         return 1

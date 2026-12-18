@@ -17,6 +17,9 @@ SemVer once 1.0 ships.
   truncated ones.
 
 ### Changed
+- Release workflow: stable `vMAJOR.MINOR.PATCH` tags now fail closed without the release metadata
+  signing key (`--require-signing-for-stable`). Pre-release tags may publish unsigned, marked as a
+  GitHub pre-release with an "UNSIGNED DEVELOPMENT BUILD" note. v1.0.0 and earlier are unsigned.
 - `hardened` profile scans exit `3` when the scan is incomplete. Other profiles keep the previous
   exit codes unless strict completeness is requested.
 
