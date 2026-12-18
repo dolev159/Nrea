@@ -46,7 +46,9 @@ python scripts/release_ledger.py verify \
 - `verify` checks the full chain and signatures, then optionally proves the supplied metadata
   file (and revocation list digest) is recorded; `--require-latest` additionally requires that
   matching entry to be the ledger head. `--json` emits
-  `nrea-transparency-ledger-report-v1` or `{"valid": false, "error": ...}`.
+  `nrea-transparency-ledger-report-v1` or `{"valid": false, "error": ...}`. Incomplete option
+  combinations fail closed: `--require-latest` without `--metadata` and
+  `--revocations-public-key` without `--revocations` are rejected.
 - Exit codes: `0` success, `1` any validation/signature/IO failure, `2` CLI usage.
 
 ## Honest limits
@@ -65,7 +67,8 @@ not standalone revocation events.
 python scripts/test_release_ledger.py
 ```
 
-Four tests cover append/verify chain and membership/latest checks, tampered revocation digests,
+Five tests cover append/verify chain and membership/latest checks, tampered revocation digests,
 append validation (missing `--create`, existing `--create`, clock rollback, wrong key, v2
 revocation key requirement), tampered fields/hash/signature/prev_hash/sequence, malformed
-JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting and symlink rejection.
+JSONL/BOM/padding/no-newline, wrong public key, JSON failure reporting, symlink rejection and
+incomplete option combinations failing closed.

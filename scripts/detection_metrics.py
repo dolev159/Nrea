@@ -21,7 +21,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import json
+import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -34,6 +37,12 @@ DEFAULT_THRESHOLD = 0.90
 BENCHMARK_SCHEMA_VERSION = "1.0"
 MEASUREMENT = "MEASURED"
 SCOPE = "synthetic-controlled-corpus"
+EXTERNAL_MANIFEST_SCHEMA = "nrea-detection-external-manifest-v1"
+EXTERNAL_SCOPE = "external-labeled-corpus"
+MAX_EXTERNAL_MANIFEST_BYTES = 4 * 1024 * 1024
+MAX_EXTERNAL_FILES = 100000
+MAX_EXTERNAL_TOTAL_BYTES = 512 * 1024 * 1024
+EXTERNAL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 
 # File-level built-in rules exercised by this corpus. Archive/native/wasm rules
 # need binary fixtures and are intentionally outside this small text corpus.
@@ -78,6 +87,7 @@ class CorpusFile:
     expected: tuple[str, ...] = ()
     kind: str = "negative"
     note: str = ""
+    source_path: str | None = None
 
 
 CORPUS: tuple[CorpusFile, ...] = (
@@ -1115,6 +1125,286 @@ CORPUS: tuple[CorpusFile, ...] = (
 )
 
 
+REAL_WORLD_SCOPE = "repository-derived-real-code-corpus"
+REAL_WORLD_CLAIM = (
+    "MEASURED on tracked first-party repository files materialized into realistic release paths; "
+    "not independent third-party real-world precision/recall or protection evidence."
+)
+REAL_WORLD_LIMITATIONS: tuple[str, ...] = (
+    "MEASURED on real tracked repository source/config/doc/map files copied into a temporary corpus; not an independent third-party or random real-world sample.",
+    "Labels encode the intended behavior of the stock standard profile on these repository files; they are not independent ground truth.",
+    "Only built-in scanner findings for SCORED_RULES are scored; external adapter findings (for example gitleaks) and NREA-INT-001 are excluded.",
+    "This complements the synthetic corpus with real-code regression inputs but does not establish production-wide precision or recall.",
+)
+
+
+def _real(path: str, source_path: str, expected: tuple[str, ...] = (), kind: str = "hard-negative", note: str = "") -> CorpusFile:
+    return CorpusFile(path, "", expected, kind, note, source_path)
+
+
+REAL_WORLD_CORPUS: tuple[CorpusFile, ...] = (
+    _real("dist/runtime.js", "integrations/unity/scan-il2cpp.mjs", (), "hard-negative",
+          "Real repository JavaScript module at a bundled dist/ path; no architecture keywords."),
+    _real("tools/release_metadata.py", "scripts/release_metadata.py", ("NREA-SRC-001",), "positive",
+          "Real repository Python source under tools/ matches the denied source glob."),
+    _real("src/scanner.rs", "crates/nrea-scan/src/lib.rs", ("NREA-SRC-001",), "positive",
+          "Real Rust scanner source under src/ matches denied source extensions."),
+    _real("Cargo.toml", "Cargo.toml", (), "hard-negative",
+          "Real repository Cargo manifest; benign root manifest."),
+    _real("schemas/report.schema.json", "schemas/report.schema.json", (), "negative",
+          "Real repository JSON schema; benign JSON document."),
+    _real("dist/app.js.map", "fixtures/javascript-demo/app.js.map", ("NREA-MAP-001",), "positive",
+          "Real repository source map for the JavaScript fixture."),
+    _real("dist/electron-app.js.map", "fixtures/electron-demo/app-src/app.js.map", ("NREA-MAP-001", "NREA-ARCH-001"), "positive",
+          "Real Electron fixture source map; contains architecture keyword and source-map fields."),
+    _real("dist/generic-app.js.map", "fixtures/generic-release/app.js.map", ("NREA-MAP-001",), "positive",
+          "Real generic fixture source map."),
+    _real("dist/tauri-app.js.map", "fixtures/tauri-demo/insecure/frontend/assets/app.js.map", ("NREA-MAP-001",), "positive",
+          "Real Tauri fixture source map."),
+    _real("dist/web-app.js.map", "fixtures/web-demo/release/assets/app.3f9a2c7b.js.map", ("NREA-MAP-001", "NREA-ARCH-001"), "positive",
+          "Real web fixture source map; contains architecture keyword and source-map fields."),
+    _real("config/settings.Development.json", "fixtures/generic-release/config/settings.Development.json", ("NREA-CFG-001",), "positive",
+          "Real generic fixture development config."),
+    _real("config/appsettings.Development.json", "fixtures/dotnet-demo/config/appsettings.Development.json", ("NREA-CFG-001",), "positive",
+          "Real .NET fixture development appsettings."),
+    _real("debug/app.pdb", "fixtures/generic-release/debug/app.pdb", ("NREA-DBG-001",), "positive",
+          "Real generic fixture debug symbol placeholder."),
+    _real("src/main.c", "fixtures/generic-release/src/main.c", ("NREA-SRC-001",), "positive",
+          "Real generic fixture C source under src/."),
+    _real("src/pricing.js", "fixtures/electron-demo/app-src/src/pricing.js", ("NREA-SRC-001", "NREA-ARCH-001"), "positive",
+          "Real Electron fixture pricing source under src/ with architecture keyword."),
+    _real("assets/private-design.dat", "fixtures/generic-release/assets/private-design.dat", ("NREA-ASSET-001",), "positive",
+          "Real generic fixture private design asset."),
+    _real("docs/design-notes.md", "fixtures/generic-release/docs/design-notes.md", ("NREA-DOC-001",), "positive",
+          "Real generic fixture internal design notes."),
+    _real("docs/dev-notes.md", "fixtures/electron-demo/app-src/docs/dev-notes.md", ("NREA-DOC-001",), "positive",
+          "Real Electron fixture internal dev notes."),
+    _real("package.json", "fixtures/electron-demo/app-src/package.json", (), "hard-negative",
+          "Real Electron fixture package manifest; benign JSON."),
+    _real("docs/security-review.md", "docs/security-review-round56.md", (), "hard-negative",
+          "Real repository security review documentation; prose with no secret assignment pattern."),
+    _real("web/.gitignore", ".gitignore", ("NREA-META-001",), "positive",
+          "Real repository .gitignore at a web/ path matches metadata glob."),
+    _real("config/dev.json", "fixtures/electron-demo/app-src/config/dev.json", ("NREA-CFG-001",), "positive",
+          "Real Electron fixture development config."),
+    _real("src/main.js", "fixtures/electron-demo/app-src/main.js", ("NREA-SRC-001", "NREA-ARCH-001"), "positive",
+          "Real Electron fixture main process source under src/ with architecture keyword."),
+    _real("src/renderer.js", "fixtures/electron-demo/app-src/renderer.js", ("NREA-SRC-001",), "positive",
+          "Real Electron fixture renderer source under src/."),
+    _real("src/LicenseValidator.java", "fixtures/electron-demo/app-src/src/legacy/LicenseValidator.java", ("NREA-SRC-001",), "positive",
+          "Real Electron fixture Java source under src/."),
+    _real("src/plan.rs", "crates/nrea-plan/src/lib.rs", ("NREA-SRC-001", "NREA-ARCH-001"), "positive",
+          "Real repository planner Rust source under src/ with architecture keyword."),
+    _real("dist/android-app.js.map", "fixtures/android-demo/apk-src/assets/web/app.js.map", ("NREA-MAP-001",), "positive",
+          "Real Android fixture source map."),
+    _real("dist/ios-app.js.map", "fixtures/ios-demo/ipa-src/Payload/DemoApp.app/www/app.js.map", ("NREA-MAP-001",), "positive",
+          "Real iOS fixture source map."),
+    _real("dist/unity-addressables.js.map", "fixtures/unity-demo/addressables/leaky/aa/WebGL/Demo.js.map", ("NREA-MAP-001",), "positive",
+          "Real Unity Addressables fixture source map."),
+    _real("docs/tauri-auditing.md", "docs/tauri-auditing.md", ("NREA-ARCH-001",), "positive",
+          "Real repository Tauri auditing documentation with architecture keyword."),
+    _real("docs/security-review-round6.md", "docs/security-review-round6.md", ("NREA-ARCH-001",), "positive",
+          "Real repository security review document with architecture keyword."),
+    _real("tools/unity-addressables-test.js", "integrations/unity/scan-addressables.test.mjs", ("NREA-ARCH-001",), "positive",
+          "Real Unity Addressables test source at tools/ path with architecture keyword."),
+    _real("tools/web-fixture-self-test.js", "fixtures/web-demo/fixture-self-test.mjs", ("NREA-ARCH-001",), "positive",
+          "Real Web fixture self-test at tools/ path with architecture keyword."),
+    _real("assets/level1.dat", "fixtures/generic-release/assets/level1.dat", (), "negative",
+          "Real generic fixture non-sensitive level data asset."),
+    _real("config/settings.json", "fixtures/generic-release/config/settings.json", (), "negative",
+          "Real generic fixture production settings."),
+    _real("docs/readme.txt", "fixtures/generic-release/README.txt", (), "negative",
+          "Real generic fixture release readme."),
+    _real("tools/godot-pck-builder.js", "fixtures/godot-demo/build-pck-v4.mjs", (), "hard-negative",
+          "Real Godot fixture build script at tools/ path; benign JavaScript without architecture keyword."),
+)
+
+def _is_link_like(info: os.stat_result) -> bool:
+    flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & flag)
+
+
+def _external_regular_file(root: Path, rel: str) -> Path:
+    if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel or ":" in rel:
+        raise ValueError(f"unsafe external corpus path: {rel!r}")
+    parts = rel.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        raise ValueError(f"unsafe external corpus path: {rel!r}")
+    current = root
+    for index, part in enumerate(parts):
+        current = current / part
+        try:
+            info = current.lstat()
+        except FileNotFoundError as exc:
+            raise ValueError(f"missing external corpus file: {rel}") from exc
+        if _is_link_like(info):
+            raise ValueError(f"external corpus path contains a link or reparse point: {rel}")
+        if index < len(parts) - 1:
+            if not stat.S_ISDIR(info.st_mode):
+                raise ValueError(f"external corpus parent is not a directory: {rel}")
+        elif not stat.S_ISREG(info.st_mode):
+            raise ValueError(f"external corpus entry is not a regular file: {rel}")
+    return current
+
+
+def _load_external_manifest(path: Path) -> tuple[dict[str, Any], str]:
+    path = Path(path)
+    try:
+        info = path.lstat()
+    except FileNotFoundError as exc:
+        raise ValueError(f"external manifest not found: {path.name}") from exc
+    if _is_link_like(info) or not stat.S_ISREG(info.st_mode):
+        raise ValueError("external manifest must be a regular file")
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_EXTERNAL_MANIFEST_BYTES + 1)
+    if len(raw) > MAX_EXTERNAL_MANIFEST_BYTES:
+        raise ValueError("external manifest exceeds size limit")
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raise ValueError("external manifest UTF BOM is not allowed")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("external manifest is not valid UTF-8") from exc
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON key in external manifest")
+            result[key] = value
+        return result
+
+    def reject_constant(token):
+        raise ValueError(f"non-finite JSON number in external manifest: {token}")
+
+    try:
+        data = json.loads(text, object_pairs_hook=unique, parse_constant=reject_constant)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"invalid external manifest JSON: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError("external manifest must be a JSON object")
+    allowed = {"schema", "name", "source", "license", "notes", "files"}
+    unknown = set(data) - allowed
+    if unknown:
+        raise ValueError("external manifest has unknown field(s): " + ", ".join(sorted(unknown)))
+    for required in ("schema", "name", "source", "files"):
+        if required not in data:
+            raise ValueError(f"external manifest is missing field: {required}")
+    if data["schema"] != EXTERNAL_MANIFEST_SCHEMA:
+        raise ValueError("unsupported external manifest schema")
+    if not isinstance(data["name"], str) or not EXTERNAL_NAME_RE.fullmatch(data["name"]):
+        raise ValueError("invalid external manifest name")
+    if not isinstance(data["source"], str) or not 1 <= len(data["source"]) <= 500:
+        raise ValueError("external manifest source must be a non-empty string up to 500 characters")
+    if "license" in data and (not isinstance(data["license"], str) or len(data["license"]) > 100):
+        raise ValueError("invalid external manifest license")
+    if "notes" in data and (not isinstance(data["notes"], str) or len(data["notes"]) > 2000):
+        raise ValueError("invalid external manifest notes")
+    files = data["files"]
+    if not isinstance(files, list) or not 1 <= len(files) <= MAX_EXTERNAL_FILES:
+        raise ValueError("external manifest files must be a non-empty bounded list")
+    seen = set()
+    for index, entry in enumerate(files):
+        if not isinstance(entry, dict):
+            raise ValueError(f"external manifest file entry {index} must be an object")
+        allowed_entry = {"path", "expected", "kind", "note", "sha256"}
+        unknown = set(entry) - allowed_entry
+        if unknown:
+            raise ValueError(f"external manifest file entry {index} has unknown field(s): " + ", ".join(sorted(unknown)))
+        for required in ("path", "expected", "kind"):
+            if required not in entry:
+                raise ValueError(f"external manifest file entry {index} is missing field: {required}")
+        rel = entry["path"]
+        if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel or ":" in rel:
+            raise ValueError(f"unsafe external corpus path: {rel!r}")
+        if any(part in ("", ".", "..") for part in rel.split("/")):
+            raise ValueError(f"unsafe external corpus path: {rel!r}")
+        if rel in seen:
+            raise ValueError(f"duplicate external corpus path: {rel}")
+        seen.add(rel)
+        kind = entry["kind"]
+        if kind not in ("positive", "negative", "hard-negative"):
+            raise ValueError(f"invalid external corpus kind for {rel}: {kind!r}")
+        expected = entry["expected"]
+        if not isinstance(expected, list) or not all(isinstance(rule, str) for rule in expected):
+            raise ValueError(f"external corpus expected must be a list of rule IDs: {rel}")
+        if len(set(expected)) != len(expected):
+            raise ValueError(f"duplicate expected rule in external manifest: {rel}")
+        for rule in expected:
+            if rule not in SCORED_RULES:
+                raise ValueError(f"external corpus label {rule} on {rel} is not in SCORED_RULES")
+        if kind == "positive" and not expected:
+            raise ValueError(f"positive external corpus file has no expected rules: {rel}")
+        if kind != "positive" and expected:
+            raise ValueError(f"non-positive external corpus file has expected rules: {rel}")
+        if "note" in entry and (not isinstance(entry["note"], str) or len(entry["note"]) > 500):
+            raise ValueError(f"invalid external corpus note for {rel}")
+        if "sha256" in entry:
+            if not isinstance(entry["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]):
+                raise ValueError(f"invalid external corpus sha256 for {rel}")
+    return data, hashlib.sha256(raw).hexdigest()
+
+
+def _materialize_external_corpus(manifest_path: Path, root_path: Path, dest: Path) -> tuple[tuple[CorpusFile, ...], dict[str, bytes], dict[str, Any]]:
+    manifest, manifest_sha = _load_external_manifest(manifest_path)
+    root = Path(root_path)
+    try:
+        root_info = root.lstat()
+    except FileNotFoundError as exc:
+        raise ValueError("external corpus root not found") from exc
+    if _is_link_like(root_info) or not stat.S_ISDIR(root_info.st_mode):
+        raise ValueError("external corpus root must be a real directory")
+    dest = Path(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    corpus: list[CorpusFile] = []
+    written: dict[str, bytes] = {}
+    total = 0
+    for entry in manifest["files"]:
+        rel = entry["path"]
+        source = _external_regular_file(root, rel)
+        size = source.lstat().st_size
+        if size > MAX_EXTERNAL_TOTAL_BYTES or total + size > MAX_EXTERNAL_TOTAL_BYTES:
+            raise ValueError("external corpus exceeds total size limit")
+        data = source.read_bytes()
+        if len(data) != size:
+            raise ValueError(f"external corpus file changed while reading: {rel}")
+        if "sha256" in entry and hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            raise ValueError(f"external corpus file sha256 mismatch: {rel}")
+        total += len(data)
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        written[rel] = data
+        corpus.append(CorpusFile(rel, "", tuple(entry["expected"]), entry["kind"], entry.get("note", "")))
+    info = {
+        "schema": EXTERNAL_MANIFEST_SCHEMA,
+        "name": manifest["name"],
+        "source": manifest["source"],
+        "license": manifest.get("license"),
+        "notes": manifest.get("notes"),
+        "manifest_sha256": manifest_sha,
+    }
+    return tuple(corpus), written, info
+
+
+CORPUS_SPECS: dict[str, dict[str, Any]] = {
+    "synthetic": {
+        "corpus": CORPUS,
+        "scope": SCOPE,
+        "name": "detection-corpus",
+        "claim": "MEASURED on a deterministic synthetic controlled corpus only; not evidence of real-world precision, recall, or protection.",
+        "limitations": LIMITATIONS,
+    },
+    "real-world-derived": {
+        "corpus": REAL_WORLD_CORPUS,
+        "scope": REAL_WORLD_SCOPE,
+        "name": "detection-corpus-real-world-derived",
+        "claim": REAL_WORLD_CLAIM,
+        "limitations": REAL_WORLD_LIMITATIONS,
+    },
+}
+
+
 def _validate_corpus(corpus: Iterable[CorpusFile] = CORPUS) -> None:
     scored = set(SCORED_RULES)
     seen_paths: set[str] = set()
@@ -1130,6 +1420,16 @@ def _validate_corpus(corpus: Iterable[CorpusFile] = CORPUS) -> None:
         seen_paths.add(rel)
         if not isinstance(item.content, str):
             raise ValueError(f"corpus content must be text: {rel}")
+        if item.source_path is not None:
+            source = item.source_path
+            if not source or source.startswith("/") or "\\" in source or ":" in source:
+                raise ValueError(f"unsafe corpus source path: {source!r}")
+            if any(part in ("", ".", "..") for part in source.split("/")):
+                raise ValueError(f"unsafe corpus source path: {source!r}")
+            if not (ROOT / source).is_file():
+                raise ValueError(f"missing corpus source file: {source}")
+            if item.content != "":
+                raise ValueError(f"corpus file with source_path must have empty content: {rel}")
         for rule in item.expected:
             if rule not in scored:
                 raise ValueError(f"corpus label {rule} on {rel} is not in SCORED_RULES")
@@ -1143,7 +1443,11 @@ def materialize_corpus(root: Path, corpus: Iterable[CorpusFile] = CORPUS) -> dic
     root.mkdir(parents=True, exist_ok=True)
     written: dict[str, bytes] = {}
     for item in corpus:
-        data = item.content.encode("utf-8")
+        if item.source_path is not None:
+            raw = (ROOT / item.source_path).read_text(encoding="utf-8")
+            data = raw.replace("\r\n", "\n").encode("utf-8")
+        else:
+            data = item.content.encode("utf-8")
         dest = root / item.path
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
@@ -1414,15 +1718,18 @@ def _threshold_failures(
         recall = row["recall"]
         min_precision = thresholds["rule_precision"]
         min_recall = thresholds["rule_recall"]
+        # Rules with no labels and no predictions are not exercised by this corpus.
+        if row["support"] == 0 and row["predicted"] == 0:
+            continue
         if precision is None:
-            if min_precision > 0.0:
+            if min_precision > 0.0 and row["support"] > 0:
                 failures.append(
                     f"{rule} precision is undefined (required >= {min_precision:.4f})"
                 )
         elif precision + eps < min_precision:
             failures.append(f"{rule} precision {precision:.6f} < {min_precision:.4f}")
         if recall is None:
-            if min_recall > 0.0:
+            if min_recall > 0.0 and row["support"] > 0:
                 failures.append(f"{rule} recall is undefined (required >= {min_recall:.4f})")
         elif recall + eps < min_recall:
             failures.append(f"{rule} recall {recall:.6f} < {min_recall:.4f}")
@@ -1447,10 +1754,31 @@ def run_benchmark(
     min_rule_precision: float = DEFAULT_THRESHOLD,
     min_rule_recall: float = DEFAULT_THRESHOLD,
     timeout_seconds: float = 120.0,
+    corpus_name: str = "synthetic",
+    external_manifest: Path | None = None,
+    external_root: Path | None = None,
 ) -> dict[str, Any]:
     nrea = Path(nrea)
-    _validate_corpus(CORPUS)
-    expected = expected_findings(CORPUS)
+    external_info: dict[str, Any] | None = None
+    if corpus_name == "external":
+        if external_manifest is None or external_root is None:
+            raise ValueError("external corpus requires --external-manifest and --external-root")
+        spec = {
+            "scope": EXTERNAL_SCOPE,
+            "name": None,
+            "claim": None,
+            "limitations": (
+                "MEASURED on a caller-supplied externally labeled corpus; labels, provenance and independence are caller-attested and not independently verified by NREA.",
+                "Only built-in scanner findings for SCORED_RULES are scored; external adapter findings and NREA-INT-001 are excluded.",
+                "Rules without labels/predictions are skipped by per-rule thresholds; passing thresholds on a small corpus is not evidence of universal 99% precision or recall.",
+            ),
+        }
+    else:
+        if external_manifest is not None or external_root is not None:
+            raise ValueError("--external-manifest/--external-root require --corpus external")
+        if corpus_name not in CORPUS_SPECS:
+            raise ValueError(f"unknown corpus: {corpus_name}")
+        spec = CORPUS_SPECS[corpus_name]
     thresholds = {
         "micro_precision": float(min_micro_precision),
         "micro_recall": float(min_micro_recall),
@@ -1467,7 +1795,28 @@ def run_benchmark(
         tmp_path = Path(tmp)
         # Deterministic scan root basename; temp parent stays random and is never reported.
         corpus_dir = tmp_path / "detection-corpus"
-        files = materialize_corpus(corpus_dir, CORPUS)
+        if corpus_name == "external":
+            corpus, files, external_info = _materialize_external_corpus(
+                Path(external_manifest), Path(external_root), corpus_dir
+            )
+            _validate_corpus(corpus)
+            expected = expected_findings(corpus)
+            result_name = external_info["name"]
+            result_scope = EXTERNAL_SCOPE
+            result_claim = (
+                f"MEASURED on caller-supplied externally labeled corpus {result_name!r}; "
+                "labels and provenance are caller-attested, not independently verified by NREA."
+            )
+            result_limitations = list(spec["limitations"])
+        else:
+            corpus = spec["corpus"]
+            _validate_corpus(corpus)
+            expected = expected_findings(corpus)
+            files = materialize_corpus(corpus_dir, corpus)
+            result_name = spec["name"]
+            result_scope = spec["scope"]
+            result_claim = spec["claim"]
+            result_limitations = list(spec["limitations"])
         report_path = tmp_path / "scan-report.json"
         exit_code, report = _run_scan(nrea, corpus_dir, report_path, timeout_seconds)
 
@@ -1476,7 +1825,7 @@ def run_benchmark(
     completeness = report.get("completeness", {})
     complete = completeness.get("complete") is True
     files_scanned = report.get("files_scanned")
-    files_scanned_ok = files_scanned == len(CORPUS)
+    files_scanned_ok = files_scanned == len(corpus)
     failures = _threshold_failures(
         rules=metrics["rules"],
         micro=metrics["micro"],
@@ -1488,28 +1837,27 @@ def run_benchmark(
     )
 
     corpus_bytes = sum(len(data) for data in files.values())
-    positive_files = sum(1 for item in CORPUS if item.kind == "positive")
-    hard_negative_files = sum(1 for item in CORPUS if item.kind == "hard-negative")
-    negative_files = len(CORPUS) - positive_files
+    positive_files = sum(1 for item in corpus if item.kind == "positive")
+    hard_negative_files = sum(1 for item in corpus if item.kind == "hard-negative")
+    negative_files = len(corpus) - positive_files
     tool = report.get("tool") if isinstance(report.get("tool"), dict) else {}
     result: dict[str, Any] = {
         "schema_version": BENCHMARK_SCHEMA_VERSION,
         "benchmark": "nrea-builtin-detection-metrics",
         "measurement": MEASUREMENT,
-        "scope": SCOPE,
-        "claim": (
-            "MEASURED on a deterministic synthetic controlled corpus only; "
-            "not evidence of real-world precision, recall, or protection."
-        ),
+        "scope": result_scope,
+        "corpus_selection": corpus_name,
+        "claim": result_claim,
         "corpus": {
-            "name": "detection-corpus",
-            "files": len(CORPUS),
+            "name": result_name,
+            "files": len(corpus),
             "bytes": corpus_bytes,
             "sha256": corpus_fingerprint(files),
             "expected_findings": len(expected),
             "positive_files": positive_files,
             "negative_files": negative_files,
             "hard_negative_files": hard_negative_files,
+            "rules_with_support": sum(1 for row in metrics["rules"].values() if row["support"] > 0),
         },
         "scanner": {
             "name": tool.get("name", "unknown"),
@@ -1531,10 +1879,11 @@ def run_benchmark(
         "thresholds": thresholds,
         "threshold_failures": failures,
         "passed": len(failures) == 0,
-        "limitations": list(LIMITATIONS),
+        "limitations": result_limitations,
     }
+    if external_info is not None:
+        result["external_manifest"] = external_info
     return result
-
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -1564,6 +1913,24 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-rule-precision", type=float, default=DEFAULT_THRESHOLD, help=f"Per-rule precision floor; default {DEFAULT_THRESHOLD}.")
     parser.add_argument("--min-rule-recall", type=float, default=DEFAULT_THRESHOLD, help=f"Per-rule recall floor; default {DEFAULT_THRESHOLD}.")
     parser.add_argument("--timeout", type=float, default=120.0, help="Scan timeout in seconds; default 120.")
+    parser.add_argument(
+        "--corpus",
+        choices=[*sorted(CORPUS_SPECS), "external"],
+        default="synthetic",
+        help="Corpus selection: synthetic (default), real-world-derived (tracked first-party files) or external (caller-supplied manifest/root).",
+    )
+    parser.add_argument(
+        "--external-manifest",
+        type=Path,
+        default=None,
+        help="Path to nrea-detection-external-manifest-v1 JSON (required with --corpus external).",
+    )
+    parser.add_argument(
+        "--external-root",
+        type=Path,
+        default=None,
+        help="Root directory containing files referenced by the external manifest (required with --corpus external).",
+    )
     return parser
 
 
@@ -1629,6 +1996,9 @@ def main(argv: list[str] | None = None) -> int:
             min_rule_precision=args.min_rule_precision,
             min_rule_recall=args.min_rule_recall,
             timeout_seconds=args.timeout,
+            corpus_name=args.corpus,
+            external_manifest=args.external_manifest,
+            external_root=args.external_root,
         )
     except (BenchmarkError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)

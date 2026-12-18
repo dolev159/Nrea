@@ -8,15 +8,22 @@ signed today.
 ## Status and scope
 
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
-  [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json).
+  [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json) and local
+  trusted-key ring schema [`schemas/release-keyring.schema.json`](../schemas/release-keyring.schema.json).
+- **Local metadata keyring for rotation.** `verify --keyring <nrea-release-keyring-v1.json>`
+  accepts a strict local JSON file with 1-32 trusted Ed25519 public keys sorted by `key_id`;
+  metadata is accepted only if its `key_id` matches a trusted entry, and revoking that key ID via
+  a revocation list still blocks it. This supports local overlap/rotation of metadata signing
+  keys; it is not a network key-distribution, active/retired validity-window or automatic
+  rotation service.
 - **Optional gate in the signed offline installer only.** `scripts/install_signed.py --metadata <file>`
-  verifies this metadata (with `--publisher-key`, optional `--metadata-now`, `--revocation-list`
-  plus `--revocation-public-key` for signed v2 lists, and optional `--metadata-floor`) before
-  activation; tests cover valid/tampered/expired/wrong-tag metadata, revoked key IDs/tags,
-  signed v2 revocation freshness/tamper checks and persisted-floor rollback rejection.
-  `verify-release.sh` optionally verifies local signed metadata (`--metadata`, trusted key,
-  revocation list and persisted floor) before smoke; `verify-release.ps1` and the default
-  installers do not consume this metadata yet.
+  verifies this metadata (with `--publisher-key` or `--metadata-keyring`, optional `--metadata-now`,
+  `--revocation-list` plus `--revocation-public-key` for signed v2 lists, and optional
+  `--metadata-floor`) before activation; tests cover valid/tampered/expired/wrong-tag metadata,
+  revoked key IDs/tags, signed v2 revocation freshness/tamper checks, local keyring rotation and
+  persisted-floor rollback rejection. `verify-release.sh` optionally verifies local signed metadata
+  (`--metadata`, `--metadata-public-key` or `--metadata-keyring`, revocation list and persisted
+  floor) before smoke; `verify-release.ps1` and the default installers do not consume this metadata yet.
 - **Optional owner-key-gated release-workflow step wired.** `.github/workflows/release.yml`
   collects and verifies the six allowlisted assets with `scripts/prepare_release_assets.py`,
   then runs `scripts/release_workflow_sign.py` in the `release-signing` environment. The step
@@ -30,8 +37,10 @@ signed today.
   window, sorted revoked key IDs/tags); verification requires a trusted `--revocation-public-key`,
   checks key ID/freshness/signature and fails closed. `--floor-file <nrea-metadata-floor-v1.json>`
   persists the highest accepted `(tag, issued_utc, key_id)`; verification rejects metadata below
-  the floor and `--update-floor` advances it atomically. The installer checks `--metadata-floor`
-  before activation and records it after activation.
+  the floor and `--update-floor` advances it atomically. Incomplete option combinations fail
+  closed: `--revocation-public-key` without `--revocation-list` and `--update-floor` without
+  `--floor-file` are rejected. The installer checks `--metadata-floor` before activation and
+  records it after activation, and rejects metadata/revocation/floor options without `--metadata`.
 - **No owner key is provisioned or committed.** `keygen` exists only to create synthetic test
   keys. Real key generation, custody, protected-environment secrets/approval and publishing a
   signed release remain an owner action; until then published releases must not be described as
@@ -247,9 +256,11 @@ This is an offline metadata primitive, not a complete release-security system:
   files when explicitly passed; `verify-release.ps1` and default installers still do not consume
   metadata. No transparency log, append-only ledger or external timestamping is included.
 - **Local ledger only, no public transparency log.** `scripts/release_ledger.py` provides a local signed append-only hash-chained ledger for metadata/revocation digests (see `docs/release-ledger.md`); there is no gossip, witness cosigning, public append-only service or inclusion proof.
-- **Local revocation only, no key rotation service.** Signed `nrea-revocation-list-v2` and unsigned
+- **Local revocation and local metadata keyring only, no key rotation service.** Signed `nrea-revocation-list-v2` and unsigned
   v1 lists are caller-supplied local files; there is no network revocation service, transparency
-  log, automatic key rotation or trust store. Key custody (passphrase/KMS/HSM, OS permissions)
+  log, automatic rotation or network key distribution. The local `nrea-release-keyring-v1` file
+  lists trusted metadata keys for manual rotation overlap; it has no active/retired validity
+  windows or online update. Key custody (passphrase/KMS/HSM, OS permissions)
   remains an operator responsibility. `key_id` is only a 16-hex-character fingerprint prefix for
   identification and mismatch detection.
 - **Replay/rollback protection is local and caller-controlled.** `--min-tag` is caller-supplied;
@@ -272,11 +283,11 @@ This is an offline metadata primitive, not a complete release-security system:
 python -m unittest scripts.test_release_metadata -v
 ```
 
-The tests use synthetic keys and temporary directories only; 25 tests cover canonical
+The tests use synthetic keys and temporary directories only; 29 tests cover canonical
 determinism, sign/verify roundtrips (PEM and JSON keys), tampered assets/tag/size/hash, wrong
 key and `key_id` mismatch, expiry/future-issued windows, malformed/duplicate/BOM/oversized
 JSON, missing/extra assets, `--min-tag` floor, signed v2 revocation signing/freshness/tamper
-checks, persisted freshness-floor rollback/update checks, CLI exit codes, path/name hygiene,
-and optional JSON Schema validation. See also the G2 release-security audit notes in
+checks, persisted freshness-floor rollback/update checks, local keyring rotation/validation,
+CLI exit codes, path/name hygiene, and optional JSON Schema validation. See also the G2 release-security audit notes in
 [`docs/release-security-audit.md`](release-security-audit.md) and the existing signed
 verification path in [`docs/release-verification.md`](release-verification.md).

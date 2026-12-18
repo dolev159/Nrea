@@ -1,0 +1,203 @@
+{
+  "benchmark": "nrea-builtin-detection-metrics",
+  "claim": "MEASURED on a deterministic synthetic controlled corpus only; not evidence of real-world precision, recall, or protection.",
+  "corpus": {
+    "bytes": 5443,
+    "expected_findings": 53,
+    "files": 135,
+    "hard_negative_files": 67,
+    "name": "detection-corpus",
+    "negative_files": 82,
+    "positive_files": 53,
+    "rules_with_support": 13,
+    "sha256": "80afdf9680443475b9ded06a9b7e78db695b04b15255d912107ef5f02b1c00db"
+  },
+  "corpus_selection": "synthetic",
+  "duplicate_builtin_findings": [],
+  "false_negatives": [],
+  "false_positives": [],
+  "ignored_builtin_findings": [
+    {
+      "path": ".",
+      "rule_id": "NREA-INT-001"
+    }
+  ],
+  "limitations": [
+    "MEASURED only on a small first-party synthetic controlled corpus; not a real-world precision or recall estimate.",
+    "Corpus files are tiny text placeholders, not real release artifacts, binaries, archives, or vendor SDKs.",
+    "Labels encode the intended behavior of the stock standard profile on these fixtures; they are not independent ground truth from a third party.",
+    "Only built-in scanner findings for SCORED_RULES are scored; NREA-INT-001 and optional external adapter findings are excluded.",
+    "Passing thresholds is a regression signal for this corpus, not evidence of protection or absence of false positives on other inputs."
+  ],
+  "macro": {
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "rules_with_f1": 13,
+    "rules_with_precision": 13,
+    "rules_with_recall": 13
+  },
+  "measurement": "MEASURED",
+  "micro": {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 53
+  },
+  "passed": true,
+  "rules": {
+    "NREA-ARCH-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 3,
+      "recall": 1.0,
+      "support": 3,
+      "tp": 3
+    },
+    "NREA-ASSET-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 4,
+      "recall": 1.0,
+      "support": 4,
+      "tp": 4
+    },
+    "NREA-CFG-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 10,
+      "recall": 1.0,
+      "support": 10,
+      "tp": 10
+    },
+    "NREA-DBG-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 5,
+      "recall": 1.0,
+      "support": 5,
+      "tp": 5
+    },
+    "NREA-DOC-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 3,
+      "recall": 1.0,
+      "support": 3,
+      "tp": 3
+    },
+    "NREA-MAP-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 7,
+      "recall": 1.0,
+      "support": 7,
+      "tp": 7
+    },
+    "NREA-META-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 4,
+      "recall": 1.0,
+      "support": 4,
+      "tp": 4
+    },
+    "NREA-SEC-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 1.0,
+      "support": 2,
+      "tp": 2
+    },
+    "NREA-SEC-002": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 1.0,
+      "support": 2,
+      "tp": 2
+    },
+    "NREA-SEC-003": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 1.0,
+      "support": 2,
+      "tp": 2
+    },
+    "NREA-SEC-004": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 3,
+      "recall": 1.0,
+      "support": 3,
+      "tp": 3
+    },
+    "NREA-SEC-005": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 1.0,
+      "support": 2,
+      "tp": 2
+    },
+    "NREA-SRC-001": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "predicted": 6,
+      "recall": 1.0,
+      "support": 6,
+      "tp": 6
+    }
+  },
+  "scanner": {
+    "binary": "nrea.exe",
+    "complete": true,
+    "exit_code": 1,
+    "files_scanned": 135,
+    "name": "nrea",
+    "profile": "standard",
+    "version": "0.9.0"
+  },
+  "schema_version": "1.0",
+  "scope": "synthetic-controlled-corpus",
+  "threshold_failures": [],
+  "thresholds": {
+    "macro_precision": 0.9,
+    "macro_recall": 0.9,
+    "micro_precision": 0.9,
+    "micro_recall": 0.9,
+    "rule_precision": 0.9,
+    "rule_recall": 0.9
+  },
+  "unexpected_builtin_findings": []
+}
