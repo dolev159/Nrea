@@ -117,6 +117,8 @@ Linux/WSL end-to-end example: `bash scripts/linux-e2e.sh`. Contributors can run 
 
 ## Pipeline
 
+Development checkout: the [native test runner](docs/proposals/native-checkout.md#original-build-checks) checks the original build for download marks before staging it. Use a trusted local build, never a downloaded executable.
+
 ```text
                     YOUR RELEASE
                          |

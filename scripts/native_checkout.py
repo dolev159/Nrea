@@ -1,9 +1,11 @@
 """CI only: install and exercise a trusted NREA checkout build, never a download."""
 import argparse
+import hashlib
 import json
+import os
 from pathlib import Path
 import platform
-import shutil
+import stat
 import subprocess
 import tempfile
 import tomllib
@@ -27,14 +29,51 @@ def check_host(expected):
     return asset, name
 
 
+def snapshot_build(source, root):
+    before = source.lstat()
+    if install_signed.is_reparse(before) or not stat.S_ISREG(before.st_mode):
+        raise ValueError('expected a regular checkout binary')
+    if not 0 < before.st_size <= release.MAX_BINARY:
+        raise ValueError('invalid checkout binary size')
+    install_signed.check_download_mark(source)
+
+    def check(current):
+        if (not os.path.samestat(before, current) or install_signed.is_reparse(current)
+                or not stat.S_ISREG(current.st_mode) or current.st_size != before.st_size
+                or current.st_mtime_ns != before.st_mtime_ns or current.st_ctime_ns != before.st_ctime_ns):
+            raise ValueError('checkout binary changed during staging')
+
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    digest = hashlib.sha256()
+    directory = root / 'checkout snapshot'
+    with os.fdopen(os.open(source, flags), 'rb') as stream:
+        check(os.fstat(stream.fileno()))
+        directory.mkdir(mode=0o700)
+        snapshot = directory / source.name
+        with snapshot.open('xb') as target:
+            remaining = before.st_size
+            while remaining:
+                chunk = stream.read(min(remaining, 1024 * 1024))
+                if not chunk:
+                    raise ValueError('checkout binary shrank during staging')
+                remaining -= len(chunk)
+                target.write(chunk)
+                digest.update(chunk)
+            if stream.read(1):
+                raise ValueError('checkout binary grew during staging')
+        check(os.fstat(stream.fileno()))
+        check(source.lstat())
+    return snapshot, digest.hexdigest(), before.st_size
+
+
 def install_build(source, root, asset, tag):
+    snapshot, digest, size = snapshot_build(source, root)
     output = root / 'private bin'
     output.mkdir(mode=0o700)
-    digest = release.binary_digest(source, source.stat().st_size)
     if asset == release.MACOS:
         checksum = root / 'local.sha256'
         checksum.write_text(f'{digest}  nrea\n', encoding='ascii')
-        subprocess.run(['sh', ROOT / 'scripts/install.sh', '--local-binary', source,
+        subprocess.run(['sh', ROOT / 'scripts/install.sh', '--local-binary', snapshot,
                         '--local-checksum', checksum, '--install-dir', output],
                        check=True, timeout=60, capture_output=True)
     else:
@@ -45,7 +84,7 @@ def install_build(source, root, asset, tag):
         assets.mkdir()
         for name in release.BINARIES:
             if name == asset:
-                shutil.copyfile(source, assets / name)
+                snapshot.replace(assets / name)
             else:
                 (assets / name).write_bytes(b'inert fixture')
         key = Ed25519PrivateKey.generate()
@@ -55,7 +94,7 @@ def install_build(source, root, asset, tag):
         signature.write_bytes(key.sign(release.publisher_statement(assets, tag)))
         install_signed.install(assets, output, tag, tag, public, signature)
     installed = output / source.name
-    if release.binary_digest(installed, source.stat().st_size) != digest:
+    if release.binary_digest(installed, size) != digest:
         raise RuntimeError('installed bytes differ from checkout build')
     return installed, digest
 

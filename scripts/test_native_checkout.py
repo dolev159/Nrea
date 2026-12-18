@@ -16,6 +16,65 @@ class CheckoutTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
 
+    def test_source_download_mark_stops_both_installers_before_copy(self):
+        for host in ('windows', 'macos'):
+            _, _, asset, name = smoke.HOSTS[host]
+            root = self.root / host
+            root.mkdir()
+            source = root / name
+            source.write_bytes(b'local build')
+            with self.subTest(host=host), mock.patch.object(
+                    smoke.install_signed, 'check_download_mark', side_effect=ValueError('marked')) as mark, \
+                    mock.patch.object(smoke.install_signed, 'install') as install, \
+                    mock.patch.object(subprocess, 'run') as run:
+                with self.assertRaisesRegex(ValueError, 'marked'):
+                    smoke.install_build(source, root, asset, 'v1.0.0')
+                mark.assert_called_once_with(source)
+                install.assert_not_called()
+                run.assert_not_called()
+                self.assertEqual(list(root.iterdir()), [source])
+
+    def test_replaced_source_is_not_staged_or_executed(self):
+        source = self.root / 'nrea'
+        source.write_bytes(b'original')
+        other = self.root / 'other'
+        other.write_bytes(b'replaced')
+        with mock.patch.object(smoke.install_signed, 'check_download_mark', side_effect=other.replace), \
+                mock.patch.object(subprocess, 'run') as run:
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                smoke.install_build(source, self.root, smoke.release.MACOS, 'v1.0.0')
+            run.assert_not_called()
+
+    def test_local_source_size_is_checked_before_hashing(self):
+        for index, data in enumerate((b'', b'too big')):
+            root = self.root / str(index)
+            root.mkdir()
+            source = root / 'nrea'
+            source.write_bytes(data)
+            with self.subTest(size=len(data)), mock.patch.object(smoke.release, 'MAX_BINARY', 6), \
+                    mock.patch.object(smoke.release, 'binary_digest') as digest, \
+                    mock.patch.object(subprocess, 'run') as run:
+                with self.assertRaisesRegex(ValueError, 'size'):
+                    smoke.install_build(source, root, smoke.release.MACOS, 'v1.0.0')
+                digest.assert_not_called()
+                run.assert_not_called()
+
+    def test_snapshot_is_independent_and_preserves_build_bytes(self):
+        source = self.root / 'nrea'
+        data = b'build' * 220000
+        source.write_bytes(data)
+        snapshot, digest, size = smoke.snapshot_build(source, self.root)
+        source.write_bytes(b'rebuilt')
+        self.assertEqual(snapshot.read_bytes(), data)
+        self.assertEqual(size, len(data))
+        self.assertEqual(smoke.release.binary_digest(snapshot, size), digest)
+
+    def test_nonregular_source_never_reaches_mark_check(self):
+        with mock.patch.object(smoke.install_signed, 'check_download_mark') as mark:
+            with self.assertRaisesRegex(ValueError, 'regular'):
+                smoke.snapshot_build(self.root, self.root)
+            mark.assert_not_called()
+
     def test_wrong_runner_fails(self):
         with mock.patch.object(platform, 'system', return_value='Darwin'), mock.patch.object(
                 platform, 'machine', return_value='arm64'):

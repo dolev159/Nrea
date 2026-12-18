@@ -5,6 +5,20 @@ read-only PR matrix alongside the existing Apple Silicon job. The owner can revi
 `git apply --check docs/proposals/native-checkout.patch` and apply it in a separate workflow
 change. No release download, publishing permission, repository signing key or uploaded workspace.
 
+## Original build checks
+
+The development runner checks the **original** executable for Windows zone or macOS
+quarantine marks before copying. A clean temporary copy alone cannot establish that the
+source was unmarked. Refuse marked inputs or inspection errors. Rebuild from the reviewed
+checkout on a trusted native host; do not clear marks or substitute a downloaded executable.
+
+The runner requires a nonempty regular file within the release size limit. It checks opened
+file identity and metadata while making a bounded private copy, hashes those same bytes,
+and supplies that snapshot to the installer. The final installed digest must agree. Keep
+the build and temporary directories private and stable: this is neither compiler provenance
+nor protection against a hostile host. `python scripts/test_native_checkout.py` exercises
+modeled mark failures and local staging, not native Windows or Intel Mac execution.
+
 ## What each job must show
 
 Build `cargo build --locked --release -p nrea-cli` on the named runner. Run
