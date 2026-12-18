@@ -247,12 +247,13 @@ into a temporary corpus and reports the manifest SHA-256, source, license and
 `external-labeled-corpus` scope. Labels and provenance are **caller-attested**; NREA validates
 structure and computes metrics but does not independently verify label correctness.
 
-Committed third-party provenance samples (under `benchmarks/raw/detection-metrics/`) cover 32
-files from two MIT npm packages without vendoring those files: `openclaw@2026.4.2` (22 files / 11
-expected `NREA-MAP-001` + `NREA-CFG-001` + `NREA-DBG-001` findings / 3 rules -> TP 11) and
-`firebase-tools@15.9.1` (10 files / 7 expected `NREA-MAP-001` + `NREA-CFG-001` findings / 2 rules
--> TP 7); both FP 0 / FN 0, micro/macro 1.0. Labels remain caller-attested and only 3 of 13 scored
-rules are exercised; independent human-labeled real-world precision/recall remains **NOT MEASURED**.
+Committed third-party provenance samples (under `benchmarks/raw/detection-metrics/`) cover 38
+files from two MIT npm packages without vendoring those files: `openclaw@2026.4.2` (27 files / 16
+expected findings / 7 rules: `NREA-MAP-001`, `NREA-CFG-001`, `NREA-DBG-001`, `NREA-SRC-001`,
+`NREA-DOC-001`, `NREA-ARCH-001`, `NREA-ASSET-001` -> TP 16) and `firebase-tools@15.9.1` (11 files /
+8 expected findings / 3 rules -> TP 8); combined FP 0 / FN 0, micro/macro 1.0. Labels remain
+caller-attested and 7 of 13 scored rules are exercised; independent human-labeled real-world
+precision/recall remains **NOT MEASURED**.
 
 See [`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md),
 `benchmarks/raw/detection-metrics/`, and `scripts/test_detection_metrics.py` (14 tests).

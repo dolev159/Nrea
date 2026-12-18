@@ -2,23 +2,23 @@
   "benchmark": "nrea-builtin-detection-metrics",
   "claim": "MEASURED on caller-supplied externally labeled corpus 'firebase-tools-15.9.1-pglite-templates'; labels and provenance are caller-attested, not independently verified by NREA.",
   "corpus": {
-    "bytes": 193202,
-    "expected_findings": 7,
-    "files": 10,
+    "bytes": 193228,
+    "expected_findings": 8,
+    "files": 11,
     "hard_negative_files": 2,
     "name": "firebase-tools-15.9.1-pglite-templates",
     "negative_files": 3,
-    "positive_files": 7,
-    "rules_with_support": 2,
-    "sha256": "df4c68580774c3653e674d98ed14d82def90efb89f2f78f42a705fcb161e8a1a"
+    "positive_files": 8,
+    "rules_with_support": 3,
+    "sha256": "ba42ee1039c3afeb64d8a111cb48ba4496a20deafb7ff76bf8b50bd55ca73c85"
   },
   "corpus_selection": "external",
   "duplicate_builtin_findings": [],
   "external_manifest": {
     "license": "MIT",
-    "manifest_sha256": "929098bcb811381778ae62ed40eaca15507163b4af72ad9e1307e12b183247a1",
+    "manifest_sha256": "bbba64c733170f61fa4378e70d68a90d7a0bf72907f0457b585ccc669fb766e4",
     "name": "firebase-tools-15.9.1-pglite-templates",
-    "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; tsconfig.dev.json -> NREA-CFG-001; JS/package/LICENSE -> no expected built-in finding).",
+    "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; tsconfig.dev.json -> NREA-CFG-001; src source file -> NREA-SRC-001; JS/package/LICENSE -> no expected built-in finding).",
     "schema": "nrea-detection-external-manifest-v1",
     "source": "npm:firebase-tools@15.9.1 (MIT), https://www.npmjs.com/package/firebase-tools/v/15.9.1; files under node_modules/@electric-sql/pglite/dist and templates plus lib/bin/firebase.js/package.json/LICENSE"
   },
@@ -39,9 +39,9 @@
     "f1": 1.0,
     "precision": 1.0,
     "recall": 1.0,
-    "rules_with_f1": 2,
-    "rules_with_precision": 2,
-    "rules_with_recall": 2
+    "rules_with_f1": 3,
+    "rules_with_precision": 3,
+    "rules_with_recall": 3
   },
   "measurement": "MEASURED",
   "micro": {
@@ -50,7 +50,7 @@
     "fp": 0,
     "precision": 1.0,
     "recall": 1.0,
-    "tp": 7
+    "tp": 8
   },
   "passed": true,
   "rules": {
@@ -175,21 +175,21 @@
       "tp": 0
     },
     "NREA-SRC-001": {
-      "f1": null,
+      "f1": 1.0,
       "fn": 0,
       "fp": 0,
-      "precision": null,
-      "predicted": 0,
-      "recall": null,
-      "support": 0,
-      "tp": 0
+      "precision": 1.0,
+      "predicted": 1,
+      "recall": 1.0,
+      "support": 1,
+      "tp": 1
     }
   },
   "scanner": {
     "binary": "nrea.exe",
     "complete": true,
     "exit_code": 1,
-    "files_scanned": 10,
+    "files_scanned": 11,
     "name": "nrea",
     "profile": "standard",
     "version": "0.9.0"
