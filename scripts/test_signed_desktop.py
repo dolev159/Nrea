@@ -6,7 +6,9 @@ from pathlib import Path
 import platform
 import stat
 import struct
+import subprocess
 import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -496,6 +498,136 @@ class WindowsControls(unittest.TestCase):
             descriptor.GetSecurityDescriptorDacl.return_value = None
             with self.assertRaisesRegex(ValueError, 'private'):
                 installer.check_windows_acl(Path('synthetic'))
+
+
+@unittest.skipUnless(os.name == 'nt', 'Windows PowerShell verifier parity tests')
+class PowerShellVerifyRelease(unittest.TestCase):
+    def setUp(self):
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        self.assets = self.root / 'release-assets'
+        self.assets.mkdir()
+        self.names = [
+            'nrea-windows-x86_64.exe', 'nrea-linux-x86_64', 'nrea-macos-x86_64',
+        ]
+        self.expected = []
+        for name in self.names:
+            data = b'fake-' + name.encode('ascii')
+            (self.assets / name).write_bytes(data)
+            (self.assets / (name + '.sha256')).write_text(
+                f'{hashlib.sha256(data).hexdigest()}  {name}\n', encoding='utf-8', newline='\n')
+            self.expected += [name, name + '.sha256']
+        view = {
+            'tagName': 'v0.9.0', 'isDraft': False, 'url': 'https://example.invalid/release',
+            'assets': [
+                {'name': name, 'size': (self.assets / name).stat().st_size,
+                 'url': 'https://example.invalid/' + name, 'digest': ''}
+                for name in self.expected
+            ],
+        }
+        (self.root / 'view.json').write_text(json.dumps(view), encoding='utf-8')
+        self.calls = self.root / 'calls.txt'
+        self.fake = self.root / 'fake_gh.py'
+        self.fake.write_text(
+            'import shutil, sys\n'
+            'from pathlib import Path\n'
+            'root = Path(__file__).resolve().parent\n'
+            'args = sys.argv[1:]\n'
+            'with (root / "calls.txt").open("a", encoding="utf-8") as log:\n'
+            '    log.write(" ".join(args) + "\\n")\n'
+            'if args[:2] == ["release", "view"]:\n'
+            '    print((root / "view.json").read_text(encoding="utf-8"))\n'
+            '    sys.exit(0)\n'
+            'if args[:2] == ["release", "download"]:\n'
+            '    pattern = args[args.index("--pattern") + 1]\n'
+            '    dest = Path(args[args.index("--dir") + 1])\n'
+            '    shutil.copyfile(root / "release-assets" / pattern, dest / pattern)\n'
+            '    sys.exit(0)\n'
+            'sys.exit(1)\n', encoding='utf-8')
+        (self.root / 'gh.cmd').write_text(
+            f'@echo off\r\n"{sys.executable}" "{self.fake}" %*\r\nexit /b %ERRORLEVEL%\r\n',
+            encoding='ascii')
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        self.private = Ed25519PrivateKey.generate()
+        self.public = self.root / 'public.pem'
+        self.public.write_bytes(self.private.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        self.metadata = self.root / 'metadata.json'
+        self.metadata.write_bytes(release_metadata.serialize_metadata(release_metadata.build_metadata(
+            release_metadata.scan_assets(self.assets), 'v0.9.0', self.private,
+            issued_utc='2026-12-01T00:00:00Z', expires_utc='2027-01-01T00:00:00Z')))
+        raw = self.private.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        self.keyring = self.root / 'keyring.json'
+        self.keyring.write_text(json.dumps({
+            'schema': release_metadata.KEYRING_SCHEMA,
+            'keys': [{'key_id': release_metadata.key_id_for(self.private.public_key()), 'public_key': raw}],
+        }, sort_keys=True), encoding='utf-8')
+        self.clean = self.root / 'clean-revocations.json'
+        self.clean.write_text(json.dumps(release_metadata.build_signed_revocation_list(
+            [], ['v1.0.0'], self.private, issued_utc='2026-12-01T00:00:00Z',
+            expires_utc='2027-01-01T00:00:00Z'), sort_keys=True), encoding='utf-8')
+        self.revoked = self.root / 'revoked-revocations.json'
+        self.revoked.write_text(json.dumps(release_metadata.build_signed_revocation_list(
+            [], ['v0.9.0'], self.private, issued_utc='2026-12-01T00:00:00Z',
+            expires_utc='2027-01-01T00:00:00Z'), sort_keys=True), encoding='utf-8')
+        self.script = Path(__file__).with_name('verify-release.ps1').resolve()
+
+    def run_ps(self, *args):
+        env = dict(os.environ)
+        env['PATH'] = str(self.root) + os.pathsep + env.get('PATH', '')
+        return subprocess.run(
+            ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(self.script), *args],
+            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60, env=env)
+
+    def test_metadata_keyring_and_pem_gates(self):
+        floor = self.root / 'floor.json'
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+            '-MetadataKeyring', str(self.keyring), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-RevocationList', str(self.clean), '-RevocationPublicKey', str(self.public),
+            '-MetadataFloor', str(floor), '-UpdateMetadataFloor')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Signed release metadata verified for v0.9.0', result.stdout)
+        self.assertIn('RESULT: PASS', result.stdout)
+        self.assertTrue(floor.is_file())
+
+        floor2 = self.root / 'floor2.json'
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+            '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-MetadataFloor', str(floor2), '-UpdateMetadataFloor')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Signed release metadata verified for v0.9.0', result.stdout)
+        self.assertTrue(floor2.is_file())
+
+        result = self.run_ps(
+            '-Version', 'v0.9.0', '-Metadata', str(self.metadata),
+            '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+            '-RevocationList', str(self.revoked), '-RevocationPublicKey', str(self.public))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Signed release metadata verification failed', result.stdout)
+        self.assertNotIn('Windows smoke checks', result.stdout)
+
+    def test_incomplete_metadata_options_fail_before_network(self):
+        for args, message in [
+            (('-Metadata', str(self.metadata)), 'MetadataPublicKey or -MetadataKeyring'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-MetadataKeyring', str(self.keyring)), 'not both'),
+            (('-MetadataPublicKey', str(self.public)), 'Use -Metadata'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-RevocationPublicKey', str(self.public)), 'Use -RevocationPublicKey with -RevocationList'),
+            (('-Metadata', str(self.metadata), '-MetadataPublicKey', str(self.public),
+              '-UpdateMetadataFloor'), 'Use -UpdateMetadataFloor with -MetadataFloor'),
+        ]:
+            with self.subTest(args=args):
+                self.calls.write_text('', encoding='utf-8')
+                result = self.run_ps('-Version', 'v0.9.0', '-SkipSmoke', *args)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(message, result.stdout)
+                self.assertEqual(self.calls.read_text(encoding='utf-8'), '')
 
 
 if __name__ == '__main__':

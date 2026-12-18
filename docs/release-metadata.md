@@ -23,7 +23,7 @@ signed today.
   revoked key IDs/tags, signed v2 revocation freshness/tamper checks, local keyring rotation and
   persisted-floor rollback rejection. `verify-release.sh` optionally verifies local signed metadata
   (`--metadata`, `--metadata-public-key` or `--metadata-keyring`, revocation list and persisted
-  floor) before smoke; `verify-release.ps1` and the default installers do not consume this metadata yet.
+  floor) before smoke; `verify-release.ps1` also has the same opt-in local metadata/revocation/floor/keyring gate. The default installers still do not consume this metadata yet.
 - **Optional owner-key-gated release-workflow step wired.** `.github/workflows/release.yml`
   collects and verifies the six allowlisted assets with `scripts/prepare_release_assets.py`,
   then runs `scripts/release_workflow_sign.py` in the `release-signing` environment. The step
@@ -123,6 +123,20 @@ directory, refuses to overwrite files, and prints a JSON summary with `key_id` a
 Private files are created with mode `0600` where the platform honors it. Treat the JSON
 private key file and PEM as sensitive test material; never commit real signing keys.
 
+### Build a trusted keyring
+
+```bash
+python scripts/release_metadata.py keyring \
+  --key "$WORK/old-key/public.pem" \
+  --key "$WORK/new-key/public.json" \
+  --out "$WORK/release-keyring.json"
+```
+
+Writes a canonical `nrea-release-keyring-v1` JSON with unique keys sorted by `key_id`
+(1-32 keys), refuses duplicates or an existing output file, and accepts PEM or `keygen`
+public JSON inputs. Use it for manual metadata signing-key rotation overlap; it does not
+distribute keys or revoke old keys by itself.
+
 ### Sign metadata
 
 ```bash
@@ -156,7 +170,8 @@ python scripts/release_metadata.py verify \
   --json
 ```
 
-- `--public-key` accepts an Ed25519 SubjectPublicKeyInfo PEM or a `keygen` public JSON file.
+- `--public-key` accepts an Ed25519 SubjectPublicKeyInfo PEM or a `keygen` public JSON file;
+  alternatively `--keyring <nrea-release-keyring-v1.json>` trusts any listed `key_id` (not both).
 - `--now` is optional (defaults to the current UTC clock) and is intended for deterministic
   tests; it must use the same strict UTC form.
 - `--min-tag` is optional. When supplied it must be a canonical stable tag and the metadata
@@ -243,9 +258,8 @@ This is an offline metadata primitive, not a complete release-security system:
 
 - **Owner-key-gated workflow only; default installers do not consume it.** The release workflow
   has an optional owner-key-gated signing step, but no owner key/secrets exist and no published
-  release is signed with it yet. `verify-release.sh` optionally consumes signed metadata/revocation/floor
-  files when explicitly passed; `verify-release.ps1` and default installers still do not consume
-  metadata. No external timestamping is included.
+  release is signed with it yet. `verify-release.sh` and `verify-release.ps1` optionally consume signed metadata/revocation/floor/keyring
+  files when explicitly passed; default installers still do not consume metadata. No public transparency log or external timestamping is included.
 - **Local ledger only, no public transparency log.** `scripts/release_ledger.py` provides a local signed append-only hash-chained ledger for metadata/revocation digests (see `docs/release-ledger.md`); there is no gossip, witness cosigning, public append-only service or inclusion proof.
 - **Local revocation and local metadata keyring only, no key rotation service.** Signed `nrea-revocation-list-v2` and unsigned
   v1 lists are caller-supplied local files; there is no network revocation service, transparency
@@ -274,11 +288,11 @@ This is an offline metadata primitive, not a complete release-security system:
 python -m unittest scripts.test_release_metadata -v
 ```
 
-The tests use synthetic keys and temporary directories only; 29 tests cover canonical
+The tests use synthetic keys and temporary directories only; 30 tests cover canonical
 determinism, sign/verify roundtrips (PEM and JSON keys), tampered assets/tag/size/hash, wrong
 key and `key_id` mismatch, expiry/future-issued windows, malformed/duplicate/BOM/oversized
 JSON, missing/extra assets, `--min-tag` floor, signed v2 revocation signing/freshness/tamper
-checks, persisted freshness-floor rollback/update checks, local keyring rotation/validation,
+checks, persisted freshness-floor rollback/update checks, local keyring rotation/validation/builder,
 CLI exit codes, path/name hygiene, and optional JSON Schema validation. See also the G2 release-security audit notes in
 [`docs/release-security-audit.md`](release-security-audit.md) and the existing signed
 verification path in [`docs/release-verification.md`](release-verification.md).

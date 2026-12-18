@@ -839,6 +839,25 @@ def prepare_out_dir(out_dir):
     return out_dir
 
 
+def run_keyring(args):
+    if len(args.key) > MAX_KEYRING_KEYS:
+        raise ValueError(f'too many keys (maximum {MAX_KEYRING_KEYS})')
+    entries = {}
+    for path in args.key:
+        public_key, key_id = load_public_key(path)
+        if key_id in entries:
+            raise ValueError(f'duplicate public key key_id: {key_id}')
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        entries[key_id] = public_key.public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+    data = {
+        'schema': KEYRING_SCHEMA,
+        'keys': [{'key_id': key_id, 'public_key': entries[key_id]} for key_id in sorted(entries)],
+    }
+    payload = (json.dumps(data, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+    write_exclusive(args.out, payload)
+    print(f'Wrote keyring with {len(entries)} key(s) to {args.out}')
+
+
 def run_keygen(args):
     try:
         from cryptography.hazmat.primitives import serialization
@@ -927,6 +946,10 @@ def build_parser():
     sign_rev.add_argument('--expires-utc')
     sign_rev.add_argument('--out', required=True, type=Path)
 
+    keyring = commands.add_parser('keyring', help='build a canonical nrea-release-keyring-v1 JSON from public keys', allow_abbrev=False)
+    keyring.add_argument('--key', action='append', required=True, type=Path)
+    keyring.add_argument('--out', required=True, type=Path)
+
     keygen = commands.add_parser('keygen', help='generate a synthetic Ed25519 test key pair', allow_abbrev=False)
     keygen.add_argument('--out-dir', required=True, type=Path)
     return parser
@@ -942,6 +965,9 @@ def main(argv=None):
             return run_verify(args)
         if args.command == 'sign-revocations':
             run_sign_revocations(args)
+            return 0
+        if args.command == 'keyring':
+            run_keyring(args)
             return 0
         if args.command == 'keygen':
             run_keygen(args)
