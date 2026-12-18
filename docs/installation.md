@@ -224,6 +224,21 @@ export PATH="$HOME/.local/bin:$PATH"
 
 Put that line in your shell profile (for example `~/.bashrc` or `~/.zshrc`) to make it persistent.
 
+### Stage native job artifacts for review
+
+For the [manual receipt proposal](https://github.com/dolev159/Nrea/pull/105), confirm both native jobs ran successfully on the same reviewed revision, run and attempt. Save the job logs and original artifact ZIPs. Obtain each artifact SHA-256 from its trusted upload record, **not** by hashing an untrusted download. These are archive digests, not executable or JSON digests.
+
+From a trusted development checkout, use a private, stable parent and a new output directory:
+
+```sh
+python3 scripts/stage_receipt_pair.py --windows windows.zip --windows-sha256 "${WIN_DIGEST:?}" \
+  --macos macos.zip --macos-sha256 "${MAC_DIGEST:?}" --out "${WORK:?}/pair"
+```
+
+Both pins are checked before parsing either ZIP. The helper copies the original JSON bytes without extraction by member path. It accepts only one host-named record per archive, with a 64 KiB archive and 4 KiB JSON limit. Require exit zero and `staged: true`. On failure discard partial output, not the original artifacts.
+
+Staging checks transport and host labels only. It does **not** qualify the JSON as a receipt, verify a publisher, or attest to a runner. Use the [signed pair checker](https://github.com/dolev159/Nrea/pull/95) with the [approved release build pins](https://github.com/dolev159/Nrea/pull/99) on that directory. Keep the release run ID distinct from the collection run ID. The workflow and review commands are separate proposals.
+
 ## From source
 
 Use stable Rust and Cargo, as in CI. The core CLI runs standalone; adapters may need other tools.

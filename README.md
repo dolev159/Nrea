@@ -403,6 +403,8 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 - **No absolute protection.** Client-side programs remain observable and potentially analyzable. Keep secrets, licensing authority, game economy and sensitive business logic server-side. NREA includes no anti-debug, anti-VM, prompt injection, analyzer disruption, DRM bypass or kernel components.
 - **Not independently audited.** Security reviews in this repository are internal maintainer self-reviews; no third-party security or cryptographic audit is claimed.
 
+Maintainers can [stage native receipt archives](docs/installation.md#stage-native-job-artifacts-for-review) offline on the development checkout. Matching archive hashes do not establish native execution.
+
 ## License
 
 NREA is released under the **MIT License** — see [LICENSE](LICENSE). Third-party components and licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The project was created for the **Fireworks Ultra-fast Buildathon 2026** using OpenCode and Fireworks Nexus Auto; see the [AI disclosure](docs/AI-DISCLOSURE.md), [Nexus build log](docs/nexus-build-log.md) and [reproducible evidence](docs/evidence/SESSIONS.md).
