@@ -4,6 +4,8 @@ import hashlib
 import io
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -234,6 +236,52 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('prepare_release_assets.py --dist dist --out-dir release-assets', self.text)
         for name in prep.EXPECTED_ASSETS:
             self.assertIn(f'release-assets/{name}', self.text)
+
+    @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'requires Bash on POSIX')
+    def test_bash_harness_runs_release_suites_and_propagates_failures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            tools = Path(temp).resolve()
+            for utility in ('dirname', 'mktemp', 'rm', 'cat', 'sed', 'wc', 'tr', 'tail'):
+                (tools / utility).symlink_to(shutil.which(utility))
+            cargo = tools / 'cargo'
+            cargo.write_text('#!/bin/sh\nexit 0\n', encoding='ascii')
+            cargo.chmod(0o755)
+            recorder = tools / 'python3'
+            recorder.write_text('#!/bin/sh\necho "$1" >> "$TMPDIR/calls"\n'
+                                'test "$1" != "$FAIL_SUITE"\n', encoding='ascii')
+            recorder.chmod(0o755)
+            suites = ['scripts/test_' + name + '.py' for name in (
+                'release_metadata', 'release_ledger', 'release_workflow', 'native_checkout',
+                'signed_desktop', 'install_signed', 'verify_release')]
+            calls = tools / 'calls'
+            for failure in ['', 'scripts/test_release_ledger.py', 'scripts/test_release_workflow.py',
+                            'scripts/test_native_checkout.py']:
+                with self.subTest(failure=failure):
+                    calls.write_text('', encoding='ascii')
+                    result = subprocess.run(
+                        [shutil.which('bash'), str(ROOT / 'scripts/verify-all.sh')], cwd=temp,
+                        env={'PATH': str(tools), 'TMPDIR': temp, 'FAIL_SUITE': failure},
+                        capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, int(bool(failure)), result.stdout)
+                    ran = calls.read_text(encoding='ascii').splitlines()
+                    for suite in suites:
+                        self.assertEqual(ran.count(suite), 1, suite)
+
+    @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'requires Bash on POSIX')
+    def test_absent_release_tests_are_not_optional_in_bash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            scripts = Path(temp) / 'scripts'
+            scripts.mkdir()
+            script = scripts / 'verify-all.sh'
+            shutil.copyfile(ROOT / 'scripts/verify-all.sh', script)
+            result = subprocess.run([shutil.which('bash'), str(script), '--skip-build'],
+                                    cwd=temp, env={'PATH': '/usr/bin:/bin', 'TMPDIR': temp},
+                                    text=True, capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 1)
+            for name in ('release_metadata', 'release_ledger', 'release_workflow', 'native_checkout',
+                         'signed_desktop', 'install_signed', 'verify_release'):
+                self.assertIn(f'FAIL: missing scripts/test_{name}.py', result.stdout)
 
     def test_release_builds_are_locked(self):
         self.assertIn('cargo build --release --locked -p nrea-cli', self.text)

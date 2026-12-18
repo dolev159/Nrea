@@ -98,6 +98,25 @@ regressions (expected artifact files only, no provenance/metrics inside `source/
 personal/temp paths or secret literals, documented self-test literal `48804` overlap
 asserted present and disclosed, and a temporary deterministic prep re-run).
 
+### Signed release checks in Bash
+
+`bash scripts/verify-all.sh` also requires the release verifier, metadata, ledger, workflow,
+desktop, Linux installer and native checkout **test files**. Missing files fail the harness.
+Each suite runs separately, so a failing ledger check does not suppress later results. These
+suites use local fixtures. They do not install a release or exercise production signing keys.
+
+On Linux x86-64 activate a CPython 3.12 virtual environment and install `jsonschema` and
+`python -m pip install --only-binary=:all: --require-hashes -r scripts/signed-linux-requirements.txt`.
+Child CLIs use isolated mode and may not see user-site packages. Reproduce only the release group:
+
+```sh
+(cd scripts && python -m unittest test_verify_release test_release_metadata test_release_ledger \
+  test_release_workflow test_native_checkout test_signed_desktop test_install_signed)
+```
+
+Inspect unittest skips separately. A passing step does not imply every platform-specific case ran.
+The native checkout suite uses test doubles; it is not evidence of Windows or Intel Mac execution.
+
 ### 3. Node adapter and fixture tests (optional toolchain)
 
 Skipped with one `SKIP` row when `node` is not on `PATH`. If `node` exists, each test/fixture path
