@@ -75,6 +75,22 @@ Combine this option with `--metadata`, `--revocations` and `--require-latest` fo
 artifact pair. Membership is not publisher authentication: verify the metadata signature,
 asset bytes and revocation policy separately with [release metadata](release-metadata.md).
 
+## Integration with installer and release verifiers
+
+The signed offline installer and both release verifiers can optionally require that the verified
+metadata artifact is recorded in a local ledger before activation or smoke:
+
+- `install_signed.py --metadata-ledger <file> --metadata-ledger-public-key <PEM>` (or
+  `--metadata-ledger-keyring <nrea-release-keyring-v1.json>`, not both), optional
+  `--metadata-ledger-require-latest`;
+- `verify-release.sh --metadata-ledger <file> --metadata-ledger-public-key <PEM>` (or
+  `--metadata-ledger-keyring <file>`), optional `--metadata-ledger-require-latest`;
+- `verify-release.ps1 -MetadataLedger <file> -MetadataLedgerPublicKey <PEM>` (or
+  `-MetadataLedgerKeyring <file>`), optional `-MetadataLedgerRequireLatest`.
+
+Incomplete ledger option combinations fail closed before activation/network; a ledger that does
+not contain the exact metadata artifact or whose signer is not trusted fails closed.
+
 ## Honest limits
 
 This ledger proves local consistency and that an artifact was recorded under a trusted ledger
