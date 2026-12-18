@@ -1,8 +1,42 @@
-# Release candidate — verification record (2026-12-17 UTC)
+# Release candidate — verification record
 
-## Current status (verified live)
+## Stable release: v1.0.0
 
-- **Latest verified published release: v0.9.0.**
+The [first stable release](https://github.com/dolev159/Nrea/releases/tag/v1.0.0)
+comes from [0854758](https://github.com/dolev159/Nrea/commit/085475877578e98e01dc496b112a301582eb078b).
+It includes Windows path handling fixes, signed desktop installation tools and
+offline provenance verification. See the [change history](../CHANGELOG.md) for
+implementation details. Support for signatures does not mean the downloads are signed.
+
+**Check the intended version before running a download.** In the tagged source,
+the installers default to `v1.0.0`, but both release verification scripts still
+default to `v0.9.0`. From a trusted checkout, choose one explicit check:
+
+```sh
+bash scripts/verify-release.sh --version v1.0.0 --skip-smoke
+```
+
+```powershell
+.\scripts\verify-release.ps1 -Version v1.0.0 -SkipSmoke
+```
+
+These commands download and check the Windows, Linux and macOS assets without
+running the binaries. Stop on a mismatch. A pass checks consistency with the release,
+not publisher identity. If a signature is required, stop until you have independently
+trusted signing material and the [signed verification inputs](release-verification.md).
+Do not substitute the commit's GitHub signature or checksums from an earlier tag.
+
+| Evidence | What it establishes |
+|---|---|
+| [CI](https://github.com/dolev159/Nrea/actions/runs/50296989992) and [publication](https://github.com/dolev159/Nrea/actions/runs/50296989901) | MEASURED: both workflows succeeded for the tagged commit. |
+| [Maintainer record](../STATUS.md) | MEASURED by the maintainer: `scripts/verify-release.ps1 -Version v1.0.0` verified checksums and ran Windows version, doctor and scan smoke checks. |
+| [Native validation](macos-verification.md) | NOT MEASURED: execution of this download on an Intel Mac and signed-install receipts for Windows x64 and Intel macOS. A cross-build is not a native run. |
+
+## Historical status (2026-12-17 UTC)
+
+The remaining candidate results, hashes and examples describe earlier builds, not the stable release.
+
+- **Verified published release: v0.9.0.**
   https://github.com/dolev159/Nrea/releases/tag/v0.9.0 - tag commit `ffe178a` (workspace version
   `0.9.0`, cycles 13-55 plus AgentRun PR #2-#35 integration batch); `ci` run 50053869816 and
   `secret-scan` run 50053869847 green; release workflow run 50057537514 succeeded (preflight

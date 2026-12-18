@@ -9,7 +9,10 @@ import release_metadata as metadata
 
 RUNNERS = {'windows-2025': 'windows', 'macos-15-intel': 'macos'}
 STEPS = (
+    'Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262',
+    'Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065',
     'Require approved revision and native process',
+    'Run dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1',
     'Build local CLI and collect a test-signed receipt',
     'Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02',
 )
@@ -46,9 +49,15 @@ def review(listing, commit, run_id, attempt):
         steps = job['steps']
         if not isinstance(steps, list) or not all(succeeded(step) for step in steps):
             raise ValueError('incomplete job steps')
-        required = [step for step in steps if step['name'] in STEPS]
-        numbers = [step['number'] for step in required]
-        if (tuple(step['name'] for step in required) != STEPS or not all(map(positive, numbers))
+        names = [step['name'] for step in steps]
+        numbers = [step['number'] for step in steps]
+        if names and names[0] == 'Set up job':
+            names.pop(0)
+        if names and names[-1] == 'Complete job':
+            names.pop()
+        cleanup = {'Post ' + name for name in STEPS if name.startswith('Run ')}
+        if (tuple(names[:len(STEPS)]) != STEPS or any(name not in cleanup for name in names[len(STEPS):])
+                or len(set(names)) != len(names) or not all(map(positive, numbers))
                 or numbers != sorted(set(numbers))):
             raise ValueError('missing, repeated or out-of-order collection steps')
         hosts[host] = {'job_url': url, 'runner_label': runner}

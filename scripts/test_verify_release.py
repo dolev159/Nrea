@@ -66,7 +66,9 @@ class ReleaseChecks(unittest.TestCase):
         (self.root / name).write_bytes(data)
         self.metadata['assets'].append({'name': name, 'size': len(data), 'digest': 'sha256:' + digest(data)})
 
-    def verify(self, *args, success=False, calls=(), raw=None, **settings):
+    def verify(self, *args, success=False, calls=(), raw=None, default_tag=False, **settings):
+        if not default_tag and '--version' not in args:
+            args = ('--version', 'v0.9.0', *args)
         (self.root / 'release.json').write_text(raw or json.dumps(self.metadata, indent=2))
         (self.root / 'scan.json').write_text(json.dumps(self.scan))
         self.calls.write_text('')
@@ -80,6 +82,21 @@ class ReleaseChecks(unittest.TestCase):
         self.assertEqual(self.calls.read_text().splitlines(), list(calls), result.stdout)
         self.assertEqual('RESULT: PASS' in result.stdout, success)
         return result.stdout
+
+    def test_default_verifies_installer_release_not_previous_tag(self):
+        self.verify('--skip-smoke', default_tag=True)
+        self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+        tag = 'v1.0.0'
+        self.metadata['tag_name'] = tag
+        curl = FAKE_CURL.replace('releases/*)', f'releases/tags/{tag})').replace('/v0.9.0/', f'/{tag}/')
+        (self.root / 'curl').write_text(curl, newline='\n')
+        out = self.verify('--skip-smoke', default_tag=True, success=True)
+        self.assertIn(f'RESULT: PASS - release {tag} ', out)
+        help_text = subprocess.check_output([BASH, str(SCRIPT), '--help'], text=True, timeout=10)
+        self.assertIn(f'default: {tag};', help_text)
+        self.assertIn(f'DEFAULT_VERSION="{tag}"', SCRIPT.with_name('install.sh').read_text())
+        for script in ('install.ps1', 'verify-release.ps1'):
+            self.assertIn(f'[string]$Version = "{tag}"', SCRIPT.with_name(script).read_text(encoding='utf-8'))
 
     def test_valid_pin_smoke_and_extras(self):
         self.metadata['assets'].append({'name': 'unrelated'})
