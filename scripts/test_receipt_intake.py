@@ -9,7 +9,31 @@ import unittest
 from unittest.mock import Mock, patch
 import zipfile
 
+import receipt_attempt
 import receipt_intake as gate
+import receipt_jobs
+import stage_receipt_pair
+
+
+class ApprovalOptions(unittest.TestCase):
+    def test_no_last_value_wins_before_export_or_archive_access(self):
+        identity = {'--commit': 'a' * 40, '--run-id': '123', '--attempt': '9876'}
+        hashes = {'--windows-sha256': 'b' * 64, '--macos-sha256': 'c' * 64}
+        for module, paths, options in (
+            (receipt_jobs, ['jobs'], identity),
+            (receipt_attempt, ['run', 'artifacts'], identity),
+            (gate, ['exports'], {**identity, **hashes, '--out': 'private-output'}),
+            (stage_receipt_pair, [], {**hashes, '--windows': 'win.zip', '--macos': 'mac.zip', '--out': 'private-output'}),
+        ):
+            args = paths + [value for pair in options.items() for value in pair]
+            for flag, original in options.items():
+                for value in (original, '999'):
+                    with self.subTest(command=module.__name__, flag=flag, value=value):
+                        with contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit) as exit_code:
+                            module.main([*args, f'{flag}={value}'])
+                        self.assertEqual(exit_code.exception.code, 2)
+                        self.assertIn(f'supply {flag} only once', error.getvalue())
+                        self.assertNotIn(original, error.getvalue())
 
 
 class Intake(unittest.TestCase):

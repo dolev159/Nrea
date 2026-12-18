@@ -11,6 +11,7 @@ import zlib
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import release_metadata as metadata
+import receipt_options
 
 
 HOSTS = ('windows', 'macos')
@@ -47,12 +48,10 @@ def intake(directory, output, commit, run_id, attempt, approved):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('directory', type=Path, help='private directory with API exports and ID.zip files')
-    parser.add_argument('--out', type=Path, required=True, help='new pair directory under a trusted parent')
-    parser.add_argument('--commit', required=True)
-    parser.add_argument('--run-id', required=True, type=int)
-    parser.add_argument('--attempt', required=True, type=int)
+    parser.add_argument('--out', type=Path, action=receipt_options.Once, required=True, help='new pair directory under a trusted parent')
+    receipt_options.add_attempt(parser)
     for host in HOSTS:
-        parser.add_argument(f'--{host}-sha256', required=True, help='independently retained upload digest')
+        parser.add_argument(f'--{host}-sha256', action=receipt_options.Once, required=True, help='independently retained upload digest')
     args = parser.parse_args(argv)
     try:
         result = intake(args.directory, args.out, args.commit, args.run_id, args.attempt,
