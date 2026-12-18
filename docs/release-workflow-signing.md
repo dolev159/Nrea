@@ -50,6 +50,16 @@ repository, so published releases remain unsigned until the owner configures the
 - Workflow YAML parses and keeps pinned action SHAs, `persist-credentials: false`, least-privilege
   permissions and the green-CI `preflight` gate.
 
+## Bounded collection (development checkout)
+
+The collector applies the metadata verifier's binary size limit before hashing, even when signing
+is disabled. Empty binaries are rejected. Each copy stops at the measured length and checks for
+an early end or additional data. A length change fails the attempt and triggers cleanup; use a
+fresh output directory for retries. The collector still rechecks copied hashes and checksum files.
+Keep both directories private and stable: this is not a filesystem snapshot or a lock against
+other writers. Run `python scripts/test_release_workflow.py PrepareReleaseAssetsTests` for the
+boundary, changing-length and cleanup controls.
+
 ## Honest limits
 
 Even after the owner configures keys: signing proves possession of the private key, not that the

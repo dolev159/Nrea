@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare_release_assets as prep
@@ -82,6 +83,57 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
             prep.collect(dist, out)
         self.assertFalse(out.exists())
+
+    def test_collector_obeys_the_release_size_limit_before_copying(self):
+        name = 'nrea-linux-x86_64'
+        for size in (0, 65):
+            with self.subTest(size=size), mock.patch.object(rm, 'MAX_ASSET', 64):
+                root = self.root / str(size)
+                dist = write_dist(root, {**BINARY_BYTES, name: bytes(size)})
+                out = root / 'release-assets'
+                with self.assertRaisesRegex(ValueError, 'invalid asset size') as error:
+                    prep.collect(dist, out)
+                self.assertIn(name, str(error.exception))
+                self.assertFalse(out.exists())
+
+    def test_exact_limit_is_allowed(self):
+        maximum = max(map(len, BINARY_BYTES.values()))
+        dist = write_dist(self.root)
+        with mock.patch.object(rm, 'MAX_ASSET', maximum):
+            self.assertEqual(prep.collect(dist, self.root / 'out'), list(prep.EXPECTED_ASSETS))
+
+    def test_oversized_checksum_fails_before_output(self):
+        dist = write_dist(self.root)
+        name = 'nrea-linux-x86_64'
+        (dist / name / (name + '.sha256')).write_bytes(bytes(prep.MAX_SHA_FILE + 1))
+        with self.assertRaisesRegex(ValueError, 'invalid checksum size'):
+            prep.collect(dist, self.root / 'out')
+        self.assertFalse((self.root / 'out').exists())
+
+    def test_copy_never_writes_beyond_validated_length(self):
+        source, target = self.root / 'source', self.root / 'target'
+        source.write_bytes(b'authorized' + b'extra')
+        with mock.patch.object(prep, 'CHUNK', 3), self.assertRaisesRegex(ValueError, 'size changed'):
+            prep.copy_exact(source, target, len(b'authorized'))
+        self.assertEqual(target.read_bytes(), b'authorized')
+
+    def test_copy_length_changes_are_rejected_and_cleaned_up(self):
+        name = 'nrea-linux-x86_64'
+        for payload in [b'', BINARY_BYTES[name] + b'changed']:
+            root = self.root / str(len(payload))
+            dist = write_dist(root)
+            out = root / 'out'
+            original = Path.mkdir
+
+            def change_after_validation(path, *args, **kwargs):
+                original(path, *args, **kwargs)
+                if path == out:
+                    (dist / name / name).write_bytes(payload)
+
+            with self.subTest(size=len(payload)), mock.patch.object(Path, 'mkdir', change_after_validation):
+                with self.assertRaisesRegex(ValueError, 'size changed during copy'):
+                    prep.collect(dist, out)
+                self.assertFalse(out.exists())
 
     def test_missing_asset_fails(self):
         dist = write_dist(self.root)
