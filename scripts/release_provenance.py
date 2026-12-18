@@ -129,6 +129,15 @@ def load_trusted_key(public_key_path=None, keyring_path=None, key_id=None):
 
 def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_key_path=None,
                            keyring_path=None, require_tag=None, require_commit=None, now=None):
+    report, _ = verify_provenance_bundle(
+        provenance_path, metadata_path, assets_dir, public_key_path, keyring_path=keyring_path,
+        require_tag=require_tag, require_commit=require_commit, now=now)
+    return report
+
+
+def verify_provenance_bundle(provenance_path, metadata_path, assets_dir, public_key_path=None, *,
+                             keyring_path=None, require_tag=None, require_commit=None, require_run_id=None, now=None):
+    """Return a provenance report and its verified metadata from one asset scan."""
     data = validate_provenance(rm.load_json_object(provenance_path, MAX_PROVENANCE, 'provenance JSON'))
     public_key = load_trusted_key(public_key_path, keyring_path, data['key_id'])
     from cryptography.exceptions import InvalidSignature
@@ -144,6 +153,10 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         validate_commit(require_commit)
         if data['commit'] != require_commit:
             raise ValueError('provenance commit does not match the required commit')
+    if require_run_id is not None:
+        validate_run_id(require_run_id)
+        if data['run_id'] != require_run_id:
+            raise ValueError('provenance run_id does not match the required run')
     metadata, metadata_hash = rm.verify_metadata_snapshot(
         metadata_path, assets_dir, None if keyring_path is not None else public_key_path,
         now=now, require_tag=data['tag'], keyring_path=keyring_path,
@@ -163,7 +176,7 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         'metadata_sha256': data['metadata_sha256'],
         'issued_utc': data['issued_utc'],
         'checked_utc': rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0)) if now is None else now,
-    }
+    }, metadata
 
 
 def run_sign(args):

@@ -369,6 +369,9 @@ bash scripts/verify-all.sh --run-e2e
 
 `-RunE2E` / `--run-e2e` is intentionally opt-in: e2e scripts rewrite evidence under `benchmarks/raw/` and `benchmarks/results/`, may rebuild fixtures, and the Electron e2e script may run `npm ci` under `tools/electron-asar/`. Review `git status` and commit regenerated evidence only when intended.
 
+Development checkout: [match native test receipts to signed release binaries](docs/native-receipts.md)
+without executing the artifacts. For Windows x64 and Intel macOS alone, use the [signed pair check](docs/native-receipts.md#windows-and-intel-mac-handoff). [Pin the release commit and run](docs/native-receipts.md#pin-the-release-build) when signed provenance is available. Receipts still require independent review.
+
 **Reproduce specific evidence:**
 
 ```bash
