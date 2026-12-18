@@ -130,6 +130,21 @@ class BundleSigningTests(unittest.TestCase):
         self.assertIn('oversized', self.sign().stderr)
         self.assertFalse(self.out.exists())
 
+    def test_checksum_reopen_rejects_identity_change_even_for_matching_content(self):
+        hashes = {item['name']: item['sha256'] for item in rm.scan_assets(self.assets)}
+        with patch.object(os.path, 'samestat', return_value=False), self.assertRaisesRegex(
+                ValueError, 'checksum changed before open'):
+            release.verify_sidecars(self.assets, hashes)
+
+    @unittest.skipIf(os.name == 'nt', 'requires unprivileged POSIX symlinks')
+    def test_checksum_reopen_refuses_link_to_original_bytes(self):
+        hashes = {item['name']: item['sha256'] for item in rm.scan_assets(self.assets)}
+        sidecar = self.assets / (release.MACOS + '.sha256')
+        original = sidecar.rename(self.root / 'original')
+        sidecar.symlink_to(original)
+        with self.assertRaisesRegex(ValueError, 'regular checksum'):
+            release.verify_sidecars(self.assets, hashes)
+
     def test_output_policy_and_cleanup(self):
         self.assertEqual(self.sign('--out', self.root / 'metadata.json').returncode, 2)
         self.out = self.assets / 'nested'
@@ -165,6 +180,24 @@ class PolicyInputTests(unittest.TestCase):
         replacement.write_bytes(b'other')
         with self.swap_after_inspection(replacement), self.assertRaisesRegex(ValueError, 'key file changed'):
             rm.read_key_bytes(self.path)
+
+    def test_replaced_json_rejected_before_decoding(self):
+        for label in ('keyring JSON', 'revocation list', 'metadata JSON'):
+            with self.subTest(label=label):
+                self.path.write_bytes(b'{"original":true}')
+                replacement = self.root / 'replacement'
+                replacement.write_bytes(self.path.read_bytes())
+                with self.swap_after_inspection(replacement), mock.patch.object(rm, 'decode_json_object') as decode:
+                    with self.assertRaisesRegex(ValueError, label + ' changed before open'):
+                        rm.load_json_object(self.path, 128, label)
+                    decode.assert_not_called()
+
+    def test_checked_json_preserves_exact_byte_limit(self):
+        data = b'{"ok":true}\r\n'
+        self.path.write_bytes(data)
+        self.assertEqual(rm.read_json_bytes(str(self.path), len(data), 'JSON'), data)
+        with self.assertRaisesRegex(ValueError, 'exceeds size limit'):
+            rm.load_json_object(self.path, len(data) - 1)
 
     def test_replaced_floor_cannot_relax_policy(self):
         document = {'schema': rm.FLOOR_SCHEMA, 'repo': rm.REPO, 'tag': 'v1.0.0',

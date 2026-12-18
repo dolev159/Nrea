@@ -1,5 +1,9 @@
 # Release engineering priorities
 
+Before dispatch, reconcile the proposed workflow with the [reviewed job sequence](scripts/receipt_jobs.py).
+A new named preflight step needs a corresponding reviewer change and fixture replay;
+do not relax the sequence to accept arbitrary intermediate steps.
+
 Next desktop gate: [review the source](docs/intel-build-input.md), build and independently
 approve the Intel wheel, then run [local capture](docs/offline-desktop-capture.md) on both
 hosts. For hosted collection instead, preserve both upload digests separately for

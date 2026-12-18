@@ -9,7 +9,31 @@ import unittest
 from unittest.mock import Mock, patch
 import zipfile
 
+import receipt_attempt
 import receipt_intake as gate
+import receipt_jobs
+import stage_receipt_pair
+
+
+class ApprovalOptions(unittest.TestCase):
+    def test_no_last_value_wins_before_export_or_archive_access(self):
+        identity = {'--commit': 'a' * 40, '--run-id': '123', '--attempt': '9876'}
+        hashes = {'--windows-sha256': 'b' * 64, '--macos-sha256': 'c' * 64}
+        for module, paths, options in (
+            (receipt_jobs, ['jobs'], identity),
+            (receipt_attempt, ['run', 'artifacts'], identity),
+            (gate, ['exports'], {**identity, **hashes, '--out': 'private-output'}),
+            (stage_receipt_pair, [], {**hashes, '--windows': 'win.zip', '--macos': 'mac.zip', '--out': 'private-output'}),
+        ):
+            args = paths + [value for pair in options.items() for value in pair]
+            for flag, original in options.items():
+                for value in (original, '999'):
+                    with self.subTest(command=module.__name__, flag=flag, value=value):
+                        with contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit) as exit_code:
+                            module.main([*args, f'{flag}={value}'])
+                        self.assertEqual(exit_code.exception.code, 2)
+                        self.assertIn(f'supply {flag} only once', error.getvalue())
+                        self.assertNotIn(original, error.getvalue())
 
 
 class Intake(unittest.TestCase):
@@ -85,6 +109,34 @@ class Intake(unittest.TestCase):
             self.select.return_value['artifacts']['macos']['digest'] = 'sha256:' + value
             self.reject()
             self.stage.assert_not_called()
+
+    def test_all_exports_must_be_bounded_strict_objects_before_review(self):
+        for name in ('run', 'jobs', 'artifacts'):
+            path = self.root / (name + '.json')
+            original = path.read_bytes()
+            for data in (b'[]', b'\xef\xbb\xbf{}', b'{"private":NaN}', b'{"nested":{"id":1,"id":2}}',
+                         original.ljust(gate.MAX_EXPORT + 1, b' ')):
+                with self.subTest(export=name, size=len(data)):
+                    path.write_bytes(data)
+                    self.reject()
+                    self.review.assert_not_called()
+                    self.select.assert_not_called()
+                    self.stage.assert_not_called()
+            path.write_bytes(original)
+
+    def test_exact_export_limits_keep_review_and_archive_digests_separate(self):
+        for name in ('run', 'jobs', 'artifacts'):
+            path = self.root / (name + '.json')
+            path.write_bytes(path.read_bytes().ljust(gate.MAX_EXPORT, b' '))
+        self.review.return_value = {'jobs': {'windows': 71, 'macos': 72}}
+        self.stage.return_value = {'windows': 'd' * 64, 'macos': 'e' * 64}
+        self.assertEqual(gate.main(self.args), 0)
+        result = json.loads(self.stdout.getvalue())
+        self.assertEqual(result['jobs'], self.review.return_value['jobs'])
+        self.assertEqual(result['artifacts'], self.select.return_value['artifacts'])
+        self.assertEqual(result['receipt_sha256'], self.stage.return_value)
+        self.assertFalse(result['receipts_authenticated'])
+        self.assertFalse(result['release_verified'])
 
     def test_zip_failure_never_prints_selection(self):
         self.stage.side_effect = zipfile.BadZipFile('private')

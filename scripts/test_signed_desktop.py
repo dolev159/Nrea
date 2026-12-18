@@ -712,6 +712,31 @@ class DesktopCases(PublisherRollover):
                      metadata_ledger_keyring=ledger_ring, metadata_ledger_require_latest=True)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
+    def test_ledger_checkpoint_precedes_desktop_activation(self):
+        metadata = self.root / 'metadata.json'
+        doc = release_metadata.build_metadata(release_metadata.scan_assets(self.assets), 'v0.9.0',
+                                              self.key, '2026-12-01T00:00:00Z')
+        metadata.write_bytes(release_metadata.serialize_metadata(doc))
+        ledger = self.root / 'ledger.jsonl'
+        first = release_ledger.append_entry(ledger, metadata, self.key, create=True)
+        original = ledger.read_bytes()
+        second = release_ledger.append_entry(ledger, metadata, self.key)
+        extended = ledger.read_bytes()
+        options = dict(metadata=metadata, metadata_ledger=ledger, metadata_ledger_public_key=self.public,
+                       metadata_ledger_require_latest=True, metadata_now='2026-12-15T00:00:00Z')
+        with self.assertRaisesRegex(ValueError, 'requires --metadata-ledger'):
+            self.install(metadata=metadata, metadata_ledger_expected_head=first['entry_hash'])
+        for snapshot, checkpoint in [(extended, first), (original, second)]:
+            ledger.write_bytes(snapshot)
+            with self.assertRaisesRegex(ValueError, 'trusted checkpoint'):
+                self.install(**options, metadata_ledger_expected_head=checkpoint['entry_hash'])
+            self.assertEqual(list(self.output.iterdir()), [])
+        self.install(**options, metadata_ledger_expected_head=first['entry_hash'])
+        accepted = {path.name: path.read_bytes() for path in self.output.iterdir()}
+        with self.assertRaisesRegex(ValueError, 'expected-head'):
+            self.install(**options, metadata_ledger_expected_head='')
+        self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, accepted)
+
     def test_ledger_cannot_substitute_recorded_bytes_after_verification(self):
         assets = release_metadata.scan_assets(self.assets)
         doc = release_metadata.build_metadata(assets, 'v0.9.0', self.key, issued_utc='2026-12-01T00:00:00Z')

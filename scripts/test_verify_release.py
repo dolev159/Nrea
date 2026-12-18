@@ -56,7 +56,8 @@ class ReleaseChecks(unittest.TestCase):
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
         tool = {'name': 'nrea', 'version': '0.9.0'}
         (self.root / 'doctor.json').write_text(json.dumps({'tool': tool}))
-        self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}]}
+        self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}],
+                     'completeness': {'complete': True, 'skipped': [], 'notes': []}}
         for name, content in [('curl', FAKE_CURL), ('uname', '#!/bin/sh\nif [ "$1" = -s ]; then echo Linux; else echo x86_64; fi\n')]:
             path = self.root / name
             path.write_text(content, newline='\n')
@@ -118,6 +119,26 @@ class ReleaseChecks(unittest.TestCase):
                 self.verify(*args)
                 self.assertEqual(self.downloads.read_text(), '')
 
+    def test_repeated_policy_options_fail_before_download(self):
+        for args in [('--linux-sha256', digest(b'wrong'), '--linux-sha256', digest(FAKE_CLI)),
+                     ('--minimum-tag', 'v1.0.0', '--minimum-tag', 'v0.9.0'),
+                     ('--publisher-key', 'first', '--publisher-key', 'second'),
+                     ('--metadata-floor', 'first', '--metadata-floor', 'second'),
+                     ('--metadata-now', 'first', '--metadata-now', 'second'),
+                     ('-Version', 'v1.0.0', '--version', 'v0.9.0'),
+                     ('--repo', 'other/repo', '-Repo', 'dolev159/Nrea'),
+                     ('-WorkDir', 'first', '--work-dir', 'second'),
+                     ('--skip-smoke', '-SkipSmoke'), ('-KeepDownloads', '--keep-downloads')]:
+            with self.subTest(option=args[0]):
+                output = self.verify(*args)
+                self.assertIn('Duplicate option:', output)
+                self.assertEqual(self.downloads.read_text(), '')
+        self.assertFalse((self.root / 'second').exists())
+
+    def test_distinct_aliases_still_work(self):
+        self.verify('-Version', 'v0.9.0', '-Repo', 'dolev159/Nrea', '-SkipSmoke',
+                    '-WorkDir', 'empty dir', default_tag=True, success=True)
+
     def test_ambiguous_or_unpublished_metadata(self):
         assets = self.metadata['assets']
         for change in [{'assets': assets + assets[:1]}, {'draft': True}, {'draft': 0},
@@ -155,6 +176,17 @@ class ReleaseChecks(unittest.TestCase):
                        {'tool': {}, 'other': valid['tool']}]:
             self.scan = {**valid, **change}
             self.verify(calls=['--version', 'doctor', 'scan'])
+
+    def test_scan_smoke_requires_explicit_complete_coverage(self):
+        del self.scan['completeness']
+        for coverage in (None, [], {}, {'complete': True}, {'complete': 1, 'skipped': []},
+                         {'complete': False, 'skipped': []}, {'complete': True, 'skipped': None},
+                         {'complete': True, 'skipped': [{'path': 'unreadable'}]}):
+            with self.subTest(coverage=coverage):
+                if coverage is not None:
+                    self.scan['completeness'] = coverage
+                result = self.verify(calls=['--version', 'doctor', 'scan'])
+                self.assertIn('expected a complete fixture scan', result)
 
     def test_incomplete_policy_rejected_before_network(self):
         for option in ('--publisher-key', '--signature', '--minimum-tag', '--metadata', '--revocation-list',
@@ -203,6 +235,8 @@ class ReleaseChecks(unittest.TestCase):
         self.verify(*both, '--skip-smoke', success=True)
         self.verify(*policy, '--linux-sha256', digest(b'other'))
         self.verify(*policy, '--minimum-tag', 'v0.10.0')
+        self.verify(*policy[:3], 'v0.10.0', *policy[4:])
+        self.assertTrue(self.downloads.read_text())
         self.verify(*policy, '--repo', 'other/repo')
         self.assertEqual(self.downloads.read_text(), '')
         self.verify(*both[:6], '--revocation-list', 'local.json')
@@ -443,7 +477,7 @@ class ReleaseChecks(unittest.TestCase):
         ledger_public.write_bytes(ledger_key.public_key().public_bytes(
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
         ledger = self.root / 'transparency.jsonl'
-        release_ledger.append_entry(
+        first = release_ledger.append_entry(
             ledger, policy['metadata'], ledger_key, recorded_utc='2026-12-10T00:00:00Z', create=True)
         args = ['--metadata', str(policy['metadata']), '--metadata-public-key', str(policy['public']),
                 '--metadata-now', '2026-12-15T00:00:00Z', '--metadata-ledger', str(ledger),
@@ -451,6 +485,25 @@ class ReleaseChecks(unittest.TestCase):
                 '--metadata-ledger-require-latest']
         out = self.verify(*args, '--skip-smoke', success=True)
         self.assertIn('Release metadata recorded in transparency ledger for v0.9.0', out)
+        checkpoint = '--metadata-ledger-expected-head'
+        snapshot = ledger.read_bytes()
+        self.verify(*args, checkpoint, first['entry_hash'], '--skip-smoke', success=True)
+        second = release_ledger.append_entry(
+            ledger, policy['metadata'], ledger_key, recorded_utc='2026-12-11T00:00:00Z')
+        extended = ledger.read_bytes()
+        for content, stale in [(extended, first), (snapshot, second)]:
+            ledger.write_bytes(content)
+            out = self.verify(*args, checkpoint, stale['entry_hash'], '--metadata-floor',
+                              str(policy['floor']), '--update-metadata-floor')
+            self.assertIn('Release transparency ledger verification failed', out)
+            self.assertFalse(policy['floor'].exists())
+        ledger.write_bytes(extended)
+        for tail in [[], [''], ['A' * 64], ['a' * 63], ['a' * 64 + '\n'],
+                     [first['entry_hash'], checkpoint, second['entry_hash']]]:
+            with self.subTest(tail=tail):
+                self.verify(*args, checkpoint, *tail)
+                self.assertEqual(self.downloads.read_text(), '')
+        self.verify(*args[:-1], checkpoint, second['entry_hash'], '--skip-smoke', success=True)
         other = Ed25519PrivateKey.generate()
         other_public = self.root / 'other-ledger-public.pem'
         other_public.write_bytes(other.public_key().public_bytes(
@@ -485,7 +538,7 @@ class ReleaseChecks(unittest.TestCase):
                      ('--revocation-list', 'x', '--revocation-public-key', 'y',
                       '--revocation-keyring', 'z'),
                      ('--metadata-ledger',), ('--metadata-ledger-public-key',),
-                     ('--metadata-ledger', 'x'),
+                     ('--metadata-ledger', 'x'), ('--metadata-ledger-expected-head', 'a' * 64),
                      ('--metadata', 'x', '--metadata-public-key', 'y', '--metadata-ledger', 'z'),
                      ('--metadata', 'x', '--metadata-public-key', 'y',
                       '--metadata-ledger-public-key', 'z'),

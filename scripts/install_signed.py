@@ -402,8 +402,8 @@ class MetadataFloorUpdateError(ValueError):
     """Activation completed but the separately stored metadata floor was not confirmed."""
 
 
-def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None, metadata_keyring=None, revocation_keyring=None, metadata_ledger=None, metadata_ledger_public_key=None, metadata_ledger_keyring=None, metadata_ledger_require_latest=False):
-    if metadata is None and (any(value is not None for value in (metadata_now, revocation_list, revocation_public_key, metadata_floor, metadata_keyring, revocation_keyring, metadata_ledger, metadata_ledger_public_key, metadata_ledger_keyring)) or metadata_ledger_require_latest):
+def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None, metadata_keyring=None, revocation_keyring=None, metadata_ledger=None, metadata_ledger_public_key=None, metadata_ledger_keyring=None, metadata_ledger_require_latest=False, metadata_ledger_expected_head=None):
+    if metadata is None and (any(value is not None for value in (metadata_now, revocation_list, revocation_public_key, metadata_floor, metadata_keyring, revocation_keyring, metadata_ledger, metadata_ledger_public_key, metadata_ledger_keyring, metadata_ledger_expected_head)) or metadata_ledger_require_latest):
         raise ValueError('metadata, revocation and freshness floor options require release metadata')
     if revocation_public_key is not None and revocation_list is None:
         raise ValueError('revocation public key requires a revocation list')
@@ -415,6 +415,8 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
         raise ValueError('use either a metadata ledger public key or a metadata ledger keyring, not both')
     if (metadata_ledger_public_key is not None or metadata_ledger_keyring is not None) and metadata_ledger is None:
         raise ValueError('metadata ledger trust options require --metadata-ledger')
+    if metadata_ledger_expected_head is not None and metadata_ledger is None:
+        raise ValueError('metadata ledger checkpoint requires --metadata-ledger')
     if metadata_ledger_require_latest and metadata_ledger is None:
         raise ValueError('metadata ledger require-latest requires --metadata-ledger')
     if metadata_ledger is not None and metadata_ledger_public_key is None and metadata_ledger_keyring is None:
@@ -449,7 +451,7 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                     release_ledger.verify_ledger_file(
                         metadata_ledger, metadata_ledger_public_key,
                         keyring_path=metadata_ledger_keyring, metadata=metadata,
-                        require_latest=metadata_ledger_require_latest,
+                        require_latest=metadata_ledger_require_latest, expected_head=metadata_ledger_expected_head,
                     )
             check_header(staged)
             fingerprint = hashlib.sha256(release.statement(tag, hashes)).hexdigest()
@@ -534,10 +536,14 @@ if __name__ == '__main__':
     parser.add_argument('--metadata-ledger-public-key', type=Path, help='trusted Ed25519 public key for the metadata ledger')
     parser.add_argument('--metadata-ledger-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
     parser.add_argument('--metadata-ledger-require-latest', action='store_true', help='require the metadata to be the latest ledger entry')
+    parser.add_argument('--metadata-ledger-expected-head', action='append', metavar='SHA256',
+                        help='require an independently trusted exact ledger head before activation')
     parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
+    if args.metadata_ledger_expected_head is not None and len(args.metadata_ledger_expected_head) != 1:
+        parser.error('supply --metadata-ledger-expected-head only once')
     if args.rollback:
-        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key, args.metadata_floor, args.metadata_keyring, args.revocation_keyring, args.metadata_ledger, args.metadata_ledger_public_key, args.metadata_ledger_keyring, args.metadata_ledger_require_latest)):
+        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key, args.metadata_floor, args.metadata_keyring, args.revocation_keyring, args.metadata_ledger, args.metadata_ledger_public_key, args.metadata_ledger_keyring, args.metadata_ledger_require_latest, args.metadata_ledger_expected_head)):
             parser.error('--rollback does not accept release inputs')
         try:
             tag = rollback(args.install_dir)
@@ -560,7 +566,8 @@ if __name__ == '__main__':
                     metadata_ledger=args.metadata_ledger,
                     metadata_ledger_public_key=args.metadata_ledger_public_key,
                     metadata_ledger_keyring=args.metadata_ledger_keyring,
-                    metadata_ledger_require_latest=args.metadata_ledger_require_latest)
+                    metadata_ledger_require_latest=args.metadata_ledger_require_latest,
+                    metadata_ledger_expected_head=(args.metadata_ledger_expected_head or [None])[0])
         except MetadataFloorUpdateError as error:
             sys.exit(str(error))
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:

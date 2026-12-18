@@ -163,6 +163,33 @@ class ReleaseProvenanceTests(unittest.TestCase):
         self.assertIs(json.loads(result.stdout)['valid'], False)
         self.assertIn('exactly one', json.loads(result.stdout)['error'])
 
+    def test_duplicate_verify_inputs_fail_before_reading_files(self):
+        for option in ('--provenance', '--metadata', '--assets-dir', '--public-key', '--keyring',
+                       '--revocation-list', '--revocation-public-key', '--revocation-keyring',
+                       '--require-tag', '--require-commit', '--require-run-id', '--now'):
+            with self.subTest(option=option):
+                args = ['verify', '--provenance', 'missing', '--metadata', 'missing', '--assets-dir', 'missing']
+                if option not in args:
+                    args.extend([option, 'private-value'])
+                result = run_cli(*args, option + '=private-value', '--json')
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(json.loads(result.stdout), {
+                    'valid': False, 'error': 'provide exactly one value for ' + option})
+                self.assertEqual(result.stderr, '')
+
+    def test_duplicate_sign_inputs_never_publish(self):
+        inputs = {'--assets-dir': self.assets, '--tag': 'v0.9.0', '--commit': COMMIT,
+                  '--run-id': '12345', '--metadata': self.metadata, '--key': self.private_path,
+                  '--out': self.provenance, '--issued-utc': ISSUED}
+        args = [part for pair in inputs.items() for part in pair]
+        for option in inputs:
+            with self.subTest(option=option):
+                result = run_cli('sign', option + '=private-value', *args)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('exactly one value for ' + option, result.stderr)
+                self.assertNotIn('private-value', result.stderr)
+                self.assertFalse(self.provenance.exists())
+
     def test_tampered_provenance_fields_and_metadata_fail_closed(self):
         self.sign()
         original = json.loads(self.provenance.read_text(encoding='utf-8'))

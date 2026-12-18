@@ -23,7 +23,9 @@ repository; v1.0.0 and earlier were published unsigned.**
   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
   verifies the metadata against the pinned public key and writes it outside the assets directory.
   With `--provenance-out`, `--commit` and `--run-id` it also builds and verifies a local
-  `nrea-release-provenance-v1` statement binding tag/commit/run id/metadata hash; with no signing
+  `nrea-release-provenance-v1` statement binding tag/commit/run id/metadata hash. In the development
+  checkout the final verification requires the requested run ID, even when another run signed
+  identical metadata for the same commit. A mismatch removes both new outputs. With no signing
   key it skips both and leaves the release explicitly unsigned; a signing key without a public
   verification key fails closed.
 - `.github/workflows/release.yml` now builds with `cargo build --release --locked` (including the
@@ -90,6 +92,12 @@ note. `--require-signing` still forces signing for every tag. Tests:
 `test_stable_releases_fail_closed_without_signing`).
 
 **Owner consequence:** the next stable tag will not publish until the steps below are done.
+
+In the development checkout, use fresh metadata and provenance output paths even for an
+unsigned pre-release. The upload step uses file presence to choose the release label and
+attachments. The helper therefore refuses an existing entry at either requested path before
+reporting an unsigned skip. It never deletes stale files. Investigate them and retry in a
+clean, private workspace; this check does not prevent changes after the helper exits.
 
 ## Owner steps (one-time, outside the repository)
 

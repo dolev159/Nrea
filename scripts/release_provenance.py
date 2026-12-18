@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -216,13 +217,11 @@ def run_sign(args):
 
 
 def run_verify(args):
-    if args.require_run_id is not None and len(args.require_run_id) != 1:
-        raise ValueError('provide exactly one required release run ID')
     report = verify_provenance_file(
         args.provenance, args.metadata, args.assets_dir, args.public_key,
         keyring_path=args.keyring, require_tag=args.require_tag,
         require_commit=args.require_commit, now=args.now,
-        require_run_id=args.require_run_id[0] if args.require_run_id else None,
+        require_run_id=args.require_run_id,
         revocation_list=args.revocation_list, revocation_public_key=args.revocation_public_key,
         revocation_keyring=args.revocation_keyring,
     )
@@ -233,32 +232,42 @@ def run_verify(args):
               f'(run {report["run_id"]}, key_id {report["key_id"]})')
 
 
+class SingleValue(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            namespace.repeated_option = option_string
+        else:
+            setattr(namespace, self.dest, values)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog='release_provenance.py', description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest='command', required=True)
     sign = commands.add_parser('sign', help='sign release provenance for verified metadata and assets', allow_abbrev=False)
-    sign.add_argument('--assets-dir', required=True, type=Path)
-    sign.add_argument('--tag', required=True)
-    sign.add_argument('--commit', required=True)
-    sign.add_argument('--run-id', required=True)
-    sign.add_argument('--metadata', required=True, type=Path)
-    sign.add_argument('--key', required=True, type=Path)
-    sign.add_argument('--out', required=True, type=Path)
-    sign.add_argument('--issued-utc')
+    sign_option = partial(sign.add_argument, action=SingleValue)
+    sign_option('--assets-dir', required=True, type=Path)
+    sign_option('--tag', required=True)
+    sign_option('--commit', required=True)
+    sign_option('--run-id', required=True)
+    sign_option('--metadata', required=True, type=Path)
+    sign_option('--key', required=True, type=Path)
+    sign_option('--out', required=True, type=Path)
+    sign_option('--issued-utc')
     verify = commands.add_parser('verify', help='verify release provenance, metadata and assets offline', allow_abbrev=False)
-    verify.add_argument('--provenance', required=True, type=Path)
-    verify.add_argument('--metadata', required=True, type=Path)
-    verify.add_argument('--assets-dir', required=True, type=Path)
-    verify.add_argument('--public-key', type=Path)
-    verify.add_argument('--keyring', type=Path)
-    verify.add_argument('--revocation-list', type=Path, help='signed revocations for release keys and tags')
-    verify.add_argument('--revocation-public-key', type=Path, help='independently trusted revocation signer')
-    verify.add_argument('--revocation-keyring', type=Path, help='trusted revocation signer keyring')
-    verify.add_argument('--require-tag')
-    verify.add_argument('--require-commit')
-    verify.add_argument('--require-run-id', action='append', metavar='ID',
-                        help='require the exact independently approved release workflow run ID')
-    verify.add_argument('--now')
+    verify_option = partial(verify.add_argument, action=SingleValue)
+    verify_option('--provenance', required=True, type=Path)
+    verify_option('--metadata', required=True, type=Path)
+    verify_option('--assets-dir', required=True, type=Path)
+    verify_option('--public-key', type=Path)
+    verify_option('--keyring', type=Path)
+    verify_option('--revocation-list', type=Path, help='signed revocations for release keys and tags')
+    verify_option('--revocation-public-key', type=Path, help='independently trusted revocation signer')
+    verify_option('--revocation-keyring', type=Path, help='trusted revocation signer keyring')
+    verify_option('--require-tag')
+    verify_option('--require-commit')
+    verify_option('--require-run-id', metavar='ID',
+                  help='require the exact independently approved release workflow run ID')
+    verify_option('--now')
     verify.add_argument('--json', action='store_true')
     return parser
 
@@ -266,6 +275,8 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
+        if hasattr(args, 'repeated_option'):
+            raise ValueError(f'provide exactly one value for {args.repeated_option}')
         if args.command == 'sign':
             run_sign(args)
             return 0

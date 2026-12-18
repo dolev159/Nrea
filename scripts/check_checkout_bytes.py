@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 
@@ -12,8 +13,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as metadata
 
 
-def check_blob(path, size, expected):
+CHECK_EXECUTABLE_BITS = os.name == 'posix'
+
+
+def check_blob(path, size, expected, mode):
     before = metadata.regular_file_info(path, 'tracked file')
+    if CHECK_EXECUTABLE_BITS and bool(before.st_mode & stat.S_IXUSR) != (mode == '100755'):
+        raise ValueError('tracked executable bit mismatch')
     if before.st_size != size:
         raise ValueError('tracked size mismatch')
     digest = hashlib.sha1(f'blob {size}\0'.encode('ascii'), usedforsecurity=False)
@@ -65,11 +71,12 @@ def compare(root, commit):
             parent = parent / part
             metadata.real_directory(parent)
         size = int(length)
-        check_blob(parent / parts[-1], size, blob)
+        check_blob(parent / parts[-1], size, blob, mode)
         count += 1
         total += size
     clean()
-    return {'commit': commit, 'tracked_files': count, 'tracked_bytes': total, 'receipt_created': False}
+    return {'commit': commit, 'tracked_files': count, 'tracked_bytes': total,
+            'executable_bits_checked': CHECK_EXECUTABLE_BITS, 'receipt_created': False}
 
 
 def main(argv=None):
@@ -80,7 +87,7 @@ def main(argv=None):
     try:
         result = compare(args.checkout, args.commit)
     except (OSError, ValueError, subprocess.SubprocessError):
-        print('Check the approved commit, pristine root and exact tracked bytes (including line endings).',
+        print('Check the approved commit, pristine root exact tracked bytes and POSIX owner execute bits.',
               file=sys.stderr)
         return 1
     print(json.dumps(result, sort_keys=True))

@@ -336,6 +336,56 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
                 self.assertEqual(self.match_receipts(1, *options)['error'], host + ' receipt rejected')
             path.write_bytes(original)
 
+    def test_receipt_revocation_policy_is_unambiguous(self):
+        listing = ['--revocation-list', 'private-list']
+        key = ['--revocation-public-key', 'private-key-path']
+        ring = ['--revocation-keyring', 'private-keyring']
+        for options in (listing, key, ring, listing + key + ring, listing * 2 + key,
+                        listing + key * 2, listing + ring * 2):
+            with self.subTest(options=options):
+                result = self.match_receipts(1, *options)
+                self.assertIn('one signed revocation list', result['error'])
+                self.assertNotIn('private', str(result))
+
+    def test_signed_revocations_cover_each_receipt_mode(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        pair, pin = self.pinned_pair()
+        authority = Ed25519PrivateKey.generate()
+        public = authority.public_key()
+        pem = self.root / 'authority.pem'
+        pem.write_bytes(public.public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        ring = self.root / 'authority.json'
+        ring.write_text(json.dumps({'schema': rm.KEYRING_SCHEMA, 'keys': [
+            {'key_id': rm.key_id_for(public), 'public_key': public.public_bytes_raw().hex()}]}))
+        listing = self.root / 'list.json'
+        signer_id = json.loads(self.out.read_bytes())['key_id']
+        for mode in (pair + pin, pair, []):
+            if not mode:
+                linux = self.root / 'receipts' / 'linux.json'
+                record = json.loads(linux.with_name('windows.json').read_bytes())
+                linux.write_text(json.dumps(dict(record, host='linux', checkout_sha256=hashlib.sha256(
+                    BINARY_BYTES[receipts.HOSTS['linux']]).hexdigest())))
+            self.assertIs(self.match_receipts(0, *mode)['signed_revocations_checked'], False)
+            for option, path in (('--revocation-public-key', pem), ('--revocation-keyring', ring)):
+                args = [*mode, '--revocation-list', str(listing), option, str(path)]
+                with self.subTest(mode=mode, option=option):
+                    listing.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.0.0'], authority)))
+                    with mock.patch.object(rm, 'scan_assets', wraps=rm.scan_assets) as scan:
+                        report = self.match_receipts(0, *args)
+                    scan.assert_called_once()
+                    self.assertIs(report['signed_revocations_checked'], True)
+                    self.assertIs(report['receipts_authenticated'], False)
+                    for rejected in (rm.build_signed_revocation_list([signer_id], [], authority),
+                                     rm.build_signed_revocation_list([], ['v1.2.3'], authority),
+                                     rm.build_signed_revocation_list([], ['v1.0.0'], Ed25519PrivateKey.generate()),
+                                     {'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': []}):
+                        listing.write_text(json.dumps(rejected))
+                        with mock.patch.object(receipts, 'check_receipt') as review:
+                            self.match_receipts(1, *args)
+                        review.assert_not_called()
+
     def test_desktop_pair_checks_detached_policy_and_sidecars(self):
         options = self.desktop_policy()
         self.match_receipts(1, *options[1:])
@@ -375,6 +425,36 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertIs(result['detached_signature_verified'], True)
         self.assertEqual(result['verified_release_build'], {
             'commit': 'a' * 40, 'run_id': '12345', 'metadata_sha256': hashlib.sha256(self.out.read_bytes()).hexdigest()})
+
+    def test_pair_binds_exact_receipt_bytes_separately_from_build(self):
+        options, build = self.pinned_pair()
+        folder = self.root / 'receipts'
+        paths = {host: folder / (host + '.json') for host in ('windows', 'macos')}
+        digests = {host: hashlib.sha256(path.read_bytes()).hexdigest() for host, path in paths.items()}
+        pins = ['--windows-receipt-sha256', digests['windows'], '--macos-receipt-sha256', digests['macos']]
+        self.assertIsNone(self.match_receipts(0, *options)['verified_receipt_sha256'])
+        with mock.patch.object(rm, 'read_checked_input', wraps=rm.read_checked_input) as read:
+            result = self.match_receipts(0, *options, *build, *pins)
+        self.assertEqual(result['verified_receipt_sha256'], digests)
+        self.assertFalse(result['receipts_authenticated'])
+        for host, path in paths.items():
+            self.assertEqual(sum(call.args[0] == path for call in read.call_args_list), 1)
+            original = path.read_bytes()
+            path.write_bytes(original + b'\n')
+            self.match_receipts(0, *options, *build)
+            self.assertEqual(self.match_receipts(1, *options, *build, *pins)['error'], host + ' receipt rejected')
+            path.write_bytes(original)
+        self.match_receipts(1, *options, pins[0], pins[3], pins[2], pins[1])
+        self.match_receipts(1, *options, *pins, *build[:-1], '54321')
+
+    def test_receipt_pins_require_one_per_host_and_pair_mode(self):
+        options, _ = self.pinned_pair()
+        pins = ['--windows-receipt-sha256', 'a' * 64, '--macos-receipt-sha256', 'b' * 64]
+        for invalid in [pins[:2], pins[2:], pins + pins[:2], pins + pins[2:],
+                        pins[:-1] + [''], pins[:-1] + ['A' * 64], pins[:-1] + ['z' * 64]]:
+            with self.subTest(args=invalid):
+                self.assertIn('one lowercase', self.match_receipts(1, *options, *invalid)['error'])
+        self.assertIn('one lowercase', self.match_receipts(1, *pins)['error'])
 
     def test_build_pin_requires_all_fields_and_pair_mode(self):
         options, pin = self.pinned_pair()
@@ -458,6 +538,29 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(stderr, '')
         self.assertFalse(self.out.exists())
 
+    def test_unsigned_prerelease_rejects_stale_outputs_without_modifying_them(self):
+        provenance = self.root / 'nrea-release-provenance.json'
+        for existing in (self.out, provenance):
+            with self.subTest(existing=existing.name):
+                existing.write_bytes(b'earlier output')
+                code, stdout, stderr = self.call_stable_policy('v1.2.3-rc.1', {}, provenance)
+                self.assertEqual(code, 1)
+                self.assertEqual(stdout, '')
+                self.assertIn('already exists', stderr)
+                self.assertEqual(existing.read_bytes(), b'earlier output')
+                existing.unlink()
+                self.assertFalse(self.out.exists())
+                self.assertFalse(provenance.exists())
+
+    @unittest.skipIf(os.name == 'nt', 'requires unprivileged POSIX symlinks')
+    def test_unsigned_skip_rejects_dangling_output(self):
+        self.out.symlink_to(self.root / 'missing')
+        code, stdout, stderr = self.call(env={})
+        self.assertEqual(code, 1)
+        self.assertIn('already exists', stderr)
+        self.assertEqual(stdout, '')
+        self.assertTrue(self.out.is_symlink())
+
     def test_required_signing_refuses_missing_key_without_output(self):
         provenance = self.root / 'required-provenance.json'
         for config in ({}, {signer.PRIVATE_ENV: ''}, {signer.PUBLIC_ENV: self.public_pem}):
@@ -470,11 +573,13 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
                 self.assertFalse(self.out.exists())
                 self.assertFalse(provenance.exists())
 
-    def call_stable_policy(self, tag, env):
+    def call_stable_policy(self, tag, env, provenance=None):
         stdout = io.StringIO()
         stderr = io.StringIO()
         args = ['--assets-dir', str(self.assets), '--tag', tag, '--out', str(self.out),
                 '--issued-utc', '2020-01-01T00:00:00Z', '--require-signing-for-stable']
+        if provenance is not None:
+            args += ['--provenance-out', str(provenance), '--commit', 'a' * 40, '--run-id', '12345']
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             code = signer.main(args, env=env)
         return code, stdout.getvalue(), stderr.getvalue()
@@ -537,6 +642,26 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
         self.assertFalse(provenance.exists())
 
+    def test_valid_provenance_from_another_run_is_rejected(self):
+        destination = self.root / 'provenance.json'
+        code, _, error = self.call(provenance_out=destination, run_id='12344')
+        self.assertEqual(code, 0, error)
+        previous = destination.read_bytes()
+        destination.unlink()
+        self.out.unlink()
+        write = rm.write_exclusive
+
+        def replay(path, payload):
+            write(path, previous if path == destination else payload)
+
+        with mock.patch.object(rm, 'write_exclusive', side_effect=replay):
+            code, stdout, error = self.call(provenance_out=destination, run_id='12345')
+        self.assertEqual(code, 1)
+        self.assertIn('run_id', error)
+        self.assertEqual(stdout, '')
+        self.assertFalse(self.out.exists())
+        self.assertFalse(destination.exists())
+
     def test_wrong_public_key_fails_and_removes_metadata(self):
         _, wrong_public = keypair()
         env = {signer.PRIVATE_ENV: self.private_pem, signer.PUBLIC_ENV: wrong_public}
@@ -577,7 +702,9 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertNotIn(self.private_pem, stdout + stderr)
 
         skipped = self.root / 'skipped-provenance.json'
-        code, stdout, stderr = self.call(env={}, provenance_out=skipped)
+        skipped_metadata = self.root / 'skipped-metadata.json'
+        code, stdout, stderr = self.call(env={}, out=skipped_metadata, provenance_out=skipped)
+        self.assertFalse(skipped_metadata.exists())
         self.assertEqual(code, 0, stderr)
         self.assertIn('release remains unsigned', stdout)
         self.assertFalse(skipped.exists())

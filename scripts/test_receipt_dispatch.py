@@ -65,11 +65,30 @@ class ReceiptDispatch(unittest.TestCase):
         self.checkout.check_host.side_effect = None
         exec(self.preflight, {})
         self.checkout.check_host.assert_called_with('macos')
-        install = self.run.call_args.args[0]
+        create, install_call, check, probe = self.run.call_args_list
+        self.assertIn('venv', create.args[0])
+        install = install_call.args[0]
+        self.assertEqual(check.args[0], [install[0], '-I', '-B', '-m', 'pip', '--isolated', 'check'])
+        self.assertEqual(probe.args[0], [install[0], '-I', '-B', 'scripts/desktop_preflight.py', 'macos'])
+        self.assertTrue(all(call.kwargs['check'] for call in self.run.call_args_list))
         self.assertIn('--require-hashes', install)
         self.assertIn('--only-binary=:all:', install)
         self.assertEqual(install[-2:], ['-r', str(self.pins)])
         self.assertTrue(self.run.call_args.kwargs['check'])
+
+    def test_failed_dependency_or_installer_probe_stops_preflight(self):
+        self.pins.write_text('fixture', encoding='ascii')
+        for host in ('windows', 'macos'):
+            for phase in ('check', 'probe'):
+                with self.subTest(host=host, phase=phase), mock.patch.dict(os.environ, HOST=host):
+                    self.run.reset_mock()
+                    self.run.side_effect = [None] * (2 if phase == 'check' else 3) + [
+                        subprocess.CalledProcessError(1, phase)]
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        exec(self.preflight, {})
+                    last = self.run.call_args.args[0]
+                    self.assertEqual(last[-1], 'check' if phase == 'check' else host)
+                    self.assertTrue(self.run.call_args.kwargs['check'])
 
     def test_capture_has_no_checksum_fallback_or_redirection(self):
         for host in ('macos', 'windows'):

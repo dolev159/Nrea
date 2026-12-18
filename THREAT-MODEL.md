@@ -1,5 +1,10 @@
 # Release review: trust boundaries
 
+**Hosted job identity.** Match the source and head repository IDs on both the run and
+artifact records. Review the ordered job steps separately: the right repository can still
+run a different recipe. [Offline checks](EVIDENCE-INDEX.md#post-release-receipt-review)
+assume authentic API exports; they do not authenticate edited JSON.
+
 **Native evidence inputs.** Clean Git status can omit tracked changes under index flags.
 [Compare raw bytes](docs/checkout-bytes.md) against the reviewed tree in a stationary checkout.
 Trust the Git object store and builder separately. For hosted evidence retain each host's
