@@ -345,6 +345,8 @@ NREA is **defensive only** and is designed to be safe to ship in mainstream deve
 - No secret-redaction guarantee for scan reports; built-in secret detection is pattern-based and optional external tools (Gitleaks, Syft, OSV-Scanner, Trivy, Cosign) only run when installed. Missing or skipped tools are reported `UNKNOWN`/`SKIPPED`, never clean.
 - No absolute protection claim, no universal 99% claim, and no claim that synthetic benchmark results generalize to arbitrary software, models or attackers.
 
+Development checkout: the signed installer checks [ledger membership](docs/release-ledger.md#integration-with-installer-and-release-verifiers) against the same metadata bytes it verifies.
+
 See the [threat model](docs/threat-model.md), [support matrix](docs/support-matrix.md) and [security self-review record](docs/security-review.md) (internal maintainer self-review; not an independent third-party audit).
 
 ## Testing and reproduction

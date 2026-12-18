@@ -338,6 +338,25 @@ def locked_directory(output, windows):
         os.close(directory)
 
 
+def snapshot_metadata(source, directory):
+    source = Path(source)
+    before = release_metadata.regular_file_info(source, 'metadata JSON')
+    limit = release_metadata.MAX_METADATA
+    if before.st_size > limit:
+        raise ValueError('metadata JSON exceeds size limit')
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(source, flags), 'rb') as stream:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
+            raise ValueError('metadata changed before staging')
+        raw = stream.read(limit + 1)
+    if len(raw) != before.st_size:
+        raise ValueError('metadata size changed during staging')
+    snapshot = Path(directory) / 'metadata.json'
+    release_metadata.write_exclusive(snapshot, raw, mode=0o600)
+    return snapshot
+
+
 def select_target():
     targets = {
         ('Linux', 'x86_64'): (release.LINUX, 'nrea', check_elf),
@@ -379,6 +398,8 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
             hashes = stage_release(assets, staged, selected)
             release.authenticate(tag, hashes, public_key, signature, minimum)
             if metadata is not None:
+                if metadata_ledger is not None:
+                    metadata = snapshot_metadata(metadata, temp)
                 metadata_doc = release_metadata.verify_metadata_file(
                     metadata, assets, None if metadata_keyring is not None else public_key,
                     now=metadata_now, min_tag=minimum,

@@ -514,6 +514,40 @@ class DesktopCases:
                      metadata_ledger_keyring=ledger_ring, metadata_ledger_require_latest=True)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
+    def test_ledger_cannot_substitute_recorded_bytes_after_verification(self):
+        assets = release_metadata.scan_assets(self.assets)
+        doc = release_metadata.build_metadata(assets, 'v0.9.0', self.key, issued_utc='2026-12-01T00:00:00Z')
+        recorded = release_metadata.serialize_metadata(doc)
+        metadata = self.root / 'metadata.json'
+        metadata.write_bytes(recorded)
+        ledger = self.root / 'ledger.jsonl'
+        release_ledger.append_entry(ledger, metadata, self.key, recorded_utc='2026-12-02T00:00:00Z', create=True)
+        metadata.write_bytes(recorded + b' ')
+        verify = release_metadata.verify_metadata_file
+
+        def replace_after_verification(*args, **kwargs):
+            verified = verify(*args, **kwargs)
+            metadata.write_bytes(recorded)
+            return verified
+
+        options = dict(metadata=metadata, metadata_now='2026-12-03T00:00:00Z', metadata_ledger=ledger,
+                       metadata_ledger_public_key=self.public, metadata_ledger_require_latest=True)
+        with mock.patch.object(release_metadata, 'verify_metadata_file', replace_after_verification):
+            with self.assertRaisesRegex(ValueError, 'not recorded in the ledger'):
+                self.install(**options)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(**options)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        self.assertEqual(set(self.output.iterdir()), {self.record, self.binary})
+
+    def test_ledger_metadata_size_limit(self):
+        metadata = self.root / 'metadata.json'
+        metadata.write_bytes(b' ' * (release_metadata.MAX_METADATA + 1))
+        with self.assertRaisesRegex(ValueError, 'size limit'):
+            self.install(metadata=metadata, metadata_ledger=self.root / 'unused',
+                         metadata_ledger_public_key=self.public)
+        self.assertEqual(list(self.output.iterdir()), [])
+
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
             self.install()
