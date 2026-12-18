@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-495 of 503 commits carry a `Coding-Agent:` trailer.
+498 of 506 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `f750a2b` | 2026-12-18 | feat: add revocation keyring rotation support | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c08216e` | 2026-12-18 | docs: refresh README card for cycle 88 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `acb4745` | 2026-12-18 | docs: refresh evidence and cycle 88 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `baffc6e` | 2026-12-18 | feat: add signed metadata gate to PowerShell verifier | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f33a169` | 2026-12-18 | docs: refresh README card for cycle 87 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `005afc3` | 2026-12-18 | docs: refresh evidence and cycle 87 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
