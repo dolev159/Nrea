@@ -1,9 +1,15 @@
 # Commits made with the coding agent
 
-486 of 494 commits carry a `Coding-Agent:` trailer.
+492 of 500 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `9c5e911` | 2026-12-18 | feat: add metadata keyring builder CLI | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3793b22` | 2026-12-18 | docs: refresh README card for cycle 86 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6bdb951` | 2026-12-18 | docs: refresh evidence and cycle 86 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `fb43e1e` | 2026-12-18 | feat: add ledger keyring verification and signer rotation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2947049` | 2026-12-18 | docs: refresh README card for cycle 85 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3ea00cb` | 2026-12-18 | docs: refresh evidence and cycle 85 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `aea062c` | 2026-12-18 | test: isolate Unity v108 raw payload limits | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `e7f7639` | 2026-12-18 | docs: refresh README card for cycle 84 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `8503e3b` | 2026-12-18 | docs: refresh evidence and cycle 84 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

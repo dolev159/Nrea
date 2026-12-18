@@ -23,7 +23,7 @@ repository, so published releases remain unsigned until the owner configures the
   macOS x86_64 cross-build), runs `publish` in the `release-signing` environment, uploads an
   explicit asset allowlist plus `nrea-release-metadata.json` only when signing produced it, and
   no longer uses `--clobber` or `find dist ... cp` wildcard collection.
-- `scripts/test_release_workflow.py` covers asset allowlisting/checksum checks, the
+- `scripts/test_release_workflow.py` (19 tests) covers asset allowlisting/checksum checks, the
   signing helper's skip/fail-closed/sign/verify paths and static workflow policy. CI runs it in
   `schemas-and-secrets` with the other signed-release tests.
 - No publisher private key exists in the repository, and no key may ever be committed. Published
@@ -42,12 +42,16 @@ repository, so published releases remain unsigned until the owner configures the
    publish job.
 4. Approve the first signed release explicitly; do not rewrite or force-push tags.
 
+## Development checkout: Linux link controls
+
+MEASURED on Linux: `python scripts/test_release_workflow.py` passed 20 tests, including
+file, nested directory and dangling link refusals. Bash `verify-all.sh` runs this suite too.
+This replay did not measure Windows link handling.
+
 ## Verification performed locally
 
-- MEASURED on Linux (development): `python scripts/test_release_workflow.py` passed 20 tests,
-  including file, nested directory and dangling link refusals. Bash `verify-all.sh` now runs
-  this suite too. Windows link handling was not measured in this replay.
-- `python scripts/test_release_metadata.py` passes (29 tests).
+- `python scripts/test_release_workflow.py` passes (19 tests, 1 symlink test skipped on Windows).
+- `python scripts/test_release_metadata.py` passes (30 tests).
 - `python scripts/test_signed_desktop.py` passes (39 tests, 17 skipped on this host).
 - Workflow YAML parses and keeps pinned action SHAs, `persist-credentials: false`, least-privilege
   permissions and the green-CI `preflight` gate.
