@@ -28,7 +28,12 @@ signing keys. It neither downloads nor publishes a release. It does not prove wh
 
 1. In Actions select **Desktop receipt collection** → **Run workflow**, choose the reviewed ref
    and supply its independently approved full lowercase commit as `approved_commit`. A moving ref
-   or mismatch stops the job. Check that both jobs actually ran on the specified native hosts.
+   or mismatch stops the job. Also supply `windows_lock_sha256` and `intel_lock_sha256`
+   from independent review of the two requirements files above. Use lowercase SHA-256 of
+   the exact LF bytes, not a wheel hash. Each job checks its own file before creating the
+   environment; pip installs only the checked snapshot with dependency resolution disabled.
+   A changed lock requires new approval, not a digest copied from a failing job. Confirm
+   both jobs actually ran on the specified native hosts.
 2. Retain each job URL, runner image, revision, attempt and original artifact digest. Download
    `native-windows-…` and `native-macos-…` from the **same successful attempt**. Extract just
    `windows.json` and `macos.json` into an empty private `pair/` directory. Never edit them.
