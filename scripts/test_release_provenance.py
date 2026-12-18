@@ -1,4 +1,5 @@
 """Offline tests for signed release provenance (nrea-release-provenance-v1)."""
+from datetime import datetime, timedelta, timezone
 import hashlib
 import importlib.util
 import json
@@ -16,7 +17,6 @@ import release_provenance as prov
 SCRIPT = Path(__file__).with_name('release_provenance.py').resolve()
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'schemas' / 'release-provenance.schema.json'
 ISSUED = '2026-12-01T00:00:00Z'
-EXPIRES = '2027-01-01T00:00:00Z'
 NOW = '2026-12-15T00:00:00Z'
 COMMIT = 'a' * 40
 
@@ -57,8 +57,9 @@ class ReleaseProvenanceTests(unittest.TestCase):
         (self.assets / 'beta.bin').write_bytes(b'BBBB')
         self.private, self.private_path, self.public_path, self.key_id, self.public_raw = keypair(self.root / 'keys')
         self.metadata = self.root / 'metadata.json'
+        self.expiry = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=1)
         self.metadata.write_bytes(rm.serialize_metadata(rm.build_metadata(
-            rm.scan_assets(self.assets), 'v0.9.0', self.private, ISSUED, EXPIRES)))
+            rm.scan_assets(self.assets), 'v0.9.0', self.private, ISSUED, rm.format_utc(self.expiry))))
         self.provenance = self.root / 'provenance.json'
         self.keyring = self.root / 'keyring.json'
         self.keyring.write_text(json.dumps({
@@ -160,7 +161,7 @@ class ReleaseProvenanceTests(unittest.TestCase):
         self.assertIn('does not match the required release tag', result.stdout)
         result = self.verify(extra=('--require-commit', 'b' * 40), as_json=True, expected=1)
         self.assertIn('does not match the required commit', result.stdout)
-        result = self.verify(now='2028-01-01T00:00:00Z', as_json=True, expected=1)
+        result = self.verify(now=rm.format_utc(self.expiry + timedelta(days=1)), as_json=True, expected=1)
         self.assertIn('expired', result.stdout)
         result = run_cli('verify', '--provenance', self.provenance, '--metadata', self.metadata,
                          '--assets-dir', self.assets, '--public-key', self.public_path,
@@ -171,6 +172,21 @@ class ReleaseProvenanceTests(unittest.TestCase):
                          '--assets-dir', self.assets, '--json')
         self.assertEqual(result.returncode, 1)
         self.assertIn('public key or keyring is required', result.stdout)
+
+    def test_metadata_expiry_boundary(self):
+        self.sign()
+        before = self.verify(now=rm.format_utc(self.expiry - timedelta(seconds=1)), as_json=True)
+        self.assertIs(json.loads(before.stdout)['valid'], True)
+        expired = self.verify(now=rm.format_utc(self.expiry), as_json=True, expected=1)
+        self.assertIn('metadata has expired', json.loads(expired.stdout)['error'])
+
+    def test_signing_rejects_expired_metadata_without_output(self):
+        expired = rm.build_metadata(rm.scan_assets(self.assets), 'v0.9.0', self.private,
+                                    '2020-01-01T00:00:00Z', '2020-01-02T00:00:00Z')
+        self.metadata.write_bytes(rm.serialize_metadata(expired))
+        result = self.sign(expected=1)
+        self.assertIn('metadata has expired', result.stderr)
+        self.assertFalse(self.provenance.exists())
 
     def test_sign_validation_and_mismatched_metadata_fail_closed(self):
         self.sign(tag='1.2.3', expected=1)
