@@ -49,6 +49,15 @@ python scripts/release_provenance.py verify \
 - Incomplete/both/neither trust anchors, tampered fields, wrong key, expired metadata or metadata
   hash mismatch fail closed.
 
+## Metadata snapshot
+
+Development checkout: signing and verification hash the same bounded bytes used to
+validate metadata, not a second read of the path. Reformatting otherwise valid JSON
+changes its raw digest. The release helper also compares the verified digest with the
+bytes it generated before creating provenance. Keep inputs in private, stable directories:
+the check does not lock files, attest a runner or prevent later replacement. Reverify
+after transfer and before use.
+
 ## Release workflow integration
 
 The optional owner-key-gated signing step in `.github/workflows/release.yml` passes

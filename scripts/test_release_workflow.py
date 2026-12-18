@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare_release_assets as prep
@@ -201,6 +202,20 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual([a['name'] for a in metadata['assets']],
                          ['nrea-linux-x86_64', 'nrea-linux-x86_64.sha256'])
         self.assertIn('Signed and verified', stdout)
+
+    def test_changed_serialization_before_workflow_verification_is_rejected(self):
+        write = rm.write_exclusive
+        provenance = self.root / 'provenance.json'
+
+        def change(path, payload):
+            write(path, payload + b' ' if path == self.out else payload)
+
+        with mock.patch.object(rm, 'write_exclusive', side_effect=change):
+            code, _, error = self.call(provenance_out=provenance)
+        self.assertEqual(code, 1)
+        self.assertIn('metadata changed after signing', error)
+        self.assertFalse(self.out.exists())
+        self.assertFalse(provenance.exists())
 
     def test_wrong_public_key_fails_and_removes_metadata(self):
         _, wrong_public = keypair()

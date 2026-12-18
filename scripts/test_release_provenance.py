@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as rm
@@ -93,6 +94,33 @@ class ReleaseProvenanceTests(unittest.TestCase):
         result = run_cli(*command)
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result
+
+    def replace_after_comparison(self, replacement):
+        compare = rm.compare_assets
+
+        def replace(expected, observed):
+            compare(expected, observed)
+            self.metadata.write_bytes(replacement)
+
+        return mock.patch.object(rm, 'compare_assets', side_effect=replace)
+
+    def test_verification_does_not_match_a_later_metadata_file(self):
+        self.sign()
+        signed = self.metadata.read_bytes()
+        self.metadata.write_bytes(signed + b' ')
+        with self.replace_after_comparison(signed), self.assertRaisesRegex(ValueError, 'metadata_sha256'):
+            prov.verify_provenance_file(self.provenance, self.metadata, self.assets, self.public_path, now=NOW)
+
+    def test_signing_hashes_only_the_verified_snapshot(self):
+        original = self.metadata.read_bytes()
+        args = prov.build_parser().parse_args([
+            'sign', '--assets-dir', str(self.assets), '--tag', 'v0.9.0', '--commit', COMMIT,
+            '--run-id', '12345', '--metadata', str(self.metadata), '--key', str(self.private_path),
+            '--out', str(self.provenance), '--issued-utc', ISSUED])
+        with self.replace_after_comparison(b'unverified replacement'):
+            prov.run_sign(args)
+        record = json.loads(self.provenance.read_bytes())
+        self.assertEqual(record['metadata_sha256'], hashlib.sha256(original).hexdigest())
 
     def test_sign_verify_roundtrip_public_key_and_keyring(self):
         self.sign()
