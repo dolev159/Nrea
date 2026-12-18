@@ -1,5 +1,10 @@
 # Compare release tasks, not protection percentages
 
+For an installer comparison, start with a working installation. Supply an independently
+approved test build whose version check fails. Record whether the old binary is still
+usable and whether the staged file was removed. The [local shell replay](EVIDENCE-INDEX.md#installer-and-receipt-replay)
+is a fixture check, not a competitor result or a test on a native Mac.
+
 For a [desktop receipt comparison](EVIDENCE-INDEX.md#post-release-receipt-review), supply
 the same approved run and a second export with changed repository identity or an extra
 build step. Record rejected inputs separately from successful native installs. A tool
