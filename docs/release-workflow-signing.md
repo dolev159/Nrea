@@ -76,6 +76,18 @@ python3 -I scripts/prepare_release_assets.py --dist "$work/dist" --out-dir "$wor
 (cd "$work/checked" && sha256sum -c *.sha256)
 ```
 
+## Require signing in a development checkout
+
+Add `--require-signing` to the existing `scripts/release_workflow_sign.py` command when
+an unsigned result must block publication. Missing or empty signing material fails before
+writing either output. The default still permits an explicit unsigned skip. Continue to
+supply `--provenance-out`, `--commit` and `--run-id` for a provenance statement; requiring
+metadata signing alone does not request one. Stop on any nonzero exit and use fresh paths.
+
+The [owner proposal](proposals/require-release-signing.patch) only illustrates enabling
+this after provisioning and testing signing and recovery. It does not change live CI,
+configure keys or sign a release. Validate with `git apply --check docs/proposals/require-release-signing.patch`.
+
 ## Owner steps (one-time, outside the repository)
 
 1. Generate an Ed25519 release metadata keypair **offline** (for example with

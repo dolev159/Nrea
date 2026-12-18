@@ -400,6 +400,8 @@ Development checkout: [release ledger writers](docs/release-ledger.md#concurrent
 
 ## Testing and reproduction
 
+Development integration: [require release signing](docs/release-workflow-signing.md#require-signing-in-a-development-checkout) and [verify the approved run with signed revocations](docs/release-provenance.md#signed-revocation-checks). Neither proposal changes the hosted workflows.
+
 Development checkout: [offline native capture](docs/offline-desktop-capture.md) requires approved dependencies ([Intel lock](docs/intel-wheel-lock.md)). For hosted results instead, use [receipt intake](docs/receipt-intake.md). Neither path qualifies a release by itself.
 
 **Development · Linux SDK replay:** `cargo test -p nrea-cli --test sdk_rust_replay -- --nocapture` runs the [Node and Python verifiers](docs/sdk-verifiers.md) against Cargo's own CLI, without a separate release build. Install Node and Python with `cryptography` first. Missing prerequisites are reported as unmeasured locally and fail the Linux GitHub Actions gate. A skipped SDK suite is not a successful replay.

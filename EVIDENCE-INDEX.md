@@ -1,5 +1,9 @@
 # Release evidence: what actually changed?
 
+## Provenance integration
+
+Development only. **MEASURED** on Linux: `PYTHONPATH=scripts python -m unittest test_release_provenance test_release_workflow test_provenance_gate` passed 64 tests, including an authenticated metadata snapshot checked against a pinned release run and an independent signed revocation list. A changed run or a revoked signer was rejected. The [local policy](docs/release-provenance.md#signed-revocation-checks) does not establish list freshness. **NOT MEASURED**: production key handling, PowerShell execution or a signed release.
+
 ## Collection inputs
 
 Development draft, 2026-12-18. **MEASURED** on Linux: 88 tests passed:

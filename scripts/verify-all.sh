@@ -236,6 +236,7 @@ run_python_file "python test: scripts/test_release_workflow.py" "scripts/test_re
 run_python_file "python test: scripts/test_native_checkout.py" "scripts/test_native_checkout.py" 0
 run_python_file "python test: scripts/test_signed_desktop.py" "scripts/test_signed_desktop.py" 0
 run_python_file "python test: scripts/test_install_signed.py" "scripts/test_install_signed.py" 0
+run_python_file "python test: scripts/test_release_provenance.py" "scripts/test_release_provenance.py" 0
 run_python_file "README evidence card check" "scripts/render-readme-card.py" 1 --check
 run_python_file "python test: integrations/react-native/test_check_hermes.py" "integrations/react-native/test_check_hermes.py" 0
 run_python_file "python test: scripts/test_check_docs_links.py" "scripts/test_check_docs_links.py" 1
