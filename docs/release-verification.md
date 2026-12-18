@@ -85,12 +85,13 @@ bash scripts/verify-release.sh --skip-smoke \
   --metadata-floor ./metadata-floor.json --update-metadata-floor
 ```
 
-`--metadata` uses `--metadata-public-key` (or the publisher policy below) and verifies the metadata tag exactly matches the
-downloaded release tag; `--revocation-list` accepts unsigned v1 or signed v2 lists (v2 requires
-`--revocation-public-key` and freshness checks); `--metadata-floor` requires an existing strict
-`nrea-metadata-floor-v1` file and rejects metadata below it, while `--update-metadata-floor`
-advances it only after successful metadata verification. Incomplete option combinations fail
-before any network request.
+Without a publisher policy, `--metadata` requires exactly one of `--metadata-public-key` or `--metadata-keyring` (local
+`nrea-release-keyring-v1` JSON for metadata signing key rotation) and verifies the metadata tag
+exactly matches the downloaded release tag; `--revocation-list` accepts unsigned v1 or signed v2
+lists (v2 requires `--revocation-public-key` and freshness checks); `--metadata-floor` requires an
+existing strict `nrea-metadata-floor-v1` file and rejects metadata below it, while
+`--update-metadata-floor` advances it only after successful metadata verification. Incomplete
+option combinations fail before any network request.
 
 Use a trusted checkout. Without `--skip-smoke`, a Linux x86_64 host runs the downloaded CLI **after** checking all artifacts. Use `--skip-smoke` unless you trust the release. To require exact Linux bytes, get the expected digest independently from a trusted source for the selected version and platform, then run:
 
@@ -140,7 +141,7 @@ bash scripts/verify-release.sh --version latest --skip-smoke \
 `--metadata` binds the resolved release tag (including `latest`), exact binary and checksum
 bytes, issue time and any expiry. `--revocation-list` is optional, local and valid only
 with metadata. Without it no revocation check runs. If both `--signature` and `--metadata`
-are requested, both must verify against the minimum tag. Metadata defaults to the publisher key; supply `--metadata-public-key` with the detached signature for a distinct signer. All requested checks apply
+are requested, both must verify against the minimum tag. Metadata defaults to the publisher key; supply `--metadata-public-key` or `--metadata-keyring` with the detached signature for a distinct signer. All requested checks apply
 even with `--skip-smoke`. There is no automatic fallback.
 
 For signed v2 lists add `--revocation-public-key <trusted-revocation.pem>` alongside
@@ -174,7 +175,7 @@ Every line ends in LF. The consumer reconstructs these bytes from the verified d
 only the raw 64-byte signature is needed, not `statement.txt`. Sidecars are checked separately.
 
 **MEASURED** on synthetic inputs, `python3 scripts/test_verify_release.py` with `cryptography`:
-14 tests passed, including signing, substitution, relabeling, wrong-key and floor controls.
+17 tests passed, including signing, substitution, relabeling, wrong-key, floor and metadata keyring controls.
 No production key, live signed download or installer update was tested.
 
 ## Signed installer backup and rollback
@@ -209,7 +210,7 @@ real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** 
 
 ## Offline regression
 
-**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The earlier suite contained 16 tests, adding signed metadata/revocation/freshness-floor integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
+**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The earlier suite contained 17 tests, adding signed metadata/revocation/freshness-floor/keyring integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
 
 To replay the negative baseline, copy the test next to the old verifier in a disposable tree with an empty fixture directory. The final command is **expected to fail**:
 

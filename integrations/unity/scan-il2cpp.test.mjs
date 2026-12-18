@@ -904,6 +904,115 @@ test("version 108 malformed headers, sections and bounds fail closed", async (t)
   );
 });
 
+test("version 108 raw payload hashing is metadata-only and tamper-evident; windows-runtime tables fail closed", async (t) => {
+  const dir = makeTemp(t);
+  const baseBuf = buildV108Metadata();
+  const attrOff = v108SectionOffset(baseBuf, "attribute_data");
+  const attrSize = baseBuf.readInt32LE(8 + V108_SECTION_NAMES.indexOf("attribute_data") * 12 + 4);
+  const defOff = v108SectionOffset(baseBuf, "field_and_parameter_default_value_data");
+  const defSize = baseBuf.readInt32LE(8 + V108_SECTION_NAMES.indexOf("field_and_parameter_default_value_data") * 12 + 4);
+  assert.equal(attrSize, 4);
+  assert.equal(defSize, 1);
+
+  const baseReport = await scanRelease(writeFixtureFile(dir, "base-v108.dat", baseBuf));
+  const baseMeta = baseReport.metadata[0];
+  assert.equal(baseMeta.error, null);
+  assert.equal(baseMeta.attribute_data_sha256, createHash("sha256").update(baseBuf.subarray(attrOff, attrOff + attrSize)).digest("hex"));
+  assert.equal(baseMeta.default_value_data_sha256, createHash("sha256").update(baseBuf.subarray(defOff, defOff + defSize)).digest("hex"));
+
+  const attrTampered = Buffer.from(baseBuf);
+  attrTampered[attrOff] = 0x7f;
+  const attrMeta = (await scanRelease(writeFixtureFile(dir, "attr-tamper.dat", attrTampered))).metadata[0];
+  assert.equal(attrMeta.error, null);
+  assert.equal(attrMeta.complete, false);
+  assert.equal(attrMeta.partial_version, true);
+  assert.equal(attrMeta.windows_runtime_tables_empty, true);
+  assert.notEqual(attrMeta.attribute_data_sha256, baseMeta.attribute_data_sha256);
+  assert.equal(attrMeta.attribute_data_sha256, createHash("sha256").update(attrTampered.subarray(attrOff, attrOff + attrSize)).digest("hex"));
+  assert.equal(attrMeta.default_value_data_sha256, baseMeta.default_value_data_sha256);
+
+  const defTampered = Buffer.from(baseBuf);
+  defTampered[defOff] = 0x7f;
+  const defMeta = (await scanRelease(writeFixtureFile(dir, "def-tamper.dat", defTampered))).metadata[0];
+  assert.equal(defMeta.error, null);
+  assert.equal(defMeta.complete, false);
+  assert.equal(defMeta.partial_version, true);
+  assert.notEqual(defMeta.default_value_data_sha256, baseMeta.default_value_data_sha256);
+  assert.equal(defMeta.default_value_data_sha256, createHash("sha256").update(defTampered.subarray(defOff, defOff + defSize)).digest("hex"));
+  assert.equal(defMeta.attribute_data_sha256, baseMeta.attribute_data_sha256);
+
+  const boundary = Buffer.from(baseBuf);
+  const rangeOff = v108SectionOffset(boundary, "attribute_data_ranges");
+  boundary.writeUInt32LE(attrSize, rangeOff + 4);
+  const boundaryMeta = (await scanRelease(writeFixtureFile(dir, "range-boundary.dat", boundary))).metadata[0];
+  assert.equal(boundaryMeta.error, null);
+  assert.equal(boundaryMeta.attribute_data_range_records_parsed, 1);
+
+  const oldLen = baseBuf.length;
+  const windowsCases = [
+    ["type-names-size", "windows_runtime_type_names", 1, 0],
+    ["type-names-count", "windows_runtime_type_names", 0, 1],
+    ["strings-size", "windows_runtime_strings", 1, 0],
+    ["strings-count", "windows_runtime_strings", 0, 1]
+  ];
+  for (const [name, section, size, count] of windowsCases) {
+    const buf = Buffer.concat([Buffer.from(baseBuf), Buffer.alloc(8)]);
+    const secBase = 8 + V108_SECTION_NAMES.indexOf(section) * 12;
+    buf.writeInt32LE(oldLen, secBase);
+    buf.writeInt32LE(size, secBase + 4);
+    buf.writeInt32LE(count, secBase + 8);
+    const report = await scanRelease(writeFixtureFile(dir, `windows-${name}.dat`, buf));
+    const meta = report.metadata[0];
+    assert.equal(meta.complete, false, name);
+    assert.equal(meta.partial_version, true, name);
+    assert.equal(ruleIds(report).includes("NREA-IL2CPP-004"), true, name);
+    assert.match(meta.error, /windows-runtime metadata tables are non-empty/, name);
+    assert.equal(report.summary.high, 1, name);
+    assertNoAbsolutePaths(report);
+  }
+});
+
+test("version 108 raw payload section limits are enforced independently", async (t) => {
+  const dir = makeTemp(t);
+  const base = buildV108Metadata();
+  const oldLen = base.length;
+  for (const name of ["attribute_data", "field_and_parameter_default_value_data"]) {
+    const buf = Buffer.concat([Buffer.from(base), Buffer.alloc(17401)]);
+    const secBase = 8 + V108_SECTION_NAMES.indexOf(name) * 12;
+    buf.writeInt32LE(oldLen, secBase);
+    buf.writeInt32LE(17401, secBase + 4);
+    buf.writeInt32LE(1, secBase + 8);
+    const file = writeFixtureFile(dir, `size-${name}.dat`, buf);
+    assert.throws(
+      () => readIl2CppMetadata(file, { limits: { maxDefinitionSectionBytes: 17400 } }),
+      (error) => error instanceof Il2CppMetadataError
+        && error.message.includes(`${name} size 17401 exceeds maxDefinitionSectionBytes 17400`)
+        && error.details.reason === "bounds-exceeded"
+    );
+  }
+  const countBuf = Buffer.from(base);
+  const attrBase = 8 + V108_SECTION_NAMES.indexOf("attribute_data") * 12;
+  countBuf.writeInt32LE(301, attrBase + 8);
+  const countFile = writeFixtureFile(dir, "count-attribute_data.dat", countBuf);
+  assert.throws(
+    () => readIl2CppMetadata(countFile, { limits: { maxDefinitionRecords: 300 } }),
+    (error) => error instanceof Il2CppMetadataError
+      && error.message.includes("attribute_data count 301 exceeds maxDefinitionRecords 300")
+      && error.details.reason === "bounds-exceeded"
+  );
+  // Increasing default-value data count changes the derived index width and is
+  // rejected by the layout check before any bounds-exceeded path.
+  const defaultCountBuf = Buffer.from(base);
+  const defaultBase = 8 + V108_SECTION_NAMES.indexOf("field_and_parameter_default_value_data") * 12;
+  defaultCountBuf.writeInt32LE(301, defaultBase + 8);
+  const defaultCountFile = writeFixtureFile(dir, "count-default-data.dat", defaultCountBuf);
+  assert.throws(
+    () => readIl2CppMetadata(defaultCountFile, { limits: { maxDefinitionRecords: 300 } }),
+    (error) => error instanceof Il2CppMetadataError
+      && error.message.includes("field_default_values record size 5 does not match version-108 layout 6")
+  );
+});
+
 test("corrupt magic fails closed with a high finding", async (t) => {
   const dir = makeTemp(t);
   const file = writeFixtureFile(dir, "global-metadata.dat", buildEmitCase("corrupt-magic"));

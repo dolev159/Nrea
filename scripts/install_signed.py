@@ -349,7 +349,11 @@ def select_target():
     return targets[host]
 
 
-def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None):
+def install(assets, output, tag, minimum, public_key, signature, metadata=None, metadata_now=None, revocation_list=None, revocation_public_key=None, metadata_floor=None, metadata_keyring=None):
+    if metadata is None and any(value is not None for value in (metadata_now, revocation_list, revocation_public_key, metadata_floor, metadata_keyring)):
+        raise ValueError('metadata, revocation and freshness floor options require release metadata')
+    if revocation_public_key is not None and revocation_list is None:
+        raise ValueError('revocation public key requires a revocation list')
     selected, name, check_header = select_target()
     windows = selected == release.WINDOWS
     release.stable_version(tag)
@@ -363,9 +367,11 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
             release.authenticate(tag, hashes, public_key, signature, minimum)
             if metadata is not None:
                 metadata_doc = release_metadata.verify_metadata_file(
-                    metadata, assets, public_key, now=metadata_now, min_tag=minimum,
+                    metadata, assets, None if metadata_keyring is not None else public_key,
+                    now=metadata_now, min_tag=minimum,
                     revocation_list=revocation_list, revocation_public_key=revocation_public_key,
                     floor_file=metadata_floor, floor_require_exists=True,
+                    keyring_path=metadata_keyring,
                 )
                 if metadata_doc['tag'] != tag:
                     raise ValueError('release metadata tag does not match requested release tag')
@@ -440,10 +446,11 @@ if __name__ == '__main__':
     parser.add_argument('--revocation-list', type=Path, help='optional revocation list JSON (v1 unsigned or v2 signed)')
     parser.add_argument('--revocation-public-key', type=Path, help='trusted Ed25519 public key for signed v2 revocation lists')
     parser.add_argument('--metadata-floor', type=Path, help='optional persisted freshness floor file for metadata checks/update')
+    parser.add_argument('--metadata-keyring', type=Path, help='optional nrea-release-keyring-v1 JSON for metadata verification')
     parser.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
     if args.rollback:
-        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key, args.metadata_floor)):
+        if any((args.assets, args.version, args.minimum_tag, args.publisher_key, args.signature, args.metadata, args.metadata_now, args.revocation_list, args.revocation_public_key, args.metadata_floor, args.metadata_keyring)):
             parser.error('--rollback does not accept release inputs')
         try:
             tag = rollback(args.install_dir)
@@ -461,7 +468,8 @@ if __name__ == '__main__':
             install(args.assets, args.install_dir, args.version, args.minimum_tag,
                     args.publisher_key, args.signature, metadata=args.metadata,
                     metadata_now=args.metadata_now, revocation_list=args.revocation_list,
-                    revocation_public_key=args.revocation_public_key, metadata_floor=args.metadata_floor)
+                    revocation_public_key=args.revocation_public_key, metadata_floor=args.metadata_floor,
+                    metadata_keyring=args.metadata_keyring)
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             sys.exit(f'Installation failed: {error}')
         print(f'Installed NREA {args.version}; binary not executed')

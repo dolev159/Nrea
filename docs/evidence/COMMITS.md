@@ -1,9 +1,45 @@
 # Commits made with the coding agent
 
-450 of 458 commits carry a `Coding-Agent:` trailer.
+486 of 494 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `aea062c` | 2026-12-18 | test: isolate Unity v108 raw payload limits | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e7f7639` | 2026-12-18 | docs: refresh README card for cycle 84 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8503e3b` | 2026-12-18 | docs: refresh evidence and cycle 84 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0f6825c` | 2026-12-18 | feat: add local metadata keyring for rotation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f8075ac` | 2026-12-18 | docs: refresh README card for cycle 83 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7a08c74` | 2026-12-18 | docs: refresh evidence and cycle 83 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `20503e3` | 2026-12-18 | fix: fail closed on incomplete ledger options | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4834cac` | 2026-12-18 | docs: refresh README card for cycle 82 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c4a7e61` | 2026-12-18 | docs: refresh evidence and cycle 82 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `50997a1` | 2026-12-18 | fix: fail closed on incomplete release-security options | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9dab11a` | 2026-12-18 | docs: refresh README card for cycle 81 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ba48a01` | 2026-12-18 | docs: refresh evidence and cycle 81 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `869c2ad` | 2026-12-18 | bench: cover all 13 detection rules and harden Unity v108 payload tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `be15472` | 2026-12-18 | docs: refresh README card for cycle 80 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `381f1ad` | 2026-12-18 | docs: refresh evidence and cycle 80 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f041d55` | 2026-12-18 | bench: extend third-party detection samples to 12 rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d18d9f2` | 2026-12-18 | docs: refresh README card for cycle 79 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d25c70d` | 2026-12-18 | docs: refresh evidence and cycle 79 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ec0af77` | 2026-12-18 | bench: extend third-party detection samples to seven rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `424013c` | 2026-12-18 | docs: refresh README card for cycle 78 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3757692` | 2026-12-18 | docs: refresh evidence and cycle 78 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9313877` | 2026-12-18 | bench: expand third-party external detection corpus samples | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1ebd7db` | 2026-12-18 | docs: refresh README card for cycle 77 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7e7393d` | 2026-12-18 | docs: refresh evidence and cycle 77 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f361377` | 2026-12-18 | bench: run third-party external detection corpus provenance sample | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `cceeda8` | 2026-12-18 | docs: refresh README card for cycle 76 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4f36abd` | 2026-12-18 | docs: refresh evidence and cycle 76 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `dfba1b6` | 2026-12-18 | feat(detection): ingest caller-supplied external labeled corpora | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `852dec2` | 2026-12-18 | docs: refresh README card for cycle 75 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `805f338` | 2026-12-18 | docs: refresh evidence and cycle 75 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `b495fd1` | 2026-12-18 | bench: expand repository-derived detection corpus to 37 real files | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `a53bedd` | 2026-12-18 | docs: refresh README card for cycle 74 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d9b05fc` | 2026-12-18 | docs: refresh evidence and cycle 74 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e56e1b8` | 2026-12-18 | bench: add repository-derived real-code detection corpus | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `60465ae` | 2026-12-18 | docs: refresh README card for cycle 73 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7ea56bd` | 2026-12-18 | docs: refresh evidence and cycle 73 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `bf29977` | 2026-12-18 | feat(release): add local signed append-only transparency ledger | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9a3a357` | 2026-12-18 | docs: refresh README card for cycle 72 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `5ae64fc` | 2026-12-18 | docs: refresh evidence and cycle 72 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

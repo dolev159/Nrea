@@ -194,15 +194,66 @@ python scripts/run-ai-benchmark.py --provider fireworks --model auto `
 
 Raw evidence is written to `benchmarks/raw/<fixture>/`; dashboards to `benchmarks/results/`.
 
-## Detection precision/recall corpus (synthetic controlled)
+## Detection precision/recall corpora (synthetic + repository-derived real-code)
 
-`scripts/detection_metrics.py` materializes a fixed synthetic labeled corpus in a temporary
-directory, runs the built CLI (`nrea scan --no-config --profile standard`), compares emitted
-built-in `(rule_id, path)` findings with labels, and reports per-rule plus micro/macro
-precision/recall/F1 with configurable thresholds. It fails closed on incomplete scans, missing
-corpus files or unexpected built-in rules; duplicate identical built-in findings are deduplicated
-for scoring and listed in `duplicate_builtin_findings`. The checked-in corpus is small and
-synthetic with hard negatives; results are **MEASURED on a synthetic controlled corpus only**, not
-a real-world precision/recall estimate or evidence of protection. See
-[`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md) and
-`scripts/test_detection_metrics.py`.
+`scripts/detection_metrics.py` materializes a fixed labeled corpus in a temporary directory, runs
+the built CLI (`nrea scan --no-config --profile standard`), compares emitted built-in
+`(rule_id, path)` findings with labels, and reports per-rule plus micro/macro precision/recall/F1
+with configurable thresholds. It fails closed on incomplete scans, missing corpus files or
+unexpected built-in rules; duplicate identical built-in findings are deduplicated for scoring and
+listed in `duplicate_builtin_findings`.
+
+- `--corpus synthetic` (default): 135 tiny synthetic files, 53 expected findings, 13 scored rules;
+  measured TP 53 / FP 0 / FN 0 (micro/macro 1.0).
+- `--corpus real-world-derived`: 37 real tracked first-party repository source/config/doc/manifest/
+  source-map files materialized into realistic release paths, 33 expected findings across 8
+  exercised rules, 5 hard negatives + 4 negatives; measured TP 33 / FP 0 / FN 0 (micro/macro 1.0).
+  Rules not represented in this corpus are reported with zero support and skipped by per-rule
+  thresholds.
+
+Both results are **MEASURED on first-party corpora only** (one synthetic, one derived from this
+repository's own files); neither is an independent third-party real-world precision/recall estimate
+or evidence of protection.
+
+### External labeled corpus ingestion workflow (`--corpus external`)
+
+An independently sourced corpus can be supplied without vendoring third-party files. Create a
+strict JSON manifest `nrea-detection-external-manifest-v1` and pass it with its root directory:
+
+```json
+{
+  "schema": "nrea-detection-external-manifest-v1",
+  "name": "external-corpus-name",
+  "source": "https://example.invalid/pinned-source-commit-or-archive",
+  "license": "MIT",
+  "notes": "caller-attested labeling protocol",
+  "files": [
+    {"path": "config/dev.json", "expected": ["NREA-CFG-001"], "kind": "positive", "note": "label reason", "sha256": "<optional 64 lowercase hex>"},
+    {"path": "docs/guide.md", "expected": [], "kind": "hard-negative"}
+  ]
+}
+```
+
+```bash
+python scripts/detection_metrics.py --nrea target/release/nrea.exe \
+  --corpus external --external-manifest /path/to/manifest.json --external-root /path/to/corpus-root \
+  --json-out /path/to/external-result.json
+```
+
+The loader requires regular files under a real root directory (no symlink/reparse components, no
+absolute/`..` paths), rejects duplicate JSON keys/unknown fields/duplicate paths/invalid kinds or
+rule IDs, caps manifest/files/size, optionally verifies per-file `sha256` hashes, copies exact bytes
+into a temporary corpus and reports the manifest SHA-256, source, license and
+`external-labeled-corpus` scope. Labels and provenance are **caller-attested**; NREA validates
+structure and computes metrics but does not independently verify label correctness.
+
+Committed third-party provenance samples (under `benchmarks/raw/detection-metrics/`) cover 45
+files from four MIT packages without vendoring those files: `openclaw@2026.4.2` (29 files / 19
+expected findings / 9 rules -> TP 19), `firebase-tools@15.9.1` (14 files / 13 expected findings / 6
+rules -> TP 13), `litellm@1.91.0` (1 file / 1 expected `NREA-META-001` -> TP 1) and
+`anthropics/claude-code-action@1fc5034` (1 file / 2 expected `NREA-SEC-003` + `NREA-SRC-001` ->
+TP 2); combined FP 0 / FN 0, micro/macro 1.0. Labels remain caller-attested and all 13 scored rules
+are exercised; independent human-labeled real-world precision/recall remains **NOT MEASURED**.
+
+See [`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md),
+`benchmarks/raw/detection-metrics/`, and `scripts/test_detection_metrics.py` (14 tests).

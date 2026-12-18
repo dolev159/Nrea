@@ -161,6 +161,8 @@ def verify_ledger_bytes(raw, public_key, key_id, *, max_entries=MAX_ENTRIES):
 
 def verify_ledger_file(ledger_path, public_key_path, *, metadata=None, revocations=None,
                        require_latest=False):
+    if require_latest and metadata is None:
+        raise ValueError('--require-latest requires --metadata')
     ledger_path = Path(ledger_path)
     rm.regular_file_info(ledger_path, 'ledger file')
     with ledger_path.open('rb') as stream:
@@ -238,6 +240,8 @@ def build_entry(*, sequence, prev_hash, recorded_utc, kind, signer_key_id,
 
 def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
                  revocations_public_key=None, recorded_utc=None, create=False):
+    if revocations_public_key is not None and revocations is None:
+        raise ValueError('revocation public key requires a revocation list')
     ledger_path = Path(ledger_path)
     parent = ledger_path.parent if str(ledger_path.parent) else Path('.')
     rm.real_directory(parent, 'ledger directory')
