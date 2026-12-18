@@ -90,6 +90,25 @@ class DesktopCases:
             path.write_bytes(original)
         self.assertEqual(list(self.output.iterdir()), [])
 
+    def test_replacement_after_download_mark_check_is_rejected(self):
+        replacement = self.assets / 'replacement'
+        replacement.write_bytes(self.source.read_bytes())
+
+        def swap(path):
+            self.assertEqual(path, self.source)
+            replacement.replace(path)
+
+        with mock.patch.object(installer, 'check_download_mark', side_effect=swap):
+            with self.assertRaisesRegex(ValueError, 'changed during staging'):
+                self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_download_mark_must_still_be_clear_after_copy(self):
+        with mock.patch.object(installer, 'check_download_mark', side_effect=[None, ValueError('marked')]):
+            with self.assertRaisesRegex(ValueError, 'marked'):
+                self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
     def test_source_changes_after_authentication(self):
         authenticate = release.authenticate
 

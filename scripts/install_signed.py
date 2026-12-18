@@ -45,6 +45,13 @@ def check_download_mark(path):
             return
 
 
+def check_staging_source(before, current):
+    if (not os.path.samestat(before, current) or is_reparse(current)
+            or not stat.S_ISREG(current.st_mode) or current.st_size != before.st_size
+            or current.st_mtime_ns != before.st_mtime_ns or current.st_ctime_ns != before.st_ctime_ns):
+        raise ValueError('selected asset changed during staging')
+
+
 def stage_release(assets, staged, selected):
     hashes = {}
     for name in release.BINARIES:
@@ -57,7 +64,10 @@ def stage_release(assets, staged, selected):
             raise ValueError(f'invalid binary size: {name}')
         if name == selected:
             check_download_mark(path)
-            with path.open('rb') as source, staged.open('xb') as target:
+            flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                     | getattr(os, 'O_NONBLOCK', 0))
+            with os.fdopen(os.open(path, flags), 'rb') as source, staged.open('xb') as target:
+                check_staging_source(info, os.fstat(source.fileno()))
                 remaining = size
                 while remaining:
                     chunk = source.read(min(remaining, 1024 * 1024))
@@ -69,6 +79,10 @@ def stage_release(assets, staged, selected):
                     raise ValueError('binary grew during staging')
                 target.flush()
                 os.fsync(target.fileno())
+                check_staging_source(info, os.fstat(source.fileno()))
+                check_staging_source(info, path.lstat())
+                check_download_mark(path)
+                check_staging_source(info, path.lstat())
             path = staged
         hashes[name] = release.binary_digest(path, size)
     return hashes
