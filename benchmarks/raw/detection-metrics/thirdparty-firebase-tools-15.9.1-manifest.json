@@ -1,6 +1,29 @@
 {
   "files": [
     {
+      "expected": [],
+      "kind": "negative",
+      "note": "Third-party MIT license text",
+      "path": "LICENSE",
+      "sha256": "e8d835c0d2deb1a9e05dab921fd932fba100f1c60fda849af35b09ea2e3212a5"
+    },
+    {
+      "expected": [],
+      "kind": "hard-negative",
+      "note": "Third-party CLI entrypoint; no built-in finding expected",
+      "path": "lib/bin/firebase.js",
+      "sha256": "9d730868ff80f570d5e26d920e1bc5491d168a2cc237f39e010562280d68992d"
+    },
+    {
+      "expected": [
+        "NREA-SRC-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party TypeScript source under src/",
+      "path": "node_modules/@electric-sql/pglite-tools/src/index.ts",
+      "sha256": "635337d1b557f5adedea1c81c7ad9bbe638b09d1b64af4493245f37cca3e2e3f"
+    },
+    {
       "expected": [
         "NREA-MAP-001"
       ],
@@ -46,6 +69,13 @@
       "sha256": "e0ccc4d38217c00a21153eedbabb307ff9cecc6bfd63c3ccdd7887b541a429aa"
     },
     {
+      "expected": [],
+      "kind": "hard-negative",
+      "note": "Third-party package manifest",
+      "path": "package.json",
+      "sha256": "a851b275725ea00972df8243dfd7ecbe53410b8b773e7944b9ddc16ce5232bdb"
+    },
+    {
       "expected": [
         "NREA-CFG-001"
       ],
@@ -62,32 +92,11 @@
       "note": "Third-party development tsconfig template",
       "path": "templates/init/functions/typescript/tsconfig.dev.json",
       "sha256": "d9bd21c0ba299132e8b752672aeb1fb0451eaa79b78857b24db3d1cbffe874cc"
-    },
-    {
-      "expected": [],
-      "kind": "hard-negative",
-      "note": "Third-party CLI entrypoint; no built-in finding expected",
-      "path": "lib/bin/firebase.js",
-      "sha256": "9d730868ff80f570d5e26d920e1bc5491d168a2cc237f39e010562280d68992d"
-    },
-    {
-      "expected": [],
-      "kind": "hard-negative",
-      "note": "Third-party package manifest",
-      "path": "package.json",
-      "sha256": "a851b275725ea00972df8243dfd7ecbe53410b8b773e7944b9ddc16ce5232bdb"
-    },
-    {
-      "expected": [],
-      "kind": "negative",
-      "note": "Third-party MIT license text",
-      "path": "LICENSE",
-      "sha256": "e8d835c0d2deb1a9e05dab921fd932fba100f1c60fda849af35b09ea2e3212a5"
     }
   ],
   "license": "MIT",
   "name": "firebase-tools-15.9.1-pglite-templates",
-  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; tsconfig.dev.json -> NREA-CFG-001; JS/package/LICENSE -> no expected built-in finding).",
+  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; tsconfig.dev.json -> NREA-CFG-001; src source file -> NREA-SRC-001; JS/package/LICENSE -> no expected built-in finding).",
   "schema": "nrea-detection-external-manifest-v1",
   "source": "npm:firebase-tools@15.9.1 (MIT), https://www.npmjs.com/package/firebase-tools/v/15.9.1; files under node_modules/@electric-sql/pglite/dist and templates plus lib/bin/firebase.js/package.json/LICENSE"
 }

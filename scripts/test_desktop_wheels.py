@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -7,6 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
+from zipfile import ZipFile
 
 import desktop_wheels as wheels
 
@@ -33,6 +35,34 @@ class DesktopWheelTests(unittest.TestCase):
     def test_empty_wheelhouse_fails_offline(self):
         with self.assertRaisesRegex(ValueError, 'offline pip'):
             wheels.check(self.root, 'win_amd64')
+
+    def test_pip_selects_for_target_then_rejects_a_changed_wheel(self):
+        directory = self.root / 'offline inputs'
+        directory.mkdir()
+        pins = self.root / 'fixture.txt'
+        lines = []
+        for name in sorted(wheels.COMMON | {'pywin32'}):
+            windows = name == 'pywin32'
+            tag = 'cp313-cp313-win_amd64' if windows else 'py3-none-any'
+            wheel = directory / f'{name}-1.0-{tag}.whl'
+            info = f'{name}-1.0.dist-info'
+            with ZipFile(wheel, 'w') as archive:
+                archive.writestr(f'{info}/WHEEL', f'Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: {tag}\n')
+                archive.writestr(f'{info}/METADATA', f'Metadata-Version: 2.1\nName: {name}\nVersion: 1.0\n')
+                archive.writestr(f'{info}/RECORD', '')
+            digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+            marker = " ; sys_platform == 'win32'" if windows else ''
+            lines.append(f'{name}==1.0{marker} --hash=sha256:{digest}')
+        pins.write_text('\n'.join(lines), encoding='ascii')
+        with mock.patch.object(wheels, 'PINS', pins):
+            selected = wheels.check(directory, 'win_amd64')
+            self.assertEqual(selected.keys(), wheels.COMMON | {'pywin32'})
+            native = directory / selected['pywin32']['wheel']
+            with native.open('ab') as stream:
+                stream.write(b'changed')
+            with self.assertRaisesRegex(ValueError, 'offline pip'):
+                wheels.check(directory, 'win_amd64')
+            self.assertEqual(wheels.check(directory, 'macosx_11_0_arm64').keys(), wheels.COMMON)
 
     def test_success_exit_alone_is_not_evidence(self):
         def select(command, **kwargs):

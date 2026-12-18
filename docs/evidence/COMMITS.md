@@ -1,9 +1,12 @@
 # Commits made with the coding agent
 
-465 of 473 commits carry a `Coding-Agent:` trailer.
+468 of 476 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `ec0af77` | 2026-12-18 | bench: extend third-party detection samples to seven rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `424013c` | 2026-12-18 | docs: refresh README card for cycle 78 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3757692` | 2026-12-18 | docs: refresh evidence and cycle 78 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `9313877` | 2026-12-18 | bench: expand third-party external detection corpus samples | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `1ebd7db` | 2026-12-18 | docs: refresh README card for cycle 77 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `7e7393d` | 2026-12-18 | docs: refresh evidence and cycle 77 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |

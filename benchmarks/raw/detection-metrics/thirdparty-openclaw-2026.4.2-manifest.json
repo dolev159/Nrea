@@ -9,6 +9,24 @@
     },
     {
       "expected": [
+        "NREA-ARCH-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party bundled JS with architecture keyword entitlement",
+      "path": "dist/cadence-Do3AER1l.js",
+      "sha256": "77633e0d109464f7c33805e19df8156dcf415daec5be412368f722fc72b9decc"
+    },
+    {
+      "expected": [
+        "NREA-ASSET-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party filename contains secret (sensitive asset glob)",
+      "path": "dist/command-secret-gateway-D6E4pqJn.js",
+      "sha256": "4ee12e97134ef62b272c409676f5050a65b1a61e9181455ec908067dd05dd925"
+    },
+    {
+      "expected": [
         "NREA-CFG-001"
       ],
       "kind": "positive",
@@ -162,12 +180,39 @@
     },
     {
       "expected": [
+        "NREA-SRC-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party TypeScript source under src/",
+      "path": "node_modules/@anthropic-ai/sdk/src/index.ts",
+      "sha256": "799a84bb3046300d9cc3c23bb65ad9794289ec92df950b39f45f0aa02dbd50ea"
+    },
+    {
+      "expected": [
+        "NREA-DOC-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party internal documentation path",
+      "path": "node_modules/@anthropic-ai/sdk/src/internal/README.md",
+      "sha256": "e265177b6ed0bb923f77b3767942ffd7dcc2f60dea5b186e898919c2c532009e"
+    },
+    {
+      "expected": [
         "NREA-DBG-001"
       ],
       "kind": "positive",
       "note": "Third-party package debug symbol file",
       "path": "node_modules/@lydell/node-pty-win32-x64/prebuilds/win32-x64/pty.pdb",
       "sha256": "56b22565c78ffca1cdd563b560f6fcbb85d5db80b9b92f85a3bd6d7072171825"
+    },
+    {
+      "expected": [
+        "NREA-CFG-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party .env.example development config glob",
+      "path": "node_modules/openshell/.env.example",
+      "sha256": "cbbcd3492495502aeea47f82e16276637a543c6ef8102e5d6add63bd05403a16"
     },
     {
       "expected": [],
@@ -179,7 +224,7 @@
   ],
   "license": "MIT",
   "name": "openclaw-2026.4.2-agentclientprotocol-sdk",
-  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; .env/tsconfig.dev.json -> NREA-CFG-001; .pdb -> NREA-DBG-001; bundled JS/package/LICENSE -> no expected built-in finding).",
+  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; .env/tsconfig.dev.json -> NREA-CFG-001; .pdb -> NREA-DBG-001; src source files -> NREA-SRC-001; internal README -> NREA-DOC-001; architecture keyword -> NREA-ARCH-001; secret-named file -> NREA-ASSET-001; other bundled JS/package/LICENSE -> no expected built-in finding).",
   "schema": "nrea-detection-external-manifest-v1",
   "source": "npm:openclaw@2026.4.2 (MIT), https://www.npmjs.com/package/openclaw/v/2026.4.2; files under node_modules/@agentclientprotocol/sdk/dist plus package.json and LICENSE"
 }
