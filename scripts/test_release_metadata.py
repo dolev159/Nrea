@@ -701,6 +701,35 @@ class RevocationListTests(ReleaseMetadataTests):
         self.assertEqual(result.returncode, 1)
         self.assertFalse(json.loads(result.stdout)['valid'])
 
+    def test_validity_limit_checks_full_signed_interval_before_floor_write(self):
+        floor = self.root / 'floor.json'
+        options = ['--max-validity-days', '31', '--floor-file', floor, '--update-floor']
+        for expires, reason in [(None, 'requires signed metadata with expires_utc'),
+                                ('2027-01-01T00:00:01Z', 'lifetime exceeds')]:
+            with self.subTest(expires=expires):
+                document, _ = self.sign(expires=expires, out=self.root / f'{reason}.json')
+                result = self.verify(metadata=document, as_json=True, extra=options)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                report = json.loads(result.stdout)
+                self.assertIs(report['valid'], False)
+                self.assertIn(reason, report['error'])
+                self.assertFalse(floor.exists())
+        self.sign()
+        accepted = self.verify(as_json=True, extra=options)
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+        self.assertEqual(json.loads(accepted.stdout)['max_validity_days'], 31)
+        original = floor.read_bytes()
+        self.assert_verify_fails(now=EXPIRES, extra=options, contains='expired')
+        self.assertEqual(floor.read_bytes(), original)
+        self.assertNotIn('max_validity_days', json.loads(self.verify(as_json=True).stdout))
+
+    def test_validity_limit_rejects_invalid_cli_values(self):
+        for value in ('0', '-1', '1.5', '01', '1_0', '9' * 100):
+            with self.subTest(value=value):
+                result = self.verify(extra=['--max-validity-days', value])
+                self.assertEqual(result.returncode, 2)
+                self.assertIn('positive whole number', result.stderr)
+
     def test_require_tag_exact_match(self):
         self.sign(tag='v1.2.3')
         result = self.verify(extra=('--require-tag', 'v1.2.3'))

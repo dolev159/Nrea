@@ -150,6 +150,14 @@ python scripts/release_metadata.py verify \
 - `--public-key` accepts an Ed25519 SubjectPublicKeyInfo PEM or a `keygen` public JSON file.
 - `--now` is optional (defaults to the current UTC clock) and is intended for deterministic
   tests; it must use the same strict UTC form.
+- `--max-validity-days 31` (example policy) requires a signed `expires_utc` and limits
+  **the entire interval from issuance to expiry**, not just the time remaining. Exactly
+  the requested number of UTC days is allowed; verification at expiry still fails.
+  Use a positive decimal integer without leading zeros (at most seven digits). On success
+  the JSON receipt includes `max_validity_days`. Policy failure leaves the floor untouched.
+  This applies only to the offline `verify` command and its release metadata, not to
+  revocation lists or installers. Without the option, expiry remains optional. The cap
+  does not replace a trusted clock, a minimum tag or rollback protection.
 - `--min-tag` is optional. When supplied it must be a canonical stable tag and the metadata
   tag must be greater than or equal to it (numeric `(major, minor, patch)` comparison).
 - `--json` prints a JSON report (`valid`, `schema`, `repo`, `tag`, `version`, `key_id`,

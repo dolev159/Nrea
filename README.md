@@ -151,6 +151,10 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
+**Development checkout:** `python scripts/release_metadata.py verify --max-validity-days DAYS`
+can require an expiry and cap the signed lifetime of [offline release metadata](docs/release-metadata.md#verify-metadata).
+This is an optional verifier policy, not a default installer check.
+
 **Verify downloads before execution:** `bash scripts/verify-release.sh --version latest --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. With an independently provisioned key, signature and minimum version, verify the complete binary set before smoke tests. This opt-in check does not mean published releases are signed.
 
 ## Latest verified evidence

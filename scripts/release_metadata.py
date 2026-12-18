@@ -716,6 +716,20 @@ def run_sign(args):
           f'({len(metadata["assets"])} assets, key_id {metadata["key_id"]})')
 
 
+def validity_days(value):
+    if not re.fullmatch(r'[1-9][0-9]{0,6}', value):
+        raise argparse.ArgumentTypeError('expected a positive whole number of days (up to seven digits)')
+    return int(value)
+
+
+def check_validity_window(data, max_days):
+    if 'expires_utc' not in data:
+        raise ValueError('--max-validity-days requires signed metadata with expires_utc')
+    lifetime = parse_utc(data['expires_utc']) - parse_utc(data['issued_utc'])
+    if lifetime.total_seconds() > max_days * 86400:
+        raise ValueError('metadata lifetime exceeds --max-validity-days')
+
+
 def run_verify(args):
     try:
         data = verify_metadata_file(
@@ -723,6 +737,8 @@ def run_verify(args):
             args.revocation_list, args.revocation_public_key, args.floor_file,
             floor_require_exists=not args.update_floor, require_tag=args.require_tag,
         )
+        if args.max_validity_days is not None:
+            check_validity_window(data, args.max_validity_days)
         revocation_signed = False
         if args.revocation_list is not None:
             revocation_signed = bool(load_revocation_list(
@@ -742,6 +758,8 @@ def run_verify(args):
                            revocation_signed=revocation_signed,
                            floor_checked=args.floor_file is not None,
                            floor_updated=floor_updated)
+    if args.max_validity_days is not None:
+        report['max_validity_days'] = args.max_validity_days
     if args.json:
         print(json.dumps(report, sort_keys=True))
     else:
@@ -853,6 +871,8 @@ def build_parser():
     verify.add_argument('--assets-dir', required=True, type=Path)
     verify.add_argument('--public-key', required=True, type=Path)
     verify.add_argument('--now')
+    verify.add_argument('--max-validity-days', type=validity_days, metavar='DAYS',
+                        help='require expiry and cap the signed metadata lifetime in whole days')
     verify.add_argument('--min-tag')
     verify.add_argument('--require-tag')
     verify.add_argument('--revocation-list', type=Path)
