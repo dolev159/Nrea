@@ -367,6 +367,8 @@ bash scripts/verify-all.sh --run-e2e
 
 `-RunE2E` / `--run-e2e` is intentionally opt-in: e2e scripts rewrite evidence under `benchmarks/raw/` and `benchmarks/results/`, may rebuild fixtures, and the Electron e2e script may run `npm ci` under `tools/electron-asar/`. Review `git status` and commit regenerated evidence only when intended.
 
+For a [read-only Java benchmark replay](docs/java-reconstruction.md#jdk-replay-gate) on a development checkout, run `python scripts/jdk_fixture_contract.py` with a full JDK.
+
 **Reproduce specific evidence:**
 
 ```bash
