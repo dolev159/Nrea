@@ -301,7 +301,7 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 </div>
 
-For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt.
+For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt. The development [desktop intake tools](docs/receipt-intake.md) reject repeated approval options before reading exports or staging ZIPs.
 
 ## How NREA compares
 

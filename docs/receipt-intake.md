@@ -12,6 +12,9 @@ in the same reviewed checkout. Without them the command refuses to stage. No wor
    directory as `<numeric-id>.zip`. Do not unzip or repackage. Compare with the independently
    retained upload digests (lowercase hex, optional `sha256:` prefix). Never source
    the approval values from the listing or the downloaded files. Supply the approved revision and collection IDs independently.
+   Supply each option exactly once. Intake, job review, artifact selection and ZIP staging
+   reject repeated options even if identical. Check wrapper arguments rather than appending
+   replacement approvals to a command.
 3. From the reviewed checkout, with a fresh output path under a trusted private parent:
 
 ```sh
