@@ -1,5 +1,44 @@
 # First run: find a debug file and verify a signed copy
 
+## From a clean checkout
+
+If you already have an approved CLI, skip to **Manual walkthrough**. Otherwise use
+Git to check out the [stable example](https://github.com/dolev159/Nrea/releases/tag/v1.0.0)
+in a new folder. If you're already at the root of a trusted checkout, skip this block.
+
+```sh
+git clone --depth 1 --branch v1.0.0 https://github.com/dolev159/Nrea.git nrea-demo
+cd nrea-demo
+```
+
+Choose either path from the repository root. Neither needs an installed `nrea`, a
+`release` folder, real signing keys or changes to `PATH`.
+
+**Try the verifier (Node.js 24 or newer).** No package install or Rust build:
+
+```sh
+node integrations/javascript/signed-demo.mjs
+```
+
+Expect `Original: PASS`, `Changed: REJECT`, `Restored: PASS` and a successful exit.
+The signed inventory stays trusted while the file changes. This exercises the
+[JavaScript verifier](../integrations/javascript/README.md), not the Rust CLI.
+
+**Try the CLI (stable Rust, Cargo and a platform linker).** Allow dependency
+downloads on the first build. Run the locked integration test:
+
+```sh
+cargo test --locked -p nrea-cli --test first_run
+```
+
+Look for `first_run_guide_matches_cli ... ok`. Cargo builds the CLI and the test
+runs the commands below against disposable files. It checks that the scan catches
+the placeholder, the preview creates no staging directories, the signed copy
+verifies and a modified file fails. Both demonstrations clean up their temporary
+files. Neither installs the CLI or tests a downloaded release binary.
+
+## Manual walkthrough
+
 Start in a **new, empty, private directory outside your project**. Use an approved
 [installation](installation.md) on PATH or replace `nrea` with the absolute path to your
 trusted build. Check `nrea --version` first. You do not need a game engine, Node or a real app.
