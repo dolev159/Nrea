@@ -1,4 +1,18 @@
-# NREA status — 2026-12-17 (UTC)
+# NREA status — 2026-12-18 (UTC)
+
+## v1.0.0 released & verified (first stable release)
+- **v1.0.0 published & verified live**: tag commit `0854758` (PR #143, all development branches
+  integrated), CI run `50296989992` green; release workflow `50296989901` succeeded; Windows/Linux/macOS binaries +
+  SHA-256 verified with `scripts/verify-release.ps1 -Version v1.0.0` (Windows smoke: version, doctor,
+  scan PASS); https://github.com/dolev159/Nrea/releases/tag/v1.0.0 .
+- Local Windows gates on the release tree: `cargo test --workspace` 378 passed / 0 failed, clippy
+  `-D warnings`, fmt, secret scan, schema validation and docs links clean. Windows-only false
+  "changed during verification" reports and verbatim-path link checks fixed (`9b40f13`).
+- Merged remote branches deleted; branches still being worked on by agents remain open.
+- Not routed through OpenCode/Nexus: the integration, Windows fixes and README changes of this
+  release were made with Claude Code and are disclosed here, not logged as Nexus sessions.
+- Still NOT MEASURED: execution of the published macOS x86_64 binary on an Intel Mac; native
+  Windows/Intel signed-install receipts.
 
 Later development snapshot: [engineering status and platform limits](ENGINEERING-STATUS.md). The release history below is not a pass for a new candidate.
 

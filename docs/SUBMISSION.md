@@ -7,7 +7,7 @@ video, private Nexus screenshots, final HackerSquad form submission) are tracked
 
 - **Project:** NREA — Protect. Verify. Prove.
 - **Repository (public, MIT):** https://github.com/dolev159/Nrea
-- **Latest verified release:** **v0.9.0** — https://github.com/dolev159/Nrea/releases/tag/v0.9.0
+- **Latest verified release:** **v1.0.0** (first stable) — https://github.com/dolev159/Nrea/releases/tag/v1.0.0
   (tag commit `ffe178a`; `ci` run 50053869816 and `secret-scan` run 50053869847 green; release
   workflow run 50057537514 succeeded; Windows/Linux/macOS binaries + `.sha256` verified with
   `scripts/verify-release.ps1`, Windows smoke `nrea 0.9.0`; hashes in
@@ -140,8 +140,8 @@ Development used OpenCode with Fireworks Nexus Auto and separately disclosed non
   (`scripts/human-benchmark.py`, 11 tests, no sessions recorded).
 - **QA/release:** `scripts/verify-all.ps1` / `.sh` (41 steps, 40 passed, 0 failed, 1 opt-in e2e
   skip at cycle 12), `scripts/verify-release.ps1` / `.sh`, SHA-pinned GitHub Actions, green-CI
-  release preflight, secret-scan hooks (`tools/secret_scan.py`) and eight published releases
-  (v0.1.0 through v0.9.0).
+  release preflight, secret-scan hooks (`tools/secret_scan.py`) and ten published releases
+  (v0.1.0 through v1.0.0).
 
 ### Measured results (MEASURED — first-party synthetic fixtures)
 
@@ -329,7 +329,7 @@ python scripts/validate-schemas.py
 python tools/secret_scan.py --all
 
 # Published release asset verification
-powershell -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -Version v0.9.0
+powershell -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -Version v1.0.0
 ```
 
 Optional paid LLM harness (costs money; requires explicit `--confirm-spend` and owner approval —
@@ -415,7 +415,7 @@ and [`docs/benchmark-results.md`](benchmark-results.md) for the full, test-linke
 | Model option | **Nexus Auto** (`nexus-fireworks/auto`, open and closed weights), routed by Nexus CLI 0.12.8 |
 | AI assistance disclosure | [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md) (includes Claude Code setup and separate AgentRun / OpenAI Codex contributions) |
 | Repository | https://github.com/dolev159/Nrea (public, MIT, default branch `main`) |
-| Release | https://github.com/dolev159/Nrea/releases/tag/v0.9.0 (verified live; three binaries + `.sha256`) |
+| Release | https://github.com/dolev159/Nrea/releases/tag/v1.0.0 (verified live; three binaries + `.sha256`) |
 | Builder/contributor info | Complete in the HackerSquad form with every contributor; repository owner account `dolev159` (owner action, NOT DONE) |
 | Submission platform | HackerSquad (NOT SUBMITTED yet) |
 
