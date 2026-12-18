@@ -34,8 +34,46 @@ class PreserveBuild(unittest.TestCase):
         self.assertEqual(validate.call_args.args[-1], hashlib.sha256(b'inert').hexdigest())
         self.assertEqual((self.args.out / keep.release.WINDOWS).read_bytes(), b'inert')
         self.assertEqual((self.args.out / 'windows.json').read_bytes(), b'{"fixture": true}\n')
+        self.assertEqual(result['receipt_sha256'], hashlib.sha256(b'{"fixture": true}\n').hexdigest())
         self.assertFalse(result['receipts_authenticated'])
         self.assertEqual(self.checkout.compare.call_count, 2)
+
+    def test_intel_output_pins_the_preserved_bytes(self):
+        self.args.host = 'macos'
+        with patch.object(keep, 'validate'):
+            result = keep.preserve(self.args, self.work)
+        self.assertEqual(result['asset'], keep.release.MACOS)
+        self.assertEqual(result['sha256'], hashlib.sha256((self.args.out / keep.release.MACOS).read_bytes()).hexdigest())
+        self.assertEqual(result['receipt_sha256'], hashlib.sha256((self.args.out / 'macos.json').read_bytes()).hexdigest())
+        self.assertFalse(result['receipts_authenticated'])
+
+    def test_changed_export_never_yields_success(self):
+        write = keep.metadata.write_exclusive
+        for change in ('binary', 'json', 'extra', 'directory'):
+            with self.subTest(change=change):
+                self.args.out = self.root / change
+                work = self.work / change
+                work.mkdir()
+
+                def modify(path, data, mode):
+                    write(path, data, mode)
+                    if path.suffix != '.json':
+                        return
+                    if change == 'binary':
+                        (path.parent / keep.release.WINDOWS).write_bytes(b'other')
+                    elif change == 'json':
+                        path.write_bytes(data.replace(b'true', b'null'))
+                    elif change == 'extra':
+                        (path.parent / 'extra').touch()
+                    else:
+                        path.parent.rename(self.root / 'moved')
+                        path.parent.mkdir()
+                        (path.parent / keep.release.WINDOWS).write_bytes(b'inert')
+                        path.write_bytes(data)
+
+                with patch.object(keep, 'validate'), patch.object(keep.metadata, 'write_exclusive', modify):
+                    with self.assertRaisesRegex(ValueError, 'preserved output changed'):
+                        keep.preserve(self.args, work)
 
     def test_rejects_invalid_capture_without_export(self):
         with self.assertRaises(ValueError):
