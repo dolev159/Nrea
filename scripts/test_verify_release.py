@@ -483,7 +483,10 @@ class ReleaseChecks(unittest.TestCase):
                 '--metadata-now', '2026-12-15T00:00:00Z', '--metadata-ledger', str(ledger),
                 '--metadata-ledger-public-key', str(ledger_public),
                 '--metadata-ledger-require-latest']
-        out = self.verify(*args, '--skip-smoke', success=True)
+        startup = self.root / 'sitecustomize.py'
+        startup.write_text("from pathlib import Path\nPath('startup-ran').touch()\n")
+        out = self.verify(*args, '--skip-smoke', success=True, PYTHONPATH=str(self.root))
+        self.assertFalse((self.root / 'startup-ran').exists(), out)
         self.assertIn('Release metadata recorded in transparency ledger for v0.9.0', out)
         checkpoint = '--metadata-ledger-expected-head'
         snapshot = ledger.read_bytes()
