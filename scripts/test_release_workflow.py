@@ -190,16 +190,19 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.public_path = self.root / 'public.pem'
         self.public_path.write_text(self.public_pem, encoding='ascii')
 
-    def call(self, env=None, tag='v1.2.3', out=None):
+    def call(self, env=None, tag='v1.2.3', out=None, provenance_out=None, commit='a' * 40, run_id='12345'):
         stdout = io.StringIO()
         stderr = io.StringIO()
+        args = [
+            '--assets-dir', str(self.assets),
+            '--tag', tag,
+            '--out', str(self.out if out is None else out),
+            '--issued-utc', '2020-01-01T00:00:00Z',
+        ]
+        if provenance_out is not None:
+            args += ['--provenance-out', str(provenance_out), '--commit', commit, '--run-id', run_id]
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-            code = signer.main([
-                '--assets-dir', str(self.assets),
-                '--tag', tag,
-                '--out', str(self.out if out is None else out),
-                '--issued-utc', '2020-01-01T00:00:00Z',
-            ], env=self.env if env is None else env)
+            code = signer.main(args, env=self.env if env is None else env)
         return code, stdout.getvalue(), stderr.getvalue()
 
     def test_no_key_skips_and_leaves_release_unsigned(self):
@@ -251,6 +254,42 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertIn('already exists', stderr)
         self.assertEqual(self.out.read_text(encoding='ascii'), 'existing')
 
+    def test_signs_and_verifies_provenance_and_skips_without_key(self):
+        import release_provenance as provenance
+        prov_out = self.root / 'nrea-release-provenance.json'
+        code, stdout, stderr = self.call(provenance_out=prov_out)
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(stderr, '')
+        self.assertTrue(prov_out.exists())
+        self.assertIn('Signed and verified release provenance for v1.2.3', stdout)
+        report = provenance.verify_provenance_file(
+            prov_out, self.out, self.assets, public_key_path=self.public_path,
+            require_tag='v1.2.3', require_commit='a' * 40, now=None)
+        self.assertIs(report['valid'], True)
+        self.assertEqual(report['run_id'], '12345')
+        self.assertNotIn(self.private_pem, stdout + stderr)
+
+        skipped = self.root / 'skipped-provenance.json'
+        code, stdout, stderr = self.call(env={}, provenance_out=skipped)
+        self.assertEqual(code, 0, stderr)
+        self.assertIn('release remains unsigned', stdout)
+        self.assertFalse(skipped.exists())
+
+        prov_out.unlink()
+        self.out.unlink()
+        code, _, stderr = self.call(provenance_out=prov_out, commit='A' * 40)
+        self.assertEqual(code, 1)
+        self.assertIn('invalid commit', stderr)
+        self.assertFalse(prov_out.exists())
+        self.assertFalse(self.out.exists())
+
+        prov_out.write_text('existing', encoding='ascii')
+        code, _, stderr = self.call(provenance_out=prov_out)
+        self.assertEqual(code, 1)
+        self.assertIn('already exists', stderr)
+        self.assertEqual(prov_out.read_text(encoding='ascii'), 'existing')
+        self.assertFalse(self.out.exists())
+
 
 class ReleaseWorkflowPolicyTests(unittest.TestCase):
     def setUp(self):
@@ -273,6 +312,10 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('NREA_RELEASE_METADATA_PUBLIC_KEY_PEM: ${{ secrets.NREA_RELEASE_METADATA_PUBLIC_KEY_PEM }}', self.text)
         self.assertIn('scripts/release_workflow_sign.py', self.text)
         self.assertIn('nrea-release-metadata.json', self.text)
+        self.assertIn('--provenance-out nrea-release-provenance.json', self.text)
+        self.assertIn('nrea-release-provenance.json', self.text)
+        self.assertIn('--commit "$COMMIT"', self.text)
+        self.assertIn('--run-id "$RUN_ID"', self.text)
         self.assertNotIn('echo "$NREA_RELEASE_METADATA_KEY_PEM"', self.text)
         self.assertNotIn('cat "$NREA_RELEASE_METADATA_KEY_PEM"', self.text)
         self.assertIn('persist-credentials: false', self.text)

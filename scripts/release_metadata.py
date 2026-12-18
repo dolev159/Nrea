@@ -57,6 +57,9 @@ METADATA_KEYS = frozenset(
 REQUIRED_METADATA_KEYS = METADATA_KEYS - {'expires_utc'}
 PRIVATE_KEY_SCHEMA = 'nrea-ed25519-private-key-v1'
 PUBLIC_KEY_SCHEMA = 'nrea-ed25519-public-key-v1'
+KEYRING_SCHEMA = 'nrea-release-keyring-v1'
+MAX_KEYRING = 64 * 1024
+MAX_KEYRING_KEYS = 32
 
 
 def is_reparse(info):
@@ -191,6 +194,45 @@ def load_public_key(path):
     if declared_key_id is not None and declared_key_id != fingerprint:
         raise ValueError('public key key_id mismatch')
     return key, fingerprint
+
+
+def load_keyring(path):
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    except ImportError as exc:
+        raise ValueError('release metadata verification requires Python cryptography') from exc
+    data = load_json_object(path, MAX_KEYRING, 'keyring JSON')
+    if set(data) != {'schema', 'keys'}:
+        raise ValueError('keyring JSON must contain exactly schema and keys')
+    if data['schema'] != KEYRING_SCHEMA:
+        raise ValueError('unsupported keyring schema')
+    entries = data['keys']
+    if not isinstance(entries, list) or not entries:
+        raise ValueError('keyring keys must be a non-empty array')
+    if len(entries) > MAX_KEYRING_KEYS:
+        raise ValueError(f'keyring has too many keys (maximum {MAX_KEYRING_KEYS})')
+    keys = {}
+    previous = None
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {'key_id', 'public_key'}:
+            raise ValueError('keyring entry must contain exactly key_id and public_key')
+        key_id = entry['key_id']
+        raw_hex = entry['public_key']
+        if not isinstance(key_id, str) or not KEY_ID_RE.fullmatch(key_id):
+            raise ValueError('invalid keyring key_id')
+        if not isinstance(raw_hex, str) or not SHA256_RE.fullmatch(raw_hex):
+            raise ValueError('invalid keyring public_key encoding')
+        if previous is not None and key_id <= previous:
+            raise ValueError('keyring keys must be strictly sorted by key_id without duplicates')
+        previous = key_id
+        try:
+            key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(raw_hex))
+        except Exception as exc:  # noqa: BLE001 - fail closed on invalid key bytes
+            raise ValueError('invalid keyring Ed25519 public key bytes') from exc
+        if key_id_for(key) != key_id:
+            raise ValueError('keyring key_id mismatch')
+        keys[key_id] = key
+    return keys
 
 
 def load_private_key(path):
@@ -443,14 +485,14 @@ def canonical_revocation_bytes(data):
     return REVOCATION_DOMAIN + body
 
 
-def load_revocation_list(path, public_key_path=None, now=None):
+def load_revocation_list(path, public_key_path=None, now=None, keyring_path=None):
     data = load_json_object(path, MAX_REVOCATION, 'revocation list')
     if not isinstance(data, dict):
         raise ValueError('revocation list must be a JSON object')
     schema = data.get('schema')
     if schema == REVOCATION_SCHEMA:
-        if public_key_path is not None:
-            raise ValueError('unsigned revocation list v1 cannot satisfy a revocation public key requirement; use nrea-revocation-list-v2')
+        if public_key_path is not None or keyring_path is not None:
+            raise ValueError('unsigned revocation list v1 cannot satisfy a revocation trust requirement; use nrea-revocation-list-v2')
         allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
         unknown = set(data) - allowed
         if unknown:
@@ -482,11 +524,19 @@ def load_revocation_list(path, public_key_path=None, now=None):
     if not isinstance(data['signature'], str) or not SIGNATURE_RE.fullmatch(data['signature']):
         raise ValueError('invalid revocation list signature encoding')
     checked_ids, checked_tags = validate_revocation_entries(data, require_sorted=True)
-    if public_key_path is None:
-        raise ValueError('signed revocation list requires a trusted revocation public key')
-    public_key, fingerprint = load_public_key(public_key_path)
-    if data['key_id'] != fingerprint:
-        raise ValueError('revocation list key_id does not match the trusted public key')
+    if public_key_path is not None and keyring_path is not None:
+        raise ValueError('use either a revocation public key or a keyring, not both')
+    if public_key_path is None and keyring_path is None:
+        raise ValueError('signed revocation list requires a trusted revocation public key or keyring')
+    if keyring_path is not None:
+        keys = load_keyring(keyring_path)
+        public_key = keys.get(data['key_id'])
+        if public_key is None:
+            raise ValueError('revocation list key_id is not trusted by the keyring')
+    else:
+        public_key, fingerprint = load_public_key(public_key_path)
+        if data['key_id'] != fingerprint:
+            raise ValueError('revocation list key_id does not match the trusted public key')
     now_dt = parse_utc(now, 'now') if now is not None else datetime.now(timezone.utc).replace(microsecond=0)
     if now_dt < issued_dt:
         raise ValueError('revocation list is not yet valid (issued_utc is in the future)')
@@ -602,11 +652,28 @@ def record_metadata_floor(floor_path, data):
     return floor
 
 
-def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True, require_tag=None):
+def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, min_tag=None, revocation_list=None, revocation_public_key=None, floor_file=None, floor_require_exists=True, require_tag=None, keyring_path=None, revocation_keyring_path=None):
+    if revocation_public_key is not None and revocation_list is None:
+        raise ValueError('revocation public key requires a revocation list')
+    if revocation_keyring_path is not None and revocation_list is None:
+        raise ValueError('revocation keyring requires a revocation list')
+    if revocation_public_key is not None and revocation_keyring_path is not None:
+        raise ValueError('use either a revocation public key or a keyring, not both')
+    if public_key_path is not None and keyring_path is not None:
+        raise ValueError('use either a trusted public key or a keyring, not both')
+    if public_key_path is None and keyring_path is None:
+        raise ValueError('trusted public key or keyring is required')
     data = validate_metadata(load_json_object(metadata_path, MAX_METADATA, 'metadata JSON'))
-    public_key, fingerprint = load_public_key(public_key_path)
-    if data['key_id'] != fingerprint:
-        raise ValueError('metadata key_id does not match the trusted public key')
+    if keyring_path is not None:
+        keyring = load_keyring(keyring_path)
+        fingerprint = data['key_id']
+        if fingerprint not in keyring:
+            raise ValueError('metadata key_id is not trusted by the keyring')
+        public_key = keyring[fingerprint]
+    else:
+        public_key, fingerprint = load_public_key(public_key_path)
+        if data['key_id'] != fingerprint:
+            raise ValueError('metadata key_id does not match the trusted public key')
     now_dt = parse_utc(now, 'now') if now is not None else datetime.now(timezone.utc).replace(microsecond=0)
     issued_dt = parse_utc(data['issued_utc'], 'issued_utc')
     if now_dt < issued_dt:
@@ -635,7 +702,9 @@ def verify_metadata_file(metadata_path, assets_dir, public_key_path, now=None, m
             raise ValueError('metadata tag does not match the required release tag')
     _verify_signature(public_key, data)
     if revocation_list is not None:
-        revoked = load_revocation_list(revocation_list, revocation_public_key, format_utc(now_dt))
+        revoked = load_revocation_list(
+            revocation_list, revocation_public_key, format_utc(now_dt), keyring_path=revocation_keyring_path
+        )
         if data['key_id'] in revoked['revoked_key_ids']:
             raise ValueError('metadata signing key_id is revoked')
         if data['tag'] in revoked['revoked_tags']:
@@ -718,15 +787,19 @@ def run_sign(args):
 
 def run_verify(args):
     try:
+        if args.update_floor and args.floor_file is None:
+            raise ValueError('--update-floor requires --floor-file')
         data = verify_metadata_file(
             args.metadata, args.assets_dir, args.public_key, args.now, args.min_tag,
             args.revocation_list, args.revocation_public_key, args.floor_file,
             floor_require_exists=not args.update_floor, require_tag=args.require_tag,
+            keyring_path=args.keyring, revocation_keyring_path=args.revocation_keyring,
         )
         revocation_signed = False
         if args.revocation_list is not None:
             revocation_signed = bool(load_revocation_list(
-                args.revocation_list, args.revocation_public_key, args.now
+                args.revocation_list, args.revocation_public_key, args.now,
+                keyring_path=args.revocation_keyring,
             )['signed'])
         floor_updated = False
         if args.floor_file is not None and args.update_floor:
@@ -779,6 +852,25 @@ def prepare_out_dir(out_dir):
     if any(out_dir.iterdir()):
         raise ValueError('output directory must be empty')
     return out_dir
+
+
+def run_keyring(args):
+    if len(args.key) > MAX_KEYRING_KEYS:
+        raise ValueError(f'too many keys (maximum {MAX_KEYRING_KEYS})')
+    entries = {}
+    for path in args.key:
+        public_key, key_id = load_public_key(path)
+        if key_id in entries:
+            raise ValueError(f'duplicate public key key_id: {key_id}')
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        entries[key_id] = public_key.public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+    data = {
+        'schema': KEYRING_SCHEMA,
+        'keys': [{'key_id': key_id, 'public_key': entries[key_id]} for key_id in sorted(entries)],
+    }
+    payload = (json.dumps(data, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+    write_exclusive(args.out, payload)
+    print(f'Wrote keyring with {len(entries)} key(s) to {args.out}')
 
 
 def run_keygen(args):
@@ -851,12 +943,14 @@ def build_parser():
     verify = commands.add_parser('verify', help='verify release asset metadata offline', allow_abbrev=False)
     verify.add_argument('--metadata', required=True, type=Path)
     verify.add_argument('--assets-dir', required=True, type=Path)
-    verify.add_argument('--public-key', required=True, type=Path)
+    verify.add_argument('--public-key', type=Path)
+    verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON with one or more metadata public keys')
     verify.add_argument('--now')
     verify.add_argument('--min-tag')
     verify.add_argument('--require-tag')
     verify.add_argument('--revocation-list', type=Path)
     verify.add_argument('--revocation-public-key', type=Path)
+    verify.add_argument('--revocation-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for signed revocation list signer rotation')
     verify.add_argument('--floor-file', type=Path)
     verify.add_argument('--update-floor', action='store_true')
     verify.add_argument('--json', action='store_true')
@@ -867,6 +961,10 @@ def build_parser():
     sign_rev.add_argument('--issued-utc')
     sign_rev.add_argument('--expires-utc')
     sign_rev.add_argument('--out', required=True, type=Path)
+
+    keyring = commands.add_parser('keyring', help='build a canonical nrea-release-keyring-v1 JSON from public keys', allow_abbrev=False)
+    keyring.add_argument('--key', action='append', required=True, type=Path)
+    keyring.add_argument('--out', required=True, type=Path)
 
     keygen = commands.add_parser('keygen', help='generate a synthetic Ed25519 test key pair', allow_abbrev=False)
     keygen.add_argument('--out-dir', required=True, type=Path)
@@ -883,6 +981,9 @@ def main(argv=None):
             return run_verify(args)
         if args.command == 'sign-revocations':
             run_sign_revocations(args)
+            return 0
+        if args.command == 'keyring':
+            run_keyring(args)
             return 0
         if args.command == 'keygen':
             run_keygen(args)

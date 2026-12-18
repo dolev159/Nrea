@@ -42,7 +42,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 
 ### Pass/fail rules
 
-- **Fail** (exit 1): release not found, draft release, tag mismatch, missing expected asset, zero-size asset, download failure, size mismatch, malformed `.sha256` format, filename mismatch in `.sha256`, SHA-256 mismatch, API digest mismatch, or any smoke check failure.
+- **Fail** (exit 1): release not found, draft release, tag mismatch, missing expected asset, zero-size asset, download failure, size mismatch, malformed `.sha256` format, filename mismatch in `.sha256`, SHA-256 mismatch, API digest mismatch, signed metadata/revocation/floor/keyring failure, or any smoke check failure.
 - **Warning only** (still exit 0): unexpected extra assets in the release. Bash reports a count; these assets are not downloaded.
 - **Skip** (still exit 0 if checksums pass): smoke checks when `-SkipSmoke` / `--skip-smoke` is used or the host cannot execute the target binary.
 
@@ -60,7 +60,18 @@ powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloa
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -WorkDir "$env:TEMP\nrea-release-check"
 ```
 
-Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
+Optional signed metadata, revocation, keyring and freshness-floor checks on Windows (requires
+Python 3 with `cryptography` and runs before smoke execution):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke `
+  -Metadata .\nrea-release-metadata.json -MetadataKeyring .\release-keyring.json `
+  -MetadataNow 2026-12-15T00:00:00Z -RevocationList .\revocations-v2.json `
+  -RevocationPublicKey .\revocation-public.pem -MetadataFloor .\metadata-floor.json `
+  -UpdateMetadataFloor
+```
+
+Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`), and optional `-Metadata`, `-MetadataPublicKey` or `-MetadataKeyring` (exactly one), `-MetadataNow`, `-RevocationList`, `-RevocationPublicKey` or `-RevocationKeyring` (not both), `-MetadataFloor`, `-UpdateMetadataFloor`, and optional `-MetadataLedger` with `-MetadataLedgerPublicKey` or `-MetadataLedgerKeyring` plus `-MetadataLedgerRequireLatest`. Incomplete metadata option combinations fail before any network request, and metadata/revocation verification runs before smoke.
 
 ### Linux / macOS / WSL (bash)
 
@@ -85,12 +96,13 @@ bash scripts/verify-release.sh --skip-smoke \
   --metadata-floor ./metadata-floor.json --update-metadata-floor
 ```
 
-`--metadata` requires `--metadata-public-key` and verifies the metadata tag exactly matches the
-downloaded release tag; `--revocation-list` accepts unsigned v1 or signed v2 lists (v2 requires
-`--revocation-public-key` and freshness checks); `--metadata-floor` requires an existing strict
-`nrea-metadata-floor-v1` file and rejects metadata below it, while `--update-metadata-floor`
-advances it only after successful metadata verification. Incomplete option combinations fail
-before any network request.
+`--metadata` requires exactly one of `--metadata-public-key` or `--metadata-keyring` (local
+`nrea-release-keyring-v1` JSON for metadata signing key rotation) and verifies the metadata tag
+exactly matches the downloaded release tag; `--revocation-list` accepts unsigned v1 or signed v2
+lists (v2 requires `--revocation-public-key` or `--revocation-keyring` and freshness checks); optional `--metadata-ledger` with `--metadata-ledger-public-key` or `--metadata-ledger-keyring` requires the metadata artifact to be recorded in a local signed ledger (`--metadata-ledger-require-latest` requires head membership); `--metadata-floor` requires an
+existing strict `nrea-metadata-floor-v1` file and rejects metadata below it, while
+`--update-metadata-floor` advances it only after successful metadata verification. Incomplete
+option combinations fail before any network request.
 
 Use a trusted checkout. Without `--skip-smoke`, a Linux x86_64 host runs the downloaded CLI **after** checking all artifacts. Use `--skip-smoke` unless you trust the release. To require exact Linux bytes, get the expected digest independently from a trusted source for the selected version and platform, then run:
 
@@ -147,7 +159,7 @@ Every line ends in LF. The consumer reconstructs these bytes from the verified d
 only the raw 64-byte signature is needed, not `statement.txt`. Sidecars are checked separately.
 
 **MEASURED** on synthetic inputs, `python3 scripts/test_verify_release.py` with `cryptography`:
-14 tests passed, including signing, substitution, relabeling, wrong-key and floor controls.
+17 tests passed, including signing, substitution, relabeling, wrong-key, floor and metadata keyring controls.
 No production key, live signed download or installer update was tested.
 
 ## Signed installer backup and rollback
@@ -182,7 +194,7 @@ real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** 
 
 ## Offline regression
 
-**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The suite now contains 16 tests, adding signed metadata/revocation/freshness-floor integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
+**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The suite now contains 18 tests, adding signed metadata/revocation/freshness-floor/keyring/ledger integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). Windows PowerShell parity is covered by three Windows-only tests in `scripts/test_signed_desktop.py` (fake `gh` release double; metadata/revocation keyring and PEM success, ledger membership success/failure, revoked-tag rejection before smoke, incomplete-option fail-closed before network). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
 
 To replay the negative baseline, copy the test next to the old verifier in a disposable tree with an empty fixture directory. The final command is **expected to fail**:
 

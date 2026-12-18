@@ -33,9 +33,9 @@
     "models": [
       "nexus-fireworks/auto"
     ],
-    "assistant_messages": 4060,
-    "tokens_in": 25023227,
-    "tokens_out": 3268018,
+    "assistant_messages": 4384,
+    "tokens_in": 26359170,
+    "tokens_out": 3527247,
     "files_changed": 0
   },
   {

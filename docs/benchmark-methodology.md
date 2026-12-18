@@ -247,11 +247,13 @@ into a temporary corpus and reports the manifest SHA-256, source, license and
 `external-labeled-corpus` scope. Labels and provenance are **caller-attested**; NREA validates
 structure and computes metrics but does not independently verify label correctness.
 
-A committed third-party provenance sample (`benchmarks/raw/detection-metrics/thirdparty-openclaw-2026.4.2-manifest.json`
-and result JSON) covers 20 files from `openclaw@2026.4.2` (MIT, `@agentclientprotocol/sdk` dist
-JS/maps plus package metadata) without vendoring those files: 9 expected `NREA-MAP-001` findings,
-measured TP 9 / FP 0 / FN 0, micro/macro 1.0, 1 of 13 scored rules exercised. Labels remain
-caller-attested; independent human-labeled real-world precision/recall remains **NOT MEASURED**.
+Committed third-party provenance samples (under `benchmarks/raw/detection-metrics/`) cover 45
+files from four MIT packages without vendoring those files: `openclaw@2026.4.2` (29 files / 19
+expected findings / 9 rules -> TP 19), `firebase-tools@15.9.1` (14 files / 13 expected findings / 6
+rules -> TP 13), `litellm@1.91.0` (1 file / 1 expected `NREA-META-001` -> TP 1) and
+`anthropics/claude-code-action@1fc5034` (1 file / 2 expected `NREA-SEC-003` + `NREA-SRC-001` ->
+TP 2); combined FP 0 / FN 0, micro/macro 1.0. Labels remain caller-attested and all 13 scored rules
+are exercised; independent human-labeled real-world precision/recall remains **NOT MEASURED**.
 
 See [`fixtures/detection-corpus/README.md`](../fixtures/detection-corpus/README.md),
 `benchmarks/raw/detection-metrics/`, and `scripts/test_detection_metrics.py` (14 tests).

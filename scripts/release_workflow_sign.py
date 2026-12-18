@@ -8,6 +8,7 @@ release remains explicitly unsigned; a configured signing key without a public
 verification key fails closed.
 """
 import argparse
+import hashlib
 import os
 import sys
 import tempfile
@@ -16,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as rm
+import release_provenance as provenance
 import release_checks as release
 
 
@@ -40,7 +42,8 @@ def write_private_file(directory, name, data):
     return path
 
 
-def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=None):
+def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=None,
+                 provenance_out=None, commit=None, run_id=None):
     private_pem = env.get(PRIVATE_ENV, '')
     public_pem = env.get(PUBLIC_ENV, '')
     if not private_pem:
@@ -56,24 +59,49 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
     rm.ensure_outside_assets(out_path, assets_dir)
     if Path(out_path).exists() or Path(out_path).is_symlink():
         raise ValueError('metadata output path already exists')
+    if provenance_out is not None:
+        if commit is None or run_id is None:
+            raise ValueError('--provenance-out requires --commit and --run-id')
+        provenance.validate_commit(commit)
+        provenance.validate_run_id(run_id)
+        rm.ensure_outside_assets(provenance_out, assets_dir)
+        if Path(provenance_out).exists() or Path(provenance_out).is_symlink():
+            raise ValueError('provenance output path already exists')
+        if Path(provenance_out).resolve() == Path(out_path).resolve():
+            raise ValueError('metadata and provenance output paths must differ')
     assets = rm.scan_assets(assets_dir)
     issued = issued_utc or rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0))
+    written = []
     with tempfile.TemporaryDirectory(prefix='nrea-release-sign-') as temp:
         key_path = write_private_file(temp, 'private.pem', private_pem.encode('utf-8'))
         public_path = write_private_file(temp, 'public.pem', public_pem.encode('utf-8'))
         private_key = rm.load_private_key(key_path)
         metadata = rm.build_metadata(assets, tag, private_key, issued, expires_utc)
         rm.write_exclusive(out_path, rm.serialize_metadata(metadata))
+        written.append(Path(out_path))
         try:
             verified = rm.verify_metadata_file(out_path, assets_dir, public_path, now=None)
+            if provenance_out is not None:
+                metadata_hash = hashlib.sha256(Path(out_path).read_bytes()).hexdigest()
+                prov_data = provenance.build_provenance(
+                    tag, commit, run_id, metadata_hash, private_key, issued)
+                rm.write_exclusive(provenance_out, provenance.serialize_provenance(prov_data))
+                written.append(Path(provenance_out))
+                provenance.verify_provenance_file(
+                    provenance_out, out_path, assets_dir, public_key_path=public_path,
+                    require_tag=tag, require_commit=commit, now=None)
         except BaseException:
-            try:
-                Path(out_path).unlink()
-            except OSError:
-                pass
+            for path in written:
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
             raise
     print(f'Signed and verified release metadata for {verified["tag"]} '
           f'({len(verified["assets"])} assets, key_id {verified["key_id"]})')
+    if provenance_out is not None:
+        print(f'Signed and verified release provenance for {tag} commit {commit[:12]} '
+              f'(run {run_id}, key_id {prov_data["key_id"]})')
     return True
 
 
@@ -84,6 +112,9 @@ def build_parser():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--issued-utc')
     parser.add_argument('--expires-utc')
+    parser.add_argument('--provenance-out', type=Path)
+    parser.add_argument('--commit')
+    parser.add_argument('--run-id')
     return parser
 
 
@@ -91,7 +122,8 @@ def main(argv=None, env=None):
     args = build_parser().parse_args(argv)
     try:
         sign_release(args.assets_dir, args.tag, args.out, os.environ if env is None else env,
-                     args.issued_utc, args.expires_utc)
+                     args.issued_utc, args.expires_utc, args.provenance_out,
+                     args.commit, args.run_id)
     except (ValueError, OSError, RecursionError) as exc:
         print(f'Release metadata signing failed: {exc}', file=sys.stderr)
         return 1

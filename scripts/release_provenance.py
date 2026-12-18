@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Offline signed release provenance primitive (nrea-release-provenance-v1).
+
+Binds repository, stable release tag, commit SHA, workflow run id, metadata signer key_id
+and raw release-metadata SHA-256 to an Ed25519 signature. This is a local signed provenance
+statement, not an OIDC/SLSA build-platform attestation or a transparency log.
+"""
+import argparse
+import hashlib
+import json
+import re
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_checks as release
+import release_metadata as rm
+
+SCHEMA = 'nrea-release-provenance-v1'
+DOMAIN = b'nrea-release-provenance-v1\n'
+REPO = 'dolev159/Nrea'
+MAX_PROVENANCE = 4096
+COMMIT_RE = re.compile(r'^[0-9a-f]{40}$')
+RUN_ID_RE = re.compile(r'^[0-9]{1,32}$')
+FIELDS = frozenset([
+    'schema', 'repo', 'tag', 'commit', 'run_id', 'metadata_sha256', 'key_id',
+    'issued_utc', 'signature',
+])
+
+
+def validate_tag(tag):
+    if not isinstance(tag, str):
+        raise ValueError('invalid tag')
+    try:
+        release.stable_version(tag)
+    except ValueError as exc:
+        raise ValueError('invalid tag: expected canonical stable vMAJOR.MINOR.PATCH') from exc
+    return tag
+
+
+def validate_commit(commit):
+    if not isinstance(commit, str) or not COMMIT_RE.fullmatch(commit):
+        raise ValueError('invalid commit: expected 40 lowercase hex characters')
+    return commit
+
+
+def validate_run_id(run_id):
+    if not isinstance(run_id, str) or not RUN_ID_RE.fullmatch(run_id):
+        raise ValueError('invalid run_id: expected 1-32 decimal digits')
+    return run_id
+
+
+def canonical_payload(data):
+    payload = {key: value for key, value in data.items() if key != 'signature'}
+    return DOMAIN + json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('ascii')
+
+
+def validate_provenance(data):
+    if not isinstance(data, dict):
+        raise ValueError('provenance must be a JSON object')
+    unknown = set(data) - FIELDS
+    if unknown:
+        raise ValueError('provenance has unknown field(s): ' + ', '.join(sorted(unknown)))
+    missing = sorted(FIELDS - set(data))
+    if missing:
+        raise ValueError('provenance is missing field(s): ' + ', '.join(missing))
+    if data['schema'] != SCHEMA:
+        raise ValueError('unsupported provenance schema')
+    if data['repo'] != REPO:
+        raise ValueError('unexpected repository')
+    validate_tag(data['tag'])
+    validate_commit(data['commit'])
+    validate_run_id(data['run_id'])
+    if not isinstance(data['metadata_sha256'], str) or not rm.SHA256_RE.fullmatch(data['metadata_sha256']):
+        raise ValueError('invalid provenance metadata_sha256')
+    if not isinstance(data['key_id'], str) or not rm.KEY_ID_RE.fullmatch(data['key_id']):
+        raise ValueError('invalid provenance key_id')
+    rm.parse_utc(data['issued_utc'], 'provenance issued_utc')
+    if not isinstance(data['signature'], str) or not rm.SIGNATURE_RE.fullmatch(data['signature']):
+        raise ValueError('invalid provenance signature encoding')
+    return data
+
+
+def build_provenance(tag, commit, run_id, metadata_sha256, private_key, issued_utc=None):
+    validate_tag(tag)
+    validate_commit(commit)
+    validate_run_id(run_id)
+    if not isinstance(metadata_sha256, str) or not rm.SHA256_RE.fullmatch(metadata_sha256):
+        raise ValueError('invalid metadata_sha256')
+    issued = rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0)) if issued_utc is None else issued_utc
+    rm.parse_utc(issued, 'issued_utc')
+    data = {
+        'schema': SCHEMA,
+        'repo': REPO,
+        'tag': tag,
+        'commit': commit,
+        'run_id': run_id,
+        'metadata_sha256': metadata_sha256,
+        'key_id': rm.key_id_for(private_key.public_key()),
+        'issued_utc': issued,
+    }
+    data['signature'] = private_key.sign(canonical_payload(data)).hex()
+    validate_provenance(data)
+    return data
+
+
+def serialize_provenance(data):
+    validate_provenance(data)
+    return (json.dumps(data, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
+
+
+def sha256_file(path, max_bytes, label):
+    path = Path(path)
+    rm.regular_file_info(path, label)
+    with path.open('rb') as stream:
+        raw = stream.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
+    return hashlib.sha256(raw).hexdigest()
+
+
+def load_trusted_key(public_key_path=None, keyring_path=None, key_id=None):
+    if public_key_path is not None and keyring_path is not None:
+        raise ValueError('use either a trusted public key or a keyring, not both')
+    if public_key_path is None and keyring_path is None:
+        raise ValueError('trusted public key or keyring is required')
+    if keyring_path is not None:
+        keys = rm.load_keyring(keyring_path)
+        public_key = keys.get(key_id)
+        if public_key is None:
+            raise ValueError('provenance key_id is not trusted by the keyring')
+        return public_key
+    public_key, fingerprint = rm.load_public_key(public_key_path)
+    if key_id != fingerprint:
+        raise ValueError('provenance key_id does not match the trusted public key')
+    return public_key
+
+
+def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_key_path=None,
+                           keyring_path=None, require_tag=None, require_commit=None, now=None):
+    data = validate_provenance(rm.load_json_object(provenance_path, MAX_PROVENANCE, 'provenance JSON'))
+    public_key = load_trusted_key(public_key_path, keyring_path, data['key_id'])
+    from cryptography.exceptions import InvalidSignature
+    try:
+        public_key.verify(bytes.fromhex(data['signature']), canonical_payload(data))
+    except InvalidSignature as exc:
+        raise ValueError('provenance signature mismatch') from exc
+    if require_tag is not None:
+        validate_tag(require_tag)
+        if data['tag'] != require_tag:
+            raise ValueError('provenance tag does not match the required release tag')
+    if require_commit is not None:
+        validate_commit(require_commit)
+        if data['commit'] != require_commit:
+            raise ValueError('provenance commit does not match the required commit')
+    metadata = rm.verify_metadata_file(
+        metadata_path, assets_dir, None if keyring_path is not None else public_key_path,
+        now=now, require_tag=data['tag'], keyring_path=keyring_path,
+    )
+    if metadata['key_id'] != data['key_id']:
+        raise ValueError('provenance key_id does not match metadata key_id')
+    metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
+    if metadata_hash != data['metadata_sha256']:
+        raise ValueError('provenance metadata_sha256 does not match metadata file')
+    return {
+        'valid': True,
+        'schema': SCHEMA,
+        'repo': data['repo'],
+        'tag': data['tag'],
+        'commit': data['commit'],
+        'run_id': data['run_id'],
+        'key_id': data['key_id'],
+        'metadata_sha256': data['metadata_sha256'],
+        'issued_utc': data['issued_utc'],
+        'checked_utc': rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0)) if now is None else now,
+    }
+
+
+def run_sign(args):
+    validate_tag(args.tag)
+    validate_commit(args.commit)
+    validate_run_id(args.run_id)
+    rm.ensure_outside_assets(args.out, args.assets_dir)
+    if Path(args.out).exists() or Path(args.out).is_symlink():
+        raise ValueError('provenance output path already exists')
+    private_key = rm.load_private_key(args.key)
+    from cryptography.hazmat.primitives import serialization
+    public_pem = private_key.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    with tempfile.TemporaryDirectory(prefix='nrea-release-provenance-') as temp:
+        public_path = Path(temp) / 'public.pem'
+        public_path.write_bytes(public_pem)
+        rm.verify_metadata_file(
+            args.metadata, args.assets_dir, public_path, now=None, require_tag=args.tag)
+    metadata_hash = sha256_file(args.metadata, rm.MAX_METADATA, 'metadata JSON')
+    data = build_provenance(args.tag, args.commit, args.run_id, metadata_hash, private_key, args.issued_utc)
+    rm.write_exclusive(args.out, serialize_provenance(data))
+    print(f'Signed release provenance for {data["tag"]} commit {data["commit"][:12]} '
+          f'(run {data["run_id"]}, key_id {data["key_id"]})')
+
+
+def run_verify(args):
+    report = verify_provenance_file(
+        args.provenance, args.metadata, args.assets_dir, args.public_key,
+        keyring_path=args.keyring, require_tag=args.require_tag,
+        require_commit=args.require_commit, now=args.now,
+    )
+    if args.json:
+        print(json.dumps(report, sort_keys=True))
+    else:
+        print(f'Verified release provenance for {report["tag"]} commit {report["commit"][:12]} '
+              f'(run {report["run_id"]}, key_id {report["key_id"]})')
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog='release_provenance.py', description=__doc__, allow_abbrev=False)
+    commands = parser.add_subparsers(dest='command', required=True)
+    sign = commands.add_parser('sign', help='sign release provenance for verified metadata and assets', allow_abbrev=False)
+    sign.add_argument('--assets-dir', required=True, type=Path)
+    sign.add_argument('--tag', required=True)
+    sign.add_argument('--commit', required=True)
+    sign.add_argument('--run-id', required=True)
+    sign.add_argument('--metadata', required=True, type=Path)
+    sign.add_argument('--key', required=True, type=Path)
+    sign.add_argument('--out', required=True, type=Path)
+    sign.add_argument('--issued-utc')
+    verify = commands.add_parser('verify', help='verify release provenance, metadata and assets offline', allow_abbrev=False)
+    verify.add_argument('--provenance', required=True, type=Path)
+    verify.add_argument('--metadata', required=True, type=Path)
+    verify.add_argument('--assets-dir', required=True, type=Path)
+    verify.add_argument('--public-key', type=Path)
+    verify.add_argument('--keyring', type=Path)
+    verify.add_argument('--require-tag')
+    verify.add_argument('--require-commit')
+    verify.add_argument('--now')
+    verify.add_argument('--json', action='store_true')
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == 'sign':
+            run_sign(args)
+            return 0
+        if args.command == 'verify':
+            run_verify(args)
+            return 0
+        raise ValueError('unknown command')
+    except (ValueError, OSError, RecursionError) as exc:
+        if args.command == 'verify' and getattr(args, 'json', False):
+            print(json.dumps({'valid': False, 'error': str(exc)}, sort_keys=True))
+            return 1
+        print(f'Release provenance check failed: {exc}', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,9 +1,54 @@
 # Commits made with the coding agent
 
-462 of 470 commits carry a `Coding-Agent:` trailer.
+507 of 515 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `6cc3bbb` | 2026-12-18 | feat: add signed release provenance primitive and workflow integration | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `46d1458` | 2026-12-18 | docs: refresh README card for cycle 91 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `daedc35` | 2026-12-18 | docs: refresh evidence and cycle 91 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e00e63f` | 2026-12-18 | bench: validate Unreal PAK scanner on third-party repak fixtures | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ed327e2` | 2026-12-18 | docs: refresh README card for cycle 90 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f8c1434` | 2026-12-18 | docs: refresh evidence and cycle 90 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `568f3b3` | 2026-12-18 | feat: wire transparency ledger gates into install and verify | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0a477d8` | 2026-12-18 | docs: refresh README card for cycle 89 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0f8d267` | 2026-12-18 | docs: refresh evidence and cycle 89 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f750a2b` | 2026-12-18 | feat: add revocation keyring rotation support | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c08216e` | 2026-12-18 | docs: refresh README card for cycle 88 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `acb4745` | 2026-12-18 | docs: refresh evidence and cycle 88 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `baffc6e` | 2026-12-18 | feat: add signed metadata gate to PowerShell verifier | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f33a169` | 2026-12-18 | docs: refresh README card for cycle 87 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `005afc3` | 2026-12-18 | docs: refresh evidence and cycle 87 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9c5e911` | 2026-12-18 | feat: add metadata keyring builder CLI | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3793b22` | 2026-12-18 | docs: refresh README card for cycle 86 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `6bdb951` | 2026-12-18 | docs: refresh evidence and cycle 86 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `fb43e1e` | 2026-12-18 | feat: add ledger keyring verification and signer rotation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `2947049` | 2026-12-18 | docs: refresh README card for cycle 85 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3ea00cb` | 2026-12-18 | docs: refresh evidence and cycle 85 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `aea062c` | 2026-12-18 | test: isolate Unity v108 raw payload limits | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `e7f7639` | 2026-12-18 | docs: refresh README card for cycle 84 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `8503e3b` | 2026-12-18 | docs: refresh evidence and cycle 84 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `0f6825c` | 2026-12-18 | feat: add local metadata keyring for rotation | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f8075ac` | 2026-12-18 | docs: refresh README card for cycle 83 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7a08c74` | 2026-12-18 | docs: refresh evidence and cycle 83 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `20503e3` | 2026-12-18 | fix: fail closed on incomplete ledger options | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4834cac` | 2026-12-18 | docs: refresh README card for cycle 82 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `c4a7e61` | 2026-12-18 | docs: refresh evidence and cycle 82 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `50997a1` | 2026-12-18 | fix: fail closed on incomplete release-security options | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9dab11a` | 2026-12-18 | docs: refresh README card for cycle 81 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ba48a01` | 2026-12-18 | docs: refresh evidence and cycle 81 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `869c2ad` | 2026-12-18 | bench: cover all 13 detection rules and harden Unity v108 payload tests | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `be15472` | 2026-12-18 | docs: refresh README card for cycle 80 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `381f1ad` | 2026-12-18 | docs: refresh evidence and cycle 80 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `f041d55` | 2026-12-18 | bench: extend third-party detection samples to 12 rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d18d9f2` | 2026-12-18 | docs: refresh README card for cycle 79 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `d25c70d` | 2026-12-18 | docs: refresh evidence and cycle 79 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `ec0af77` | 2026-12-18 | bench: extend third-party detection samples to seven rules | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `424013c` | 2026-12-18 | docs: refresh README card for cycle 78 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `3757692` | 2026-12-18 | docs: refresh evidence and cycle 78 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `9313877` | 2026-12-18 | bench: expand third-party external detection corpus samples | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `1ebd7db` | 2026-12-18 | docs: refresh README card for cycle 77 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `7e7393d` | 2026-12-18 | docs: refresh evidence and cycle 77 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `f361377` | 2026-12-18 | bench: run third-party external detection corpus provenance sample | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `cceeda8` | 2026-12-18 | docs: refresh README card for cycle 76 | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `4f36abd` | 2026-12-18 | docs: refresh evidence and cycle 76 log | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
