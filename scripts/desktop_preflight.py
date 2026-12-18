@@ -57,9 +57,13 @@ def main(argv=None):
         native_checkout.check_host(args.host)
         phase = 'Ed25519 dependency'
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-        key = Ed25519PrivateKey.generate()
-        payload = b'NREA desktop preflight'
-        key.public_key().verify(key.sign(payload), payload)
+        from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+        try:
+            key = Ed25519PrivateKey.generate()
+            payload = b'NREA desktop preflight'
+            key.public_key().verify(key.sign(payload), payload)
+        except (InvalidSignature, UnsupportedAlgorithm) as exc:
+            raise RuntimeError('Ed25519 self-check failed') from exc
         phase = 'temporary directory, permissions, lock or download marks'
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp).resolve() / 'private bin'

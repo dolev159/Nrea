@@ -22,6 +22,24 @@ class Preflight(unittest.TestCase):
             temp.assert_not_called()
             self.assertNotIn('private', error.getvalue())
 
+    def test_crypto_failures_stop_before_files_and_hide_backend_details(self):
+        from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        for failure in (UnsupportedAlgorithm, InvalidSignature):
+            with self.subTest(failure=failure), mock.patch.object(preflight.native_checkout, 'check_host'), \
+                    mock.patch.object(Ed25519PrivateKey, 'generate') as generate, \
+                    mock.patch.object(tempfile, 'TemporaryDirectory') as temp, \
+                    contextlib.redirect_stderr(io.StringIO()) as error:
+                if failure is UnsupportedAlgorithm:
+                    generate.side_effect = failure('private')
+                else:
+                    generate.return_value.public_key.return_value.verify.side_effect = failure('private')
+                self.assertEqual(preflight.main(['windows']), 1)
+                temp.assert_not_called()
+                self.assertIn('Ed25519 dependency', error.getvalue())
+                self.assertNotIn('private', error.getvalue())
+
     def test_windows_probe_orders_controls_and_cleans_up(self):
         with mock.patch.object(preflight.installer, 'check_windows_acl') as acl, \
                 mock.patch.object(preflight.installer, 'check_download_mark', side_effect=[
