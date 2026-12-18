@@ -27,6 +27,38 @@ pub struct ProtectOutcome {
     pub before_scan: ScanReport,
 }
 
+/// Remove the last `sourceMappingURL=data:` comment from a JavaScript or CSS
+/// file. Returns `None` when the comment cannot be located exactly, so the
+/// caller copies the file unchanged instead of guessing.
+pub fn strip_inline_source_map(text: &str) -> Option<String> {
+    let at = text.rfind("sourceMappingURL=data:")?;
+    let line_start = text[..at].rfind('\n').map(|i| i + 1).unwrap_or(0);
+    let head = &text[line_start..at];
+    let (marker_at, block) = ["//#", "//@", "/*#", "/*@"]
+        .iter()
+        .filter_map(|m| head.rfind(m).map(|i| (i, m.starts_with("/*"))))
+        .max_by_key(|(i, _)| *i)?;
+    // The comment must start its own line and be the last thing in the file;
+    // anything else (for example the marker inside a string literal) is left
+    // alone rather than risk breaking runtime code.
+    if !head[..marker_at].trim().is_empty() || !head[marker_at + 3..].trim().is_empty() {
+        return None;
+    }
+    let start = line_start + marker_at;
+    let end = if block {
+        at + text[at..].find("*/")? + 2
+    } else {
+        text[at..].find('\n').map(|i| at + i).unwrap_or(text.len())
+    };
+    if !text[end..].trim().is_empty() {
+        return None;
+    }
+    let mut out = String::with_capacity(text.len() - (end - start));
+    out.push_str(&text[..start]);
+    out.push_str(&text[end..]);
+    Some(out)
+}
+
 fn action_for_finding(
     rule_id: &str,
     policy: &Policy,
@@ -42,6 +74,11 @@ fn action_for_finding(
             "archive",
             "Archive debug symbols outside the public release",
             "Symbols are moved to the private archive directory for offline symbolication.",
+        )),
+        "NREA-MAP-002" if policy.protect.archive_source_maps => Some((
+            "strip_inline_map",
+            "Strip the inline source map from the shipped bundle",
+            "The data: URL source map comment is removed from the staged copy; the unmodified file is archived privately for symbolication.",
         )),
         "NREA-MAP-001" if policy.protect.archive_source_maps => Some((
             "archive",
@@ -99,7 +136,7 @@ pub fn plan_actions(
                 status: "planned".to_string(),
                 purpose: purpose.to_string(),
                 reversible: true,
-                destination: if kind == "archive" {
+                destination: if kind == "archive" || kind == "strip_inline_map" {
                     Some(f.path.clone())
                 } else {
                     None
@@ -268,10 +305,19 @@ fn predicted_remaining(
         .filter(|a| a.kind == "remove" || a.kind == "archive")
         .map(|a| a.path.as_str())
         .collect();
+    let stripped: std::collections::BTreeSet<&str> = actions
+        .iter()
+        .filter(|a| a.kind == "strip_inline_map")
+        .map(|a| a.path.as_str())
+        .collect();
     let remaining: Vec<_> = before
         .findings
         .iter()
-        .filter(|f| !removed.contains(f.path.as_str()) && f.rule_id != "NREA-INT-001")
+        .filter(|f| {
+            !removed.contains(f.path.as_str())
+                && !(f.rule_id == "NREA-MAP-002" && stripped.contains(f.path.as_str()))
+                && f.rule_id != "NREA-INT-001"
+        })
         .cloned()
         .collect();
     let mut counts = SeverityCounts::from_findings(&remaining);
@@ -445,7 +491,9 @@ pub fn protect_release(
         },
     };
 
-    let archive_needed = actions.iter().any(|a| a.kind == "archive");
+    let archive_needed = actions
+        .iter()
+        .any(|a| a.kind == "archive" || a.kind == "strip_inline_map");
     let private_dir = opts.private_dir.clone().unwrap_or_else(|| {
         let parent = opts.output.parent().unwrap_or_else(|| Path::new("."));
         let name = opts
@@ -522,7 +570,7 @@ pub fn protect_release(
     let mut action_by_path: std::collections::BTreeMap<String, usize> =
         std::collections::BTreeMap::new();
     for (i, a) in actions.iter().enumerate() {
-        if a.kind == "remove" || a.kind == "archive" {
+        if a.kind == "remove" || a.kind == "archive" || a.kind == "strip_inline_map" {
             action_by_path.insert(a.path.clone(), i);
         }
     }
@@ -575,13 +623,54 @@ pub fn protect_release(
                     .push_str(&format!(" [archived {copied} bytes outside public output]"));
                 continue;
             }
+            if kind == "strip_inline_map" {
+                let pc = private_canon
+                    .as_ref()
+                    .ok_or_else(|| "internal error: archive dir missing".to_string())?;
+                let copied = copy_file_within(&file.abs, &output_canon, rel, max_file_bytes)?;
+                let staged = output_canon.join(validate_rel(rel)?);
+                let original = fs::read(&staged).map_err(|e| format!("read {rel}: {e}"))?;
+                let stripped = std::str::from_utf8(&original)
+                    .ok()
+                    .and_then(strip_inline_source_map);
+                match stripped {
+                    Some(text) => {
+                        copy_file_within(&file.abs, pc, rel, max_file_bytes)?;
+                        fs::write(&staged, text.as_bytes())
+                            .map_err(|e| format!("write {rel}: {e}"))?;
+                        bytes_copied += text.len() as u64;
+                        actions[idx].status = "applied".into();
+                        let archive_label = private_dir
+                            .file_name()
+                            .map(|s| s.to_string_lossy().into_owned())
+                            .unwrap_or_else(|| "private-archive".into());
+                        actions[idx].destination = Some(format!("{archive_label}/{rel}"));
+                        actions[idx].detail.push_str(&format!(
+                            " [stripped {} bytes; original archived outside public output]",
+                            original.len() - text.len()
+                        ));
+                    }
+                    None => {
+                        bytes_copied += copied;
+                        actions[idx].status = "skipped".into();
+                        actions[idx].destination = None;
+                        actions[idx]
+                            .detail
+                            .push_str(" [comment not removable safely; copied unchanged]");
+                    }
+                }
+                files_copied += 1;
+                continue;
+            }
         }
         let copied = copy_file_within(&file.abs, &output_canon, rel, max_file_bytes)?;
         bytes_copied += copied;
         files_copied += 1;
     }
     for a in &actions {
-        if (a.kind == "remove" || a.kind == "archive") && a.status == "planned" {
+        if (a.kind == "remove" || a.kind == "archive" || a.kind == "strip_inline_map")
+            && a.status == "planned"
+        {
             // Finding referred to a path that was not present as a regular file.
             notes.push(format!(
                 "Planned {} for '{}' did not match a regular file; skipped.",
@@ -590,7 +679,9 @@ pub fn protect_release(
         }
     }
     for a in &mut actions {
-        if (a.kind == "remove" || a.kind == "archive") && a.status == "planned" {
+        if (a.kind == "remove" || a.kind == "archive" || a.kind == "strip_inline_map")
+            && a.status == "planned"
+        {
             a.status = "skipped".into();
         }
     }

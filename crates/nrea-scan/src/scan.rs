@@ -51,6 +51,9 @@ const TEXT_EXTENSIONS: &[&str] = &[
     ".rules",
     ".dat",
     ".map",
+    ".plist",
+    ".entitlements",
+    ".npmrc",
 ];
 
 pub fn is_text_like(path: &str) -> bool {
@@ -276,6 +279,178 @@ fn inspect_file_safely(
             file.rel
         )),
     }
+}
+
+/// Minimal standard base64 decoder for inline `data:` source maps. Invalid
+/// input returns `None`; whitespace is ignored.
+fn decode_base64(input: &str) -> Option<Vec<u8>> {
+    fn val(c: u8) -> Option<u32> {
+        match c {
+            b'A'..=b'Z' => Some((c - b'A') as u32),
+            b'a'..=b'z' => Some((c - b'a' + 26) as u32),
+            b'0'..=b'9' => Some((c - b'0' + 52) as u32),
+            b'+' | b'-' => Some(62),
+            b'/' | b'_' => Some(63),
+            _ => None,
+        }
+    }
+    let mut out = Vec::with_capacity(input.len() / 4 * 3);
+    let (mut acc, mut bits) = (0u32, 0u32);
+    for &c in input.as_bytes() {
+        if c == b'=' {
+            break;
+        }
+        if c.is_ascii_whitespace() {
+            continue;
+        }
+        acc = (acc << 6) | val(c)?;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((acc >> bits) as u8);
+            acc &= (1 << bits) - 1;
+        }
+    }
+    Some(out)
+}
+
+/// NREA-MAP-002: a JavaScript or CSS file that embeds its whole source map as
+/// a `data:` URL. Removing `.map` files does not remove this exposure.
+fn inline_source_map_finding(rel: &str, text: &str) -> Option<Finding> {
+    let lower = rel.to_ascii_lowercase();
+    if ![".js", ".mjs", ".cjs", ".css"]
+        .iter()
+        .any(|e| lower.ends_with(e))
+    {
+        return None;
+    }
+    let marker = "sourceMappingURL=data:";
+    let start = text.rfind(marker)? + marker.len();
+    let rest = &text[start..];
+    let end = rest
+        .find(|c: char| c.is_whitespace() || c == '*' || c == '"' || c == '\'')
+        .unwrap_or(rest.len());
+    let url = &rest[..end];
+    let (meta, payload) = url.split_once(',').unwrap_or((url, ""));
+    let decoded = if meta.ends_with(";base64") {
+        decode_base64(payload)
+    } else {
+        Some(payload.as_bytes().to_vec())
+    };
+    // Only a payload that really is a source map counts; code that merely
+    // builds such a comment (source-map libraries, loaders) is not exposure.
+    let map = decoded
+        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+        .filter(|v| v.is_object() && (v.get("mappings").is_some() || v.get("sources").is_some()))?;
+    let content_entries = map
+        .get("sourcesContent")
+        .and_then(|s| s.as_array())
+        .map(|a| a.iter().filter(|x| x.is_string()).count())
+        .unwrap_or(0);
+    let embeds_source = content_entries > 0;
+    Some(Finding {
+        id: format!("NREA-MAP-002:{rel}"),
+        rule_id: "NREA-MAP-002".into(),
+        title: if embeds_source {
+            "Inline source map embeds original source".into()
+        } else {
+            "Inline source map embedded in shipped bundle".into()
+        },
+        severity: if embeds_source {
+            Severity::High
+        } else {
+            Severity::Medium
+        },
+        category: "source-map-exposure".into(),
+        path: rel.to_string(),
+        origin: "builtin-scanner".into(),
+        evidence: format!(
+            "sourceMappingURL data: URL of {} chars; sourcesContent entries: {content_entries}. Deleting .map files does not remove an inline map.",
+            url.len()
+        ),
+        remediation: "Rebuild with external (or no) source maps, for example devtool 'hidden-source-map' or esbuild --sourcemap=external, and keep the maps private.".into(),
+    })
+}
+
+/// NREA-DBG-002: shipped configuration that leaves a debugger or inspector
+/// attachable in production. These need a rebuild, so `protect` does not
+/// remove them; they stay visible until the build is fixed.
+fn debug_posture_findings(rel: &str, text: &str) -> Vec<Finding> {
+    let lower = rel.to_ascii_lowercase();
+    let file = lower.rsplit('/').next().unwrap_or(&lower);
+    // Third-party package manifests and prose mention these flags routinely.
+    if lower.contains("node_modules/") || lower.ends_with(".md") || lower.ends_with(".txt") {
+        return Vec::new();
+    }
+    let mut hits: Vec<(&str, Severity, String)> = Vec::new();
+    if lower.ends_with(".entitlements") || lower.ends_with(".plist") {
+        for key in ["get-task-allow", "com.apple.security.get-task-allow"] {
+            let tag = format!("<key>{key}</key>");
+            if let Some(i) = text.find(&tag) {
+                let after = text[i + tag.len()..].trim_start();
+                if after.starts_with("<true/>") {
+                    hits.push((
+                        "macOS/iOS entitlement",
+                        Severity::High,
+                        format!("'{key}' is true: any local process can attach a debugger to the shipped app."),
+                    ));
+                    break;
+                }
+            }
+        }
+    }
+    if file == "androidmanifest.xml" {
+        let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+        if compact.contains("android:debuggable=\"true\"") {
+            hits.push((
+                "Android manifest",
+                Severity::High,
+                "android:debuggable=\"true\" lets adb attach a debugger and read app data.".into(),
+            ));
+        }
+    }
+    if file == "package.json" || file == ".npmrc" || lower.ends_with(".env") {
+        if let Some(flag) = ["--inspect-brk", "--inspect"]
+            .into_iter()
+            .find(|f| text.contains(f))
+        {
+            hits.push((
+                "Node.js inspector",
+                Severity::Medium,
+                format!(
+                    "Shipped launch configuration contains '{flag}', which opens the V8 inspector."
+                ),
+            ));
+        }
+    }
+    let launch_config = file == "package.json" || file == ".npmrc" || lower.ends_with(".env");
+    let switch_call = [
+        "appendSwitch('remote-debugging-port'",
+        "appendSwitch(\"remote-debugging-port\"",
+    ]
+    .iter()
+    .any(|p| text.contains(p));
+    if switch_call || (launch_config && text.contains("--remote-debugging-port")) {
+        hits.push((
+            "Chromium remote debugging",
+            Severity::Medium,
+            "Shipped code or launch configuration enables 'remote-debugging-port', which exposes the DevTools protocol."
+                .into(),
+        ));
+    }
+    hits.into_iter()
+        .map(|(what, severity, evidence)| Finding {
+            id: format!("NREA-DBG-002:{rel}:{what}"),
+            rule_id: "NREA-DBG-002".into(),
+            title: format!("Production debug posture: {what} debugger attach enabled"),
+            severity,
+            category: "debug-posture".into(),
+            path: rel.to_string(),
+            origin: "builtin-scanner".into(),
+            evidence,
+            remediation: "Disable the debug flag in the release build configuration and rebuild. Local attach cannot be fully prevented on a machine the user controls; keep secrets and authoritative logic on a server.".into(),
+        })
+        .collect()
 }
 
 fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
@@ -562,6 +737,10 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
                     }
                 }
             }
+            if let Some(f) = inline_source_map_finding(rel, &text) {
+                out.findings.push(f);
+            }
+            out.findings.extend(debug_posture_findings(rel, &text));
             let lower_text = text.to_ascii_lowercase();
             for kw in &shared.arch_keywords {
                 if lower_text.contains(kw.lower.as_str()) {
@@ -1527,5 +1706,95 @@ mod tests {
         assert_eq!(asset_paths, sorted_paths);
         assert_eq!(sequential.files_scanned, 93);
         assert_eq!(sequential.assets.len(), 92);
+    }
+
+    #[test]
+    fn inline_source_maps_and_debug_posture_are_reported() {
+        let tmp = TempDir::new("posture");
+        let policy = Policy::for_profile(Profile::Standard);
+        let rel = tmp.path.join("release");
+        // {"version":3,"sources":["a.ts"],"sourcesContent":["secret()"],"mappings":""}
+        let map = "eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbImEudHMiXSwic291cmNlc0NvbnRlbnQiOlsic2VjcmV0KCkiXSwibWFwcGluZ3MiOiIifQ==";
+        write_file(
+            &rel.join("app.js"),
+            &format!(
+                "run();\n//# sourceMappingURL=data:application/json;charset=utf-8;base64,{map}\n"
+            ),
+        );
+        write_file(
+            &rel.join("clean.js"),
+            "run();\n//# sourceMappingURL=app.js.map\n",
+        );
+        write_file(
+            &rel.join("App.app/Contents/App.entitlements"),
+            "<plist><dict><key>com.apple.security.get-task-allow</key>\n  <true/></dict></plist>",
+        );
+        write_file(
+            &rel.join("Off.entitlements"),
+            "<dict><key>get-task-allow</key><false/></dict>",
+        );
+        write_file(
+            &rel.join("android/AndroidManifest.xml"),
+            "<application android:debuggable = \"true\" />",
+        );
+        write_file(
+            &rel.join("resources/app/package.json"),
+            r#"{"main":"main.js","scripts":{"start":"electron --inspect=9229 ."}}"#,
+        );
+        write_file(
+            &rel.join("resources/app/main.js"),
+            "app.commandLine.appendSwitch('remote-debugging-port', '9222');",
+        );
+        write_file(
+            &rel.join("resources/app/node_modules/x/package.json"),
+            r#"{"scripts":{"debug":"node --inspect-brk x.js"}}"#,
+        );
+        write_file(
+            &rel.join("NOTES.md"),
+            "use --remote-debugging-port to debug",
+        );
+        // Mentions in code are not exposure: a library that builds the comment,
+        // and an automation tool that passes the flag to another browser.
+        write_file(
+            &rel.join("lib/convert.js"),
+            "return '//# sourceMappingURL=data:application/json;base64,' + b64;\n",
+        );
+        write_file(
+            &rel.join("lib/launch.js"),
+            "args.push(`--remote-debugging-port=${port}`);\n",
+        );
+        let report = scan_normalized(&rel, &policy, Some(1));
+        let hits = |rule: &str| -> Vec<(String, Severity)> {
+            let mut v: Vec<_> = report
+                .findings
+                .iter()
+                .filter(|f| f.rule_id == rule)
+                .map(|f| (f.path.clone(), f.severity))
+                .collect();
+            v.sort_by(|a, b| a.0.cmp(&b.0));
+            v
+        };
+        assert_eq!(
+            hits("NREA-MAP-002"),
+            vec![("app.js".to_string(), Severity::High)]
+        );
+        let dbg: Vec<String> = hits("NREA-DBG-002").into_iter().map(|h| h.0).collect();
+        assert_eq!(
+            dbg,
+            vec![
+                "App.app/Contents/App.entitlements",
+                "android/AndroidManifest.xml",
+                "resources/app/main.js",
+                "resources/app/package.json",
+            ]
+        );
+        assert!(report.completeness.complete);
+    }
+
+    #[test]
+    fn base64_decoder_handles_padding_and_rejects_garbage() {
+        assert_eq!(decode_base64("aGk=").unwrap(), b"hi");
+        assert_eq!(decode_base64("aGVsbG8").unwrap(), b"hello");
+        assert!(decode_base64("a$b").is_none());
     }
 }
