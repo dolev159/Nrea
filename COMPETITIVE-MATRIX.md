@@ -1,5 +1,10 @@
 # Compare release tasks, not protection percentages
 
+For a [desktop receipt comparison](EVIDENCE-INDEX.md#post-release-receipt-review), supply
+the same approved run and a second export with changed repository identity or an extra
+build step. Record rejected inputs separately from successful native installs. A tool
+without job review is not an installation failure. Relative results: **NOT MEASURED**.
+
 **Development comparison boundary:** [checkout verification](docs/checkout-bytes.md)
 compares Git blob bytes, not build reproducibility or reverse-engineering resistance.
 Compare that control only against the same hidden-change cases on the same checkout.
