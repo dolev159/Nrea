@@ -2,6 +2,31 @@
 
 Nrea was built during the Fireworks Ultra-fast Buildathon (Dec 14-20, 2026) with material AI assistance.
 
+## Summary for judges
+
+- **Registration:** Indie track, model option **Nexus Auto (open and closed weights)**. The event
+  [rules](https://ultra-fast-buildathon.fireworks.ai/rules) allow AI coding assistants and other tools
+  and require that material AI assistance is disclosed and that Nexus did meaningful work. This page is
+  that disclosure.
+- **Primary harness: OpenCode on Fireworks Nexus (`nexus-fireworks/auto`).** On `main` at the v1.0.0
+  release (2026-12-18), **302 of 481** non-merge commits carry the trailer
+  `Coding-Agent: OpenCode (Fireworks Nexus, nexus-fireworks/auto)`. Count them with
+  `git log --no-merges --format='%(trailers:key=Coding-Agent,valueonly)' | sort | uniq -c`.
+- **Second agent, disclosed separately:** **171** commits carry
+  `Coding-Agent: Codex (AgentRun, GPT-6.3 Astra)`: OpenAI Codex through AgentRun, a closed-weight
+  model, used for review, hardening and test work. These commits are not counted as Nexus usage.
+- **Release integration:** the v1.0.0 branch integration, three Windows fixes and the README
+  restructuring were made with Claude Code (Anthropic). They are among the 8 commits without a
+  `Coding-Agent` trailer and are not counted as Nexus usage.
+- **Usage figures:** [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) is generated from the
+  OpenCode session store **on the main build machine only**: 186 sessions, all on Fireworks Nexus.
+  The authoritative total is each builder's own Nexus dashboard (Usage and Savings). It is submitted
+  privately, as the [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit)
+  requires, and can include usage that this file does not see. Token counts earn no judging points.
+- **Where Nexus mattered:** product development across the Rust core, scanners and adapters, the
+  LLM reconstruction-resistance benchmark (Nexus Auto routed to open-weight models; see
+  [benchmark results](benchmark-results.md)), and parallel OpenCode subagent workstreams.
+
 ## Separate assistance: AgentRun / OpenAI Codex / GPT-6.3 Astra
 
 These development contributions were **not routed through Fireworks Nexus**. They include code,
