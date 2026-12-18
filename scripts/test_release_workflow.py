@@ -376,6 +376,36 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(result['verified_release_build'], {
             'commit': 'a' * 40, 'run_id': '12345', 'metadata_sha256': hashlib.sha256(self.out.read_bytes()).hexdigest()})
 
+    def test_pair_binds_exact_receipt_bytes_separately_from_build(self):
+        options, build = self.pinned_pair()
+        folder = self.root / 'receipts'
+        paths = {host: folder / (host + '.json') for host in ('windows', 'macos')}
+        digests = {host: hashlib.sha256(path.read_bytes()).hexdigest() for host, path in paths.items()}
+        pins = ['--windows-receipt-sha256', digests['windows'], '--macos-receipt-sha256', digests['macos']]
+        self.assertIsNone(self.match_receipts(0, *options)['verified_receipt_sha256'])
+        with mock.patch.object(rm, 'read_checked_input', wraps=rm.read_checked_input) as read:
+            result = self.match_receipts(0, *options, *build, *pins)
+        self.assertEqual(result['verified_receipt_sha256'], digests)
+        self.assertFalse(result['receipts_authenticated'])
+        for host, path in paths.items():
+            self.assertEqual(sum(call.args[0] == path for call in read.call_args_list), 1)
+            original = path.read_bytes()
+            path.write_bytes(original + b'\n')
+            self.match_receipts(0, *options, *build)
+            self.assertEqual(self.match_receipts(1, *options, *build, *pins)['error'], host + ' receipt rejected')
+            path.write_bytes(original)
+        self.match_receipts(1, *options, pins[0], pins[3], pins[2], pins[1])
+        self.match_receipts(1, *options, *pins, *build[:-1], '54321')
+
+    def test_receipt_pins_require_one_per_host_and_pair_mode(self):
+        options, _ = self.pinned_pair()
+        pins = ['--windows-receipt-sha256', 'a' * 64, '--macos-receipt-sha256', 'b' * 64]
+        for invalid in [pins[:2], pins[2:], pins + pins[:2], pins + pins[2:],
+                        pins[:-1] + [''], pins[:-1] + ['A' * 64], pins[:-1] + ['z' * 64]]:
+            with self.subTest(args=invalid):
+                self.assertIn('one lowercase', self.match_receipts(1, *options, *invalid)['error'])
+        self.assertIn('one lowercase', self.match_receipts(1, *pins)['error'])
+
     def test_build_pin_requires_all_fields_and_pair_mode(self):
         options, pin = self.pinned_pair()
         for index in (0, 2, 4):
