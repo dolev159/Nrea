@@ -12,7 +12,7 @@ import release_ledger
 import release_metadata
 
 
-def stage(source, destination, ledger, public_key, keyring, require_latest):
+def stage(source, destination, ledger, public_key, keyring, require_latest, expected_head=None):
     before = release_metadata.regular_file_info(source, 'metadata JSON')
     limit = release_metadata.MAX_METADATA
     if not 0 < before.st_size <= limit:
@@ -29,23 +29,33 @@ def stage(source, destination, ledger, public_key, keyring, require_latest):
         snapshot = Path(temp) / 'metadata.json'
         release_metadata.write_exclusive(snapshot, raw, mode=0o600)
         report = release_ledger.verify_ledger_file(ledger, public_key, keyring_path=keyring,
-                                                   metadata=snapshot, require_latest=require_latest)
+                                                   metadata=snapshot, require_latest=require_latest,
+                                                   expected_head=expected_head)
     release_metadata.write_exclusive(destination, raw, mode=0o600)
     return report
 
 
+class Once(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error(f'supply {option_string} only once')
+        setattr(namespace, self.dest, values)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--metadata', type=Path, required=True)
-    parser.add_argument('--ledger', type=Path, required=True)
-    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--metadata', action=Once, type=Path, required=True)
+    parser.add_argument('--ledger', action=Once, type=Path, required=True)
+    parser.add_argument('--out', action=Once, type=Path, required=True)
     parser.add_argument('--require-latest', action='store_true')
+    parser.add_argument('--expected-head', action=Once, metavar='SHA256')
     trust = parser.add_mutually_exclusive_group(required=True)
-    trust.add_argument('--public-key', type=Path)
-    trust.add_argument('--keyring', type=Path)
+    trust.add_argument('--public-key', action=Once, type=Path)
+    trust.add_argument('--keyring', action=Once, type=Path)
     args = parser.parse_args(argv)
     try:
-        report = stage(args.metadata, args.out, args.ledger, args.public_key, args.keyring, args.require_latest)
+        report = stage(args.metadata, args.out, args.ledger, args.public_key, args.keyring,
+                       args.require_latest, args.expected_head)
     except (ValueError, OSError, RecursionError) as error:
         print(json.dumps({'valid': False, 'error': str(error)}, sort_keys=True))
         return 1

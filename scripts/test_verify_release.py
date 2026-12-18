@@ -477,7 +477,7 @@ class ReleaseChecks(unittest.TestCase):
         ledger_public.write_bytes(ledger_key.public_key().public_bytes(
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
         ledger = self.root / 'transparency.jsonl'
-        release_ledger.append_entry(
+        first = release_ledger.append_entry(
             ledger, policy['metadata'], ledger_key, recorded_utc='2026-12-10T00:00:00Z', create=True)
         args = ['--metadata', str(policy['metadata']), '--metadata-public-key', str(policy['public']),
                 '--metadata-now', '2026-12-15T00:00:00Z', '--metadata-ledger', str(ledger),
@@ -485,6 +485,25 @@ class ReleaseChecks(unittest.TestCase):
                 '--metadata-ledger-require-latest']
         out = self.verify(*args, '--skip-smoke', success=True)
         self.assertIn('Release metadata recorded in transparency ledger for v0.9.0', out)
+        checkpoint = '--metadata-ledger-expected-head'
+        snapshot = ledger.read_bytes()
+        self.verify(*args, checkpoint, first['entry_hash'], '--skip-smoke', success=True)
+        second = release_ledger.append_entry(
+            ledger, policy['metadata'], ledger_key, recorded_utc='2026-12-11T00:00:00Z')
+        extended = ledger.read_bytes()
+        for content, stale in [(extended, first), (snapshot, second)]:
+            ledger.write_bytes(content)
+            out = self.verify(*args, checkpoint, stale['entry_hash'], '--metadata-floor',
+                              str(policy['floor']), '--update-metadata-floor')
+            self.assertIn('Release transparency ledger verification failed', out)
+            self.assertFalse(policy['floor'].exists())
+        ledger.write_bytes(extended)
+        for tail in [[], [''], ['A' * 64], ['a' * 63], ['a' * 64 + '\n'],
+                     [first['entry_hash'], checkpoint, second['entry_hash']]]:
+            with self.subTest(tail=tail):
+                self.verify(*args, checkpoint, *tail)
+                self.assertEqual(self.downloads.read_text(), '')
+        self.verify(*args[:-1], checkpoint, second['entry_hash'], '--skip-smoke', success=True)
         other = Ed25519PrivateKey.generate()
         other_public = self.root / 'other-ledger-public.pem'
         other_public.write_bytes(other.public_key().public_bytes(
@@ -519,7 +538,7 @@ class ReleaseChecks(unittest.TestCase):
                      ('--revocation-list', 'x', '--revocation-public-key', 'y',
                       '--revocation-keyring', 'z'),
                      ('--metadata-ledger',), ('--metadata-ledger-public-key',),
-                     ('--metadata-ledger', 'x'),
+                     ('--metadata-ledger', 'x'), ('--metadata-ledger-expected-head', 'a' * 64),
                      ('--metadata', 'x', '--metadata-public-key', 'y', '--metadata-ledger', 'z'),
                      ('--metadata', 'x', '--metadata-public-key', 'y',
                       '--metadata-ledger-public-key', 'z'),
