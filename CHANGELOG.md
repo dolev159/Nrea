@@ -9,6 +9,11 @@ SemVer once 1.0 ships.
 - `nrea scan --fail-on-incomplete`, config `fail_on_incomplete` and policy
   `verification.fail_on_incomplete`: an incomplete scan exits `3` instead of passing. The
   `hardened` profile turns it on; `nrea protect` honors the policy field.
+- `NREA-MAP-002`: JavaScript and CSS bundles that embed an inline `data:` source map. `nrea
+  protect` strips the comment from the staged copy (`strip_inline_map`) and archives the original
+  privately; deleting `.map` files never removed this exposure.
+- `NREA-DBG-002`: shipped production debug posture (`get-task-allow` entitlement,
+  `android:debuggable="true"`, Node `--inspect`, Chromium `remote-debugging-port`).
 
 ### Fixed
 - An unreadable entry (stat or read failure) or a text-like file larger than
