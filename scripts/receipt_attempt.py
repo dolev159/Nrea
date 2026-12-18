@@ -50,9 +50,11 @@ def select(run, listing, commit, run_id, attempt):
                 or not re.fullmatch('sha256:[a-f0-9]{64}', item['digest'])):
             raise ValueError('invalid or expired artifact')
         selected[host] = {'id': item['id'], 'digest': item['digest']}
-    for field in ('id', 'digest'):
-        if selected['windows'][field] == selected['macos'][field]:
-            raise ValueError('expected distinct desktop artifacts')
+    for artifact in selected.values():
+        if sum(item.get('id') == artifact['id'] for item in artifacts) != 1:
+            raise ValueError('expected unique desktop artifact IDs across all attempts')
+    if selected['windows']['digest'] == selected['macos']['digest']:
+        raise ValueError('expected distinct desktop artifacts')
     return {'commit': commit, 'run_id': run_id, 'attempt': attempt, 'artifacts': selected,
             'receipts_authenticated': False, 'release_verified': False}
 
