@@ -39,6 +39,7 @@ REPO="dolev159/Nrea"
 usage() {
     cat <<'EOF'
 Usage: verify-release.sh [options]
+  Specify each option at most once, including aliases.
   --version <tag>     Release tag to verify (default: v1.0.0; use "latest" for latest)
   --work-dir <dir>    Empty/nonexistent directory for downloads (default: unique temp dir)
   --keep-downloads    Keep the work directory after verification
@@ -65,12 +66,26 @@ Usage: verify-release.sh [options]
 EOF
 }
 
+seen_options=" "
 while [ $# -gt 0 ]; do
     case "$1" in
-        --version|-Version|--work-dir|-WorkDir|--repo|-Repo|--linux-sha256|--publisher-key|--signature|--minimum-tag|--metadata|--metadata-public-key|--metadata-keyring|--metadata-now|--revocation-list|--revocation-public-key|--revocation-keyring|--metadata-floor|--metadata-ledger|--metadata-ledger-public-key|--metadata-ledger-keyring)
+        -Version) option=--version ;;
+        -WorkDir) option=--work-dir ;;
+        -Repo) option=--repo ;;
+        -SkipSmoke) option=--skip-smoke ;;
+        -KeepDownloads) option=--keep-downloads ;;
+        *) option="$1" ;;
+    esac
+    if [[ "$seen_options" == *" $option "* ]]; then
+        echo "Duplicate option: $option" >&2
+        exit 1
+    fi
+    seen_options+="$option "
+    case "$option" in
+        --version|--work-dir|--repo|--linux-sha256|--publisher-key|--signature|--minimum-tag|--metadata|--metadata-public-key|--metadata-keyring|--metadata-now|--revocation-list|--revocation-public-key|--revocation-keyring|--metadata-floor|--metadata-ledger|--metadata-ledger-public-key|--metadata-ledger-keyring)
             [[ -n "${2:-}" && "$2" != -* ]] || { echo "Missing value for $1" >&2; exit 1; } ;;
     esac
-    case "$1" in
+    case "$option" in
         --publisher-key) PUBLIC_KEY="$2"; shift 2 ;;
         --signature) SIGNATURE="$2"; shift 2 ;;
         --minimum-tag) MINIMUM="$2"; shift 2 ;;
@@ -90,11 +105,11 @@ while [ $# -gt 0 ]; do
         --linux-sha256)
             [[ "$2" =~ ^[0-9A-Fa-f]{64}$ ]] || { echo 'Invalid SHA-256 pin' >&2; exit 1; }
             LINUX_PIN="$2"; shift 2 ;;
-        --version|-Version) VERSION="${2:-}"; shift 2 ;;
-        --work-dir|-WorkDir) WORK_DIR="${2:-}"; shift 2 ;;
-        --keep-downloads|-KeepDownloads) KEEP_DOWNLOADS=1; shift ;;
-        --skip-smoke|-SkipSmoke) SKIP_SMOKE=1; shift ;;
-        --repo|-Repo) REPO="${2:-}"; shift 2 ;;
+        --version) VERSION="${2:-}"; shift 2 ;;
+        --work-dir) WORK_DIR="${2:-}"; shift 2 ;;
+        --keep-downloads) KEEP_DOWNLOADS=1; shift ;;
+        --skip-smoke) SKIP_SMOKE=1; shift ;;
+        --repo) REPO="${2:-}"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
         *) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     esac
