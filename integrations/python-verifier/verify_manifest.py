@@ -23,6 +23,7 @@ Exit codes: 0 ok, 1 verification failed, 2 usage/error.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -192,16 +193,34 @@ def is_metadata_file(rel_path: str) -> bool:
     return "/" not in rel_path and rel_path.startswith(METADATA_PREFIX)
 
 
-def _read_regular_bounded(path: Path, max_bytes: int, label: str) -> bytes:
-    try:
-        st = os.lstat(path)
-    except OSError as exc:
-        raise OSError(f"cannot stat {label}: {exc}") from exc
-    if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+@contextmanager
+def _open_regular(path: Path, label: str):
+    before = os.lstat(path)
+    if not stat.S_ISREG(before.st_mode):
         raise OSError(f"{label} is not a regular file")
-    if st.st_size > max_bytes:
-        raise OSError(f"{label} exceeds size limit ({max_bytes} bytes)")
-    with open(path, "rb") as handle:
+
+    def check(current):
+        if (not stat.S_ISREG(current.st_mode)
+                or not os.path.samestat(before, current)
+                or before.st_size != current.st_size
+                or before.st_mtime_ns != current.st_mtime_ns
+                or before.st_ctime_ns != current.st_ctime_ns):
+            raise OSError(f"{label} changed during verification")
+
+    def opener(name, flags):
+        return os.open(name, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+
+    with open(path, "rb", opener=opener) as handle:
+        check(os.fstat(handle.fileno()))
+        yield handle, before.st_size
+        check(os.fstat(handle.fileno()))
+        check(os.lstat(path))
+
+
+def _read_regular_bounded(path: Path, max_bytes: int, label: str) -> bytes:
+    with _open_regular(path, label) as (handle, size):
+        if size > max_bytes:
+            raise OSError(f"{label} exceeds size limit ({max_bytes} bytes)")
         data = handle.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise OSError(f"{label} exceeds size limit ({max_bytes} bytes)")
@@ -428,18 +447,11 @@ def _walk_files(root_real: Path, issues: list) -> tuple[list[str], bool]:
 
 
 def _hash_file(path: Path, remaining_total: int) -> tuple[int, str]:
-    try:
-        st = os.lstat(path)
-    except OSError as exc:
-        raise OSError(f"cannot stat: {exc}") from exc
-    if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
-        raise OSError("not a regular file")
     digest = hashlib.sha256()
     counted = 0
-    with open(path, "rb") as handle:
-        fst = os.fstat(handle.fileno())
-        if not stat.S_ISREG(fst.st_mode):
-            raise OSError("not a regular file")
+    with _open_regular(path, "artifact file") as (handle, size):
+        if size > remaining_total:
+            raise OverflowError("artifact exceeds max total bytes")
         while True:
             chunk = handle.read(64 * 1024)
             if not chunk:
@@ -659,6 +671,7 @@ def verify_artifact(
                 )
                 break
             except OSError as exc:
+                walk_truncated = True
                 _add_issue(issues, "missing", rel, f"unreadable file: {exc}")
                 continue
             total_bytes += size

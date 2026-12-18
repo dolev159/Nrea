@@ -335,6 +335,8 @@ Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/
 
 ## Security boundaries and non-goals
 
+Development checkout: the [Python verifier](integrations/python-verifier/README.md#input-stability) checks for file replacement while loading trusted keys, manifests, signatures and payloads. Verify in a private, stable directory.
+
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
 - No malware concealment, antivirus/EDR evasion, or defense against security products.

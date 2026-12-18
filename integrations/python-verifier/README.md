@@ -116,6 +116,18 @@ malformed manifest/signature, unsupported algorithm, invalid trusted key,
 detached overrides, missing `cryptography` dependency error (API and CLI), and
 CLI exit codes `0`/`1`/`2`.
 
+## Input stability
+
+Run `python integrations/python-verifier/test_input_identity.py` from the repository root.
+These standalone tests need neither a Rust build nor a signing key. The development verifier
+checks the identity, size and timestamps of each opened regular file before and after reading,
+then rechecks its path. It requests nonblocking and no-follow opens where available. A file
+that cannot be hashed fails verification even if it was not listed in the manifest.
+
+Use a private, quiescent directory and pin the expected key independently. These checks do
+not freeze parent directories, detect every in-place edit or prevent changes after verification.
+On failure, discard the result and verify a fresh, trusted snapshot before use.
+
 ## Trust model and limitations
 
 - Anyone can generate a new NREA keypair and re-sign a forged artifact. The
@@ -126,4 +138,4 @@ CLI exit codes `0`/`1`/`2`.
   the client; use NREA as tamper evidence, not as a substitute for server-side
   authority or secrets.
 - The verifier reads the whole manifest/signature bounded in memory (16 MiB /
-  1 MiB) and streams file hashes; it does not follow symlinks.
+  1 MiB) and streams file hashes; it rejects symlink file inputs and skips symlinks during traversal.
