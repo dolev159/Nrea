@@ -125,11 +125,11 @@ def materialize(root: Path) -> tuple[dict[str, str | None], str]:
     return labels, h.hexdigest()
 
 
-def measure(cmd: list[str], cwd: Path | None = None) -> dict:
+def measure(cmd: list[str], cwd: Path | None = None, env: dict | None = None) -> dict:
     # Output goes to files, not pipes: a large report must never block the child.
     with tempfile.TemporaryFile() as fo, tempfile.TemporaryFile() as fe:
         start = time.perf_counter()
-        proc = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe)
+        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe)
         ps = psutil.Process(proc.pid)
         peak = 0
         while proc.poll() is None:
@@ -266,8 +266,20 @@ def main() -> int:
         labels, digest = materialize(root)
         bla_ver = subprocess.run(["node", a.bla_cli, "--version"], capture_output=True, text=True).stdout.strip()
         nrea_ver = subprocess.run([a.nrea, "--version"], capture_output=True, text=True).stdout.strip()
-        runs: dict[str, list[dict]] = {"nrea scan": [], "bla inspect-release": [], "bla audit": [], "bla lint": []}
+        runs: dict[str, list[dict]] = {"nrea scan": [], "nrea scan, no external tools": [],
+                                       "bla inspect-release": [], "bla audit": [], "bla lint": []}
+        # nrea scan also runs gitleaks / osv-scanner when they are on PATH. Time it once more with
+        # those folders removed from PATH, so start-up of third-party tools is visible separately.
+        ext = ("gitleaks", "osv-scanner")
+        bare_env = dict(os.environ)
+        bare_env["PATH"] = os.pathsep.join(
+            d for d in os.environ.get("PATH", "").split(os.pathsep)
+            if d and not any(shutil.which(t, path=d) for t in ext))
         for i in range(a.runs):
+            rep2 = work / f"nrea-bare-{i}.json"
+            r = measure([a.nrea, "--no-config", "scan", str(root), "--json", str(rep2)], env=bare_env)
+            r["json"] = None
+            runs["nrea scan, no external tools"].append(r)
             rep = work / f"nrea-{i}.json"
             r = measure([a.nrea, "--no-config", "scan", str(root), "--json", str(rep)])
             r["json"] = json.loads(rep.read_text(encoding="utf-8"))
@@ -334,13 +346,18 @@ def main() -> int:
             "nrea_hits": {k: sorted(v) for k, v in sorted(nhits.items())},
             "bla_hits": {k: sorted(v) for k, v in sorted(bhits.items())},
             "performance": perf,
-            "performance_note": "29 small files: these timings are mostly process start-up, not scan throughput",
+            "performance_note": ("29 small files: these timings are mostly process start-up, not scan "
+                                 "throughput. 'nrea scan' includes gitleaks/osv-scanner when found on PATH; "
+                                 "their findings are not scored here."),
+            "external_tools_on_path": {t: bool(shutil.which(t)) for t in ext},
         }
         text = json.dumps(result, indent=2) + "\n"
         for w in (str(work), str(work).replace("\\", "/"), json.dumps(str(work))[1:-1]):
             text = text.replace(w, "<work>")
         (out / "result.json").write_text(text, encoding="utf-8")
         for k, v in runs.items():
+            if v[0]["json"] is None and not v[0]["stdout"].strip():
+                continue
             raw = json.dumps(v[0]["json"], indent=1) if v[0]["json"] is not None else v[0]["stdout"]
             for w in (str(work), str(work).replace("\\", "/"), json.dumps(str(work))[1:-1]):
                 raw = raw.replace(w, "<work>")

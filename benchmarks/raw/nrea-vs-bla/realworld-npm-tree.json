@@ -1,0 +1,81 @@
+{
+  "label": "MEASURED",
+  "runs": 1,
+  "target": "global npm install tree on the author's Windows machine (third-party code, not written by either project); paths withheld",
+  "nrea_commit": "04682f1bc715458250bac897cb74446209038f97",
+  "bla_version": "3.10.14",
+  "nrea": {
+    "command": "nrea --no-config scan <tree> --policy <max_files 500000, max_total_bytes 200 GiB> --json",
+    "seconds": 63.6,
+    "peak_rss_mib_excluding_gitleaks_osv": 266,
+    "exit": 1,
+    "files_scanned": 97890,
+    "complete": false,
+    "builtin_findings_by_rule": {
+      "NREA-SRC-001": 32307,
+      "NREA-MAP-001": 15188,
+      "NREA-DOC-001": 2390,
+      "NREA-ARCH-001": 536,
+      "NREA-ASSET-001": 313,
+      "NREA-SEC-004": 95,
+      "NREA-MAP-002": 27,
+      "NREA-NATIVE-002": 23,
+      "NREA-NATIVE-006": 18,
+      "NREA-SEC-001": 15,
+      "NREA-SEC-002": 7,
+      "NREA-DBG-001": 7,
+      "NREA-CFG-001": 5,
+      "NREA-SEC-005": 3,
+      "NREA-NATIVE-007": 2,
+      "NREA-WASM-001": 2,
+      "NREA-NATIVE-005": 1,
+      "NREA-INT-001": 1
+    },
+    "note": "includes gitleaks and osv-scanner runs; incomplete because of skipped symlinks and files over 1 MiB"
+  },
+  "bla_inspect_release": {
+    "seconds": 15.3,
+    "peak_rss_mib": 109,
+    "exit": 2,
+    "status": "partial",
+    "files_inspected": 8686,
+    "findings_by_kind": {
+      "unverified-map-reference": 3462,
+      "embedded-source-text": 634
+    },
+    "limitations_by_reason": {
+      "symlink-not-inspected": 1,
+      "entry-count-limit": 7,
+      "map-size-limit": 5,
+      "observation-count-limit": 1041
+    }
+  },
+  "bla_lint": {
+    "seconds": 3.4,
+    "peak_rss_mib": 144,
+    "exit": 2,
+    "findings_by_id": {
+      "seal-walk-truncated": 1,
+      "clear-wasm-walk-truncated": 1,
+      "js-aes-walk-truncated": 1,
+      "js-wasm-hydrate-dump-walk-truncated": 1,
+      "wasm-xor-mask-discovery-truncated": 1,
+      "wasm-seal-xor-discovery-truncated": 1,
+      "lane-walk-truncated": 1,
+      "panel-derive-walk-truncated": 1,
+      "plaintext-high-entropy": 1,
+      "plaintext-url-endpoint": 2,
+      "plaintext-scan-truncated": 1,
+      "plaintext-walk-truncated": 1,
+      "integrity-coverage-discovery-incomplete": 1,
+      "reason": 1,
+      "leaked-debug-symbols": 1,
+      "release-hygiene-scan-truncated": 1
+    }
+  },
+  "manual_review": {
+    "nrea_new_rules_from_04682f1": "0 hits from the new writeup/solution globs; 0 new private-key-file hits (no .pem/.key private keys in this tree)",
+    "nrea_sec_001_sample": "15 of 15 NREA-SEC-001 hits are code or README text that mentions a PEM header without key material (pre-existing false positives)"
+  },
+  "timing_note": "single run each; the tools did different amounts of work (BLA stopped at its entry-count limit), so times are not a like-for-like speed comparison"
+}
