@@ -298,3 +298,15 @@ checks, persisted freshness-floor rollback/update checks, local keyring rotation
 CLI exit codes, path/name hygiene, and optional JSON Schema validation. See also the G2 release-security audit notes in
 [`docs/release-security-audit.md`](release-security-audit.md) and the existing signed
 verification path in [`docs/release-verification.md`](release-verification.md).
+
+## Local key and floor inputs
+
+On the development checkout, metadata PEM and JSON key files and the local freshness
+floor must still identify the inspected regular file when opened. A replacement causes
+failure before parsing. Where supported, the open also refuses a final symlink and uses
+nonblocking mode so a substituted pipe cannot stall verification. A missing floor during
+initial enrollment is different from a floor disappearing after inspection.
+
+Keep these files in private, stable directories. This check does not prevent in-place writes,
+protect untrusted parent directories or serialize floor updates. Use one writer per floor.
+Exercise replacement and key size controls with `python scripts/test_release_metadata.py PolicyInputTests`.

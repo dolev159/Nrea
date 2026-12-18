@@ -146,11 +146,21 @@ def key_id_for(public_key):
     return hashlib.sha256(raw).hexdigest()[:16]
 
 
+def read_checked_input(path, before, limit, label):
+    def open_input(name, flags):
+        return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+
+    with open(path, 'rb', opener=open_input) as stream:
+        opened = os.fstat(stream.fileno())
+        if is_reparse(opened) or not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
+            raise ValueError(f'{label} changed before open')
+        return stream.read(limit + 1)
+
+
 def read_key_bytes(path):
     path = Path(path)
-    regular_file_info(path, 'key file')
-    with path.open('rb') as stream:
-        raw = stream.read(MAX_KEY_FILE + 1)
+    info = regular_file_info(path, 'key file')
+    raw = read_checked_input(path, info, MAX_KEY_FILE, 'key file')
     if len(raw) > MAX_KEY_FILE:
         raise ValueError(f'key file exceeds size limit ({MAX_KEY_FILE} bytes)')
     if not raw:
@@ -586,8 +596,7 @@ def check_metadata_floor(floor_path, data, require_exists=True):
         return None
     if is_reparse(info) or not stat.S_ISREG(info.st_mode):
         raise ValueError('freshness floor must be a regular file')
-    with floor_path.open('rb') as stream:
-        raw = stream.read(MAX_FLOOR + 1)
+    raw = read_checked_input(floor_path, info, MAX_FLOOR, 'freshness floor')
     floor = decode_json_object(raw, MAX_FLOOR, 'freshness floor')
     allowed = {'schema', 'repo', 'tag', 'issued_utc', 'key_id'}
     if set(floor) != allowed:

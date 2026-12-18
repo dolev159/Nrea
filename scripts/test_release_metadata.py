@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as rm
@@ -72,6 +73,47 @@ def write_key_files(directory, name='key'):
         'public_key': public_raw.hex(),
     }, sort_keys=True), encoding='utf-8')
     return key_id, paths
+
+
+class PolicyInputTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = self.root / 'policy'
+
+    def swap_after_inspection(self, replacement):
+        original = Path.lstat
+
+        def inspect(path):
+            info = original(path)
+            if path == self.path:
+                replacement.replace(path)
+            return info
+
+        return mock.patch.object(Path, 'lstat', inspect)
+
+    def test_replaced_key_rejected_before_parsing(self):
+        self.path.write_bytes(b'first')
+        replacement = self.root / 'replacement'
+        replacement.write_bytes(b'other')
+        with self.swap_after_inspection(replacement), self.assertRaisesRegex(ValueError, 'key file changed'):
+            rm.read_key_bytes(self.path)
+
+    def test_replaced_floor_cannot_relax_policy(self):
+        document = {'schema': rm.FLOOR_SCHEMA, 'repo': rm.REPO, 'tag': 'v1.0.0',
+                    'issued_utc': ISSUED, 'key_id': 'a' * 16}
+        self.path.write_text(json.dumps(dict(document, tag='v2.0.0')), encoding='utf-8')
+        replacement = self.root / 'replacement'
+        replacement.write_text(json.dumps(document), encoding='utf-8')
+        with self.swap_after_inspection(replacement), self.assertRaisesRegex(ValueError, 'freshness floor changed'):
+            rm.check_metadata_floor(self.path, document, require_exists=False)
+
+    def test_key_size_boundary_and_empty_input(self):
+        for size in (0, rm.MAX_KEY_FILE + 1):
+            self.path.write_bytes(b'x' * size)
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                rm.read_key_bytes(self.path)
+        self.path.write_bytes(b'x' * rm.MAX_KEY_FILE)
+        self.assertEqual(len(rm.read_key_bytes(self.path)), rm.MAX_KEY_FILE)
 
 
 class ReleaseMetadataTests(unittest.TestCase):
