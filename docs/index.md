@@ -37,8 +37,8 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Experimental post-quantum manifest signing](post-quantum-signing.md) ? optional ML-DSA-65 signature over canonical manifest bytes (Node >= 24 stdlib only; separate from Rust Ed25519 verification).
 - [MCP server (local stdio)](mcp-server.md) ? experimental read-only MCP tools (`nrea_scan`, `nrea_verify`, `nrea_plan`, `nrea_doctor`) with root-confined paths, no shell and bounded output.
 - [MCP integration examples](mcp-integration-examples.md) ? client configs and smoke tests for the read-only MCP server.
-- [Signed release metadata](release-metadata.md) ? offline `nrea-release-metadata-v1` primitive with optional owner-key-gated workflow signing, signed revocation lists v2 and a persisted local freshness floor (releases remain unsigned until owner secrets exist).
-- [Local signed transparency ledger](release-ledger.md) ? experimental append-only hash-chained ledger for release metadata and revocation digests (local only, no network transparency log).
+- [Signed release metadata](release-metadata.md) ? offline `nrea-release-metadata-v1` primitive with optional owner-key-gated workflow signing, local metadata keyring rotation, signed revocation lists v2 and a persisted local freshness floor (releases remain unsigned until owner secrets exist).
+- [Local signed transparency ledger](release-ledger.md) ? experimental append-only hash-chained ledger for release metadata and revocation digests with local keyring verification and manual signer rotation (local only, no network transparency log).
 - [Release workflow signing](release-workflow-signing.md) ? wired optional signing/allowlist verification and remaining owner key/environment steps.
   private archiving, signed manifests, and AES-256-GCM encryption at rest.
 - [Application-side manifest verifier SDK](sdk-verifiers.md) — JavaScript, .NET, Java, and Python

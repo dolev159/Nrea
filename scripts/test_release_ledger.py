@@ -63,6 +63,21 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.revocations_path.write_text(json.dumps(revocations, sort_keys=True), encoding='utf-8')
         self.ledger_path = self.root / 'ledger.jsonl'
 
+    def write_keyring(self, keys, name='ledger-keyring.json'):
+        from cryptography.hazmat.primitives import serialization
+
+        entries = []
+        for private, _, _, key_id in keys:
+            raw = private.public_key().public_bytes(
+                serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+            entries.append({'key_id': key_id, 'public_key': raw})
+        entries.sort(key=lambda item: item['key_id'])
+        path = self.root / name
+        path.write_text(json.dumps({
+            'schema': rm.KEYRING_SCHEMA, 'keys': entries,
+        }, sort_keys=True), encoding='utf-8')
+        return path
+
     def append(self, *, metadata=None, revocations=None, recorded=NOW, create=False,
                key=None, extra=(), expected=0):
         args = ['append', '--ledger', self.ledger_path, '--metadata', metadata or self.metadata_path,
@@ -261,6 +276,89 @@ class ReleaseLedgerTests(unittest.TestCase):
                                 revocations_public_key=self.public_path, recorded_utc=LATER)
         with self.assertRaisesRegex(ValueError, '--require-latest requires --metadata'):
             ledger.verify_ledger_file(self.ledger_path, self.public_path, require_latest=True)
+
+
+    def test_keyring_verify_and_signer_rotation(self):
+        self.append(create=True)
+        old_key = (self.private, self.private_path, self.public_path, self.key_id)
+        new_private, new_private_path, new_public_path, new_key_id = key_files(self.root / 'new-keys')
+        new_key = (new_private, new_private_path, new_public_path, new_key_id)
+        old_ring = self.write_keyring([old_key], 'old-keyring.json')
+        result = run_cli('verify', '--ledger', self.ledger_path, '--keyring', old_ring, '--json')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIs(report['valid'], True)
+        self.assertEqual(report['entries'], 1)
+        self.assertEqual(report['ledger_signer_key_id'], self.key_id)
+        self.assertEqual(report['ledger_signer_key_ids'], [self.key_id])
+        previous_head = report['head_hash']
+
+        # A new signer key cannot append until previous chain trust is supplied.
+        result = run_cli('append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                         '--key', new_private_path, '--recorded-utc', LATER)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('signer_key_id', result.stderr)
+        result = run_cli('append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                         '--key', new_private_path, '--recorded-utc', LATER,
+                         '--previous-keyring', old_ring)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        both_ring = self.write_keyring([old_key, new_key], 'both-keyring.json')
+        result = run_cli('verify', '--ledger', self.ledger_path, '--keyring', both_ring,
+                         '--metadata', self.metadata_path, '--require-latest', '--json')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report['entries'], 2)
+        self.assertEqual(report['head_sequence'], 2)
+        self.assertEqual(report['ledger_signer_key_id'], new_key_id)
+        self.assertEqual(report['ledger_signer_key_ids'], sorted([self.key_id, new_key_id]))
+        self.assertIs(report['metadata_recorded'], True)
+        self.assertIs(report['latest_match'], True)
+
+        for checkpoint, expected in [(previous_head, 1), (report['head_hash'], 0)]:
+            pinned = run_cli('verify', '--ledger', self.ledger_path, '--keyring', both_ring,
+                             '--metadata', self.metadata_path, '--require-latest', '--json',
+                             '--expected-head', checkpoint)
+            self.assertEqual(pinned.returncode, expected, pinned.stdout + pinned.stderr)
+            self.assertIs(json.loads(pinned.stdout)['valid'], expected == 0)
+
+        for name, ring in [('old-only', old_ring),
+                           ('new-only', self.write_keyring([new_key], 'new-keyring.json'))]:
+            with self.subTest(ring=name):
+                result = run_cli('verify', '--ledger', self.ledger_path, '--keyring', ring, '--json')
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('signer_key_id', result.stdout)
+                self.assertIs(json.loads(result.stdout)['valid'], False)
+
+    def test_previous_trust_options_fail_closed(self):
+        missing = self.root / 'missing-ledger.jsonl'
+        result = run_cli('append', '--ledger', missing, '--metadata', self.metadata_path,
+                         '--key', self.private_path, '--recorded-utc', NOW, '--create',
+                         '--previous-public-key', self.public_path)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('requires an existing ledger', result.stderr)
+        self.append(create=True)
+        ring = self.write_keyring([(self.private, self.private_path, self.public_path, self.key_id)])
+        result = run_cli('append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                         '--key', self.private_path, '--recorded-utc', LATER,
+                         '--previous-public-key', self.public_path, '--previous-keyring', ring)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('not both', result.stderr)
+        result = run_cli('verify', '--ledger', self.ledger_path, '--public-key', self.public_path,
+                         '--keyring', ring, '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('not both', result.stdout)
+        self.assertIs(json.loads(result.stdout)['valid'], False)
+        result = run_cli('verify', '--ledger', self.ledger_path, '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('public key or keyring is required', result.stdout)
+        self.assertIs(json.loads(result.stdout)['valid'], False)
+
+        new_private, new_private_path, new_public_path, new_key_id = key_files(self.root / 'new2')
+        result = run_cli('append', '--ledger', self.ledger_path, '--metadata', self.metadata_path,
+                         '--key', new_private_path, '--recorded-utc', LATER,
+                         '--previous-public-key', self.public_path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == '__main__':
