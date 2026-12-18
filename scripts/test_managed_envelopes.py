@@ -10,6 +10,8 @@ import unittest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
+from test_toolchains import require_tools
+
 
 INTEGRATIONS = Path(__file__).resolve().parents[1] / 'integrations'
 
@@ -33,6 +35,7 @@ def signed_fixture(root):
 
 class ManagedEnvelopes(unittest.TestCase):
     def test_schema_version(self):
+        require_tools('JDK and .NET SDK', 'java', 'javac', 'dotnet')
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
             root = work / 'release'

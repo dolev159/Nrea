@@ -20,7 +20,10 @@ signed today.
 - **Optional gate in the signed offline installer.** `scripts/install_signed.py --metadata <file>`
   verifies this metadata (with `--publisher-key` or `--metadata-keyring`, optional `--metadata-now`,
   `--revocation-list` plus `--revocation-public-key` for signed v2 lists, and optional
-  `--metadata-floor`) before activation; tests cover valid/tampered/expired/wrong-tag metadata,
+  `--metadata-floor`) before activation. Each desktop binary digest must match the detached
+  publisher statement, including the staged host copy. A matching version alone is insufficient.
+  Additional signed assets still go through the full directory comparison.
+  Tests cover valid/tampered/expired/wrong-tag metadata,
   revoked key IDs/tags, signed v2 revocation freshness/tamper checks, local keyring rotation and
   persisted-floor rollback rejection. `verify-release.sh` optionally verifies local signed metadata
   (`--metadata`, `--metadata-public-key` or `--metadata-keyring`, revocation list and persisted

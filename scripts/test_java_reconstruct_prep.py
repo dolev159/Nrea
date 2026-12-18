@@ -10,10 +10,11 @@ import importlib.util
 import io
 import json
 import re
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
+
+from test_toolchains import require_jdk
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "java-reconstruct-prep.py"
@@ -184,6 +185,7 @@ class JarClassListTests(unittest.TestCase):
 
 class FullPipelineTests(unittest.TestCase):
     def test_pipeline_is_deterministic_scrubbed_and_matches_committed_tasks(self):
+        require_jdk()
         fixture_jar = ROOT / "fixtures" / "java-demo" / "release" / "app.jar"
         jar_hash_before = sha256_file(fixture_jar)
         source_dir = ROOT / "fixtures" / "java-demo" / "src" / "demo"
@@ -531,8 +533,7 @@ class ArtifactHygieneTests(unittest.TestCase):
         before = {path: normalized_bytes(path) for path in committed_files}
         committed_metrics = json.loads(before[self.ARTIFACT_DIR / "metrics.json"].decode("utf-8"))
 
-        if not all(shutil.which(tool) for tool in ("java", "javac", "javap")):
-            self.skipTest("JDK tools not on PATH; static artifact hygiene checks still ran")
+        require_jdk()
 
         with tempfile.TemporaryDirectory() as tmp:
             run_dir = Path(tmp).resolve() / "run"

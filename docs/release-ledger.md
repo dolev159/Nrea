@@ -101,6 +101,12 @@ metadata artifact is recorded in a local ledger before activation or smoke:
 - `verify-release.ps1 -MetadataLedger <file> -MetadataLedgerPublicKey <PEM>` (or
   `-MetadataLedgerKeyring <file>`), optional `-MetadataLedgerRequireLatest`.
 
+**Development checkout:** When `--metadata-ledger` is requested, the signed offline installer
+uses a bounded private copy of the original metadata for both signature verification and
+ledger lookup. Preserve the exact bytes, including whitespace. If the ledger check fails,
+obtain the recorded artifact from a trusted source rather than reformatting it or dropping
+the ledger requirement. Keep the installation directory private and inputs stable.
+
 Incomplete ledger option combinations fail closed before activation/network; a ledger that does
 not contain the exact metadata artifact or whose signer is not trusted fails closed.
 

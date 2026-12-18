@@ -32,17 +32,30 @@ def is_reparse(info):
     return bool(getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
+class DownloadMarkedError(ValueError):
+    """The platform reported a download mark, not an inspection failure."""
+
+
 def check_download_mark(path):
     if sys.platform == 'darwin':
         result = subprocess.run(['/usr/bin/xattr', path.absolute()], capture_output=True, timeout=10)
-        if result.returncode or b'com.apple.quarantine' in result.stdout.splitlines():
+        if result.returncode:
             raise ValueError('cannot rule out a quarantined asset')
+        if b'com.apple.quarantine' in result.stdout.splitlines():
+            raise DownloadMarkedError('refusing to copy a quarantined asset')
     if sys.platform == 'win32':
         try:
             with open(str(path) + ':Zone.Identifier', 'rb'):
-                raise ValueError('refusing to copy a zone-marked asset')
+                raise DownloadMarkedError('refusing to copy a zone-marked asset')
         except FileNotFoundError:
             return
+
+
+def check_staging_source(before, current):
+    if (not os.path.samestat(before, current) or is_reparse(current)
+            or not stat.S_ISREG(current.st_mode) or current.st_size != before.st_size
+            or current.st_mtime_ns != before.st_mtime_ns or current.st_ctime_ns != before.st_ctime_ns):
+        raise ValueError('selected asset changed during staging')
 
 
 def stage_release(assets, staged, selected):
@@ -57,7 +70,10 @@ def stage_release(assets, staged, selected):
             raise ValueError(f'invalid binary size: {name}')
         if name == selected:
             check_download_mark(path)
-            with path.open('rb') as source, staged.open('xb') as target:
+            flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                     | getattr(os, 'O_NONBLOCK', 0))
+            with os.fdopen(os.open(path, flags), 'rb') as source, staged.open('xb') as target:
+                check_staging_source(info, os.fstat(source.fileno()))
                 remaining = size
                 while remaining:
                     chunk = source.read(min(remaining, 1024 * 1024))
@@ -69,6 +85,10 @@ def stage_release(assets, staged, selected):
                     raise ValueError('binary grew during staging')
                 target.flush()
                 os.fsync(target.fileno())
+                check_staging_source(info, os.fstat(source.fileno()))
+                check_staging_source(info, path.lstat())
+                check_download_mark(path)
+                check_staging_source(info, path.lstat())
             path = staged
         hashes[name] = release.binary_digest(path, size)
     return hashes
@@ -232,6 +252,7 @@ def verify_backup_payload(path, offset, payload, expected_hash):
 
 def extract_backup_payload(path, offset, payload, expected_hash, target):
     hasher = hashlib.sha256()
+    check_download_mark(path)
     with path.open('rb') as source, target.open('xb') as out:
         source.seek(offset)
         remaining = payload
@@ -248,6 +269,7 @@ def extract_backup_payload(path, offset, payload, expected_hash, target):
             raise ValueError('previous backup digest mismatch')
         out.flush()
         os.fsync(out.fileno())
+    check_download_mark(path)
 
 
 def validate_backup(directory, accepted):
@@ -266,6 +288,7 @@ def validate_backup(directory, accepted):
 def write_backup(temp, tag, fingerprint, binary_hash, source, size, windows):
     target = Path(temp) / BACKUP
     hasher = hashlib.sha256()
+    check_download_mark(source)
     with source.open('rb') as origin, target.open('xb') as stream:
         stream.write(BACKUP_MAGIC)
         stream.write(f'{tag} {fingerprint} {binary_hash}\n'.encode('ascii'))
@@ -283,6 +306,7 @@ def write_backup(temp, tag, fingerprint, binary_hash, source, size, windows):
             raise ValueError('installed binary changed while backing up')
         stream.flush()
         os.fsync(stream.fileno())
+    check_download_mark(source)
     if not windows:
         target.chmod(0o600)
     else:
@@ -338,6 +362,25 @@ def locked_directory(output, windows):
         os.close(directory)
 
 
+def snapshot_metadata(source, directory):
+    source = Path(source)
+    before = release_metadata.regular_file_info(source, 'metadata JSON')
+    limit = release_metadata.MAX_METADATA
+    if before.st_size > limit:
+        raise ValueError('metadata JSON exceeds size limit')
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(source, flags), 'rb') as stream:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
+            raise ValueError('metadata changed before staging')
+        raw = stream.read(limit + 1)
+    if len(raw) != before.st_size:
+        raise ValueError('metadata size changed during staging')
+    snapshot = Path(directory) / 'metadata.json'
+    release_metadata.write_exclusive(snapshot, raw, mode=0o600)
+    return snapshot
+
+
 def select_target():
     targets = {
         ('Linux', 'x86_64'): (release.LINUX, 'nrea', check_elf),
@@ -383,6 +426,8 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
             hashes = stage_release(assets, staged, selected)
             release.authenticate(tag, hashes, public_key, signature, minimum)
             if metadata is not None:
+                if metadata_ledger is not None:
+                    metadata = snapshot_metadata(metadata, temp)
                 metadata_doc = release_metadata.verify_metadata_file(
                     metadata, assets, None if metadata_keyring is not None else public_key,
                     now=metadata_now, min_tag=minimum,
@@ -392,6 +437,9 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
                 )
                 if metadata_doc['tag'] != tag:
                     raise ValueError('release metadata tag does not match requested release tag')
+                covered = {item['name']: item['sha256'] for item in metadata_doc['assets']}
+                if any(covered.get(name) != digest for name, digest in hashes.items()):
+                    raise ValueError('release metadata does not match the authenticated binary set')
                 if metadata_ledger is not None:
                     release_ledger.verify_ledger_file(
                         metadata_ledger, metadata_ledger_public_key,

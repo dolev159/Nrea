@@ -1,0 +1,13 @@
+diff --git a/scripts/test_managed_envelopes.py b/scripts/test_managed_envelopes.py
+index fc98733..6fe8c83 100644
+--- a/scripts/test_managed_envelopes.py
++++ b/scripts/test_managed_envelopes.py
+@@ -12,2 +12,4 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
++from test_toolchains import require_tools
++
+
+@@ -35,2 +37,3 @@ class ManagedEnvelopes(unittest.TestCase):
+     def test_schema_version(self):
++        require_tools('JDK and .NET SDK', 'java', 'javac', 'dotnet')
+         with tempfile.TemporaryDirectory() as temp:

@@ -444,6 +444,20 @@ class ReleaseChecks(unittest.TestCase):
         out = self.verify(*bad_args, '--skip-smoke')
         self.assertIn('Release transparency ledger verification failed', out)
 
+        floor = policy['floor']
+        update = ['--metadata-floor', str(floor), '--update-metadata-floor']
+        self.verify(*bad_args, *update)
+        self.assertFalse(floor.exists())
+        previous = release_metadata.build_metadata(
+            release_metadata.scan_assets(self.root / 'metadata-assets'), 'v0.8.0', policy['private'],
+            issued_utc='2026-11-01T00:00:00Z')
+        release_metadata.record_metadata_floor(floor, previous)
+        original = floor.read_bytes()
+        self.verify(*bad_args, *update)
+        self.assertEqual(floor.read_bytes(), original)
+        self.verify(*args, *update, '--skip-smoke', success=True)
+        self.assertEqual(json.loads(floor.read_bytes())['tag'], 'v0.9.0')
+
     def test_metadata_options_require_complete_policy_before_network(self):
         for args in [('--metadata',), ('--metadata-public-key',), ('--metadata-keyring',),
                      ('--metadata-floor',), ('--update-metadata-floor',), ('--revocation-public-key',),

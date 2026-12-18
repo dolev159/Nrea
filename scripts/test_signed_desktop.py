@@ -144,6 +144,41 @@ class DesktopCases(PublisherRollover):
         self.assertEqual(before, self.record.read_bytes())
         self.assertEqual(self.binary.read_bytes(), self.header + b'second')
 
+    def test_metadata_must_bind_every_authenticated_binary(self):
+        authenticate = release.authenticate
+        metadata = self.root / 'metadata.json'
+        for name in release.BINARIES:
+            with self.subTest(name=name):
+                path = self.assets / name
+                original = path.read_bytes()
+                changed = original[:-1] + b'!'
+                path.write_bytes(changed)
+                manifest = release_metadata.build_metadata(
+                    release_metadata.scan_assets(self.assets), 'v0.9.0', self.key)
+                metadata.write_bytes(release_metadata.serialize_metadata(manifest))
+                path.write_bytes(original)
+
+                def switch_set(*args):
+                    authenticate(*args)
+                    path.write_bytes(changed)
+
+                try:
+                    with mock.patch.object(release, 'authenticate', switch_set):
+                        with self.assertRaisesRegex(ValueError, 'authenticated binary set'):
+                            self.install(metadata=metadata)
+                    self.assertEqual(list(self.output.iterdir()), [])
+                finally:
+                    path.write_bytes(original)
+
+    def test_metadata_can_include_signed_sidecars(self):
+        digest = hashlib.sha256(self.source.read_bytes()).hexdigest()
+        (self.assets / (self.asset + '.sha256')).write_bytes(f'{digest}  {self.asset}\n'.encode('ascii'))
+        metadata = self.root / 'metadata.json'
+        manifest = release_metadata.build_metadata(release_metadata.scan_assets(self.assets), 'v0.9.0', self.key)
+        metadata.write_bytes(release_metadata.serialize_metadata(manifest))
+        self.install(metadata=metadata)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
     def test_wrong_signed_header_or_truncation(self):
         for bad in [self.header[:length] for length in range(1, len(self.header))] + self.invalid:
             self.source.write_bytes(bad)
@@ -162,6 +197,25 @@ class DesktopCases(PublisherRollover):
             with self.assertRaisesRegex(ValueError, 'signature mismatch'):
                 self.install()
             path.write_bytes(original)
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_replacement_after_download_mark_check_is_rejected(self):
+        replacement = self.assets / 'replacement'
+        replacement.write_bytes(self.source.read_bytes())
+
+        def swap(path):
+            self.assertEqual(path, self.source)
+            replacement.replace(path)
+
+        with mock.patch.object(installer, 'check_download_mark', side_effect=swap):
+            with self.assertRaisesRegex(ValueError, 'changed during staging'):
+                self.install()
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_download_mark_must_still_be_clear_after_copy(self):
+        with mock.patch.object(installer, 'check_download_mark', side_effect=[None, ValueError('marked')]):
+            with self.assertRaisesRegex(ValueError, 'marked'):
+                self.install()
         self.assertEqual(list(self.output.iterdir()), [])
 
     def test_source_changes_after_authentication(self):
@@ -248,6 +302,39 @@ class DesktopCases(PublisherRollover):
         self.assertEqual(installer.rollback(self.output), 'v0.10.0')
         self.assertEqual(self.binary.read_bytes(), self.header + b'second')
         self.assertEqual(self.record.read_bytes().split()[0], b'v0.11.0')
+
+    def reject_copy_mark(self, source, reject_at, operation):
+        before = {path.name: path.read_bytes() for path in self.output.iterdir()}
+        checks = []
+
+        def inspect(path):
+            if path == source:
+                checks.append(path)
+                if len(checks) == reject_at:
+                    raise ValueError('download mark detected')
+
+        with mock.patch.object(installer, 'check_download_mark', side_effect=inspect):
+            with self.assertRaisesRegex(ValueError, 'download mark detected'):
+                operation()
+        self.assertEqual(len(checks), reject_at)
+        self.assertEqual(before, {path.name: path.read_bytes() for path in self.output.iterdir()})
+
+    def test_backup_refuses_marked_installed_binary(self):
+        self.install()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        for reject_at in (1, 2):
+            with self.subTest(reject_at=reject_at):
+                self.reject_copy_mark(self.binary, reject_at, lambda: self.install('v0.10.0'))
+
+    def test_rollback_refuses_marked_backup(self):
+        self.install()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        for reject_at in (1, 2):
+            with self.subTest(reject_at=reject_at):
+                self.reject_copy_mark(self.backup, reject_at, lambda: installer.rollback(self.output))
 
     def test_repair_keeps_existing_last_known_good_backup(self):
         self.install()
@@ -610,6 +697,40 @@ class DesktopCases(PublisherRollover):
                      metadata_ledger_keyring=ledger_ring, metadata_ledger_require_latest=True)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
+    def test_ledger_cannot_substitute_recorded_bytes_after_verification(self):
+        assets = release_metadata.scan_assets(self.assets)
+        doc = release_metadata.build_metadata(assets, 'v0.9.0', self.key, issued_utc='2026-12-01T00:00:00Z')
+        recorded = release_metadata.serialize_metadata(doc)
+        metadata = self.root / 'metadata.json'
+        metadata.write_bytes(recorded)
+        ledger = self.root / 'ledger.jsonl'
+        release_ledger.append_entry(ledger, metadata, self.key, recorded_utc='2026-12-02T00:00:00Z', create=True)
+        metadata.write_bytes(recorded + b' ')
+        verify = release_metadata.verify_metadata_file
+
+        def replace_after_verification(*args, **kwargs):
+            verified = verify(*args, **kwargs)
+            metadata.write_bytes(recorded)
+            return verified
+
+        options = dict(metadata=metadata, metadata_now='2026-12-03T00:00:00Z', metadata_ledger=ledger,
+                       metadata_ledger_public_key=self.public, metadata_ledger_require_latest=True)
+        with mock.patch.object(release_metadata, 'verify_metadata_file', replace_after_verification):
+            with self.assertRaisesRegex(ValueError, 'not recorded in the ledger'):
+                self.install(**options)
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.install(**options)
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+        self.assertEqual(set(self.output.iterdir()), {self.record, self.binary})
+
+    def test_ledger_metadata_size_limit(self):
+        metadata = self.root / 'metadata.json'
+        metadata.write_bytes(b' ' * (release_metadata.MAX_METADATA + 1))
+        with self.assertRaisesRegex(ValueError, 'size limit'):
+            self.install(metadata=metadata, metadata_ledger=self.root / 'unused',
+                         metadata_ledger_public_key=self.public)
+        self.assertEqual(list(self.output.iterdir()), [])
+
     def test_unsupported_architecture(self):
         with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
             self.install()
@@ -835,6 +956,20 @@ class PowerShellVerifyRelease(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('Release transparency ledger verification failed', result.stdout)
         self.assertNotIn('Windows smoke checks', result.stdout)
+
+    def test_ledger_failure_cannot_initialize_floor(self):
+        floor = self.root / 'new-floor.json'
+        args = ['-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
+                '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
+                '-MetadataLedger', str(self.ledger), '-MetadataFloor', str(floor), '-UpdateMetadataFloor',
+                '-MetadataLedgerPublicKey']
+        rejected = self.run_ps(*args, str(self.other_ledger_public))
+        self.assertEqual(rejected.returncode, 1)
+        self.assertIn('Release transparency ledger verification failed', rejected.stdout)
+        self.assertFalse(floor.exists())
+        accepted = self.run_ps(*args, str(self.ledger_public))
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+        self.assertEqual(json.loads(floor.read_bytes())['tag'], 'v0.9.0')
 
     def test_incomplete_metadata_options_fail_before_network(self):
         for args, message in [

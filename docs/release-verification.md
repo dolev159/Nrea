@@ -101,7 +101,11 @@ Without a publisher policy, `--metadata` requires exactly one of `--metadata-pub
 exactly matches the downloaded release tag; `--revocation-list` accepts unsigned v1 or signed v2
 lists (v2 requires `--revocation-public-key` or `--revocation-keyring` and freshness checks); optional `--metadata-ledger` with `--metadata-ledger-public-key` or `--metadata-ledger-keyring` requires the metadata artifact to be recorded in a local signed ledger (`--metadata-ledger-require-latest` requires head membership); `--metadata-floor` requires an
 existing strict `nrea-metadata-floor-v1` file and rejects metadata below it, while
-`--update-metadata-floor` advances it only after successful metadata verification. Incomplete
+`--update-metadata-floor` advances it only after successful metadata verification. In the
+development checkout, Bash and PowerShell check any required ledger first and use the exact
+recorded bytes for the metadata check. A rejected ledger cannot initialize or advance the
+floor. Use a private work directory; keeping downloads also retains the recorded metadata.
+A later smoke failure does not roll back an accepted metadata floor. Incomplete
 option combinations fail before any network request.
 
 Use a trusted checkout. Without `--skip-smoke`, a Linux x86_64 host runs the downloaded CLI **after** checking all artifacts. Use `--skip-smoke` unless you trust the release. To require exact Linux bytes, get the expected digest independently from a trusted source for the selected version and platform, then run:

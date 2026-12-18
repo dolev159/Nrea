@@ -65,6 +65,8 @@ manifest never changes. [How the demo works](integrations/javascript/README.md#o
 
 **Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.9.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
 
+Maintainers: run the [desktop preflight](docs/desktop-preflight.md) before a signed-install test on a Windows x64 or Intel Mac host (development checkout only).
+
 Or build from source with stable Rust and Cargo:
 
 ```bash
@@ -156,7 +158,11 @@ Development checkout: the [native test runner](docs/proposals/native-checkout.md
                 JSON · SARIF · HTML
 ```
 
+Development checkout: [release verification](docs/release-verification.md) checks a requested transparency ledger before updating the local freshness floor.
+
 Everything runs **locally by default**. NREA does not need a cloud account for its core scan/protect/verify workflow. LLM calls are **optional** and may incur provider charges; `scripts/run-ai-benchmark.py` requires explicit `--confirm-spend`. The project is **MIT licensed** and developed in Rust.
+
+**Development checkout:** The signed offline installer requires [optional release metadata](docs/release-metadata.md) to cover the same binary digests as the detached publisher signature.
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
@@ -170,6 +176,8 @@ This is an optional verifier policy, not a default installer check.
 
 
 Development checkout: [release provenance](docs/release-provenance.md#metadata-snapshot) binds the exact metadata bytes verified against the assets.
+
+**Development checkout:** [Signed installer recovery](docs/installation.md#desktop-signed-install-development-checkout) checks Windows and macOS download marks when creating or restoring a backup.
 
 ## Latest verified evidence
 
@@ -383,9 +391,12 @@ NREA is **defensive only** and is designed to be safe to ship in mainstream deve
 - No secret-redaction guarantee for scan reports; built-in secret detection is pattern-based and optional external tools (Gitleaks, Syft, OSV-Scanner, Trivy, Cosign) only run when installed. Missing or skipped tools are reported `UNKNOWN`/`SKIPPED`, never clean.
 - No absolute protection claim, no universal 99% claim, and no claim that synthetic benchmark results generalize to arbitrary software, models or attackers.
 
+Development checkout: the signed installer checks [ledger membership](docs/release-ledger.md#integration-with-installer-and-release-verifiers) against the same metadata bytes it verifies.
+
 See the [threat model](docs/threat-model.md), [support matrix](docs/support-matrix.md) and [security self-review record](docs/security-review.md) (internal maintainer self-review; not an independent third-party audit).
 
 Development checkout: [release ledger writers](docs/release-ledger.md#concurrent-writers) now reject overlapping appends. Verify the recorded head before retrying an interrupted write.
+**Signed offline installer (development):** Keep release inputs in a trusted, stable directory. The installer checks the selected file's identity during copying and rechecks download marks before accepting the copy. If staging fails, obtain a fresh verified set; do not clear quarantine or zone information to retry.
 
 ## Testing and reproduction
 
@@ -396,6 +407,7 @@ Development checkout: [release ledger writers](docs/release-ledger.md#concurrent
 Development checkout: the [native installation smoke test](docs/proposals/native-checkout.md#publisher-control-before-execution) checks rejection of a different publisher before executing a signed test build. Intel macOS requires `--require-publisher` for this control; checksum-only results do not count. Use [direct receipt capture](docs/proposals/native-checkout.md#capture-signed-install-evidence) to avoid shell redirection and preserve an existing result.
 
 Development checkout: the [native inventory control](docs/proposals/native-checkout.md#inventory-consistency) rejects contradictory file counts and missing signature evidence, even when a report claims success.
+Development only: [select Windows and Intel Mac receipt artifacts from the same workflow attempt](docs/receipt-attempt.md).
 
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
