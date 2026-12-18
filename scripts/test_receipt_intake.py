@@ -1,0 +1,76 @@
+"""Check the boundary between offline review and staging without producing native receipts."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+import zipfile
+
+import receipt_intake as gate
+
+
+class Intake(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.output = self.root / 'pair'
+        self.args = [str(self.root), '--out', str(self.output), '--commit', 'a' * 40,
+                     '--run-id', '123', '--attempt', '2']
+        self.helpers = {name: Mock() for name in ('receipt_attempt', 'receipt_jobs', 'stage_receipt_pair')}
+        self.enterContext(patch.dict(sys.modules, self.helpers))
+        self.enterContext(patch.object(gate, 'HERE', self.root))
+        for name in self.helpers:
+            (self.root / (name + '.py')).touch()
+        for name in ('run', 'jobs', 'artifacts'):
+            (self.root / (name + '.json')).write_text(json.dumps({'private': name}))
+        self.review = self.helpers['receipt_jobs'].review
+        self.select = self.helpers['receipt_attempt'].select
+        self.stage = self.helpers['stage_receipt_pair'].stage
+        self.review.return_value = {'jobs': {}}
+        self.select.return_value = {'artifacts': {'macos': {'id': 73, 'digest': 'mac-pin'},
+                                                   'windows': {'id': 29, 'digest': 'win-pin'}}}
+        self.stage.return_value = {}
+        self.stdout = self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        self.stderr = self.enterContext(contextlib.redirect_stderr(io.StringIO()))
+
+    def reject(self):
+        self.assertEqual(gate.main(self.args), 1)
+        self.assertEqual(self.stdout.getvalue(), '')
+        self.assertNotIn('private', self.stderr.getvalue())
+        self.assertFalse(self.output.exists())
+
+    def test_common_pins_and_id_based_mapping(self):
+        self.assertEqual(gate.main(self.args), 0)
+        pins = ('a' * 40, 123, 2)
+        self.review.assert_called_once_with({'private': 'jobs'}, *pins)
+        self.select.assert_called_once_with({'private': 'run'}, {'private': 'artifacts'}, *pins)
+        self.stage.assert_called_once_with({'windows': (self.root / '29.zip', 'win-pin'),
+                                            'macos': (self.root / '73.zip', 'mac-pin')}, self.output)
+        result = json.loads(self.stdout.getvalue())
+        self.assertTrue(result['staged'])
+        self.assertFalse(result['receipts_authenticated'])
+        self.assertFalse(result['release_verified'])
+        self.assertNotIn('private', self.stdout.getvalue())
+
+    def test_missing_sibling_does_not_use_installed_module(self):
+        (self.root / 'receipt_jobs.py').unlink()
+        self.reject()
+        self.assertIn('Integrate', self.stderr.getvalue())
+        self.review.assert_not_called()
+
+    def test_duplicate_export_fields_fail_before_review(self):
+        (self.root / 'jobs.json').write_bytes(b'{"private":1,"private":2}')
+        self.reject()
+        self.review.assert_not_called()
+
+    def test_failed_job_or_selection_never_stages(self):
+        for helper in (self.review, self.select):
+            with self.subTest(helper=helper), patch.object(helper, 'side_effect', ValueError('private')):
+                self.reject()
+                self.stage.assert_not_called()
+
+    def test_zip_failure_never_prints_selection(self):
+        self.stage.side_effect = zipfile.BadZipFile('private')
+        self.reject()
