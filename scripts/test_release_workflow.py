@@ -537,6 +537,26 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
         self.assertFalse(provenance.exists())
 
+    def test_valid_provenance_from_another_run_is_rejected(self):
+        destination = self.root / 'provenance.json'
+        code, _, error = self.call(provenance_out=destination, run_id='12344')
+        self.assertEqual(code, 0, error)
+        previous = destination.read_bytes()
+        destination.unlink()
+        self.out.unlink()
+        write = rm.write_exclusive
+
+        def replay(path, payload):
+            write(path, previous if path == destination else payload)
+
+        with mock.patch.object(rm, 'write_exclusive', side_effect=replay):
+            code, stdout, error = self.call(provenance_out=destination, run_id='12345')
+        self.assertEqual(code, 1)
+        self.assertIn('run_id', error)
+        self.assertEqual(stdout, '')
+        self.assertFalse(self.out.exists())
+        self.assertFalse(destination.exists())
+
     def test_wrong_public_key_fails_and_removes_metadata(self):
         _, wrong_public = keypair()
         env = {signer.PRIVATE_ENV: self.private_pem, signer.PUBLIC_ENV: wrong_public}

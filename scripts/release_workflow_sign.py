@@ -95,7 +95,7 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
                 written.append(Path(provenance_out))
                 provenance.verify_provenance_file(
                     provenance_out, out_path, assets_dir, public_key_path=public_path,
-                    require_tag=tag, require_commit=commit, now=None)
+                    require_tag=tag, require_commit=commit, require_run_id=run_id)
         except BaseException:
             for path in written:
                 try:
