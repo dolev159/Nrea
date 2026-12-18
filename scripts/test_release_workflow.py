@@ -458,6 +458,29 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(stderr, '')
         self.assertFalse(self.out.exists())
 
+    def test_unsigned_prerelease_rejects_stale_outputs_without_modifying_them(self):
+        provenance = self.root / 'nrea-release-provenance.json'
+        for existing in (self.out, provenance):
+            with self.subTest(existing=existing.name):
+                existing.write_bytes(b'earlier output')
+                code, stdout, stderr = self.call_stable_policy('v1.2.3-rc.1', {}, provenance)
+                self.assertEqual(code, 1)
+                self.assertEqual(stdout, '')
+                self.assertIn('already exists', stderr)
+                self.assertEqual(existing.read_bytes(), b'earlier output')
+                existing.unlink()
+                self.assertFalse(self.out.exists())
+                self.assertFalse(provenance.exists())
+
+    @unittest.skipIf(os.name == 'nt', 'requires unprivileged POSIX symlinks')
+    def test_unsigned_skip_rejects_dangling_output(self):
+        self.out.symlink_to(self.root / 'missing')
+        code, stdout, stderr = self.call(env={})
+        self.assertEqual(code, 1)
+        self.assertIn('already exists', stderr)
+        self.assertEqual(stdout, '')
+        self.assertTrue(self.out.is_symlink())
+
     def test_required_signing_refuses_missing_key_without_output(self):
         provenance = self.root / 'required-provenance.json'
         for config in ({}, {signer.PRIVATE_ENV: ''}, {signer.PUBLIC_ENV: self.public_pem}):
@@ -470,11 +493,13 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
                 self.assertFalse(self.out.exists())
                 self.assertFalse(provenance.exists())
 
-    def call_stable_policy(self, tag, env):
+    def call_stable_policy(self, tag, env, provenance=None):
         stdout = io.StringIO()
         stderr = io.StringIO()
         args = ['--assets-dir', str(self.assets), '--tag', tag, '--out', str(self.out),
                 '--issued-utc', '2020-01-01T00:00:00Z', '--require-signing-for-stable']
+        if provenance is not None:
+            args += ['--provenance-out', str(provenance), '--commit', 'a' * 40, '--run-id', '12345']
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             code = signer.main(args, env=env)
         return code, stdout.getvalue(), stderr.getvalue()
@@ -597,7 +622,9 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertNotIn(self.private_pem, stdout + stderr)
 
         skipped = self.root / 'skipped-provenance.json'
-        code, stdout, stderr = self.call(env={}, provenance_out=skipped)
+        skipped_metadata = self.root / 'skipped-metadata.json'
+        code, stdout, stderr = self.call(env={}, out=skipped_metadata, provenance_out=skipped)
+        self.assertFalse(skipped_metadata.exists())
         self.assertEqual(code, 0, stderr)
         self.assertIn('release remains unsigned', stdout)
         self.assertFalse(skipped.exists())
