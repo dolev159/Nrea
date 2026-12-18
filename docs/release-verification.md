@@ -42,7 +42,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 
 ### Pass/fail rules
 
-- **Fail** (exit 1): release not found, draft release, tag mismatch, missing expected asset, zero-size asset, download failure, size mismatch, malformed `.sha256` format, filename mismatch in `.sha256`, SHA-256 mismatch, API digest mismatch, or any smoke check failure.
+- **Fail** (exit 1): release not found, draft release, tag mismatch, missing expected asset, zero-size asset, download failure, size mismatch, malformed `.sha256` format, filename mismatch in `.sha256`, SHA-256 mismatch, API digest mismatch, signed metadata/revocation/floor/keyring failure, or any smoke check failure.
 - **Warning only** (still exit 0): unexpected extra assets in the release. Bash reports a count; these assets are not downloaded.
 - **Skip** (still exit 0 if checksums pass): smoke checks when `-SkipSmoke` / `--skip-smoke` is used or the host cannot execute the target binary.
 
@@ -60,7 +60,18 @@ powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloa
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -WorkDir "$env:TEMP\nrea-release-check"
 ```
 
-Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`).
+Optional signed metadata, revocation, keyring and freshness-floor checks on Windows (requires
+Python 3 with `cryptography` and runs before smoke execution):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke `
+  -Metadata .\nrea-release-metadata.json -MetadataKeyring .\release-keyring.json `
+  -MetadataNow 2026-12-15T00:00:00Z -RevocationList .\revocations-v2.json `
+  -RevocationPublicKey .\revocation-public.pem -MetadataFloor .\metadata-floor.json `
+  -UpdateMetadataFloor
+```
+
+Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`), and optional `-Metadata`, `-MetadataPublicKey` or `-MetadataKeyring` (exactly one), `-MetadataNow`, `-RevocationList`, `-RevocationPublicKey`, `-MetadataFloor`, `-UpdateMetadataFloor`. Incomplete metadata option combinations fail before any network request, and metadata/revocation verification runs before smoke.
 
 ### Linux / macOS / WSL (bash)
 
@@ -183,7 +194,7 @@ real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** 
 
 ## Offline regression
 
-**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The suite now contains 17 tests, adding signed metadata/revocation/freshness-floor/keyring integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
+**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The suite now contains 17 tests, adding signed metadata/revocation/freshness-floor/keyring integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). Windows PowerShell parity is covered by two Windows-only tests in `scripts/test_signed_desktop.py` (fake `gh` release double; metadata keyring/PEM success, revoked-tag rejection before smoke, incomplete-option fail-closed before network). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
 
 To replay the negative baseline, copy the test next to the old verifier in a disposable tree with an empty fixture directory. The final command is **expected to fail**:
 

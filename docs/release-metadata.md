@@ -23,7 +23,7 @@ signed today.
   revoked key IDs/tags, signed v2 revocation freshness/tamper checks, local keyring rotation and
   persisted-floor rollback rejection. `verify-release.sh` optionally verifies local signed metadata
   (`--metadata`, `--metadata-public-key` or `--metadata-keyring`, revocation list and persisted
-  floor) before smoke; `verify-release.ps1` and the default installers do not consume this metadata yet.
+  floor) before smoke; `verify-release.ps1` also has the same opt-in local metadata/revocation/floor/keyring gate. The default installers still do not consume this metadata yet.
 - **Optional owner-key-gated release-workflow step wired.** `.github/workflows/release.yml`
   collects and verifies the six allowlisted assets with `scripts/prepare_release_assets.py`,
   then runs `scripts/release_workflow_sign.py` in the `release-signing` environment. The step
@@ -258,9 +258,8 @@ This is an offline metadata primitive, not a complete release-security system:
 
 - **Owner-key-gated workflow only; default installers do not consume it.** The release workflow
   has an optional owner-key-gated signing step, but no owner key/secrets exist and no published
-  release is signed with it yet. `verify-release.sh` optionally consumes signed metadata/revocation/floor
-  files when explicitly passed; `verify-release.ps1` and default installers still do not consume
-  metadata. No transparency log, append-only ledger or external timestamping is included.
+  release is signed with it yet. `verify-release.sh` and `verify-release.ps1` optionally consume signed metadata/revocation/floor/keyring
+  files when explicitly passed; default installers still do not consume metadata. No transparency log, append-only ledger or external timestamping is included.
 - **Local ledger only, no public transparency log.** `scripts/release_ledger.py` provides a local signed append-only hash-chained ledger for metadata/revocation digests (see `docs/release-ledger.md`); there is no gossip, witness cosigning, public append-only service or inclusion proof.
 - **Local revocation and local metadata keyring only, no key rotation service.** Signed `nrea-revocation-list-v2` and unsigned
   v1 lists are caller-supplied local files; there is no network revocation service, transparency

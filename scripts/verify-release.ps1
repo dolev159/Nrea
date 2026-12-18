@@ -8,6 +8,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.9.0
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
+#   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke -Metadata ./release-metadata.json -MetadataPublicKey ./public.pem
 #
 # Exit codes: 0 all checks passed, 1 any check failed.
 [CmdletBinding()]
@@ -16,7 +17,15 @@ param(
     [string]$WorkDir = "",
     [switch]$KeepDownloads,
     [switch]$SkipSmoke,
-    [string]$Repo = "dolev159/Nrea"
+    [string]$Repo = "dolev159/Nrea",
+    [string]$Metadata = "",
+    [string]$MetadataPublicKey = "",
+    [string]$MetadataKeyring = "",
+    [string]$MetadataNow = "",
+    [string]$RevocationList = "",
+    [string]$RevocationPublicKey = "",
+    [string]$MetadataFloor = "",
+    [switch]$UpdateMetadataFloor
 )
 
 $ErrorActionPreference = "Stop"
@@ -160,11 +169,52 @@ function Read-ChecksumFile {
     return $hash
 }
 
+function Invoke-MetadataVerification {
+    param([string]$Tag)
+    $python = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $python) { $python = Get-Command python3 -ErrorAction SilentlyContinue }
+    if (-not $python) { Fail "Signed metadata verification requires Python 3 with the cryptography package." }
+    $metaScript = Join-Path $PSScriptRoot "release_metadata.py"
+    $metaArgs = @($metaScript, "verify", "--metadata", $Metadata, "--assets-dir", $downloadDir,
+        "--require-tag", $Tag, "--min-tag", $Tag, "--json")
+    if ($MetadataPublicKey) { $metaArgs += @("--public-key", $MetadataPublicKey) }
+    if ($MetadataKeyring) { $metaArgs += @("--keyring", $MetadataKeyring) }
+    if ($MetadataNow) { $metaArgs += @("--now", $MetadataNow) }
+    if ($RevocationList) { $metaArgs += @("--revocation-list", $RevocationList) }
+    if ($RevocationPublicKey) { $metaArgs += @("--revocation-public-key", $RevocationPublicKey) }
+    if ($MetadataFloor) { $metaArgs += @("--floor-file", $MetadataFloor) }
+    if ($UpdateMetadataFloor) { $metaArgs += @("--update-floor") }
+    $metaOut = (& $python.Source @metaArgs 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Signed release metadata verification failed: $metaOut"
+    }
+    Write-Host "Signed release metadata verified for $Tag"
+}
+
 $exitCode = 0
 $workDirPath = $null
 $downloadDir = $null
 
 try {
+    $metadataRequested = [bool]($Metadata -or $MetadataPublicKey -or $MetadataKeyring -or $MetadataNow -or
+        $RevocationList -or $RevocationPublicKey -or $MetadataFloor -or $UpdateMetadataFloor)
+    if ($metadataRequested) {
+        if (-not $Metadata) {
+            Fail "Use -Metadata with -MetadataPublicKey or -MetadataKeyring for signed metadata checks."
+        }
+        if ($MetadataPublicKey -and $MetadataKeyring) {
+            Fail "Use either -MetadataPublicKey or -MetadataKeyring, not both."
+        }
+        if (-not $MetadataPublicKey -and -not $MetadataKeyring) {
+            Fail "Use -Metadata with -MetadataPublicKey or -MetadataKeyring for signed metadata checks."
+        }
+        if ($RevocationPublicKey -and -not $RevocationList) {
+            Fail "Use -RevocationPublicKey with -RevocationList."
+        }
+        if ($UpdateMetadataFloor -and -not $MetadataFloor) {
+            Fail "Use -UpdateMetadataFloor with -MetadataFloor."
+        }
+    }
     if ($WorkDir) {
         if (Test-Path -LiteralPath $WorkDir -PathType Leaf) {
             Fail "-WorkDir must be a directory, not a file: $WorkDir"
@@ -281,6 +331,10 @@ try {
         $shaBytes = (Get-Item -LiteralPath $checksumPath).Length
         $shaRowStatus = if ($shaStatus -eq "MATCH") { "checksum file (format checked)" } else { "checksum file (FAIL)" }
         $rows += [PSCustomObject]@{ Asset = ($binary + ".sha256"); Bytes = $shaBytes; "SHA-256" = $shaRowStatus; Smoke = "-" }
+    }
+
+    if ($Metadata) {
+        Invoke-MetadataVerification -Tag $tag
     }
 
     # Smoke checks run only on Windows against the downloaded Windows binary.
