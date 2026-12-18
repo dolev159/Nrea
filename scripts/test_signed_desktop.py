@@ -422,7 +422,8 @@ class DesktopCases:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
         assets = release_metadata.scan_assets(self.assets)
-        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        check_time = '2026-12-15T00:00:00Z'
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key, issued_utc='2026-12-01T00:00:00Z')
         metadata_path = self.root / 'metadata-revkeyring.json'
         metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
         rev_key = Ed25519PrivateKey.generate()
@@ -447,15 +448,18 @@ class DesktopCases:
         }, sort_keys=True), encoding='utf-8')
 
         with self.assertRaisesRegex(ValueError, 'requires a revocation list'):
-            self.install(metadata=metadata_path, revocation_keyring=rev_ring)
+            self.install(metadata=metadata_path, metadata_now=check_time, revocation_keyring=rev_ring)
         with self.assertRaisesRegex(ValueError, 'not both'):
-            self.install(metadata=metadata_path, revocation_list=rev_list,
+            self.install(metadata=metadata_path, metadata_now=check_time, revocation_list=rev_list,
                          revocation_public_key=self.public, revocation_keyring=rev_ring)
         with self.assertRaisesRegex(ValueError, 'not trusted by the keyring'):
-            self.install(metadata=metadata_path, revocation_list=rev_list,
+            self.install(metadata=metadata_path, metadata_now=check_time, revocation_list=rev_list,
                          revocation_keyring=old_ring)
+        with self.assertRaisesRegex(ValueError, 'revocation list has expired'):
+            self.install(metadata=metadata_path, metadata_now='2027-01-02T00:00:00Z',
+                         revocation_list=rev_list, revocation_keyring=rev_ring)
         self.assertEqual(list(self.output.iterdir()), [])
-        self.install(metadata=metadata_path, revocation_list=rev_list,
+        self.install(metadata=metadata_path, metadata_now=check_time, revocation_list=rev_list,
                      revocation_keyring=rev_ring)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
@@ -464,7 +468,8 @@ class DesktopCases:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
         assets = release_metadata.scan_assets(self.assets)
-        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key)
+        check_time = '2026-12-15T00:00:00Z'
+        metadata = release_metadata.build_metadata(assets, 'v0.9.0', self.key, issued_utc='2026-12-01T00:00:00Z')
         metadata_path = self.root / 'metadata-ledger.json'
         metadata_path.write_bytes(release_metadata.serialize_metadata(metadata))
         ledger_key = Ed25519PrivateKey.generate()
@@ -495,22 +500,25 @@ class DesktopCases:
         with self.assertRaisesRegex(ValueError, 'require release metadata'):
             self.install(metadata_ledger=ledger_path)
         with self.assertRaisesRegex(ValueError, 'requires a trusted public key or keyring|requires a trusted public key or keyring'):
-            self.install(metadata=metadata_path, metadata_ledger=ledger_path)
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger=ledger_path)
         with self.assertRaisesRegex(ValueError, 'not both'):
-            self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger=ledger_path,
                          metadata_ledger_public_key=ledger_public, metadata_ledger_keyring=ledger_ring)
         with self.assertRaisesRegex(ValueError, 'trust options require --metadata-ledger'):
-            self.install(metadata=metadata_path, metadata_ledger_public_key=ledger_public)
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger_public_key=ledger_public)
         with self.assertRaisesRegex(ValueError, 'require-latest requires --metadata-ledger'):
-            self.install(metadata=metadata_path, metadata_ledger_require_latest=True)
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger_require_latest=True)
         with self.assertRaisesRegex(ValueError, 'signer_key_id'):
-            self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+            self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger=ledger_path,
                          metadata_ledger_public_key=other_public)
+        with self.assertRaisesRegex(ValueError, 'metadata has expired'):
+            self.install(metadata=unrecorded_path, metadata_now='2027-01-02T00:00:00Z',
+                         metadata_ledger=ledger_path, metadata_ledger_public_key=ledger_public)
         with self.assertRaisesRegex(ValueError, 'not recorded in the ledger'):
-            self.install(metadata=unrecorded_path, metadata_ledger=ledger_path,
+            self.install(metadata=unrecorded_path, metadata_now=check_time, metadata_ledger=ledger_path,
                          metadata_ledger_public_key=ledger_public)
         self.assertEqual(list(self.output.iterdir()), [])
-        self.install(metadata=metadata_path, metadata_ledger=ledger_path,
+        self.install(metadata=metadata_path, metadata_now=check_time, metadata_ledger=ledger_path,
                      metadata_ledger_keyring=ledger_ring, metadata_ledger_require_latest=True)
         self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
