@@ -78,15 +78,14 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
             raise ValueError('metadata and provenance output paths must differ')
     assets = rm.scan_assets(assets_dir)
     issued = issued_utc or rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0))
-    written = []
+    written = {}
     with tempfile.TemporaryDirectory(prefix='nrea-release-sign-') as temp:
         key_path = write_private_file(temp, 'private.pem', private_pem.encode('utf-8'))
         public_path = write_private_file(temp, 'public.pem', public_pem.encode('utf-8'))
         private_key = rm.load_private_key(key_path)
         metadata = rm.build_metadata(assets, tag, private_key, issued, expires_utc)
         serialized = rm.serialize_metadata(metadata)
-        rm.write_exclusive(out_path, serialized)
-        written.append(Path(out_path))
+        written[Path(out_path)] = rm.write_exclusive(out_path, serialized)
         try:
             verified, metadata_hash = rm.verify_metadata_snapshot(out_path, assets_dir, public_path, require_tag=tag)
             if metadata_hash != hashlib.sha256(serialized).hexdigest():
@@ -94,17 +93,16 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
             if provenance_out is not None:
                 prov_data = provenance.build_provenance(
                     tag, commit, run_id, metadata_hash, private_key, issued)
-                rm.write_exclusive(provenance_out, provenance.serialize_provenance(prov_data))
-                written.append(Path(provenance_out))
+                written[Path(provenance_out)] = rm.write_exclusive(
+                    provenance_out, provenance.serialize_provenance(prov_data))
                 provenance.verify_provenance_file(
                     provenance_out, out_path, assets_dir, public_key_path=public_path,
                     require_tag=tag, require_commit=commit, require_run_id=run_id)
+            for path, identity in written.items():
+                rm.check_created_output(path, identity)
         except BaseException:
-            for path in written:
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
+            for path, identity in written.items():
+                rm.remove_created_output(path, identity)
             raise
     print(f'Signed and verified release metadata for {verified["tag"]} '
           f'({len(verified["assets"])} assets, key_id {verified["key_id"]})')

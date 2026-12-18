@@ -633,7 +633,7 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         provenance = self.root / 'provenance.json'
 
         def change(path, payload):
-            write(path, payload + b' ' if path == self.out else payload)
+            return write(path, payload + b' ' if path == self.out else payload)
 
         with mock.patch.object(rm, 'write_exclusive', side_effect=change):
             code, _, error = self.call(provenance_out=provenance)
@@ -652,7 +652,7 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         write = rm.write_exclusive
 
         def replay(path, payload):
-            write(path, previous if path == destination else payload)
+            return write(path, previous if path == destination else payload)
 
         with mock.patch.object(rm, 'write_exclusive', side_effect=replay):
             code, stdout, error = self.call(provenance_out=destination, run_id='12345')
@@ -661,6 +661,24 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(stdout, '')
         self.assertFalse(self.out.exists())
         self.assertFalse(destination.exists())
+
+    def test_provenance_failure_keeps_replaced_metadata(self):
+        destination = self.root / 'provenance.json'
+        other = self.root / 'other'
+        other.write_bytes(b'keep')
+
+        def replace(*args, **kwargs):
+            other.replace(self.out)
+            raise ValueError('verification stopped')
+
+        with mock.patch.object(signer.provenance, 'verify_provenance_file', replace):
+            code, stdout, error = self.call(provenance_out=destination)
+        self.assertEqual(code, 1)
+        self.assertEqual(stdout, '')
+        self.assertIn('verification stopped', error)
+        self.assertFalse(destination.exists())
+        self.assertTrue(self.out.exists())
+        self.assertEqual(self.out.read_bytes(), b'keep')
 
     def test_wrong_public_key_fails_and_removes_metadata(self):
         _, wrong_public = keypair()

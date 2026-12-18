@@ -193,7 +193,11 @@ Supply `release.sig` to `install_signed.py --signature` and `nrea-release-metada
 to `--metadata`, along with an independently trusted public PEM, release tag and minimum
 version. The detached statement covers the binaries; JSON additionally covers the exact
 sidecar bytes and validity window. Only use both outputs after success. Creation is exclusive
-with best-effort cleanup, not an atomic transaction across files. This command does not
+with best-effort cleanup, not an atomic transaction across files. In the development checkout,
+the writer checks the opened file and parent identities before reporting success or attempting
+cleanup. A replacement may remain after failure. Keep the output parent private and stable;
+these checks cannot lock out another writer. Inspect any leftovers and retry in a fresh
+directory, never by reusing an incomplete bundle. This command does not
 publish anything or change the release workflow. Test with
 `python scripts/test_release_metadata.py BundleSigningTests -v`.
 

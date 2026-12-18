@@ -158,6 +158,52 @@ class BundleSigningTests(unittest.TestCase):
         self.assertEqual(existing.read_bytes(), b'keep')
 
 
+class ExclusiveOutputTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = self.root / 'first'
+        self.other = self.root / 'replacement'
+        self.other.write_bytes(b'keep')
+
+    @unittest.skipUnless(os.name == 'posix', 'replace an open file')
+    def test_failed_sync_preserves_replaced_output(self):
+        def replace(descriptor):
+            self.other.replace(self.path)
+            raise OSError('sync failed')
+
+        with mock.patch.object(os, 'fsync', replace), self.assertRaisesRegex(OSError, 'sync failed'):
+            rm.write_exclusive(self.path, b'data')
+        self.assertTrue(self.path.exists())
+        self.assertEqual(self.path.read_bytes(), b'keep')
+
+    @unittest.skipUnless(os.name == 'posix', 'replace an open file')
+    def test_successful_sync_of_detached_output_does_not_report_success(self):
+        with mock.patch.object(os, 'fsync', lambda descriptor: self.other.replace(self.path)):
+            with self.assertRaisesRegex(ValueError, 'output changed'):
+                rm.write_exclusive(self.path, b'data')
+        self.assertEqual(self.path.read_bytes(), b'keep')
+
+    def test_failed_sync_removes_own_partial_file(self):
+        with mock.patch.object(os, 'fsync', side_effect=OSError('full')), self.assertRaisesRegex(OSError, 'full'):
+            rm.write_exclusive(self.path, b'data')
+        self.assertFalse(self.path.exists())
+
+    def test_group_failure_preserves_replaced_file(self):
+        write = rm.write_exclusive
+
+        def interrupt(path, data, mode):
+            if path.name == 'last':
+                self.other.replace(self.path)
+                raise KeyboardInterrupt
+            return write(path, data, mode)
+
+        with mock.patch.object(rm, 'write_exclusive', interrupt), self.assertRaises(KeyboardInterrupt):
+            rm.write_outputs(self.root, [(name, b'data', 0o600) for name in ('first', 'second', 'last')])
+        self.assertTrue(self.path.exists())
+        self.assertEqual(self.path.read_bytes(), b'keep')
+        self.assertFalse((self.root / 'second').exists())
+
+
 class PolicyInputTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
