@@ -56,6 +56,22 @@ python scripts/release_ledger.py verify \
   trust options without an existing ledger are rejected.
 - Exit codes: `0` success, `1` any validation/signature/IO failure, `2` CLI usage.
 
+## Integration with installer and release verifiers
+
+The signed offline installer and both release verifiers can optionally require that the verified
+metadata artifact is recorded in a local ledger before activation or smoke:
+
+- `install_signed.py --metadata-ledger <file> --metadata-ledger-public-key <PEM>` (or
+  `--metadata-ledger-keyring <nrea-release-keyring-v1.json>`, not both), optional
+  `--metadata-ledger-require-latest`;
+- `verify-release.sh --metadata-ledger <file> --metadata-ledger-public-key <PEM>` (or
+  `--metadata-ledger-keyring <file>`), optional `--metadata-ledger-require-latest`;
+- `verify-release.ps1 -MetadataLedger <file> -MetadataLedgerPublicKey <PEM>` (or
+  `-MetadataLedgerKeyring <file>`), optional `-MetadataLedgerRequireLatest`.
+
+Incomplete ledger option combinations fail closed before activation/network; a ledger that does
+not contain the exact metadata artifact or whose signer is not trusted fails closed.
+
 ## Honest limits
 
 This ledger proves local consistency and that an artifact was recorded under a trusted ledger

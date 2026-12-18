@@ -71,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke `
   -UpdateMetadataFloor
 ```
 
-Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`), and optional `-Metadata`, `-MetadataPublicKey` or `-MetadataKeyring` (exactly one), `-MetadataNow`, `-RevocationList`, `-RevocationPublicKey`, `-MetadataFloor`, `-UpdateMetadataFloor`. Incomplete metadata option combinations fail before any network request, and metadata/revocation verification runs before smoke.
+Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`), and optional `-Metadata`, `-MetadataPublicKey` or `-MetadataKeyring` (exactly one), `-MetadataNow`, `-RevocationList`, `-RevocationPublicKey` or `-RevocationKeyring` (not both), `-MetadataFloor`, `-UpdateMetadataFloor`, and optional `-MetadataLedger` with `-MetadataLedgerPublicKey` or `-MetadataLedgerKeyring` plus `-MetadataLedgerRequireLatest`. Incomplete metadata option combinations fail before any network request, and metadata/revocation verification runs before smoke.
 
 ### Linux / macOS / WSL (bash)
 
@@ -99,7 +99,7 @@ bash scripts/verify-release.sh --skip-smoke \
 Without a publisher policy, `--metadata` requires exactly one of `--metadata-public-key` or `--metadata-keyring` (local
 `nrea-release-keyring-v1` JSON for metadata signing key rotation) and verifies the metadata tag
 exactly matches the downloaded release tag; `--revocation-list` accepts unsigned v1 or signed v2
-lists (v2 requires `--revocation-public-key` and freshness checks); `--metadata-floor` requires an
+lists (v2 requires `--revocation-public-key` or `--revocation-keyring` and freshness checks); optional `--metadata-ledger` with `--metadata-ledger-public-key` or `--metadata-ledger-keyring` requires the metadata artifact to be recorded in a local signed ledger (`--metadata-ledger-require-latest` requires head membership); `--metadata-floor` requires an
 existing strict `nrea-metadata-floor-v1` file and rejects metadata below it, while
 `--update-metadata-floor` advances it only after successful metadata verification. Incomplete
 option combinations fail before any network request.
@@ -221,7 +221,7 @@ real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** 
 
 ## Offline regression
 
-**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The earlier suite contained 17 tests, adding signed metadata/revocation/freshness-floor/keyring integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). Windows PowerShell parity is covered by two Windows-only tests in `scripts/test_signed_desktop.py` (fake `gh` release double; metadata keyring/PEM success, revoked-tag rejection before smoke, incomplete-option fail-closed before network). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
+**MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The earlier suite contained 18 tests, adding signed metadata/revocation/freshness-floor/keyring/ledger integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). Windows PowerShell parity is covered by three Windows-only tests in `scripts/test_signed_desktop.py` (fake `gh` release double; metadata/revocation keyring and PEM success, ledger membership success/failure, revoked-tag rejection before smoke, incomplete-option fail-closed before network). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.
 
 To replay the negative baseline, copy the test next to the old verifier in a disposable tree with an empty fixture directory. The final command is **expected to fail**:
 
