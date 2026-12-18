@@ -202,7 +202,7 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertIn('requires a trusted revocation public key', result.stderr)
 
     def test_unknown_fields_do_not_enter_diagnostics(self):
-        self.ledger_path.write_text(json.dumps({'untrusted-field\nsecond-line': 0}) + '\n', encoding='utf-8')
+        self.ledger_path.write_bytes((json.dumps({'untrusted-field\nsecond-line': 0}) + '\n').encode('utf-8'))
         for structured in (False, True):
             result = self.verify(json_out=structured, expected=1)
             self.assertNotIn('untrusted-field', result.stdout + result.stderr)

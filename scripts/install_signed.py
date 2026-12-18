@@ -51,10 +51,14 @@ def check_download_mark(path):
             return
 
 
-def check_staging_source(before, current):
+def check_staging_source(before, current, times=True):
+    # Compare timestamps only between snapshots of the same kind (path-to-path or
+    # handle-to-handle): on Windows a path lstat and a handle fstat of the same
+    # unchanged file can disagree on ctime and on the extension-derived mode bits.
     if (not os.path.samestat(before, current) or is_reparse(current)
             or not stat.S_ISREG(current.st_mode) or current.st_size != before.st_size
-            or current.st_mtime_ns != before.st_mtime_ns or current.st_ctime_ns != before.st_ctime_ns):
+            or (times and (current.st_mtime_ns != before.st_mtime_ns
+                           or current.st_ctime_ns != before.st_ctime_ns))):
         raise ValueError('selected asset changed during staging')
 
 
@@ -73,7 +77,8 @@ def stage_release(assets, staged, selected):
             flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
                      | getattr(os, 'O_NONBLOCK', 0))
             with os.fdopen(os.open(path, flags), 'rb') as source, staged.open('xb') as target:
-                check_staging_source(info, os.fstat(source.fileno()))
+                opened = os.fstat(source.fileno())
+                check_staging_source(info, opened, times=False)
                 remaining = size
                 while remaining:
                     chunk = source.read(min(remaining, 1024 * 1024))
@@ -85,7 +90,7 @@ def stage_release(assets, staged, selected):
                     raise ValueError('binary grew during staging')
                 target.flush()
                 os.fsync(target.fileno())
-                check_staging_source(info, os.fstat(source.fileno()))
+                check_staging_source(opened, os.fstat(source.fileno()))
                 check_staging_source(info, path.lstat())
                 check_download_mark(path)
                 check_staging_source(info, path.lstat())

@@ -203,21 +203,26 @@ def _open_regular(path: Path, label: str):
     if not stat.S_ISREG(before.st_mode):
         raise OSError(f"{label} is not a regular file")
 
-    def check(current):
+    def check(current, opened=None):
+        # Timestamps are compared handle-to-handle only: on Windows a
+        # path-based lstat can report stale sub-second times for a file that
+        # was just rewritten, which would be a false "changed" report.
         if (not stat.S_ISREG(current.st_mode)
                 or not os.path.samestat(before, current)
                 or before.st_size != current.st_size
-                or before.st_mtime_ns != current.st_mtime_ns
-                or before.st_ctime_ns != current.st_ctime_ns):
+                or (opened is not None
+                    and (opened.st_mtime_ns != current.st_mtime_ns
+                         or opened.st_ctime_ns != current.st_ctime_ns))):
             raise OSError(f"{label} changed during verification")
 
     def opener(name, flags):
         return os.open(name, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
 
     with open(path, "rb", opener=opener) as handle:
-        check(os.fstat(handle.fileno()))
+        opened = os.fstat(handle.fileno())
+        check(opened)
         yield handle, before.st_size
-        check(os.fstat(handle.fileno()))
+        check(os.fstat(handle.fileno()), opened)
         check(os.lstat(path))
 
 

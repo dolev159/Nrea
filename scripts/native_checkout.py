@@ -74,17 +74,21 @@ def snapshot_build(source, root):
         raise ValueError('invalid checkout binary size')
     install_signed.check_download_mark(source)
 
-    def check(current):
-        if (not os.path.samestat(before, current) or install_signed.is_reparse(current)
-                or not stat.S_ISREG(current.st_mode) or current.st_size != before.st_size
-                or current.st_mtime_ns != before.st_mtime_ns or current.st_ctime_ns != before.st_ctime_ns):
+    def check(current, baseline=before, times=True):
+        # Timestamps are compared path-to-path or handle-to-handle only (see
+        # install_signed.check_staging_source for the Windows reason).
+        if (not os.path.samestat(baseline, current) or install_signed.is_reparse(current)
+                or not stat.S_ISREG(current.st_mode) or current.st_size != baseline.st_size
+                or (times and (current.st_mtime_ns != baseline.st_mtime_ns
+                               or current.st_ctime_ns != baseline.st_ctime_ns))):
             raise ValueError('checkout binary changed during staging')
 
     flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
     digest = hashlib.sha256()
     directory = root / 'checkout snapshot'
     with os.fdopen(os.open(source, flags), 'rb') as stream:
-        check(os.fstat(stream.fileno()))
+        opened = os.fstat(stream.fileno())
+        check(opened, times=False)
         directory.mkdir(mode=0o700)
         snapshot = directory / source.name
         with snapshot.open('xb') as target:
@@ -98,7 +102,7 @@ def snapshot_build(source, root):
                 digest.update(chunk)
             if stream.read(1):
                 raise ValueError('checkout binary grew during staging')
-        check(os.fstat(stream.fileno()))
+        check(os.fstat(stream.fileno()), baseline=opened)
         check(source.lstat())
     return snapshot, digest.hexdigest(), before.st_size
 
