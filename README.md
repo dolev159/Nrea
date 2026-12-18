@@ -479,7 +479,7 @@ Before offline desktop capture, [check the reviewed checkout](docs/checkout-byte
 
 For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required. The [offline selector](docs/receipt-attempt.md) checks repository IDs on the run and both artifacts before reporting download IDs. For signed pair review, [pin both staged JSON digests](docs/native-receipts.md#pin-the-staged-receipt-bytes) separately from the release build.
 
-Development [receipt matching](docs/native-receipts.md#signed-revocations-during-matching) can check signed revocations for the metadata key and tag. During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
+Development [receipt matching](docs/native-receipts.md#signed-revocations-during-matching) rejects repeated approval inputs and can check signed revocations for the metadata key and tag. During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
 
 ## License
 

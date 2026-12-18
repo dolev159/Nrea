@@ -8,6 +8,7 @@ import re
 import sys
 
 from prepare_release_assets import parse_sha_file
+import receipt_options
 import release_checks as release
 import release_metadata as metadata
 import release_provenance as provenance
@@ -119,26 +120,26 @@ def check(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--tag', required=True)
-    parser.add_argument('--metadata', required=True, type=Path)
-    parser.add_argument('--assets-dir', required=True, type=Path)
-    parser.add_argument('--public-key', required=True, type=Path)
+    parser.add_argument('--tag', action=receipt_options.Once, required=True)
+    parser.add_argument('--metadata', action=receipt_options.Once, required=True, type=Path)
+    parser.add_argument('--assets-dir', action=receipt_options.Once, required=True, type=Path)
+    parser.add_argument('--public-key', action=receipt_options.Once, required=True, type=Path)
     parser.add_argument('--revocation-list', type=Path, action='append', help='signed release revocations')
     parser.add_argument('--revocation-public-key', type=Path, action='append', help='trusted revocation signer')
     parser.add_argument('--revocation-keyring', type=Path, action='append', help='trusted revocation signer keyring')
-    parser.add_argument('--receipts-dir', required=True, type=Path)
+    parser.add_argument('--receipts-dir', action=receipt_options.Once, required=True, type=Path)
     parser.add_argument('--require-publisher-control', action='store_true')
     parser.add_argument('--signed-desktop-pair', action='store_true',
                         help='require only Windows and Intel macOS receipts, publisher controls and detached policy')
     for host in ('windows', 'macos'):
         parser.add_argument(f'--{host}-receipt-sha256', action='append', metavar='HEX',
                             help='retained digest of the original receipt JSON (both hosts required)')
-    parser.add_argument('--signature', type=Path)
-    parser.add_argument('--publisher-key', type=Path)
-    parser.add_argument('--minimum-tag')
-    parser.add_argument('--provenance', type=Path, help='signed release provenance for a pinned desktop pair')
-    parser.add_argument('--require-commit', help='independently approved full release commit SHA')
-    parser.add_argument('--require-run-id', help='independently approved release workflow run ID')
+    parser.add_argument('--signature', action=receipt_options.Once, type=Path)
+    parser.add_argument('--publisher-key', action=receipt_options.Once, type=Path)
+    parser.add_argument('--minimum-tag', action=receipt_options.Once)
+    parser.add_argument('--provenance', action=receipt_options.Once, type=Path, help='signed release provenance for a pinned desktop pair')
+    parser.add_argument('--require-commit', action=receipt_options.Once, help='independently approved full release commit SHA')
+    parser.add_argument('--require-run-id', action=receipt_options.Once, help='independently approved release workflow run ID')
     args = parser.parse_args(argv)
     try:
         result = check(args)
