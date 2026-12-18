@@ -972,6 +972,47 @@ test("version 108 raw payload hashing is metadata-only and tamper-evident; windo
   }
 });
 
+test("version 108 raw payload section limits are enforced independently", async (t) => {
+  const dir = makeTemp(t);
+  const base = buildV108Metadata();
+  const oldLen = base.length;
+  for (const name of ["attribute_data", "field_and_parameter_default_value_data"]) {
+    const buf = Buffer.concat([Buffer.from(base), Buffer.alloc(17401)]);
+    const secBase = 8 + V108_SECTION_NAMES.indexOf(name) * 12;
+    buf.writeInt32LE(oldLen, secBase);
+    buf.writeInt32LE(17401, secBase + 4);
+    buf.writeInt32LE(1, secBase + 8);
+    const file = writeFixtureFile(dir, `size-${name}.dat`, buf);
+    assert.throws(
+      () => readIl2CppMetadata(file, { limits: { maxDefinitionSectionBytes: 17400 } }),
+      (error) => error instanceof Il2CppMetadataError
+        && error.message.includes(`${name} size 17401 exceeds maxDefinitionSectionBytes 17400`)
+        && error.details.reason === "bounds-exceeded"
+    );
+  }
+  const countBuf = Buffer.from(base);
+  const attrBase = 8 + V108_SECTION_NAMES.indexOf("attribute_data") * 12;
+  countBuf.writeInt32LE(301, attrBase + 8);
+  const countFile = writeFixtureFile(dir, "count-attribute_data.dat", countBuf);
+  assert.throws(
+    () => readIl2CppMetadata(countFile, { limits: { maxDefinitionRecords: 300 } }),
+    (error) => error instanceof Il2CppMetadataError
+      && error.message.includes("attribute_data count 301 exceeds maxDefinitionRecords 300")
+      && error.details.reason === "bounds-exceeded"
+  );
+  // Increasing default-value data count changes the derived index width and is
+  // rejected by the layout check before any bounds-exceeded path.
+  const defaultCountBuf = Buffer.from(base);
+  const defaultBase = 8 + V108_SECTION_NAMES.indexOf("field_and_parameter_default_value_data") * 12;
+  defaultCountBuf.writeInt32LE(301, defaultBase + 8);
+  const defaultCountFile = writeFixtureFile(dir, "count-default-data.dat", defaultCountBuf);
+  assert.throws(
+    () => readIl2CppMetadata(defaultCountFile, { limits: { maxDefinitionRecords: 300 } }),
+    (error) => error instanceof Il2CppMetadataError
+      && error.message.includes("field_default_values record size 5 does not match version-108 layout 6")
+  );
+});
+
 test("corrupt magic fails closed with a high finding", async (t) => {
   const dir = makeTemp(t);
   const file = writeFixtureFile(dir, "global-metadata.dat", buildEmitCase("corrupt-magic"));
