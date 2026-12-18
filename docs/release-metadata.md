@@ -38,9 +38,14 @@ signed today.
   signed.
 - No network access and no execution of assets: `sign` hashes regular files, `verify` hashes
   regular files and checks signatures. Nothing is downloaded, run, installed or released.
-- The schema is validated by the tests when the optional `jsonschema` package is available.
-  `python scripts/validate-schemas.py` still passes, but that script does not auto-load this
-  new schema file; wiring it into that script is a separate change.
+- In a development checkout, `python scripts/validate-schemas.py` checks the schema itself.
+  To check a document, run `python scripts/validate-schemas.py "$WORK/release-metadata.json"`
+  with `jsonschema` installed. The recognized filenames are `release-metadata.json` and
+  `nrea-release-metadata.json`. Both use the bounded JSON reader, schema and structural
+  checks (including calendar dates, asset order and tag/version agreement). Missing or
+  invalid inputs with these names count as failures. A renamed file may not be selected:
+  check the `checked` count. This does **not** verify a signature, publisher, current
+  validity or asset contents. Use `release_metadata.py verify` for those checks.
 
 ## Format
 

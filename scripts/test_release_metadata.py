@@ -712,6 +712,41 @@ class RevocationListTests(ReleaseMetadataTests):
         self.assertEqual(result.returncode, 1)
         self.assertIn('invalid required tag', result.stdout + result.stderr)
 
+    @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema not installed')
+    def test_schema_runner_validates_both_release_names_and_counts_failures(self):
+        def validate(*paths):
+            return subprocess.run(
+                [sys.executable, str(SCRIPT.with_name('validate-schemas.py')), *map(str, paths)],
+                capture_output=True, text=True, encoding='utf-8', timeout=30,
+            )
+
+        published, document = self.signed_metadata(out=self.root / 'nrea-release-metadata.json')
+        local, _ = self.sign(out=self.root / 'release-metadata.json', expires=None)
+        result = validate(published, local)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('checked=2 failed=0', result.stdout)
+
+        invalid = [self.root / 'absent' / published.name]
+        for label, raw in [
+            ('syntax', b'{'),
+            ('duplicate', b'{"repo":"duplicate",' + published.read_bytes()[1:]),
+            ('schema', json.dumps(dict(document, extra='untrusted-marker')).encode()),
+            ('contract', json.dumps(dict(document, version='9.9.9')).encode()),
+            ('limit', b' ' * (rm.MAX_METADATA + 1)),
+        ]:
+            folder = self.root / label
+            folder.mkdir()
+            path = folder / local.name
+            path.write_bytes(raw)
+            invalid.append(path)
+        result = validate(published, *invalid)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f'checked=1 failed={len(invalid)}', result.stdout)
+        for path in invalid:
+            self.assertIn(f'FAIL {path}: invalid release metadata', result.stdout)
+        self.assertNotIn('untrusted-marker', result.stdout + result.stderr)
+        self.assertEqual(result.stderr, '')
+
     def test_freshness_floor_roundtrip_and_rollback(self):
         self.sign(tag='v1.2.3', issued=ISSUED, expires=EXPIRES)
         floor = self.root / 'floor.json'
