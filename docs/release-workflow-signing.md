@@ -45,8 +45,8 @@ repository, so published releases remain unsigned until the owner configures the
 ## Verification performed locally
 
 - `python scripts/test_release_workflow.py` passes (19 tests, 1 symlink test skipped on Windows).
-- `python scripts/test_release_metadata.py` passes (29 tests).
-- `python scripts/test_signed_desktop.py` passes (39 tests, 17 skipped on this host).
+- `python scripts/test_release_metadata.py` passes (31 tests).
+- `python scripts/test_signed_desktop.py` passes (46 tests, 19 skipped on this host).
 - Workflow YAML parses and keeps pinned action SHAs, `persist-credentials: false`, least-privilege
   permissions and the green-CI `preflight` gate.
 
@@ -56,6 +56,6 @@ Even after the owner configures keys: signing proves possession of the private k
 build environment was uncompromised; there is no transparency log, network revocation service,
 expiry-enforced update feed or freeze protection in the current primitive. The local revocation
 list and `--min-tag` are caller-supplied and must be persisted/controlled outside the artifact for
-rollback resistance. `verify-release.sh`, `verify-release.ps1` and default installers still do not
-consume signed metadata, and there is no OS code signing/notarization or GitHub artifact
-attestation/SLSA provenance. No universal protection claim is made.
+rollback resistance. `verify-release.sh` and `verify-release.ps1` optionally consume signed metadata when explicitly
+passed, but default installers still do not consume signed metadata, and there is no OS code
+signing/notarization or GitHub artifact attestation/SLSA provenance. No universal protection claim is made.

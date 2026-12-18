@@ -119,7 +119,20 @@ def validate_entry(entry, *, expected_sequence=None, prev_hash=None):
     return recorded
 
 
-def verify_ledger_bytes(raw, public_key, key_id, *, max_entries=MAX_ENTRIES):
+def load_trusted_keys(public_key_path=None, keyring_path=None, label='ledger'):
+    if public_key_path is not None and keyring_path is not None:
+        raise ValueError(f'use either a trusted {label} public key or a keyring, not both')
+    if public_key_path is None and keyring_path is None:
+        raise ValueError(f'trusted {label} public key or keyring is required')
+    if keyring_path is not None:
+        return rm.load_keyring(keyring_path)
+    public_key, key_id = rm.load_public_key(public_key_path)
+    return {key_id: public_key}
+
+
+def verify_ledger_bytes(raw, keys, *, max_entries=MAX_ENTRIES):
+    if not keys:
+        raise ValueError('at least one trusted ledger key is required')
     if len(raw) > MAX_LEDGER:
         raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
     for bom in (b'\xef\xbb\xbf', b'\xff\xfe', b'\xfe\xff'):
@@ -147,8 +160,9 @@ def verify_ledger_bytes(raw, public_key, key_id, *, max_entries=MAX_ENTRIES):
         recorded = validate_entry(entry, expected_sequence=index, prev_hash=previous_hash)
         if previous_recorded is not None and recorded < previous_recorded:
             raise ValueError('ledger recorded_utc went backwards')
-        if entry['signer_key_id'] != key_id:
-            raise ValueError('ledger signer_key_id does not match the trusted public key')
+        public_key = keys.get(entry['signer_key_id'])
+        if public_key is None:
+            raise ValueError('ledger signer_key_id is not trusted by the provided key or keyring')
         try:
             public_key.verify(bytes.fromhex(entry['signature']), canonical_payload(entry))
         except InvalidSignature as exc:
@@ -159,25 +173,26 @@ def verify_ledger_bytes(raw, public_key, key_id, *, max_entries=MAX_ENTRIES):
     return entries, previous_hash
 
 
-def verify_ledger_file(ledger_path, public_key_path, *, metadata=None, revocations=None,
-                       require_latest=False):
+def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, metadata=None,
+                       revocations=None, require_latest=False):
     if require_latest and metadata is None:
         raise ValueError('--require-latest requires --metadata')
+    keys = load_trusted_keys(public_key_path, keyring_path)
     ledger_path = Path(ledger_path)
     rm.regular_file_info(ledger_path, 'ledger file')
     with ledger_path.open('rb') as stream:
         raw = stream.read(MAX_LEDGER + 1)
     if len(raw) > MAX_LEDGER:
         raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
-    public_key, key_id = rm.load_public_key(public_key_path)
-    entries, head_hash = verify_ledger_bytes(raw, public_key, key_id)
+    entries, head_hash = verify_ledger_bytes(raw, keys)
     report = {
         'valid': True,
         'schema': 'nrea-transparency-ledger-report-v1',
         'entries': len(entries),
         'head_sequence': entries[-1]['sequence'],
         'head_hash': head_hash,
-        'ledger_signer_key_id': key_id,
+        'ledger_signer_key_id': entries[-1]['signer_key_id'],
+        'ledger_signer_key_ids': sorted({entry['signer_key_id'] for entry in entries}),
         'metadata_recorded': False,
         'revocations_recorded': False,
         'latest_match': False,
@@ -239,9 +254,12 @@ def build_entry(*, sequence, prev_hash, recorded_utc, kind, signer_key_id,
 
 
 def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
-                 revocations_public_key=None, recorded_utc=None, create=False):
+                 revocations_public_key=None, recorded_utc=None, create=False,
+                 previous_public_key_path=None, previous_keyring_path=None):
     if revocations_public_key is not None and revocations is None:
         raise ValueError('revocation public key requires a revocation list')
+    if previous_public_key_path is not None and previous_keyring_path is not None:
+        raise ValueError('use either a previous public key or a previous keyring, not both')
     ledger_path = Path(ledger_path)
     parent = ledger_path.parent if str(ledger_path.parent) else Path('.')
     rm.real_directory(parent, 'ledger directory')
@@ -262,12 +280,18 @@ def append_entry(ledger_path, metadata_path, private_key, *, revocations=None,
             old_raw = stream.read(MAX_LEDGER + 1)
         if len(old_raw) > MAX_LEDGER:
             raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
-        entries, prev_hash = verify_ledger_bytes(old_raw, public_key, key_id)
+        if previous_public_key_path is not None or previous_keyring_path is not None:
+            previous_keys = load_trusted_keys(previous_public_key_path, previous_keyring_path)
+        else:
+            previous_keys = {key_id: public_key}
+        entries, prev_hash = verify_ledger_bytes(old_raw, previous_keys)
         previous_recorded = rm.parse_utc(entries[-1]['recorded_utc'], 'ledger recorded_utc')
         if recorded_dt < previous_recorded:
             raise ValueError('recorded_utc is older than the last ledger entry')
         sequence = len(entries) + 1
     else:
+        if previous_public_key_path is not None or previous_keyring_path is not None:
+            raise ValueError('previous signer trust requires an existing ledger')
         if not create:
             raise ValueError('ledger does not exist; pass --create to create it')
         old_raw = b''
@@ -324,10 +348,13 @@ def build_parser():
     append.add_argument('--key', required=True, type=Path)
     append.add_argument('--recorded-utc')
     append.add_argument('--create', action='store_true')
+    append.add_argument('--previous-public-key', type=Path, help='previous trusted Ed25519 public key when rotating the ledger signer')
+    append.add_argument('--previous-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON of previous ledger signer keys')
 
     verify = commands.add_parser('verify', help='verify ledger hash chain, signatures and artifact membership', allow_abbrev=False)
     verify.add_argument('--ledger', required=True, type=Path)
-    verify.add_argument('--public-key', required=True, type=Path)
+    verify.add_argument('--public-key', type=Path)
+    verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
     verify.add_argument('--metadata', type=Path)
     verify.add_argument('--revocations', type=Path)
     verify.add_argument('--require-latest', action='store_true')
@@ -344,13 +371,15 @@ def main(argv=None):
                 args.ledger, args.metadata, private_key, revocations=args.revocations,
                 revocations_public_key=args.revocations_public_key,
                 recorded_utc=args.recorded_utc, create=args.create,
+                previous_public_key_path=args.previous_public_key,
+                previous_keyring_path=args.previous_keyring,
             )
             print(f'Appended ledger entry {entry["sequence"]} ({entry["kind"]}, '
                   f'hash {entry["entry_hash"][:16]}...)')
             return 0
         if args.command == 'verify':
             report = verify_ledger_file(
-                args.ledger, args.public_key, metadata=args.metadata,
+                args.ledger, args.public_key, keyring_path=args.keyring, metadata=args.metadata,
                 revocations=args.revocations, require_latest=args.require_latest,
             )
             if args.json:
