@@ -79,6 +79,39 @@ class DesktopWheelTests(unittest.TestCase):
             with mock.patch.object(subprocess, 'run', side_effect=select), self.assertRaises(ValueError):
                 wheels.check(self.root, 'win_amd64')
 
+    def test_successful_pip_cannot_mix_pins_or_return_duplicate_packages(self):
+        pins = self.root / 'pins.txt'
+        contents = {name: name.encode() for name in wheels.COMMON | {'pywin32'}}
+        lines = []
+        for name, data in contents.items():
+            marker = " ; sys_platform == 'win32'" if name == 'pywin32' else ''
+            lines.append(f'{name}==1{marker} --hash=sha256:{hashlib.sha256(data).hexdigest()}')
+        pins.write_text('\n'.join(lines), encoding='ascii')
+
+        def select(command, **kwargs):
+            destination = Path(command[-1])
+            destination.mkdir()
+            for name, data in contents.items():
+                (destination / f'{name}-1.whl').write_bytes(data)
+            (destination / filename).write_bytes(contents['pywin32'])
+            return subprocess.CompletedProcess(command, 0)
+
+        for filename in ('cffi-1.whl', 'pywin32-2.whl', 'unknown-1.whl'):
+            with self.subTest(filename=filename), mock.patch.object(wheels, 'PINS', pins), \
+                    mock.patch.object(subprocess, 'run', side_effect=select), \
+                    self.assertRaisesRegex(ValueError, 'unexpected, duplicate or unpinned'):
+                wheels.check(self.root, 'win_amd64')
+
+    def test_duplicate_targets_run_once_and_hide_local_errors(self):
+        target = 'macosx_15_0_x86_64'
+        with mock.patch.object(sys, 'argv', ['check', str(self.root), target, target]), \
+                mock.patch.object(wheels, 'check', side_effect=PermissionError('private')) as check, \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(wheels.main(), 1)
+        check.assert_called_once_with(self.root, target)
+        self.assertNotIn('private', output.getvalue())
+        self.assertFalse(json.loads(output.getvalue())['targets'][target]['ok'])
+
     def test_partial_matrix_is_nonzero_and_keeps_other_receipts(self):
         args = ['check', str(self.root), *wheels.TARGETS]
         outcomes = [{'test': {}}, subprocess.TimeoutExpired('pip', 90), {'test': {}}]
