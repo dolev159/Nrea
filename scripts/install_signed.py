@@ -32,15 +32,21 @@ def is_reparse(info):
     return bool(getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
+class DownloadMarkedError(ValueError):
+    """The platform reported a download mark, not an inspection failure."""
+
+
 def check_download_mark(path):
     if sys.platform == 'darwin':
         result = subprocess.run(['/usr/bin/xattr', path.absolute()], capture_output=True, timeout=10)
-        if result.returncode or b'com.apple.quarantine' in result.stdout.splitlines():
+        if result.returncode:
             raise ValueError('cannot rule out a quarantined asset')
+        if b'com.apple.quarantine' in result.stdout.splitlines():
+            raise DownloadMarkedError('refusing to copy a quarantined asset')
     if sys.platform == 'win32':
         try:
             with open(str(path) + ':Zone.Identifier', 'rb'):
-                raise ValueError('refusing to copy a zone-marked asset')
+                raise DownloadMarkedError('refusing to copy a zone-marked asset')
         except FileNotFoundError:
             return
 

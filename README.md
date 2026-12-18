@@ -60,6 +60,8 @@ Find accidentally exposed code and sensitive artifacts. Prepare cleaner releases
 
 **Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v0.9.0**; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
 
+Maintainers: run the [desktop preflight](docs/desktop-preflight.md) before a signed-install test on a Windows x64 or Intel Mac host (development checkout only).
+
 Or build from source with stable Rust and Cargo:
 
 ```bash
