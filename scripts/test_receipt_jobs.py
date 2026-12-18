@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -12,10 +13,13 @@ import receipt_jobs as gate
 class JobReview(unittest.TestCase):
     def setUp(self):
         self.commit = 'a' * 40
+        proposal = Path(__file__).resolve().parents[1] / 'docs/proposals/desktop-receipts.patch'
+        self.sequence = [f'Run {value}' if kind == 'uses' else value for kind, value in re.findall(
+            r'^\+      - (uses|name): (.+)$', proposal.read_text(encoding='utf-8'), re.MULTILINE)]
         self.jobs = []
         for number, runner in enumerate(('windows-2025', 'macos-15-intel'), 10):
             steps = [dict(number=index, name=name, status='completed', conclusion='success')
-                     for index, name in enumerate(gate.STEPS, 3)]
+                     for index, name in enumerate(self.sequence, 2)]
             self.jobs.append(dict(id=number, run_id=123, run_attempt=1, head_sha=self.commit,
                                   workflow_name='Desktop receipt collection', labels=[runner],
                                   html_url=f'https://github.com/dolev159/Nrea/actions/runs/123/job/{number}',
@@ -61,6 +65,41 @@ class JobReview(unittest.TestCase):
                 self.jobs[1]['steps'] = candidate
                 self.review()
 
+    def test_missing_or_unpinned_actions_on_either_host(self):
+        for job in self.jobs:
+            steps = job['steps']
+            for index, step in enumerate(steps):
+                if '@' not in step['name']:
+                    continue
+                replacement = dict(step, name=step['name'].split('@')[0] + '@main')
+                for changed in ([], [replacement], [step, replacement]):
+                    with self.subTest(host=job['labels'], action=index, count=len(changed)):
+                        job['steps'] = steps[:index] + changed + steps[index + 1:]
+                        with self.assertRaises(ValueError):
+                            self.review()
+            job['steps'] = steps
+
+    def test_runner_bookkeeping_and_number_gaps(self):
+        steps = self.jobs[0]['steps']
+        steps.insert(0, dict(steps[0], name='Set up job', number=1))
+        steps.append(dict(steps[-1], name='Post ' + self.sequence[0], number=14))
+        steps.append(dict(steps[-1], name='Complete job', number=15))
+        self.assertIn('windows', self.review()['jobs'])
+        for number in (True, 0, 14, 2):
+            with self.subTest(number=number), self.assertRaises(ValueError):
+                steps[-1]['number'] = number
+                self.review()
+
+    def test_only_known_post_actions_after_upload(self):
+        job = self.jobs[0]
+        steps = job['steps']
+        post = dict(steps[0], number=12, name='Post ' + self.sequence[0])
+        for tail in ([dict(post, name='Post Run other@main')], [post, dict(post, number=13)],
+                     [dict(post, name='Run another tool')]):
+            with self.subTest(tail=tail), self.assertRaises(ValueError):
+                job['steps'] = steps + tail
+                self.review()
+
     def test_cli_rejects_duplicate_fields_and_redacts_private_input(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'jobs.json'
@@ -75,3 +114,7 @@ class JobReview(unittest.TestCase):
                     self.assertEqual(gate.main(args), 1)
                 self.assertNotIn('private', error.getvalue())
                 self.assertEqual(out.getvalue(), '')
+
+
+if __name__ == '__main__':
+    unittest.main()

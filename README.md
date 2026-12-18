@@ -20,7 +20,7 @@ Find accidentally exposed code and sensitive artifacts. Prepare cleaner releases
 [![License: MIT](https://img.shields.io/badge/license-MIT-f97316.svg)](LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built_with-Rust-475569?logo=rust)](Cargo.toml)
 
-**[Download v1.0.0](https://github.com/dolev159/Nrea/releases/latest)** · **[60-second tour](#nrea-in-60-seconds)** · **[Quick start](#quick-start)** · **[Latest evidence](#latest-verified-evidence)** · **[How NREA compares](#how-nrea-compares)** · **[Testing](#testing-and-reproduction)**
+**[Download v1.0.0](https://github.com/dolev159/Nrea/releases/tag/v1.0.0)** · **[60-second tour](#nrea-in-60-seconds)** · **[Quick start](#quick-start)** · **[Latest evidence](#latest-verified-evidence)** · **[How NREA compares](#how-nrea-compares)** · **[Testing](#testing-and-reproduction)**
 
 </div>
 
@@ -45,18 +45,30 @@ blueprint, and most teams only find out after it ships. Obfuscation alone does n
 questions: *what did we actually ship, is it the build we signed, and what can a model recover from it?*
 
 **The answer.** NREA is one local-first CLI that audits the artifact you actually ship, stages a
-cleaner copy without touching the original, signs and verifies it, and measures what an AI analyst
-can still recover, with every number labelled **MEASURED** or **NOT MEASURED**.
+cleaner copy without touching the original, and checks the copy against its manifest.
+Signing and model-based reconstruction experiments are separate, opt-in steps.
 
 | Step | Command | What you get |
 |---|---|---|
-| 1. Find | `nrea scan ./release --html exposure.html --sarif exposure.sarif` | Exposed sources, maps, symbols, configs and secret patterns across 15+ release formats, as JSON, SARIF and a standalone HTML report |
+| 1. Find | `nrea scan ./release --json exposure.json --html exposure.html --sarif exposure.sarif` | Findings about sources, maps, symbols, configs and secret patterns in JSON, HTML and SARIF |
 | 2. Clean | `nrea protect ./release --output ./protected` | A separate staged copy, an explicit action log and a deterministic SHA-256 manifest; the original is never edited |
-| 3. Prove | `nrea verify ./protected` | Tamper detection, optional Ed25519 signatures, trusted keys and provenance |
-| 4. Measure | `nrea ai scan ./protected` | NREA AI Shield: what a model can still recover from what you ship |
+| 3. Check | `nrea verify ./protected` | File changes relative to the unsigned manifest, not proof of who published it |
+| 4. Assess | `nrea ai scan ./protected` | Deterministic exposure findings, not an LLM run or a reconstruction success rate |
+
+For publisher verification, [sign the staged copy and require a signature](docs/first-run.md)
+using an independently trusted public key. Without that trust anchor, someone who replaces
+both the files and their manifest can make them agree.
 
 **See it work in one command, no build needed** (Node 24+): `node integrations/javascript/signed-demo.mjs`
 prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered with and restored.
+
+<div align="center">
+
+<img src="docs/assets/protect-before-after.png" alt="Two NREA HTML reports from the same demo release: before protect, 9 findings (3 high, 3 medium, 3 low); after nrea protect, 2 high findings remain, completeness complete" width="100%" />
+
+<sub>Real output of <code>scripts/demo.ps1</code> with nrea 1.0.0 (MEASURED, 2026-12-18): the scan finds 9 exposure findings; the staged copy from <code>nrea protect</code> has 2 left (embedded PDB paths inside the binaries, which need a rebuild, not file removal). The original release is untouched.</sub>
+
+</div>
 
 **Why it is different**
 
@@ -65,6 +77,11 @@ prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered 
 - **Proves integrity end to end.** Signed manifests, signed release metadata, key rotation, revocation lists and a local append-only release ledger, all verifiable offline.
 - **Honest by construction.** No "99% protection" claim. Our own benchmarks show where obfuscation fails, and we publish them.
 - **Agent-ready.** A read-only MCP server lets coding agents scan and verify releases safely.
+
+**New since v1.0.0 (on `main`, next release)**
+
+- **Fail-closed scans.** `--fail-on-incomplete` (or `fail_on_incomplete = true` in config, on by default in the hardened profile) makes `scan` and `protect` exit with code **3** when any file was unreadable, too large to inspect or cut off by walk limits, so CI never treats a partial scan as clean. See [strict completeness](docs/cli-reference.md).
+- **Signed stable releases.** The release workflow refuses to publish a stable `vX.Y.Z` tag without signed metadata; unsigned builds are published only as prereleases marked *UNSIGNED DEVELOPMENT BUILD*. See [release signing](docs/release-workflow-signing.md).
 
 ## Built for the Fireworks Ultra-fast Buildathon
 
@@ -100,7 +117,9 @@ NREA was built during the [Fireworks Ultra-fast Buildathon](https://ultra-fast-b
 then restores it. Expect **PASS → REJECT → PASS**. The signature stays trusted throughout because the
 manifest never changes. [How the demo works](integrations/javascript/README.md#offline-signed-demo).
 
-**Download a standalone CLI** for your platform from [GitHub Releases](https://github.com/dolev159/Nrea/releases/latest). The latest published release is **v1.0.0**, the first stable release; published binaries exist for Windows, Linux and macOS and [validation coverage differs](docs/support-matrix.md). The [installation guide](docs/installation.md) covers desktop installer prerequisites and why Intel macOS needs a separate dependency set.
+**Download the standalone CLI** from the [v1.0.0 release](https://github.com/dolev159/Nrea/releases/tag/v1.0.0). Prebuilt binaries target x86-64 Windows, Linux and macOS. The macOS download is an Intel cross-build, not evidence of execution on an Intel Mac. For other architectures, build from source and check [validation coverage](docs/support-matrix.md).
+
+The CLI does not bundle the repository's Python installers or SDK demos. The [installation guide](docs/installation.md) explains their prerequisites. A matching checksum alone does not authenticate the publisher.
 
 Or build from source with stable Rust and Cargo:
 
@@ -195,7 +214,7 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
-**Verify downloads before execution:** Use [regular files for the publisher key and signature](docs/release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. `bash scripts/verify-release.sh --version latest --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
+**Verify downloads before execution:** Use [regular files for the publisher key and signature](docs/release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. Both development verifiers default to the installer tag `v1.0.0`. `bash scripts/verify-release.sh --version v1.0.0 --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
 
 ## Latest verified evidence
 
@@ -274,9 +293,9 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 <div align="center">
 
-<img src="docs/assets/dashboard-preview.png" alt="NREA HTML evidence dashboard showing exposure findings and verification results" width="100%" />
+<img src="docs/assets/dashboard-preview.png" alt="NREA 1.0.0 HTML security report: artifact summary, severity distribution and findings chart for the demo release" width="100%" />
 
-<sub>Self-contained HTML reports: scan findings, action logs, integrity status, comparisons and benchmark results.</sub>
+<sub>The self-contained HTML report from nrea 1.0.0 (demo release, 2026-12-18). Each report also has sections for findings, protection actions, integrity, SBOM, performance, AI Shield, completeness and limitations, with no external scripts or network calls.</sub>
 
 </div>
 
@@ -438,7 +457,7 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 - **No absolute protection.** Client-side programs remain observable and potentially analyzable. Keep secrets, licensing authority, game economy and sensitive business logic server-side. NREA includes no anti-debug, anti-VM, prompt injection, analyzer disruption, DRM bypass or kernel components.
 - **Not independently audited.** Security reviews in this repository are internal maintainer self-reviews; no third-party security or cryptographic audit is claimed.
 
-For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required.
+For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required. The [offline selector](docs/receipt-attempt.md) checks repository IDs on the run and both artifacts before reporting download IDs.
 
 During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
 

@@ -10,6 +10,6 @@ python3 "${CHECKOUT:?}/scripts/receipt_jobs.py" jobs.json \
   --commit "${APPROVED_COMMIT:?}" --run-id "$RUN_ID" --attempt "$ATTEMPT"
 ```
 
-Stop on a nonzero exit. Require the exact proposed runner labels and successful preflight, build/collection and pinned upload in order. Review changes to step names or action pins before changing this check. Inspect both returned job links for the actual runner image, architecture, tested revision and artifact digests. Labels and step names are not proof of hardware or of what commands ran.
+Stop on a nonzero exit. Require the exact proposed runner labels and the [reviewed sequence](proposals/desktop-receipts.patch): pinned checkout and Python setup, preflight, pinned Rust toolchain action, build/collection and pinned upload. The checker allows runner setup, corresponding post-action cleanup and completion, with strictly increasing step numbers (gaps are fine). Unexpected steps or changed pins require review, not editing the export. Run `python scripts/test_receipt_jobs.py` to check the contract against the proposal offline. Inspect both returned job links for the actual runner image, architecture, tested revision and artifact digests. Labels and step names are not proof of hardware or of what commands ran.
 
 Use the **same pins** for [run and artifact selection](https://github.com/dolev159/Nrea/pull/121), then compare the original ZIP digests. The jobs check trusts local API exports. It neither creates nor authenticates a receipt, verifies a release, nor substitutes for reviewing the workflow and logs.
