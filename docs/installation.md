@@ -259,9 +259,12 @@ sh scripts/install.sh --version v1.0.0
 
 It detects Linux x86_64 (`nrea-linux-x86_64`) or macOS x86_64 (`nrea-macos-x86_64`), downloads the
 binary and `.sha256` with `curl` (falling back to `wget`), verifies with `sha256sum` on Linux or
-`shasum -a 256` on macOS, installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`, marks it
-executable, runs `nrea --version`, and prints `PATH` instructions. It never runs the binary before
-the checksum matches.
+`shasum -a 256` on macOS and installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`.
+The development installer tests `--version` on a temporary file in the destination directory
+and rechecks its bytes before replacing the previous executable. A failed smoke test leaves
+the previous installation in place. Use a trusted directory; links and non-file destinations
+are rejected. A checksum is not publisher authentication. Without a local checksum the
+installer warns and compares the staged copy to the supplied build; use only trusted inputs.
 
 Options:
 

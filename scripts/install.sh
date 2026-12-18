@@ -9,6 +9,7 @@ LOCAL_BINARY=""
 LOCAL_CHECKSUM=""
 WORK=""
 STAGE=""
+VERIFIED_DIGEST=""
 
 usage() {
     cat <<'EOF'
@@ -155,6 +156,7 @@ verify_sha256() {
     if [ "$actual" != "$expected" ]; then
         die "SHA-256 mismatch for $(basename "$verify_file"): expected $expected, got $actual. Nothing was installed."
     fi
+    VERIFIED_DIGEST=$expected
     printf 'SHA-256 verified: %s\n' "$actual"
 }
 
@@ -203,15 +205,36 @@ mkdir -p "$INSTALL_DIR" || die "failed to create install directory: $INSTALL_DIR
 [ -d "$INSTALL_DIR" ] || die "install path is not a directory: $INSTALL_DIR"
 [ -w "$INSTALL_DIR" ] || die "install directory is not writable: $INSTALL_DIR"
 
-STAGE="$INSTALL_DIR/.nrea.tmp.$$"
+destination="$INSTALL_DIR/nrea"
+check_destination() {
+    if [ -L "$destination" ] || { [ -e "$destination" ] && [ ! -f "$destination" ]; }; then
+        die "install destination must be a regular file or absent: $destination"
+    fi
+}
+
+check_candidate() {
+    [ -f "$STAGE" ] && [ ! -L "$STAGE" ] || die "invalid staged binary"
+    if [ -n "$VERIFIED_DIGEST" ]; then
+        staged_digest=$(compute_sha256 "$STAGE" | tr 'A-F' 'a-f')
+        [ "$staged_digest" = "$VERIFIED_DIGEST" ] || die "staged binary checksum changed"
+    else
+        cmp -s "$WORK/nrea" "$STAGE" || die "staged binary changed"
+    fi
+}
+
+check_destination
+STAGE=$(mktemp "$INSTALL_DIR/.nrea.tmp.XXXXXX") || die "failed to reserve staged binary"
 cp "$WORK/nrea" "$STAGE" || die "failed to stage binary in $INSTALL_DIR"
-chmod +x "$STAGE" || die "failed to make staged binary executable"
-mv -f "$STAGE" "$INSTALL_DIR/nrea" || die "failed to install binary to $INSTALL_DIR/nrea"
+chmod +rx "$STAGE" || die "failed to make staged binary executable"
+check_candidate
+version_output=$("$STAGE" --version) || die "staged binary failed to run (--version)"
+check_candidate
+check_destination
+mv -f "$STAGE" "$destination" || die "failed to install binary to $destination"
 STAGE=""
 
-printf 'Installed: %s\n' "$INSTALL_DIR/nrea"
-version_output=$("$INSTALL_DIR/nrea" --version) || die "installed binary failed to run (--version)"
-printf 'Verified installed binary: %s\n' "$version_output"
+printf 'Installed: %s\n' "$destination"
+printf 'Verified staged binary: %s\n' "$version_output"
 
 case ":${PATH:-}:" in
     *":$INSTALL_DIR:"*)
