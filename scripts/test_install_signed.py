@@ -182,7 +182,8 @@ class SignedInstall(SignedFixture):
         self.assertEqual(set(self.output.iterdir()), {self.record, self.binary})
 
     def test_cli_requires_metadata_for_policy_options(self):
-        for option, value in [('--metadata-now', '2020-01-01T00:00:00Z'),
+        for option, value in [('--metadata-ledger-expected-head', 'a' * 64),
+                              ('--metadata-now', '2020-01-01T00:00:00Z'),
                               ('--metadata-floor', str(self.root / 'floor.json')),
                               ('--revocation-public-key', str(self.public)),
                               ('--metadata-keyring', str(self.root / 'metadata-keys.json')),
@@ -197,6 +198,29 @@ class SignedInstall(SignedFixture):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(b'require release metadata', result.stderr)
                 self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_cli_ledger_checkpoint_requires_exact_snapshot(self):
+        import release_ledger
+
+        metadata = self.root / 'metadata.json'
+        doc = release_metadata.build_metadata(release_metadata.scan_assets(self.assets), 'v0.9.0',
+                                              self.key, '2026-12-01T00:00:00Z')
+        metadata.write_bytes(release_metadata.serialize_metadata(doc))
+        ledger = self.root / 'ledger.jsonl'
+        entry = release_ledger.append_entry(ledger, metadata, self.key, create=True)
+        base = [sys.executable, '-I', installer.__file__, '--install-dir', self.output]
+        args = [self.assets, '--version', 'v0.9.0', '--minimum-tag', 'v0.9.0', '--publisher-key', self.public,
+                '--signature', self.signature, '--metadata', metadata, '--metadata-ledger', ledger,
+                '--metadata-ledger-public-key', self.public, '--metadata-now', '2026-12-15T00:00:00Z']
+        flag = '--metadata-ledger-expected-head'
+        for policy, code in [(['--rollback', flag, ''], 2), (args + [flag, '0' * 64], 1),
+                             (args + [flag, '0' * 64, flag, entry['entry_hash']], 2),
+                             (args + [flag, entry['entry_hash']], 0)]:
+            result = subprocess.run(base + policy, cwd=self.root, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, code, result.stderr)
+            if code:
+                self.assertEqual(list(self.output.iterdir()), [])
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
     def test_even_signed_assets_must_match_the_linux_header(self):
         for bad in [b'short', bytes(64), HEADER[:18] + b'\xb7\0' + HEADER[20:],
