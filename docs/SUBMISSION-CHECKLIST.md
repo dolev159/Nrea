@@ -2,7 +2,7 @@
 
 Deadline: **Mon Dec 21, 2026, 04:59 UTC**. Build window: **Dec 14–20, 2026**.
 Use the [event dashboard](https://ultra-fast-buildathon.fireworks.ai/dashboard).
-[Updated rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) checked 2026-12-17. This cutoff supersedes earlier planning notes.
+[Updated rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) checked 2026-12-18. This cutoff supersedes earlier planning notes.
 **Status: NOT SUBMITTED.** Nothing has been submitted or published to HackerSquad yet; the
 remaining owner actions below are open and explicitly marked NOT DONE.
 Complete draft submission write-up grounded in repository evidence: [`docs/SUBMISSION.md`](SUBMISSION.md)
@@ -81,7 +81,11 @@ submission is inferred from CI.
       server isolation, asset encryption, LLM runs including
       `benchmarks/raw/llm-budget-research/summary.json`); rendered dashboards in
       `benchmarks/results/` (30 HTML files); summary in `docs/benchmark-results.md`.
-- [x] **Verified live GitHub releases** (checked 2026-12-16 UTC with `gh release view/list` and
+- [x] **Published [v1.0.0](https://github.com/dolev159/Nrea/releases/tag/v1.0.0)**: tag `085475877578`,
+      [release job](https://github.com/dolev159/Nrea/actions/runs/50296989901/job/155144886331) succeeded.
+      Reproduce the [tag checks](SUBMISSION.md) with `git rev-parse 'v1.0.0^{commit}'` and compare the
+      full revision to the workflow head. Do not reuse the older smoke results for this release.
+- [x] **Historical GitHub releases** (earlier checks with `gh release view/list` and
       `git ls-remote --tags origin`):
       - **v0.1.0** — https://github.com/dolev159/Nrea/releases/tag/v0.1.0, published
         2026-12-16T14:26:44Z, tag commit `d9c475cc2090a166c9b006a3b441d55d41865ab3`. Assets:
@@ -170,12 +174,15 @@ submission is inferred from CI.
 - [ ] Confirm each builder registered and received approval, meets age and location requirements, and accepted the waiver. List every contributor; submit once via the designated builder.
 - [ ] Recheck [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [video guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) before uploading. Final judging weights were pending at review. Deadline in Jerusalem: **21 December 2026, 06:59 IST** (04:59 UTC). Preserve a timestamped entry, exact commit, upload receipt and working judge links.
 
+- [ ] **Verify the exact download used in the demo.** The tagged verifier defaults to the previous
+      release. Follow the [explicit version commands](release-verification.md) for `v1.0.0`.
+      Record the host and distinguish a checksum check from execution or publisher verification.
 - [ ] **Freeze the actual demo revision.** Record `git rev-parse HEAD`, `nrea --version` and the exact commands. Check each [separate contribution](AI-DISCLOSURE.md) against that revision. Do not present a checkout-only feature as part of the published CLI or treat a proposed CI patch as a passing run.
 
 - [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
       voiceover is prohibited. Script: `docs/demo-video-script.md`; requirements and recording
       checklist in `docs/SUBMISSION.md` §8 (updated to reflect measured Nexus Auto LLM runs, honest
-      limits, v0.9.0 release and server-side authority).
+      limits, release provenance and server-side authority).
 - [ ] **Final project overview / submission write-up** — draft complete in `docs/SUBMISSION.md`
       (grounded in repository evidence); NOT DONE in HackerSquad. Earlier launch material remains in
       `README.md` and `docs/launch-drafts.md` (drafts only, NOT PUBLISHED, owner approval required
