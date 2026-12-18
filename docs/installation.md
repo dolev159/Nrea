@@ -164,6 +164,13 @@ for platform limits.
 
 ## Desktop signed install (development checkout)
 
+Backup creation checks the installed binary for Windows zone information or macOS quarantine
+before and after copying. Rollback checks the retained backup the same way. A detected mark
+or inspection failure stops that copy before activation. Do not clear the mark: keep the
+private directory stable and obtain a fresh verified release in a separate private directory.
+Keep the accepted minimum version from the original installation. These checks do not
+re-authenticate the backup or prevent changes by a writer who controls the directory.
+
 Windows x64 uses CPython 3.13 with `scripts/signed-desktop-requirements.txt`. The macOS hashes
 resolve on Apple Silicon, not the Intel host required by the installer. Do not bypass hash checks.
 The same `.nrea-previous` backup and explicit `--rollback` recovery semantics apply to the

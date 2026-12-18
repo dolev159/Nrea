@@ -172,6 +172,39 @@ class DesktopCases:
         self.assertEqual(self.binary.read_bytes(), self.header + b'second')
         self.assertEqual(self.record.read_bytes().split()[0], b'v0.11.0')
 
+    def reject_copy_mark(self, source, reject_at, operation):
+        before = {path.name: path.read_bytes() for path in self.output.iterdir()}
+        checks = []
+
+        def inspect(path):
+            if path == source:
+                checks.append(path)
+                if len(checks) == reject_at:
+                    raise ValueError('download mark detected')
+
+        with mock.patch.object(installer, 'check_download_mark', side_effect=inspect):
+            with self.assertRaisesRegex(ValueError, 'download mark detected'):
+                operation()
+        self.assertEqual(len(checks), reject_at)
+        self.assertEqual(before, {path.name: path.read_bytes() for path in self.output.iterdir()})
+
+    def test_backup_refuses_marked_installed_binary(self):
+        self.install()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        for reject_at in (1, 2):
+            with self.subTest(reject_at=reject_at):
+                self.reject_copy_mark(self.binary, reject_at, lambda: self.install('v0.10.0'))
+
+    def test_rollback_refuses_marked_backup(self):
+        self.install()
+        self.source.write_bytes(self.header + b'second')
+        self.sign('v0.10.0')
+        self.install('v0.10.0')
+        for reject_at in (1, 2):
+            with self.subTest(reject_at=reject_at):
+                self.reject_copy_mark(self.backup, reject_at, lambda: installer.rollback(self.output))
+
     def test_repair_keeps_existing_last_known_good_backup(self):
         self.install()
         first = self.binary.read_bytes()

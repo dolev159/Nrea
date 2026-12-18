@@ -232,6 +232,7 @@ def verify_backup_payload(path, offset, payload, expected_hash):
 
 def extract_backup_payload(path, offset, payload, expected_hash, target):
     hasher = hashlib.sha256()
+    check_download_mark(path)
     with path.open('rb') as source, target.open('xb') as out:
         source.seek(offset)
         remaining = payload
@@ -248,6 +249,7 @@ def extract_backup_payload(path, offset, payload, expected_hash, target):
             raise ValueError('previous backup digest mismatch')
         out.flush()
         os.fsync(out.fileno())
+    check_download_mark(path)
 
 
 def validate_backup(directory, accepted):
@@ -266,6 +268,7 @@ def validate_backup(directory, accepted):
 def write_backup(temp, tag, fingerprint, binary_hash, source, size, windows):
     target = Path(temp) / BACKUP
     hasher = hashlib.sha256()
+    check_download_mark(source)
     with source.open('rb') as origin, target.open('xb') as stream:
         stream.write(BACKUP_MAGIC)
         stream.write(f'{tag} {fingerprint} {binary_hash}\n'.encode('ascii'))
@@ -283,6 +286,7 @@ def write_backup(temp, tag, fingerprint, binary_hash, source, size, windows):
             raise ValueError('installed binary changed while backing up')
         stream.flush()
         os.fsync(stream.fileno())
+    check_download_mark(source)
     if not windows:
         target.chmod(0o600)
     else:
