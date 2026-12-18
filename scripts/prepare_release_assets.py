@@ -187,7 +187,7 @@ def collect(dist_dir, out_dir):
                 HEADER_CHECKS[binary](out / binary)
             except ValueError as exc:
                 raise ValueError(f'platform header mismatch for {binary}: {exc}') from exc
-        if (not same_output(out, original) or set(out.iterdir()) != set(created)
+        if (not same_output(out, original) or any(entry not in created for entry in out.iterdir())
                 or not all(same_asset(path, info) for path, info in created.items())):
             raise ValueError('release output changed during collection')
     except BaseException:

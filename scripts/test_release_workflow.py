@@ -220,6 +220,40 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         self.assertTrue((out / binary).is_file())
         self.assertEqual((out / binary).read_bytes(), b'keep')
 
+    @unittest.skipIf(os.name == 'nt', 'symlink privilege is not assumed on Windows')
+    def test_rollback_ignores_redirected_output_and_keeps_original_error(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        elsewhere = self.root / 'elsewhere'
+        elsewhere.mkdir()
+        unrelated = elsewhere / prep.BINARIES[0]
+        unrelated.write_bytes(b'keep')
+
+        def redirect(path):
+            out.rename(self.root / 'moved')
+            out.symlink_to(elsewhere, target_is_directory=True)
+            raise OSError('stop collection')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {prep.BINARIES[0]: redirect}):
+            with self.assertRaisesRegex(OSError, 'stop collection'):
+                prep.collect(dist, out)
+        self.assertTrue(out.is_symlink())
+        self.assertEqual(unrelated.read_bytes(), b'keep')
+
+    def test_changed_sidecar_after_validation_is_not_owned_for_cleanup(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        sidecar = out / (prep.BINARIES[0] + '.sha256')
+
+        def edit_after_review(path):
+            sidecar.write_bytes(b'changed')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {prep.BINARIES[-1]: edit_after_review}):
+            with self.assertRaisesRegex(ValueError, 'output changed'):
+                prep.collect(dist, out)
+        self.assertEqual(list(out.iterdir()), [sidecar])
+        self.assertEqual(sidecar.read_bytes(), b'changed')
+
     def test_late_extra_file_blocks_handoff_without_deleting_it(self):
         dist = write_dist(self.root)
         out = self.root / 'out'
