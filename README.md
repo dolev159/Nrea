@@ -392,6 +392,8 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 
 ## Limitations
 
+Development checkout: [release provenance verification](docs/release-provenance.md) rejects a future issue time using the same clock as metadata verification. This requires a trusted clock.
+
 - **Synthetic fixtures only for benchmarks.** All benchmark fixtures are first-party and synthetic; no customer or third-party software is used. Results are not independent statistical samples or protection percentages.
 - **Single-machine timings are noisy.** Wall-clock numbers include process startup and harness overhead, samples are small (3–10 runs), and memory peaks are sampled every 5 ms. Treat them as indicative, not statistically rigorous. **256 MiB–10 GiB are NOT MEASURED.**
 - **LLM evidence is one route.** Recorded LLM runs used Fireworks Nexus Auto (`model: auto`) on small synthetic fixtures; cross-model/route generalization and 65,536-token runs are **NOT MEASURED**. Human participant outcomes are **NOT MEASURED**.

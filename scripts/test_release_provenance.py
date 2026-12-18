@@ -144,6 +144,23 @@ class ReleaseProvenanceTests(unittest.TestCase):
         result = self.verify(metadata=tampered_metadata, as_json=True, expected=1)
         self.assertIs(json.loads(result.stdout)['valid'], False)
 
+    def test_provenance_issue_boundary_is_inclusive(self):
+        self.sign(issued=NOW)
+        for trust in ({'key': self.public_path}, {'keyring': self.keyring}):
+            early = self.verify(**trust, now='2026-12-14T23:59:59Z', as_json=True, expected=1)
+            rejection = json.loads(early.stdout)
+            self.assertIs(rejection['valid'], False)
+            self.assertIn('provenance is not yet valid', rejection['error'])
+            for instant in (NOW, '2026-12-15T00:00:01Z'):
+                result = json.loads(self.verify(**trust, now=instant, as_json=True).stdout)
+                self.assertIs(result['valid'], True)
+                self.assertEqual(result['checked_utc'], instant)
+
+    def test_default_clock_rejects_future_statement(self):
+        self.sign(issued='9999-12-31T23:59:59Z')
+        with self.assertRaisesRegex(ValueError, 'provenance is not yet valid'):
+            prov.verify_provenance_file(self.provenance, self.metadata, self.assets, self.public_path)
+
     def test_wrong_key_trust_anchors_and_requires_fail_closed(self):
         self.sign()
         _, _, other_public, other_id, other_raw = keypair(self.root / 'other')

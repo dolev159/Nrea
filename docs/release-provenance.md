@@ -19,7 +19,11 @@ Each statement is strict JSON with exactly:
 - `run_id`: 1-32 decimal digits
 - `metadata_sha256`: SHA-256 of the raw `nrea-release-metadata.json` bytes
 - `key_id`: 16-hex fingerprint prefix of the Ed25519 signer public key (same key as metadata)
-- `issued_utc`: strict UTC timestamp
+- `issued_utc`: strict UTC timestamp. Development verification accepts the statement at
+  this instant or later, never earlier, even if the signed metadata is already valid.
+  The same instant is used to evaluate both documents and to populate `checked_utc`.
+  Keep the verifier clock trustworthy. `--now` is for controlled offline replay, not a
+  way to establish current validity. This is not a trusted timestamp or rollback floor.
 - `signature`: lowercase hex Ed25519 signature over `b"nrea-release-provenance-v1\n"` followed
   by compact, sorted-key ASCII JSON of all fields except `signature`.
 

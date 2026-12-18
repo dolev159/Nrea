@@ -147,6 +147,10 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         public_key.verify(bytes.fromhex(data['signature']), canonical_payload(data))
     except InvalidSignature as exc:
         raise ValueError('provenance signature mismatch') from exc
+    if now is None:
+        now = rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0))
+    if rm.parse_utc(data['issued_utc'], 'provenance issued_utc') > rm.parse_utc(now, 'now'):
+        raise ValueError('provenance is not yet valid (issued_utc is in the future)')
     if require_tag is not None:
         validate_tag(require_tag)
         if data['tag'] != require_tag:
@@ -174,7 +178,7 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         'key_id': data['key_id'],
         'metadata_sha256': data['metadata_sha256'],
         'issued_utc': data['issued_utc'],
-        'checked_utc': rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0)) if now is None else now,
+        'checked_utc': now,
     }
 
 
