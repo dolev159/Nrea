@@ -2,6 +2,9 @@
 
 ## Post-release baseline
 
+The [offline release summary](docs/testing.md#offline-release-summary) now includes intake
+from modeled exports through ZIP staging. Platform skips still prevent completion.
+
 [Receipt and signing replay](EVIDENCE-INDEX.md#post-release-receipt-review) is a development
 check, not a retest of the distributed binaries. The collection workflow is still a
 [proposal](docs/proposals/), not an installed workflow. Preserve the selected revision,

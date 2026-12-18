@@ -415,6 +415,8 @@ Development [provenance commands](docs/release-provenance.md#cli) reject repeate
 
 Maintainers: development-checkout and release-engineering procedures (signed desktop installs, native receipts, ledger and provenance tooling) are collected in [maintainer notes](docs/maintainer-notes.md). When extending an existing ledger, [pin the approved head during append](docs/release-ledger.md#extend-only-an-approved-head).
 
+Development only: [replay offline receipt intake](docs/testing.md#offline-release-summary) with synthetic archives before collecting native evidence.
+
 Development only: [check Intel wheel payloads](docs/intel-payload-review.md) before independent approval.
 
 Development only: [retain the exact tested desktop build](docs/preserve-capture-build.md) for offline release review.
