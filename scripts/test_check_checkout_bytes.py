@@ -35,6 +35,25 @@ class CheckoutBytes(unittest.TestCase):
         for call in self.git.call_args_list:
             self.assertIn('--no-replace-objects', call.args[0])
 
+    @unittest.skipUnless(os.name == 'posix', 'Git executable mode requires POSIX permissions')
+    def test_owner_execute_bit_matches_git_even_with_clean_status(self):
+        executable = self.tree.replace(b'100644', b'100755')
+        for mode, tree in [(0o600, executable), (0o700, self.tree)]:
+            with self.subTest(mode=mode):
+                self.file.chmod(mode)
+                self.prepare(tree=tree)
+                with self.assertRaisesRegex(ValueError, 'executable bit'):
+                    self.compare()
+        for mode, tree in [(0o600, self.tree), (0o700, executable)]:
+            self.file.chmod(mode)
+            self.prepare(tree=tree)
+            self.assertTrue(self.compare()['executable_bits_checked'])
+
+    def test_non_posix_does_not_claim_permission_evidence(self):
+        self.prepare(tree=self.tree.replace(b'100644', b'100755'))
+        with patch.object(checker, 'CHECK_EXECUTABLE_BITS', False):
+            self.assertFalse(self.compare()['executable_bits_checked'])
+
     def test_clean_status_cannot_hide_mutations(self):
         for payload in (b'ABC', b'ab', b'abc\r\n'):
             self.prepare()
