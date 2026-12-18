@@ -108,6 +108,8 @@ jobs:
       - name: Sign release metadata (optional; requires environment secrets)
         env:
           TAG: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
           NREA_RELEASE_METADATA_KEY_PEM: ${{ secrets.NREA_RELEASE_METADATA_KEY_PEM }}
           NREA_RELEASE_METADATA_PUBLIC_KEY_PEM: ${{ secrets.NREA_RELEASE_METADATA_PUBLIC_KEY_PEM }}
         run: |
@@ -115,7 +117,10 @@ jobs:
           python3 scripts/release_workflow_sign.py \
             --assets-dir release-assets \
             --tag "$TAG" \
-            --out nrea-release-metadata.json
+            --out nrea-release-metadata.json \
+            --provenance-out nrea-release-provenance.json \
+            --commit "$COMMIT" \
+            --run-id "$RUN_ID"
       - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -137,5 +142,8 @@ jobs:
           )
           if [ -f nrea-release-metadata.json ]; then
             assets+=(nrea-release-metadata.json)
+          fi
+          if [ -f nrea-release-provenance.json ]; then
+            assets+=(nrea-release-provenance.json)
           fi
           gh release upload "$TAG" "${assets[@]}"
