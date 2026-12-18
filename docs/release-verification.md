@@ -3,7 +3,7 @@
 Reproducible checks for the binaries published on the public GitHub releases page:
 <https://github.com/dolev159/Nrea/releases>.
 
-The scripts share core checks. The Bash changes below are for the **development checkout**, not the published tag:
+The scripts share core checks. These defaults describe the **development checkout**. The scripts in the published `v1.0.0` source still default to `v0.9.0`; specify `-Version v1.0.0` or `--version v1.0.0` explicitly there:
 
 - `scripts/verify-release.ps1` - Windows PowerShell 5+ (uses `gh` when available, falls back to the GitHub REST API and HTTPS downloads).
 - `scripts/verify-release.sh` - Bash with curl and Python 3 (standard library for checksum/smoke mode, including the adjacent `release_checks.py`; optional signed-metadata mode additionally requires Python `cryptography`). `--work-dir` selects an empty parent; only a fresh private subdirectory is cleaned up.
@@ -12,7 +12,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 
 ## What the scripts verify
 
-1. **Release metadata** - fetches the release for the requested tag (default `v0.9.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
+1. **Release metadata** - fetches the release for the requested tag (default `v1.0.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
 2. **Asset set** - requires all six expected assets to be present with nonzero metadata size:
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`
@@ -54,7 +54,7 @@ On success the scripts show the verified assets, sizes, hashes and smoke status.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1
-powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v0.9.0
+powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v1.0.0
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -WorkDir "$env:TEMP\nrea-release-check"
@@ -71,13 +71,13 @@ powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke `
   -UpdateMetadataFloor
 ```
 
-Parameters: `-Version` (default `v0.9.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`), and optional `-Metadata`, `-MetadataPublicKey` or `-MetadataKeyring` (exactly one), `-MetadataNow`, `-RevocationList`, `-RevocationPublicKey` or `-RevocationKeyring` (not both), `-MetadataFloor`, `-UpdateMetadataFloor`, and optional `-MetadataLedger` with `-MetadataLedgerPublicKey` or `-MetadataLedgerKeyring` plus `-MetadataLedgerRequireLatest`. Incomplete metadata option combinations fail before any network request, and metadata/revocation verification runs before smoke.
+Parameters: `-Version` (default `v1.0.0`; `latest` resolves the latest published release), `-WorkDir` (optional; must be empty or not exist), `-KeepDownloads`, `-SkipSmoke`, `-Repo` (default `dolev159/Nrea`), and optional `-Metadata`, `-MetadataPublicKey` or `-MetadataKeyring` (exactly one), `-MetadataNow`, `-RevocationList`, `-RevocationPublicKey` or `-RevocationKeyring` (not both), `-MetadataFloor`, `-UpdateMetadataFloor`, and optional `-MetadataLedger` with `-MetadataLedgerPublicKey` or `-MetadataLedgerKeyring` plus `-MetadataLedgerRequireLatest`. Incomplete metadata option combinations fail before any network request, and metadata/revocation verification runs before smoke.
 
 ### Linux / macOS / WSL (bash)
 
 ```bash
 bash scripts/verify-release.sh
-bash scripts/verify-release.sh --version v0.9.0
+bash scripts/verify-release.sh --version v1.0.0
 bash scripts/verify-release.sh --skip-smoke
 bash scripts/verify-release.sh --keep-downloads
 bash scripts/verify-release.sh --work-dir /tmp/nrea-release-check
@@ -111,7 +111,7 @@ option combinations fail before any network request.
 Use a trusted checkout. Without `--skip-smoke`, a Linux x86_64 host runs the downloaded CLI **after** checking all artifacts. Use `--skip-smoke` unless you trust the release. To require exact Linux bytes, get the expected digest independently from a trusted source for the selected version and platform, then run:
 
 ```bash
-bash scripts/verify-release.sh --version v0.9.0 --linux-sha256 "${TRUSTED_LINUX_SHA256:?supply an independent digest}"
+bash scripts/verify-release.sh --version v1.0.0 --linux-sha256 "${TRUSTED_LINUX_SHA256:?supply an independent digest}"
 ```
 
 The pin must be exactly 64 hex characters and cannot accompany `latest`. It applies even with `--skip-smoke`. It does not authenticate other platforms, prevent rollback to an old pin, or change the installer. Do not take the pin from the download being checked. The default tag is fixed, not an automatic update channel.
@@ -257,7 +257,7 @@ python3 "$old/scripts/test_verify_release.py" ReleaseChecks.test_metadata_sizes_
 
 Live downloads with the new script, macOS, Windows and real published signed metadata are **NOT MEASURED** here (signed metadata remains owner-key-gated and unpublished). The following historical results predate this change.
 
-## Current verified release
+## Historical verification: v0.9.0
 
 **MEASURED 2026-12-17 UTC** on the Windows host (Windows PowerShell 5.1 script run against the live release, and the bash script run under Linux/WSL on the same host).
 
