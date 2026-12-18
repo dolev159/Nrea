@@ -234,6 +234,23 @@ branch or pass an explicit path you control and refresh it after reviewing
 artifact changes. The optional GitHub Action `baseline` input and pre-commit
 `--baseline`/`NREA_PRECOMMIT_BASELINE` option forward this flag.
 
+## Reading `nrea verify` output (development checkout)
+
+Use `nrea verify ./staged --public-key ./public.json --require-signature` with a public
+key obtained independently of the release. The signature label describes the **manifest**, not
+whether the installed files match it. A trusted signature can appear beside `FAILED`.
+
+| Signature | Next step |
+|---|---|
+| `valid, trusted` | Check overall success, including file verification and any required provenance. |
+| `valid, publisher not trusted` | Supply an independently trusted public key. The embedded key alone does not identify the publisher. |
+| `none` | The manifest is unsigned. For authentication, request the signed release. |
+| `not checked` | Check the manifest diagnostics. Verify the staged output directory containing `nrea-manifest.json`. |
+| `INVALID` | Stop. Check the release, signature and expected signer before retrying. |
+
+For automation, use the exit status and `--json` report rather than parsing the summary.
+Require `ok` and `signature_trusted` to be true for publisher-authenticated files.
+
 ## Provenance attestation (`nrea attest`, `verify --provenance`)
 
 ```text

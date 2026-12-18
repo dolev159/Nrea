@@ -3,7 +3,7 @@
 Reads the signing key and pinned verification key from environment variables
 (never from the repository), signs the exact release asset directory and
 verifies the resulting metadata before writing it outside the assets directory.
-When no signing key is configured it prints a skip notice and exits 0 so the
+Without --require-signing, a missing signing key prints a skip notice so the
 release remains explicitly unsigned; a configured signing key without a public
 verification key fails closed.
 """
@@ -43,10 +43,12 @@ def write_private_file(directory, name, data):
 
 
 def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=None,
-                 provenance_out=None, commit=None, run_id=None):
+                 provenance_out=None, commit=None, run_id=None, *, require_signing=False):
     private_pem = env.get(PRIVATE_ENV, '')
     public_pem = env.get(PUBLIC_ENV, '')
     if not private_pem:
+        if require_signing:
+            raise ValueError('release signing is required but the signing key is missing')
         print('No release metadata signing key configured; skipping signed metadata '
               '(release remains unsigned).')
         return False
@@ -77,12 +79,14 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
         public_path = write_private_file(temp, 'public.pem', public_pem.encode('utf-8'))
         private_key = rm.load_private_key(key_path)
         metadata = rm.build_metadata(assets, tag, private_key, issued, expires_utc)
-        rm.write_exclusive(out_path, rm.serialize_metadata(metadata))
+        serialized = rm.serialize_metadata(metadata)
+        rm.write_exclusive(out_path, serialized)
         written.append(Path(out_path))
         try:
-            verified = rm.verify_metadata_file(out_path, assets_dir, public_path, now=None)
+            verified, metadata_hash = rm.verify_metadata_snapshot(out_path, assets_dir, public_path, require_tag=tag)
+            if metadata_hash != hashlib.sha256(serialized).hexdigest():
+                raise ValueError('metadata changed after signing')
             if provenance_out is not None:
-                metadata_hash = hashlib.sha256(Path(out_path).read_bytes()).hexdigest()
                 prov_data = provenance.build_provenance(
                     tag, commit, run_id, metadata_hash, private_key, issued)
                 rm.write_exclusive(provenance_out, provenance.serialize_provenance(prov_data))
@@ -110,6 +114,8 @@ def build_parser():
     parser.add_argument('--assets-dir', required=True, type=Path)
     parser.add_argument('--tag', required=True)
     parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--require-signing', action='store_true',
+                        help='fail instead of skipping when the release signing key is missing')
     parser.add_argument('--issued-utc')
     parser.add_argument('--expires-utc')
     parser.add_argument('--provenance-out', type=Path)
@@ -123,7 +129,7 @@ def main(argv=None, env=None):
     try:
         sign_release(args.assets_dir, args.tag, args.out, os.environ if env is None else env,
                      args.issued_utc, args.expires_utc, args.provenance_out,
-                     args.commit, args.run_id)
+                     args.commit, args.run_id, require_signing=args.require_signing)
     except (ValueError, OSError, RecursionError) as exc:
         print(f'Release metadata signing failed: {exc}', file=sys.stderr)
         return 1

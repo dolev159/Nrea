@@ -20,6 +20,16 @@ duplicate entries, or a compression bomb marks the scan **incomplete**
 (`completeness.complete=false` plus a limitation/note and capability detail) —
 never silently clean.
 
+## Repacking and release integrity
+
+Run `cargo test -p nrea-scan repacked_java_fixture_preserves_findings` to compare the
+committed Java fixture with in-memory ZIPs written in either file order using stored
+or deflated entries. The scanner should report the same finding IDs for the same
+payloads. That does **not** mean the archives have identical bytes. Run
+`python scripts/test_archive_contract.py` with Node and Python `cryptography` to check
+that both SDKs report the repacked JAR as modified against the old inventory.
+Generate and sign the release manifest only after the final packaging step.
+
 ## What is audited
 
 ### Loose files in the release tree
@@ -98,6 +108,15 @@ Additional safety properties:
   `LocalVariableTable` (modified UTF-8 safe). Malformed, truncated, or unknown
   tags fail closed (no attributes reported) without panicking.
 - No bytecode is executed, no class is loaded, and no entry is written to disk.
+
+### Archive read contract
+
+Run `cargo test -p nrea-scan jar_contract` with the normal workspace dependencies. The tests
+build small stored and deflated archives in memory, check that each complete form yields the
+same debug-class count, then try every shorter prefix of each fixture. A second control changes
+one bit at each byte of a stored class without updating its CRC. The audit must become incomplete,
+exclude the damaged class from inspected counts and evidence, and still report the intact sibling.
+These checks exercise read failures, not publisher authenticity or validation of every ZIP member.
 
 ## Protect, verify, and compare behavior
 

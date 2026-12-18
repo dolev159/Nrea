@@ -2,24 +2,31 @@
 import contextlib
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare_release_assets as prep
 import release_metadata as rm
 import release_workflow_sign as signer
+import check_native_receipts as receipts
 
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / '.github' / 'workflows' / 'release.yml'
+NATIVE = ROOT / 'fixtures/native-audit-demo/release/stripped'
+MACHO = ROOT / 'fixtures/macho-audit-demo/release/stripped/macho'
 BINARY_BYTES = {
-    'nrea-linux-x86_64': b'linux-binary-bytes',
-    'nrea-macos-x86_64': b'macos-binary-bytes',
-    'nrea-windows-x86_64.exe': b'windows-binary-bytes',
+    'nrea-linux-x86_64': (NATIVE / 'linux/native-audit-stripped.elf').read_bytes(),
+    'nrea-macos-x86_64': (MACHO / 'native-audit-stripped.macho').read_bytes(),
+    'nrea-windows-x86_64.exe': (NATIVE / 'win/native-audit-stripped.exe').read_bytes(),
 }
 
 
@@ -75,6 +82,32 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         self.assertEqual((out / 'nrea-linux-x86_64.sha256').read_bytes(),
                          sha_line('nrea-linux-x86_64', BINARY_BYTES['nrea-linux-x86_64'], '\r\n'))
 
+    def test_relabelled_binaries_with_matching_checksums_fail(self):
+        for expected in BINARY_BYTES:
+            for actual, payload in BINARY_BYTES.items():
+                if expected == actual:
+                    continue
+                with self.subTest(expected=expected, actual=actual):
+                    root = self.root / expected / actual
+                    dist = write_dist(root, {**BINARY_BYTES, expected: payload})
+                    out = root / 'release-assets'
+                    with self.assertRaisesRegex(ValueError, 'platform header mismatch') as error:
+                        prep.collect(dist, out)
+                    self.assertIn(expected, str(error.exception))
+                    self.assertFalse(out.exists())
+
+    def test_library_cannot_replace_macos_executable(self):
+        name = 'nrea-macos-x86_64'
+        library = (MACHO / 'native-audit-stripped.dylib').read_bytes()
+        dist = write_dist(self.root, {**BINARY_BYTES, name: library})
+        out = self.root / 'release-assets'
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            status = prep.main(['--dist', str(dist), '--out-dir', str(out)])
+        self.assertEqual(status, 1)
+        self.assertIn(name, errors.getvalue())
+        self.assertIn('Mach-O', errors.getvalue())
+        self.assertFalse(out.exists())
+
     def test_checksum_mismatch_fails_without_output(self):
         dist = write_dist(self.root)
         (dist / 'nrea-linux-x86_64' / 'nrea-linux-x86_64').write_bytes(b'tampered')
@@ -82,6 +115,57 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
             prep.collect(dist, out)
         self.assertFalse(out.exists())
+
+    def test_collector_obeys_the_release_size_limit_before_copying(self):
+        name = 'nrea-linux-x86_64'
+        for size in (0, 65):
+            with self.subTest(size=size), mock.patch.object(rm, 'MAX_ASSET', 64):
+                root = self.root / str(size)
+                dist = write_dist(root, {**BINARY_BYTES, name: bytes(size)})
+                out = root / 'release-assets'
+                with self.assertRaisesRegex(ValueError, 'invalid asset size') as error:
+                    prep.collect(dist, out)
+                self.assertIn(name, str(error.exception))
+                self.assertFalse(out.exists())
+
+    def test_exact_limit_is_allowed(self):
+        maximum = max(map(len, BINARY_BYTES.values()))
+        dist = write_dist(self.root)
+        with mock.patch.object(rm, 'MAX_ASSET', maximum):
+            self.assertEqual(prep.collect(dist, self.root / 'out'), list(prep.EXPECTED_ASSETS))
+
+    def test_oversized_checksum_fails_before_output(self):
+        dist = write_dist(self.root)
+        name = 'nrea-linux-x86_64'
+        (dist / name / (name + '.sha256')).write_bytes(bytes(prep.MAX_SHA_FILE + 1))
+        with self.assertRaisesRegex(ValueError, 'invalid checksum size'):
+            prep.collect(dist, self.root / 'out')
+        self.assertFalse((self.root / 'out').exists())
+
+    def test_copy_never_writes_beyond_validated_length(self):
+        source, target = self.root / 'source', self.root / 'target'
+        source.write_bytes(b'authorized' + b'extra')
+        with mock.patch.object(prep, 'CHUNK', 3), self.assertRaisesRegex(ValueError, 'size changed'):
+            prep.copy_exact(source, target, len(b'authorized'))
+        self.assertEqual(target.read_bytes(), b'authorized')
+
+    def test_copy_length_changes_are_rejected_and_cleaned_up(self):
+        name = 'nrea-linux-x86_64'
+        for payload in [b'', BINARY_BYTES[name] + b'changed']:
+            root = self.root / str(len(payload))
+            dist = write_dist(root)
+            out = root / 'out'
+            original = Path.mkdir
+
+            def change_after_validation(path, *args, **kwargs):
+                original(path, *args, **kwargs)
+                if path == out:
+                    (dist / name / name).write_bytes(payload)
+
+            with self.subTest(size=len(payload)), mock.patch.object(Path, 'mkdir', change_after_validation):
+                with self.assertRaisesRegex(ValueError, 'size changed during copy'):
+                    prep.collect(dist, out)
+                self.assertFalse(out.exists())
 
     def test_missing_asset_fails(self):
         dist = write_dist(self.root)
@@ -135,6 +219,19 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'link or reparse point'):
             prep.collect(dist, self.root / 'release-assets')
 
+    @unittest.skipIf(os.name == 'nt', 'symlink privilege is not assumed on Windows')
+    def test_nested_directory_and_dangling_links_are_reported_before_copy(self):
+        dist = write_dist(self.root)
+        out = self.root / 'release-assets'
+        link = dist / 'nrea-macos-x86_64' / 'linked-entry'
+        for target in (dist / 'nrea-linux-x86_64', self.root / 'missing'):
+            with self.subTest(target=target.name):
+                link.symlink_to(target, target_is_directory=True)
+                with self.assertRaisesRegex(ValueError, 'link or reparse point is not allowed: linked-entry'):
+                    prep.collect(dist, out)
+                self.assertFalse(out.exists())
+                link.unlink()
+
     def test_cli_success_and_failure_exit_codes(self):
         dist = write_dist(self.root)
         out = self.root / 'release-assets'
@@ -162,7 +259,8 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.public_path = self.root / 'public.pem'
         self.public_path.write_text(self.public_pem, encoding='ascii')
 
-    def call(self, env=None, tag='v1.2.3', out=None, provenance_out=None, commit='a' * 40, run_id='12345'):
+    def call(self, env=None, tag='v1.2.3', out=None, provenance_out=None, commit='a' * 40, run_id='12345',
+             require_signing=False):
         stdout = io.StringIO()
         stderr = io.StringIO()
         args = [
@@ -171,11 +269,187 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
             '--out', str(self.out if out is None else out),
             '--issued-utc', '2020-01-01T00:00:00Z',
         ]
+        if require_signing:
+            args.append('--require-signing')
         if provenance_out is not None:
             args += ['--provenance-out', str(provenance_out), '--commit', commit, '--run-id', run_id]
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             code = signer.main(args, env=self.env if env is None else env)
         return code, stdout.getvalue(), stderr.getvalue()
+
+    def build_receipts(self):
+        folder = self.root / 'receipts'
+        folder.mkdir()
+        for host, name in receipts.HOSTS.items():
+            data = BINARY_BYTES[name]
+            (self.assets / name).write_bytes(data)
+            (self.assets / (name + '.sha256')).write_bytes(sha_line(name, data))
+            receipt = {'host': host, 'arch': 'x86_64', 'version': '1.2.3',
+                       'checkout_sha256': hashlib.sha256(data).hexdigest(), 'verified': 3,
+                       'modified_rejected': True, 'installer': 'test-signed',
+                       'wrong_publisher_rejected': True}
+            (folder / (host + '.json')).write_text(json.dumps(receipt), encoding='ascii')
+        self.assertEqual(self.call()[0], 0)
+        return folder
+
+    def match_receipts(self, expected, *options):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = receipts.main(['--tag', 'v1.2.3', '--metadata', str(self.out),
+                                  '--assets-dir', str(self.assets), '--public-key', str(self.public_path),
+                                  '--receipts-dir', str(self.root / 'receipts'), *options])
+        self.assertEqual(code, expected, output.getvalue())
+        result = json.loads(output.getvalue())
+        self.assertIs(result['matched'], expected == 0)
+        return result
+
+    def desktop_policy(self):
+        from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+        self.build_receipts()
+        private, public = keypair()
+        key = load_pem_private_key(private.encode('ascii'), password=None)
+        proof = self.root / 'release.sig'
+        proof.write_bytes(key.sign(receipts.release.publisher_statement(self.assets, 'v1.2.3')))
+        publisher = self.root / 'publisher.pem'
+        publisher.write_text(public, encoding='ascii')
+        return ['--signed-desktop-pair', '--signature', str(proof), '--publisher-key', str(publisher),
+                '--minimum-tag', 'v1.2.3']
+
+    def test_desktop_pair_requires_exact_hosts_and_signed_installs(self):
+        options = self.desktop_policy()
+        folder = self.root / 'receipts'
+        self.match_receipts(1, *options)
+        (folder / 'linux.json').unlink()
+        self.match_receipts(1)
+        result = self.match_receipts(0, *options)
+        self.assertEqual(set(result['hosts']), {'windows', 'macos'})
+        self.assertIs(result['detached_signature_verified'], True)
+        self.assertIs(result['receipts_authenticated'], False)
+        for host in ('macos', 'windows'):
+            path = folder / (host + '.json')
+            original = path.read_bytes()
+            record = json.loads(original)
+            for changes in [{'installer': 'local-checksum', 'wrong_publisher_rejected': None},
+                            {'wrong_publisher_rejected': False}, {'checkout_sha256': '0' * 64}]:
+                path.write_text(json.dumps({**record, **changes}), encoding='ascii')
+                self.assertEqual(self.match_receipts(1, *options)['error'], host + ' receipt rejected')
+            path.write_bytes(original)
+
+    def test_desktop_pair_checks_detached_policy_and_sidecars(self):
+        options = self.desktop_policy()
+        self.match_receipts(1, *options[1:])
+        (self.root / 'receipts' / 'linux.json').unlink()
+        for index in (1, 3, 5):
+            self.match_receipts(1, *options[:index], *options[index + 2:])
+        self.match_receipts(1, *options[:-1], 'v1.2.4')
+        self.match_receipts(1, *options[:4], str(self.public_path), *options[5:])
+        proof = Path(options[2])
+        original = proof.read_bytes()
+        proof.write_bytes(bytes(64))
+        self.match_receipts(1, *options)
+        proof.write_bytes(original)
+        name = receipts.HOSTS['macos']
+        (self.assets / (name + '.sha256')).write_bytes(sha_line(name, b'different'))
+        self.out.unlink()
+        self.assertEqual(self.call()[0], 0)
+        self.assertIn('checksum differs', self.match_receipts(1, *options)['error'])
+
+    def pinned_pair(self):
+        options = self.desktop_policy()
+        (self.root / 'receipts' / 'linux.json').unlink()
+        self.out.unlink()
+        proof = self.root / 'provenance.json'
+        self.assertEqual(self.call(provenance_out=proof)[0], 0)
+        return options, ['--provenance', str(proof), '--require-commit', 'a' * 40, '--require-run-id', '12345']
+
+    def test_pair_returns_verified_release_build_without_reopening_metadata(self):
+        options, pin = self.pinned_pair()
+        self.assertIsNone(self.match_receipts(0, *options)['verified_release_build'])
+        with mock.patch.object(rm, 'scan_assets', wraps=rm.scan_assets) as scan, \
+                mock.patch.object(rm, 'read_json_bytes', wraps=rm.read_json_bytes) as read:
+            result = self.match_receipts(0, *options, *pin)
+        scan.assert_called_once()
+        self.assertEqual(sum(call.args[0] == self.out for call in read.call_args_list), 1)
+        self.assertIs(result['receipts_authenticated'], False)
+        self.assertIs(result['detached_signature_verified'], True)
+        self.assertEqual(result['verified_release_build'], {
+            'commit': 'a' * 40, 'run_id': '12345', 'metadata_sha256': hashlib.sha256(self.out.read_bytes()).hexdigest()})
+
+    def test_build_pin_requires_all_fields_and_pair_mode(self):
+        options, pin = self.pinned_pair()
+        for index in (0, 2, 4):
+            with self.subTest(missing=pin[index]):
+                result = self.match_receipts(1, *options, *pin[:index], *pin[index + 2:])
+                self.assertIn('build pin requires', result['error'])
+        self.assertIn('build pin requires', self.match_receipts(1, *pin)['error'])
+
+    def test_build_pin_rejects_wrong_run_commit_or_provenance_signature(self):
+        options, pin = self.pinned_pair()
+        for index, value in [(3, 'b' * 40), (3, 'A' * 40), (5, '54321'), (5, '012345'), (5, 'invalid')]:
+            with self.subTest(value=value):
+                changed = pin.copy()
+                changed[index] = value
+                self.match_receipts(1, *options, *changed)
+        path = Path(pin[1])
+        record = json.loads(path.read_bytes())
+        record['signature'] = '0' * 128
+        path.write_text(json.dumps(record), encoding='ascii')
+        self.match_receipts(1, *options, *pin)
+
+    def test_build_pin_cannot_replace_receipt_or_detached_checks(self):
+        options, pin = self.pinned_pair()
+        receipt = self.root / 'receipts' / 'macos.json'
+        original = receipt.read_bytes()
+        receipt.write_bytes(b'{}')
+        self.assertIn('macos receipt rejected', self.match_receipts(1, *options, *pin)['error'])
+        receipt.write_bytes(original)
+        Path(options[2]).write_bytes(bytes(64))
+        self.match_receipts(1, *options, *pin)
+
+    def test_build_pin_rejects_equivalent_but_different_metadata_bytes(self):
+        options, pin = self.pinned_pair()
+        self.out.write_bytes(self.out.read_bytes() + b' ')
+        self.match_receipts(0, *options)
+        self.match_receipts(1, *options, *pin)
+
+    def test_receipt_publisher_control_and_legacy_mode(self):
+        folder = self.build_receipts()
+        result = self.match_receipts(0, '--require-publisher-control')
+        self.assertIs(result['receipts_authenticated'], False)
+        self.assertEqual(set(result['hosts']), {'linux', 'windows', 'macos'})
+        path = folder / 'macos.json'
+        data = json.loads(path.read_bytes())
+        del data['wrong_publisher_rejected']
+        for mode in ('test-signed', 'local-checksum'):
+            path.write_text(json.dumps(dict(data, installer=mode)), encoding='ascii')
+            self.assertIsNone(self.match_receipts(0)['hosts']['macos']['wrong_publisher_rejected'])
+            self.match_receipts(1, '--require-publisher-control')
+
+    def test_receipt_mismatch_or_missing_controls(self):
+        path = self.build_receipts() / 'windows.json'
+        data = json.loads(path.read_bytes())
+        for field, value in [('host', 'linux'), ('version', '1.2.2'), ('arch', 'arm64'),
+                             ('verified', True), ('verified', 0), ('modified_rejected', 1),
+                             ('checkout_sha256', '0' * 64), ('installer', 'local-checksum'),
+                             ('wrong_publisher_rejected', False), ('extra', 'unexpected')]:
+            with self.subTest(field=field):
+                path.write_text(json.dumps({**data, field: value}), encoding='ascii')
+                self.assertEqual(self.match_receipts(1)['error'], 'windows receipt rejected')
+        path.write_text('{"host":"linux",' + json.dumps(data)[1:], encoding='ascii')
+        self.match_receipts(1)
+        path.unlink()
+        self.match_receipts(1)
+
+    def test_receipt_match_requires_original_assets_and_key(self):
+        self.build_receipts()
+        binary = self.assets / 'nrea-linux-x86_64'
+        original = binary.read_bytes()
+        binary.write_bytes(b'changed')
+        self.match_receipts(1)
+        binary.write_bytes(original)
+        self.public_path.write_text(keypair()[1], encoding='ascii')
+        self.match_receipts(1)
 
     def test_no_key_skips_and_leaves_release_unsigned(self):
         code, stdout, stderr = self.call(env={})
@@ -183,6 +457,29 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertIn('release remains unsigned', stdout)
         self.assertEqual(stderr, '')
         self.assertFalse(self.out.exists())
+
+    def test_required_signing_refuses_missing_key_without_output(self):
+        provenance = self.root / 'required-provenance.json'
+        for config in ({}, {signer.PRIVATE_ENV: ''}, {signer.PUBLIC_ENV: self.public_pem}):
+            for destination in (None, provenance):
+                code, stdout, stderr = self.call(env=config, provenance_out=destination, require_signing=True)
+                self.assertEqual(code, 1)
+                self.assertEqual(stdout, '')
+                self.assertIn('signing is required', stderr)
+                self.assertNotIn(self.public_pem, stderr)
+                self.assertFalse(self.out.exists())
+                self.assertFalse(provenance.exists())
+
+    def test_required_signing_checks_both_outputs(self):
+        import release_provenance as provenance
+        destination = self.root / 'required-provenance.json'
+        code, stdout, stderr = self.call(provenance_out=destination, require_signing=True)
+        self.assertEqual(code, 0, stderr)
+        self.assertNotIn(self.private_pem, stdout + stderr)
+        report = provenance.verify_provenance_file(destination, self.out, self.assets, self.public_path,
+                                                   require_tag='v1.2.3', require_commit='a' * 40)
+        self.assertIs(report['valid'], True)
+        self.assertEqual(report['run_id'], '12345')
 
     def test_private_key_without_public_key_fails_closed(self):
         code, stdout, stderr = self.call(env={signer.PRIVATE_ENV: self.private_pem})
@@ -201,6 +498,20 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual([a['name'] for a in metadata['assets']],
                          ['nrea-linux-x86_64', 'nrea-linux-x86_64.sha256'])
         self.assertIn('Signed and verified', stdout)
+
+    def test_changed_serialization_before_workflow_verification_is_rejected(self):
+        write = rm.write_exclusive
+        provenance = self.root / 'provenance.json'
+
+        def change(path, payload):
+            write(path, payload + b' ' if path == self.out else payload)
+
+        with mock.patch.object(rm, 'write_exclusive', side_effect=change):
+            code, _, error = self.call(provenance_out=provenance)
+        self.assertEqual(code, 1)
+        self.assertIn('metadata changed after signing', error)
+        self.assertFalse(self.out.exists())
+        self.assertFalse(provenance.exists())
 
     def test_wrong_public_key_fails_and_removes_metadata(self):
         _, wrong_public = keypair()
@@ -263,6 +574,72 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
 
+@unittest.skipUnless(sys.platform == 'linux', 'Linux fixture host with simulated desktop selection')
+class ReleaseHandoffTests(unittest.TestCase):
+    def prepare(self, tag):
+        from cryptography.hazmat.primitives import serialization
+        import release_checks as release
+        from test_install_signed import HEADER
+        from test_signed_desktop import MACHO, PE
+
+        root = self.root / tag
+        binaries = {release.LINUX: HEADER, release.MACOS: MACHO, release.WINDOWS: PE}
+        payloads = {name: header + tag.encode('ascii') for name, header in binaries.items()}
+        assets = root / 'assets'
+        prep.collect(write_dist(root, payloads, newline='\r\n'), assets)
+        metadata = root / 'metadata.json'
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(signer.sign_release(assets, tag, metadata, self.signing_env))
+        key = serialization.load_pem_private_key(self.signing_env[signer.PRIVATE_ENV].encode(), password=None)
+        signature = root / 'release.sig'
+        signature.write_bytes(key.sign(release.publisher_statement(assets, tag)))
+        return dict(assets=assets, tag=tag, minimum='v0.9.0', public_key=self.public,
+                    signature=signature, metadata=metadata)
+
+    def test_signed_workflow_to_installer_and_recovery(self):
+        import install_signed as installer
+        import release_checks as release
+
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        self.root = Path(workspace.name)
+        private, public = keypair()
+        self.signing_env = {signer.PRIVATE_ENV: private, signer.PUBLIC_ENV: public}
+        self.public = self.root / 'independent public.pem'
+        self.public.write_text(public, encoding='ascii')
+        original = self.prepare('v0.9.0')
+        revoked = self.prepare('v0.9.1')
+        upgrade = self.prepare('v0.10.0')
+        revocations = self.root / 'revocations.json'
+        revocations.write_text(json.dumps({'schema': rm.REVOCATION_SCHEMA, 'revoked_tags': [revoked['tag']]}))
+        for bundle in (original, revoked, upgrade):
+            bundle['revocation_list'] = revocations
+        for system, arch, asset, name in [('Linux', 'x86_64', release.LINUX, 'nrea'),
+                                          ('Darwin', 'x86_64', release.MACOS, 'nrea'),
+                                          ('Windows', 'AMD64', release.WINDOWS, 'nrea.exe')]:
+            with self.subTest(system=system), contextlib.ExitStack() as stack:
+                stack.enter_context(mock.patch.object(installer.platform, 'system', return_value=system))
+                stack.enter_context(mock.patch.object(installer.platform, 'machine', return_value=arch))
+                stack.enter_context(mock.patch.object(installer, 'check_windows_acl'))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                output = self.root / system
+                output.mkdir(mode=0o700)
+                binary = output / name
+                installer.install(output=output, **original)
+                before = {path.name: path.read_bytes() for path in output.iterdir()}
+                self.assertEqual(before[name], (original['assets'] / asset).read_bytes())
+                with self.assertRaisesRegex(ValueError, 'tag is revoked'):
+                    installer.install(output=output, **revoked)
+                self.assertEqual({path.name: path.read_bytes() for path in output.iterdir()}, before)
+                installer.install(output=output, **upgrade)
+                self.assertEqual(binary.read_bytes(), (upgrade['assets'] / asset).read_bytes())
+                self.assertEqual(installer.rollback(output), original['tag'])
+                self.assertEqual(binary.read_bytes(), before[name])
+                self.assertEqual(installer.load_state(output)[0], upgrade['tag'])
+                with self.assertRaisesRegex(ValueError, 'rollback below'):
+                    installer.install(output=output, **original)
+
+
 class ReleaseWorkflowPolicyTests(unittest.TestCase):
     def setUp(self):
         self.text = WORKFLOW.read_text(encoding='utf-8')
@@ -273,6 +650,52 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('prepare_release_assets.py --dist dist --out-dir release-assets', self.text)
         for name in prep.EXPECTED_ASSETS:
             self.assertIn(f'release-assets/{name}', self.text)
+
+    @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'requires Bash on POSIX')
+    def test_bash_harness_runs_release_suites_and_propagates_failures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            tools = Path(temp).resolve()
+            for utility in ('dirname', 'mktemp', 'rm', 'cat', 'sed', 'wc', 'tr', 'tail'):
+                (tools / utility).symlink_to(shutil.which(utility))
+            cargo = tools / 'cargo'
+            cargo.write_text('#!/bin/sh\nexit 0\n', encoding='ascii')
+            cargo.chmod(0o755)
+            recorder = tools / 'python3'
+            recorder.write_text('#!/bin/sh\necho "$1" >> "$TMPDIR/calls"\n'
+                                'test "$1" != "$FAIL_SUITE"\n', encoding='ascii')
+            recorder.chmod(0o755)
+            suites = ['scripts/test_' + name + '.py' for name in (
+                'release_metadata', 'release_ledger', 'release_workflow', 'native_checkout',
+                'signed_desktop', 'install_signed', 'verify_release')]
+            calls = tools / 'calls'
+            for failure in ['', 'scripts/test_release_ledger.py', 'scripts/test_release_workflow.py',
+                            'scripts/test_native_checkout.py']:
+                with self.subTest(failure=failure):
+                    calls.write_text('', encoding='ascii')
+                    result = subprocess.run(
+                        [shutil.which('bash'), str(ROOT / 'scripts/verify-all.sh')], cwd=temp,
+                        env={'PATH': str(tools), 'TMPDIR': temp, 'FAIL_SUITE': failure},
+                        capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, int(bool(failure)), result.stdout)
+                    ran = calls.read_text(encoding='ascii').splitlines()
+                    for suite in suites:
+                        self.assertEqual(ran.count(suite), 1, suite)
+
+    @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'requires Bash on POSIX')
+    def test_absent_release_tests_are_not_optional_in_bash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            scripts = Path(temp) / 'scripts'
+            scripts.mkdir()
+            script = scripts / 'verify-all.sh'
+            shutil.copyfile(ROOT / 'scripts/verify-all.sh', script)
+            result = subprocess.run([shutil.which('bash'), str(script), '--skip-build'],
+                                    cwd=temp, env={'PATH': '/usr/bin:/bin', 'TMPDIR': temp},
+                                    text=True, capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 1)
+            for name in ('release_metadata', 'release_ledger', 'release_workflow', 'native_checkout',
+                         'signed_desktop', 'install_signed', 'verify_release'):
+                self.assertIn(f'FAIL: missing scripts/test_{name}.py', result.stdout)
 
     def test_release_builds_are_locked(self):
         self.assertIn('cargo build --release --locked -p nrea-cli', self.text)

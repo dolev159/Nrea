@@ -785,6 +785,66 @@ mod tests {
     }
 
     #[test]
+    fn repacked_java_fixture_preserves_findings() {
+        let original = include_bytes!("../../../fixtures/java-demo/release/app.jar");
+        let mut source = ZipArchive::new(Cursor::new(original.as_slice())).unwrap();
+        let mut files = Vec::new();
+        for index in 0..source.len() {
+            let metadata = source.by_index_data(index).unwrap();
+            if metadata.is_dir() {
+                continue;
+            }
+            let name = metadata.name().unwrap().into_owned();
+            let entry = source.by_index(index).unwrap();
+            let mut bytes = Vec::new();
+            entry.take(8193).read_to_end(&mut bytes).unwrap();
+            assert!(bytes.len() <= 8192);
+            files.push((name, bytes));
+        }
+        assert_eq!(files.len(), 7);
+        let policy = Policy::default();
+        let baseline = audit_archive("app.jar", &mut source, &policy);
+        assert!(!baseline.incomplete && !baseline.truncated);
+        let identities = |audit: &JarAudit| {
+            let mut findings: Vec<_> = audit
+                .findings
+                .iter()
+                .map(|finding| finding.id.clone())
+                .collect();
+            findings.sort();
+            findings
+        };
+        let expected = identities(&baseline);
+        assert_eq!(expected.len(), 4);
+        for method in [
+            zip::CompressionMethod::Stored,
+            zip::CompressionMethod::Deflated,
+        ] {
+            for _ in 0..2 {
+                files.reverse();
+                let entries: Vec<_> = files
+                    .iter()
+                    .map(|(name, data)| (name.as_str(), data.as_slice(), method))
+                    .collect();
+                let bytes = build_zip_with(&entries);
+                let mut repacked = ZipArchive::new(Cursor::new(bytes)).unwrap();
+                let audit = audit_archive("app.jar", &mut repacked, &policy);
+                assert!(!audit.incomplete && !audit.truncated, "{:?}", audit.notes);
+                assert_eq!(audit.entries, 7);
+                assert_eq!(
+                    (
+                        audit.inspected_entries,
+                        audit.class_files,
+                        audit.debug_classes
+                    ),
+                    (3, 3, 3)
+                );
+                assert_eq!(identities(&audit), expected);
+            }
+        }
+    }
+
+    #[test]
     fn java_source_and_dev_config_inside_jar_are_reported() {
         let policy = Policy::default();
         let debug_class = minimal_class(&["demo/Main", "SourceFile", "LineNumberTable"]);
@@ -926,6 +986,53 @@ mod tests {
         let err = scan_jar_file("huge.jar", &oversized, &policy).unwrap_err();
         assert!(err.contains("exceeds limit"), "{err}");
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn jar_contract_complete_archives_and_strict_prefixes() {
+        use zip::CompressionMethod::{Deflated, Stored};
+
+        let policy = Policy::default();
+        let class = minimal_class(&["demo/Main", "SourceFile"]);
+        for method in [Stored, Deflated] {
+            let bytes = build_zip_with(&[("demo/Main.class", &class, method)]);
+            let mut archive = ZipArchive::new(Cursor::new(&bytes)).unwrap();
+            let audit = audit_archive("demo.jar", &mut archive, &policy);
+            assert!(!audit.incomplete && !audit.truncated, "{:?}", audit.notes);
+            assert_eq!(audit.entries, 1);
+            assert_eq!(audit.inspected_entries, 1);
+            assert_eq!(audit.debug_classes, 1);
+            for end in 0..bytes.len() {
+                let prefix = Cursor::new(&bytes[..end]);
+                assert!(ZipArchive::new(prefix).is_err(), "{method:?}, end={end}");
+            }
+        }
+    }
+
+    #[test]
+    fn jar_contract_damaged_class_never_counts_as_inspected() {
+        let policy = Policy::default();
+        let first = minimal_class(&["demo/First", "SourceFile"]);
+        let second = minimal_class(&["demo/Second", "LineNumberTable"]);
+        let mut bytes = build_zip(&[("First.class", &first), ("Second.class", &second)]);
+        let start = bytes
+            .windows(first.len())
+            .position(|window| window == first)
+            .unwrap();
+        for offset in start..start + first.len() {
+            bytes[offset] ^= 1;
+            let mut archive = ZipArchive::new(Cursor::new(&bytes)).unwrap();
+            let audit = audit_archive("demo.jar", &mut archive, &policy);
+            assert!(audit.incomplete, "offset={offset}");
+            assert!(!audit.truncated);
+            assert_eq!(audit.class_files, 2);
+            assert_eq!(audit.inspected_entries, 1);
+            assert_eq!(audit.debug_classes, 1);
+            assert_eq!(audit.findings.len(), 1);
+            assert!(audit.findings[0].evidence.contains("Second.class"));
+            assert!(!audit.findings[0].evidence.contains("First.class"));
+            bytes[offset] ^= 1;
+        }
     }
 
     #[test]

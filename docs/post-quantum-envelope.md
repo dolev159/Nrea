@@ -43,9 +43,10 @@ node integrations/pq-envelope/nrea-pq-envelope.mjs capabilities --json
 
 - `keygen` writes `nrea-pq-kem-public.json` and `nrea-pq-kem-private.json`; it preflights both
   destinations, refuses symlink directories/files, and refuses to overwrite existing files unless
-  `--force` is passed. On POSIX, private key files and decrypted outputs are created with mode
-  `0600`; public keys and envelopes use `0644`. Keep the private key out of releases and source
-  control.
+  `--force` is passed. On POSIX, the requested creation modes are `0600` for private keys and
+  decrypted outputs and `0644` for public keys and envelopes. The process umask can remove
+  permissions: with `umask 077` all four are owner-only. Do not relax the mask to run tests.
+  Keep the private key out of releases and source control.
 - `seal`/`open` refuse to overwrite existing output without `--force` (atomic no-clobber hard-link
   finalization), write through a temporary file, reject final-component symlinks (including dangling output
   symlinks; `O_NOFOLLOW` where available; ancestor directory links are not checked by this standalone tool), and bound input/key/envelope sizes with chunked

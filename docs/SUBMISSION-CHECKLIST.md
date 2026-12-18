@@ -35,6 +35,15 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 
 ## Verified requirements
 
+**Rules recheck · 2026-12-18:** [Official rules](https://ultra-fast-buildathon.fireworks.ai/rules)
+permit other coding assistants with material disclosure; [AgentRun changes](AI-DISCLOSURE.md)
+are not Nexus proof. The [Indie guidance](https://ultra-fast-buildathon.fireworks.ai/)
+highlights originality, ambition and an end-to-end result; final scoring weights are pending.
+Follow the [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit):
+confirm matching track and model category across the team, each builder's private proof and
+readiness, then submit once. Keep the timestamped version accessible. No eligibility or
+submission is inferred from CI.
+
 - [x] **Public GitHub repository**: https://github.com/dolev159/Nrea (visibility PUBLIC verified
       2026-12-16 via GitHub API; default branch `main`).
 - [x] **New project started in the build window**: repository history starts 2026-12-15/16 UTC

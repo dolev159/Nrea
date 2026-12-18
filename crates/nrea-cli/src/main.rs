@@ -1216,11 +1216,19 @@ fn cmd_verify(
         report.files_modified,
         report.files_unexpected,
         match report.signature_ok {
-            Some(true) => "valid",
+            Some(true) if report.signature_trusted == Some(true) => "valid, trusted",
+            Some(true) => "valid, publisher not trusted",
             Some(false) => "INVALID",
+            None if !report.manifest_ok => "not checked",
             None => "none",
         }
     );
+    if !report.manifest_present {
+        eprintln!("  hint: verify the staged output containing nrea-manifest.json.");
+    }
+    for note in &report.notes {
+        println!("  note: {note}");
+    }
     for i in &report.issues {
         eprintln!("  [{}] {}: {}", i.kind, i.path, i.detail);
     }

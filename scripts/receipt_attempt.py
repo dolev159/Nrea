@@ -1,0 +1,71 @@
+"""Select desktop artifact IDs and ZIP digests from trusted GitHub API exports, offline."""
+import argparse
+import json
+import re
+import sys
+
+import release_metadata as metadata
+
+
+REPO = 'dolev159/Nrea'
+WORKFLOW = '.github/workflows/desktop-receipts.yml'
+
+
+def positive(value):
+    return type(value) is int and value > 0
+
+
+def select(run, listing, commit, run_id, attempt):
+    if (not re.fullmatch('[0-9a-f]{40}', commit) or not positive(run_id) or not positive(attempt)
+            or not positive(run['id']) or run['id'] != run_id or not positive(run['run_attempt'])
+            or run['run_attempt'] != attempt or run['head_sha'] != commit
+            or run['repository']['full_name'] != REPO or run['head_repository']['full_name'] != REPO
+            or run['event'] != 'workflow_dispatch' or run['path'] != WORKFLOW
+            or run['status'] != 'completed' or run['conclusion'] != 'success'):
+        raise ValueError('require the approved successful desktop workflow attempt')
+    artifacts = listing['artifacts']
+    if (not isinstance(artifacts, list) or not positive(listing['total_count'])
+            or len(artifacts) != listing['total_count'] or len(artifacts) > 100):
+        raise ValueError('require a complete artifact listing')
+    selected = {}
+    for host in ('windows', 'macos'):
+        name = f'native-{host}-{commit}-{run_id}-{attempt}'
+        matches = [item for item in artifacts if item['name'] == name]
+        if len(matches) != 1:
+            raise ValueError('expected one artifact per host from this attempt')
+        item = matches[0]
+        parent = item['workflow_run']
+        if (not positive(item['id']) or item['expired'] is not False
+                or not positive(parent['id']) or parent['id'] != run_id or parent['head_sha'] != commit
+                or not re.fullmatch('sha256:[a-f0-9]{64}', item['digest'])):
+            raise ValueError('invalid or expired artifact')
+        selected[host] = {'id': item['id'], 'digest': item['digest']}
+    for field in ('id', 'digest'):
+        if selected['windows'][field] == selected['macos'][field]:
+            raise ValueError('expected distinct desktop artifacts')
+    return {'commit': commit, 'run_id': run_id, 'attempt': attempt, 'artifacts': selected,
+            'receipts_authenticated': False, 'release_verified': False}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument('run')
+    parser.add_argument('artifacts')
+    parser.add_argument('--commit', required=True)
+    parser.add_argument('--run-id', required=True, type=int)
+    parser.add_argument('--attempt', required=True, type=int)
+    args = parser.parse_args(argv)
+    try:
+        result = select(metadata.load_json_object(args.run, 1024 * 1024),
+                        metadata.load_json_object(args.artifacts, 1024 * 1024),
+                        args.commit, args.run_id, args.attempt)
+    except (OSError, ValueError, TypeError, KeyError):
+        print('Check trusted API exports, approved revision, successful attempt and both artifacts.',
+              file=sys.stderr)
+        return 1
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

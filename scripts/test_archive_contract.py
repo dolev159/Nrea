@@ -7,7 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -60,6 +60,37 @@ class ArchiveContract(unittest.TestCase):
             target.write_bytes(data)
         self.assertEqual(total, self.manifest['total_bytes'])
 
+    def test_publisher_rollover(self):
+        keys = [Ed25519PrivateKey.generate() for _ in range(2)]
+        publishers = [key.public_key().public_bytes_raw().hex() for key in keys]
+        self.assertNotEqual(*publishers)
+        signatures = [key.sign(self.canonical).hex() for key in keys]
+        self.manifest['files'].reverse()
+        (self.root / 'nrea-manifest.json').write_text(json.dumps(self.manifest), encoding='utf-8')
+        pin = self.work / 'publisher.json'
+        for embedded, public in enumerate(publishers):
+            for signer, signature in enumerate(signatures):
+                envelope = {
+                    'schema_version': '1.0', 'algorithm': 'ed25519', 'public_key': public,
+                    'manifest_sha256': hashlib.sha256(self.canonical).hexdigest(), 'signature': signature,
+                }
+                (self.root / 'nrea-manifest.sig.json').write_text(json.dumps(envelope), encoding='utf-8')
+                for trusted, expected in enumerate(publishers):
+                    pin.write_text(json.dumps({'public_key': expected}), encoding='ascii')
+                    valid = embedded == signer == trusted
+                    for runtime, verifier in [('node', 'javascript/verify-manifest.mjs'),
+                                              (sys.executable, 'python-verifier/verify_manifest.py')]:
+                        with self.subTest(verifier=verifier, embedded=embedded, signer=signer, trusted=trusted):
+                            report = run_json([runtime, INTEGRATIONS / verifier, self.root, '--json',
+                                               '--public-key', pin, '--require-signature'], int(not valid))
+                            self.assertIs(report['manifest_ok'], True)
+                            self.assertEqual(report['files_verified'], len(ARCHIVES))
+                            self.assertIs(report['signature_ok'], valid)
+                            self.assertIs(report['signature_trusted'], valid)
+                            self.assertIs(report['ok'], valid)
+                            self.assertEqual([issue['kind'] for issue in report['issues']],
+                                             [] if valid else ['signature_invalid'])
+
     def test_zip_inventories(self):
         expected = {'.apk': (14, 5030), '.ipa': (12, 3376), '.jar': (7, 12176)}
         for name in ARCHIVES:
@@ -83,6 +114,28 @@ class ArchiveContract(unittest.TestCase):
             console.log(JSON.stringify([info.version, info.entries_total, info.entries_truncated]));
         ''', self.root / ARCHIVES[-1]])
         self.assertEqual(pak, [8, 8, False])
+
+    def test_fixed_signature_envelope(self):
+        envelope = json.loads((FIXTURES / 'archive-contract/nrea-manifest.sig.json').read_bytes())
+        pin = self.work / 'pin.txt'
+        pin.write_text(envelope['public_key'], encoding='ascii')
+        self.manifest['files'].reverse()
+        (self.root / 'nrea-manifest.json').write_text(json.dumps(self.manifest), encoding='utf-8')
+        signature = self.root / 'nrea-manifest.sig.json'
+        for version in ('1.0', '', '1.1', '2.0', None, 1):
+            valid = version == '1.0'
+            signature.write_text(json.dumps(dict(envelope, schema_version=version)), encoding='utf-8')
+            for runtime, verifier in [('node', 'javascript/verify-manifest.mjs'),
+                                      (sys.executable, 'python-verifier/verify_manifest.py')]:
+                with self.subTest(version=version, verifier=verifier):
+                    report = run_json([runtime, INTEGRATIONS / verifier, self.root, '--require-signature',
+                                       '--public-key', pin, '--json'], int(not valid))
+                    self.assertIs(report['ok'], valid)
+                    self.assertIs(report['signature_ok'], valid)
+                    self.assertIs(report['signature_trusted'], valid)
+                    if not valid:
+                        self.assertTrue(any(issue['kind'] == 'signature_invalid' and
+                                            'schema_version' in issue['detail'] for issue in report['issues']))
 
     def test_signed_packaging(self):
         private = Ed25519PrivateKey.generate()
@@ -121,6 +174,31 @@ class ArchiveContract(unittest.TestCase):
                     self.assertEqual(report['files_modified'], 2 if swapped else 0)
                     modified = sorted(issue['path'] for issue in report['issues'] if issue['kind'] == 'modified')
                     self.assertEqual(modified, [ARCHIVES[0], ARCHIVES[3]] if swapped else [])
+
+    def test_repacked_jar_requires_a_new_inventory(self):
+        name = 'java-demo/release/app.jar'
+        jar = self.root / name
+        with ZipFile(jar) as source:
+            files = [(item.filename, source.read(item)) for item in source.infolist() if not item.is_dir()]
+        self.assertEqual(len(files), 7)
+        (self.root / 'nrea-manifest.json').write_bytes(self.canonical)
+        for method in (ZIP_STORED, ZIP_DEFLATED):
+            for reverse in (False, True):
+                with self.subTest(method=method, reverse=reverse):
+                    with ZipFile(jar, 'w') as output:
+                        for path, data in (files[::-1] if reverse else files):
+                            output.writestr(ZipInfo(path), data, compress_type=method)
+                    with ZipFile(jar) as repacked:
+                        self.assertEqual(len(repacked.infolist()), len(files))
+                        self.assertEqual({path: repacked.read(path) for path in repacked.namelist()}, dict(files))
+                    for runtime, verifier in [('node', 'javascript/verify-manifest.mjs'),
+                                              (sys.executable, 'python-verifier/verify_manifest.py')]:
+                        report = run_json([runtime, INTEGRATIONS / verifier, self.root, '--json'], 1)
+                        self.assertIs(report['ok'], False)
+                        self.assertEqual(report['files_verified'], len(ARCHIVES) - 1)
+                        self.assertEqual(report['files_modified'], 1)
+                        self.assertEqual([issue['path'] for issue in report['issues']
+                                          if issue['kind'] == 'modified'], [name])
 
 
 if __name__ == '__main__':

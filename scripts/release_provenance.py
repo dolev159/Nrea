@@ -6,7 +6,6 @@ and raw release-metadata SHA-256 to an Ed25519 signature. This is a local signed
 statement, not an OIDC/SLSA build-platform attestation or a transparency log.
 """
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -60,9 +59,8 @@ def canonical_payload(data):
 def validate_provenance(data):
     if not isinstance(data, dict):
         raise ValueError('provenance must be a JSON object')
-    unknown = set(data) - FIELDS
-    if unknown:
-        raise ValueError('provenance has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in FIELDS for key in data):
+        raise ValueError('provenance has unknown field(s)')
     missing = sorted(FIELDS - set(data))
     if missing:
         raise ValueError('provenance is missing field(s): ' + ', '.join(missing))
@@ -111,16 +109,6 @@ def serialize_provenance(data):
     return (json.dumps(data, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
 
 
-def sha256_file(path, max_bytes, label):
-    path = Path(path)
-    rm.regular_file_info(path, label)
-    with path.open('rb') as stream:
-        raw = stream.read(max_bytes + 1)
-    if len(raw) > max_bytes:
-        raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
-    return hashlib.sha256(raw).hexdigest()
-
-
 def load_trusted_key(public_key_path=None, keyring_path=None, key_id=None):
     if public_key_path is not None and keyring_path is not None:
         raise ValueError('use either a trusted public key or a keyring, not both')
@@ -139,7 +127,24 @@ def load_trusted_key(public_key_path=None, keyring_path=None, key_id=None):
 
 
 def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_key_path=None,
-                           keyring_path=None, require_tag=None, require_commit=None, now=None):
+                           keyring_path=None, require_tag=None, require_commit=None, now=None, *,
+                           require_run_id=None, revocation_list=None, revocation_public_key=None,
+                           revocation_keyring=None):
+    report, _ = verify_provenance_bundle(
+        provenance_path, metadata_path, assets_dir, public_key_path, keyring_path=keyring_path,
+        require_tag=require_tag, require_commit=require_commit, now=now, require_run_id=require_run_id,
+        revocation_list=revocation_list, revocation_public_key=revocation_public_key,
+        revocation_keyring=revocation_keyring)
+    return report
+
+
+def verify_provenance_bundle(provenance_path, metadata_path, assets_dir, public_key_path=None, *,
+                             keyring_path=None, require_tag=None, require_commit=None, require_run_id=None,
+                             now=None, revocation_list=None, revocation_public_key=None, revocation_keyring=None):
+    """Return a provenance report and its verified metadata from one asset scan."""
+    anchors = (revocation_public_key is not None) + (revocation_keyring is not None)
+    if anchors != int(revocation_list is not None):
+        raise ValueError('require a revocation list and exactly one trusted revocation key or keyring')
     data = validate_provenance(rm.load_json_object(provenance_path, MAX_PROVENANCE, 'provenance JSON'))
     public_key = load_trusted_key(public_key_path, keyring_path, data['key_id'])
     from cryptography.exceptions import InvalidSignature
@@ -147,6 +152,10 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         public_key.verify(bytes.fromhex(data['signature']), canonical_payload(data))
     except InvalidSignature as exc:
         raise ValueError('provenance signature mismatch') from exc
+    if now is None:
+        now = rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0))
+    if rm.parse_utc(data['issued_utc'], 'provenance issued_utc') > rm.parse_utc(now, 'now'):
+        raise ValueError('provenance is not yet valid (issued_utc is in the future)')
     if require_tag is not None:
         validate_tag(require_tag)
         if data['tag'] != require_tag:
@@ -155,17 +164,23 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         validate_commit(require_commit)
         if data['commit'] != require_commit:
             raise ValueError('provenance commit does not match the required commit')
-    metadata = rm.verify_metadata_file(
+    if require_run_id is not None:
+        validate_run_id(require_run_id)
+        if data['run_id'] != require_run_id:
+            raise ValueError('provenance run_id does not match the required release run')
+    metadata, metadata_hash = rm.verify_metadata_snapshot(
         metadata_path, assets_dir, None if keyring_path is not None else public_key_path,
         now=now, require_tag=data['tag'], keyring_path=keyring_path,
+        revocation_list=revocation_list, revocation_public_key=revocation_public_key,
+        revocation_keyring_path=revocation_keyring,
     )
     if metadata['key_id'] != data['key_id']:
         raise ValueError('provenance key_id does not match metadata key_id')
-    metadata_hash = sha256_file(metadata_path, rm.MAX_METADATA, 'metadata JSON')
     if metadata_hash != data['metadata_sha256']:
         raise ValueError('provenance metadata_sha256 does not match metadata file')
     return {
         'valid': True,
+        'signed_revocations_checked': revocation_list is not None,
         'schema': SCHEMA,
         'repo': data['repo'],
         'tag': data['tag'],
@@ -174,8 +189,8 @@ def verify_provenance_file(provenance_path, metadata_path, assets_dir, public_ke
         'key_id': data['key_id'],
         'metadata_sha256': data['metadata_sha256'],
         'issued_utc': data['issued_utc'],
-        'checked_utc': rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0)) if now is None else now,
-    }
+        'checked_utc': now,
+    }, metadata
 
 
 def run_sign(args):
@@ -192,9 +207,8 @@ def run_sign(args):
     with tempfile.TemporaryDirectory(prefix='nrea-release-provenance-') as temp:
         public_path = Path(temp) / 'public.pem'
         public_path.write_bytes(public_pem)
-        rm.verify_metadata_file(
+        _, metadata_hash = rm.verify_metadata_snapshot(
             args.metadata, args.assets_dir, public_path, now=None, require_tag=args.tag)
-    metadata_hash = sha256_file(args.metadata, rm.MAX_METADATA, 'metadata JSON')
     data = build_provenance(args.tag, args.commit, args.run_id, metadata_hash, private_key, args.issued_utc)
     rm.write_exclusive(args.out, serialize_provenance(data))
     print(f'Signed release provenance for {data["tag"]} commit {data["commit"][:12]} '
@@ -202,10 +216,15 @@ def run_sign(args):
 
 
 def run_verify(args):
+    if args.require_run_id is not None and len(args.require_run_id) != 1:
+        raise ValueError('provide exactly one required release run ID')
     report = verify_provenance_file(
         args.provenance, args.metadata, args.assets_dir, args.public_key,
         keyring_path=args.keyring, require_tag=args.require_tag,
         require_commit=args.require_commit, now=args.now,
+        require_run_id=args.require_run_id[0] if args.require_run_id else None,
+        revocation_list=args.revocation_list, revocation_public_key=args.revocation_public_key,
+        revocation_keyring=args.revocation_keyring,
     )
     if args.json:
         print(json.dumps(report, sort_keys=True))
@@ -232,8 +251,13 @@ def build_parser():
     verify.add_argument('--assets-dir', required=True, type=Path)
     verify.add_argument('--public-key', type=Path)
     verify.add_argument('--keyring', type=Path)
+    verify.add_argument('--revocation-list', type=Path, help='signed revocations for release keys and tags')
+    verify.add_argument('--revocation-public-key', type=Path, help='independently trusted revocation signer')
+    verify.add_argument('--revocation-keyring', type=Path, help='trusted revocation signer keyring')
     verify.add_argument('--require-tag')
     verify.add_argument('--require-commit')
+    verify.add_argument('--require-run-id', action='append', metavar='ID',
+                        help='require the exact independently approved release workflow run ID')
     verify.add_argument('--now')
     verify.add_argument('--json', action='store_true')
     return parser
