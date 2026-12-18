@@ -2,23 +2,23 @@
   "benchmark": "nrea-builtin-detection-metrics",
   "claim": "MEASURED on caller-supplied externally labeled corpus 'openclaw-2026.4.2-agentclientprotocol-sdk'; labels and provenance are caller-attested, not independently verified by NREA.",
   "corpus": {
-    "bytes": 322892,
-    "expected_findings": 9,
-    "files": 20,
+    "bytes": 6602097,
+    "expected_findings": 11,
+    "files": 22,
     "hard_negative_files": 11,
     "name": "openclaw-2026.4.2-agentclientprotocol-sdk",
     "negative_files": 11,
-    "positive_files": 9,
-    "rules_with_support": 1,
-    "sha256": "a44c412c2d20256a7261a1bdc453c493f1b22ae362a8cfec10b38863e17faee4"
+    "positive_files": 11,
+    "rules_with_support": 3,
+    "sha256": "209ad6322b940d0e18500d9e44ae0268383465007d3326ef5e1e825e2d4e0b9f"
   },
   "corpus_selection": "external",
   "duplicate_builtin_findings": [],
   "external_manifest": {
     "license": "MIT",
-    "manifest_sha256": "6a568fdfb133f3b664fc454126e90aedc28318f58deea6f3b9a7938e13815de2",
+    "manifest_sha256": "bfe4e278a4f0860c81c74c31575aa21621ab95d49dc485d559add297a2a791bc",
     "name": "openclaw-2026.4.2-agentclientprotocol-sdk",
-    "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; bundled JS/package/LICENSE -> no expected built-in finding).",
+    "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; .env/tsconfig.dev.json -> NREA-CFG-001; .pdb -> NREA-DBG-001; bundled JS/package/LICENSE -> no expected built-in finding).",
     "schema": "nrea-detection-external-manifest-v1",
     "source": "npm:openclaw@2026.4.2 (MIT), https://www.npmjs.com/package/openclaw/v/2026.4.2; files under node_modules/@agentclientprotocol/sdk/dist plus package.json and LICENSE"
   },
@@ -39,9 +39,9 @@
     "f1": 1.0,
     "precision": 1.0,
     "recall": 1.0,
-    "rules_with_f1": 1,
-    "rules_with_precision": 1,
-    "rules_with_recall": 1
+    "rules_with_f1": 3,
+    "rules_with_precision": 3,
+    "rules_with_recall": 3
   },
   "measurement": "MEASURED",
   "micro": {
@@ -50,7 +50,7 @@
     "fp": 0,
     "precision": 1.0,
     "recall": 1.0,
-    "tp": 9
+    "tp": 11
   },
   "passed": true,
   "rules": {
@@ -75,24 +75,24 @@
       "tp": 0
     },
     "NREA-CFG-001": {
-      "f1": null,
+      "f1": 1.0,
       "fn": 0,
       "fp": 0,
-      "precision": null,
-      "predicted": 0,
-      "recall": null,
-      "support": 0,
-      "tp": 0
+      "precision": 1.0,
+      "predicted": 1,
+      "recall": 1.0,
+      "support": 1,
+      "tp": 1
     },
     "NREA-DBG-001": {
-      "f1": null,
+      "f1": 1.0,
       "fn": 0,
       "fp": 0,
-      "precision": null,
-      "predicted": 0,
-      "recall": null,
-      "support": 0,
-      "tp": 0
+      "precision": 1.0,
+      "predicted": 1,
+      "recall": 1.0,
+      "support": 1,
+      "tp": 1
     },
     "NREA-DOC-001": {
       "f1": null,
@@ -188,8 +188,8 @@
   "scanner": {
     "binary": "nrea.exe",
     "complete": true,
-    "exit_code": 0,
-    "files_scanned": 20,
+    "exit_code": 1,
+    "files_scanned": 22,
     "name": "nrea",
     "profile": "standard",
     "version": "0.9.0"

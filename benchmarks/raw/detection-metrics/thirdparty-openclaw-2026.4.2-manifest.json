@@ -4,6 +4,22 @@
       "expected": [],
       "kind": "hard-negative",
       "note": "Third-party package file; no built-in finding expected",
+      "path": "LICENSE",
+      "sha256": "62316704df7426e5a79d2827ff8aca36e9abb3a73b8e68557030749ebefec667"
+    },
+    {
+      "expected": [
+        "NREA-CFG-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party package .env development config",
+      "path": "dist/extensions/telegram/node_modules/bottleneck/.env",
+      "sha256": "9a71de52ef575866ca37dce0fe306c2571ed84f780ae2e8a263a6135fc42ac74"
+    },
+    {
+      "expected": [],
+      "kind": "hard-negative",
+      "note": "Third-party package file; no built-in finding expected",
       "path": "node_modules/@agentclientprotocol/sdk/dist/acp.js",
       "sha256": "786d8c67c5e63c01fdada9288800c166c8fe9b750c03b81db4ff478153d16def"
     },
@@ -145,23 +161,25 @@
       "sha256": "532a283e2bf083ab14c14c6c1edcf76cc2b7b161efee873973e9a42c473e8129"
     },
     {
-      "expected": [],
-      "kind": "hard-negative",
-      "note": "Third-party package file; no built-in finding expected",
-      "path": "package.json",
-      "sha256": "b4af499cced41698ff0557c290a1d0ad063ced9789f2df572430114dd728e6dc"
+      "expected": [
+        "NREA-DBG-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party package debug symbol file",
+      "path": "node_modules/@lydell/node-pty-win32-x64/prebuilds/win32-x64/pty.pdb",
+      "sha256": "56b22565c78ffca1cdd563b560f6fcbb85d5db80b9b92f85a3bd6d7072171825"
     },
     {
       "expected": [],
       "kind": "hard-negative",
       "note": "Third-party package file; no built-in finding expected",
-      "path": "LICENSE",
-      "sha256": "62316704df7426e5a79d2827ff8aca36e9abb3a73b8e68557030749ebefec667"
+      "path": "package.json",
+      "sha256": "b4af499cced41698ff0557c290a1d0ad063ced9789f2df572430114dd728e6dc"
     }
   ],
   "license": "MIT",
   "name": "openclaw-2026.4.2-agentclientprotocol-sdk",
-  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; bundled JS/package/LICENSE -> no expected built-in finding).",
+  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; .env/tsconfig.dev.json -> NREA-CFG-001; .pdb -> NREA-DBG-001; bundled JS/package/LICENSE -> no expected built-in finding).",
   "schema": "nrea-detection-external-manifest-v1",
   "source": "npm:openclaw@2026.4.2 (MIT), https://www.npmjs.com/package/openclaw/v/2026.4.2; files under node_modules/@agentclientprotocol/sdk/dist plus package.json and LICENSE"
 }

@@ -1,0 +1,93 @@
+{
+  "files": [
+    {
+      "expected": [
+        "NREA-MAP-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party pglite source map",
+      "path": "node_modules/@electric-sql/pglite/dist/chunk-3WWIVTCY.js.map",
+      "sha256": "bd105cae9b0a905f4e447247599e11ba65a47abe64ad8faff213916555619fea"
+    },
+    {
+      "expected": [
+        "NREA-MAP-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party pglite source map",
+      "path": "node_modules/@electric-sql/pglite/dist/chunk-F2DQ4FIK.js.map",
+      "sha256": "4f27ef4b5fa7e6a3325918e6dee333dbf04013ebc8e3f38b6f2fb3da1dce7614"
+    },
+    {
+      "expected": [
+        "NREA-MAP-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party pglite source map",
+      "path": "node_modules/@electric-sql/pglite/dist/chunk-F4GETNPB.js.map",
+      "sha256": "741c3a24e8f6c0477110924ea4a436b7a44d481ac741f1bd9a4f59b9172c8f85"
+    },
+    {
+      "expected": [
+        "NREA-MAP-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party pglite source map",
+      "path": "node_modules/@electric-sql/pglite/dist/chunk-QY3QWFKW.js.map",
+      "sha256": "2d34b5c41d4be94269266b25b97b6aa8dd36718ab7ba0dd6e3b9d62eff2abf68"
+    },
+    {
+      "expected": [
+        "NREA-MAP-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party pglite source map",
+      "path": "node_modules/@electric-sql/pglite/dist/chunk-VBDAOXYI.js.map",
+      "sha256": "e0ccc4d38217c00a21153eedbabb307ff9cecc6bfd63c3ccdd7887b541a429aa"
+    },
+    {
+      "expected": [
+        "NREA-CFG-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party development tsconfig template",
+      "path": "templates/extensions/typescript/tsconfig.dev.json",
+      "sha256": "d9bd21c0ba299132e8b752672aeb1fb0451eaa79b78857b24db3d1cbffe874cc"
+    },
+    {
+      "expected": [
+        "NREA-CFG-001"
+      ],
+      "kind": "positive",
+      "note": "Third-party development tsconfig template",
+      "path": "templates/init/functions/typescript/tsconfig.dev.json",
+      "sha256": "d9bd21c0ba299132e8b752672aeb1fb0451eaa79b78857b24db3d1cbffe874cc"
+    },
+    {
+      "expected": [],
+      "kind": "hard-negative",
+      "note": "Third-party CLI entrypoint; no built-in finding expected",
+      "path": "lib/bin/firebase.js",
+      "sha256": "9d730868ff80f570d5e26d920e1bc5491d168a2cc237f39e010562280d68992d"
+    },
+    {
+      "expected": [],
+      "kind": "hard-negative",
+      "note": "Third-party package manifest",
+      "path": "package.json",
+      "sha256": "a851b275725ea00972df8243dfd7ecbe53410b8b773e7944b9ddc16ce5232bdb"
+    },
+    {
+      "expected": [],
+      "kind": "negative",
+      "note": "Third-party MIT license text",
+      "path": "LICENSE",
+      "sha256": "e8d835c0d2deb1a9e05dab921fd932fba100f1c60fda849af35b09ea2e3212a5"
+    }
+  ],
+  "license": "MIT",
+  "name": "firebase-tools-15.9.1-pglite-templates",
+  "notes": "Third-party source files are not vendored; the manifest records relative paths and SHA-256 hashes. Labels are caller-attested rule-semantic labels for the stock standard profile (source maps -> NREA-MAP-001; tsconfig.dev.json -> NREA-CFG-001; JS/package/LICENSE -> no expected built-in finding).",
+  "schema": "nrea-detection-external-manifest-v1",
+  "source": "npm:firebase-tools@15.9.1 (MIT), https://www.npmjs.com/package/firebase-tools/v/15.9.1; files under node_modules/@electric-sql/pglite/dist and templates plus lib/bin/firebase.js/package.json/LICENSE"
+}
