@@ -18,6 +18,47 @@ class CheckoutTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
 
+    def test_intel_translation_probe(self):
+        def probe(key, value, size, new_value, new_size):
+            self.assertEqual(key, b'sysctl.proc_translated')
+            value._obj.value = translated
+            size._obj.value = length
+            return status
+
+        cases = [(0, 0, 4, 0, True), (-1, -1, 4, smoke.errno.ENOENT, True),
+                 (0, 1, 4, 0, False), (0, 0, 1, 0, False), (-1, 0, 4, smoke.errno.EPERM, False)]
+        with mock.patch.object(platform, 'system', return_value='Darwin'), mock.patch.object(
+                platform, 'machine', return_value='x86_64'), mock.patch.object(smoke.ctypes, 'CDLL') as libc:
+            libc.return_value.sysctlbyname.side_effect = probe
+            for status, translated, length, error, accepted in cases:
+                with self.subTest(case=(status, translated, length, error)), mock.patch.object(
+                        smoke.ctypes, 'get_errno', return_value=error):
+                    if accepted:
+                        self.assertEqual(smoke.check_host('macos'), (smoke.release.MACOS, 'nrea'))
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, 'macOS'):
+                            smoke.check_host('macos')
+
+    def test_windows_native_architecture_probe(self):
+        def probe(handle, process, native):
+            process._obj.value = guest
+            native._obj.value = host
+            return status
+
+        cases = [(1, 0, 0x8664, True), (1, 0x8664, 0xaa64, False), (1, 0, 0xaa64, False),
+                 (1, 0x14c, 0x8664, False), (0, 0, 0x8664, False)]
+        with mock.patch.object(platform, 'system', return_value='Windows'), mock.patch.object(
+                platform, 'machine', return_value='AMD64'), mock.patch.object(
+                smoke.ctypes, 'WinDLL', create=True) as kernel:
+            kernel.return_value.IsWow64Process2.side_effect = probe
+            for status, guest, host, accepted in cases:
+                with self.subTest(case=(status, guest, host)):
+                    if accepted:
+                        self.assertEqual(smoke.check_host('windows'), (smoke.release.WINDOWS, 'nrea.exe'))
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, 'Windows'):
+                            smoke.check_host('windows')
+
     def test_wrong_runner_fails(self):
         with mock.patch.object(platform, 'system', return_value='Darwin'), mock.patch.object(
                 platform, 'machine', return_value='arm64'):

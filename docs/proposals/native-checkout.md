@@ -11,6 +11,12 @@ Build `cargo build --locked --release -p nrea-cli` on the named runner. Run
 `python scripts/native_checkout.py windows <release-dir>` or substitute `macos` on Intel.
 Use a fresh, trusted build directory: **these commands execute the local build**.
 
+Before installing, the development runner also checks `IsWow64Process2` on Windows and
+`sysctl.proc_translated` on macOS. Use native x64 Python on Windows x64 or native Intel Python on
+an Intel Mac. Stop on probe errors; an absent translation flag on Intel (`ENOENT`) is supported.
+This rejects common emulation mistakes, not forged runner logs or a dishonest OS.
+`python scripts/test_native_checkout.py` exercises modeled responses, not native host evidence.
+
 | Runner | Install under test | Evidence boundary |
 |---|---|---|
 | `windows-2025` | CPython 3.13 x64, hash-pinned wheels, real ACL checks, local Ed25519 test statement, installed PE | Other platform files are inert. No production key, Authenticode or SmartScreen claim. |

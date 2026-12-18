@@ -226,6 +226,17 @@ not signed or externally timestamped. Linux x86-64 tests exercise real locking a
 Windows/macOS paths (including Windows ACL and macOS quarantine checks) are simulated in tests, so
 real Windows ACL behavior and Intel macOS runtime behavior are **NOT MEASURED** here.
 
+## Stable inputs during hashing
+
+The development Python release verifier compares the opened file with the inspected regular
+file before hashing, then checks its identity, size and modification time on the descriptor
+and path before returning a digest. If a check fails, stop the writer and verify a fresh,
+private copy. Run `python scripts/test_install_signed.py AssetDigestTests` for local controls.
+
+This detects common file swaps, not every in-place write or a replacement after the final
+check. It is not a lock or an authenticated snapshot. Keep the directory private through use
+and verify the publisher independently.
+
 ## Offline regression
 
 **MEASURED**, earlier Linux development checkout, `python3 scripts/test_verify_release.py`: 9 tests passed. The earlier suite contained 18 tests, adding signed metadata/revocation/freshness-floor/keyring/ledger integration controls (CI runs it on Linux with Python cryptography; it was not re-run on the Windows host because the local WSL Bash RPC failed). Windows PowerShell parity is covered by three Windows-only tests in `scripts/test_signed_desktop.py` (fake `gh` release double; metadata/revocation keyring and PEM success, ledger membership success/failure, revoked-tag rejection before smoke, incomplete-option fail-closed before network). A local curl double serves synthetic assets and an inert test CLI that records smoke calls. For each of the six expected assets, vary just one metadata field: boolean size, zero size, incorrect positive size, malformed digest, or incorrect SHA-256. The former script accepted 30/30 invalid sets; the development verifier accepts 0/30 and executes none. These are deterministic controls, not independent trials. A valid pinned set runs version, doctor and scan.

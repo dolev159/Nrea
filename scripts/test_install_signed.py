@@ -23,6 +23,58 @@ import release_metadata
 HEADER = b'\x7fELF\x02\x01\x01' + bytes(9) + b'\x03\0\x3e\0' + bytes(44)
 
 
+class AssetDigestTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.asset = self.root / 'asset'
+        self.asset.write_bytes(b'first')
+        self.other = self.root / 'other'
+        self.other.write_bytes(b'later')
+
+    def test_same_size_substitution_before_open(self):
+        original = Path.stat
+
+        def inspect(path, **kwargs):
+            info = original(path, **kwargs)
+            if path == self.asset and self.other.exists():
+                self.other.replace(path)
+            return info
+
+        with mock.patch.object(Path, 'stat', inspect), self.assertRaisesRegex(ValueError, 'changed'):
+            release.binary_digest(self.asset, 5)
+
+    @unittest.skipUnless(os.name == 'posix', 'replacement of an open file')
+    def test_rename_during_hashing_is_rejected(self):
+        real = release.hashlib.sha256()
+        hasher = mock.Mock(wraps=real)
+
+        def update(block):
+            real.update(block)
+            self.other.replace(self.asset)
+
+        hasher.update.side_effect = update
+        with mock.patch.object(release.hashlib, 'sha256', return_value=hasher), self.assertRaisesRegex(
+                ValueError, 'changed'):
+            release.binary_digest(self.asset, 5)
+
+    def test_timestamp_change_during_hashing_is_rejected(self):
+        original_time = self.asset.stat().st_mtime_ns
+        hasher = mock.Mock(wraps=release.hashlib.sha256())
+        hasher.update.side_effect = lambda block: os.utime(
+            self.asset, ns=(original_time, original_time - 10_000_000_000))
+        with mock.patch.object(release.hashlib, 'sha256', return_value=hasher), self.assertRaisesRegex(
+                ValueError, 'changed'):
+            release.binary_digest(self.asset, 5)
+
+    def test_regular_file_and_multiblock_size(self):
+        content = b'abc' * 400000
+        self.asset.write_bytes(content)
+        self.assertEqual(release.binary_digest(self.asset, len(content)), release.hashlib.sha256(content).hexdigest())
+        for path, size in [(self.asset, len(content) - 1), (self.root, 5)]:
+            with self.subTest(path=path.name), self.assertRaises(ValueError):
+                release.binary_digest(path, size)
+
+
 class SignedFixture(unittest.TestCase):
     def setUp(self):
         workspace = tempfile.TemporaryDirectory()

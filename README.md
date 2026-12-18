@@ -439,6 +439,16 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 - **No absolute protection.** Client-side programs remain observable and potentially analyzable. Keep secrets, licensing authority, game economy and sensitive business logic server-side. NREA includes no anti-debug, anti-VM, prompt injection, analyzer disruption, DRM bypass or kernel components.
 - **Not independently audited.** Security reviews in this repository are internal maintainer self-reviews; no third-party security or cryptographic audit is claimed.
 
+Development checkout: [native installer checks](docs/proposals/native-checkout.md) reject translated Windows and macOS processes before testing a local build. This is not host attestation.
+
+For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required.
+
+Development checkout: [release metadata](docs/release-metadata.md#local-key-and-floor-inputs) rejects a key or freshness floor replaced between inspection and opening. Keep both in trusted directories.
+
+During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
+
+Maintainers can [stage native receipt archives](docs/installation.md#stage-native-job-artifacts-for-review) offline on the development checkout. Matching archive hashes do not establish native execution.
+
 ## License
 
 NREA is released under the **MIT License** — see [LICENSE](LICENSE). Third-party components and licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The project was created for the **Fireworks Ultra-fast Buildathon 2026** using OpenCode and Fireworks Nexus Auto; see the [AI disclosure](docs/AI-DISCLOSURE.md), [Nexus build log](docs/nexus-build-log.md) and [reproducible evidence](docs/evidence/SESSIONS.md).
