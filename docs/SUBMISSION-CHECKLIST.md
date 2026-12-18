@@ -37,8 +37,17 @@ Official submission materials required (draft in `docs/SUBMISSION.md`):
 
 **Rules recheck · 2026-12-18:** [Official rules](https://ultra-fast-buildathon.fireworks.ai/rules)
 permit other coding assistants with material disclosure; [AgentRun changes](AI-DISCLOSURE.md)
-are not Nexus proof. The [Indie guidance](https://ultra-fast-buildathon.fireworks.ai/)
-highlights originality, ambition and an end-to-end result; final scoring weights are pending.
+are not Nexus proof. The [official Indie rubric](https://ultra-fast-buildathon.fireworks.ai/rubrics)
+requires a demo you explain and demonstrate yourself: **no AI-generated video or voices**.
+The percentages below are published judging weights, not scores for NREA.
+
+| Indie criterion | Show the judge |
+|---|---|
+| User value (40%) | Name the release engineer and the accidental files they could ship. Compare the same fixture before and after cleanup. Explain what remains and the cost of adopting a separate staging step. |
+| Technical execution (30%) | Run the staged app, verify with an independent public key and show a changed copy failing verification. Do not equate integrity with secrecy. |
+| Presentation and demonstration (25%) | Record the [live walkthrough](demo-video-script.md) yourself, including a specific Nexus contribution and your own favorite-feature example. |
+| Documentation (5%) | Give the exact revision, prerequisites, commands and [evidence](SUBMISSION.md). Distinguish deterministic fixture checks from model runs. |
+
 Follow the [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit):
 confirm matching track and model category across the team, each builder's private proof and
 readiness, then submit once. Keep the timestamped version accessible. No eligibility or
@@ -172,15 +181,15 @@ submission is inferred from CI.
 ## Pending owner actions — NOT DONE
 
 - [ ] Confirm each builder registered and received approval, meets age and location requirements, and accepted the waiver. List every contributor; submit once via the designated builder.
-- [ ] Recheck [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [video guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) before uploading. Final judging weights were pending at review. Deadline in Jerusalem: **21 December 2026, 06:59 IST** (04:59 UTC). Preserve a timestamped entry, exact commit, upload receipt and working judge links.
+- [ ] Recheck [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [video guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) before uploading. Deadline in Jerusalem: **21 December 2026, 06:59 IST** (04:59 UTC). Preserve a timestamped entry, exact commit, upload receipt and working judge links.
 
 - [ ] **Verify the exact download used in the demo.** The tagged verifier defaults to the previous
       release. Follow the [explicit version commands](release-verification.md) for `v1.0.0`.
       Record the host and distinguish a checksum check from execution or publisher verification.
 - [ ] **Freeze the actual demo revision.** Record `git rev-parse HEAD`, `nrea --version` and the exact commands. Check each [separate contribution](AI-DISCLOSURE.md) against that revision. Do not present a checkout-only feature as part of the published CLI or treat a proposed CI patch as a passing run.
 
-- [ ] **Demo video** — NOT DONE. Must include a human speaker explaining the project; AI-generated
-      voiceover is prohibited. Script: `docs/demo-video-script.md`; requirements and recording
+- [ ] **Demo video** — NOT DONE. Record it yourself with a human speaker explaining the project. AI-generated
+      video and voices are prohibited. Script: `docs/demo-video-script.md`; requirements and recording
       checklist in `docs/SUBMISSION.md` §8 (updated to reflect measured Nexus Auto LLM runs, honest
       limits, release provenance and server-side authority).
 - [ ] **Final project overview / submission write-up** — draft complete in `docs/SUBMISSION.md`
