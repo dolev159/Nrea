@@ -259,16 +259,19 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.public_path = self.root / 'public.pem'
         self.public_path.write_text(self.public_pem, encoding='ascii')
 
-    def call(self, env=None, tag='v1.2.3', out=None):
+    def call(self, env=None, tag='v1.2.3', out=None, provenance_out=None, commit='a' * 40, run_id='12345'):
         stdout = io.StringIO()
         stderr = io.StringIO()
+        args = [
+            '--assets-dir', str(self.assets),
+            '--tag', tag,
+            '--out', str(self.out if out is None else out),
+            '--issued-utc', '2020-01-01T00:00:00Z',
+        ]
+        if provenance_out is not None:
+            args += ['--provenance-out', str(provenance_out), '--commit', commit, '--run-id', run_id]
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-            code = signer.main([
-                '--assets-dir', str(self.assets),
-                '--tag', tag,
-                '--out', str(self.out if out is None else out),
-                '--issued-utc', '2020-01-01T00:00:00Z',
-            ], env=self.env if env is None else env)
+            code = signer.main(args, env=self.env if env is None else env)
         return code, stdout.getvalue(), stderr.getvalue()
 
     def build_receipts(self):
@@ -296,6 +299,58 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         result = json.loads(output.getvalue())
         self.assertIs(result['matched'], expected == 0)
         return result
+
+    def desktop_policy(self):
+        from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+        self.build_receipts()
+        private, public = keypair()
+        key = load_pem_private_key(private.encode('ascii'), password=None)
+        proof = self.root / 'release.sig'
+        proof.write_bytes(key.sign(receipts.release.publisher_statement(self.assets, 'v1.2.3')))
+        publisher = self.root / 'publisher.pem'
+        publisher.write_text(public, encoding='ascii')
+        return ['--signed-desktop-pair', '--signature', str(proof), '--publisher-key', str(publisher),
+                '--minimum-tag', 'v1.2.3']
+
+    def test_desktop_pair_requires_exact_hosts_and_signed_installs(self):
+        options = self.desktop_policy()
+        folder = self.root / 'receipts'
+        self.match_receipts(1, *options)
+        (folder / 'linux.json').unlink()
+        self.match_receipts(1)
+        result = self.match_receipts(0, *options)
+        self.assertEqual(set(result['hosts']), {'windows', 'macos'})
+        self.assertIs(result['detached_signature_verified'], True)
+        self.assertIs(result['receipts_authenticated'], False)
+        for host in ('macos', 'windows'):
+            path = folder / (host + '.json')
+            original = path.read_bytes()
+            record = json.loads(original)
+            for changes in [{'installer': 'local-checksum', 'wrong_publisher_rejected': None},
+                            {'wrong_publisher_rejected': False}, {'checkout_sha256': '0' * 64}]:
+                path.write_text(json.dumps({**record, **changes}), encoding='ascii')
+                self.assertEqual(self.match_receipts(1, *options)['error'], host + ' receipt rejected')
+            path.write_bytes(original)
+
+    def test_desktop_pair_checks_detached_policy_and_sidecars(self):
+        options = self.desktop_policy()
+        self.match_receipts(1, *options[1:])
+        (self.root / 'receipts' / 'linux.json').unlink()
+        for index in (1, 3, 5):
+            self.match_receipts(1, *options[:index], *options[index + 2:])
+        self.match_receipts(1, *options[:-1], 'v1.2.4')
+        self.match_receipts(1, *options[:4], str(self.public_path), *options[5:])
+        proof = Path(options[2])
+        original = proof.read_bytes()
+        proof.write_bytes(bytes(64))
+        self.match_receipts(1, *options)
+        proof.write_bytes(original)
+        name = receipts.HOSTS['macos']
+        (self.assets / (name + '.sha256')).write_bytes(sha_line(name, b'different'))
+        self.out.unlink()
+        self.assertEqual(self.call()[0], 0)
+        self.assertIn('checksum differs', self.match_receipts(1, *options)['error'])
 
     def test_receipt_publisher_control_and_legacy_mode(self):
         folder = self.build_receipts()
@@ -383,6 +438,42 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('already exists', stderr)
         self.assertEqual(self.out.read_text(encoding='ascii'), 'existing')
+
+    def test_signs_and_verifies_provenance_and_skips_without_key(self):
+        import release_provenance as provenance
+        prov_out = self.root / 'nrea-release-provenance.json'
+        code, stdout, stderr = self.call(provenance_out=prov_out)
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(stderr, '')
+        self.assertTrue(prov_out.exists())
+        self.assertIn('Signed and verified release provenance for v1.2.3', stdout)
+        report = provenance.verify_provenance_file(
+            prov_out, self.out, self.assets, public_key_path=self.public_path,
+            require_tag='v1.2.3', require_commit='a' * 40, now=None)
+        self.assertIs(report['valid'], True)
+        self.assertEqual(report['run_id'], '12345')
+        self.assertNotIn(self.private_pem, stdout + stderr)
+
+        skipped = self.root / 'skipped-provenance.json'
+        code, stdout, stderr = self.call(env={}, provenance_out=skipped)
+        self.assertEqual(code, 0, stderr)
+        self.assertIn('release remains unsigned', stdout)
+        self.assertFalse(skipped.exists())
+
+        prov_out.unlink()
+        self.out.unlink()
+        code, _, stderr = self.call(provenance_out=prov_out, commit='A' * 40)
+        self.assertEqual(code, 1)
+        self.assertIn('invalid commit', stderr)
+        self.assertFalse(prov_out.exists())
+        self.assertFalse(self.out.exists())
+
+        prov_out.write_text('existing', encoding='ascii')
+        code, _, stderr = self.call(provenance_out=prov_out)
+        self.assertEqual(code, 1)
+        self.assertIn('already exists', stderr)
+        self.assertEqual(prov_out.read_text(encoding='ascii'), 'existing')
+        self.assertFalse(self.out.exists())
 
 
 @unittest.skipUnless(sys.platform == 'linux', 'Linux fixture host with simulated desktop selection')
@@ -518,6 +609,10 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('NREA_RELEASE_METADATA_PUBLIC_KEY_PEM: ${{ secrets.NREA_RELEASE_METADATA_PUBLIC_KEY_PEM }}', self.text)
         self.assertIn('scripts/release_workflow_sign.py', self.text)
         self.assertIn('nrea-release-metadata.json', self.text)
+        self.assertIn('--provenance-out nrea-release-provenance.json', self.text)
+        self.assertIn('nrea-release-provenance.json', self.text)
+        self.assertIn('--commit "$COMMIT"', self.text)
+        self.assertIn('--run-id "$RUN_ID"', self.text)
         self.assertNotIn('echo "$NREA_RELEASE_METADATA_KEY_PEM"', self.text)
         self.assertNotIn('cat "$NREA_RELEASE_METADATA_KEY_PEM"', self.text)
         self.assertIn('persist-credentials: false', self.text)

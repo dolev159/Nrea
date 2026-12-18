@@ -296,7 +296,7 @@ part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
 | `integrations/*/*.test.mjs` | Node adapter tests and the JS manifest verifier test. |
 | `fixtures/*/test*`, `fixtures/*/self-test.mjs`, `fixtures/js-protect-demo-wasm/test.js` | Deterministic first-party synthetic fixture self-tests (no real Electron/Unreal/Godot/Android runtime required). |
 | `scripts/*-e2e.ps1`, `scripts/linux-e2e.sh` | End-to-end fixture pipelines that produce raw evidence and dashboards. |
-| `schemas/*.json` | Versioned JSON schemas checked by `scripts/validate-schemas.py` (report, policy, manifest, provenance, provenance-verify, AI benchmark, plan, config, assets, harden, protect). |
+| `schemas/*.json` | Versioned JSON schemas checked by `scripts/validate-schemas.py` (report, policy, manifest, provenance, provenance-verify, release-metadata, release-keyring, release-provenance, AI benchmark, plan, config, assets, harden, protect). |
 | `benchmarks/raw/`, `benchmarks/results/`, `docs/evidence/` | Committed evidence and generated dashboards/session records. |
 
 ## Troubleshooting
@@ -336,7 +336,7 @@ part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
 | `.github/workflows/ci.yml` | `schemas-and-secrets`: Docs link check + checker unit tests, Secret scan, Install jsonschema, Validate committed raw reports | `verify-all.ps1` steps 5-7 (`python tools/secret_scan.py --all`, `python scripts/validate-schemas.py`, `python scripts/check-docs-links.py`) plus the optional Python test suite step (`python scripts/test_check_docs_links.py`, step 11 in the default run; also `verify-all.sh` Python tests) |
 | `.github/workflows/secret-scan.yml` | `scan`: `python3 tools/secret_scan.py --all` on push/PR | secret scan step |
 | `.github/workflows/dogfood.yml` | Builds release binary and runs scan/protect/verify/compare/benchmark/report on `fixtures/generic-release` and `fixtures/javascript-demo` (Node 20) | not in the harness; related Python/Node/fixture tests are in steps 8-43 |
-| `.github/workflows/release.yml` | `preflight`: requires a completed green `ci.yml` run for the tagged commit before `build`/`publish`; `build` uses `--locked`; `publish` (in `environment: release-signing`) verifies the explicit allowlist via `scripts/prepare_release_assets.py`, optionally signs metadata via `scripts/release_workflow_sign.py` (skips unsigned when owner key absent), and uploads without `--clobber` | release qualification checklist below; `python scripts/test_release_workflow.py` |
+| `.github/workflows/release.yml` | `preflight`: requires a completed green `ci.yml` run for the tagged commit before `build`/`publish`; `build` uses `--locked`; `publish` (in `environment: release-signing`) verifies the explicit allowlist via `scripts/prepare_release_assets.py`, optionally signs metadata and local release provenance via `scripts/release_workflow_sign.py` (skips unsigned when owner key absent), and uploads without `--clobber` | release qualification checklist below; `python scripts/test_release_workflow.py` |
 
 The Python and Node suites in `verify-all` are local additions beyond `ci.yml`; they cover the
 benchmark tooling, human harness, adapters, and synthetic fixtures without network access or paid

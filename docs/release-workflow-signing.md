@@ -19,14 +19,18 @@ repository, so published releases remain unsigned until the owner configures the
 - `scripts/release_workflow_sign.py` reads `NREA_RELEASE_METADATA_KEY_PEM` and
   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
   verifies the metadata against the pinned public key and writes it outside the assets directory.
-  With no signing key it skips signing and leaves the release explicitly unsigned; a signing key
-  without a public verification key fails closed.
+  With `--provenance-out`, `--commit` and `--run-id` it also builds and verifies a local
+  `nrea-release-provenance-v1` statement binding tag/commit/run id/metadata hash; with no signing
+  key it skips both and leaves the release explicitly unsigned; a signing key without a public
+  verification key fails closed.
 - `.github/workflows/release.yml` now builds with `cargo build --release --locked` (including the
   macOS x86_64 cross-build), runs `publish` in the `release-signing` environment, uploads an
-  explicit asset allowlist plus `nrea-release-metadata.json` only when signing produced it, and
-  no longer uses `--clobber` or `find dist ... cp` wildcard collection.
-- `scripts/test_release_workflow.py` covers asset allowlisting/checksum checks, the
-  signing helper's skip/fail-closed/sign/verify paths and static workflow policy. CI runs it in
+  explicit asset allowlist plus `nrea-release-metadata.json` and `nrea-release-provenance.json`
+  only when signing produced them, and no longer uses `--clobber` or `find dist ... cp` wildcard
+  collection.
+- `scripts/test_release_workflow.py` covers asset allowlisting, header and checksum checks, the
+  signing helper's skip/fail-closed/sign/verify/provenance paths and static workflow policy;
+  `scripts/test_release_provenance.py` covers the provenance primitive. CI runs the workflow suite in
   `schemas-and-secrets` with the other signed-release tests.
 - No publisher private key exists in the repository, and no key may ever be committed. Published
   releases must not be described as signed until the owner completes the steps below.
@@ -93,7 +97,8 @@ This replay did not measure Windows link handling.
 
 ## Verification performed locally
 
-- `python scripts/test_release_workflow.py` passes (19 tests, 1 symlink test skipped on Windows).
+- `python scripts/test_release_workflow.py` passes (20 tests, 1 symlink test skipped on Windows).
+- `python scripts/test_release_provenance.py` passes (5 tests).
 - `python scripts/test_release_metadata.py` passes (31 tests).
 - `python scripts/test_signed_desktop.py` passes (46 tests, 19 skipped on this host).
 - Workflow YAML parses and keeps pinned action SHAs, `persist-credentials: false`, least-privilege
@@ -116,5 +121,7 @@ build environment was uncompromised; there is no transparency log, network revoc
 expiry-enforced update feed or freeze protection in the current primitive. The local revocation
 list and `--min-tag` are caller-supplied and must be persisted/controlled outside the artifact for
 rollback resistance. `verify-release.sh` and `verify-release.ps1` optionally consume signed metadata when explicitly
-passed, but default installers still do not consume signed metadata, and there is no OS code
-signing/notarization or GitHub artifact attestation/SLSA provenance. No universal protection claim is made.
+passed, but default installers still do not consume signed metadata. A local signed
+`nrea-release-provenance-v1` statement is generated with the metadata when the owner key is
+configured, but it is not an OIDC/SLSA build-platform attestation; there is no OS code
+signing/notarization or external transparency log. No universal protection claim is made.

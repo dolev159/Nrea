@@ -33,3 +33,44 @@ Someone who can replace a receipt can fabricate a matching result. Check provena
 native execution independently. Use the normal release verifier for revocation and rollback
 policy. Synthetic controls in `python scripts/test_release_workflow.py` are not evidence
 of an actual Windows or Intel macOS run.
+
+## Windows and Intel Mac handoff
+
+Development only, stacked on the [receipt checker](https://github.com/dolev159/Nrea/pull/93).
+Use `--signed-desktop-pair` when the review is limited to Windows x64 and Intel macOS.
+It requires the detached release signature **in addition to** signed metadata. The normal
+three-host command above still requires Linux. A pair result cannot satisfy that gate.
+
+1. Use the [publisher-control runner](https://github.com/dolev159/Nrea/pull/82) on trusted
+   native build hosts, not a cross-build runner. Review the pinned dependencies for each
+   host first. Do not disable the Intel dependency checks if wheels are missing. Use an
+   empty private directory and preserve each job's logs and source revision separately.
+2. Capture stdout from the trusted checkout build **before** publishing those exact files.
+   On Windows use `cmd.exe` for byte-preserving redirection. On Intel macOS use a shell.
+   Run only the command for the current host. Stop on any nonzero status and discard its
+   output; never create or edit a receipt by hand. No signed runner available means NOT MEASURED.
+
+```text
+python scripts/native_checkout.py windows target/release --require-publisher > windows.json
+python3 scripts/native_checkout.py macos target/release --require-publisher > macos.json
+```
+
+3. Transfer just those two original JSON files to `pair/` in the review workspace. Use
+   independently provisioned trust anchors and minimum tag. Verify revocation and freshness
+   separately. From a trusted checkout, on stable local directories, run:
+
+```sh
+python3 scripts/check_native_receipts.py --signed-desktop-pair \
+  --tag "${TAG:?}" --minimum-tag "${MINIMUM:?}" \
+  --assets-dir "${WORK:?}/release-assets" --receipts-dir "$WORK/pair" \
+  --metadata "$WORK/nrea-release-metadata.json" --public-key "${TRUST:?}/metadata.pem" \
+  --signature "$WORK/release.sig" --publisher-key "$TRUST/publisher.pem"
+```
+
+The command checks the complete signed release set, including Linux, parses every checksum,
+requires both test installers to have rejected the wrong publisher, and emits one JSON result.
+Require zero exit, `matched: true`, `detached_signature_verified: true` and both host entries.
+The publisher signature authenticates release bytes, **not** test jobs. `receipts_authenticated`
+remains false. Test signing does not establish a production installation, Authenticode or
+notarization. Do not substitute a new build, infer a missing Linux result or downgrade to
+checksum mode. A later binary signing step that changes bytes requires fresh native evidence.

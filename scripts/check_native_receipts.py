@@ -1,9 +1,11 @@
 """Match local checkout receipts to signed release assets without executing them."""
 import argparse
+from contextlib import redirect_stdout
 import json
 from pathlib import Path
 import sys
 
+from prepare_release_assets import parse_sha_file
 import release_checks as release
 import release_metadata as metadata
 
@@ -40,22 +42,37 @@ def check_receipt(path, host, version, digest, require_publisher_control):
 
 
 def check(args):
+    policy = (args.signature, args.publisher_key, args.minimum_tag)
+    if args.signed_desktop_pair:
+        if not all(policy):
+            raise ReceiptError('desktop pair requires --signature, --publisher-key and --minimum-tag')
+    elif any(value is not None for value in policy):
+        raise ReceiptError('detached policy requires --signed-desktop-pair')
     document = metadata.verify_metadata_file(args.metadata, args.assets_dir, args.public_key,
                                              require_tag=args.tag)
     hashes = {item['name']: item['sha256'] for item in document['assets']}
     if set(hashes) != set(release.ASSETS):
         raise ValueError('expected the full desktop asset set')
+    hosts = ('windows', 'macos') if args.signed_desktop_pair else tuple(HOSTS)
+    if args.signed_desktop_pair:
+        with redirect_stdout(sys.stderr):
+            release.authenticate(document['tag'], hashes, args.publisher_key, args.signature, args.minimum_tag)
+        for name in release.BINARIES:
+            if parse_sha_file(args.assets_dir / (name + '.sha256'), name) != hashes[name]:
+                raise ReceiptError('checksum differs from signed binary digest')
     metadata.real_directory(args.receipts_dir, 'receipts directory')
-    if {path.name for path in args.receipts_dir.iterdir()} != {host + '.json' for host in HOSTS}:
-        raise ValueError('expected exactly linux.json, macos.json and windows.json')
+    if {path.name for path in args.receipts_dir.iterdir()} != {host + '.json' for host in hosts}:
+        raise ReceiptError('expected only: ' + ', '.join(host + '.json' for host in hosts))
     results = {}
-    for host, name in HOSTS.items():
+    for host in hosts:
+        name = HOSTS[host]
         try:
             results[host] = check_receipt(args.receipts_dir / (host + '.json'), host, document['version'],
-                                          hashes[name], args.require_publisher_control)
+                                          hashes[name], args.signed_desktop_pair or args.require_publisher_control)
         except (ValueError, OSError) as exc:
             raise ReceiptError(f'{host} receipt rejected') from exc
     return {'tag': document['tag'], 'key_id': document['key_id'], 'matched': True,
+            'detached_signature_verified': args.signed_desktop_pair,
             'receipts_authenticated': False, 'hosts': results}
 
 
@@ -67,6 +84,11 @@ def main(argv=None):
     parser.add_argument('--public-key', required=True, type=Path)
     parser.add_argument('--receipts-dir', required=True, type=Path)
     parser.add_argument('--require-publisher-control', action='store_true')
+    parser.add_argument('--signed-desktop-pair', action='store_true',
+                        help='require only Windows and Intel macOS receipts, publisher controls and detached policy')
+    parser.add_argument('--signature', type=Path)
+    parser.add_argument('--publisher-key', type=Path)
+    parser.add_argument('--minimum-tag')
     args = parser.parse_args(argv)
     try:
         result = check(args)

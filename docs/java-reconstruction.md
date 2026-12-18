@@ -309,6 +309,21 @@ These checks overlap; do not add them together. This does not regenerate the dis
 replace the JDK pipeline below, test Android execution or measure reconstruction by a model.
 No benchmark files are written. AgentRun / OpenAI Codex assistance, not Fireworks Nexus.
 
+## JDK replay gate
+
+From a trusted development checkout with Python and a full JDK 21 on PATH, run
+`python scripts/jdk_fixture_contract.py`. The command checks the JAR and normalized
+suite digests before executing the fixture, then regenerates the probe, disassembly,
+source copies and answers in temporary storage. A missing tool, changed self-test,
+source drift, different task answers or mismatched CLI observations fail the command.
+For the recorded javap version, disassembly must match byte for byte. Across versions
+review `javap_hash_match` separately: a different hash can pass if the classes, flags
+and required method names remain. That is not proof of equivalent bytecode.
+
+`python scripts/test_jdk_fixture_contract.py` exercises the gate offline without a JDK.
+Passing these controls is not a live compiler replay, a model evaluation or an
+independent attestation of the checkout. AgentRun / OpenAI Codex, not Nexus.
+
 ## Reproduction
 
 ```powershell
