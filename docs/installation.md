@@ -306,10 +306,12 @@ Put that line in your shell profile (for example `~/.bashrc` or `~/.zshrc`) to m
 
 For the [manual receipt proposal](https://github.com/dolev159/Nrea/pull/105), confirm both native jobs ran successfully on the same reviewed revision, run and attempt. Save the job logs and original artifact ZIPs. Obtain each artifact SHA-256 from its trusted upload record, **not** by hashing an untrusted download. These are archive digests, not executable or JSON digests.
 
-From a trusted development checkout, use a private, stable parent and a new output directory:
+From a trusted development checkout, use a private, stable parent and a new output directory.
+Run Python in isolated mode so the artifact directory and `PYTHONPATH` cannot supply helper modules.
+For a complete set of API exports, [receipt intake](receipt-intake.md) also checks the jobs and attempt before staging:
 
 ```sh
-python3 scripts/stage_receipt_pair.py --windows windows.zip --windows-sha256 "${WIN_DIGEST:?}" \
+python3 -I scripts/stage_receipt_pair.py --windows windows.zip --windows-sha256 "${WIN_DIGEST:?}" \
   --macos macos.zip --macos-sha256 "${MAC_DIGEST:?}" --out "${WORK:?}/pair"
 ```
 
