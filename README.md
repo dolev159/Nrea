@@ -62,6 +62,14 @@ both the files and their manifest can make them agree.
 **See it work in one command, no build needed** (Node 24+): `node integrations/javascript/signed-demo.mjs`
 prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered with and restored.
 
+<div align="center">
+
+<img src="docs/assets/protect-before-after.png" alt="Two NREA HTML reports from the same demo release: before protect, 9 findings (3 high, 3 medium, 3 low); after nrea protect, 2 high findings remain, completeness complete" width="100%" />
+
+<sub>Real output of <code>scripts/demo.ps1</code> with nrea 1.0.0 (MEASURED, 2026-12-18): the scan finds 9 exposure findings; the staged copy from <code>nrea protect</code> has 2 left (embedded PDB paths inside the binaries, which need a rebuild, not file removal). The original release is untouched.</sub>
+
+</div>
+
 **Why it is different**
 
 - **Audits the release, not the repo.** Scanners read source trees; NREA reads the `.pak`, `.pck`, AssetBundle, APK, IPA, ASAR, wheel, JAR or binary you actually hand to users.
@@ -69,6 +77,11 @@ prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered 
 - **Proves integrity end to end.** Signed manifests, signed release metadata, key rotation, revocation lists and a local append-only release ledger, all verifiable offline.
 - **Honest by construction.** No "99% protection" claim. Our own benchmarks show where obfuscation fails, and we publish them.
 - **Agent-ready.** A read-only MCP server lets coding agents scan and verify releases safely.
+
+**New since v1.0.0 (on `main`, next release)**
+
+- **Fail-closed scans.** `--fail-on-incomplete` (or `fail_on_incomplete = true` in config, on by default in the hardened profile) makes `scan` and `protect` exit with code **3** when any file was unreadable, too large to inspect or cut off by walk limits, so CI never treats a partial scan as clean. See [strict completeness](docs/cli-reference.md).
+- **Signed stable releases.** The release workflow refuses to publish a stable `vX.Y.Z` tag without signed metadata; unsigned builds are published only as prereleases marked *UNSIGNED DEVELOPMENT BUILD*. See [release signing](docs/release-workflow-signing.md).
 
 ## Built for the Fireworks Ultra-fast Buildathon
 
@@ -280,9 +293,9 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 <div align="center">
 
-<img src="docs/assets/dashboard-preview.png" alt="NREA HTML evidence dashboard showing exposure findings and verification results" width="100%" />
+<img src="docs/assets/dashboard-preview.png" alt="NREA 1.0.0 HTML security report: artifact summary, severity distribution and findings chart for the demo release" width="100%" />
 
-<sub>Self-contained HTML reports: scan findings, action logs, integrity status, comparisons and benchmark results.</sub>
+<sub>The self-contained HTML report from nrea 1.0.0 (demo release, 2026-12-18). Each report also has sections for findings, protection actions, integrity, SBOM, performance, AI Shield, completeness and limitations, with no external scripts or network calls.</sub>
 
 </div>
 
