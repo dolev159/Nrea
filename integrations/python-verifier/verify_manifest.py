@@ -40,6 +40,7 @@ MAX_SIGNATURE_BYTES = 1024 * 1024
 MAX_KEY_FILE_BYTES = 1024 * 1024
 MAX_DEPTH = 32
 MAX_FILES = 20_000
+MAX_WALK_ENTRIES = 100_000
 MAX_TOTAL_BYTES = 4 * 1024 * 1024 * 1024
 MAX_PATH_LENGTH = 4096
 MAX_ISSUES = 10_000
@@ -373,15 +374,32 @@ def _add_issue(issues: list, kind: str, path: str, detail: str) -> None:
 def _walk_files(root_real: Path, issues: list) -> tuple[list[str], bool]:
     rel_paths: list[str] = []
     truncated = False
+    remaining = MAX_WALK_ENTRIES
+
+    def incomplete(path: str, detail: str) -> None:
+        nonlocal truncated
+        truncated = True
+        _add_issue(issues, "verification_incomplete", path or ".", detail)
 
     def visit(directory: Path, rel_prefix: str, depth: int) -> None:
-        nonlocal truncated
-        if truncated:
-            return
+        nonlocal remaining
+        entries = []
         try:
-            entries = sorted(os.scandir(directory), key=lambda e: e.name)
-        except OSError:
+            with os.scandir(directory) as iterator:
+                for entry in iterator:
+                    if not remaining:
+                        incomplete(rel_prefix, f"artifact walk exceeded max entries {MAX_WALK_ENTRIES}")
+                        return
+                    remaining -= 1
+                    entry.name.encode("utf-8")
+                    entries.append(entry)
+        except UnicodeEncodeError:
+            incomplete(rel_prefix, "directory contains a non-UTF-8 entry name")
             return
+        except OSError:
+            incomplete(rel_prefix, "cannot enumerate directory")
+            return
+        entries.sort(key=lambda entry: entry.name)
         for entry in entries:
             if truncated:
                 return
@@ -395,33 +413,23 @@ def _walk_files(root_real: Path, issues: list) -> tuple[list[str], bool]:
                         continue
                     next_depth = depth + 1
                     if next_depth > MAX_DEPTH:
-                        truncated = True
-                        _add_issue(
-                            issues,
-                            "verification_incomplete",
-                            ".",
-                            f"artifact walk exceeded max depth {MAX_DEPTH}",
-                        )
+                        incomplete(".", f"artifact walk exceeded max depth {MAX_DEPTH}")
                         return
                     visit(Path(entry.path), rel, next_depth)
                 elif entry.is_file(follow_symlinks=False):
                     if is_metadata_file(rel):
                         continue
                     if len(rel_paths) >= MAX_FILES:
-                        truncated = True
-                        _add_issue(
-                            issues,
-                            "verification_incomplete",
-                            ".",
-                            f"artifact walk exceeded max files {MAX_FILES}",
-                        )
+                        incomplete(".", f"artifact walk exceeded max files {MAX_FILES}")
                         return
                     real = Path(os.path.realpath(entry.path))
                     if root_real != real and root_real not in real.parents:
-                        continue
+                        incomplete(rel, "entry resolved outside the artifact")
+                        return
                     rel_paths.append(rel)
             except OSError:
-                continue
+                incomplete(rel, "cannot inspect directory entry")
+                return
 
     visit(root_real, "", 0)
     return rel_paths, truncated
@@ -641,7 +649,7 @@ def verify_artifact(
         rel_paths, walk_truncated = _walk_files(root_real, issues)
         if walk_truncated:
             notes.append(
-                "Verification walk was truncated by policy limits; result is INCOMPLETE (not verified)."
+                "Verification walk did not finish; result is INCOMPLETE (not verified)."
             )
         present = {}
         total_bytes = 0

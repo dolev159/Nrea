@@ -98,6 +98,19 @@ Report fields mirror `nrea verify` / the JavaScript verifier: `ok`,
 `files_modified`, `files_unexpected`, `issues` (`kind`, `path`, `detail`) and
 `notes`.
 
+## Inventory completeness
+
+The development verifier counts every directory entry it enumerates, including directories
+and ignored metadata, before sorting. The entire walk allows 100,000 entries in addition
+to the existing policy of at most 20,000 payload files. Both limits must hold. Unreadable
+directories, failed entry inspection, filenames not representable as UTF-8 and regular files
+resolving outside the tree produce `verification_incomplete` and `ok: false`. Restore read
+access or stage a smaller, stable UTF-8 tree and regenerate the manifest before retrying.
+
+Run `python integrations/python-verifier/test_inventory.py` from the project root to
+exercise these paths without the Rust CLI. The existing exclusions still apply; an
+inventory result does not certify the contents of ignored directories or symlinks.
+
 ## Tests
 
 ```sh
