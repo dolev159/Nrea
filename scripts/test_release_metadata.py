@@ -870,5 +870,35 @@ class RevocationListTests(ReleaseMetadataTests):
             self.assertFalse(validator.is_valid(payload))
 
 
+    def test_keyring_cli_builds_canonical_rotation_file(self):
+        key2_id, keys2 = write_key_files(self.root / 'keys2', name='second')
+        out = self.root / 'built-keyring.json'
+        result = run_cli('keyring', '--key', self.keys['public_pem'],
+                         '--key', keys2['public_json'], '--out', out)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        data = json.loads(out.read_text(encoding='utf-8'))
+        self.assertEqual(data['schema'], rm.KEYRING_SCHEMA)
+        self.assertEqual([entry['key_id'] for entry in data['keys']], sorted([self.key_id, key2_id]))
+        self.assertEqual(sorted(rm.load_keyring(out)), sorted([self.key_id, key2_id]))
+
+        duplicate = self.root / 'duplicate-keyring.json'
+        result = run_cli('keyring', '--key', self.keys['public_pem'],
+                         '--key', self.keys['public_json'], '--out', duplicate)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('duplicate public key key_id', result.stderr)
+        self.assertFalse(duplicate.exists())
+
+        result = run_cli('keyring', '--key', self.keys['public_pem'], '--out', out)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('refusing to overwrite', result.stderr)
+
+        rotated = self.root / 'rotated-built.json'
+        self.sign(key=keys2['private_pem'], out=rotated)
+        result = run_cli('verify', '--metadata', rotated, '--assets-dir', self.assets,
+                         '--keyring', out, '--now', NOW, '--json')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIs(json.loads(result.stdout)['valid'], True)
+
+
 if __name__ == '__main__':
     unittest.main()
