@@ -63,6 +63,50 @@ class WindowsWheels(unittest.TestCase):
             self.invoke()
         self.assertFalse(self.output.exists())
 
+    def test_failed_write_removes_only_this_attempt_and_allows_retry(self):
+        write = staging.metadata.write_exclusive
+        for failed_name in staging.WINDOWS:
+            def fail(path, data, mode):
+                if path.name == failed_name:
+                    raise OSError('write failed')
+                write(path, data, mode)
+
+            with self.subTest(failed_name=failed_name), patch.object(staging.metadata, 'write_exclusive', fail):
+                self.invoke()
+                self.assertFalse(self.output.exists())
+        self.invoke(True)
+
+    def test_interruption_preserves_unrelated_entries(self):
+        write = staging.metadata.write_exclusive
+        other = self.output / 'unrelated'
+
+        def interrupt(path, data, mode):
+            if path.name == list(staging.WINDOWS)[-1]:
+                other.write_bytes(b'keep')
+                raise KeyboardInterrupt
+            write(path, data, mode)
+
+        with patch.object(staging.metadata, 'write_exclusive', interrupt), self.assertRaises(KeyboardInterrupt):
+            staging.stage(self.source, self.output)
+        self.assertEqual(list(self.output.iterdir()), [other])
+        self.assertEqual(other.read_bytes(), b'keep')
+
+    def test_replacement_is_not_removed_during_cleanup(self):
+        write = staging.metadata.write_exclusive
+        first = self.output / next(iter(staging.WINDOWS))
+        replacement = self.source / 'replacement'
+        replacement.write_bytes(b'keep')
+
+        def replace(path, data, mode):
+            if first.exists():
+                replacement.replace(first)
+                raise OSError('interrupted')
+            write(path, data, mode)
+
+        with patch.object(staging.metadata, 'write_exclusive', replace):
+            self.invoke()
+        self.assertEqual(first.read_bytes(), b'keep')
+
     def test_pin_drift(self):
         original = self.pins.read_text()
         for changed in (original.replace('win32\'', 'other\''), original.replace('51.0.1', '51.0.2'),

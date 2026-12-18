@@ -461,6 +461,8 @@ For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-re
 
 During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
 
+For Windows x64 receipt preparation, [offline wheel staging](docs/windows-wheel-staging.md) now attempts cleanup after interrupted writes. Treat any failed output as unusable.
+
 ## License
 
 NREA is released under the **MIT License** — see [LICENSE](LICENSE). Third-party components and licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The project was created for the **Fireworks Ultra-fast Buildathon 2026** using OpenCode and Fireworks Nexus Auto; see the [AI disclosure](docs/AI-DISCLOSURE.md), [Nexus build log](docs/nexus-build-log.md) and [reproducible evidence](docs/evidence/SESSIONS.md).
