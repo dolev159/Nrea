@@ -299,6 +299,30 @@ Top level: `init`, `doctor`, `keygen`, `scan`, `plan`, `protect`, `harden`,
 - `0`: success (including `completions`)
 - `1`: policy or verification gate failed
 - `2`: usage or IO error (including unknown completion shell)
+- `3`: incomplete scan under strict completeness (`nrea scan --fail-on-incomplete`, config
+  `"fail_on_incomplete": true`, policy `verification.fail_on_incomplete`, or the `hardened`
+  profile; `nrea protect` accepts the same flag, config and policy field). Takes precedence over `1`.
+  Strict mode can only be turned on: a `false` config value does not override a policy or profile
+  that requires it.
+
+## Strict completeness (`--fail-on-incomplete`)
+
+A scan is incomplete when any input was not fully inspected: a walk limit was hit (files, depth,
+total bytes, directory entries), an entry could not be stat'ed or read (permission errors, files
+removed or locked mid-walk), a text-like file was larger than `max_file_read_bytes` or failed to
+read, or an archive/native/WebAssembly inspector stopped early. The reasons are listed in the JSON
+report under `completeness.skipped`, on stderr as `[incomplete]` lines, in SARIF as
+`executionSuccessful: false`, and in the HTML report's completeness section.
+
+Without strict mode the exit code is unchanged from earlier releases (a warning is printed and the
+severity gate decides `0` or `1`), so existing pipelines keep working. With strict mode an
+incomplete result exits `3` and can never be read as a verified clean release. Symlinks, reparse
+points and excluded directories are listed as skipped but do not by themselves make a scan
+incomplete, because NREA never follows them by design.
+
+Since 1.0.1-dev, a text-like file larger than `max_file_read_bytes` (default 1 MiB) and an
+unreadable entry mark the scan incomplete. Earlier versions skipped their content silently and
+still reported the scan as complete.
 
 ## Honest limitations
 

@@ -3,6 +3,31 @@
 All notable changes to NREA are documented here. The format follows Keep a Changelog; versions use
 SemVer once 1.0 ships.
 
+## [Unreleased]
+
+### Added
+- `nrea scan --fail-on-incomplete`, config `fail_on_incomplete` and policy
+  `verification.fail_on_incomplete`: an incomplete scan exits `3` instead of passing. The
+  `hardened` profile turns it on; `nrea protect` honors the policy field.
+
+### Fixed
+- An unreadable entry (stat or read failure) or a text-like file larger than
+  `max_file_read_bytes` no longer leaves the scan marked complete. Manifest, asset manifest,
+  harden, SBOM and benchmark walks now refuse partially unreadable trees as they already refused
+  truncated ones.
+
+### Changed
+- Release workflow: stable `vMAJOR.MINOR.PATCH` tags now fail closed without the release metadata
+  signing key (`--require-signing-for-stable`). Pre-release tags may publish unsigned, marked as a
+  GitHub pre-release with an "UNSIGNED DEVELOPMENT BUILD" note. v1.0.0 and earlier are unsigned.
+- Scan completeness: a text-like file (for example a minified `.js` bundle or `package-lock.json`)
+  larger than `max_file_read_bytes` (default 1 MiB) now makes the scan incomplete, because its
+  content was never inspected. Raise `limits.max_file_read_bytes` in a policy file to inspect it.
+- `nrea ai report` without `--scan` no longer marks its placeholder scan as complete.
+- `nrea protect --fail-on-incomplete` and config `fail_on_incomplete` apply to protect too.
+- `hardened` profile scans exit `3` when the scan is incomplete. Other profiles keep the previous
+  exit codes unless strict completeness is requested.
+
 ## [1.0.0] - 2026-12-18
 
 First stable release. Consolidates every open development branch (signed release provenance,

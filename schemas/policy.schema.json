@@ -82,7 +82,8 @@
       "additionalProperties": false,
       "properties": {
         "fail_on": { "enum": ["critical", "high", "medium", "low", "info"] },
-        "require_signature": { "type": "boolean" }
+        "require_signature": { "type": "boolean" },
+        "fail_on_incomplete": { "type": "boolean" }
       }
     }
   }

@@ -210,6 +210,8 @@ struct FileInspection {
     native_findings: usize,
     wasm_scanned: usize,
     wasm_failures: usize,
+    /// Text-like file whose content was not inspected (too large or unreadable).
+    content_skipped: Option<SkippedItem>,
 }
 
 fn inspect_wasm(file: &WalkedFile, out: &mut FileInspection) {
@@ -520,9 +522,26 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
         });
     }
 
-    // Content-based checks (bounded reads only).
+    // Content-based checks (bounded reads only). A text-like file whose content
+    // cannot be inspected makes the scan incomplete instead of silently clean.
+    if is_text_like(rel) && file.size > policy.limits.max_file_read_bytes {
+        out.content_skipped = Some(SkippedItem {
+            path: rel.clone(),
+            reason: format!(
+                "content not inspected: {} bytes exceeds max_file_read_bytes {}",
+                file.size, policy.limits.max_file_read_bytes
+            ),
+        });
+    }
     if is_text_like(rel) && file.size > 0 && file.size <= policy.limits.max_file_read_bytes {
-        if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
+        let content = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes);
+        if let Err(e) = &content {
+            out.content_skipped = Some(SkippedItem {
+                path: rel.clone(),
+                reason: format!("content not inspected: {e}"),
+            });
+        }
+        if let Ok(text) = content {
             if policy.scan.secret_scan {
                 for rule in shared.secrets {
                     if let Some(m) = rule.regex.find(&text) {
@@ -761,7 +780,7 @@ fn scan_directory_with_worker_limit(
     let mut findings: Vec<Finding> = Vec::new();
     let mut assets: Vec<AssetRecord> = Vec::new();
     let mut notes: Vec<String> = Vec::new();
-    let skipped: Vec<SkippedItem> = walked
+    let mut skipped: Vec<SkippedItem> = walked
         .skipped
         .iter()
         .map(|s| SkippedItem {
@@ -817,6 +836,7 @@ fn scan_directory_with_worker_limit(
     let mut wasm_scanned = 0usize;
     let mut wasm_failures = 0usize;
 
+    let mut content_skipped = 0usize;
     let inspections = inspect_files(&walked.files, &shared, worker_limit)?;
     for inspection in inspections {
         if let Some(asset) = inspection.asset {
@@ -824,6 +844,10 @@ fn scan_directory_with_worker_limit(
         }
         findings.extend(inspection.findings);
         notes.extend(inspection.notes);
+        if let Some(item) = inspection.content_skipped {
+            skipped.push(item);
+            content_skipped += 1;
+        }
         jars_scanned += inspection.jars_scanned;
         jar_failures += inspection.jar_failures;
         jar_entries += inspection.jar_entries;
@@ -1193,12 +1217,13 @@ fn scan_directory_with_worker_limit(
     }
     if !skipped.is_empty() {
         notes.push(format!(
-            "{} entries were skipped (symlinks/reparse points or limits); see completeness.skipped.",
+            "{} entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.",
             skipped.len()
         ));
     }
 
-    let complete = !walked.truncated
+    let complete = !walked.is_partial()
+        && content_skipped == 0
         && !jar_truncated
         && !jar_incomplete
         && jar_failures == 0

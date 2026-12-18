@@ -470,6 +470,30 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
                 self.assertFalse(self.out.exists())
                 self.assertFalse(provenance.exists())
 
+    def call_stable_policy(self, tag, env):
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        args = ['--assets-dir', str(self.assets), '--tag', tag, '--out', str(self.out),
+                '--issued-utc', '2020-01-01T00:00:00Z', '--require-signing-for-stable']
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = signer.main(args, env=env)
+        return code, stdout.getvalue(), stderr.getvalue()
+
+    def test_stable_tag_policy_requires_signing_only_for_stable_tags(self):
+        for tag in ('v1.2.3', 'v10.0.0'):
+            code, stdout, stderr = self.call_stable_policy(tag, {})
+            self.assertEqual(code, 1, tag)
+            self.assertIn('signing is required', stderr)
+            self.assertFalse(self.out.exists())
+        for tag in ('v1.2.3-rc.1', 'v1.3.0-dev'):
+            code, stdout, stderr = self.call_stable_policy(tag, {})
+            self.assertEqual(code, 0, tag)
+            self.assertIn('release remains unsigned', stdout)
+            self.assertFalse(self.out.exists())
+        code, stdout, stderr = self.call_stable_policy('v1.2.3', self.env)
+        self.assertEqual(code, 0, stderr)
+        self.assertTrue(self.out.exists())
+
     def test_required_signing_checks_both_outputs(self):
         import release_provenance as provenance
         destination = self.root / 'required-provenance.json'
@@ -650,6 +674,11 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('prepare_release_assets.py --dist dist --out-dir release-assets', self.text)
         for name in prep.EXPECTED_ASSETS:
             self.assertIn(f'release-assets/{name}', self.text)
+
+    def test_stable_releases_fail_closed_without_signing(self):
+        self.assertIn('--require-signing-for-stable', self.text)
+        self.assertIn('UNSIGNED DEVELOPMENT BUILD', self.text)
+        self.assertIn('--prerelease', self.text)
 
     @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'requires Bash on POSIX')
     def test_bash_harness_runs_release_suites_and_propagates_failures(self):

@@ -1,8 +1,11 @@
 # Release workflow signing: owner action and integration status
 
-Date: 2026-12-17 (UTC). Status: **wired into `.github/workflows/release.yml` behind an
-owner-key-gated protected environment; no publisher key or environment secrets exist in the
-repository, so published releases remain unsigned until the owner configures them.**
+Date: 2026-12-18 (UTC). Status: **wired into `.github/workflows/release.yml` behind an
+owner-key-gated protected environment, and mandatory for stable tags: a `vMAJOR.MINOR.PATCH` tag
+without signing material now fails the publish job instead of releasing unsigned. Pre-release tags
+(for example `v1.1.0-rc.1`) may still publish unsigned, marked as a GitHub pre-release with an
+"UNSIGNED DEVELOPMENT BUILD" note. No publisher key or environment secrets exist in the
+repository; v1.0.0 and earlier were published unsigned.**
 
 ## Current state
 
@@ -76,17 +79,17 @@ python3 -I scripts/prepare_release_assets.py --dist "$work/dist" --out-dir "$wor
 (cd "$work/checked" && sha256sum -c *.sha256)
 ```
 
-## Require signing in a development checkout
+## Signing policy in the workflow
 
-Add `--require-signing` to the existing `scripts/release_workflow_sign.py` command when
-an unsigned result must block publication. Missing or empty signing material fails before
-writing either output. The default still permits an explicit unsigned skip. Continue to
-supply `--provenance-out`, `--commit` and `--run-id` for a provenance statement; requiring
-metadata signing alone does not request one. Stop on any nonzero exit and use fresh paths.
+The publish job runs `scripts/release_workflow_sign.py --require-signing-for-stable`. For a
+canonical stable tag, missing or empty signing material fails before writing either output, so
+the release is never created. For a pre-release tag the helper prints an explicit unsigned skip
+and the workflow creates the release with `--prerelease` and an "UNSIGNED DEVELOPMENT BUILD"
+note. `--require-signing` still forces signing for every tag. Tests:
+`python scripts/test_release_workflow.py` (`test_stable_tag_policy_requires_signing_only_for_stable_tags`,
+`test_stable_releases_fail_closed_without_signing`).
 
-The [owner proposal](proposals/require-release-signing.patch) only illustrates enabling
-this after provisioning and testing signing and recovery. It does not change live CI,
-configure keys or sign a release. Validate with `git apply --check docs/proposals/require-release-signing.patch`.
+**Owner consequence:** the next stable tag will not publish until the steps below are done.
 
 ## Owner steps (one-time, outside the repository)
 

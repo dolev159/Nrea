@@ -304,6 +304,9 @@ pub struct ArchitecturePolicy {
 pub struct VerificationPolicy {
     pub fail_on: Severity,
     pub require_signature: bool,
+    /// Treat an incomplete scan (skipped files, limits hit, unreadable or partially
+    /// inspected inputs) as a failure instead of a warning.
+    pub fail_on_incomplete: bool,
 }
 
 impl Default for VerificationPolicy {
@@ -311,6 +314,7 @@ impl Default for VerificationPolicy {
         VerificationPolicy {
             fail_on: Severity::High,
             require_signature: false,
+            fail_on_incomplete: false,
         }
     }
 }
@@ -452,6 +456,7 @@ impl Policy {
                     vec!["**/*.pdb".into(), "**/*.map".into(), "**/src/**".into()];
                 p.verification.fail_on = Severity::Medium;
                 p.verification.require_signature = true;
+                p.verification.fail_on_incomplete = true;
             }
             Profile::Custom => {}
         }

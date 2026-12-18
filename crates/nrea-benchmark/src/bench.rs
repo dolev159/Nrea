@@ -337,8 +337,8 @@ pub fn aggregate_sha256(
         exclude_dirs: policy.scan.excluded_dirs.clone(),
     };
     let walked = walk(root, &opts)?;
-    if walked.truncated {
-        return Err("benchmark walk truncated by policy limits".into());
+    if walked.is_partial() {
+        return Err("benchmark walk truncated by policy limits or hit unreadable entries".into());
     }
     let mut files: Vec<(String, u64, String)> = Vec::new();
     for f in walked.files {

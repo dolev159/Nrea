@@ -105,7 +105,7 @@ jobs:
           path: dist
       - name: Collect and verify release assets
         run: python3 scripts/prepare_release_assets.py --dist dist --out-dir release-assets
-      - name: Sign release metadata (optional; requires environment secrets)
+      - name: Sign release metadata (required for stable tags; requires environment secrets)
         env:
           TAG: ${{ github.ref_name }}
           COMMIT: ${{ github.sha }}
@@ -115,6 +115,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/release_workflow_sign.py \
+            --require-signing-for-stable \
             --assets-dir release-assets \
             --tag "$TAG" \
             --out nrea-release-metadata.json \
@@ -127,10 +128,18 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          notes="See CHANGELOG.md and RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions; local build evidence is in docs/release-candidate.md."
+          extra=()
+          if [ ! -f nrea-release-metadata.json ]; then
+            # Only pre-release tags reach this point unsigned; stable tags fail in the signing step.
+            notes="UNSIGNED DEVELOPMENT BUILD: no signed release metadata. $notes"
+            extra+=(--prerelease)
+          fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \
               --title "NREA $TAG" \
-              --notes "See CHANGELOG.md and RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions; local build evidence is in docs/release-candidate.md."
+              "${extra[@]}" \
+              --notes "$notes"
           fi
           assets=(
             release-assets/nrea-linux-x86_64
