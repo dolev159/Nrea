@@ -245,6 +245,62 @@ def score(name: str, hits: dict[str, set[str]], labels: dict, review: list[str] 
             "false_positives": sorted(false_pos), "flagged_for_manual_review": review or []}
 
 
+def tree_mode(a) -> int:
+    """One run of each tool on an unlabelled tree. Records only counts, never file paths."""
+    import collections
+    tree = str(Path(a.tree).resolve())
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="nrea-vs-bla-tree-", dir=a.work))
+    try:
+        res: dict = {"label": "MEASURED", "runs": 1, "nrea_commit": a.nrea_commit,
+                     "nrea_version": subprocess.run([a.nrea, "--version"], capture_output=True,
+                                                    text=True).stdout.strip(),
+                     "bla_version": subprocess.run(["node", a.bla_cli, "--version"], capture_output=True,
+                                                   text=True).stdout.strip(),
+                     "host": {"os": platform.platform(), "cpu_count": os.cpu_count()},
+                     "note": ("peak RSS sums the tool's process tree; NREA's includes gitleaks/osv-scanner "
+                              "when on PATH. BLA inspect-release/lint have no CLI flag to raise their limits.")}
+        configs = [("nrea_default_policy", [])]
+        if a.nrea_policy:
+            configs.append(("nrea_raised_policy", ["--policy", str(Path(a.nrea_policy).resolve())]))
+        for key, extra in configs:
+            rep = work / f"{key}.json"
+            m = measure([a.nrea, "--no-config", "scan", tree, *extra, "--json", str(rep)])
+            d = json.loads(rep.read_text(encoding="utf-8"))
+            comp = d.get("completeness", {})
+            res[key] = {"seconds": m["seconds"], "peak_rss_mib": m["peak_rss_mib"], "exit": m["exit"],
+                        "files_scanned": d.get("files_scanned"), "complete": comp.get("complete"),
+                        "skipped_or_partial": {k: (len(v) if isinstance(v, list) else v)
+                                               for k, v in comp.items() if k != "complete"},
+                        "builtin_findings_by_rule": dict(collections.Counter(
+                            f["rule_id"] for f in d["findings"] if f.get("origin") == "builtin-scanner"
+                        ).most_common())}
+        for sub in ("inspect-release", "lint"):
+            m = measure(["node", a.bla_cli, sub, tree, "--json"], cwd=work)
+            d = parse_json(m["stdout"]) or {}
+            r = {"seconds": m["seconds"], "peak_rss_mib": m["peak_rss_mib"], "exit": m["exit"]}
+            if sub == "inspect-release":
+                r.update(status=d.get("status"), scope=d.get("scope"), files_inspected=d.get("filesInspected"),
+                         findings_by_kind=dict(collections.Counter(x.get("kind") for x in d.get("findings", []))),
+                         limitations_by_reason=dict(collections.Counter(
+                             x.get("reason") for x in d.get("limitations", []))))
+            else:
+                ids = []
+                for x in d.get("findings", []):
+                    ev = x.get("evidence")
+                    ids += [e.get("id") for e in ev] if isinstance(ev, list) else [x.get("gate")]
+                r["findings_by_id"] = dict(collections.Counter(ids))
+            res[f"bla_{sub.replace('-', '_')}"] = r
+        (out / "realworld-tree.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({k: {x: v.get(x) for x in ("seconds", "peak_rss_mib", "files_scanned", "files_inspected",
+                                                     "complete", "status")}
+                          for k, v in res.items() if isinstance(v, dict) and "seconds" in v}, indent=1))
+        return 0
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nrea", required=True)
@@ -254,9 +310,13 @@ def main() -> int:
     ap.add_argument("--work", help="parent folder for the temporary corpus (default: system temp)")
     ap.add_argument("--nrea-commit", default="", help="git SHA the nrea binary was built from")
     ap.add_argument("--bla-commit", default="", help="BLA source commit, if known")
+    ap.add_argument("--tree", help="unlabelled real tree: record coverage, time and RAM only (one run)")
+    ap.add_argument("--nrea-policy", help="--tree mode: extra NREA run with this policy (e.g. raised limits)")
     a = ap.parse_args()
     a.nrea = str(Path(a.nrea).resolve())
     a.bla_cli = str(Path(a.bla_cli).resolve())
+    if a.tree:
+        return tree_mode(a)
     bla_index = str(Path(a.bla_cli).with_name("index.js"))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

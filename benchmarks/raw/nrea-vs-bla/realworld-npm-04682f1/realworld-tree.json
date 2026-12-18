@@ -1,0 +1,107 @@
+{
+  "label": "MEASURED",
+  "runs": 1,
+  "nrea_commit": "04682f1bc715458250bac897cb74446209038f97",
+  "nrea_version": "nrea 1.0.0",
+  "bla_version": "3.10.14",
+  "host": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "cpu_count": 12
+  },
+  "note": "peak RSS sums the tool's process tree; NREA's includes gitleaks/osv-scanner when on PATH. BLA inspect-release/lint have no CLI flag to raise their limits.",
+  "nrea_default_policy": {
+    "seconds": 5.524,
+    "peak_rss_mib": 114.7,
+    "exit": 1,
+    "files_scanned": 20000,
+    "complete": false,
+    "skipped_or_partial": {
+      "skipped": 6,
+      "notes": 2
+    },
+    "builtin_findings_by_rule": {
+      "NREA-SRC-001": 6190,
+      "NREA-MAP-001": 5459,
+      "NREA-ARCH-001": 221,
+      "NREA-ASSET-001": 172,
+      "NREA-DOC-001": 133,
+      "NREA-SEC-004": 20,
+      "NREA-SEC-001": 3,
+      "NREA-SEC-002": 2,
+      "NREA-NATIVE-002": 2,
+      "NREA-INT-001": 1
+    }
+  },
+  "nrea_raised_policy": {
+    "seconds": 23.516,
+    "peak_rss_mib": 268.0,
+    "exit": 1,
+    "files_scanned": 97890,
+    "complete": false,
+    "skipped_or_partial": {
+      "skipped": 75,
+      "notes": 1
+    },
+    "builtin_findings_by_rule": {
+      "NREA-SRC-001": 32307,
+      "NREA-MAP-001": 15188,
+      "NREA-DOC-001": 2390,
+      "NREA-ARCH-001": 536,
+      "NREA-ASSET-001": 313,
+      "NREA-SEC-004": 95,
+      "NREA-MAP-002": 27,
+      "NREA-NATIVE-002": 23,
+      "NREA-NATIVE-006": 18,
+      "NREA-SEC-001": 15,
+      "NREA-SEC-002": 7,
+      "NREA-DBG-001": 7,
+      "NREA-CFG-001": 5,
+      "NREA-SEC-005": 3,
+      "NREA-NATIVE-007": 2,
+      "NREA-WASM-001": 2,
+      "NREA-NATIVE-005": 1,
+      "NREA-INT-001": 1
+    }
+  },
+  "bla_inspect_release": {
+    "seconds": 16.545,
+    "peak_rss_mib": 114.4,
+    "exit": 2,
+    "status": "partial",
+    "scope": "local-map-and-js-ts-css-files-only",
+    "files_inspected": 8686,
+    "findings_by_kind": {
+      "unverified-map-reference": 3462,
+      "embedded-source-text": 634
+    },
+    "limitations_by_reason": {
+      "symlink-not-inspected": 1,
+      "entry-count-limit": 7,
+      "map-size-limit": 5,
+      "observation-count-limit": 1041
+    }
+  },
+  "bla_lint": {
+    "seconds": 3.872,
+    "peak_rss_mib": 139.0,
+    "exit": 2,
+    "findings_by_id": {
+      "seal-walk-truncated": 1,
+      "clear-wasm-walk-truncated": 1,
+      "js-aes-walk-truncated": 1,
+      "js-wasm-hydrate-dump-walk-truncated": 1,
+      "wasm-xor-mask-discovery-truncated": 1,
+      "wasm-seal-xor-discovery-truncated": 1,
+      "lane-walk-truncated": 1,
+      "panel-derive-walk-truncated": 1,
+      "plaintext-high-entropy": 1,
+      "plaintext-url-endpoint": 2,
+      "plaintext-scan-truncated": 1,
+      "plaintext-walk-truncated": 1,
+      "integrity-coverage-discovery-incomplete": 1,
+      "reason": 1,
+      "leaked-debug-symbols": 1,
+      "release-hygiene-scan-truncated": 1
+    }
+  }
+}

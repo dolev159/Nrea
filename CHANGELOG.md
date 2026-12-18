@@ -9,7 +9,8 @@ SemVer once 1.0 ships.
 - Scan reads private key files (`.pem`, `.key`, `.ppk`, `id_rsa`, `id_ed25519`, ...) so
   `NREA-SEC-001` reports shipped PEM/OpenSSH private keys, treats `.envrc` as a development
   config (`NREA-CFG-001`, and `--inspect` there as `NREA-DBG-002`), and the default
-  internal-doc globs cover writeups, solutions and walkthroughs (`NREA-DOC-001`).
+  internal-doc globs cover writeups, solutions and walkthroughs (`NREA-DOC-001`). Key files
+  over the 1 MiB read limit now mark the scan incomplete, like other text files.
 - `scripts/compare_bla.py`: free, local NREA vs BLA exposure-detection comparison on one
   labelled corpus (raw results in `benchmarks/raw/nrea-vs-bla/`).
 - `nrea scan --fail-on-incomplete`, config `fail_on_incomplete` and policy

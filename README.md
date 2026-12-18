@@ -320,7 +320,7 @@ Preliminary local artifact comparison (no LLM runs): [BLA on two synthetic JS fi
 
 ### Head-to-head detection run vs BLA — MEASURED (2026-12-18, free, local)
 
-Both tools on the same 29-file labelled release tree (19 exposures, 9 clean decoys): **NREA found 19/19 with 1 false positive; BLA 3.10.14 found 10/19 from its CLI (13/19 when its library-only debug-posture check is called directly) with 0 false positives.** On a 97,890-file third-party npm tree, NREA covered every file while BLA `inspect-release` stopped at 8,686 files (`partial`). The corpus was written by the NREA authors and NREA was fixed against it (pre-fix baseline: 14/19), and this covers detection only, not obfuscation or reverse-engineering cost, where BLA does more. Method, raw data and caveats: [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md).
+Both tools on the same 29-file labelled release tree (19 exposures, 9 clean decoys): **NREA found 14/19 before this fix and 19/19 after it, with 1 false positive; BLA 3.10.14 found 10/19 from its CLI (13/19 when its library-only debug-posture check is called directly) with 0 false positives.** The corpus was written by the NREA authors and NREA was fixed against it, so the post-fix number is not independent. This covers detection only, not obfuscation or reverse-engineering cost, where BLA does more. Method, a third-party tree run, known false positives and raw data: [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md).
 
 <p align="center"><img src="docs/assets/nrea-vs-bla-detection.png" alt="NREA vs BLA release-exposure detection table" width="820"></p>
 
