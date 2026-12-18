@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -836,6 +837,26 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('prepare_release_assets.py --dist dist --out-dir release-assets', self.text)
         for name in prep.EXPECTED_ASSETS:
             self.assertIn(f'release-assets/{name}', self.text)
+
+    def test_publish_command_replays_unsigned_policy_without_secrets(self):
+        command = 'python3 scripts/release_workflow_sign.py '
+        self.assertEqual(self.text.count(command), 1)
+        block = self.text.split(command, 1)[1].split('\n      - name:', 1)[0]
+        options = shlex.split(block.replace('\\\n', ' '))
+        self.assertEqual(options.count('$TAG'), 1)
+        self.assertEqual(options.count('--require-signing-for-stable'), 1)
+        with tempfile.TemporaryDirectory() as temp:
+            for tag, status, message in [('v1.2.3', 1, 'signing is required'),
+                                         ('v1.2.3+build', 1, 'invalid release tag'),
+                                         ('v1.2.3-rc.1', 0, 'release remains unsigned')]:
+                with self.subTest(tag=tag):
+                    values = {'$TAG': tag, '$COMMIT': 'a' * 40, '$RUN_ID': '123'}
+                    args = [values.get(item, item) for item in options]
+                    result = subprocess.run([sys.executable, '-I', signer.__file__, *args], cwd=temp,
+                                            env={}, capture_output=True, text=True, timeout=15)
+                    self.assertEqual(result.returncode, status, result.stderr)
+                    self.assertIn(message, result.stderr if status else result.stdout)
+                    self.assertEqual(list(Path(temp).iterdir()), [])
 
     def test_stable_releases_fail_closed_without_signing(self):
         self.assertIn('--require-signing-for-stable', self.text)
