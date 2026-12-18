@@ -91,7 +91,7 @@ def _reject_duplicate_keys(pairs):
     out = {}
     for key, value in pairs:
         if key in out:
-            raise ValueError(f"duplicate JSON object key: {key}")
+            raise ValueError("duplicate JSON object key")
         out[key] = value
     return out
 
@@ -175,7 +175,7 @@ def is_safe_manifest_path(p) -> bool:
         return False
     if p.startswith("/"):
         return False
-    if any(ord(ch) < 0x20 or 0x7F <= ord(ch) <= 0x9F for ch in p):
+    if any(ord(ch) < 0x20 or 0x7F <= ord(ch) <= 0x9F or 0xD800 <= ord(ch) <= 0xDFFF for ch in p):
         return False
     for seg in p.split("/"):
         if not seg or seg in (".", ".."):
@@ -262,7 +262,7 @@ def _parse_manifest(data: bytes, issues: list):
             {
                 "kind": "manifest_invalid",
                 "path": MANIFEST_FILE,
-                "detail": f"unsupported manifest schema_version {json.dumps(schema)}",
+                "detail": "unsupported manifest schema_version",
             }
         )
     algorithm = parsed.get("algorithm")
@@ -271,7 +271,7 @@ def _parse_manifest(data: bytes, issues: list):
             {
                 "kind": "manifest_invalid",
                 "path": MANIFEST_FILE,
-                "detail": f"unsupported manifest algorithm {json.dumps(algorithm)}",
+                "detail": "unsupported manifest algorithm",
             }
         )
     try:
@@ -284,9 +284,14 @@ def _parse_manifest(data: bytes, issues: list):
     if not isinstance(files, list):
         issues.append({"kind": "manifest_invalid", "path": MANIFEST_FILE, "detail": "manifest files must be an array"})
         return None
+    if len(files) > MAX_FILES:
+        _add_issue(issues, "manifest_invalid", MANIFEST_FILE, f"manifest exceeds file limit {MAX_FILES}")
+        return None
     records = []
     seen = set()
     for index, rec in enumerate(files):
+        if len(issues) >= MAX_ISSUES:
+            return None
         if not isinstance(rec, dict):
             issues.append(
                 {"kind": "manifest_invalid", "path": MANIFEST_FILE, "detail": f"files[{index}] is not an object"}
@@ -314,7 +319,7 @@ def _parse_manifest(data: bytes, issues: list):
             )
             continue
         sha = rec.get("sha256")
-        if not isinstance(sha, str) or not HEX64.match(sha):
+        if not isinstance(sha, str) or not HEX64.fullmatch(sha):
             issues.append(
                 {
                     "kind": "manifest_invalid",

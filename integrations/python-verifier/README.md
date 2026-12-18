@@ -77,6 +77,15 @@ a valid signature is reported as `signature_ok: true` but
 `signature_trusted: null` (integrity, not authenticity). Pass
 `--require-signature` together with a pinned trusted key for authenticity.
 
+## Manifest input policy
+
+The development verifier rejects a decoded `files` array longer than 20,000 entries
+before validating individual records. Invalid record diagnostics stop at the issue
+budget of 10,000. Paths must be representable in UTF-8; a digest cannot end with a
+newline. Duplicate JSON field names and unsupported header values are not echoed into
+errors. Diagnostics can still contain artifact paths; review before sharing.
+Run `python integrations/python-verifier/test_manifest_limits.py` without the Rust CLI.
+
 ## Programmatic use
 
 ```python

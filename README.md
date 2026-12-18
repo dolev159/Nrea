@@ -155,6 +155,8 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 ## Latest verified evidence
 
+Development checkout: [Python manifest rejection cost](EVIDENCE-INDEX.md#python-verifier-rejection-cost) compares diagnostic allocation before and after enforcing the file limit on the decoded array.
+
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
 
 ### 256 MiB deterministic release-tree benchmark - MEASURED (synthetic, single machine)

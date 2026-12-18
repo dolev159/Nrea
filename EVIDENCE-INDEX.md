@@ -5,6 +5,28 @@ Run from the repository root on Linux x86-64. Numbers are **MEASURED** unless ma
 No model calls, external samples or live customer inputs. These are regression comparisons,
 not independent statistical samples or protection percentages.
 
+## Python verifier rejection cost
+
+Development replay, 2026-12-18 · Linux x86-64, CPython 3.12.16 · AgentRun/OpenAI, not Nexus.
+**MEASURED** once per checkout: on `53539cd` the oversized malformed array below produced
+50,000 issues and 13,569,429 peak traced bytes. With the array limit it produced one issue
+and 746,900 peak traced bytes. This measures Python allocations during parsing after input
+construction, not RSS, valid-manifest throughput or a worst-case memory bound. The JSON
+decoder still materializes the array. Run from each checkout in a fresh interpreter:
+
+```sh
+python - <<'PY'
+import sys,tracemalloc,json
+sys.path.insert(0,'integrations/python-verifier')
+import verify_manifest as verifier
+raw=json.dumps(dict(schema_version='1.0',algorithm='sha256',files=[None]*50000,file_count=50000,total_bytes=0)).encode()
+issues=[]
+tracemalloc.start()
+verifier._parse_manifest(raw,issues)
+print('peak',tracemalloc.get_traced_memory()[1], 'issues', len(issues))
+PY
+```
+
 ## Development replays
 
 Use the linked PR head for each command. These are separate development results, **not** release gates passed on one build.
