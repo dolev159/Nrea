@@ -312,6 +312,8 @@ python scripts/run-ai-benchmark.py --provider fireworks --model auto \
 
 Development checkout, no provider required: `python scripts/summarize-ai-runs.py --input benchmarks/raw --fail-on-skipped --markdown summary.md` separates complete, partial, incorrect and inconclusive reconstructions. A timeout is not evidence that code is protected. See [benchmark methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md) and [human benchmark harness](docs/human-benchmark.md) (human outcomes **NOT MEASURED**).
 
+Development checkout: [release JSON diagnostics](docs/release-metadata.md#unknown-field-diagnostics) reject unknown top-level fields without repeating their names in logs.
+
 ## Post-quantum experimental additions
 
 These are **experimental, opt-in, Node.js standard-library-only integrations** that are separate from the Rust Ed25519/AES-256-GCM core and have **not been independently audited**. They do not change `nrea verify` or existing Ed25519 verification.

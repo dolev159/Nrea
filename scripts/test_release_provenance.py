@@ -144,6 +144,17 @@ class ReleaseProvenanceTests(unittest.TestCase):
         result = self.verify(metadata=tampered_metadata, as_json=True, expected=1)
         self.assertIs(json.loads(result.stdout)['valid'], False)
 
+    def test_unknown_fields_do_not_enter_diagnostics(self):
+        self.provenance.write_text(json.dumps({'untrusted-field\nsecond-line': 0}), encoding='utf-8')
+        for structured in (False, True):
+            result = self.verify(as_json=structured, expected=1)
+            self.assertNotIn('untrusted-field', result.stdout + result.stderr)
+            self.assertIn('unknown field', result.stdout + result.stderr)
+            if structured:
+                self.assertFalse(json.loads(result.stdout)['valid'])
+            else:
+                self.assertEqual(len(result.stderr.splitlines()), 1)
+
     def test_wrong_key_trust_anchors_and_requires_fail_closed(self):
         self.sign()
         _, _, other_public, other_id, other_raw = keypair(self.root / 'other')

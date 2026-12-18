@@ -852,6 +852,31 @@ class RevocationListTests(ReleaseMetadataTests):
                     rm.load_keyring(path)
 
     @unittest.skipUnless(importlib.util.find_spec('jsonschema'), 'jsonschema package required')
+    def test_unknown_fields_do_not_enter_diagnostics(self):
+        marker = 'untrusted-field\nsecond-line' + 'x' * 2048
+        self.metadata_path.write_text(json.dumps({marker: 0}), encoding='utf-8')
+        for structured in (False, True):
+            result = self.verify(as_json=structured)
+            self.assertEqual(result.returncode, 1)
+            self.assertNotIn('untrusted-field', result.stderr + result.stdout)
+            if structured:
+                self.assertFalse(json.loads(result.stdout)['valid'])
+            else:
+                self.assertEqual(len(result.stderr.splitlines()), 1)
+        for schema in (rm.REVOCATION_SCHEMA, rm.REVOCATION_SCHEMA_V2):
+            path = self.write_list({'schema': schema, marker: True})
+            with self.assertRaisesRegex(ValueError, 'unknown field') as caught:
+                rm.load_revocation_list(path)
+            self.assertNotIn('untrusted-field', str(caught.exception))
+        source = self.write_list({'schema': rm.REVOCATION_SCHEMA, marker: True})
+        output = self.root / 'rejected.json'
+        result = run_cli('sign-revocations', '--revocations', source, '--key', self.keys['private_pem'],
+                         '--out', output)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('unknown field', result.stderr)
+        self.assertNotIn('untrusted-field', result.stderr + result.stdout)
+        self.assertFalse(output.exists())
+
     def test_keyring_schema_validation(self):
         import jsonschema
 

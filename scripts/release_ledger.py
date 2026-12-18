@@ -65,9 +65,8 @@ def sha256_file(path, max_bytes, label):
 def validate_entry(entry, *, expected_sequence=None, prev_hash=None):
     if not isinstance(entry, dict):
         raise ValueError('ledger entry must be a JSON object')
-    unknown = set(entry) - ALLOWED
-    if unknown:
-        raise ValueError('ledger entry has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in ALLOWED for key in entry):
+        raise ValueError('ledger entry has unknown field(s)')
     missing = sorted(REQUIRED - set(entry))
     if missing:
         raise ValueError('ledger entry is missing field(s): ' + ', '.join(missing))

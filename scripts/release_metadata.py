@@ -334,9 +334,8 @@ def canonical_bytes(data):
 def validate_metadata(data):
     if not isinstance(data, dict):
         raise ValueError('expected a metadata JSON object')
-    unknown = sorted(set(data) - METADATA_KEYS)
-    if unknown:
-        raise ValueError(f'unexpected metadata field(s): {", ".join(unknown)}')
+    if any(key not in METADATA_KEYS for key in data):
+        raise ValueError('unexpected metadata field(s)')
     missing = sorted(REQUIRED_METADATA_KEYS - set(data))
     if missing:
         raise ValueError(f'missing metadata field(s): {", ".join(missing)}')
@@ -494,9 +493,8 @@ def load_revocation_list(path, public_key_path=None, now=None, keyring_path=None
         if public_key_path is not None or keyring_path is not None:
             raise ValueError('unsigned revocation list v1 cannot satisfy a revocation trust requirement; use nrea-revocation-list-v2')
         allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
-        unknown = set(data) - allowed
-        if unknown:
-            raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+        if any(key not in allowed for key in data):
+            raise ValueError('revocation list has unknown field(s)')
         checked_ids, checked_tags = validate_revocation_entries(data)
         return {'revoked_key_ids': checked_ids, 'revoked_tags': checked_tags,
                 'signed': False, 'key_id': None, 'issued_utc': None, 'expires_utc': None}
@@ -505,9 +503,8 @@ def load_revocation_list(path, public_key_path=None, now=None, keyring_path=None
     allowed = {'schema', 'repo', 'key_id', 'issued_utc', 'expires_utc',
                'revoked_key_ids', 'revoked_tags', 'signature'}
     required = allowed - {'expires_utc'}
-    unknown = set(data) - allowed
-    if unknown:
-        raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in allowed for key in data):
+        raise ValueError('revocation list has unknown field(s)')
     missing = sorted(required - set(data))
     if missing:
         raise ValueError('revocation list is missing field(s): ' + ', '.join(missing))
@@ -828,9 +825,8 @@ def run_sign_revocations(args):
     if data.get('schema') != REVOCATION_SCHEMA:
         raise ValueError('sign-revocations input must be an nrea-revocation-list-v1 JSON object')
     allowed = {'schema', 'revoked_key_ids', 'revoked_tags'}
-    unknown = set(data) - allowed
-    if unknown:
-        raise ValueError('revocation list has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in allowed for key in data):
+        raise ValueError('revocation list has unknown field(s)')
     key_ids, tags = validate_revocation_entries(data)
     private_key = load_private_key(args.key)
     signed = build_signed_revocation_list(key_ids, tags, private_key, args.issued_utc, args.expires_utc)

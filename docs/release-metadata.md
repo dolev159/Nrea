@@ -254,6 +254,15 @@ independent trusted timestamp or append-only transparency ledger.
 mismatched private keys, existing output files, and outputs or keys placed inside the assets
 directory.
 
+### Unknown field diagnostics
+
+On the development checkout, verification rejects unknown top-level fields in metadata,
+revocation lists, provenance and ledger entries without printing those field names. This
+also applies when signing a revocation list. Compare a private copy with the appropriate
+schema rather than pasting untrusted input into public logs. The CLI still identifies missing
+required fields from its own schema. Other errors can contain filenames or paths, so this is
+not general log redaction.
+
 ## Limitations
 
 This is an offline metadata primitive, not a complete release-security system:

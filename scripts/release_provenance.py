@@ -60,9 +60,8 @@ def canonical_payload(data):
 def validate_provenance(data):
     if not isinstance(data, dict):
         raise ValueError('provenance must be a JSON object')
-    unknown = set(data) - FIELDS
-    if unknown:
-        raise ValueError('provenance has unknown field(s): ' + ', '.join(sorted(unknown)))
+    if any(key not in FIELDS for key in data):
+        raise ValueError('provenance has unknown field(s)')
     missing = sorted(FIELDS - set(data))
     if missing:
         raise ValueError('provenance is missing field(s): ' + ', '.join(missing))
