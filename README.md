@@ -400,6 +400,8 @@ Development checkout: [release ledger writers](docs/release-ledger.md#concurrent
 
 ## Testing and reproduction
 
+Development checkout: [offline native capture](docs/offline-desktop-capture.md) requires approved dependencies ([Intel lock](docs/intel-wheel-lock.md)). For hosted results instead, use [receipt intake](docs/receipt-intake.md). Neither path qualifies a release by itself.
+
 **Development · Linux SDK replay:** `cargo test -p nrea-cli --test sdk_rust_replay -- --nocapture` runs the [Node and Python verifiers](docs/sdk-verifiers.md) against Cargo's own CLI, without a separate release build. Install Node and Python with `cryptography` first. Missing prerequisites are reported as unmeasured locally and fail the Linux GitHub Actions gate. A skipped SDK suite is not a successful replay.
 
 **Development checkout:** On Linux x86-64 with Bash and an activated Python 3.12 virtual environment containing `cryptography` and `jsonschema`, run `python scripts/offline_release_evidence.py > release.json`. The [runner](scripts/offline_release_evidence.py) sends diagnostics to stderr and returns nonzero for empty, skipped or failing suites. See [incomplete suites](docs/testing.md#offline-release-summary) for provenance, checkout controls and platform skips. Desktop fixtures are modeled, not native installation evidence.
