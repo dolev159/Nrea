@@ -56,8 +56,9 @@ class ReleaseChecks(unittest.TestCase):
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
         tool = {'name': 'nrea', 'version': '0.9.0'}
         (self.root / 'doctor.json').write_text(json.dumps({'tool': tool}))
-        self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}],
-                     'completeness': {'complete': True, 'skipped': [], 'notes': []}}
+        baseline = SCRIPT.parents[1] / 'benchmarks/raw/generic-release/scan-baseline.json'
+        self.scan = json.loads(baseline.read_bytes())
+        self.scan['tool'] = tool
         for name, content in [('curl', FAKE_CURL), ('uname', '#!/bin/sh\nif [ "$1" = -s ]; then echo Linux; else echo x86_64; fi\n')]:
             path = self.root / name
             path.write_text(content, newline='\n')
@@ -176,6 +177,27 @@ class ReleaseChecks(unittest.TestCase):
                        {'tool': {}, 'other': valid['tool']}]:
             self.scan = {**valid, **change}
             self.verify(calls=['--version', 'doctor', 'scan'])
+
+    def test_smoke_requires_known_fixture_detections(self):
+        findings = self.scan['findings']
+        calls = ['--version', 'doctor', 'scan']
+        for missing in ('NREA-MAP-001', 'NREA-CFG-001', 'NREA-SRC-001'):
+            with self.subTest(missing=missing):
+                self.scan['findings'] = [item for item in findings if item['rule_id'] != missing]
+                self.verify(calls=calls)
+        for extra in (None, {}, {'path': 'src/main.c', 'rule_id': [], 'severity': 'high'},
+                      dict(findings[0], severity='critical')):
+            with self.subTest(extra=extra):
+                self.scan['findings'] = [*findings, extra]
+                self.verify(calls=calls)
+        self.scan['findings'] = [dict(item, path='other') for item in findings]
+        self.verify(calls=calls)
+        self.scan['findings'] = [dict(item, severity='info') for item in findings]
+        self.verify(calls=calls)
+        self.scan['findings'] = list(reversed(findings))
+        self.verify(success=True, calls=calls)
+        self.scan['files_scanned'] = 1
+        self.verify(calls=calls)
 
     def test_scan_smoke_requires_explicit_complete_coverage(self):
         del self.scan['completeness']
