@@ -414,6 +414,8 @@ Development checkout: the [native inventory control](docs/proposals/native-check
 Development only: [select Windows and Intel Mac receipt artifacts from the same workflow attempt](docs/receipt-attempt.md).
 Development only: [prepare offline Windows x64 wheels](docs/windows-wheel-staging.md) or [compare independent Intel builds](docs/compare-intel-builds.md) before native receipt collection.
 
+Development only: [check Intel wheel payloads](docs/intel-payload-review.md) before independent approval and [retain the exact tested desktop build](docs/preserve-capture-build.md) for private release review.
+
 The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
 Development checkout: `python scripts/validate-schemas.py nrea-release-metadata.json`
