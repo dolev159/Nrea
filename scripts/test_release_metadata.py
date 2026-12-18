@@ -192,6 +192,43 @@ class PolicyInputTests(unittest.TestCase):
                         rm.load_json_object(self.path, 128, label)
                     decode.assert_not_called()
 
+    @unittest.skipIf(os.name == 'nt', 'requires replacing an open file')
+    def test_replaced_after_open_rejected_by_both_policy_readers(self):
+        original = os.fstat
+        for reader in (rm.read_json_bytes, release.read_policy_file):
+            with self.subTest(reader=reader.__name__):
+                self.path.write_bytes(b'{}')
+                replacement = self.root / 'replacement'
+                replacement.write_bytes(b'{}')
+
+                def rotate(descriptor):
+                    info = original(descriptor)
+                    if replacement.exists():
+                        replacement.replace(self.path)
+                    return info
+
+                with patch.object(os, 'fstat', rotate), self.assertRaisesRegex(ValueError, 'changed during read'):
+                    reader(self.path, 128, 'policy')
+
+    def test_changed_open_key_is_not_returned(self):
+        original = os.fstat
+        for change in ('size', 'mtime'):
+            with self.subTest(change=change):
+                self.path.write_bytes(b'first')
+                before = self.path.stat()
+
+                def edit(descriptor):
+                    info = original(descriptor)
+                    if change == 'size':
+                        self.path.write_bytes(b'extended')
+                    else:
+                        self.path.write_bytes(b'other')
+                        os.utime(self.path, ns=(before.st_atime_ns, before.st_mtime_ns - 10_000_000_000))
+                    return info
+
+                with patch.object(os, 'fstat', edit), self.assertRaisesRegex(ValueError, 'changed during read'):
+                    rm.read_key_bytes(self.path)
+
     def test_checked_json_preserves_exact_byte_limit(self):
         data = b'{"ok":true}\r\n'
         self.path.write_bytes(data)

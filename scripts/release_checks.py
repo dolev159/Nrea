@@ -77,19 +77,15 @@ def stable_version(tag):
 
 
 def binary_digest(path, size):
-    def regular(info):
-        return stat.S_ISREG(info.st_mode) and not (
-            getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
-
     def open_asset(name, flags):
         return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
 
     before = path.lstat()
-    if not regular(before) or before.st_size != size:
+    if not regular_input(before) or before.st_size != size:
         raise ValueError(f'invalid file or size mismatch: {path.name}')
 
     def check_identity(info):
-        if (not regular(info) or not os.path.samestat(before, info) or info.st_size != size
+        if (not regular_input(info) or not os.path.samestat(before, info) or info.st_size != size
                 or info.st_mtime_ns != before.st_mtime_ns):
             raise ValueError(f'asset changed during verification: {path.name}')
 
@@ -128,17 +124,34 @@ def publisher_statement(directory, tag):
     return statement(tag, hashes)
 
 
+def regular_input(info):
+    return stat.S_ISREG(info.st_mode) and not (
+        getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def read_checked_input(path, before, limit, label):
+    def check(info, phase):
+        if (not regular_input(info) or not os.path.samestat(before, info)
+                or info.st_size != before.st_size or info.st_mtime_ns != before.st_mtime_ns):
+            raise ValueError(f'{label} changed {phase}')
+
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        check(os.fstat(stream.fileno()), 'before open')
+        raw = stream.read(limit + 1)
+        check(os.fstat(stream.fileno()), 'during read')
+        check(path.lstat(), 'during read')
+        if len(raw) != min(before.st_size, limit + 1):
+            raise ValueError(f'{label} changed during read')
+    return raw
+
+
 def read_policy_file(path, limit, label):
     path = Path(path)
     before = path.lstat()
-    if not stat.S_ISREG(before.st_mode) or getattr(before, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+    if not regular_input(before):
         raise ValueError(f'expected a regular {label}')
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
-            raise ValueError(f'{label} changed before open')
-        raw = stream.read(limit + 1)
+    raw = read_checked_input(path, before, limit, label)
     if len(raw) > limit:
         raise ValueError(f'oversized {label}')
     return raw
