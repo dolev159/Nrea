@@ -33,6 +33,32 @@ if (-not $Sample) {
 
 $Work = Join-Path ([IO.Path]::GetTempPath()) ("nrea-quickstart-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $Work | Out-Null
+# Resolve reparse points on every component so --sign-key sees a real path.
+function Resolve-NreaRealPath([string]$Path) {
+    $full = [System.IO.Path]::GetFullPath($Path)
+    $root = [System.IO.Path]::GetPathRoot($full)
+    $current = $root
+    $rest = $full.Substring($root.Length).Trim([char[]]@('\', '/'))
+    if (-not $rest) { return $full }
+    foreach ($part in $rest.Split([char[]]@('\', '/'), [System.StringSplitOptions]::RemoveEmptyEntries)) {
+        $current = Join-Path $current $part
+        $item = Get-Item -LiteralPath $current -Force
+        $guard = 0
+        while (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $guard -lt 16) {
+            $target = $item.Target
+            if ($target -is [array]) { $target = $target[0] }
+            if (-not $target) { break }
+            if (-not [System.IO.Path]::IsPathRooted([string]$target)) {
+                $target = Join-Path $item.Parent.FullName ([string]$target)
+            }
+            $current = [System.IO.Path]::GetFullPath([string]$target)
+            $item = Get-Item -LiteralPath $current -Force
+            $guard++
+        }
+    }
+    return $current
+}
+$Work = Resolve-NreaRealPath $Work
 try {
     Write-Host "== scan =="
     $scanJson = Join-Path $Work "scan.json"

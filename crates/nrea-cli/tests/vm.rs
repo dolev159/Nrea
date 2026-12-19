@@ -24,6 +24,7 @@ impl TempDir {
             nanos
         ));
         fs::create_dir_all(&path).unwrap();
+        let path = path.canonicalize().unwrap();
         TempDir { path }
     }
 }

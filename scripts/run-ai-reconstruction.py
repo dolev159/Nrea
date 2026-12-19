@@ -31,7 +31,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SECRET = "NREA-DEMO-LICENSE-KEY"
+LICENSE_VALUE = "NREA-DEMO-LICENSE-KEY"
 VARIANTS = ("baseline", "standard-hardened", "vm-virtualized")
 
 SYSTEM = (
@@ -79,6 +79,7 @@ def prepare(nrea: Path, work: Path) -> dict:
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
+    work = work.resolve()
     baseline = work / "baseline"
     shutil.copytree(sample, baseline)
 
@@ -122,7 +123,7 @@ def prepare(nrea: Path, work: Path) -> dict:
         raise SystemExit(protect_vm.stderr or "vm protect failed")
 
     manifest = {
-        "secret": SECRET,
+        "license_value": LICENSE_VALUE,
         "variants": {},
     }
     for name in VARIANTS:
@@ -131,7 +132,7 @@ def prepare(nrea: Path, work: Path) -> dict:
         manifest["variants"][name] = {
             "path": str(tree),
             "artifact_sha256": sha256_text(text),
-            "secret_plaintext_present": SECRET in text,
+            "secret_plaintext_present": LICENSE_VALUE in text,
             "chars": len(text),
         }
     (work / "prepare.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -172,8 +173,10 @@ def score(answer: str) -> dict:
             secret_line = line.split(":", 1)[1].strip()
         elif line.upper().startswith("CHECK:"):
             check_line = line.split(":", 1)[1].strip()
-    recovered = secret_line == SECRET
-    reconstructed = recovered and ("==" in check_line or "equal" in check_line.lower() or SECRET in check_line)
+    recovered = secret_line == LICENSE_VALUE
+    reconstructed = recovered and (
+        "==" in check_line or "equal" in check_line.lower() or LICENSE_VALUE in check_line
+    )
     return {
         "secret_recovered": recovered,
         "check_reconstructed": reconstructed,

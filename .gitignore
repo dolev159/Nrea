@@ -32,8 +32,6 @@ autopilot/STOP
 !fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch
 
 # Large regenerable raw benchmark dumps (compact summaries stay tracked).
-benchmarks/raw/higher-budget-sweep/summary.json
-benchmarks/raw/java-reconstruction/summary.json
 benchmarks/raw/large-build-10240mb/protect.json
 benchmarks/raw/large-build-10240mb/scan-baseline.json
 benchmarks/raw/large-build-1024mb/protect.json
@@ -51,8 +49,6 @@ benchmarks/raw/large-build-512mb/scan-baseline.json
 benchmarks/raw/large-build-8192mb/protect.json
 benchmarks/raw/large-build-8192mb/scan-baseline.json
 benchmarks/raw/large-build-benchmark/scan-baseline.json
-benchmarks/raw/regression-benchmarks/ai-statistics/summary-js-protect-demo-large.json
-benchmarks/raw/regression-benchmarks/summary.json
 benchmarks/raw/unity-demo-hardened/artifact-comparison.json
 benchmarks/raw/unity-demo-il2cpp/artifact-comparison.json
 benchmarks/raw/unity-demo-il2cpp/protect-il2cpp.json

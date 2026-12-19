@@ -24,6 +24,7 @@ impl TempDir {
         let path =
             std::env::temp_dir().join(format!("nrea-quickstart-{}-{}", std::process::id(), nanos));
         fs::create_dir_all(&path).expect("temp dir");
+        let path = path.canonicalize().expect("canonical temp dir");
         TempDir { path }
     }
 }

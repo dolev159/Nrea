@@ -20,6 +20,8 @@ fi
 
 SAMPLE=${1:-"$ROOT/fixtures/quickstart"}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/nrea-quickstart.XXXXXX")
+# macOS maps /var to /private/var. The CLI refuses key paths with symlink components.
+WORK=$(CDPATH= cd -- "$WORK" && pwd -P)
 cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
 

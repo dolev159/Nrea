@@ -42,7 +42,11 @@ jobs:
       - name: Linux aarch64 cross-build and smoke
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user-static
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+          # Ubuntu 26.04 ships qemu-user-static only as a virtual package.
+          if ! sudo apt-get install -y qemu-user-static; then
+            sudo apt-get install -y qemu-user
+          fi
           rustup target add aarch64-unknown-linux-gnu
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
             cargo build --release --locked --target aarch64-unknown-linux-gnu -p nrea-cli
@@ -51,8 +55,10 @@ jobs:
           header = Path("target/aarch64-unknown-linux-gnu/release/nrea").read_bytes()[:20]
           assert header[:4] == b"\x7fELF" and header[18:20] == b"\xb7\x00", header[18:20]
           PY
-          qemu-aarch64-static -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/nrea --version
-          qemu-aarch64-static -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/nrea doctor
+          qemu_bin="$(command -v qemu-aarch64-static || command -v qemu-aarch64)"
+          test -n "$qemu_bin"
+          "$qemu_bin" -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/nrea --version
+          "$qemu_bin" -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/nrea doctor
       - name: Quickstart CLI demo
         run: bash scripts/quickstart.sh
   macos-smoke:
