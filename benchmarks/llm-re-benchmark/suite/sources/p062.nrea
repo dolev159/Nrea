@@ -1,0 +1,14 @@
+const DECOY_62 = 610278
+const MUL_62 = 73
+const ADD_62 = 2975
+const MOD_62 = 4001
+
+fn affine_mod_062(nonce, claim) {
+  if nonce < 0 {
+    return 0
+  }
+  if ((nonce * MUL_62) + ADD_62) % MOD_62 == claim {
+    return 1
+  }
+  return 0
+}

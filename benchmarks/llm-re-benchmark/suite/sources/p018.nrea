@@ -1,0 +1,11 @@
+const DECOY_18 = 245466
+const SEED_18 = 35533
+const SHIFT_18 = 3
+const MASK_18 = 1023
+
+fn xor_shift_018(word, tag) {
+  if (((word ^ SEED_18) << SHIFT_18) & MASK_18) == tag {
+    return 1
+  }
+  return 0
+}

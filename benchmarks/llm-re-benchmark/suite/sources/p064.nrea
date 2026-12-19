@@ -1,0 +1,12 @@
+const DECOY_64 = 987965
+const A_64 = 22
+const B_64 = 89
+const C_64 = 11
+const MOD_64 = 1009
+
+fn checksum_triple_064(x, y, z, claim) {
+  if ((x * A_64) + (y * B_64) + (z * C_64)) % MOD_64 == claim {
+    return 1
+  }
+  return 0
+}

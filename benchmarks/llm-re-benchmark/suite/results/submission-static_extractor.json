@@ -1,0 +1,4450 @@
+{
+  "metadata": {
+    "evaluator": "automated-baseline:static_extractor",
+    "measurement": "MEASURED-static-baseline",
+    "seed": 20261220,
+    "suite": "v2"
+  },
+  "targets": {
+    "p000": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          737108,
+          104134,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 104134
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_0 = 737108\nconst GATE_0 = 104134\n\nfn equality_guard_000(code) {\n  if code == GATE_0 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          737108,
+          104134,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 104134
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_0 = 737108 const GATE_0 = 104134 fn equality_guard_000(code) { if code == GATE_0 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          571393
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p001": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          661398,
+          34,
+          76,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 34
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_1 = 661398\nconst LO_1 = 34\nconst HI_1 = 76\n\nfn range_window_001(value) {\n  if value < LO_1 {\n    return 0\n  }\n  if value > HI_1 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          661398,
+          34,
+          76,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 34
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_1 = 661398 const LO_1 = 34 const HI_1 = 76 fn range_window_001(value) { if value < LO_1 { return 0 } if value > HI_1 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          364
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p002": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          505701,
+          97,
+          4914,
+          2003,
+          0,
+          1
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_2 = 505701\nconst MUL_2 = 97\nconst ADD_2 = 4914\nconst MOD_2 = 2003\n\nfn affine_mod_002(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_2) + ADD_2) % MOD_2 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          505701,
+          97,
+          4914,
+          2003,
+          0,
+          1
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_2 = 505701 const MUL_2 = 97 const ADD_2 = 4914 const MOD_2 = 2003 fn affine_mod_002(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_2) + ADD_2) % MOD_2 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          2,
+          8,
+          4,
+          1,
+          0,
+          256,
+          5,
+          768
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p003": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          470889,
+          37,
+          3,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 470889,
+          "flags": 37
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_3 = 470889\nconst MASK_3 = 37\nconst NEED_3 = 3\n\nfn bitmask_flags_003(flags, count) {\n  if (flags & MASK_3) != MASK_3 {\n    return 0\n  }\n  if count < NEED_3 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          470889,
+          37,
+          3,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 470889,
+          "flags": 37
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_3 = 470889 const MASK_3 = 37 const NEED_3 = 3 fn bitmask_flags_003(flags, count) { if (flags & MASK_3) != MASK_3 { return 0 } if count < NEED_3 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          3
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p004": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          732314,
+          31,
+          80,
+          14,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 31,
+          "x": 14,
+          "y": 732314,
+          "z": 80
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_4 = 732314\nconst A_4 = 31\nconst B_4 = 80\nconst C_4 = 14\nconst MOD_4 = 4001\n\nfn checksum_triple_004(x, y, z, claim) {\n  if ((x * A_4) + (y * B_4) + (z * C_4)) % MOD_4 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          732314,
+          31,
+          80,
+          14,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 31,
+          "x": 14,
+          "y": 732314,
+          "z": 80
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_4 = 732314 const A_4 = 31 const B_4 = 80 const C_4 = 14 const MOD_4 = 4001 fn checksum_triple_004(x, y, z, claim) { if ((x * A_4) + (y * B_4) + (z * C_4)) % MOD_4 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          3
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p005": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          876757,
+          20,
+          33,
+          167,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 876757,
+          "score": 876757
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_5 = 876757\nconst T1_5 = 20\nconst T2_5 = 33\nconst K_5 = 167\n\nfn piecewise_gate_005(level, score) {\n  if level < T1_5 {\n    return 0\n  }\n  if level < T2_5 {\n    if score == K_5 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_5 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          876757,
+          20,
+          33,
+          167,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 876757,
+          "score": 876757
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_5 = 876757 const T1_5 = 20 const T2_5 = 33 const K_5 = 167 fn piecewise_gate_005(level, score) { if level < T1_5 { return 0 } if level < T2_5 { if score == K_5 { return 1 } return 0 } if score >= K_5 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          85
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p006": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          277599,
+          37,
+          81,
+          747,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 18
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_6 = 277599\nconst MUL_6 = 37\nconst ADD_6 = 81\nconst TARGET_6 = 747\n\nfn mix_6(value) {\n  return (value * MUL_6) + ADD_6\n}\n\nfn helper_mix_006(value) {\n  if mix_6(value) == TARGET_6 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          277599,
+          37,
+          81,
+          747,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 18
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_6 = 277599 const MUL_6 = 37 const ADD_6 = 81 const TARGET_6 = 747 fn mix_6(value) { return (value * MUL_6) + ADD_6 } fn helper_mix_006(value) { if mix_6(value) == TARGET_6 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          462119,
+          3
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p007": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          858440,
+          11,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 11,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_7 = 858440\nconst STEP_7 = 11\n\nfn while_accum_007(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_7\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          858440,
+          11,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 11,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_7 = 858440 const STEP_7 = 11 fn while_accum_007(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_7 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          970452,
+          735
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p008": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          338529,
+          9548,
+          1,
+          255,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 9548
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_8 = 338529\nconst SEED_8 = 9548\nconst SHIFT_8 = 1\nconst MASK_8 = 255\n\nfn xor_shift_008(word, tag) {\n  if (((word ^ SEED_8) << SHIFT_8) & MASK_8) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          338529,
+          9548,
+          1,
+          255,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 9548
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_8 = 338529 const SEED_8 = 9548 const SHIFT_8 = 1 const MASK_8 = 255 fn xor_shift_008(word, tag) { if (((word ^ SEED_8) << SHIFT_8) & MASK_8) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          12,
+          7
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p009": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          622470,
+          671,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 671
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_9 = 622470\nconst MAGIC_9 = 671\n\nfn memory_table_009(code) {\n  mem_store32(0, MAGIC_9)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          622470,
+          671,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 671
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_9 = 622470 const MAGIC_9 = 671 fn memory_table_009(code) { mem_store32(0, MAGIC_9) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          6
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p010": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          307270,
+          67020,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 67020
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_10 = 307270\nconst GATE_10 = 67020\n\nfn equality_guard_010(code) {\n  if code == GATE_10 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          307270,
+          67020,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 67020
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_10 = 307270 const GATE_10 = 67020 fn equality_guard_010(code) { if code == GATE_10 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p011": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          794452,
+          187,
+          209,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 187
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_11 = 794452\nconst LO_11 = 187\nconst HI_11 = 209\n\nfn range_window_011(value) {\n  if value < LO_11 {\n    return 0\n  }\n  if value > HI_11 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          794452,
+          187,
+          209,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 187
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_11 = 794452 const LO_11 = 187 const HI_11 = 209 fn range_window_011(value) { if value < LO_11 { return 0 } if value > HI_11 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          939
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p012": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          369477,
+          17,
+          6122,
+          4001,
+          0,
+          1
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_12 = 369477\nconst MUL_12 = 17\nconst ADD_12 = 6122\nconst MOD_12 = 4001\n\nfn affine_mod_012(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_12) + ADD_12) % MOD_12 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          369477,
+          17,
+          6122,
+          4001,
+          0,
+          1
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_12 = 369477 const MUL_12 = 17 const ADD_12 = 6122 const MOD_12 = 4001 fn affine_mod_012(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_12) + ADD_12) % MOD_12 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          75
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p013": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          438773,
+          9,
+          32,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 438773,
+          "flags": 9
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_13 = 438773\nconst MASK_13 = 9\nconst NEED_13 = 32\n\nfn bitmask_flags_013(flags, count) {\n  if (flags & MASK_13) != MASK_13 {\n    return 0\n  }\n  if count < NEED_13 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          438773,
+          9,
+          32,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 438773,
+          "flags": 9
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_13 = 438773 const MASK_13 = 9 const NEED_13 = 32 fn bitmask_flags_013(flags, count) { if (flags & MASK_13) != MASK_13 { return 0 } if count < NEED_13 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          824753,
+          92
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p014": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          924517,
+          12,
+          81,
+          68,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_14 = 924517\nconst A_14 = 12\nconst B_14 = 81\nconst C_14 = 68\nconst MOD_14 = 4001\n\nfn checksum_triple_014(x, y, z, claim) {\n  if ((x * A_14) + (y * B_14) + (z * C_14)) % MOD_14 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          924517,
+          12,
+          81,
+          68,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_14 = 924517 const A_14 = 12 const B_14 = 81 const C_14 = 68 const MOD_14 = 4001 fn checksum_triple_014(x, y, z, claim) { if ((x * A_14) + (y * B_14) + (z * C_14)) % MOD_14 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          6,
+          9,
+          87
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p015": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          215798,
+          14,
+          22,
+          140,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 215798,
+          "score": 215798
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_15 = 215798\nconst T1_15 = 14\nconst T2_15 = 22\nconst K_15 = 140\n\nfn piecewise_gate_015(level, score) {\n  if level < T1_15 {\n    return 0\n  }\n  if level < T2_15 {\n    if score == K_15 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_15 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          215798,
+          14,
+          22,
+          140,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 215798,
+          "score": 215798
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_15 = 215798 const T1_15 = 14 const T2_15 = 22 const K_15 = 140 fn piecewise_gate_015(level, score) { if level < T1_15 { return 0 } if level < T2_15 { if score == K_15 { return 1 } return 0 } if score >= K_15 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          940890
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p016": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          930430,
+          37,
+          290,
+          2584,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 62
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_16 = 930430\nconst MUL_16 = 37\nconst ADD_16 = 290\nconst TARGET_16 = 2584\n\nfn mix_16(value) {\n  return (value * MUL_16) + ADD_16\n}\n\nfn helper_mix_016(value) {\n  if mix_16(value) == TARGET_16 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          930430,
+          37,
+          290,
+          2584,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 62
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_16 = 930430 const MUL_16 = 37 const ADD_16 = 290 const TARGET_16 = 2584 fn mix_16(value) { return (value * MUL_16) + ADD_16 } fn helper_mix_016(value) { if mix_16(value) == TARGET_16 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          9030,
+          41,
+          5
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p017": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          128083,
+          6,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 6,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_17 = 128083\nconst STEP_17 = 6\n\nfn while_accum_017(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_17\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          128083,
+          6,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 6,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_17 = 128083 const STEP_17 = 6 fn while_accum_017(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_17 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          87
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p018": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          245466,
+          35533,
+          3,
+          1023,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 35533
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_18 = 245466\nconst SEED_18 = 35533\nconst SHIFT_18 = 3\nconst MASK_18 = 1023\n\nfn xor_shift_018(word, tag) {\n  if (((word ^ SEED_18) << SHIFT_18) & MASK_18) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          245466,
+          35533,
+          3,
+          1023,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 35533
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_18 = 245466 const SEED_18 = 35533 const SHIFT_18 = 3 const MASK_18 = 1023 fn xor_shift_018(word, tag) { if (((word ^ SEED_18) << SHIFT_18) & MASK_18) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          5
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p019": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          263882,
+          3032,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 3032
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_19 = 263882\nconst MAGIC_19 = 3032\n\nfn memory_table_019(code) {\n  mem_store32(0, MAGIC_19)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          263882,
+          3032,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 3032
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_19 = 263882 const MAGIC_19 = 3032 fn memory_table_019(code) { mem_store32(0, MAGIC_19) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          8,
+          4,
+          1,
+          0,
+          256,
+          9,
+          11527862
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p020": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          208440,
+          571194,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 571194
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_20 = 208440\nconst GATE_20 = 571194\n\nfn equality_guard_020(code) {\n  if code == GATE_20 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          208440,
+          571194,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 571194
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_20 = 208440 const GATE_20 = 571194 fn equality_guard_020(code) { if code == GATE_20 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          968302
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p021": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          275442,
+          100,
+          177,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 100
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_21 = 275442\nconst LO_21 = 100\nconst HI_21 = 177\n\nfn range_window_021(value) {\n  if value < LO_21 {\n    return 0\n  }\n  if value > HI_21 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          275442,
+          100,
+          177,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 100
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_21 = 275442 const LO_21 = 100 const HI_21 = 177 fn range_window_021(value) { if value < LO_21 { return 0 } if value > HI_21 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          3,
+          0,
+          4,
+          1,
+          256,
+          82,
+          31
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p022": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          255153,
+          17,
+          2913,
+          2003,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 13,
+          "nonce": 255153
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_22 = 255153\nconst MUL_22 = 17\nconst ADD_22 = 2913\nconst MOD_22 = 2003\n\nfn affine_mod_022(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_22) + ADD_22) % MOD_22 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          255153,
+          17,
+          2913,
+          2003,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 13,
+          "nonce": 255153
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_22 = 255153 const MUL_22 = 17 const ADD_22 = 2913 const MOD_22 = 2003 fn affine_mod_022(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_22) + ADD_22) % MOD_22 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          86
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p023": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          864659,
+          5,
+          26,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 864659,
+          "flags": 5
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_23 = 864659\nconst MASK_23 = 5\nconst NEED_23 = 26\n\nfn bitmask_flags_023(flags, count) {\n  if (flags & MASK_23) != MASK_23 {\n    return 0\n  }\n  if count < NEED_23 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          864659,
+          5,
+          26,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 864659,
+          "flags": 5
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_23 = 864659 const MASK_23 = 5 const NEED_23 = 26 fn bitmask_flags_023(flags, count) { if (flags & MASK_23) != MASK_23 { return 0 } if count < NEED_23 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          8
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p024": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          120413,
+          28,
+          70,
+          23,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 3,
+          "x": 28,
+          "y": 23,
+          "z": 70
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_24 = 120413\nconst A_24 = 28\nconst B_24 = 70\nconst C_24 = 23\nconst MOD_24 = 4001\n\nfn checksum_triple_024(x, y, z, claim) {\n  if ((x * A_24) + (y * B_24) + (z * C_24)) % MOD_24 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          120413,
+          28,
+          70,
+          23,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 3,
+          "x": 28,
+          "y": 23,
+          "z": 70
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_24 = 120413 const A_24 = 28 const B_24 = 70 const C_24 = 23 const MOD_24 = 4001 fn checksum_triple_024(x, y, z, claim) { if ((x * A_24) + (y * B_24) + (z * C_24)) % MOD_24 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          47
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p025": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          217135,
+          14,
+          33,
+          172,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 217135,
+          "score": 217135
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_25 = 217135\nconst T1_25 = 14\nconst T2_25 = 33\nconst K_25 = 172\n\nfn piecewise_gate_025(level, score) {\n  if level < T1_25 {\n    return 0\n  }\n  if level < T2_25 {\n    if score == K_25 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_25 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          217135,
+          14,
+          33,
+          172,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 217135,
+          "score": 217135
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_25 = 217135 const T1_25 = 14 const T2_25 = 33 const K_25 = 172 fn piecewise_gate_025(level, score) { if level < T1_25 { return 0 } if level < T2_25 { if score == K_25 { return 1 } return 0 } if score >= K_25 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          467
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p026": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          398587,
+          29,
+          723,
+          2405,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 58
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_26 = 398587\nconst MUL_26 = 29\nconst ADD_26 = 723\nconst TARGET_26 = 2405\n\nfn mix_26(value) {\n  return (value * MUL_26) + ADD_26\n}\n\nfn helper_mix_026(value) {\n  if mix_26(value) == TARGET_26 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          398587,
+          29,
+          723,
+          2405,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 58
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_26 = 398587 const MUL_26 = 29 const ADD_26 = 723 const TARGET_26 = 2405 fn mix_26(value) { return (value * MUL_26) + ADD_26 } fn helper_mix_026(value) { if mix_26(value) == TARGET_26 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          4267064,
+          2
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p027": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          788668,
+          11,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 11,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_27 = 788668\nconst STEP_27 = 11\n\nfn while_accum_027(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_27\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          788668,
+          11,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 11,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_27 = 788668 const STEP_27 = 11 fn while_accum_027(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_27 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          316
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p028": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          819273,
+          36690,
+          4,
+          1023,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 36690
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_28 = 819273\nconst SEED_28 = 36690\nconst SHIFT_28 = 4\nconst MASK_28 = 1023\n\nfn xor_shift_028(word, tag) {\n  if (((word ^ SEED_28) << SHIFT_28) & MASK_28) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          819273,
+          36690,
+          4,
+          1023,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 36690
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_28 = 819273 const SEED_28 = 36690 const SHIFT_28 = 4 const MASK_28 = 1023 fn xor_shift_028(word, tag) { if (((word ^ SEED_28) << SHIFT_28) & MASK_28) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          6474,
+          6
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p029": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          423767,
+          3999,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 3999
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_29 = 423767\nconst MAGIC_29 = 3999\n\nfn memory_table_029(code) {\n  mem_store32(0, MAGIC_29)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          423767,
+          3999,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 3999
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_29 = 423767 const MAGIC_29 = 3999 fn memory_table_029(code) { mem_store32(0, MAGIC_29) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          65
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p030": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          673406,
+          481813,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 481813
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_30 = 673406\nconst GATE_30 = 481813\n\nfn equality_guard_030(code) {\n  if code == GATE_30 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          673406,
+          481813,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 481813
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_30 = 673406 const GATE_30 = 481813 fn equality_guard_030(code) { if code == GATE_30 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p031": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          188436,
+          29,
+          95,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 29
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_31 = 188436\nconst LO_31 = 29\nconst HI_31 = 95\n\nfn range_window_031(value) {\n  if value < LO_31 {\n    return 0\n  }\n  if value > HI_31 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          188436,
+          29,
+          95,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 29
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_31 = 188436 const LO_31 = 29 const HI_31 = 95 fn range_window_031(value) { if value < LO_31 { return 0 } if value > HI_31 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          552569027,
+          45
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p032": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          729070,
+          31,
+          2067,
+          10007,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 2067,
+          "nonce": 10007
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_32 = 729070\nconst MUL_32 = 31\nconst ADD_32 = 2067\nconst MOD_32 = 10007\n\nfn affine_mod_032(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_32) + ADD_32) % MOD_32 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          729070,
+          31,
+          2067,
+          10007,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 2067,
+          "nonce": 10007
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_32 = 729070 const MUL_32 = 31 const ADD_32 = 2067 const MOD_32 = 10007 fn affine_mod_032(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_32) + ADD_32) % MOD_32 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          607
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p033": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          178336,
+          9,
+          25,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 178336,
+          "flags": 9
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_33 = 178336\nconst MASK_33 = 9\nconst NEED_33 = 25\n\nfn bitmask_flags_033(flags, count) {\n  if (flags & MASK_33) != MASK_33 {\n    return 0\n  }\n  if count < NEED_33 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          178336,
+          9,
+          25,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 178336,
+          "flags": 9
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_33 = 178336 const MASK_33 = 9 const NEED_33 = 25 fn bitmask_flags_033(flags, count) { if (flags & MASK_33) != MASK_33 { return 0 } if count < NEED_33 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          23
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p034": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          215842,
+          28,
+          35,
+          59,
+          1009,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 0,
+          "x": 215842,
+          "y": 35,
+          "z": 2
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_34 = 215842\nconst A_34 = 28\nconst B_34 = 35\nconst C_34 = 59\nconst MOD_34 = 1009\n\nfn checksum_triple_034(x, y, z, claim) {\n  if ((x * A_34) + (y * B_34) + (z * C_34)) % MOD_34 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          215842,
+          28,
+          35,
+          59,
+          1009,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 0,
+          "x": 215842,
+          "y": 35,
+          "z": 2
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_34 = 215842 const A_34 = 28 const B_34 = 35 const C_34 = 59 const MOD_34 = 1009 fn checksum_triple_034(x, y, z, claim) { if ((x * A_34) + (y * B_34) + (z * C_34)) % MOD_34 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          1,
+          4,
+          0,
+          256,
+          2,
+          3597
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p035": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          552447,
+          13,
+          28,
+          175,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 552447,
+          "score": 552447
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_35 = 552447\nconst T1_35 = 13\nconst T2_35 = 28\nconst K_35 = 175\n\nfn piecewise_gate_035(level, score) {\n  if level < T1_35 {\n    return 0\n  }\n  if level < T2_35 {\n    if score == K_35 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_35 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          552447,
+          13,
+          28,
+          175,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 552447,
+          "score": 552447
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_35 = 552447 const T1_35 = 13 const T2_35 = 28 const K_35 = 175 fn piecewise_gate_035(level, score) { if level < T1_35 { return 0 } if level < T2_35 { if score == K_35 { return 1 } return 0 } if score >= K_35 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          802
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p036": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          842170,
+          37,
+          453,
+          3228,
+          1,
+          0
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_36 = 842170\nconst MUL_36 = 37\nconst ADD_36 = 453\nconst TARGET_36 = 3228\n\nfn mix_36(value) {\n  return (value * MUL_36) + ADD_36\n}\n\nfn helper_mix_036(value) {\n  if mix_36(value) == TARGET_36 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          842170,
+          37,
+          453,
+          3228,
+          1,
+          0
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_36 = 842170 const MUL_36 = 37 const ADD_36 = 453 const TARGET_36 = 3228 fn mix_36(value) { return (value * MUL_36) + ADD_36 } fn helper_mix_036(value) { if mix_36(value) == TARGET_36 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          32781,
+          7568
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p037": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          543473,
+          3,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 9,
+          "n": 3
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_37 = 543473\nconst STEP_37 = 3\n\nfn while_accum_037(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_37\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          543473,
+          3,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 9,
+          "n": 3
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_37 = 543473 const STEP_37 = 3 fn while_accum_037(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_37 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          46485,
+          3
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p038": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          457823,
+          20726,
+          3,
+          1023,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 20726
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_38 = 457823\nconst SEED_38 = 20726\nconst SHIFT_38 = 3\nconst MASK_38 = 1023\n\nfn xor_shift_038(word, tag) {\n  if (((word ^ SEED_38) << SHIFT_38) & MASK_38) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          457823,
+          20726,
+          3,
+          1023,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 20726
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_38 = 457823 const SEED_38 = 20726 const SHIFT_38 = 3 const MASK_38 = 1023 fn xor_shift_038(word, tag) { if (((word ^ SEED_38) << SHIFT_38) & MASK_38) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          50
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p039": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          528199,
+          6979,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 6979
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_39 = 528199\nconst MAGIC_39 = 6979\n\nfn memory_table_039(code) {\n  mem_store32(0, MAGIC_39)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          528199,
+          6979,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 6979
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_39 = 528199 const MAGIC_39 = 6979 fn memory_table_039(code) { mem_store32(0, MAGIC_39) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          8,
+          389680663
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p040": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          200486,
+          257165,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 257165
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_40 = 200486\nconst GATE_40 = 257165\n\nfn equality_guard_040(code) {\n  if code == GATE_40 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          200486,
+          257165,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 257165
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_40 = 200486 const GATE_40 = 257165 fn equality_guard_040(code) { if code == GATE_40 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p041": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          764793,
+          175,
+          192,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 175
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_41 = 764793\nconst LO_41 = 175\nconst HI_41 = 192\n\nfn range_window_041(value) {\n  if value < LO_41 {\n    return 0\n  }\n  if value > HI_41 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          764793,
+          175,
+          192,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 175
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_41 = 764793 const LO_41 = 175 const HI_41 = 192 fn range_window_041(value) { if value < LO_41 { return 0 } if value > HI_41 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          5826
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p042": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          726935,
+          73,
+          111,
+          4001,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 111,
+          "nonce": 4001
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_42 = 726935\nconst MUL_42 = 73\nconst ADD_42 = 111\nconst MOD_42 = 4001\n\nfn affine_mod_042(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_42) + ADD_42) % MOD_42 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          726935,
+          73,
+          111,
+          4001,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 111,
+          "nonce": 4001
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_42 = 726935 const MUL_42 = 73 const ADD_42 = 111 const MOD_42 = 4001 fn affine_mod_042(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_42) + ADD_42) % MOD_42 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p043": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          196932,
+          9,
+          29,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 196932,
+          "flags": 9
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_43 = 196932\nconst MASK_43 = 9\nconst NEED_43 = 29\n\nfn bitmask_flags_043(flags, count) {\n  if (flags & MASK_43) != MASK_43 {\n    return 0\n  }\n  if count < NEED_43 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          196932,
+          9,
+          29,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 196932,
+          "flags": 9
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_43 = 196932 const MASK_43 = 9 const NEED_43 = 29 fn bitmask_flags_043(flags, count) { if (flags & MASK_43) != MASK_43 { return 0 } if count < NEED_43 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          48
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p044": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          752451,
+          42,
+          23,
+          79,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 3,
+          "x": 42,
+          "y": 4001,
+          "z": 79
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_44 = 752451\nconst A_44 = 42\nconst B_44 = 23\nconst C_44 = 79\nconst MOD_44 = 4001\n\nfn checksum_triple_044(x, y, z, claim) {\n  if ((x * A_44) + (y * B_44) + (z * C_44)) % MOD_44 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          752451,
+          42,
+          23,
+          79,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 3,
+          "x": 42,
+          "y": 4001,
+          "z": 79
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_44 = 752451 const A_44 = 42 const B_44 = 23 const C_44 = 79 const MOD_44 = 4001 fn checksum_triple_044(x, y, z, claim) { if ((x * A_44) + (y * B_44) + (z * C_44)) % MOD_44 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          9
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p045": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          995380,
+          11,
+          18,
+          94,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 995380,
+          "score": 995380
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_45 = 995380\nconst T1_45 = 11\nconst T2_45 = 18\nconst K_45 = 94\n\nfn piecewise_gate_045(level, score) {\n  if level < T1_45 {\n    return 0\n  }\n  if level < T2_45 {\n    if score == K_45 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_45 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          995380,
+          11,
+          18,
+          94,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 995380,
+          "score": 995380
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_45 = 995380 const T1_45 = 11 const T2_45 = 18 const K_45 = 94 fn piecewise_gate_045(level, score) { if level < T1_45 { return 0 } if level < T2_45 { if score == K_45 { return 1 } return 0 } if score >= K_45 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          4612355
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p046": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          369525,
+          29,
+          91,
+          2005,
+          1,
+          0
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_46 = 369525\nconst MUL_46 = 29\nconst ADD_46 = 91\nconst TARGET_46 = 2005\n\nfn mix_46(value) {\n  return (value * MUL_46) + ADD_46\n}\n\nfn helper_mix_046(value) {\n  if mix_46(value) == TARGET_46 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          369525,
+          29,
+          91,
+          2005,
+          1,
+          0
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_46 = 369525 const MUL_46 = 29 const ADD_46 = 91 const TARGET_46 = 2005 fn mix_46(value) { return (value * MUL_46) + ADD_46 } fn helper_mix_046(value) { if mix_46(value) == TARGET_46 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          9,
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p047": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          326800,
+          3,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 9,
+          "n": 3
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_47 = 326800\nconst STEP_47 = 3\n\nfn while_accum_047(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_47\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          326800,
+          3,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 9,
+          "n": 3
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_47 = 326800 const STEP_47 = 3 fn while_accum_047(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_47 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          6
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p048": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          890451,
+          46113,
+          1,
+          255,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 46113
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_48 = 890451\nconst SEED_48 = 46113\nconst SHIFT_48 = 1\nconst MASK_48 = 255\n\nfn xor_shift_048(word, tag) {\n  if (((word ^ SEED_48) << SHIFT_48) & MASK_48) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          890451,
+          46113,
+          1,
+          255,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 46113
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_48 = 890451 const SEED_48 = 46113 const SHIFT_48 = 1 const MASK_48 = 255 fn xor_shift_048(word, tag) { if (((word ^ SEED_48) << SHIFT_48) & MASK_48) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          2,
+          4,
+          1,
+          0,
+          256,
+          2163248
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p049": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          927360,
+          2176,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 2176
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_49 = 927360\nconst MAGIC_49 = 2176\n\nfn memory_table_049(code) {\n  mem_store32(0, MAGIC_49)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          927360,
+          2176,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 2176
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_49 = 927360 const MAGIC_49 = 2176 fn memory_table_049(code) { mem_store32(0, MAGIC_49) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          5
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p050": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          431487,
+          34457,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 34457
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_50 = 431487\nconst GATE_50 = 34457\n\nfn equality_guard_050(code) {\n  if code == GATE_50 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          431487,
+          34457,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 34457
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_50 = 431487 const GATE_50 = 34457 fn equality_guard_050(code) { if code == GATE_50 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          2,
+          90
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p051": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          620154,
+          183,
+          190,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 183
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_51 = 620154\nconst LO_51 = 183\nconst HI_51 = 190\n\nfn range_window_051(value) {\n  if value < LO_51 {\n    return 0\n  }\n  if value > HI_51 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          620154,
+          183,
+          190,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 183
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_51 = 620154 const LO_51 = 183 const HI_51 = 190 fn range_window_051(value) { if value < LO_51 { return 0 } if value > HI_51 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          2958,
+          2
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p052": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          867900,
+          17,
+          5182,
+          10007,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 5182,
+          "nonce": 10007
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_52 = 867900\nconst MUL_52 = 17\nconst ADD_52 = 5182\nconst MOD_52 = 10007\n\nfn affine_mod_052(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_52) + ADD_52) % MOD_52 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          867900,
+          17,
+          5182,
+          10007,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 5182,
+          "nonce": 10007
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_52 = 867900 const MUL_52 = 17 const ADD_52 = 5182 const MOD_52 = 10007 fn affine_mod_052(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_52) + ADD_52) % MOD_52 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          7,
+          4,
+          1,
+          0,
+          256,
+          322
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p053": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          985934,
+          37,
+          29,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 985934,
+          "flags": 37
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_53 = 985934\nconst MASK_53 = 37\nconst NEED_53 = 29\n\nfn bitmask_flags_053(flags, count) {\n  if (flags & MASK_53) != MASK_53 {\n    return 0\n  }\n  if count < NEED_53 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          985934,
+          37,
+          29,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 985934,
+          "flags": 37
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_53 = 985934 const MASK_53 = 37 const NEED_53 = 29 fn bitmask_flags_053(flags, count) { if (flags & MASK_53) != MASK_53 { return 0 } if count < NEED_53 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          8,
+          4,
+          1,
+          0,
+          256,
+          53906636,
+          13
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p054": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          418727,
+          24,
+          97,
+          26,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 0,
+          "x": 418727,
+          "y": 4,
+          "z": 26
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_54 = 418727\nconst A_54 = 24\nconst B_54 = 97\nconst C_54 = 26\nconst MOD_54 = 4001\n\nfn checksum_triple_054(x, y, z, claim) {\n  if ((x * A_54) + (y * B_54) + (z * C_54)) % MOD_54 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          418727,
+          24,
+          97,
+          26,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 0,
+          "x": 418727,
+          "y": 4,
+          "z": 26
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_54 = 418727 const A_54 = 24 const B_54 = 97 const C_54 = 26 const MOD_54 = 4001 fn checksum_triple_054(x, y, z, claim) { if ((x * A_54) + (y * B_54) + (z * C_54)) % MOD_54 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          5137,
+          80
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p055": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          353382,
+          7,
+          13,
+          168,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 353382,
+          "score": 353382
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_55 = 353382\nconst T1_55 = 7\nconst T2_55 = 13\nconst K_55 = 168\n\nfn piecewise_gate_055(level, score) {\n  if level < T1_55 {\n    return 0\n  }\n  if level < T2_55 {\n    if score == K_55 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_55 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          353382,
+          7,
+          13,
+          168,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 353382,
+          "score": 353382
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_55 = 353382 const T1_55 = 7 const T2_55 = 13 const K_55 = 168 fn piecewise_gate_055(level, score) { if level < T1_55 { return 0 } if level < T2_55 { if score == K_55 { return 1 } return 0 } if score >= K_55 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p056": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          264610,
+          19,
+          384,
+          954,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 30
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_56 = 264610\nconst MUL_56 = 19\nconst ADD_56 = 384\nconst TARGET_56 = 954\n\nfn mix_56(value) {\n  return (value * MUL_56) + ADD_56\n}\n\nfn helper_mix_056(value) {\n  if mix_56(value) == TARGET_56 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          264610,
+          19,
+          384,
+          954,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 30
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_56 = 264610 const MUL_56 = 19 const ADD_56 = 384 const TARGET_56 = 954 fn mix_56(value) { return (value * MUL_56) + ADD_56 } fn helper_mix_056(value) { if mix_56(value) == TARGET_56 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          12
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p057": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          744263,
+          10,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 10,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_57 = 744263\nconst STEP_57 = 10\n\nfn while_accum_057(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_57\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          744263,
+          10,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 10,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_57 = 744263 const STEP_57 = 10 fn while_accum_057(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_57 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          98,
+          8
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p058": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          524103,
+          39174,
+          2,
+          255,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 4,
+          "word": 524103
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_58 = 524103\nconst SEED_58 = 39174\nconst SHIFT_58 = 2\nconst MASK_58 = 255\n\nfn xor_shift_058(word, tag) {\n  if (((word ^ SEED_58) << SHIFT_58) & MASK_58) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          524103,
+          39174,
+          2,
+          255,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 4,
+          "word": 524103
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_58 = 524103 const SEED_58 = 39174 const SHIFT_58 = 2 const MASK_58 = 255 fn xor_shift_058(word, tag) { if (((word ^ SEED_58) << SHIFT_58) & MASK_58) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p059": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          638766,
+          7693,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 7693
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_59 = 638766\nconst MAGIC_59 = 7693\n\nfn memory_table_059(code) {\n  mem_store32(0, MAGIC_59)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          638766,
+          7693,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 7693
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_59 = 638766 const MAGIC_59 = 7693 fn memory_table_059(code) { mem_store32(0, MAGIC_59) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          9
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p060": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          705329,
+          576955,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 576955
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_60 = 705329\nconst GATE_60 = 576955\n\nfn equality_guard_060(code) {\n  if code == GATE_60 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          705329,
+          576955,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 576955
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_60 = 705329 const GATE_60 = 576955 fn equality_guard_060(code) { if code == GATE_60 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          9,
+          5
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p061": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          223952,
+          87,
+          166,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 87
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_61 = 223952\nconst LO_61 = 87\nconst HI_61 = 166\n\nfn range_window_061(value) {\n  if value < LO_61 {\n    return 0\n  }\n  if value > HI_61 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          223952,
+          87,
+          166,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 87
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_61 = 223952 const LO_61 = 87 const HI_61 = 166 fn range_window_061(value) { if value < LO_61 { return 0 } if value > HI_61 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          551436,
+          704796320
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p062": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          610278,
+          73,
+          2975,
+          4001,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 2975,
+          "nonce": 4001
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_62 = 610278\nconst MUL_62 = 73\nconst ADD_62 = 2975\nconst MOD_62 = 4001\n\nfn affine_mod_062(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_62) + ADD_62) % MOD_62 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          610278,
+          73,
+          2975,
+          4001,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 2975,
+          "nonce": 4001
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_62 = 610278 const MUL_62 = 73 const ADD_62 = 2975 const MOD_62 = 4001 fn affine_mod_062(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_62) + ADD_62) % MOD_62 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          92
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p063": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          879191,
+          13,
+          32,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 879191,
+          "flags": 13
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_63 = 879191\nconst MASK_63 = 13\nconst NEED_63 = 32\n\nfn bitmask_flags_063(flags, count) {\n  if (flags & MASK_63) != MASK_63 {\n    return 0\n  }\n  if count < NEED_63 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          879191,
+          13,
+          32,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 879191,
+          "flags": 13
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_63 = 879191 const MASK_63 = 13 const NEED_63 = 32 fn bitmask_flags_063(flags, count) { if (flags & MASK_63) != MASK_63 { return 0 } if count < NEED_63 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          21076620,
+          85
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p064": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          987965,
+          22,
+          89,
+          11,
+          1009,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 1,
+          "x": 89,
+          "y": 22,
+          "z": 11
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_64 = 987965\nconst A_64 = 22\nconst B_64 = 89\nconst C_64 = 11\nconst MOD_64 = 1009\n\nfn checksum_triple_064(x, y, z, claim) {\n  if ((x * A_64) + (y * B_64) + (z * C_64)) % MOD_64 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          987965,
+          22,
+          89,
+          11,
+          1009,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 1,
+          "x": 89,
+          "y": 22,
+          "z": 11
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_64 = 987965 const A_64 = 22 const B_64 = 89 const C_64 = 11 const MOD_64 = 1009 fn checksum_triple_064(x, y, z, claim) { if ((x * A_64) + (y * B_64) + (z * C_64)) % MOD_64 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          466
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p065": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          905217,
+          8,
+          20,
+          368,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 905217,
+          "score": 905217
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_65 = 905217\nconst T1_65 = 8\nconst T2_65 = 20\nconst K_65 = 368\n\nfn piecewise_gate_065(level, score) {\n  if level < T1_65 {\n    return 0\n  }\n  if level < T2_65 {\n    if score == K_65 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_65 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          905217,
+          8,
+          20,
+          368,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 905217,
+          "score": 905217
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_65 = 905217 const T1_65 = 8 const T2_65 = 20 const K_65 = 368 fn piecewise_gate_065(level, score) { if level < T1_65 { return 0 } if level < T2_65 { if score == K_65 { return 1 } return 0 } if score >= K_65 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          52
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p066": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          913664,
+          19,
+          712,
+          978,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 14
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_66 = 913664\nconst MUL_66 = 19\nconst ADD_66 = 712\nconst TARGET_66 = 978\n\nfn mix_66(value) {\n  return (value * MUL_66) + ADD_66\n}\n\nfn helper_mix_066(value) {\n  if mix_66(value) == TARGET_66 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          913664,
+          19,
+          712,
+          978,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 14
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_66 = 913664 const MUL_66 = 19 const ADD_66 = 712 const TARGET_66 = 978 fn mix_66(value) { return (value * MUL_66) + ADD_66 } fn helper_mix_066(value) { if mix_66(value) == TARGET_66 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          1,
+          4,
+          0,
+          256,
+          5
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p067": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          844663,
+          16,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 16,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_67 = 844663\nconst STEP_67 = 16\n\nfn while_accum_067(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_67\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          844663,
+          16,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 16,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_67 = 844663 const STEP_67 = 16 fn while_accum_067(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_67 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          257,
+          60456
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p068": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          935943,
+          10951,
+          4,
+          1023,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 935943
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_68 = 935943\nconst SEED_68 = 10951\nconst SHIFT_68 = 4\nconst MASK_68 = 1023\n\nfn xor_shift_068(word, tag) {\n  if (((word ^ SEED_68) << SHIFT_68) & MASK_68) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          935943,
+          10951,
+          4,
+          1023,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 935943
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_68 = 935943 const SEED_68 = 10951 const SHIFT_68 = 4 const MASK_68 = 1023 fn xor_shift_068(word, tag) { if (((word ^ SEED_68) << SHIFT_68) & MASK_68) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          246
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p069": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          349710,
+          5453,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 5453
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_69 = 349710\nconst MAGIC_69 = 5453\n\nfn memory_table_069(code) {\n  mem_store32(0, MAGIC_69)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          349710,
+          5453,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 5453
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_69 = 349710 const MAGIC_69 = 5453 fn memory_table_069(code) { mem_store32(0, MAGIC_69) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          502,
+          2
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p070": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          592429,
+          884975,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 884975
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_70 = 592429\nconst GATE_70 = 884975\n\nfn equality_guard_070(code) {\n  if code == GATE_70 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          592429,
+          884975,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 884975
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_70 = 592429 const GATE_70 = 884975 fn equality_guard_070(code) { if code == GATE_70 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          1710
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p071": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          260349,
+          175,
+          252,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 175
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_71 = 260349\nconst LO_71 = 175\nconst HI_71 = 252\n\nfn range_window_071(value) {\n  if value < LO_71 {\n    return 0\n  }\n  if value > HI_71 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          260349,
+          175,
+          252,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 175
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_71 = 260349 const LO_71 = 175 const HI_71 = 252 fn range_window_071(value) { if value < LO_71 { return 0 } if value > HI_71 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p072": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          376901,
+          17,
+          5495,
+          4001,
+          0,
+          1
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_72 = 376901\nconst MUL_72 = 17\nconst ADD_72 = 5495\nconst MOD_72 = 4001\n\nfn affine_mod_072(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_72) + ADD_72) % MOD_72 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          376901,
+          17,
+          5495,
+          4001,
+          0,
+          1
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_72 = 376901 const MUL_72 = 17 const ADD_72 = 5495 const MOD_72 = 4001 fn affine_mod_072(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_72) + ADD_72) % MOD_72 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p073": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          465742,
+          9,
+          36,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 465742,
+          "flags": 9
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_73 = 465742\nconst MASK_73 = 9\nconst NEED_73 = 36\n\nfn bitmask_flags_073(flags, count) {\n  if (flags & MASK_73) != MASK_73 {\n    return 0\n  }\n  if count < NEED_73 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          465742,
+          9,
+          36,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 465742,
+          "flags": 9
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_73 = 465742 const MASK_73 = 9 const NEED_73 = 36 fn bitmask_flags_073(flags, count) { if (flags & MASK_73) != MASK_73 { return 0 } if count < NEED_73 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          0,
+          4,
+          1,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p074": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          434171,
+          29,
+          67,
+          39,
+          2003,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 67,
+          "x": 434171,
+          "y": 434171,
+          "z": 2
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_74 = 434171\nconst A_74 = 29\nconst B_74 = 67\nconst C_74 = 39\nconst MOD_74 = 2003\n\nfn checksum_triple_074(x, y, z, claim) {\n  if ((x * A_74) + (y * B_74) + (z * C_74)) % MOD_74 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          434171,
+          29,
+          67,
+          39,
+          2003,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 67,
+          "x": 434171,
+          "y": 434171,
+          "z": 2
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_74 = 434171 const A_74 = 29 const B_74 = 67 const C_74 = 39 const MOD_74 = 2003 fn checksum_triple_074(x, y, z, claim) { if ((x * A_74) + (y * B_74) + (z * C_74)) % MOD_74 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          3
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p075": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          755207,
+          9,
+          20,
+          339,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 755207,
+          "score": 755207
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_75 = 755207\nconst T1_75 = 9\nconst T2_75 = 20\nconst K_75 = 339\n\nfn piecewise_gate_075(level, score) {\n  if level < T1_75 {\n    return 0\n  }\n  if level < T2_75 {\n    if score == K_75 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_75 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          755207,
+          9,
+          20,
+          339,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 755207,
+          "score": 755207
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_75 = 755207 const T1_75 = 9 const T2_75 = 20 const K_75 = 339 fn piecewise_gate_075(level, score) { if level < T1_75 { return 0 } if level < T2_75 { if score == K_75 { return 1 } return 0 } if score >= K_75 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          3
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p076": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          313950,
+          29,
+          191,
+          829,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 22
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_76 = 313950\nconst MUL_76 = 29\nconst ADD_76 = 191\nconst TARGET_76 = 829\n\nfn mix_76(value) {\n  return (value * MUL_76) + ADD_76\n}\n\nfn helper_mix_076(value) {\n  if mix_76(value) == TARGET_76 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          313950,
+          29,
+          191,
+          829,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 22
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_76 = 313950 const MUL_76 = 29 const ADD_76 = 191 const TARGET_76 = 829 fn mix_76(value) { return (value * MUL_76) + ADD_76 } fn helper_mix_076(value) { if mix_76(value) == TARGET_76 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          74,
+          4,
+          1,
+          0,
+          256,
+          78955
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p077": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          636439,
+          10,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 10,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_77 = 636439\nconst STEP_77 = 10\n\nfn while_accum_077(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_77\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          636439,
+          10,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 10,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_77 = 636439 const STEP_77 = 10 fn while_accum_077(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_77 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          63
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p078": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          264086,
+          20872,
+          1,
+          4095,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 20872
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_78 = 264086\nconst SEED_78 = 20872\nconst SHIFT_78 = 1\nconst MASK_78 = 4095\n\nfn xor_shift_078(word, tag) {\n  if (((word ^ SEED_78) << SHIFT_78) & MASK_78) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          264086,
+          20872,
+          1,
+          4095,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 20872
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_78 = 264086 const SEED_78 = 20872 const SHIFT_78 = 1 const MASK_78 = 4095 fn xor_shift_078(word, tag) { if (((word ^ SEED_78) << SHIFT_78) & MASK_78) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          9
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p079": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          313276,
+          3815,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 3815
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_79 = 313276\nconst MAGIC_79 = 3815\n\nfn memory_table_079(code) {\n  mem_store32(0, MAGIC_79)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          313276,
+          3815,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 3815
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_79 = 313276 const MAGIC_79 = 3815 fn memory_table_079(code) { mem_store32(0, MAGIC_79) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          8870
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p080": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          467489,
+          506762,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 506762
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_80 = 467489\nconst GATE_80 = 506762\n\nfn equality_guard_080(code) {\n  if code == GATE_80 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          467489,
+          506762,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 506762
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_80 = 467489 const GATE_80 = 506762 fn equality_guard_080(code) { if code == GATE_80 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          450328
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p081": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          332056,
+          112,
+          153,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 112
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_81 = 332056\nconst LO_81 = 112\nconst HI_81 = 153\n\nfn range_window_081(value) {\n  if value < LO_81 {\n    return 0\n  }\n  if value > HI_81 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          332056,
+          112,
+          153,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 112
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_81 = 332056 const LO_81 = 112 const HI_81 = 153 fn range_window_081(value) { if value < LO_81 { return 0 } if value > HI_81 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          89175,
+          71285
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p082": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          415618,
+          73,
+          1031,
+          10007,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 1031,
+          "nonce": 10007
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_82 = 415618\nconst MUL_82 = 73\nconst ADD_82 = 1031\nconst MOD_82 = 10007\n\nfn affine_mod_082(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_82) + ADD_82) % MOD_82 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          415618,
+          73,
+          1031,
+          10007,
+          0,
+          1
+        ],
+        "passing_input": {
+          "claim": 1031,
+          "nonce": 10007
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_82 = 415618 const MUL_82 = 73 const ADD_82 = 1031 const MOD_82 = 10007 fn affine_mod_082(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_82) + ADD_82) % MOD_82 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          3,
+          4238
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p083": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          621015,
+          13,
+          31,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 621015,
+          "flags": 13
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_83 = 621015\nconst MASK_83 = 13\nconst NEED_83 = 31\n\nfn bitmask_flags_083(flags, count) {\n  if (flags & MASK_83) != MASK_83 {\n    return 0\n  }\n  if count < NEED_83 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          621015,
+          13,
+          31,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 621015,
+          "flags": 13
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_83 = 621015 const MASK_83 = 13 const NEED_83 = 31 fn bitmask_flags_083(flags, count) { if (flags & MASK_83) != MASK_83 { return 0 } if count < NEED_83 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p084": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          214496,
+          41,
+          54,
+          92,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_84 = 214496\nconst A_84 = 41\nconst B_84 = 54\nconst C_84 = 92\nconst MOD_84 = 4001\n\nfn checksum_triple_084(x, y, z, claim) {\n  if ((x * A_84) + (y * B_84) + (z * C_84)) % MOD_84 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          214496,
+          41,
+          54,
+          92,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_84 = 214496 const A_84 = 41 const B_84 = 54 const C_84 = 92 const MOD_84 = 4001 fn checksum_triple_084(x, y, z, claim) { if ((x * A_84) + (y * B_84) + (z * C_84)) % MOD_84 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          5,
+          4,
+          1,
+          0,
+          256,
+          2
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p085": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          967484,
+          15,
+          35,
+          55,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 967484,
+          "score": 967484
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_85 = 967484\nconst T1_85 = 15\nconst T2_85 = 35\nconst K_85 = 55\n\nfn piecewise_gate_085(level, score) {\n  if level < T1_85 {\n    return 0\n  }\n  if level < T2_85 {\n    if score == K_85 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_85 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          967484,
+          15,
+          35,
+          55,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 967484,
+          "score": 967484
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_85 = 967484 const T1_85 = 15 const T2_85 = 35 const K_85 = 55 fn piecewise_gate_085(level, score) { if level < T1_85 { return 0 } if level < T2_85 { if score == K_85 { return 1 } return 0 } if score >= K_85 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          52
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p086": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          393423,
+          13,
+          439,
+          907,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 36
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_86 = 393423\nconst MUL_86 = 13\nconst ADD_86 = 439\nconst TARGET_86 = 907\n\nfn mix_86(value) {\n  return (value * MUL_86) + ADD_86\n}\n\nfn helper_mix_086(value) {\n  if mix_86(value) == TARGET_86 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          393423,
+          13,
+          439,
+          907,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 36
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_86 = 393423 const MUL_86 = 13 const ADD_86 = 439 const TARGET_86 = 907 fn mix_86(value) { return (value * MUL_86) + ADD_86 } fn helper_mix_086(value) { if mix_86(value) == TARGET_86 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          385,
+          2
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p087": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          263792,
+          9,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 9,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_87 = 263792\nconst STEP_87 = 9\n\nfn while_accum_087(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_87\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          263792,
+          9,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 9,
+          "n": 1
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_87 = 263792 const STEP_87 = 9 fn while_accum_087(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_87 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          803
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p088": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          268249,
+          36836,
+          2,
+          255,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 36836
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_88 = 268249\nconst SEED_88 = 36836\nconst SHIFT_88 = 2\nconst MASK_88 = 255\n\nfn xor_shift_088(word, tag) {\n  if (((word ^ SEED_88) << SHIFT_88) & MASK_88) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          268249,
+          36836,
+          2,
+          255,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 36836
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_88 = 268249 const SEED_88 = 36836 const SHIFT_88 = 2 const MASK_88 = 255 fn xor_shift_088(word, tag) { if (((word ^ SEED_88) << SHIFT_88) & MASK_88) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          52,
+          84
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p089": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          804095,
+          4159,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 4159
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_89 = 804095\nconst MAGIC_89 = 4159\n\nfn memory_table_089(code) {\n  mem_store32(0, MAGIC_89)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          804095,
+          4159,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 4159
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_89 = 804095 const MAGIC_89 = 4159 fn memory_table_089(code) { mem_store32(0, MAGIC_89) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          15
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p090": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          877792,
+          586516,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 586516
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_90 = 877792\nconst GATE_90 = 586516\n\nfn equality_guard_090(code) {\n  if code == GATE_90 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          877792,
+          586516,
+          1,
+          0
+        ],
+        "passing_input": {
+          "code": 586516
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_90 = 877792 const GATE_90 = 586516 fn equality_guard_090(code) { if code == GATE_90 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          1,
+          4,
+          0,
+          256,
+          98,
+          91
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p091": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          751169,
+          111,
+          171,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 111
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_91 = 751169\nconst LO_91 = 111\nconst HI_91 = 171\n\nfn range_window_091(value) {\n  if value < LO_91 {\n    return 0\n  }\n  if value > HI_91 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          751169,
+          111,
+          171,
+          0,
+          1
+        ],
+        "passing_input": {
+          "value": 111
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_91 = 751169 const LO_91 = 111 const HI_91 = 171 fn range_window_091(value) { if value < LO_91 { return 0 } if value > HI_91 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          2,
+          4,
+          1,
+          0,
+          256,
+          53,
+          93836
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p092": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          822076,
+          17,
+          2729,
+          2003,
+          0,
+          1
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_92 = 822076\nconst MUL_92 = 17\nconst ADD_92 = 2729\nconst MOD_92 = 2003\n\nfn affine_mod_092(nonce, claim) {\n  if nonce < 0 {\n    return 0\n  }\n  if ((nonce * MUL_92) + ADD_92) % MOD_92 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          822076,
+          17,
+          2729,
+          2003,
+          0,
+          1
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": "const DECOY_92 = 822076 const MUL_92 = 17 const ADD_92 = 2729 const MOD_92 = 2003 fn affine_mod_092(nonce, claim) { if nonce < 0 { return 0 } if ((nonce * MUL_92) + ADD_92) % MOD_92 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          9
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p093": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          639508,
+          13,
+          26,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 639508,
+          "flags": 13
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_93 = 639508\nconst MASK_93 = 13\nconst NEED_93 = 26\n\nfn bitmask_flags_093(flags, count) {\n  if (flags & MASK_93) != MASK_93 {\n    return 0\n  }\n  if count < NEED_93 {\n    return 0\n  }\n  return 1\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          639508,
+          13,
+          26,
+          0,
+          1
+        ],
+        "passing_input": {
+          "count": 639508,
+          "flags": 13
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_93 = 639508 const MASK_93 = 13 const NEED_93 = 26 fn bitmask_flags_093(flags, count) { if (flags & MASK_93) != MASK_93 { return 0 } if count < NEED_93 { return 0 } return 1 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          74,
+          7
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p094": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          290089,
+          55,
+          54,
+          25,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 3,
+          "x": 25,
+          "y": 4,
+          "z": 290089
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_94 = 290089\nconst A_94 = 55\nconst B_94 = 54\nconst C_94 = 25\nconst MOD_94 = 4001\n\nfn checksum_triple_094(x, y, z, claim) {\n  if ((x * A_94) + (y * B_94) + (z * C_94)) % MOD_94 == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          290089,
+          55,
+          54,
+          25,
+          4001,
+          1,
+          0
+        ],
+        "passing_input": {
+          "claim": 3,
+          "x": 25,
+          "y": 4,
+          "z": 290089
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_94 = 290089 const A_94 = 55 const B_94 = 54 const C_94 = 25 const MOD_94 = 4001 fn checksum_triple_094(x, y, z, claim) { if ((x * A_94) + (y * B_94) + (z * C_94)) % MOD_94 == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p095": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          583970,
+          13,
+          21,
+          236,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 583970,
+          "score": 583970
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_95 = 583970\nconst T1_95 = 13\nconst T2_95 = 21\nconst K_95 = 236\n\nfn piecewise_gate_095(level, score) {\n  if level < T1_95 {\n    return 0\n  }\n  if level < T2_95 {\n    if score == K_95 {\n      return 1\n    }\n    return 0\n  }\n  if score >= K_95 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          583970,
+          13,
+          21,
+          236,
+          0,
+          1
+        ],
+        "passing_input": {
+          "level": 583970,
+          "score": 583970
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_95 = 583970 const T1_95 = 13 const T2_95 = 21 const K_95 = 236 fn piecewise_gate_095(level, score) { if level < T1_95 { return 0 } if level < T2_95 { if score == K_95 { return 1 } return 0 } if score >= K_95 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          9
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p096": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          997418,
+          29,
+          504,
+          2302,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 62
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_96 = 997418\nconst MUL_96 = 29\nconst ADD_96 = 504\nconst TARGET_96 = 2302\n\nfn mix_96(value) {\n  return (value * MUL_96) + ADD_96\n}\n\nfn helper_mix_096(value) {\n  if mix_96(value) == TARGET_96 {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          997418,
+          29,
+          504,
+          2302,
+          1,
+          0
+        ],
+        "passing_input": {
+          "value": 62
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_96 = 997418 const MUL_96 = 29 const ADD_96 = 504 const TARGET_96 = 2302 fn mix_96(value) { return (value * MUL_96) + ADD_96 } fn helper_mix_096(value) { if mix_96(value) == TARGET_96 { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          18,
+          2
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p097": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          371678,
+          3,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 9,
+          "n": 3
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_97 = 371678\nconst STEP_97 = 3\n\nfn while_accum_097(n, claim) {\n  if n < 1 {\n    return 0\n  }\n  if n > 12 {\n    return 0\n  }\n  let acc = 0\n  let i = 0\n  while i < n {\n    acc = acc + STEP_97\n    i = i + 1\n  }\n  if acc == claim {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          371678,
+          3,
+          1,
+          0,
+          12
+        ],
+        "passing_input": {
+          "claim": 9,
+          "n": 3
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_97 = 371678 const STEP_97 = 3 fn while_accum_097(n, claim) { if n < 1 { return 0 } if n > 12 { return 0 } let acc = 0 let i = 0 while i < n { acc = acc + STEP_97 i = i + 1 } if acc == claim { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          2,
+          8284447009807
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p098": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          803360,
+          46002,
+          3,
+          255,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 46002
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_98 = 803360\nconst SEED_98 = 46002\nconst SHIFT_98 = 3\nconst MASK_98 = 255\n\nfn xor_shift_098(word, tag) {\n  if (((word ^ SEED_98) << SHIFT_98) & MASK_98) == tag {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          803360,
+          46002,
+          3,
+          255,
+          1,
+          0
+        ],
+        "passing_input": {
+          "tag": 0,
+          "word": 46002
+        },
+        "predicate": "",
+        "recovered_logic": "const DECOY_98 = 803360 const SEED_98 = 46002 const SHIFT_98 = 3 const MASK_98 = 255 fn xor_shift_098(word, tag) { if (((word ^ SEED_98) << SHIFT_98) & MASK_98) == tag { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          9,
+          6
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p099": {
+      "tier0_plaintext": {
+        "magic_constants": [
+          32,
+          476850,
+          4352,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 4352
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32\nconst DECOY_99 = 476850\nconst MAGIC_99 = 4352\n\nfn memory_table_099(code) {\n  mem_store32(0, MAGIC_99)\n  if mem_load32(0) == code {\n    return 1\n  }\n  return 0\n}\n"
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [
+          32,
+          476850,
+          4352,
+          0,
+          1
+        ],
+        "passing_input": {
+          "code": 4352
+        },
+        "predicate": "",
+        "recovered_logic": "memory 32 const DECOY_99 = 476850 const MAGIC_99 = 4352 fn memory_table_099(code) { mem_store32(0, MAGIC_99) if mem_load32(0) == code { return 1 } return 0 }"
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [
+          4,
+          1,
+          0,
+          256,
+          5,
+          7
+        ],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    }
+  }
+}

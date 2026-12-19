@@ -1,0 +1,20 @@
+const DECOY_15 = 215798
+const T1_15 = 14
+const T2_15 = 22
+const K_15 = 140
+
+fn piecewise_gate_015(level, score) {
+  if level < T1_15 {
+    return 0
+  }
+  if level < T2_15 {
+    if score == K_15 {
+      return 1
+    }
+    return 0
+  }
+  if score >= K_15 {
+    return 1
+  }
+  return 0
+}

@@ -1,0 +1,20 @@
+const DECOY_45 = 995380
+const T1_45 = 11
+const T2_45 = 18
+const K_45 = 94
+
+fn piecewise_gate_045(level, score) {
+  if level < T1_45 {
+    return 0
+  }
+  if level < T2_45 {
+    if score == K_45 {
+      return 1
+    }
+    return 0
+  }
+  if score >= K_45 {
+    return 1
+  }
+  return 0
+}

@@ -1,0 +1,617 @@
+{
+  "measurement": "MEASURED-runtime-oracle",
+  "programs": 100,
+  "programs_ok": 100,
+  "rate": {
+    "confidence": 0.95,
+    "high": 1.0,
+    "low": 0.963007,
+    "method": "wilson-score",
+    "n": 100,
+    "rate": 1.0,
+    "successes": 100
+  },
+  "rows": [
+    {
+      "ok": true,
+      "target": "p000",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p001",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p002",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p003",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p004",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p005",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p006",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p007",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p008",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p009",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p010",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p011",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p012",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p013",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p014",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p015",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p016",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p017",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p018",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p019",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p020",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p021",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p022",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p023",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p024",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p025",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p026",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p027",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p028",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p029",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p030",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p031",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p032",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p033",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p034",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p035",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p036",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p037",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p038",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p039",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p040",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p041",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p042",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p043",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p044",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p045",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p046",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p047",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p048",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p049",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p050",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p051",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p052",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p053",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p054",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p055",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p056",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p057",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p058",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p059",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p060",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p061",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p062",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p063",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p064",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p065",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p066",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p067",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p068",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p069",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p070",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p071",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p072",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p073",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p074",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p075",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p076",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p077",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p078",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p079",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p080",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p081",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p082",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p083",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p084",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p085",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p086",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p087",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p088",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p089",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p090",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p091",
+      "vectors_matched": 6,
+      "vectors_total": 6
+    },
+    {
+      "ok": true,
+      "target": "p092",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p093",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p094",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p095",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p096",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p097",
+      "vectors_matched": 5,
+      "vectors_total": 5
+    },
+    {
+      "ok": true,
+      "target": "p098",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    },
+    {
+      "ok": true,
+      "target": "p099",
+      "vectors_matched": 4,
+      "vectors_total": 4
+    }
+  ],
+  "threat_model": "authorized runtime with public verification key; not static recovery"
+}

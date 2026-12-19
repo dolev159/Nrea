@@ -1,0 +1,2010 @@
+{
+  "metadata": {
+    "evaluator": "automated-baseline:empty",
+    "measurement": "MEASURED-static-baseline",
+    "seed": 20261220,
+    "suite": "v2"
+  },
+  "targets": {
+    "p000": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p001": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p002": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p003": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p004": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p005": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p006": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p007": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p008": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p009": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p010": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p011": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p012": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p013": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p014": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p015": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p016": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p017": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p018": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p019": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p020": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p021": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p022": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p023": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p024": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p025": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p026": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p027": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p028": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p029": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p030": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p031": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p032": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p033": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p034": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p035": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p036": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p037": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p038": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p039": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p040": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p041": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p042": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p043": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p044": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p045": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p046": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p047": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p048": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p049": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p050": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p051": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p052": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p053": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p054": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p055": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p056": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p057": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p058": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p059": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p060": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p061": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p062": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p063": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p064": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p065": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p066": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p067": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p068": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p069": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p070": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p071": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p072": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p073": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p074": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p075": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p076": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p077": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p078": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p079": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p080": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p081": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p082": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p083": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p084": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p085": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p086": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p087": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p088": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p089": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p090": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p091": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p092": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p093": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p094": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p095": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p096": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p097": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p098": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    },
+    "p099": {
+      "tier0_plaintext": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      },
+      "tier2_nrea_vm": {
+        "magic_constants": [],
+        "passing_input": {},
+        "predicate": "",
+        "recovered_logic": ""
+      }
+    }
+  }
+}

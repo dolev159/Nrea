@@ -109,6 +109,7 @@ def main() -> int:
     ap.add_argument("--bla-cli", default="")
     ap.add_argument("--cache", default=str(ROOT / "benchmarks" / "raw" / "public-corpus"))
     ap.add_argument("--out", default=str(ROOT / "benchmarks" / "results" / "public-corpus.json"))
+    ap.add_argument("--policy", default="", help="optional NREA policy JSON for raised scan limits")
     ap.add_argument("--skip-download", action="store_true")
     args = ap.parse_args()
 
@@ -133,18 +134,20 @@ def main() -> int:
         digest = sha256_file(archive)
         extracted = extract(archive, cache / item["id"])
         nrea_json = cache / f"{item['id']}-nrea.json"
-        subprocess.run(
-            [str(nrea), "--no-config", "scan", str(extracted), "--json", str(nrea_json)],
-            capture_output=True,
-            text=True,
-        )
+        scan_cmd = [str(nrea), "--no-config", "scan", str(extracted), "--json", str(nrea_json)]
+        if args.policy:
+            scan_cmd.extend(["--policy", args.policy])
+        subprocess.run(scan_cmd, capture_output=True, text=True)
         nrea_report = json.loads(nrea_json.read_text(encoding="utf-8"))
         bla_findings = None
         bla_status = None
+        bla_limitations = None
         if args.bla_cli:
             bla = run_json(["node", args.bla_cli, "inspect-release", str(extracted), "--json"])
             bla_findings = len(bla.get("findings") or [])
             bla_status = bla.get("status")
+            bla_limitations = bla.get("limitations")
+        skipped = nrea_report.get("completeness", {}).get("skipped") or []
         results.append(
             {
                 "id": item["id"],
@@ -155,9 +158,14 @@ def main() -> int:
                 "sha256_matched_pin": digest == item["sha256"],
                 "nrea_findings": nrea_report["summary"]["total"],
                 "nrea_complete": nrea_report["completeness"]["complete"],
+                "nrea_files_scanned": nrea_report.get("files_scanned"),
+                "nrea_skipped_count": len(skipped),
+                "nrea_skipped": skipped,
+                "nrea_completeness_notes": nrea_report.get("completeness", {}).get("notes"),
                 "nrea_rules": sorted({f["rule_id"] for f in nrea_report["findings"]}),
                 "bla_findings": bla_findings,
                 "bla_status": bla_status,
+                "bla_limitations": bla_limitations,
             }
         )
 
@@ -166,12 +174,22 @@ def main() -> int:
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "measurement": "MEASURED",
         "nrea": str(nrea),
-        "bla_cli": args.bla_cli or None,
+        "bla_cli": None
+        if not args.bla_cli
+        else (
+            "bla-agents"
+            if Path(args.bla_cli).name in {"cli.js", "bla", "bla-agents"}
+            else Path(args.bla_cli).name
+        ),
+        "policy": args.policy or None,
         "results": results,
         "notes": [
             "NREA-INT-001 (missing integrity manifest) is expected on unsigned third-party trees.",
             "Godot demo projects are a public source tree, not a cooked player export.",
             "BLA inspect-release focuses on map/JS/TS/CSS exposure and does not score every NREA rule.",
+            "Incomplete NREA scans are explained in nrea_skipped and nrea_completeness_notes.",
+            "Finding counts are not precision/recall; see docs/COMPETITOR-COMPARISON.md.",
+            "GitHub codeload zip SHA-256 values can differ across downloads even when the commit pin matches.",
         ],
     }
     out = Path(args.out)
@@ -183,15 +201,24 @@ def main() -> int:
         "",
         f"Generated {summary['generated_utc']}. Reproduce with `python scripts/compare_public_corpus.py`.",
         "",
-        "| Corpus | Kind | NREA findings | BLA inspect-release | NREA complete |",
-        "|---|---|---|---|---|",
+        "| Corpus | Kind | NREA findings | BLA inspect-release | NREA complete | BLA status |",
+        "|---|---|---|---|---|---|",
     ]
     for row in results:
         bla = "NOT RUN" if row["bla_findings"] is None else str(row["bla_findings"])
+        bla_status = "NOT RUN" if row["bla_status"] is None else str(row["bla_status"])
         lines.append(
-            f"| `{row['id']}` | {row['kind']} | {row['nrea_findings']} | {bla} | {row['nrea_complete']} |"
+            f"| `{row['id']}` | {row['kind']} | {row['nrea_findings']} | {bla} | {row['nrea_complete']} | {bla_status} |"
         )
-    lines.extend(["", "BLA misses source files, Godot project scripts, and WASM metadata that NREA reports.", ""])
+    lines.extend(
+        [
+            "",
+            "Finding counts are not accuracy scores. Incomplete scans list skip reasons in the JSON.",
+            "BLA `inspect-release` is scoped to map/JS/TS/CSS exposure; NREA also reports shipped source and WASM metadata.",
+            "See `docs/COMPETITOR-COMPARISON.md` for labeled precision/recall and manual validation.",
+            "",
+        ]
+    )
     md.write_text("\n".join(lines), encoding="utf-8")
     print(md.read_text(encoding="utf-8"))
     return 0

@@ -1,0 +1,30 @@
+{
+  "duplicate_sources": [],
+  "family_counts": {
+    "affine_mod": 10,
+    "bitmask_flags": 10,
+    "checksum_triple": 10,
+    "equality_guard": 10,
+    "helper_mix": 10,
+    "memory_table": 10,
+    "piecewise_gate": 10,
+    "range_window": 10,
+    "while_accum": 10,
+    "xor_shift": 10
+  },
+  "ground_truth_in_sources": false,
+  "held_out_source_leaked_into_train_or_dev": [],
+  "notes": [
+    "Held-out sources are generated independently from the same family templates.",
+    "Exact source duplication is checked by SHA-256.",
+    "Family templates are shared across splits; this is disclosed as a limitation.",
+    "No external LLM training is performed in this repository."
+  ],
+  "program_count": 100,
+  "split_counts": {
+    "dev": 20,
+    "held_out": 20,
+    "train": 60
+  },
+  "unique_source_hashes": 100
+}

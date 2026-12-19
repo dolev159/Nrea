@@ -1,0 +1,1458 @@
+{
+  "schema": "nrea-competitor-comparison/v1",
+  "generated_utc": "2026-12-19T23:52:38Z",
+  "measurement": "MEASURED",
+  "host": {
+    "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_count": 4,
+    "node": "v22.24.0"
+  },
+  "nrea": "target/release/nrea",
+  "bla_cli": "bla-agents",
+  "bla_version": "3.10.15",
+  "labeled": {
+    "root": "benchmarks/raw/competitor/labeled-release",
+    "labels": {
+      "dist/app.js": null,
+      "dist/app.js.map": "source-map",
+      "dist/inline.js": "inline-source-map",
+      "bin/game.pdb": "debug-symbols",
+      ".env": "dotenv-secret",
+      "keys/server.key": "private-key",
+      "docs/SOLUTION.md": "internal-doc",
+      "src/game.js": "source-exposure",
+      "config/dev.json": "dev-config",
+      "dist/clean.js": null,
+      "README.md": null,
+      ".env.example": null,
+      "assets/readme.txt": null,
+      "package.json": null
+    },
+    "scores": {
+      "nrea_all_labeled_categories": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "details": [
+          {
+            "path": ".env",
+            "label": "dotenv-secret",
+            "found": [
+              "dotenv-secret"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": ".env.example",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "README.md",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "assets/readme.txt",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "bin/game.pdb",
+            "label": "debug-symbols",
+            "found": [
+              "debug-symbols"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "config/dev.json",
+            "label": "dev-config",
+            "found": [
+              "dev-config"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "dist/app.js",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/app.js.map",
+            "label": "source-map",
+            "found": [
+              "source-map"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "dist/clean.js",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/inline.js",
+            "label": "inline-source-map",
+            "found": [
+              "inline-source-map"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "docs/SOLUTION.md",
+            "label": "internal-doc",
+            "found": [
+              "internal-doc"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "keys/server.key",
+            "label": "private-key",
+            "found": [
+              "private-key"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "package.json",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "src/game.js",
+            "label": "source-exposure",
+            "found": [
+              "source-exposure"
+            ],
+            "verdict": "tp"
+          }
+        ]
+      },
+      "nrea_intersection": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "details": [
+          {
+            "path": ".env",
+            "label": "dotenv-secret",
+            "found": [
+              "dotenv-secret"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": ".env.example",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "README.md",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "assets/readme.txt",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "bin/game.pdb",
+            "label": "debug-symbols",
+            "found": [
+              "debug-symbols"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "config/dev.json",
+            "label": "dev-config",
+            "found": [
+              "dev-config"
+            ],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/app.js",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/app.js.map",
+            "label": "source-map",
+            "found": [
+              "source-map"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "dist/clean.js",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/inline.js",
+            "label": "inline-source-map",
+            "found": [
+              "inline-source-map"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "docs/SOLUTION.md",
+            "label": "internal-doc",
+            "found": [
+              "internal-doc"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "keys/server.key",
+            "label": "private-key",
+            "found": [
+              "private-key"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "package.json",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "src/game.js",
+            "label": "source-exposure",
+            "found": [
+              "source-exposure"
+            ],
+            "verdict": "tn"
+          }
+        ]
+      },
+      "bla_intersection": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "details": [
+          {
+            "path": ".env",
+            "label": "dotenv-secret",
+            "found": [
+              "dotenv-secret"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": ".env.example",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "README.md",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "assets/readme.txt",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "bin/game.pdb",
+            "label": "debug-symbols",
+            "found": [
+              "debug-symbols"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "config/dev.json",
+            "label": "dev-config",
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/app.js",
+            "label": null,
+            "found": [
+              "map-reference"
+            ],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/app.js.map",
+            "label": "source-map",
+            "found": [
+              "source-map"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "dist/clean.js",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/inline.js",
+            "label": "inline-source-map",
+            "found": [
+              "inline-source-map"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "docs/SOLUTION.md",
+            "label": "internal-doc",
+            "found": [
+              "internal-doc"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "keys/server.key",
+            "label": "private-key",
+            "found": [
+              "private-key"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "package.json",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "src/game.js",
+            "label": "source-exposure",
+            "found": [],
+            "verdict": "tn"
+          }
+        ]
+      },
+      "bla_all_labeled_categories": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 2,
+        "tn": 6,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571,
+        "fpr": 0.0,
+        "fnr": 0.25,
+        "details": [
+          {
+            "path": ".env",
+            "label": "dotenv-secret",
+            "found": [
+              "dotenv-secret"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": ".env.example",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "README.md",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "assets/readme.txt",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "bin/game.pdb",
+            "label": "debug-symbols",
+            "found": [
+              "debug-symbols"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "config/dev.json",
+            "label": "dev-config",
+            "found": [],
+            "verdict": "fn"
+          },
+          {
+            "path": "dist/app.js",
+            "label": null,
+            "found": [
+              "map-reference"
+            ],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/app.js.map",
+            "label": "source-map",
+            "found": [
+              "source-map"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "dist/clean.js",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/inline.js",
+            "label": "inline-source-map",
+            "found": [
+              "inline-source-map"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "docs/SOLUTION.md",
+            "label": "internal-doc",
+            "found": [
+              "internal-doc"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "keys/server.key",
+            "label": "private-key",
+            "found": [
+              "private-key"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "package.json",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "src/game.js",
+            "label": "source-exposure",
+            "found": [],
+            "verdict": "fn"
+          }
+        ]
+      }
+    },
+    "nrea_complete": true,
+    "nrea_findings": 9,
+    "nrea_perf": {
+      "seconds": 0.0105,
+      "peak_rss_mib": 0.2,
+      "exit": 1
+    },
+    "bla_inspect_status": "complete",
+    "bla_inspect_findings": 3,
+    "bla_inspect_perf": {
+      "seconds": 0.194,
+      "peak_rss_mib": 91.22,
+      "exit": 0
+    },
+    "bla_lint_perf": {
+      "seconds": 0.1963,
+      "peak_rss_mib": 89.18,
+      "exit": 2
+    }
+  },
+  "public_corpus": [
+    {
+      "id": "mdn-webassembly-examples",
+      "kind": "wasm",
+      "sha256": "0d8e7be0928a1b4fb83a2b1902ec1218e3bb7e1497208620dc877ea42da92d78",
+      "sha256_matched_pin": false,
+      "nrea_default": {
+        "findings": 5,
+        "complete": false,
+        "files_scanned": 109,
+        "skipped": [],
+        "notes": [
+          "WebAssembly metadata incomplete for 'other-examples/simple.wasm': not a core WebAssembly version 1 module."
+        ],
+        "rules": {
+          "NREA-SRC-001": 2,
+          "NREA-INT-001": 1,
+          "NREA-META-001": 1,
+          "NREA-WASM-001": 1
+        },
+        "perf": {
+          "seconds": 0.0105,
+          "peak_rss_mib": 0.2,
+          "exit": 1
+        }
+      },
+      "nrea_raised_limits": {
+        "findings": 5,
+        "complete": false,
+        "files_scanned": 109,
+        "skipped": [],
+        "notes": [
+          "WebAssembly metadata incomplete for 'other-examples/simple.wasm': not a core WebAssembly version 1 module."
+        ],
+        "rules": {
+          "NREA-SRC-001": 2,
+          "NREA-INT-001": 1,
+          "NREA-META-001": 1,
+          "NREA-WASM-001": 1
+        },
+        "perf": {
+          "seconds": 0.0105,
+          "peak_rss_mib": 0.1,
+          "exit": 1
+        }
+      },
+      "bla_inspect_release": {
+        "status": "complete",
+        "findings": 0,
+        "files_inspected": 13,
+        "limitations": [],
+        "scope": "local-map-and-js-ts-css-files-only",
+        "perf": {
+          "seconds": 0.1834,
+          "peak_rss_mib": 92.14,
+          "exit": 0
+        }
+      },
+      "mdn_diagnosis": {
+        "complete": false,
+        "notes": [
+          "WebAssembly metadata incomplete for 'other-examples/simple.wasm': not a core WebAssembly version 1 module."
+        ],
+        "skipped": [],
+        "wasm_files": [
+          {
+            "path": "js-api-examples/fail.wasm",
+            "bytes": 70,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-api-examples/global.wasm",
+            "bytes": 84,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-api-examples/memory.wasm",
+            "bytes": 102,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-api-examples/simple.wasm",
+            "bytes": 83,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-api-examples/table.wasm",
+            "bytes": 59,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-api-examples/table2.wasm",
+            "bytes": 58,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-builtin-examples/compile/log-concat.wasm",
+            "bytes": 142,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-builtin-examples/compile-streaming/log-concat.wasm",
+            "bytes": 142,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-builtin-examples/instantiate/log-concat.wasm",
+            "bytes": 142,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-builtin-examples/instantiate-streaming/log-concat.wasm",
+            "bytes": 142,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-builtin-examples/module-constructor/log-concat.wasm",
+            "bytes": 142,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "js-builtin-examples/validate/log-concat.wasm",
+            "bytes": 142,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "other-examples/simple-name-section.wasm",
+            "bytes": 83,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "other-examples/simple.wasm",
+            "bytes": 78,
+            "header_hex": "0061736d0d000000",
+            "core_v1": false
+          },
+          {
+            "path": "other-examples/table.wasm",
+            "bytes": 59,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/add.wasm",
+            "bytes": 41,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/call.wasm",
+            "bytes": 56,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/empty.wasm",
+            "bytes": 8,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/logger.wasm",
+            "bytes": 60,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/logger2.wasm",
+            "bytes": 85,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/memory-export.wasm",
+            "bytes": 104,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/multi-memory.wasm",
+            "bytes": 212,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/shared0.wasm",
+            "bytes": 68,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/shared1.wasm",
+            "bytes": 76,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "understanding-text-format/wasm-table.wasm",
+            "bytes": 80,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          },
+          {
+            "path": "wasm-sobel/change.wasm",
+            "bytes": 14139,
+            "header_hex": "0061736d01000000",
+            "core_v1": true
+          }
+        ],
+        "non_v1": [
+          {
+            "path": "other-examples/simple.wasm",
+            "bytes": 78,
+            "header_hex": "0061736d0d000000",
+            "core_v1": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "electron-minimal-repro",
+      "kind": "electron",
+      "sha256": "6fe584827acaef877f380e48e98d2fc91a062caa2ffcd5b70f9bed0a33674d4f",
+      "sha256_matched_pin": false,
+      "nrea_default": {
+        "findings": 2,
+        "complete": true,
+        "files_scanned": 13,
+        "skipped": [],
+        "notes": [],
+        "rules": {
+          "NREA-INT-001": 1,
+          "NREA-META-001": 1
+        },
+        "perf": {
+          "seconds": 0.0104,
+          "peak_rss_mib": 0.18,
+          "exit": 0
+        }
+      },
+      "nrea_raised_limits": {
+        "findings": 2,
+        "complete": true,
+        "files_scanned": 13,
+        "skipped": [],
+        "notes": [],
+        "rules": {
+          "NREA-INT-001": 1,
+          "NREA-META-001": 1
+        },
+        "perf": {
+          "seconds": 0.0106,
+          "peak_rss_mib": 0.3,
+          "exit": 0
+        }
+      },
+      "bla_inspect_release": {
+        "status": "complete",
+        "findings": 0,
+        "files_inspected": 4,
+        "limitations": [],
+        "scope": "local-map-and-js-ts-css-files-only",
+        "perf": {
+          "seconds": 0.1738,
+          "peak_rss_mib": 88.35,
+          "exit": 0
+        }
+      }
+    },
+    {
+      "id": "phaser-3.80.1",
+      "kind": "javascript-game-engine",
+      "sha256": "7900112897ec72041e6aa0c1bc2f55a7d76aee97ef9b27b1e1e6cebdf3afe858",
+      "sha256_matched_pin": true,
+      "nrea_default": {
+        "findings": 2085,
+        "complete": false,
+        "files_scanned": 2355,
+        "skipped": [
+          {
+            "path": "dist/phaser-arcade-physics.js",
+            "reason": "content not inspected: 7160792 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "dist/phaser-arcade-physics.min.js",
+            "reason": "content not inspected: 1073547 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "dist/phaser-ie9.js",
+            "reason": "content not inspected: 7786131 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "dist/phaser-ie9.min.js",
+            "reason": "content not inspected: 1187085 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "dist/phaser.esm.js",
+            "reason": "content not inspected: 7779662 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "dist/phaser.esm.min.js",
+            "reason": "content not inspected: 1182927 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "dist/phaser.js",
+            "reason": "content not inspected: 7773269 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "dist/phaser.min.js",
+            "reason": "content not inspected: 1181917 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpineCanvasPlugin.js",
+            "reason": "content not inspected: 1625029 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpineCanvasPluginDebug.js",
+            "reason": "content not inspected: 1691241 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpineCanvasPluginDebug.js.map",
+            "reason": "content not inspected: 1947985 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpinePlugin.js",
+            "reason": "content not inspected: 1772267 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpinePluginDebug.js",
+            "reason": "content not inspected: 1873229 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpinePluginDebug.js.map",
+            "reason": "content not inspected: 2144948 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpineWebGLPlugin.js",
+            "reason": "content not inspected: 1747531 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpineWebGLPluginDebug.js",
+            "reason": "content not inspected: 1814801 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine/dist/SpineWebGLPluginDebug.js.map",
+            "reason": "content not inspected: 2079888 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpineCanvasPlugin.js",
+            "reason": "content not inspected: 1573241 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpineCanvasPluginDebug.js",
+            "reason": "content not inspected: 1605162 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpineCanvasPluginDebug.js.map",
+            "reason": "content not inspected: 1737939 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpinePlugin.js",
+            "reason": "content not inspected: 2056692 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpinePluginDebug.js",
+            "reason": "content not inspected: 2157851 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpinePluginDebug.js.map",
+            "reason": "content not inspected: 2462840 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpineWebGLPlugin.js",
+            "reason": "content not inspected: 1681558 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpineWebGLPluginDebug.js",
+            "reason": "content not inspected: 1714728 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpineWebGLPluginDebug.js.map",
+            "reason": "content not inspected: 1861538 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "types/phaser.d.ts",
+            "reason": "content not inspected: 6067254 bytes exceeds max_file_read_bytes 1048576"
+          },
+          {
+            "path": "types/phaser.json",
+            "reason": "content not inspected: 46348216 bytes exceeds max_file_read_bytes 1048576"
+          }
+        ],
+        "notes": [
+          "28 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        ],
+        "rules": {
+          "NREA-SRC-001": 2069,
+          "NREA-MAP-001": 15,
+          "NREA-INT-001": 1
+        },
+        "perf": {
+          "seconds": 0.2354,
+          "peak_rss_mib": 24.73,
+          "exit": 1
+        }
+      },
+      "nrea_raised_limits": {
+        "findings": 2085,
+        "complete": true,
+        "files_scanned": 2355,
+        "skipped": [],
+        "notes": [],
+        "rules": {
+          "NREA-SRC-001": 2069,
+          "NREA-MAP-001": 15,
+          "NREA-INT-001": 1
+        },
+        "perf": {
+          "seconds": 0.438,
+          "peak_rss_mib": 158.81,
+          "exit": 1
+        }
+      },
+      "bla_inspect_release": {
+        "status": "partial",
+        "findings": 16,
+        "files_inspected": 2155,
+        "limitations": [
+          {
+            "file": "dist/phaser-arcade-physics.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "dist/phaser-ie9.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "dist/phaser.esm.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "dist/phaser.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/DefaultDefs.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/Factory.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/GetVelocity.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/ImpactBody.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/ImpactImage.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/Solver.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/typedefs/WorldConfig.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/UpdateMotion.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/impact/World.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine/dist/SpineCanvasPluginDebug.js.map",
+            "reason": "map-size-limit"
+          },
+          {
+            "file": "plugins/spine/dist/SpinePluginDebug.js.map",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine/dist/SpineWebGLPluginDebug.js.map",
+            "reason": "map-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpineCanvasPlugin.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpineCanvasPlugin.min.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpineCanvasPluginDebug.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpineCanvasPluginDebug.js.map",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpinePlugin.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpinePlugin.min.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpinePluginDebug.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpinePluginDebug.js.map",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpineWebGLPlugin.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpineWebGLPlugin.min.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpineWebGLPluginDebug.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/dist/SpineWebGLPluginDebug.js.map",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/src/runtimes/spine-both.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/src/runtimes/spine-both.js.map",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/src/runtimes/spine-canvas.js.map",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/src/runtimes/spine-webgl.js",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "plugins/spine4.1/src/runtimes/spine-webgl.js.map",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "types/matter.d.ts",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "types/phaser.d.ts",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "types/spine-canvas.d.ts",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "types/spine-webgl.d.ts",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "types/spine.d.ts",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "types/SpineContainer.d.ts",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "types/SpineGameObject.d.ts",
+            "reason": "read-size-limit"
+          },
+          {
+            "file": "types/SpinePlugin.d.ts",
+            "reason": "read-size-limit"
+          }
+        ],
+        "scope": "local-map-and-js-ts-css-files-only",
+        "perf": {
+          "seconds": 0.3658,
+          "peak_rss_mib": 134.16,
+          "exit": 2
+        }
+      },
+      "phaser_manual_validation": {
+        "total": 2085,
+        "unique_ids": 2085,
+        "unique_rule_path": 2085,
+        "duplicate_ids": 0,
+        "by_rule": {
+          "NREA-SRC-001": 2069,
+          "NREA-MAP-001": 15,
+          "NREA-INT-001": 1
+        },
+        "src_under_src_dir": 1993,
+        "manual_src_sample": [
+          {
+            "path": "plugins/camera3d/src/Camera.js",
+            "exists": true,
+            "bytes": 27645,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/actions/SetScaleY.js",
+            "exists": true,
+            "bytes": 1500,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/core/TimeStep.js",
+            "exists": true,
+            "bytes": 26940,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/display/align/to/BottomLeft.js",
+            "exists": true,
+            "bytes": 1432,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/gameobjects/bitmaptext/BatchChar.js",
+            "exists": true,
+            "bytes": 2374,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/gameobjects/graphics/GraphicsCanvasRenderer.js",
+            "exists": true,
+            "bytes": 8088,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/gameobjects/particles/typedefs/ParticleEmitterRandomZoneConfig.js",
+            "exists": true,
+            "bytes": 336,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/gameobjects/shape/triangle/TriangleRender.js",
+            "exists": true,
+            "bytes": 555,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/geom/intersects/GetRectangleToTriangle.js",
+            "exists": true,
+            "bytes": 1401,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/geom/rectangle/ContainsRect.js",
+            "exists": true,
+            "bytes": 1051,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/input/events/POINTER_MOVE_EVENT.js",
+            "exists": true,
+            "bytes": 1262,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/loader/filetypes/MultiScriptFile.js",
+            "exists": true,
+            "bytes": 8293,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/math/Wrap.js",
+            "exists": true,
+            "bytes": 648,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/phaser-ie9.js",
+            "exists": true,
+            "bytes": 2562,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/physics/matter-js/events/AFTER_UPDATE_EVENT.js",
+            "exists": true,
+            "bytes": 975,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/renderer/snapshot/typedefs/SnapshotState.js",
+            "exists": true,
+            "bytes": 1160,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/scale/const/index.js",
+            "exists": true,
+            "bytes": 405,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/structs/events/PROCESS_QUEUE_REMOVE_EVENT.js",
+            "exists": true,
+            "bytes": 768,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/tilemaps/components/SetTileCollision.js",
+            "exists": true,
+            "bytes": 789,
+            "looks_like_source": true,
+            "header": "/**"
+          },
+          {
+            "path": "src/tweens/typedefs/Event.js",
+            "exists": true,
+            "bytes": 93,
+            "looks_like_source": true,
+            "header": "/**"
+          }
+        ],
+        "manual_map_sample": [
+          {
+            "path": "plugins/spine/dist/SpineCanvasPluginDebug.js.map",
+            "exists": true,
+            "bytes": 1947985,
+            "has_mappings": true,
+            "has_sources_content": true,
+            "embeds_absolute_build_path": true
+          },
+          {
+            "path": "plugins/spine/dist/SpinePluginDebug.js.map",
+            "exists": true,
+            "bytes": 2144948,
+            "has_mappings": true,
+            "has_sources_content": true,
+            "embeds_absolute_build_path": true
+          },
+          {
+            "path": "plugins/spine/dist/SpineWebGLPluginDebug.js.map",
+            "exists": true,
+            "bytes": 2079888,
+            "has_mappings": true,
+            "has_sources_content": true,
+            "embeds_absolute_build_path": true
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpineCanvasPluginDebug.js.map",
+            "exists": true,
+            "bytes": 1737939,
+            "has_mappings": true,
+            "has_sources_content": true,
+            "embeds_absolute_build_path": true
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpinePluginDebug.js.map",
+            "exists": true,
+            "bytes": 2462840,
+            "has_mappings": true,
+            "has_sources_content": true,
+            "embeds_absolute_build_path": true
+          },
+          {
+            "path": "plugins/spine4.1/dist/SpineWebGLPluginDebug.js.map",
+            "exists": true,
+            "bytes": 1861538,
+            "has_mappings": true,
+            "has_sources_content": true,
+            "embeds_absolute_build_path": true
+          },
+          {
+            "path": "plugins/spine4.1/src/runtimes/spine-canvas.js.map",
+            "exists": true,
+            "bytes": 733792,
+            "has_mappings": true,
+            "has_sources_content": true,
+            "embeds_absolute_build_path": false
+          },
+          {
+            "path": "plugins/spine4.1/src/runtimes/spine-webgl.js.map",
+            "exists": true,
+            "bytes": 922594,
+            "has_mappings": true,
+            "has_sources_content": true,
+            "embeds_absolute_build_path": false
+          },
+          {
+            "path": "plugins/spine/src/runtimes/spine-both.js.map",
+            "exists": true,
+            "bytes": 495887,
+            "has_mappings": true,
+            "has_sources_content": false,
+            "embeds_absolute_build_path": false
+          },
+          {
+            "path": "plugins/spine/src/runtimes/spine-canvas.js.map",
+            "exists": true,
+            "bytes": 370297,
+            "has_mappings": true,
+            "has_sources_content": false,
+            "embeds_absolute_build_path": false
+          },
+          {
+            "path": "plugins/spine/src/runtimes/spine-webgl.js.map",
+            "exists": true,
+            "bytes": 482451,
+            "has_mappings": true,
+            "has_sources_content": false,
+            "embeds_absolute_build_path": false
+          },
+          {
+            "path": "plugins/spine4.1/src/runtimes/spine-both.js.map",
+            "exists": true,
+            "bytes": 495887,
+            "has_mappings": true,
+            "has_sources_content": false,
+            "embeds_absolute_build_path": false
+          },
+          {
+            "path": "scripts/tsgen/bin/Parser.js.map",
+            "exists": true,
+            "bytes": 20338,
+            "has_mappings": true,
+            "has_sources_content": false,
+            "embeds_absolute_build_path": false
+          },
+          {
+            "path": "scripts/tsgen/bin/publish.js.map",
+            "exists": true,
+            "bytes": 1133,
+            "has_mappings": true,
+            "has_sources_content": false,
+            "embeds_absolute_build_path": false
+          },
+          {
+            "path": "scripts/tsgen/test/bin/game.js.map",
+            "exists": true,
+            "bytes": 770,
+            "has_mappings": true,
+            "has_sources_content": false,
+            "embeds_absolute_build_path": false
+          }
+        ],
+        "notes": [
+          "NREA-SRC-001 hits are per shipped source path, not duplicate reports of one file.",
+          "NREA-INT-001 on '.' is the missing integrity manifest expected on unsigned third-party trees.",
+          "dist/*.js runtime bundles are not classified as NREA-SRC-001 unless they sit under src/."
+        ]
+      }
+    },
+    {
+      "id": "godot-demo-projects",
+      "kind": "godot",
+      "sha256": "3b4f05bf32e46bcb86fd1407f2ebc9143360b32a0f041a9014b31abd4ff6ca40",
+      "sha256_matched_pin": false,
+      "nrea_default": {
+        "findings": 50,
+        "complete": true,
+        "files_scanned": 4104,
+        "skipped": [],
+        "notes": [],
+        "rules": {
+          "NREA-SRC-001": 34,
+          "NREA-INT-001": 1,
+          "NREA-META-001": 15
+        },
+        "perf": {
+          "seconds": 0.3473,
+          "peak_rss_mib": 12.57,
+          "exit": 1
+        }
+      },
+      "nrea_raised_limits": {
+        "findings": 50,
+        "complete": true,
+        "files_scanned": 4104,
+        "skipped": [],
+        "notes": [],
+        "rules": {
+          "NREA-SRC-001": 34,
+          "NREA-INT-001": 1,
+          "NREA-META-001": 15
+        },
+        "perf": {
+          "seconds": 0.3479,
+          "peak_rss_mib": 13.14,
+          "exit": 1
+        }
+      },
+      "bla_inspect_release": {
+        "status": "complete",
+        "findings": 0,
+        "files_inspected": 2,
+        "limitations": [],
+        "scope": "local-map-and-js-ts-css-files-only",
+        "perf": {
+          "seconds": 0.2952,
+          "peak_rss_mib": 104.35,
+          "exit": 0
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Intersection scores use categories both tools can reasonably be asked to detect.",
+    "NREA-INT-001 missing-manifest findings are excluded from labeled exposure scoring.",
+    "BLA inspect-release documents map/JS/TS/CSS scope; source-file and WASM coverage are NREA capabilities.",
+    "Raised NREA limits are a documented comparison policy, not a scanner code change.",
+    "GitHub codeload zip SHA-256 values can differ across downloads; commit pins are checked via extracted folder names.",
+    "config/dev.json is a labeled development-config exposure. dist/app.js is a clean map-reference decoy."
+  ]
+}

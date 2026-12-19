@@ -1,0 +1,15 @@
+const DECOY_6 = 277599
+const MUL_6 = 37
+const ADD_6 = 81
+const TARGET_6 = 747
+
+fn mix_6(value) {
+  return (value * MUL_6) + ADD_6
+}
+
+fn helper_mix_006(value) {
+  if mix_6(value) == TARGET_6 {
+    return 1
+  }
+  return 0
+}

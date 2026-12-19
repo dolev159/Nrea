@@ -1,0 +1,9 @@
+const DECOY_20 = 208440
+const GATE_20 = 571194
+
+fn equality_guard_020(code) {
+  if code == GATE_20 {
+    return 1
+  }
+  return 0
+}
