@@ -48,6 +48,17 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 
 On success the scripts show the verified assets, sizes, hashes and smoke status. Treat any nonzero exit as failure.
 
+## Isolated policy checks
+
+In a development checkout, Bash and PowerShell launch the metadata and ledger
+checks with Python `-I`. This ignores `PYTHONPATH` and user site packages, including
+startup hooks there. Use a trusted virtual environment, not a user-only install.
+Before downloading, run `python3 -I -c "import cryptography"` (PowerShell: `python`
+if available, otherwise `python3`). If that fails, install the reviewed dependency
+in the active environment; do not drop the signature policy to make the check pass.
+The interpreter selected on `PATH`, its installed packages and the adjacent scripts
+must still be trusted. This is not a sandbox for the downloaded executable.
+
 ## Usage
 
 ### Windows (PowerShell 5+)
