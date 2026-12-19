@@ -32,6 +32,11 @@ def checked_archive(path, expected):
         if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
             raise ValueError('artifact changed before open')
         raw = stream.read(MAX_ARCHIVE + 1)
+        final = os.fstat(stream.fileno())
+    for current in (final, metadata.regular_file_info(path, 'artifact')):
+        if (not os.path.samestat(before, current) or current.st_size != before.st_size
+                or current.st_mtime_ns != before.st_mtime_ns):
+            raise ValueError('artifact changed during read')
     if len(raw) != before.st_size or hashlib.sha256(raw).hexdigest() != expected.removeprefix('sha256:').lower():
         raise ValueError('artifact digest or size mismatch')
     return raw
