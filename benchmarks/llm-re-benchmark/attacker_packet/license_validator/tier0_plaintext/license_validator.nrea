@@ -1,0 +1,15 @@
+const PRODUCT_MAGIC = 7919
+const PRODUCT_SALT = 104729
+
+fn mix(code) {
+  return ((code * PRODUCT_MAGIC) + PRODUCT_SALT) % 1000003
+}
+
+fn license_validator(code) {
+  if mix(code) == mix(260031) {
+    if code == 260031 {
+      return 1
+    }
+  }
+  return 0
+}
