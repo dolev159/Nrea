@@ -6,6 +6,7 @@ its same-release ``.sha256`` file and checks the platform headers of the copied
 binaries in a fresh output directory. No network access and no asset execution.
 """
 import argparse
+import hashlib
 import os
 import re
 import stat
@@ -87,12 +88,14 @@ def rollback(out, original, created):
         pass
 
 
-def parse_sha_file(path, expected_name):
-    rm.regular_file_info(Path(path), 'checksum file')
-    with Path(path).open('rb') as stream:
-        raw = stream.read(MAX_SHA_FILE + 1)
+def parse_sha_file(path, expected_name, *, signed_sha256=None):
+    path = Path(path)
+    before = rm.regular_file_info(path, 'checksum file')
+    raw = rm.read_checked_input(path, before, MAX_SHA_FILE, 'checksum file')
     if len(raw) > MAX_SHA_FILE:
         raise ValueError(f'checksum file too large: {expected_name}')
+    if signed_sha256 is not None and hashlib.sha256(raw).hexdigest() != signed_sha256:
+        raise ValueError(f'checksum file differs from signed metadata: {expected_name}')
     try:
         text = raw.decode('ascii')
     except UnicodeDecodeError as exc:

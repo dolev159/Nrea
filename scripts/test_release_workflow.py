@@ -83,6 +83,23 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         self.assertEqual((out / 'nrea-linux-x86_64.sha256').read_bytes(),
                          sha_line('nrea-linux-x86_64', BINARY_BYTES['nrea-linux-x86_64'], '\r\n'))
 
+    def test_checksum_replacement_between_inspection_and_open_fails(self):
+        name = prep.BINARIES[0]
+        path = self.root / (name + '.sha256')
+        path.write_bytes(sha_line(name, BINARY_BYTES[name]))
+        replacement = self.root / 'replacement'
+        replacement.write_bytes(path.read_bytes())
+        inspect = rm.regular_file_info
+
+        def replace_after_inspection(source, label):
+            before = inspect(source, label)
+            replacement.replace(source)
+            return before
+
+        with mock.patch.object(rm, 'regular_file_info', side_effect=replace_after_inspection):
+            with self.assertRaises(ValueError):
+                prep.parse_sha_file(path, name)
+
     def test_relabelled_binaries_with_matching_checksums_fail(self):
         for expected in BINARY_BYTES:
             for actual, payload in BINARY_BYTES.items():
@@ -624,6 +641,27 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         record['signature'] = '0' * 128
         path.write_text(json.dumps(record), encoding='ascii')
         self.match_receipts(1, *options, *pin)
+
+    def test_pair_rejects_equivalent_checksum_substitution_after_authentication(self):
+        pair, build = self.pinned_pair()
+        authenticate = receipts.release.authenticate
+        for name in receipts.release.BINARIES:
+            path = self.assets / (name + '.sha256')
+            original = path.read_bytes()
+
+            def substitute(*args):
+                authenticate(*args)
+                path.write_bytes(sha_line(name, BINARY_BYTES[name], '\r\n'))
+
+            for mode in (pair, pair + build):
+                with self.subTest(name=name, mode=mode), mock.patch.object(
+                        receipts.release, 'authenticate', side_effect=substitute), mock.patch.object(
+                        receipts, 'check_receipt', wraps=receipts.check_receipt) as review:
+                    try:
+                        self.match_receipts(1, *mode)
+                        review.assert_not_called()
+                    finally:
+                        path.write_bytes(original)
 
     def test_build_pin_cannot_replace_receipt_or_detached_checks(self):
         options, pin = self.pinned_pair()

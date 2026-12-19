@@ -99,7 +99,8 @@ def check(args):
         with redirect_stdout(sys.stderr):
             release.authenticate(document['tag'], hashes, args.publisher_key, args.signature, args.minimum_tag)
         for name in release.BINARIES:
-            if parse_sha_file(args.assets_dir / (name + '.sha256'), name) != hashes[name]:
+            sidecar = name + '.sha256'
+            if parse_sha_file(args.assets_dir / sidecar, name, signed_sha256=hashes[sidecar]) != hashes[name]:
                 raise ReceiptError('checksum differs from signed binary digest')
     metadata.real_directory(args.receipts_dir, 'receipts directory')
     if {path.name for path in args.receipts_dir.iterdir()} != {host + '.json' for host in hosts}:
