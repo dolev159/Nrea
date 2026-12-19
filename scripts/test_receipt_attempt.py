@@ -34,6 +34,18 @@ class Attempt(unittest.TestCase):
         self.assertFalse(result['receipts_authenticated'])
         self.assertFalse(result['release_verified'])
 
+    def test_reported_zip_size_matches_staging_bounds_for_each_host(self):
+        expected = self.select()
+        for item in self.items:
+            for size in (1, review.MAX_ARCHIVE):
+                item['size_in_bytes'] = size
+                self.assertEqual(self.select(), expected)
+            for size in (0, -1, True, None, 1.0, '1', review.MAX_ARCHIVE + 1):
+                with self.subTest(host=item['name'], size=size), self.assertRaises(ValueError):
+                    item['size_in_bytes'] = size
+                    self.select()
+            del item['size_in_bytes']
+
     def test_wrong_run_or_authority(self):
         for field, value in dict(id=124, run_attempt=1, head_sha='b' * 40, event='push', path='other',
                                  repository={'full_name': 'other'}, head_repository={'full_name': 'other'},
