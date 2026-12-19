@@ -19,6 +19,10 @@ repository; v1.0.0 and earlier were published unsigned.**
   its `.sha256` sidecar and copies only the verified set into a fresh directory. In this development
   checkout it also applies the [installer](../scripts/install_signed.py) header checks to each
   copied binary. Mislabeled assets fail collection even if their sidecars match.
+  Use a stable, private parent with no concurrent writers. Collection checks the output set
+  again before handoff. On failure it tries to remove only exclusively created files whose
+  identities and sizes still match, never sweeping the directory. Check any leftovers manually
+  and retry with a fresh path. These checks do not lock the filesystem or prevent a racing swap.
 - `scripts/release_workflow_sign.py` reads `NREA_RELEASE_METADATA_KEY_PEM` and
   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
   verifies the metadata against the pinned public key and writes it outside the assets directory.

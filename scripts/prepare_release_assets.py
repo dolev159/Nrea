@@ -6,6 +6,7 @@ its same-release ``.sha256`` file and checks the platform headers of the copied
 binaries in a fresh output directory. No network access and no asset execution.
 """
 import argparse
+import os
 import re
 import stat
 import sys
@@ -41,17 +42,49 @@ def real_dir(path, label):
     return path
 
 
-def copy_exact(source, target, size):
+def copy_exact(source, target, size, created=None):
     with source.open('rb') as src, target.open('xb') as dst:
-        remaining = size
-        while remaining:
-            chunk = src.read(min(remaining, CHUNK))
-            if not chunk:
+        if created is not None:
+            created[target] = os.fstat(dst.fileno())
+        try:
+            remaining = size
+            while remaining:
+                chunk = src.read(min(remaining, CHUNK))
+                if not chunk:
+                    raise ValueError(f'size changed during copy: {source.name}')
+                dst.write(chunk)
+                remaining -= len(chunk)
+            if src.read(1):
                 raise ValueError(f'size changed during copy: {source.name}')
-            dst.write(chunk)
-            remaining -= len(chunk)
-        if src.read(1):
-            raise ValueError(f'size changed during copy: {source.name}')
+        finally:
+            if created is not None:
+                dst.flush()
+                created[target] = os.fstat(dst.fileno())
+
+
+def same_output(out, original):
+    return os.path.samestat(original, rm.real_directory(out, 'output directory'))
+
+
+def same_asset(path, original):
+    current = rm.regular_file_info(path, 'copied asset')
+    return (os.path.samestat(original, current) and current.st_nlink == 1
+            and current.st_size == original.st_size and current.st_mtime_ns == original.st_mtime_ns
+            and (os.name != 'posix' or current.st_ctime_ns == original.st_ctime_ns))
+
+
+def rollback(out, original, created):
+    for path, info in created.items():
+        try:
+            if same_output(out, original) and same_asset(path, info):
+                path.unlink()
+        except (OSError, ValueError):
+            pass
+    try:
+        if same_output(out, original):
+            out.rmdir()
+    except (OSError, ValueError):
+        pass
 
 
 def parse_sha_file(path, expected_name):
@@ -137,10 +170,14 @@ def collect(dist_dir, out_dir):
         if actual != expected:
             raise ValueError(f'SHA-256 mismatch for release asset: {binary}')
         expected_digests[binary] = expected
-    out.mkdir(parents=False, exist_ok=False)
+    out.mkdir(mode=0o700, parents=False, exist_ok=False)
+    original = rm.real_directory(out, 'output directory')
+    created = {}
     try:
         for name in EXPECTED_ASSETS:
-            copy_exact(found[name], out / name, sizes[name])
+            if not same_output(out, original):
+                raise ValueError('release output changed during collection')
+            copy_exact(found[name], out / name, sizes[name], created)
         for binary, expected in expected_digests.items():
             if binary_digest(out / binary, sizes[binary]) != expected:
                 raise ValueError(f'copied release asset does not match checksum: {binary}')
@@ -151,16 +188,11 @@ def collect(dist_dir, out_dir):
                 HEADER_CHECKS[binary](out / binary)
             except ValueError as exc:
                 raise ValueError(f'platform header mismatch for {binary}: {exc}') from exc
+        if (not same_output(out, original) or any(entry not in created for entry in out.iterdir())
+                or not all(same_asset(path, info) for path, info in created.items())):
+            raise ValueError('release output changed during collection')
     except BaseException:
-        for entry in out.iterdir():
-            try:
-                entry.unlink()
-            except OSError:
-                pass
-        try:
-            out.rmdir()
-        except OSError:
-            pass
+        rollback(out, original, created)
         raise
     return list(EXPECTED_ASSETS)
 
