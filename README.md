@@ -1,6 +1,20 @@
 <div align="center">
 
-<img src="docs/assets/nrea-header.png" alt="NREA. What can AI recover from the software you ship? Protect what you ship. Verify what you protect. Prove what remains." width="100%" />
+<img src="docs/assets/nrea-banner.webp" alt="NREA — Anti-Reverse Engineering: mechanical scorpion emblem on a dark circuit-board background" width="100%" />
+
+<img src="docs/assets/nrea-orange-rule.svg" alt="" width="100%" height="6" />
+
+<br />
+
+<img src="docs/assets/nrea-emblem.webp" alt="NREA scorpion emblem" width="138" />
+
+# NREA
+
+### $\color{#f97316}{\textsf{What can AI recover from the software you ship?}}$
+
+**Protect what you ship. Verify what you protect. Prove what remains.**
+
+<img src="docs/assets/nrea-orange-rule.svg" alt="" width="60%" height="6" />
 
 An open-source, local-first release security toolkit written in Rust. NREA audits the build you actually hand to users, stages a cleaner copy without touching the original, verifies integrity and signatures, and measures what an AI analyst can still recover.
 
