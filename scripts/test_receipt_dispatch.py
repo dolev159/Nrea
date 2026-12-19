@@ -1,5 +1,6 @@
 """Offline contract checks for the owner-reviewed manual workflow proposal."""
 from contextlib import chdir
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -9,6 +10,8 @@ import tempfile
 import textwrap
 import unittest
 from unittest import mock
+
+import check_intel_pins as policy
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +32,13 @@ class ReceiptDispatch(unittest.TestCase):
                                           RUNNER_TEMP=str(self.temp), HOST='macos', PINS=str(self.pins),
                                           CARGO_TARGET_DIR=str(self.temp / 'target')))
         self.enterContext(mock.patch.object(sys, 'path', list(sys.path)))
+        self.desktop = policy.DESKTOP.read_bytes()
+        versions = policy.requirements(self.desktop, baseline=True)
+        self.intel = ''.join(f'{name}=={version} --hash=sha256:{"a" * 64}\n'
+                             for name, version in versions.items()).encode('ascii')
+        self.enterContext(mock.patch.dict(os.environ, WINDOWS_LOCK=hashlib.sha256(self.desktop).hexdigest(),
+                                          INTEL_LOCK=hashlib.sha256(self.intel).hexdigest()))
+        self.lock = self.temp / 'receipt-approved.txt'
         self.checkout = mock.Mock()
         self.enterContext(mock.patch.dict(sys.modules, native_checkout=self.checkout))
         self.head = self.enterContext(mock.patch.object(subprocess, 'check_output', return_value=self.revision))
@@ -57,7 +67,7 @@ class ReceiptDispatch(unittest.TestCase):
         self.run.assert_not_called()
 
     def test_host_and_hash_requirements(self):
-        self.pins.write_text('fixture', encoding='ascii')
+        self.pins.write_bytes(self.intel)
         self.checkout.check_host.side_effect = RuntimeError('wrong host')
         with self.assertRaisesRegex(RuntimeError, 'wrong host'):
             exec(self.preflight, {})
@@ -73,14 +83,17 @@ class ReceiptDispatch(unittest.TestCase):
         self.assertTrue(all(call.kwargs['check'] for call in self.run.call_args_list))
         self.assertIn('--require-hashes', install)
         self.assertIn('--only-binary=:all:', install)
-        self.assertEqual(install[-2:], ['-r', str(self.pins)])
+        self.assertIn('--no-deps', install)
+        self.assertEqual(install[-2:], ['-r', str(self.lock)])
+        self.assertEqual(self.lock.read_bytes(), self.intel)
         self.assertTrue(self.run.call_args.kwargs['check'])
 
     def test_failed_dependency_or_installer_probe_stops_preflight(self):
-        self.pins.write_text('fixture', encoding='ascii')
         for host in ('windows', 'macos'):
             for phase in ('check', 'probe'):
                 with self.subTest(host=host, phase=phase), mock.patch.dict(os.environ, HOST=host):
+                    self.lock.unlink(missing_ok=True)
+                    self.pins.write_bytes(self.desktop if host == 'windows' else self.intel)
                     self.run.reset_mock()
                     self.run.side_effect = [None] * (2 if phase == 'check' else 3) + [
                         subprocess.CalledProcessError(1, phase)]
@@ -89,6 +102,30 @@ class ReceiptDispatch(unittest.TestCase):
                     last = self.run.call_args.args[0]
                     self.assertEqual(last[-1], 'check' if phase == 'check' else host)
                     self.assertTrue(self.run.call_args.kwargs['check'])
+
+    def test_approval_is_host_specific_and_binds_exact_bytes_before_venv(self):
+        for host, variable, raw in [('macos', 'INTEL_LOCK', self.intel),
+                                    ('windows', 'WINDOWS_LOCK', self.desktop)]:
+            for candidate, digest in [(raw + b'\n', hashlib.sha256(raw).hexdigest()), (raw, ''),
+                                      (raw, '0' * 64), (b'-r other.txt', hashlib.sha256(b'-r other.txt').hexdigest())]:
+                with self.subTest(host=host, digest=digest), mock.patch.dict(
+                        os.environ, HOST=host, **{variable: digest}):
+                    self.pins.write_bytes(candidate)
+                    with self.assertRaises((ValueError, SystemExit)):
+                        exec(self.preflight, {})
+                    self.assertFalse(self.lock.exists())
+                    self.run.assert_not_called()
+
+    def test_windows_installs_only_snapshot_and_never_reuses_one(self):
+        with mock.patch.dict(os.environ, HOST='windows'):
+            self.pins.write_bytes(self.desktop)
+            exec(self.preflight, {})
+            self.assertEqual(self.run.call_args_list[1].args[0][-2:], ['-r', str(self.lock)])
+            self.assertEqual(self.lock.read_bytes(), self.desktop)
+            self.run.reset_mock()
+            with self.assertRaises(ValueError):
+                exec(self.preflight, {})
+            self.run.assert_not_called()
 
     def test_capture_has_no_checksum_fallback_or_redirection(self):
         for host in ('macos', 'windows'):

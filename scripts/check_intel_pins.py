@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import sys
@@ -39,17 +38,24 @@ def requirements(raw, *, baseline=False):
     return versions
 
 
-def check(candidate, approved, output):
+def approved_bytes(candidate, approved):
     if not re.fullmatch('[a-f0-9]{64}', approved):
         raise ValueError('require the independently approved lowercase SHA-256')
-    before = metadata.regular_file_info(candidate, 'Intel requirements file')
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-    with os.fdopen(os.open(candidate, flags), 'rb') as stream:
-        if not os.path.samestat(before, os.fstat(stream.fileno())):
-            raise ValueError('requirements file changed before open')
-        raw = stream.read(MAX_LOCK + 1)
+    before = metadata.regular_file_info(candidate, 'requirements file')
+    raw = metadata.read_checked_input(candidate, before, MAX_LOCK, 'requirements file')
     if len(raw) > MAX_LOCK or hashlib.sha256(raw).hexdigest() != approved:
-        raise ValueError('Intel requirements size or digest mismatch')
+        raise ValueError('requirements size or digest mismatch')
+    return raw
+
+
+def snapshot_windows(candidate, approved, output):
+    raw = approved_bytes(candidate, approved)
+    requirements(raw, baseline=True)
+    metadata.write_exclusive(output, raw, mode=0o600)
+
+
+def check(candidate, approved, output):
+    raw = approved_bytes(candidate, approved)
     versions = requirements(raw)
     if versions != requirements(DESKTOP.read_bytes(), baseline=True):
         raise ValueError('Intel versions differ from the desktop baseline; review both sets together')
