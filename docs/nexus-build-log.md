@@ -603,3 +603,16 @@ build day. Success is measured by verified behavior and honest evidence, not tok
   `scripts/verify-release.ps1` (Windows smoke `nrea 0.9.0`); CI 50053869816 and secret-scan
   50053869847 green; verify-all 49 steps 48 pass 1 skip; schema 174/0; docs links 563/65/0;
   evidence refreshed 13:01 UTC (155 sessions, 44,789,753 in / 10,311,064 out).
+
+### 2026-12-19 - v1.2.0 launch branch
+
+- Expanded `nrea-vm` with i64 ops, scratch memory, and multi-function frames; `protect --vm`
+  now strips ELF/PE/Mach-O debug metadata where safe and writes a signed integrity manifest.
+  This is not native lifting.
+- MEASURED VM resistance on `nrea 1.2.0`: 100/100 unique opcode maps, 0.00% fixed-opcode
+  predictability, entropy min 7.9983 / mean 7.9986 / max 7.9989 bits/byte, 0 plaintext leaks,
+  100% 1-byte tamper rejection. See `benchmarks/vm-resistance.md`.
+- Blind LLM RE packet is at `benchmarks/llm-re-benchmark/attacker_packet/`. Live scores are
+  NOT MEASURED.
+- CI secret scan now checks the working tree, `HEAD`, and `origin/main..HEAD`.
+- OpenCode/Fireworks Nexus was not available in this cloud VM.
