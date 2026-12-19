@@ -243,6 +243,11 @@ Pinning a snapshot still permits historical membership. Add `--metadata-ledger-r
 (or `-MetadataLedgerRequireLatest`) to require the head entry itself to record the artifact.
 Neither check replaces publisher authentication. Reapprove the pin after a reviewed append.
 
+During ledger staging the development verifier also rechecks the metadata path, size and
+modification time immediately after reading. If the input changes, retry from a stable
+private copy. Once captured, the ledger check and staged output use the same bytes;
+later changes to the original do not update that snapshot.
+
 ## Stable inputs during hashing
 
 The development Python release verifier compares the opened file with the inspected regular
