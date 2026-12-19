@@ -30,6 +30,10 @@ repository; v1.0.0 and earlier were published unsigned.**
 - `scripts/release_workflow_sign.py` reads `NREA_RELEASE_METADATA_KEY_PEM` and
   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
   verifies the metadata against the pinned public key and writes it outside the assets directory.
+  In the development helper, the signing key is parsed in memory. The helper compares the full
+  derived public key with the independent pin before signing. Only the normalized public key
+  is staged for file-based verification. This does not erase process memory or protect the
+  runner environment; keep signing jobs isolated and never log their inputs.
   With `--provenance-out`, `--commit` and `--run-id` it also builds and verifies a local
   `nrea-release-provenance-v1` statement binding tag/commit/run id/metadata hash. In the development
   checkout the final verification requires the requested run ID, even when another run signed

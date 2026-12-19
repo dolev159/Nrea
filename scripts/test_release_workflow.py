@@ -985,6 +985,36 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertTrue(self.out.exists())
         self.assertEqual(self.out.read_bytes(), b'keep')
 
+
+    def test_workflow_stages_only_the_normalized_public_key(self):
+        staging = self.root / 'signing'
+        staging.mkdir()
+        destination = self.root / 'provenance.json'
+        supplied = dict(self.env)
+        supplied[signer.PUBLIC_ENV] = self.public_pem.replace('\n', '\r\n')
+        with mock.patch.object(signer.tempfile, 'TemporaryDirectory', return_value=contextlib.nullcontext(staging)), \
+                mock.patch.object(rm, 'load_private_key', side_effect=AssertionError):
+            code, stdout, stderr = self.call(env=supplied, provenance_out=destination)
+        self.assertEqual(code, 0)
+        self.assertTrue(destination.is_file())
+        self.assertEqual([path.name for path in staging.iterdir()], ['public.pem'])
+        self.assertTrue((staging / 'public.pem').read_bytes() == self.public_pem.encode('ascii'))
+        self.assertFalse(self.private_pem in stdout + stderr)
+
+    def test_invalid_signing_material_never_reaches_staging(self):
+        _, other = keypair()
+        for name, value in ((signer.PUBLIC_ENV, other), (signer.PUBLIC_ENV, self.private_pem),
+                            (signer.PRIVATE_ENV, 'invalid private input'),
+                            (signer.PUBLIC_ENV, self.public_pem + ' ' * rm.MAX_KEY_FILE),
+                            (signer.PRIVATE_ENV, self.private_pem + ' ' * rm.MAX_KEY_FILE)):
+            with self.subTest(name=name), mock.patch.object(signer.tempfile, 'TemporaryDirectory', side_effect=AssertionError), \
+                    mock.patch.object(rm, 'write_exclusive', side_effect=AssertionError):
+                code, stdout, stderr = self.call(env={**self.env, name: value})
+                self.assertEqual(code, 1)
+                self.assertEqual(stdout, '')
+                self.assertFalse(value in stderr or self.private_pem in stderr)
+                self.assertFalse(self.out.exists())
+
     def test_wrong_public_key_fails_and_removes_metadata(self):
         _, wrong_public = keypair()
         env = {signer.PRIVATE_ENV: self.private_pem, signer.PUBLIC_ENV: wrong_public}
