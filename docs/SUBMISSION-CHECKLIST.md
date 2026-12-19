@@ -2,7 +2,23 @@
 
 Deadline: **Mon Dec 21, 2026, 04:59 UTC**. Build window: **Dec 14–20, 2026**.
 Use the [event dashboard](https://ultra-fast-buildathon.fireworks.ai/dashboard).
-[Updated rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) checked 2026-12-18. This cutoff supersedes earlier planning notes.
+[Updated rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) checked 2026-12-19. This cutoff supersedes earlier planning notes.
+
+**Rules recheck · 2026-12-19** (official home, rules, submission guide, prize, rubrics and waiver pages):
+- Indie judging weights: user value 40%, technical execution 30%, presentation and demonstration 25%,
+  documentation 5%. The waiver (updated Dec 18) still calls weights, award amounts and eligible
+  locations provisional.
+- Indie podium per model category: $11,000 / $4,000 / $3,000; plus $10K of additional prizes not
+  itemized. Token count, spend, savings and social posts earn no judging points.
+- Video: aim for 4 minutes, recording stops at 5 minutes, one take is selected; human narration
+  only (native language allowed); must show the problem, the design and Nexus use, a real run with
+  a real input and result, and the sentence "My favorite feature about Fireworks Nexus is...".
+- Per builder: Nexus Account ID, a usage note on a specific task, two private screenshots (Usage and
+  Savings) with the **Account ID visible** and keys, email and billing hidden, and LinkedIn, X and
+  Discord profiles (or a mark that the account does not exist).
+- Entrants keep ownership. Organizers may publish a winner's name, track and team credit; using the
+  video, voice or likeness in promotion needs separate permission. Editing after submission is not
+  stated, so submit once.
 **Status: NOT SUBMITTED.** Nothing has been submitted or published to HackerSquad yet; the
 remaining owner actions below are open and explicitly marked NOT DONE.
 Complete draft submission write-up grounded in repository evidence: [`docs/SUBMISSION.md`](SUBMISSION.md)
@@ -61,9 +77,9 @@ submission is inferred from CI.
       (`nexus-fireworks/auto`), track Indie — `docs/AI-DISCLOSURE.md`.
 - [x] **AI assistance disclosure**: `docs/AI-DISCLOSURE.md` (Claude Code scaffolding and separate AgentRun / OpenAI Codex work; neither counts as Nexus proof).
 - [x] **Meaningful Nexus usage evidence** (current count read fresh from `docs/evidence/SESSIONS.md`,
-      generated 2026-12-18 03:44 UTC):
+      generated 2026-12-19 16:22 UTC):
       - `docs/evidence/SESSIONS.md`: **186 sessions**, all **186** ran only on `nexus-fireworks/*`;
-        **60,618,231** input tokens and **12,893,302** output tokens (186 session rows; mirrored in
+        **60,627,869** input tokens and **12,897,172** output tokens (186 session rows; mirrored in
         `docs/evidence/sessions.json` and summarized in `docs/SUBMISSION.md`). Private full session
         records are available to judges on request.
       - `docs/evidence/COMMITS.md`: commits carrying the `Coding-Agent: OpenCode (Fireworks Nexus,
@@ -90,7 +106,12 @@ submission is inferred from CI.
       server isolation, asset encryption, LLM runs including
       `benchmarks/raw/llm-budget-research/summary.json`); rendered dashboards in
       `benchmarks/results/` (30 HTML files); summary in `docs/benchmark-results.md`.
-- [x] **Published [v1.0.0](https://github.com/dolev159/Nrea/releases/tag/v1.0.0)**: tag `085475877578`,
+- [x] **Published [v1.1.0](https://github.com/dolev159/Nrea/releases/tag/v1.1.0)** (latest, 2026-12-19):
+      tag commit `8f6ed05b8d00`; `ci` 50495242059, `secret-scan` 50495242109, `dogfood` 50495242143 and
+      `release` 50495242110 succeeded on the tag. `scripts/verify-release.ps1 -Version v1.1.0` on
+      2026-12-19: three binaries downloaded, checksums matched, Windows smoke PASS (version, doctor,
+      scan). Release metadata/provenance signature not checked; Linux/macOS binaries not executed.
+- [x] **Previous stable [v1.0.0](https://github.com/dolev159/Nrea/releases/tag/v1.0.0)**: tag `085475877578`,
       [release job](https://github.com/dolev159/Nrea/actions/runs/50296989901/job/155144886331) succeeded.
       Reproduce the [tag checks](SUBMISSION.md) with `git rev-parse 'v1.0.0^{commit}'` and compare the
       full revision to the workflow head. Do not reuse the older smoke results for this release.
@@ -183,9 +204,9 @@ submission is inferred from CI.
 - [ ] Confirm each builder registered and received approval, meets age and location requirements, and accepted the waiver. List every contributor; submit once via the designated builder.
 - [ ] Recheck [official rules](https://ultra-fast-buildathon.fireworks.ai/rules) and [video guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit) before uploading. Deadline in Jerusalem: **21 December 2026, 06:59 IST** (04:59 UTC). Preserve a timestamped entry, exact commit, upload receipt and working judge links.
 
-- [ ] **Verify the exact download used in the demo.** The tagged verifier defaults to the previous
-      release. Follow the [explicit version commands](release-verification.md) for `v1.0.0`.
-      Record the host and distinguish a checksum check from execution or publisher verification.
+- [x] **Verify the exact download used in the demo.** Done for `v1.1.0` on 2026-12-19 (Windows:
+      checksums matched, smoke PASS). The demo itself runs a source build of `main` (`01fce3f`,
+      `nrea 1.1.0`); say "built from source" on camera if you use it rather than the download.
 - [ ] **Freeze the actual demo revision.** Record `git rev-parse HEAD`, `nrea --version` and the exact commands. Check each [separate contribution](AI-DISCLOSURE.md) against that revision. Do not present a checkout-only feature as part of the published CLI or treat a proposed CI patch as a passing run.
 
 - [ ] **Demo video** — NOT DONE. Record it yourself with a human speaker explaining the project. AI-generated
@@ -201,14 +222,15 @@ submission is inferred from CI.
       and disclose material AI assistance on the submitted revision, including any AgentRun/Codex
       work separately from Nexus. Verified Nexus usage is required; spending does not earn points.
 - [ ] **Two private screenshots per builder** — NOT DONE. Capture both views showing models,
-      usage and estimated savings; hide email, API keys and billing details. Add the short note
-      from `docs/nexus-dashboard-note.md` (use the current 2026-12-18 03:44 UTC counts from
-      `docs/evidence/SESSIONS.md`: 186 sessions, 60,618,231 input / 12,893,302 output tokens; older
+      usage and estimated savings; keep the Nexus Account ID visible; hide email, API keys and
+      billing details. Add the short note
+      from `docs/nexus-dashboard-note.md` (use the current 2026-12-19 16:22 UTC counts from
+      `docs/evidence/SESSIONS.md`: 186 sessions, 60,627,869 input / 12,897,172 output tokens; older
       16:03 UTC notes show an earlier 49-session snapshot). Submitted privately with the entry, not
       committed; reminder in `docs/SUBMISSION.md` §7.
-- [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — NOT DONE for the
-      final submission commit (the checked-in evidence was generated 2026-12-18 03:44 UTC with 186
-      sessions and committed on `feat/protection-cycle55`/main).
+- [ ] **Final `python tools/evidence.py` run and commit of `docs/evidence/`** — refreshed
+      2026-12-19 16:22 UTC (186 sessions) on the submission-refresh branch; re-run once more only if
+      new OpenCode sessions happen before submission.
 - [x] **v0.9.0 tag / release verification** - DONE: version bumped to `0.9.0` (`ffe178a`), CI
       green, tag pushed, release workflow 50057537514 green, live assets + SHA-256 verified by
       `scripts/verify-release.ps1` (Windows smoke `nrea 0.9.0`); documented in
@@ -230,7 +252,7 @@ submission is inferred from CI.
 - All claims above are either verified live (GitHub API/release/tag/CI queries on 2026-12-16 UTC)
   or point to committed evidence in this repository. The consolidated submission write-up is
   `docs/SUBMISSION.md`; current session counts come from `docs/evidence/SESSIONS.md` (generated
-  2026-12-18 03:44 UTC: 186 sessions, 60,618,231 input / 12,893,302 output tokens).
+  2026-12-19 16:22 UTC: 186 sessions, 60,627,869 input / 12,897,172 output tokens).
 - Honest gaps are listed in `docs/benchmark-results.md` and `docs/release-candidate.md`: human
   software-understanding benchmark NOT MEASURED; macOS arm64 CI tests/smoke and x86_64 cross-build architecture measured, but published macOS x86_64 binary runtime not verified on Intel;
   external tools other than gitleaks not installed (UNKNOWN/SKIPPED); Unreal/Electron adapters
