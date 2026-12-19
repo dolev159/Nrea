@@ -6,7 +6,7 @@ After owner review and dispatch, save the attempt-specific jobs response in a pr
 
 ```sh
 gh api "repos/dolev159/Nrea/actions/runs/${RUN_ID:?}/attempts/${ATTEMPT:?}/jobs?per_page=100" > jobs.json &&
-python3 "${CHECKOUT:?}/scripts/receipt_jobs.py" jobs.json \
+python3 -I "${CHECKOUT:?}/scripts/receipt_jobs.py" jobs.json \
   --commit "${APPROVED_COMMIT:?}" --run-id "$RUN_ID" --attempt "$ATTEMPT"
 ```
 

@@ -116,6 +116,64 @@ class OfflineReplay(unittest.TestCase):
             with patch.dict(item, digest='sha256:' + hashlib.sha256(path.read_bytes()).hexdigest()):
                 self.reject()
             path.write_bytes(original)
+class IsolatedReview(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for name in ('release_metadata', 'receipt_options', 'prepare_release_assets'):
+            (self.root / (name + '.py')).write_text('raise RuntimeError("untrusted import")')
+
+    def invoke(self, script, *args, status=0):
+        result = subprocess.run([sys.executable, '-I', gate.HERE / (script + '.py'), *args],
+                                cwd=self.root, capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, status, result.stderr)
+        return result.stdout
+
+    def test_signed_checker_starts_outside_checkout(self):
+        self.assertIn('--signed-desktop-pair', self.invoke('check_native_receipts', '--help'))
+
+    def test_modeled_exports_through_original_zip_handoff(self):
+        commit = 'a' * 40
+        pins = ['--commit', commit, '--run-id', '123', '--attempt', '2']
+        repo = dict(id=receipt_attempt.REPO_ID, full_name=receipt_attempt.REPO)
+        success = dict(status='completed', conclusion='success')
+        run = dict(id=123, run_attempt=2, head_sha=commit, path=receipt_attempt.WORKFLOW,
+                   repository=repo, head_repository=repo, event='workflow_dispatch', **success)
+        jobs, artifacts, hashes, archives = [], [], [], []
+        records = {}
+        for number, (runner, host) in enumerate(receipt_jobs.RUNNERS.items(), 1):
+            steps = [dict(number=index, name=name, **success) for index, name in enumerate(receipt_jobs.STEPS, 1)]
+            jobs.append(dict(id=number, run_id=123, run_attempt=2, head_sha=commit, steps=steps,
+                             workflow_name='Desktop receipt collection', labels=[runner],
+                             html_url=f'https://github.com/dolev159/Nrea/actions/runs/123/job/{number}', **success))
+            archive = self.root / f'{number}.zip'
+            records[host] = json.dumps({'host': host, 'fixture': True}, indent=2).encode() + b'\n'
+            with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as package:
+                package.writestr(host + '.json', records[host])
+            digest = 'sha256:' + hashlib.sha256(archive.read_bytes()).hexdigest()
+            parent = dict(id=123, head_sha=commit, repository_id=repo['id'], head_repository_id=repo['id'])
+            artifacts.append(dict(id=number, name=f'native-{host}-{commit}-123-2', expired=False,
+                                  workflow_run=parent, digest=digest))
+            hashes.extend(['--' + host + '-sha256', digest])
+            archives.extend(['--' + host, archive.name])
+        for name, export in [('run', run), ('jobs', dict(total_count=2, jobs=jobs)),
+                             ('artifacts', dict(total_count=2, artifacts=artifacts))]:
+            (self.root / (name + '.json')).write_text(json.dumps(export), encoding='utf-8')
+        reviewed = json.loads(self.invoke('receipt_jobs', 'jobs.json', *pins))
+        selected = json.loads(self.invoke('receipt_attempt', 'run.json', 'artifacts.json', *pins))
+        staged = json.loads(self.invoke('stage_receipt_pair', *archives, *hashes, '--out', 'manual'))
+        result = json.loads(self.invoke('receipt_intake', '.', *pins, *hashes, '--out', 'pair'))
+        self.assertEqual(result['jobs'], reviewed['jobs'])
+        self.assertEqual(result['artifacts'], selected['artifacts'])
+        self.assertEqual(result['receipt_sha256'], staged['receipt_sha256'])
+        self.assertFalse(result['receipts_authenticated'])
+        self.assertFalse(result['release_verified'])
+        for host, raw in records.items():
+            self.assertEqual(result['receipt_sha256'][host], hashlib.sha256(raw).hexdigest())
+            for folder in ('manual', 'pair'):
+                self.assertEqual((self.root / folder / (host + '.json')).read_bytes(), raw)
+        archive.write_bytes(b'changed after review')
+        self.assertEqual(self.invoke('receipt_intake', '.', *pins, *hashes, '--out', 'bad', status=1), '')
+        self.assertFalse((self.root / 'bad').exists())
 
 
 class Intake(unittest.TestCase):

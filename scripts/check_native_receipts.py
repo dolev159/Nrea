@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prepare_release_assets import parse_sha_file
 import receipt_options
 import release_checks as release
