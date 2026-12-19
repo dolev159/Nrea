@@ -2,6 +2,7 @@ from contextlib import redirect_stdout
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -38,6 +39,35 @@ class CompareBuilds(unittest.TestCase):
             self.check(self.second)
         self.second.unlink()
         self.check(self.second)
+
+    def test_recheck_both_paths_after_the_second_snapshot(self):
+        snapshot = builds.snapshot
+
+        def change_input(path):
+            result = snapshot(path)
+            if path == self.second:
+                before = target.stat()
+                if change == 'replace':
+                    replacement = target.with_name('replacement')
+                    replacement.write_bytes(b'inert')
+                    os.utime(replacement, ns=(before.st_atime_ns, before.st_mtime_ns))
+                    replacement.replace(target)
+                elif change == 'rewrite':
+                    target.write_bytes(b'other')
+                    os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns - 2_000_000_000))
+                elif change == 'grow':
+                    target.write_bytes(b'longer')
+                    os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns))
+                else:
+                    target.unlink()
+            return result
+
+        for target in (self.first, self.second):
+            for change in ('replace', 'rewrite', 'grow', 'remove'):
+                with self.subTest(target=target, change=change), mock.patch.object(builds, 'snapshot', change_input):
+                    self.first.write_bytes(b'inert')
+                    self.second.write_bytes(b'inert')
+                    self.check(self.second)
 
     def test_aliases(self):
         self.check(self.first)

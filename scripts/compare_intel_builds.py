@@ -17,13 +17,11 @@ NAME = re.compile(r'cryptography-51\.0\.1-cp(?:39|31[0-3])-abi3-macosx_(?:10_(?:
 
 def snapshot(path):
     before = metadata.regular_file_info(path, 'wheel')
-    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NONBLOCK', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as stream:
-        if not os.path.samestat(before, os.fstat(stream.fileno())) or not 0 < before.st_size <= LIMIT:
-            raise ValueError('invalid wheel input')
-        raw = stream.read(LIMIT + 1)
-        if len(raw) != before.st_size:
-            raise ValueError('wheel size changed')
+    if not 0 < before.st_size <= LIMIT:
+        raise ValueError('invalid wheel input')
+    raw = metadata.read_checked_input(path, before, LIMIT, 'wheel')
+    if len(raw) != before.st_size:
+        raise ValueError('wheel size changed')
     return before, hashlib.sha256(raw).hexdigest()
 
 
@@ -34,6 +32,12 @@ def compare(first, second):
     rebuild, other = snapshot(second)
     if os.path.samestat(original, rebuild) or digest != other:
         raise ValueError('require separate, matching outputs')
+    for path, before in ((first, original), (second, rebuild)):
+        after = metadata.regular_file_info(path, 'wheel')
+        if (not os.path.samestat(before, after) or before.st_size != after.st_size
+                or before.st_mtime_ns != after.st_mtime_ns
+                or (os.name == 'posix' and before.st_ctime_ns != after.st_ctime_ns)):
+            raise ValueError('wheel changed during comparison')
     return digest
 
 
