@@ -58,11 +58,6 @@ class ReleaseChecks(unittest.TestCase):
         self.doctor = {'schema_version': '1.0', 'tool': tool, 'os': 'linux', 'arch': 'x86_64',
                        'tools': [], 'notes': []}
         (self.root / 'doctor.json').write_text(json.dumps(self.doctor))
-        self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}],
-                     'completeness': {'complete': True, 'skipped': [], 'notes': []}}
-
-
-        (self.root / 'doctor.json').write_text(json.dumps({'tool': tool}))
         baseline = SCRIPT.parents[1] / 'benchmarks/raw/generic-release/scan-baseline.json'
         self.scan = json.loads(baseline.read_bytes())
         self.scan['tool'] = tool
