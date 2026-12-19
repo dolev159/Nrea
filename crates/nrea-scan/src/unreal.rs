@@ -1599,6 +1599,76 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    fn push_fstring(out: &mut Vec<u8>, text: &str) {
+        out.extend_from_slice(&(text.len() as i32).to_le_bytes());
+        out.extend_from_slice(text.as_bytes());
+    }
+
+    fn build_v10_pak(version: u32) -> Vec<u8> {
+        let mut fdi = Vec::new();
+        fdi.extend_from_slice(&1u32.to_le_bytes());
+        push_fstring(&mut fdi, "/Game/");
+        fdi.extend_from_slice(&1u32.to_le_bytes());
+        push_fstring(&mut fdi, "Content/secret.cpp");
+        fdi.extend_from_slice(&0i32.to_le_bytes());
+        let mut encoded = Vec::new();
+        encoded.extend_from_slice(&0xC000_0000u32.to_le_bytes());
+        encoded.extend_from_slice(&0u32.to_le_bytes());
+        encoded.extend_from_slice(&123u32.to_le_bytes());
+        let fdi_hash: [u8; 20] = Sha1::digest(&fdi).into();
+        let mut index = Vec::new();
+        push_fstring(&mut index, "/Game/");
+        index.extend_from_slice(&1u32.to_le_bytes());
+        index.extend_from_slice(&0u64.to_le_bytes());
+        index.extend_from_slice(&0u32.to_le_bytes());
+        index.extend_from_slice(&1u32.to_le_bytes());
+        let fdi_offset = (index.len() + 8 + 8 + 20 + 4 + encoded.len() + 4) as u64;
+        index.extend_from_slice(&fdi_offset.to_le_bytes());
+        index.extend_from_slice(&(fdi.len() as u64).to_le_bytes());
+        index.extend_from_slice(&fdi_hash);
+        index.extend_from_slice(&(encoded.len() as u32).to_le_bytes());
+        index.extend_from_slice(&encoded);
+        index.extend_from_slice(&0u32.to_le_bytes());
+        let mut footer = vec![0u8; 221];
+        footer[16] = 0;
+        footer[17..21].copy_from_slice(&PAK_MAGIC.to_le_bytes());
+        footer[21..25].copy_from_slice(&version.to_le_bytes());
+        footer[25..33].copy_from_slice(&0u64.to_le_bytes());
+        footer[33..41].copy_from_slice(&(index.len() as u64).to_le_bytes());
+        let index_hash: [u8; 20] = Sha1::digest(&index).into();
+        footer[41..61].copy_from_slice(&index_hash);
+        let mut file = Vec::new();
+        file.extend_from_slice(&index);
+        file.extend_from_slice(&fdi);
+        file.extend_from_slice(&footer);
+        file
+    }
+
+    #[test]
+    fn encoded_v10_v11_index_is_parsed() {
+        for version in [10u32, 11] {
+            let dir = std::env::temp_dir().join(format!(
+                "nrea-unreal-v{version}-test-{}",
+                std::process::id()
+            ));
+            std::fs::create_dir_all(&dir).unwrap();
+            let path = dir.join("v10.pak");
+            std::fs::write(&path, build_v10_pak(version)).unwrap();
+            let audit = scan_pak_file("v10.pak", &path);
+            assert!(!audit.incomplete, "version {version}: {:?}", audit.notes);
+            assert_eq!(audit.entries, 1);
+            assert_eq!(
+                audit.findings.len(),
+                1,
+                "version {version}: {:?}",
+                audit.findings
+            );
+            assert_eq!(audit.findings[0].rule_id, "NREA-PAK-003");
+            assert_eq!(audit.findings[0].path, "v10.pak!Game/Content/secret.cpp");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
     #[test]
     fn malformed_pak_fails_closed() {
         let dir = std::env::temp_dir().join(format!("nrea-unreal-test-{}", std::process::id()));
