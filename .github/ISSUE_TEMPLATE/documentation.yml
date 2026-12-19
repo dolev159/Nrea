@@ -1,0 +1,24 @@
+name: Documentation
+description: Report a command, link, or claim that does not match the tool
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: docs/integrations/godot.md
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command or claim
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+      description: Exit code and output. Redact secrets.
+    validations:
+      required: true

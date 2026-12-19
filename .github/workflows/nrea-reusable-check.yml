@@ -1,0 +1,93 @@
+# Reusable NREA release-exposure check.
+# Call from another workflow:
+#
+#   jobs:
+#     nrea:
+#       uses: dolev159/Nrea/.github/workflows/nrea-reusable-check.yml@main
+#       with:
+#         path: dist/release
+#         fail-on: high
+#
+# This workflow builds the nrea CLI from the called repository revision and
+# scans a release directory. It does not upload SARIF; grant extra permissions
+# in the caller if you add a SARIF upload step.
+
+name: nrea-reusable-check
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Release directory to scan.
+        required: false
+        type: string
+        default: "."
+      fail-on:
+        description: Lowest severity that fails the job (info, low, medium, high, critical).
+        required: false
+        type: string
+        default: high
+      profile:
+        description: Policy profile (audit, standard, hardened).
+        required: false
+        type: string
+        default: standard
+      fail-on-incomplete:
+        description: Fail when the scan is incomplete.
+        required: false
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      path:
+        description: Release directory to scan.
+        required: false
+        default: fixtures/sample-game
+      fail-on:
+        description: Lowest severity that fails the job.
+        required: false
+        default: high
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Build nrea
+        run: cargo build --release --locked -p nrea-cli
+      - name: Scan release directory
+        env:
+          NREA_PATH: ${{ inputs.path }}
+          NREA_FAIL_ON: ${{ inputs.fail-on }}
+          NREA_PROFILE: ${{ inputs.profile }}
+          NREA_FAIL_INCOMPLETE: ${{ inputs.fail-on-incomplete }}
+        run: |
+          set -euo pipefail
+          path="${NREA_PATH:-fixtures/sample-game}"
+          fail_on="${NREA_FAIL_ON:-high}"
+          profile="${NREA_PROFILE:-standard}"
+          extra=()
+          if [ "${NREA_FAIL_INCOMPLETE:-true}" = "true" ]; then
+            extra+=(--fail-on-incomplete)
+          fi
+          ./target/release/nrea --no-config scan "$path" \
+            --profile "$profile" \
+            --fail-on "$fail_on" \
+            --json nrea-report.json \
+            --sarif nrea-report.sarif \
+            "${extra[@]}"
+      - name: Upload NREA reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nrea-report
+          path: |
+            nrea-report.json
+            nrea-report.sarif
+          if-no-files-found: warn

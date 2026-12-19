@@ -3,3 +3,6 @@ contact_links:
   - name: Security vulnerability
     url: https://github.com/dolev159/Nrea/security/advisories/new
     about: Report security defects privately; see SECURITY.md.
+  - name: Competition demo
+    url: https://github.com/dolev159/Nrea/blob/main/docs/COMPETITION-DEMO.md
+    about: 60-second demo, judge summary, and reproduction commands.

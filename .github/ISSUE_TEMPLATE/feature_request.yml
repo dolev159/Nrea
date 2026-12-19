@@ -12,13 +12,18 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      description: Include platform, acceptance test idea, and honest status (Supported/Experimental/Planned).
+      description: Include platform, an acceptance test idea, and an honest status (Supported / Experimental / Planned).
     validations:
       required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Limits
+      description: What this feature will not do. Native stripping is not native virtualization.
   - type: checkboxes
     id: boundaries
     attributes:
       label: Defensive boundaries
       options:
-        - label: The proposal is defensive (no malware concealment, anti-debug/anti-VM, analyzer disruption, hidden prompt injection, DRM bypass, or kernel components).
+        - label: The proposal is defensive and does not request malware concealment, analyzer disruption, hidden prompt injection, DRM bypass, or kernel components.
           required: true
