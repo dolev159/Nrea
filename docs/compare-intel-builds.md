@@ -8,6 +8,10 @@ logs separate. Transfer the untouched outputs to separate, stable, private direc
 python3 -I -B scripts/compare_intel_builds.py "${FIRST_WHEEL:?}" "${SECOND_WHEEL:?}"
 ```
 
+After hashing both wheels, the comparison rechecks each path’s identity, size and
+modification time, plus change time on POSIX. This can detect replacement during the
+comparison, not prevent later writes. Keep both directories private and stop writers.
+
 Stop on failure. Investigate differences, including archive timestamps, signing and linked
 libraries; do not normalize, retag or downgrade to force a match. A match compares filenames
 and raw bytes only. It cannot detect a copied file, prove independence, validate the archive
