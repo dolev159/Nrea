@@ -12,14 +12,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 import intel_review as review
-import test_intel_wheel_lock
+from test_review_intel_payload import build_wheel, LEGACY
 
 
 class IntelReview(unittest.TestCase):
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.wheel = root / 'cryptography-51.0.1-cp311-abi3-macosx_13_0_x86_64.whl'
-        test_intel_wheel_lock.IntelWheelLock.make_wheel(self)
+        self.digest = build_wheel(self.wheel)
         self.other = root / 'second' / self.wheel.name
         self.other.parent.mkdir()
         self.other.write_bytes(self.wheel.read_bytes())
@@ -53,6 +53,19 @@ class IntelReview(unittest.TestCase):
         self.assertTrue(result['signature_verified'])
         self.assertEqual(result['wheel_sha256'], self.digest)
         self.assertEqual(result['lock_sha256'], hashlib.sha256(self.lock.read_bytes()).hexdigest())
+
+    def test_matching_rebuilds_and_lock_are_not_a_payload_review(self):
+        for options in ({'stale': True}, {'extra': 'another.dylib'}, {'commands': LEGACY + LEGACY}):
+            with self.subTest(options=options):
+                digest = build_wheel(self.wheel, **options)
+                self.other.write_bytes(self.wheel.read_bytes())
+                self.lock.write_bytes(review.intel_wheel_lock.candidate(self.wheel, digest))
+                self.request.unlink(missing_ok=True)
+                self.invoke(self.prepare, 1)
+                self.assertFalse(self.request.exists())
+                with patch.object(review, 'verify') as verify:
+                    self.invoke(self.verify, 1)
+                    verify.assert_not_called()
 
     def test_wrong_signer_truncated_or_appended_signature(self):
         signed = self.signature.read_bytes()
