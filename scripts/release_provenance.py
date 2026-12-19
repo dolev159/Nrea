@@ -23,7 +23,7 @@ DOMAIN = b'nrea-release-provenance-v1\n'
 REPO = 'dolev159/Nrea'
 MAX_PROVENANCE = 4096
 COMMIT_RE = re.compile(r'^[0-9a-f]{40}$')
-RUN_ID_RE = re.compile(r'^[0-9]{1,32}$')
+RUN_ID_RE = re.compile(r'[1-9][0-9]{0,31}')
 FIELDS = frozenset([
     'schema', 'repo', 'tag', 'commit', 'run_id', 'metadata_sha256', 'key_id',
     'issued_utc', 'signature',
@@ -48,7 +48,7 @@ def validate_commit(commit):
 
 def validate_run_id(run_id):
     if not isinstance(run_id, str) or not RUN_ID_RE.fullmatch(run_id):
-        raise ValueError('invalid run_id: expected 1-32 decimal digits')
+        raise ValueError('invalid run_id: expected 1-32 decimal digits without a leading zero')
     return run_id
 
 
