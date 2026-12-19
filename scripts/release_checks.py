@@ -26,9 +26,13 @@ def unique_object(pairs):
     return result
 
 
+def reject_constant(value):
+    raise ValueError('invalid JSON numeric constant')
+
+
 def load_object(path):
     raw = read_policy_file(path, MAX_JSON, 'JSON')
-    data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
+    data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object, parse_constant=reject_constant)
     if not isinstance(data, dict):
         raise ValueError('expected a JSON object')
     return data
