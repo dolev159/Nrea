@@ -2,8 +2,9 @@
 
 These are drafts only. Do not publish without explicit owner approval. Do not use fake accounts,
 fake stars, spam, or artificial engagement. Claims checked against `docs/benchmark-results.md`,
-`docs/support-matrix.md` and `docs/release-candidate.md` on 2026-12-16 UTC. Latest verified
-published release is v0.8.0 (cycles 11-12 released at tag commit `31ec4b2`).
+`docs/support-matrix.md` and `docs/release-candidate.md` on 2026-12-16 UTC. Latest published
+release is now v1.1.0 (2026-12-19, tag commit `8f6ed05b8d00`); recheck every number below against
+`docs/SUBMISSION.md` before posting. Posts earn no judging points.
 
 ## Hacker News (Show HN)
 

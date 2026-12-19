@@ -19,7 +19,8 @@ Nrea was built during the Fireworks Ultra-fast Buildathon (Dec 14-20, 2026) with
   done with this agent and with Claude Code, not through Nexus.
 - **Other contributions:** **32** non-merge commits at v1.1.0 have no agent trailer (7 at v1.0.0).
   The project separately credits Claude Code (Anthropic) for release integration, Windows fixes,
-  README restructuring and the v1.1.0 release. A missing trailer by itself does not establish
+  README restructuring, the v1.1.0 release and the 2026-12-19 refresh of the submission
+  write-up, checklist and demo video script. A missing trailer by itself does not establish
   authorship.
 
 Reproduce the count from a full clone, not a moving branch. The blank group has no trailer.
