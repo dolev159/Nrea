@@ -29,6 +29,8 @@ BINARIES = tuple(sorted(release.BINARIES))
 EXPECTED_ASSETS = tuple(sorted(name + suffix for name in BINARIES for suffix in ('', '.sha256')))
 SHA_LINE_RE = re.compile(r'^([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._-]{0,254})$')
 MAX_SHA_FILE = 4096
+MAX_DIST_ENTRIES = 64
+MAX_DIST_DEPTH = 8
 CHUNK = 1024 * 1024
 
 
@@ -115,13 +117,11 @@ def parse_sha_file(path, expected_name, *, signed_sha256=None):
 
 def scan_dist(dist):
     found = {}
-    for root, dirs, files in os_walk_no_links(dist):
-        for name in files:
-            path = Path(root) / name
-            rm.regular_file_info(path, 'release asset')
-            if name in found:
-                raise ValueError(f'duplicate release asset: {name}')
-            found[name] = path
+    for path in os_walk_no_links(dist):
+        rm.regular_file_info(path, 'release asset')
+        if path.name in found:
+            raise ValueError(f'duplicate release asset: {path.name}')
+        found[path.name] = path
     missing = sorted(set(EXPECTED_ASSETS) - set(found))
     if missing:
         raise ValueError(f'missing release asset: {missing[0]}')
@@ -132,23 +132,33 @@ def scan_dist(dist):
 
 
 def os_walk_no_links(directory):
-    stack = [Path(directory)]
+    root = Path(directory)
+    stack = [(root, 0, rm.real_directory(root, 'dist directory'))]
+    remaining = MAX_DIST_ENTRIES
     while stack:
-        current = stack.pop()
-        entries = sorted(current.iterdir(), key=lambda item: item.name)
+        current, depth, expected = stack.pop()
+        if not os.path.samestat(expected, rm.real_directory(current, 'artifact directory')):
+            raise ValueError('artifact directory changed during collection')
+        entries = []
+        with os.scandir(current) as listing:
+            for item in listing:
+                if not remaining:
+                    raise ValueError('release tree exceeds entry limit')
+                remaining -= 1
+                entries.append(current / item.name)
         dirs = []
-        files = []
-        for entry in entries:
+        for entry in sorted(entries):
             info = entry.lstat()
             if rm.is_reparse(info) or stat.S_ISLNK(info.st_mode):
                 raise ValueError(f'link or reparse point is not allowed: {entry.name}')
             if stat.S_ISDIR(info.st_mode):
-                dirs.append(entry)
+                if depth >= MAX_DIST_DEPTH:
+                    raise ValueError('release tree exceeds directory depth limit')
+                dirs.append((entry, depth + 1, info))
             elif stat.S_ISREG(info.st_mode):
-                files.append(entry.name)
+                yield entry
             else:
                 raise ValueError(f'unsupported entry in dist: {entry.name}')
-        yield str(current), [d.name for d in dirs], files
         stack.extend(reversed(dirs))
 
 

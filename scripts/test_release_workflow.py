@@ -76,6 +76,51 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
             self.assertEqual((out / name).read_bytes(), data)
             self.assertEqual((out / (name + '.sha256')).read_bytes(), sha_line(name, data))
 
+    def test_entry_limit_is_shared_by_all_artifact_directories(self):
+        dist = write_dist(self.root)
+        count = len(prep.EXPECTED_ASSETS) + len(BINARY_BYTES)
+        with mock.patch.object(prep, 'MAX_DIST_ENTRIES', count):
+            self.assertEqual(set(prep.scan_dist(dist)), set(prep.EXPECTED_ASSETS))
+            (dist / 'extra').mkdir()
+            with mock.patch.object(prep, 'binary_digest', side_effect=AssertionError), \
+                    self.assertRaisesRegex(ValueError, 'entry limit'):
+                prep.collect(dist, self.root / 'out')
+            self.assertFalse((self.root / 'out').exists())
+
+    def test_wide_directory_stops_at_first_excess_entry(self):
+        def entries():
+            for index in range(prep.MAX_DIST_ENTRIES + 1):
+                yield self.root / str(index)
+            self.fail('read past the first excess entry')
+
+        with mock.patch.object(os, 'scandir', return_value=contextlib.nullcontext(entries())), \
+                self.assertRaisesRegex(ValueError, 'entry limit'):
+            prep.scan_dist(self.root)
+
+    def test_depth_limit_includes_empty_directories(self):
+        dist = write_dist(self.root)
+        deepest = dist.joinpath(*(['nested'] * prep.MAX_DIST_DEPTH))
+        deepest.mkdir(parents=True)
+        self.assertEqual(set(prep.scan_dist(dist)), set(prep.EXPECTED_ASSETS))
+        (deepest / 'extra').mkdir()
+        with self.assertRaisesRegex(ValueError, 'depth limit'):
+            prep.collect(dist, self.root / 'out')
+        self.assertFalse((self.root / 'out').exists())
+
+    def test_queued_directory_replaced_before_descent(self):
+        dist = write_dist(self.root)
+        original = rm.real_directory
+
+        def replace(path, label):
+            if path.parent == dist:
+                path.rename(self.root / 'saved')
+                path.mkdir()
+            return original(path, label)
+
+        with mock.patch.object(rm, 'real_directory', replace), self.assertRaisesRegex(ValueError, 'directory changed'):
+            prep.collect(dist, self.root / 'out')
+        self.assertFalse((self.root / 'out').exists())
+
     def test_accepts_crlf_checksums(self):
         dist = write_dist(self.root, newline='\r\n')
         out = self.root / 'release-assets'

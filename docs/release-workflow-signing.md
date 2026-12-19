@@ -23,6 +23,10 @@ repository; v1.0.0 and earlier were published unsigned.**
   again before handoff. On failure it tries to remove only exclusively created files whose
   identities and sizes still match, never sweeping the directory. Check any leftovers manually
   and retry with a fresh path. These checks do not lock the filesystem or prevent a racing swap.
+  Development collection permits at most 64 files and directories combined below `--dist`,
+  including empty directories, and at most 8 directory levels below that root. Exceeding either
+  limit stops the entire collection before hashing or output. Use a fresh, private artifact tree:
+  queued directories are rechecked before descent, but the tree is not locked.
 - `scripts/release_workflow_sign.py` reads `NREA_RELEASE_METADATA_KEY_PEM` and
   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
   verifies the metadata against the pinned public key and writes it outside the assets directory.
