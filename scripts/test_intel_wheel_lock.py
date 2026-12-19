@@ -101,9 +101,15 @@ class IntelWheelLock(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_baseline_drift_needs_new_review(self):
-        with mock.patch.object(Path, 'read_text', return_value='cryptography==52.0.0'):
-            self.run_cli()
-        self.assertFalse(self.output.exists())
+        baseline = locks.BASELINE.read_bytes()
+        temporary = self.output.with_name('desktop.txt')
+        for value in (b'cryptography==52.0.0', baseline.replace(b'51.0.1', b'52.0.0'),
+                      baseline.replace(b'--hash=', b'--other='), baseline.replace(b"'win32'", b"'darwin'"),
+                      b'\n'.join(line for line in baseline.splitlines() if not line.startswith(b'pywin32=='))):
+            temporary.write_bytes(value)
+            with self.subTest(length=len(value)), mock.patch.object(locks, 'BASELINE', temporary):
+                self.run_cli()
+                self.assertFalse(self.output.exists())
 
 
 if __name__ == '__main__':

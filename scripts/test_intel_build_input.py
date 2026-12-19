@@ -43,9 +43,15 @@ class SourceInput(unittest.TestCase):
                 self.reject()
 
     def test_wrong_or_ambiguous_baseline(self):
-        for value in ('cryptography==0', gate.BASELINE.read_text() * 2, ''):
-            with patch.object(Path, 'read_text', return_value=value):
+        baseline = gate.BASELINE.read_bytes()
+        temporary = self.root / 'desktop.txt'
+        for value in (b'cryptography==0', baseline * 2, b'', baseline.replace(gate.VERSION.encode(), b'0'),
+                      baseline + b'--no-index\n', baseline.replace(b'--hash=', b'--other='),
+                      baseline.replace(b"'win32'", b"'darwin'"), baseline + b'x' * 8193):
+            temporary.write_bytes(value)
+            with self.subTest(length=len(value)), patch.object(gate, 'BASELINE', temporary):
                 self.reject()
+                self.assertFalse(self.output.exists())
 
     def test_path_replaced_before_open(self):
         replacement = self.root / 'other'

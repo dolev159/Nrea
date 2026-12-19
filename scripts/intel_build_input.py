@@ -7,11 +7,12 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_intel_pins
 import receipt_options
 import release_metadata as metadata
 
 
-BASELINE = Path(__file__).with_name('signed-desktop-requirements.txt')
+BASELINE = check_intel_pins.DESKTOP
 VERSION = '51.0.1'
 NAME = f'cryptography-{VERSION}.tar.gz'
 SIZE = 909613
@@ -19,9 +20,7 @@ SHA256 = '1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483'
 
 
 def stage(source, directory):
-    pins = [line.split(' ', 1)[0] for line in BASELINE.read_text(encoding='ascii').splitlines()
-            if line.lower().startswith('cryptography')]
-    if pins != [f'cryptography=={VERSION}']:
+    if check_intel_pins.desktop_versions(BASELINE)['cryptography'] != VERSION:
         raise ValueError('desktop version changed; review the source pin again')
     before = metadata.regular_file_info(source, 'source archive')
     if before.st_size != SIZE:
