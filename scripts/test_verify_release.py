@@ -55,7 +55,9 @@ class ReleaseChecks(unittest.TestCase):
             self.add_asset(name, data)
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
         tool = {'name': 'nrea', 'version': '0.9.0'}
-        (self.root / 'doctor.json').write_text(json.dumps({'tool': tool}))
+        self.doctor = {'schema_version': '1.0', 'tool': tool, 'os': 'linux', 'arch': 'x86_64',
+                       'tools': [], 'notes': []}
+        (self.root / 'doctor.json').write_text(json.dumps(self.doctor))
         self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}],
                      'completeness': {'complete': True, 'skipped': [], 'notes': []}}
         for name, content in [('curl', FAKE_CURL), ('uname', '#!/bin/sh\nif [ "$1" = -s ]; then echo Linux; else echo x86_64; fi\n')]:
@@ -168,6 +170,19 @@ class ReleaseChecks(unittest.TestCase):
             (self.root / entry['name']).write_bytes(bad.encode())
             entry.update(size=len(bad), digest=None)
             self.verify()
+
+    def test_doctor_requires_linux_target_before_scan(self):
+        for field, wrong in [('os', 'windows'), ('arch', 'aarch64'), ('schema_version', '2.0')]:
+            for value in (None, wrong, [self.doctor[field]], ''):
+                with self.subTest(field=field, value=value):
+                    report = self.doctor.copy()
+                    if value is None:
+                        del report[field]
+                    else:
+                        report[field] = value
+                    (self.root / 'doctor.json').write_text(json.dumps(report))
+                    result = self.verify(calls=['--version', 'doctor'])
+                    self.assertIn('Invalid doctor output', result)
 
     def test_scan_and_version_require_exact_values(self):
         self.verify(STUB_VERSION='0x8x0', calls=['--version'])

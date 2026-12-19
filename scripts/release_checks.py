@@ -217,6 +217,11 @@ def verify_report(path, version, excluded_paths):
         if any(root in json.dumps(report, ensure_ascii=False) for root in excluded_paths):
             raise ValueError('local path in scan report')
         print(f'Scan: {count} files, {len(findings)} findings')
+    else:
+        if report.get('schema_version') != '1.0':
+            raise ValueError('unexpected doctor schema')
+        if report.get('os') != 'linux' or report.get('arch') != 'x86_64':
+            raise ValueError('expected a Linux x86_64 doctor report')
 
 
 def main(mode, filename, version, *options):
