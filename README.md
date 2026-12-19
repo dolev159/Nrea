@@ -1,24 +1,14 @@
 <div align="center">
 
-<img src="docs/assets/nrea-banner.webp" alt="NREA — Anti-Reverse Engineering: mechanical scorpion emblem on a dark circuit-board background" width="100%" />
-
-<br />
-
-<img src="docs/assets/nrea-emblem.webp" alt="NREA scorpion emblem" width="138" />
-
-# NREA
-
-### What can AI recover from the software you ship?
-
-**Protect what you ship. Verify what you protect. Prove what remains.**
+<img src="docs/assets/nrea-header.png" alt="NREA. What can AI recover from the software you ship? Protect what you ship. Verify what you protect. Prove what remains." width="100%" />
 
 An open-source, local-first release security toolkit written in Rust. NREA audits the build you actually hand to users, stages a cleaner copy without touching the original, verifies integrity and signatures, and measures what an AI analyst can still recover.
 
 [![CI](https://github.com/dolev159/Nrea/actions/workflows/ci.yml/badge.svg)](https://github.com/dolev159/Nrea/actions/workflows/ci.yml)
 [![Secret scan](https://github.com/dolev159/Nrea/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/dolev159/Nrea/actions/workflows/secret-scan.yml)
-[![Release](https://img.shields.io/github/v/release/dolev159/Nrea?display_name=tag&label=release)](https://github.com/dolev159/Nrea/releases)
+[![Release](https://img.shields.io/github/v/release/dolev159/Nrea?display_name=tag&label=release&color=f97316)](https://github.com/dolev159/Nrea/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f97316.svg)](LICENSE)
-[![Built with Rust](https://img.shields.io/badge/built_with-Rust-475569?logo=rust)](Cargo.toml)
+[![Built with Rust](https://img.shields.io/badge/built_with-Rust-f97316?logo=rust)](Cargo.toml)
 
 **[Try it in 60 seconds](#try-it-in-60-seconds)** · **[Results](#results-at-a-glance)** · **[NREA vs BLA](#head-to-head-nrea-vs-bla)** · **[Fireworks Buildathon](#built-for-the-fireworks-ultra-fast-buildathon)** · **[Docs](#documentation)**
 
@@ -61,6 +51,8 @@ NREA answers them with one CLI that runs offline:
 <img src="docs/assets/protect-before-after.png" alt="Two NREA HTML reports from the same demo release: before protect, 9 findings (3 high, 3 medium, 3 low); after nrea protect, 2 high findings remain, completeness complete" width="100%" />
 
 <sub>Real output of <code>scripts/demo.ps1</code> with nrea 1.0.0 (MEASURED, 2026-12-18): 9 findings before, 2 left in the staged copy (PDB paths embedded in the binaries need a rebuild, not file removal). The original release is untouched.</sub>
+
+<img src="docs/assets/nrea-demo-results.png" alt="Live demo on one real .NET release (MEASURED, scripts/demo.ps1): findings 9 to 2 after protect, app self-test 24 of 24 still passes, a 1-byte tamper is caught by verify, AI Shield exposed tasks 7 of 7 to 2 of 7" width="100%" />
 
 </div>
 

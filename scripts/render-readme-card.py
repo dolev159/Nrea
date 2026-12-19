@@ -536,14 +536,14 @@ def render(ev: dict) -> str:
         "MEASURED and NOT MEASURED labels. No universal 99% claim.</desc>",
         "<defs>",
         '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">',
-        '<stop offset="0" stop-color="#0b1120"/>',
-        '<stop offset="1" stop-color="#0f172a"/>',
+        '<stop offset="0" stop-color="#0b0d12"/>',
+        '<stop offset="1" stop-color="#11141b"/>',
         "</linearGradient>",
         "</defs>",
         f'<rect width="{WIDTH}" height="{HEIGHT}" rx="18" fill="url(#bg)"/>',
         f'<rect x="1" y="1" width="{WIDTH - 2}" height="{HEIGHT - 2}" rx="17" fill="none" '
-        'stroke="#1e293b" stroke-width="2"/>',
-        text(32, 50, "NREA — MEASURED EVIDENCE CARD", size=28, fill="#f8fafc", weight="800", spacing="0.5"),
+        'stroke="#f97316" stroke-width="2"/>',
+        text(32, 50, "NREA — MEASURED EVIDENCE CARD", size=28, fill="#f97316", weight="800", spacing="0.5"),
         text(
             32,
             78,
