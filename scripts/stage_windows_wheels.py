@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as metadata
+import receipt_options
 
 
 BASELINE = Path(__file__).with_name('signed-desktop-requirements.txt')
@@ -74,7 +75,7 @@ def stage(source, output):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('source', type=Path)
-    parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--out', action=receipt_options.Once, required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         stage(args.source, args.out)

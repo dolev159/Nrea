@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import receipt_options
 import release_metadata as metadata
 
 
@@ -39,7 +40,7 @@ def stage(source, directory):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('source', type=Path)
-    parser.add_argument('--out-dir', type=Path, required=True, help='existing private directory')
+    parser.add_argument('--out-dir', action=receipt_options.Once, type=Path, required=True, help='existing private directory')
     args = parser.parse_args(argv)
     try:
         result = stage(args.source, args.out_dir)

@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import receipt_options
 import release_metadata as metadata
 
 
@@ -67,8 +69,8 @@ def check(candidate, approved, output):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('candidate', type=Path)
-    parser.add_argument('--approved-sha256', required=True)
-    parser.add_argument('--out', type=Path, required=True, help='new file in a private working directory')
+    parser.add_argument('--approved-sha256', action=receipt_options.Once, required=True)
+    parser.add_argument('--out', action=receipt_options.Once, type=Path, required=True, help='new file in a private working directory')
     args = parser.parse_args(argv)
     try:
         result = check(args.candidate, args.approved_sha256, args.out)
